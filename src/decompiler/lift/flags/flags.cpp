@@ -181,3 +181,4 @@ bool decompiler::home_spills = true;
 bool decompiler::call_spoils = true;
 bool decompiler::spoil_numbers = true;
 bool decompiler::carry_selects = true;
+bool decompiler::shared_loads = true;

@@ -110,6 +110,26 @@ bool decompiler::cookie_check ( const base::list < x86::instruction >& list, int
 
 }
 
+bool decompiler::memory_value ( const builder& b, int32_t e, int32_t depth ) {
+
+	if ( e < 0 || depth > 48 )
+		return false;
+
+	const expr& item = b.exprs [ static_cast < size_t > ( e ) ];
+
+	if ( item.kind == op::LOAD || item.kind == op::CALL )
+		return true;
+
+	if ( item.kind == op::VAR )
+		return b.vars [ static_cast < size_t > ( item.value ) ].kind == var_kind::STACK;
+
+	if ( item.kind == op::CONST || item.kind == op::GLOBAL || item.kind == op::REAL || item.kind == op::TEXT || item.kind == op::ADDRESS )
+		return false;
+
+	return memory_value ( b, item.a, depth + 1 ) || memory_value ( b, item.b, depth + 1 ) || memory_value ( b, item.c, depth + 1 );
+
+}
+
 uint32_t decompiler::taken_homes ( const base::list < base::list < x86::instruction > >& listings ) {
 
 	if ( listings.empty ( ) )
@@ -888,6 +908,57 @@ bool decompiler::builder::lift ( ) {
 				state.prologue = false;
 
 			state.step ( ins, after [ static_cast < size_t > ( i ) ], def_list [ static_cast < size_t > ( i ) ] );
+
+			if ( shared_loads && ins.name != mnemonic::call ) {
+
+				uint32_t made = ins_defs [ static_cast < size_t > ( index ) ] [ static_cast < size_t > ( i ) ] & 0xFFEFu;
+
+				for ( int32_t slot = 0; slot < 16 && made; slot++ ) {
+
+					if ( !( made & ( 1u << slot ) ) || state.regs [ slot ] < 0 || !memory_value ( *this, state.regs [ slot ], 0 ) )
+						continue;
+
+					int32_t reads = 0;
+
+					for ( int32_t j = i + 1; j < list.count ( ) && reads < 2; j++ ) {
+
+						if ( ins_defs [ static_cast < size_t > ( index ) ] [ static_cast < size_t > ( j ) ] & ( 1u << slot ) )
+							break;
+
+						const x86::instruction& reader = list [ static_cast < size_t > ( j ) ];
+
+						if ( reader.name == mnemonic::mul || reader.name == mnemonic::imul || reader.name == mnemonic::div || reader.name == mnemonic::idiv ) {
+
+							reads = 0;
+
+							break;
+
+						}
+
+						bool indexed = false;
+
+						for ( int32_t o = 0; o < reader.count; o++ ) {
+
+							const x86::operand& part = reader.operands [ o ];
+
+							if ( part.type == x86::kind::MEM && part.index != x86::NONE && ( slot_of ( part.base ) == slot || slot_of ( part.index ) == slot ) )
+								indexed = true;
+
+						}
+
+						bool flagging = reader.name == mnemonic::test || reader.name == mnemonic::cmp || reader.name == mnemonic::bt || ( static_cast < int32_t > ( reader.name ) >= static_cast < int32_t > ( mnemonic::cmovo ) && static_cast < int32_t > ( reader.name ) <= static_cast < int32_t > ( mnemonic::cmovg ) );
+
+						if ( !indexed && !flagging && ( ins_uses [ static_cast < size_t > ( index ) ] [ static_cast < size_t > ( j ) ] & ( 1u << slot ) ) )
+							reads++;
+
+					}
+
+					if ( reads >= 2 )
+						state.materialize ( slot, ins.address );
+
+				}
+
+			}
 
 			if ( resume ) {
 
