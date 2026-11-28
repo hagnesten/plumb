@@ -1981,6 +1981,15 @@ void decompiler::machine::step ( const x86::instruction& ins, uint32_t live_afte
 
 		}
 
+		if ( source_first && kind == op::ADD && ins.name == mnemonic::add && ins.count == 2 && ins.operands [ 1 ].type != x86::kind::IMM && k.exprs [ static_cast < size_t > ( right ) ].kind != op::CONST && !( k.exprs [ static_cast < size_t > ( left ) ].bits & POINTER ) ) {
+
+			int32_t held = left;
+
+			left = right;
+			right = held;
+
+		}
+
 		int32_t value = select_fold ( kind, left, right, size );
 
 		if ( value < 0 )

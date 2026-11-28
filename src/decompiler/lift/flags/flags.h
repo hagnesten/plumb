@@ -210,4 +210,6 @@ namespace decompiler {
 	extern bool shared_loads;
 
 	extern bool zero_extended_signs;
+
+	extern bool source_first;
 }
