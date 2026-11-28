@@ -208,4 +208,6 @@ namespace decompiler {
 	extern bool carry_selects;
 
 	extern bool shared_loads;
+
+	extern bool zero_extended_signs;
 }

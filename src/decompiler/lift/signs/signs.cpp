@@ -99,6 +99,29 @@ void decompiler::builder::infer_signs ( ) {
 
 	}
 
+	for ( const statement& line : statements ) {
+
+		if ( !zero_extended_signs || line.kind != stmt::ASSIGN || line.left < 0 || line.right < 0 )
+			continue;
+
+		const expr& left = exprs [ static_cast < size_t > ( line.left ) ];
+		const expr& right = exprs [ static_cast < size_t > ( line.right ) ];
+
+		bool bare = right.kind == op::VAR && right.size == 4;
+
+		if ( left.kind != op::VAR || left.size != 8 || ( !bare && ( right.kind != op::CAST || right.size != 8 || ( right.bits & ( SIGNED | FLOATING | POINTER ) ) || right.a < 0 ) ) )
+			continue;
+
+		const expr& inner = bare ? right : exprs [ static_cast < size_t > ( right.a ) ];
+
+		if ( inner.kind != op::VAR || inner.size != 4 || left.value < 0 || left.value >= marks.count ( ) || inner.value < 0 || inner.value >= marks.count ( ) )
+			continue;
+
+		if ( !marks [ static_cast < size_t > ( inner.value ) ] && vars [ static_cast < size_t > ( inner.value ) ].size == 4 && vars [ static_cast < size_t > ( inner.value ) ].kind == var_kind::PARAMETER )
+			marks [ static_cast < size_t > ( inner.value ) ] = 1;
+
+	}
+
 	for ( int32_t round = 0; sign_copies && round < 6; round++ ) {
 
 		bool changed = false;

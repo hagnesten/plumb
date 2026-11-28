@@ -182,3 +182,4 @@ bool decompiler::call_spoils = true;
 bool decompiler::spoil_numbers = true;
 bool decompiler::carry_selects = true;
 bool decompiler::shared_loads = true;
+bool decompiler::zero_extended_signs = true;
