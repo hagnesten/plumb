@@ -146,6 +146,7 @@ namespace decompiler {
 		int32_t count = 0;
 		term end = term::NONE;
 		int32_t condition = -1;
+		int32_t untested = -1;
 		int32_t taken = -1;
 		int32_t other = -1;
 		int32_t selector = -1;
@@ -292,6 +293,10 @@ namespace decompiler {
 		void guard_expressions ( );
 
 		void order_compares ( );
+
+		int32_t replace_same ( int32_t e, int32_t target, int32_t with, int32_t depth );
+
+		void reuse_tested ( );
 
 		void fold_divisions ( );
 

@@ -212,4 +212,6 @@ namespace decompiler {
 	extern bool zero_extended_signs;
 
 	extern bool source_first;
+
+	extern bool tested_vars;
 }

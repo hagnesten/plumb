@@ -184,3 +184,4 @@ bool decompiler::carry_selects = true;
 bool decompiler::shared_loads = true;
 bool decompiler::zero_extended_signs = true;
 bool decompiler::source_first = true;
+bool decompiler::tested_vars = true;

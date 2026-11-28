@@ -1560,6 +1560,9 @@ bool decompiler::builder::lift ( ) {
 	if ( constants_right )
 		order_compares ( );
 
+	if ( tested_vars )
+		reuse_tested ( );
+
 	return true;
 
 }
