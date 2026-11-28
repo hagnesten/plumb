@@ -983,6 +983,10 @@ void decompiler::emitter::return_line ( const block_code& item ) {
 			block_code direct = item;
 
 			direct.returned = seed.right;
+
+			if ( v == result_var && v < referenced.count ( ) )
+				referenced [ static_cast < size_t > ( v ) ] = 0;
+
 			return_line ( direct );
 
 			return;
