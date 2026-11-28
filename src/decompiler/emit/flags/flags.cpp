@@ -179,6 +179,8 @@ bool decompiler::base_first = true;
 
 bool decompiler::inner_bases = true;
 
+bool decompiler::folded_returns = true;
+
 bool decompiler::array_vars = true;
 
 bool decompiler::array_memsets = true;

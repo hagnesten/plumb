@@ -953,6 +953,44 @@ void decompiler::emitter::return_line ( const block_code& item ) {
 	int32_t no = -1;
 	bool shown = item.returned >= 0 && ( b.returns_value || item.end == term::TAIL );
 
+	if ( folded_returns && shown && item.end == term::RETURN && b.exprs [ static_cast < size_t > ( item.returned ) ].kind == op::VAR ) {
+
+		int64_t v = b.exprs [ static_cast < size_t > ( item.returned ) ].value;
+		int32_t found = -1;
+		int32_t line_at = -1;
+		int32_t writes = 0;
+
+		for ( const statement& line : b.statements ) {
+
+			if ( line.kind == stmt::ASSIGN && line.left >= 0 && b.exprs [ static_cast < size_t > ( line.left ) ].kind == op::VAR && b.exprs [ static_cast < size_t > ( line.left ) ].value == v )
+				writes++;
+
+		}
+
+		if ( v >= 0 && v < b.vars.count ( ) && b.vars [ static_cast < size_t > ( v ) ].kind == var_kind::REGISTER && writes == 1 && b.vars [ static_cast < size_t > ( v ) ].uses == 1 && find_init ( v, found, line_at ) && line_at == out.r->lines.count ( ) - 1 ) {
+
+			const statement& seed = b.statements [ static_cast < size_t > ( found ) ];
+			const line held = out.r->lines.back ( );
+
+			out.r->lines.pop ( );
+			out.r->text.resize ( static_cast < size_t > ( held.text ) );
+			out.r->spans.resize ( static_cast < size_t > ( held.first_span ) );
+			last_assign = -1;
+			last_assign_line = -1;
+			recent_assign.clear ( );
+			recent_line.clear ( );
+
+			block_code direct = item;
+
+			direct.returned = seed.right;
+			return_line ( direct );
+
+			return;
+
+		}
+
+	}
+
 	untruncate = false;
 
 	hoisted.clear ( );
