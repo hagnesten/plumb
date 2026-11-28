@@ -262,6 +262,19 @@ int32_t decompiler::builder::binary ( op kind, int32_t a, int32_t b, uint8_t siz
 
 	}
 
+	if ( !floating && sign_bit_tests && kind == op::AND && right.kind == op::CONST && right.value == 1 && left.kind == op::NOT && left.a >= 0 ) {
+
+		const expr& shifted = exprs [ static_cast < size_t > ( left.a ) ];
+
+		if ( shifted.kind == op::SHR && !( shifted.bits & SIGNED ) && shifted.a >= 0 && shifted.b >= 0 && exprs [ static_cast < size_t > ( shifted.b ) ].kind == op::CONST && exprs [ static_cast < size_t > ( shifted.b ) ].value == shifted.size * 8 - 1 && exprs [ static_cast < size_t > ( shifted.a ) ].size == shifted.size ) {
+
+			int32_t subject = shifted.a;
+			return make ( op::GE, size, subject, constant ( 0, exprs [ static_cast < size_t > ( subject ) ].size ), 0, SIGNED );
+
+		}
+
+	}
+
 	if ( !floating && right.kind == op::CONST ) {
 
 		if ( ( kind == op::AND || kind == op::MUL ) && right.value == 0 )

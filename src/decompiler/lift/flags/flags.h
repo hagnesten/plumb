@@ -214,4 +214,6 @@ namespace decompiler {
 	extern bool source_first;
 
 	extern bool tested_vars;
+
+	extern bool sign_bit_tests;
 }
