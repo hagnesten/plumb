@@ -220,4 +220,6 @@ namespace decompiler {
 	extern bool truncated_reads;
 
 	extern bool stack_structs;
+
+	extern bool copied_bools;
 }

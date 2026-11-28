@@ -1311,6 +1311,10 @@ int32_t decompiler::yields_value ( const analysis::database& db, const loader::b
 	state.fill ( static_cast < size_t > ( count ), 0 );
 	exits.fill ( static_cast < size_t > ( count ), 0 );
 	zeroed.fill ( static_cast < size_t > ( count ), 0 );
+
+	base::list < uint8_t > bool_copies;
+
+	bool_copies.fill ( static_cast < size_t > ( count ), 0 );
 	last_def.resize ( static_cast < size_t > ( count ) );
 	last_ins.resize ( static_cast < size_t > ( count ) );
 
@@ -1319,6 +1323,7 @@ int32_t decompiler::yields_value ( const analysis::database& db, const loader::b
 		const analysis::block& item = graph.blocks [ static_cast < size_t > ( i ) ];
 		uint64_t at = item.start;
 		bool any = false;
+		uint8_t flagged [ 16 ] = { };
 
 		while ( at < item.end ) {
 
@@ -1331,6 +1336,28 @@ int32_t decompiler::yields_value ( const analysis::database& db, const loader::b
 			uint32_t def = 0;
 
 			effects ( ins, long_mode, use, def );
+
+			bool copied_flag = copied_bools && ins.name == mnemonic::mov && ins.count == 2 && ins.operands [ 0 ].type == x86::kind::REG && ins.operands [ 0 ].reg == x86::EAX && ins.operands [ 1 ].type == x86::kind::REG && x86::register_size ( ins.operands [ 1 ].reg ) == 4 && x86::register_family ( ins.operands [ 1 ].reg ) >= 0 && x86::register_family ( ins.operands [ 1 ].reg ) < 16 && flagged [ x86::register_family ( ins.operands [ 1 ].reg ) ] == 2;
+			bool setter = static_cast < int32_t > ( ins.name ) >= static_cast < int32_t > ( mnemonic::seto ) && static_cast < int32_t > ( ins.name ) <= static_cast < int32_t > ( mnemonic::setg ) && ins.count >= 1 && ins.operands [ 0 ].type == x86::kind::REG && x86::register_size ( ins.operands [ 0 ].reg ) == 1;
+			int32_t written = ins.count >= 1 && ins.operands [ 0 ].type == x86::kind::REG ? x86::register_family ( ins.operands [ 0 ].reg ) : -1;
+
+			for ( int32_t f = 0; f < 16; f++ ) {
+
+				if ( ( def & ( 1u << f ) ) && f != written )
+					flagged [ f ] = 0;
+
+			}
+
+			if ( written >= 0 && written < 16 ) {
+
+				if ( zeroing ( ins ) )
+					flagged [ written ] = 1;
+				else if ( setter && !( ins.operands [ 0 ].reg >= x86::AH && ins.operands [ 0 ].reg < x86::ES ) )
+					flagged [ written ] = flagged [ written ] == 1 ? 2 : 0;
+				else if ( def & ( 1u << written ) )
+					flagged [ written ] = 0;
+
+			}
 
 			if ( cookie_keeps_result && ( def & 1u ) && ins.name == mnemonic::call && names ) {
 
@@ -1351,6 +1378,7 @@ int32_t decompiler::yields_value ( const analysis::database& db, const loader::b
 
 				last_def [ static_cast < size_t > ( i ) ] = ins;
 				state [ static_cast < size_t > ( i ) ] = 1;
+				bool_copies [ static_cast < size_t > ( i ) ] = copied_flag ? 1 : 0;
 
 			}
 
@@ -1382,7 +1410,7 @@ int32_t decompiler::yields_value ( const analysis::database& db, const loader::b
 			return static_cast < int32_t > ( verdict [ static_cast < size_t > ( block ) ] );
 
 		const x86::instruction& ins = last_def [ static_cast < size_t > ( block ) ];
-		int32_t width = ins.name != mnemonic::call ? def_width ( ins, zeroed [ static_cast < size_t > ( block ) ] != 0 ) + 16 : callee_width ( db, file, names, call_target ( ins ), long_mode, depth );
+		int32_t width = ins.name != mnemonic::call ? ( bool_copies [ static_cast < size_t > ( block ) ] ? 3 : def_width ( ins, zeroed [ static_cast < size_t > ( block ) ] != 0 ) ) + 16 : callee_width ( db, file, names, call_target ( ins ), long_mode, depth );
 
 		verdict [ static_cast < size_t > ( block ) ] = static_cast < int8_t > ( width );
 
