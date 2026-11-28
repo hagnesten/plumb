@@ -1014,15 +1014,42 @@ void decompiler::builder::narrow_byte_params ( uint8_t width ) {
 
 	}
 
-	for ( expr& node : exprs ) {
+	base::list < uint8_t > extended;
+
+	sign_extended ( extended );
+
+	for ( int32_t at = 0; at < exprs.count ( ); at++ ) {
+
+		expr& node = exprs [ static_cast < size_t > ( at ) ];
 
 		if ( node.kind != op::CAST || node.size != width || node.a < 0 )
 			continue;
 
 		const expr inner = exprs [ static_cast < size_t > ( node.a ) ];
 
-		if ( inner.kind == op::VAR && inner.value >= 0 && inner.value < total && state [ static_cast < size_t > ( inner.value ) ] )
+		if ( inner.kind == op::VAR && inner.value >= 0 && inner.value < total && state [ static_cast < size_t > ( inner.value ) ] ) {
+
+			bool truncated = node.size == 4 && !( node.bits & ( SIGNED | UNSIGNED ) ) && inner.first_arg == 0 && !extended [ static_cast < size_t > ( at ) ];
+
 			node = inner;
+
+			if ( truncated && truncated_reads )
+				node.first_arg = 3;
+
+		}
+
+	}
+
+}
+
+void decompiler::builder::sign_extended ( base::list < uint8_t >& marks ) const {
+
+	marks.fill ( static_cast < size_t > ( exprs.count ( ) ), 0 );
+
+	for ( const expr& node : exprs ) {
+
+		if ( node.kind == op::CAST && ( node.bits & SIGNED ) && node.a >= 0 && node.a < exprs.count ( ) )
+			marks [ static_cast < size_t > ( node.a ) ] = 1;
 
 	}
 
@@ -1486,7 +1513,13 @@ void decompiler::builder::narrow_webs ( ) {
 
 	}
 
-	for ( expr& node : exprs ) {
+	base::list < uint8_t > extended;
+
+	sign_extended ( extended );
+
+	for ( int32_t at = 0; at < exprs.count ( ); at++ ) {
+
+		expr& node = exprs [ static_cast < size_t > ( at ) ];
 
 		if ( node.kind != op::CAST || node.a < 0 )
 			continue;
@@ -1497,8 +1530,12 @@ void decompiler::builder::narrow_webs ( ) {
 			continue;
 
 		uint8_t bits = node.bits;
+		bool truncated = node.size == 4 && !( bits & ( SIGNED | UNSIGNED ) ) && inner.first_arg == 0 && !extended [ static_cast < size_t > ( at ) ];
 
 		node = inner;
+
+		if ( truncated && truncated_reads )
+			node.first_arg = 3;
 
 		if ( bits & ( SIGNED | UNSIGNED ) )
 			node.bits = static_cast < uint8_t > ( ( node.bits & ~( SIGNED | UNSIGNED ) ) | ( bits & ( SIGNED | UNSIGNED ) ) );

@@ -94,6 +94,23 @@ bool decompiler::emitter::array_element ( int32_t v, uint8_t size, uint8_t bits,
 	return true;
 
 }
+bool decompiler::emitter::widened_var ( int32_t var, uint8_t size, uint8_t outer ) const {
+
+	if ( outer != 8 || size != 4 || var < 0 || var >= b.vars.count ( ) || !b.long_mode )
+		return false;
+
+	const variable& item = b.vars [ static_cast < size_t > ( var ) ];
+
+	if ( item.kind != var_kind::PARAMETER || item.size != 4 || ( item.bits & ( UNSIGNED | FLOATING | POINTER ) ) )
+		return false;
+
+	if ( var < b.var_types.count ( ) && !b.var_types [ static_cast < size_t > ( var ) ].empty ( ) )
+		return false;
+
+	return var >= element.count ( ) || !element [ static_cast < size_t > ( var ) ];
+
+}
+
 bool decompiler::emitter::slot_part ( int32_t e ) const {
 
 	if ( e < 0 )

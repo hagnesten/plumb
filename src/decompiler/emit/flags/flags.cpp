@@ -290,3 +290,5 @@ bool decompiler::flow_loads = true;
 bool decompiler::flow_index = true;
 
 bool decompiler::last_call_names = true;
+
+bool decompiler::zero_widened_vars = true;

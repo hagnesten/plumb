@@ -556,8 +556,22 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 			}
 
+			bool widened = zero_widened_vars && item.first_arg == 3 && !no_casts && ( outer_kind == op::MUL || outer_kind == op::ADD || outer_kind == op::SUB || outer_kind == op::SHL || outer_kind == op::AND || outer_kind == op::OR ) && widened_var ( var, item.size, outer_size );
+
+			if ( widened ) {
+
+				if ( parent > 14 )
+					out.put ( L"(" );
+
+				out.put ( L"(unsigned int)", syntax::TYPE );
+
+			}
+
 			var_name ( var, name );
 			out.put ( name, b.vars [ static_cast < size_t > ( var ) ].kind == var_kind::PARAMETER ? syntax::PARAMETER : syntax::LOCAL );
+
+			if ( widened && parent > 14 )
+				out.put ( L")" );
 
 			break;
 
@@ -1239,6 +1253,21 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 				type_name ( item.size, item.bits, false );
 				out.put ( L")" );
 				out.put ( L"(int)", syntax::TYPE );
+				value ( item.a, 14 );
+
+				if ( parent > 14 )
+					out.put ( L")" );
+
+				break;
+
+			}
+
+			if ( !shown && zero_widened_vars && !no_casts && !float_change && inner.kind == op::VAR && !( item.bits & SIGNED ) && ( outer_kind == op::MUL || outer_kind == op::ADD || outer_kind == op::SUB || outer_kind == op::SHL || outer_kind == op::AND || outer_kind == op::OR ) && widened_var ( static_cast < int32_t > ( inner.value ), item.size, outer_size ) ) {
+
+				if ( parent > 14 )
+					out.put ( L"(" );
+
+				out.put ( L"(unsigned int)", syntax::TYPE );
 				value ( item.a, 14 );
 
 				if ( parent > 14 )

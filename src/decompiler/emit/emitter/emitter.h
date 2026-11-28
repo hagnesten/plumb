@@ -201,6 +201,8 @@ namespace decompiler {
 
 		bool slot_part ( int32_t e ) const;
 
+		bool widened_var ( int32_t var, uint8_t size, uint8_t outer ) const;
+
 		void index_number ( int64_t amount );
 
 		int32_t pointer_step ( int32_t e ) const;

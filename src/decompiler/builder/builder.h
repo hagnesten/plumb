@@ -318,6 +318,8 @@ namespace decompiler {
 
 		void narrow_webs ( );
 
+		void sign_extended ( base::list < uint8_t >& marks ) const;
+
 		void narrow_byte_params ( uint8_t width );
 
 		void narrow_floats ( );

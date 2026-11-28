@@ -216,4 +216,6 @@ namespace decompiler {
 	extern bool tested_vars;
 
 	extern bool sign_bit_tests;
+
+	extern bool truncated_reads;
 }

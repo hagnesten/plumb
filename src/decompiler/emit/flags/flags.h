@@ -368,4 +368,6 @@ namespace decompiler {
 
 	extern bool last_call_names;
 
+	extern bool zero_widened_vars;
+
 }
