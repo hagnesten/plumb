@@ -181,6 +181,10 @@ bool decompiler::inner_bases = true;
 
 bool decompiler::folded_returns = true;
 
+bool decompiler::widened_param_types = true;
+
+bool decompiler::derived_unsigned = true;
+
 bool decompiler::array_vars = true;
 
 bool decompiler::array_memsets = true;

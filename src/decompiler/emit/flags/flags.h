@@ -258,6 +258,10 @@ namespace decompiler {
 
 	extern bool folded_returns;
 
+	extern bool widened_param_types;
+
+	extern bool derived_unsigned;
+
 	extern bool array_vars;
 
 	extern bool array_memsets;

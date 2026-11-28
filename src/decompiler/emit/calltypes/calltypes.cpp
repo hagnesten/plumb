@@ -264,6 +264,23 @@ void decompiler::infer_call_types ( builder& b, base::list < base::text >& out )
 
 			const expr& left = b.exprs [ static_cast < size_t > ( item.left ) ];
 			const expr& right = b.exprs [ static_cast < size_t > ( item.right ) ];
+			bool narrow_copy = right.kind == op::VAR && right.size == 4 && left.size == 8;
+
+			if ( widened_param_types && left.kind == op::VAR && narrow_copy ) {
+
+				int32_t into = static_cast < int32_t > ( left.value );
+				int32_t from = static_cast < int32_t > ( right.value );
+
+				if ( into >= 0 && from >= 0 && into < out.count ( ) && from < out.count ( ) && out [ static_cast < size_t > ( from ) ].empty ( ) && !out [ static_cast < size_t > ( into ) ].empty ( ) && b.vars [ static_cast < size_t > ( from ) ].kind == var_kind::PARAMETER && b.vars [ static_cast < size_t > ( from ) ].position >= 0 && b.vars [ static_cast < size_t > ( from ) ].position < 4 && b.vars [ static_cast < size_t > ( into ) ].size == 8 ) {
+
+					out [ static_cast < size_t > ( from ) ].set ( out [ static_cast < size_t > ( into ) ].get ( ) );
+					moved = true;
+
+				}
+
+				continue;
+
+			}
 
 			if ( left.kind != op::VAR || right.kind != op::VAR )
 				continue;
