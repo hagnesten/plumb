@@ -1308,7 +1308,7 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 			};
 
 			const expr& test = b.exprs [ static_cast < size_t > ( item.a ) ];
-			bool zero_test = ( test.kind == op::EQ || test.kind == op::NE ) && test.b >= 0 && b.exprs [ static_cast < size_t > ( test.b ) ].kind == op::CONST && b.exprs [ static_cast < size_t > ( test.b ) ].value == 0 && !( test.bits & FLOATING );
+			bool zero_test = item.first_arg != 2 && ( test.kind == op::EQ || test.kind == op::NE ) && test.b >= 0 && b.exprs [ static_cast < size_t > ( test.b ) ].kind == op::CONST && b.exprs [ static_cast < size_t > ( test.b ) ].value == 0 && !( test.bits & FLOATING );
 			bool swap = zero_test && test.kind == op::EQ;
 
 			if ( zero_test )

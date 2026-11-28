@@ -204,4 +204,6 @@ namespace decompiler {
 	extern bool call_spoils;
 
 	extern bool spoil_numbers;
+
+	extern bool carry_selects;
 }

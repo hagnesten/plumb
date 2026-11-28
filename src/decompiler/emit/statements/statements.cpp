@@ -483,7 +483,9 @@ void decompiler::emitter::statement_line ( const statement& item ) {
 				bool keep_no = no_arm.kind == op::VAR && no_arm.value == left.value;
 				bool keep_yes = yes_arm.kind == op::VAR && yes_arm.value == left.value;
 
-				if ( split_selects && !keep_no && !keep_yes && !b.same ( right.b, right.c ) ) {
+				bool carried = right.first_arg == 2 && yes_arm.kind == op::CONST && no_arm.kind == op::CONST && !( yes_arm.value == -1 && no_arm.value == 0 ) && !( truncate ( yes_arm.value, yes_arm.size ) == truncate ( -1, yes_arm.size ) && no_arm.value == 0 );
+
+				if ( split_selects && !keep_no && !keep_yes && !b.same ( right.b, right.c ) && !carried ) {
 
 					value ( item.left, 0 );
 					out.put ( L" = ", syntax::OPERATOR );

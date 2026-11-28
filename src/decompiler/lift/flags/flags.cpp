@@ -180,3 +180,4 @@ bool decompiler::constants_right = true;
 bool decompiler::home_spills = true;
 bool decompiler::call_spoils = true;
 bool decompiler::spoil_numbers = true;
+bool decompiler::carry_selects = true;

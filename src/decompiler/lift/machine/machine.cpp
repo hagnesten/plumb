@@ -1576,6 +1576,7 @@ int32_t decompiler::machine::select_fold ( op kind, int32_t left, int32_t right,
 	int32_t made = k.make ( op::TERNARY, size, test, k.constant ( then_value, size ) );
 
 	k.exprs [ static_cast < size_t > ( made ) ].c = k.constant ( else_value, size );
+	k.exprs [ static_cast < size_t > ( made ) ].first_arg = chosen.first_arg;
 	k.deepen ( made );
 
 	return made;
@@ -2227,6 +2228,10 @@ void decompiler::machine::step ( const x86::instruction& ins, uint32_t live_afte
 				int32_t chosen = k.make ( op::TERNARY, size, test, k.constant ( -1, size ) );
 
 				k.exprs [ static_cast < size_t > ( chosen ) ].c = k.constant ( 0, size );
+
+				if ( carry_selects )
+					k.exprs [ static_cast < size_t > ( chosen ) ].first_arg = 2;
+
 				k.deepen ( chosen );
 				write ( ins, 0, chosen );
 				set_flags ( 3, chosen, -1, size );
