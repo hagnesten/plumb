@@ -1046,6 +1046,13 @@ int64_t decompiler::entry_arguments ( const analysis::database& db, uint64_t fun
 	defs.fill ( static_cast < size_t > ( count ), 0 );
 	live.fill ( static_cast < size_t > ( count ), 0 );
 
+	base::list < uint32_t > step_use;
+	base::list < uint32_t > step_def;
+	base::list < uint8_t > step_pure;
+	base::list < int32_t > step_end;
+
+	step_end.fill ( static_cast < size_t > ( count ), 0 );
+
 	auto passed = [ & ] ( const x86::instruction& ins ) {
 
 		uint64_t target = call_target ( ins );
@@ -1077,6 +1084,7 @@ int64_t decompiler::entry_arguments ( const analysis::database& db, uint64_t fun
 		uint64_t at = item.start;
 		uint32_t use = 0;
 		uint32_t def = 0;
+		uint32_t written = 0;
 
 		while ( at < item.end ) {
 
@@ -1106,15 +1114,30 @@ int64_t decompiler::entry_arguments ( const analysis::database& db, uint64_t fun
 
 			}
 
-			if ( ins.name == mnemonic::call || ( ins.control == x86::flow::JUMP && item.out_count == 0 && ins.next ( ) >= item.end ) )
+			if ( ins.name == mnemonic::call || ( ins.control == x86::flow::JUMP && item.out_count == 0 && ins.next ( ) >= item.end ) ) {
+
 				u |= passed ( ins );
 
+				if ( dead_copy_params && !floats )
+					u |= written;
+
+				written = 0;
+
+			} else
+				written |= d & ( ( 1u << 1 ) | ( 1u << 2 ) | ( 1u << 8 ) | ( 1u << 9 ) );
+
+			bool pure = dead_copy_params && ( ins.name == mnemonic::mov || ins.name == mnemonic::movzx || ins.name == mnemonic::movsx || ins.name == mnemonic::movsxd || ins.name == mnemonic::lea ) && ins.count == 2 && ins.operands [ 0 ].type == x86::kind::REG && ( d & 0xFFFFu ) == d && d;
+
+			step_use.push ( u );
+			step_def.push ( d );
+			step_pure.push ( pure ? 1 : 0 );
 			use |= u & ~def;
 			def |= d;
 			at = ins.next ( );
 
 		}
 
+		step_end [ static_cast < size_t > ( i ) ] = step_use.count ( );
 		uses [ static_cast < size_t > ( i ) ] = use;
 		defs [ static_cast < size_t > ( i ) ] = def;
 
@@ -1132,7 +1155,19 @@ int64_t decompiler::entry_arguments ( const analysis::database& db, uint64_t fun
 			for ( int32_t e = 0; e < item.out_count; e++ )
 				out |= live [ static_cast < size_t > ( graph.edges [ static_cast < size_t > ( item.first_out + e ) ].to ) ];
 
-			uint32_t in = uses [ static_cast < size_t > ( i ) ] | ( out & ~defs [ static_cast < size_t > ( i ) ] );
+			uint32_t in = out;
+			int32_t begin = i ? step_end [ static_cast < size_t > ( i - 1 ) ] : 0;
+
+			for ( int32_t k = step_end [ static_cast < size_t > ( i ) ] - 1; k >= begin; k-- ) {
+
+				uint32_t d = step_def [ static_cast < size_t > ( k ) ];
+
+				if ( step_pure [ static_cast < size_t > ( k ) ] && !( d & in ) )
+					continue;
+
+				in = ( in & ~d ) | step_use [ static_cast < size_t > ( k ) ];
+
+			}
 
 			if ( in != live [ static_cast < size_t > ( i ) ] ) {
 

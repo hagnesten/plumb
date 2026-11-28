@@ -50,8 +50,9 @@ void decompiler::web_state::uses_in ( int32_t e, const uint64_t* reaching, base:
 	if ( node.kind == op::VAR && node.value == var ) {
 
 		int32_t first = -1;
+		int32_t reach = spoil >= 0 && node.first_arg != 1 ? spoil_end : defs.count ( ) + 1;
 
-		for ( int32_t d = 0; d < defs.count ( ) + 1; d++ ) {
+		for ( int32_t d = 0; d < reach; d++ ) {
 
 			if ( !( reaching [ d / 64 ] & ( 1ull << ( d % 64 ) ) ) )
 				continue;
@@ -62,18 +63,6 @@ void decompiler::web_state::uses_in ( int32_t e, const uint64_t* reaching, base:
 				join ( first, d );
 
 		}
-
-		if ( first < 0 && spoil >= 0 && ( reaching [ spoil / 64 ] & ( 1ull << ( spoil % 64 ) ) ) ) {
-
-			first = spoil;
-
-			if ( spoil_at && ( !spoil_born || spoil_at < spoil_born ) )
-				spoil_born = spoil_at;
-
-		}
-
-		if ( spoil >= 0 && node.first_arg == 1 && ( first < 0 || first == spoil ) )
-			first = 0;
 
 		if ( first < 0 )
 			first = 0;
@@ -136,42 +125,64 @@ void decompiler::web_state::run ( ) {
 	bool parameter = b.vars [ static_cast < size_t > ( var ) ].kind == var_kind::PARAMETER;
 	int32_t family = b.vars [ static_cast < size_t > ( var ) ].family;
 	bool volatile_family = call_spoils && ( family == 1 || family == 2 || ( family >= 8 && family <= 11 ) ) && ( b.vars [ static_cast < size_t > ( var ) ].kind == var_kind::REGISTER || parameter );
-	bool any_spoil = false;
+	int32_t blocks = b.code.count ( );
+	base::list < int32_t > spoil_of_statement;
+	base::list < int32_t > spoil_of_block;
+	base::list < uint64_t > spoil_address;
 
 	spoil = -1;
-	spoil_at = 0;
-	spoil_born = 0;
-	spoils_at.clear ( );
-	spoils_at.fill ( b.statements.size ( ), 0 );
+	spoil_end = -1;
+	spoil_of_statement.fill ( b.statements.size ( ), 0 );
+	spoil_of_block.fill ( static_cast < size_t > ( blocks ), 0 );
 
-	if ( volatile_family ) {
+	if ( volatile_family && defs.count ( ) <= 4000 ) {
 
-		for ( int32_t s = 0; s < b.statements.count ( ); s++ ) {
+		int32_t next = defs.count ( ) + 1;
 
-			const statement& line = b.statements [ static_cast < size_t > ( s ) ];
+		for ( int32_t k = 0; k < blocks && next < 8000; k++ ) {
 
-			if ( line.kind == stmt::NOP || line.kind == stmt::ASM || defines ( line ) )
-				continue;
+			const block_code& block = b.code [ static_cast < size_t > ( k ) ];
 
-			if ( has_call ( b, line.right, 0 ) || ( line.left >= 0 && has_call ( b, line.left, 0 ) ) ) {
+			for ( int32_t s = block.first; s < block.first + block.count && s < b.statements.count ( ); s++ ) {
 
-				spoils_at [ static_cast < size_t > ( s ) ] = 1;
-				any_spoil = true;
+				const statement& line = b.statements [ static_cast < size_t > ( s ) ];
+
+				if ( line.kind == stmt::NOP || line.kind == stmt::ASM || defines ( line ) )
+					continue;
+
+				if ( has_call ( b, line.right, 0 ) || ( line.left >= 0 && has_call ( b, line.left, 0 ) ) ) {
+
+					spoil_of_statement [ static_cast < size_t > ( s ) ] = next++;
+					spoil_address.push ( line.origin ? line.origin : line.address );
+
+				}
+
+			}
+
+			if ( has_call ( b, block.condition, 0 ) ) {
+
+				spoil_of_block [ static_cast < size_t > ( k ) ] = next++;
+				spoil_address.push ( b.graph.blocks [ static_cast < size_t > ( k ) ].end - 1 );
 
 			}
 
 		}
 
+		if ( next > defs.count ( ) + 1 ) {
+
+			spoil = defs.count ( ) + 1;
+			spoil_end = next;
+
+		}
+
 	}
+
+	bool any_spoil = spoil >= 0;
 
 	if ( defs.count ( ) < ( any_spoil ? ( parameter ? 0 : 1 ) : ( parameter ? 1 : 2 ) ) || defs.count ( ) > 4000 )
 		return;
 
-	int32_t total = defs.count ( ) + 1 + ( any_spoil ? 1 : 0 );
-	int32_t blocks = b.code.count ( );
-
-	if ( any_spoil )
-		spoil = total - 1;
+	int32_t total = any_spoil ? spoil_end : defs.count ( ) + 1;
 
 	words = ( total + 63 ) / 64;
 	parent.clear ( );
@@ -195,13 +206,13 @@ void decompiler::web_state::run ( ) {
 
 			if ( b.statements [ static_cast < size_t > ( s ) ].kind != stmt::NOP && def_of_statement [ static_cast < size_t > ( s ) ] > 0 )
 				last_def [ static_cast < size_t > ( k ) ] = def_of_statement [ static_cast < size_t > ( s ) ];
-			else if ( spoil >= 0 && spoils_at [ static_cast < size_t > ( s ) ] )
-				last_def [ static_cast < size_t > ( k ) ] = spoil;
+			else if ( spoil_of_statement [ static_cast < size_t > ( s ) ] > 0 )
+				last_def [ static_cast < size_t > ( k ) ] = spoil_of_statement [ static_cast < size_t > ( s ) ];
 
 		}
 
-		if ( spoil >= 0 && has_call ( b, block.condition, 0 ) )
-			last_def [ static_cast < size_t > ( k ) ] = spoil;
+		if ( spoil_of_block [ static_cast < size_t > ( k ) ] > 0 )
+			last_def [ static_cast < size_t > ( k ) ] = spoil_of_block [ static_cast < size_t > ( k ) ];
 
 	}
 
@@ -278,8 +289,6 @@ void decompiler::web_state::run ( ) {
 		for ( int32_t w = 0; w < words; w++ )
 			reaching [ static_cast < size_t > ( w ) ] = in [ static_cast < size_t > ( k * words + w ) ];
 
-		spoil_at = 0;
-
 		for ( int32_t s = block.first; s < block.first + block.count && s < b.statements.count ( ); s++ ) {
 
 			const statement& line = b.statements [ static_cast < size_t > ( s ) ];
@@ -294,13 +303,14 @@ void decompiler::web_state::run ( ) {
 
 				uses_in ( line.left, reaching.data ( ), seen );
 
-				if ( spoil >= 0 && spoils_at [ static_cast < size_t > ( s ) ] ) {
+				int32_t spoiled = spoil_of_statement [ static_cast < size_t > ( s ) ];
+
+				if ( spoiled > 0 ) {
 
 					for ( int32_t w = 0; w < words; w++ )
 						reaching [ static_cast < size_t > ( w ) ] = 0;
 
-					reaching [ static_cast < size_t > ( spoil / 64 ) ] = 1ull << ( spoil % 64 );
-					spoil_at = line.origin ? line.origin : line.address;
+					reaching [ static_cast < size_t > ( spoiled / 64 ) ] = 1ull << ( spoiled % 64 );
 
 				}
 
@@ -357,10 +367,29 @@ void decompiler::web_state::run ( ) {
 
 	}
 
-	bool spoil_used = false;
+	base::list < uint8_t > used_root;
+	base::list < uint8_t > real_root;
+	base::list < uint64_t > root_born;
+
+	used_root.fill ( static_cast < size_t > ( total ), 0 );
+	real_root.fill ( static_cast < size_t > ( total ), 0 );
+	root_born.fill ( static_cast < size_t > ( total ), 0 );
 
 	for ( int32_t d : use_def )
-		spoil_used = spoil_used || ( spoil >= 0 && find ( d ) == find ( spoil ) );
+		used_root [ static_cast < size_t > ( find ( d ) ) ] = 1;
+
+	for ( int32_t d = 0; d < defs.count ( ) + 1; d++ )
+		real_root [ static_cast < size_t > ( find ( d ) ) ] = 1;
+
+	for ( int32_t d = spoil >= 0 ? spoil : total; d < total; d++ ) {
+
+		size_t root = static_cast < size_t > ( find ( d ) );
+		uint64_t at = spoil_address [ static_cast < size_t > ( d - spoil ) ];
+
+		if ( at && ( !root_born [ root ] || at < root_born [ root ] ) )
+			root_born [ root ] = at;
+
+	}
 
 	for ( int32_t d = 1; d < total; d++ ) {
 
@@ -369,7 +398,7 @@ void decompiler::web_state::run ( ) {
 		if ( class_var [ static_cast < size_t > ( root ) ] >= 0 )
 			continue;
 
-		if ( d == spoil && !spoil_used )
+		if ( !real_root [ static_cast < size_t > ( root ) ] && !used_root [ static_cast < size_t > ( root ) ] )
 			continue;
 
 		if ( !kept ) {
@@ -392,8 +421,9 @@ void decompiler::web_state::run ( ) {
 
 		}
 
-		if ( d == spoil && spoil_born && spoil_numbers )
-			copy.born = spoil_born;
+		if ( !real_root [ static_cast < size_t > ( root ) ] && root_born [ static_cast < size_t > ( root ) ] && spoil_numbers )
+			copy.born = root_born [ static_cast < size_t > ( root ) ];
+
 		class_var [ static_cast < size_t > ( root ) ] = b.vars.count ( );
 		b.vars.push ( copy );
 
