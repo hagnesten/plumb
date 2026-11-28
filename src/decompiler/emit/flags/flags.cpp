@@ -185,6 +185,8 @@ bool decompiler::widened_param_types = true;
 
 bool decompiler::derived_unsigned = true;
 
+bool decompiler::derived_widths = true;
+
 bool decompiler::array_vars = true;
 
 bool decompiler::array_memsets = true;

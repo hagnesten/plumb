@@ -762,11 +762,20 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 				}
 
 				bool derived_pointer = false;
-				const wchar_t* derived_text = derived_unsigned && passed.kind == op::CONST && !( passed.bits & POINTER ) && passed.value > 0 && target && b.long_mode && !callee_unsigned ( target, i ) && !shape_ok ? derived_param ( target, i, derived_pointer ) : nullptr;
+				const wchar_t* derived_text = derived_unsigned && passed.kind == op::CONST && !( passed.bits & POINTER ) && passed.value >= 0 && target && b.long_mode && !callee_unsigned ( target, i ) && !shape_ok ? derived_param ( target, i, derived_pointer ) : nullptr;
 
-				if ( derived_text && !derived_pointer && ( base::same_text ( derived_text, L"SIZE_T" ) || base::same_text ( derived_text, L"size_t" ) || base::same_text ( derived_text, L"unsigned __int64" ) || base::same_text ( derived_text, L"ULONG_PTR" ) || base::same_text ( derived_text, L"DWORD64" ) || base::same_text ( derived_text, L"UINT_PTR" ) ) ) {
+				if ( derived_text && !derived_pointer && passed.value > 0 && ( base::same_text ( derived_text, L"SIZE_T" ) || base::same_text ( derived_text, L"size_t" ) || base::same_text ( derived_text, L"unsigned __int64" ) || base::same_text ( derived_text, L"ULONG_PTR" ) || base::same_text ( derived_text, L"DWORD64" ) || base::same_text ( derived_text, L"UINT_PTR" ) ) ) {
 
 					number ( passed.value, 8, passed.value > 9, true );
+					bare_unsigned = false;
+
+					continue;
+
+				}
+
+				if ( derived_text && derived_widths && passed.size <= 8 && ( derived_pointer || base::same_text ( derived_text, L"__int64" ) ) ) {
+
+					number ( passed.value, 8, !simple_constant ( passed.value ), false );
 					bare_unsigned = false;
 
 					continue;

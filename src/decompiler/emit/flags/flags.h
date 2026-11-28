@@ -262,6 +262,8 @@ namespace decompiler {
 
 	extern bool derived_unsigned;
 
+	extern bool derived_widths;
+
 	extern bool array_vars;
 
 	extern bool array_memsets;
