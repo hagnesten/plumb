@@ -203,6 +203,8 @@ namespace decompiler {
 
 		bool widened_var ( int32_t var, uint8_t size, uint8_t outer ) const;
 
+		bool struct_member ( int32_t address, int32_t size, bool load );
+
 		void index_number ( int64_t amount );
 
 		int32_t pointer_step ( int32_t e ) const;

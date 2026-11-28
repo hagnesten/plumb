@@ -653,7 +653,64 @@ bool decompiler::emitter::indexed_element ( const expr& item ) {
 	return false;
 
 }
+bool decompiler::emitter::struct_member ( int32_t address, int32_t size, bool load ) {
+
+	if ( address < 0 )
+		return false;
+
+	const expr& where = b.exprs [ static_cast < size_t > ( address ) ];
+	int32_t var = -1;
+	int64_t k = 0;
+
+	if ( where.kind == op::ADDRESS && where.a < 0 )
+		var = static_cast < int32_t > ( where.value );
+	else if ( where.kind == op::ADD && where.a >= 0 && where.b >= 0 && b.exprs [ static_cast < size_t > ( where.a ) ].kind == op::ADDRESS && b.exprs [ static_cast < size_t > ( where.a ) ].a < 0 && b.exprs [ static_cast < size_t > ( where.b ) ].kind == op::CONST ) {
+
+		var = static_cast < int32_t > ( b.exprs [ static_cast < size_t > ( where.a ) ].value );
+		k = b.exprs [ static_cast < size_t > ( where.b ) ].value;
+
+	}
+
+	int32_t kind = b.slot_kind ( var );
+
+	if ( kind < 0 || ( !load && !k ) )
+		return false;
+
+	int32_t index = 0;
+	const slot_field* field = slot_field_at ( kind, k, load ? size : 0, index );
+
+	if ( !field )
+		return false;
+
+	wchar_t name [ 64 ];
+
+	var_name ( var, name );
+
+	bool decays = !load && field->count > 1 && !index;
+
+	if ( !load && !decays )
+		out.put ( L"&", syntax::OPERATOR );
+
+	out.put ( name, syntax::LOCAL );
+	out.put ( L"." );
+	out.put ( field->name );
+
+	if ( field->count > 1 && !decays ) {
+
+		out.put ( L"[" );
+		out.put ( base::writer ( ).number ( index ).text ( ), syntax::NUMBER );
+		out.put ( L"]" );
+
+	}
+
+	return true;
+
+}
+
 void decompiler::emitter::lvalue_or_load ( const expr& item, int32_t parent ) {
+
+	if ( struct_member ( item.a, item.size, true ) )
+		return;
 
 	if ( indexed_element ( item ) )
 		return;

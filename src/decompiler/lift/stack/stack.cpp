@@ -4,6 +4,7 @@
 #include "decompiler/lift/intrinsics/intrinsics.h"
 #include "decompiler/lift/yields/yields.h"
 #include "decompiler/apis/apis.h"
+#include "decompiler/winstructs/winstructs.h"
 #include "decompiler/literals/literals.h"
 #include "x86/decoder/decoder.h"
 #include "x86/printer/printer.h"
@@ -87,6 +88,159 @@ void decompiler::builder::merge_stack_slots ( ) {
 			target.bits = POINTER;
 
 		}
+
+	}
+
+	for ( statement& line : statements ) {
+
+		if ( line.kind == stmt::ASSIGN && line.left >= 0 && exprs [ static_cast < size_t > ( line.left ) ].kind == op::LOAD )
+			line.kind = stmt::STORE;
+
+	}
+
+}
+
+int32_t decompiler::builder::slot_kind ( int32_t var ) const {
+
+	return var >= 0 && var < slot_kinds.count ( ) ? slot_kinds [ static_cast < size_t > ( var ) ] : -1;
+
+}
+
+void decompiler::builder::struct_slots ( ) {
+
+	slot_kinds.clear ( );
+	slot_kinds.fill ( vars.size ( ), -1 );
+
+	if ( !stack_structs || !names || !long_mode )
+		return;
+
+	int32_t total = vars.count ( );
+	bool any = false;
+	c_prototype* shape = new c_prototype ( );
+
+	for ( int32_t i = 0; i < exprs.count ( ); i++ ) {
+
+		const expr node = exprs [ static_cast < size_t > ( i ) ];
+
+		if ( node.kind != op::CALL || !node.value || !node.arg_count )
+			continue;
+
+		wchar_t callee [ 200 ];
+		const wchar_t* api = names->prototype ( static_cast < uint64_t > ( node.value ) );
+
+		if ( !api && names->name ( static_cast < uint64_t > ( node.value ), true, callee, 200 ) )
+			api = api_prototype ( callee );
+
+		base::writer problem;
+
+		if ( !api || !parse_prototype ( api, long_mode, *shape, problem ) )
+			continue;
+
+		for ( int32_t k = 0; k < node.arg_count && k < shape->count; k++ ) {
+
+			int32_t kind = slot_struct_for ( shape->types [ k ] );
+
+			if ( kind < 0 )
+				continue;
+
+			const expr& passed = exprs [ static_cast < size_t > ( args [ static_cast < size_t > ( node.first_arg + k ) ] ) ];
+
+			if ( passed.kind != op::ADDRESS || passed.a >= 0 || passed.value < 0 || passed.value >= total || vars [ static_cast < size_t > ( passed.value ) ].kind != var_kind::STACK )
+				continue;
+
+			if ( slot_kinds [ static_cast < size_t > ( passed.value ) ] < 0 ) {
+
+				slot_kinds [ static_cast < size_t > ( passed.value ) ] = kind;
+				any = true;
+
+			}
+
+		}
+
+	}
+
+	delete shape;
+
+	if ( !any )
+		return;
+
+	base::list < int32_t > owner;
+
+	owner.fill ( static_cast < size_t > ( total ), -1 );
+
+	for ( int32_t v = 0; v < total; v++ ) {
+
+		int32_t kind = slot_kinds [ static_cast < size_t > ( v ) ];
+		const slot_struct* layout_of = slot_struct_at ( kind );
+
+		if ( !layout_of )
+			continue;
+
+		int64_t start = vars [ static_cast < size_t > ( v ) ].offset;
+
+		for ( int32_t w = 0; w < total; w++ ) {
+
+			const variable& part = vars [ static_cast < size_t > ( w ) ];
+
+			if ( part.kind == var_kind::STACK && part.offset >= start && part.offset < start + layout_of->size && slot_kinds [ static_cast < size_t > ( w ) ] < 0 )
+				owner [ static_cast < size_t > ( w ) ] = v;
+
+		}
+
+		owner [ static_cast < size_t > ( v ) ] = v;
+
+	}
+
+	int32_t count = exprs.count ( );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		const expr node = exprs [ static_cast < size_t > ( i ) ];
+
+		if ( ( node.kind != op::VAR && !( node.kind == op::ADDRESS && node.a < 0 ) ) || node.value < 0 || node.value >= total )
+			continue;
+
+		int32_t v = owner [ static_cast < size_t > ( node.value ) ];
+
+		if ( v < 0 || ( node.kind == op::ADDRESS && node.value == v ) )
+			continue;
+
+		int64_t k = vars [ static_cast < size_t > ( node.value ) ].offset - vars [ static_cast < size_t > ( v ) ].offset;
+		int32_t base = make ( op::ADDRESS, 8, -1, -1, v, POINTER );
+		int32_t where = base;
+
+		if ( k ) {
+
+			int32_t step = make ( op::CONST, 8, -1, -1, k, 0 );
+
+			where = make ( op::ADD, 8, base, step, 0, POINTER );
+
+		}
+
+		expr& target = exprs [ static_cast < size_t > ( i ) ];
+
+		if ( node.kind == op::VAR ) {
+
+			target.kind = op::LOAD;
+			target.a = where;
+			target.b = -1;
+			target.value = 0;
+			target.first_arg = 0;
+
+		} else {
+
+			const expr moved = exprs [ static_cast < size_t > ( where ) ];
+
+			target = moved;
+
+		}
+
+	}
+
+	for ( int32_t w = 0; w < total; w++ ) {
+
+		if ( owner [ static_cast < size_t > ( w ) ] >= 0 && owner [ static_cast < size_t > ( w ) ] != w )
+			vars [ static_cast < size_t > ( w ) ].size = 1;
 
 	}
 

@@ -1,6 +1,7 @@
 #include "decompiler/emit/vartypes/vartypes.h"
 #include "decompiler/emit/vectors/vectors.h"
 #include "decompiler/emit/flags/flags.h"
+#include "decompiler/winstructs/winstructs.h"
 #include "decompiler/lift/intrinsics/intrinsics.h"
 #include "decompiler/emit/sink/sink.h"
 #include "decompiler/literals/literals.h"
@@ -364,6 +365,14 @@ void decompiler::emitter::var_type ( int32_t index ) {
 	if ( index == b.va_var ) {
 
 		out.put ( L"va_list", syntax::TYPE );
+
+		return;
+
+	}
+
+	if ( const slot_struct* shape = slot_struct_at ( b.slot_kind ( index ) ) ) {
+
+		out.put ( shape->type, syntax::TYPE );
 
 		return;
 

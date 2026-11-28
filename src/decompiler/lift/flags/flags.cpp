@@ -187,3 +187,4 @@ bool decompiler::source_first = true;
 bool decompiler::tested_vars = true;
 bool decompiler::sign_bit_tests = true;
 bool decompiler::truncated_reads = true;
+bool decompiler::stack_structs = true;

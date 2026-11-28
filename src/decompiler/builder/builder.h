@@ -359,6 +359,12 @@ namespace decompiler {
 
 		void inner_addresses ( );
 
+		void struct_slots ( );
+
+		base::list < int32_t > slot_kinds;
+
+		int32_t slot_kind ( int32_t var ) const;
+
 		void detect_variadic ( );
 
 		base::list < base::text > call_names;

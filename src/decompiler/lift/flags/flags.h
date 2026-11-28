@@ -218,4 +218,6 @@ namespace decompiler {
 	extern bool sign_bit_tests;
 
 	extern bool truncated_reads;
+
+	extern bool stack_structs;
 }

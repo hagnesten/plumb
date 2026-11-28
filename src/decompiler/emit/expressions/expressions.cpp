@@ -1,6 +1,7 @@
 #include "decompiler/emit/expressions/expressions.h"
 #include "decompiler/emit/vectors/vectors.h"
 #include "decompiler/emit/flags/flags.h"
+#include "decompiler/winstructs/winstructs.h"
 #include "decompiler/lift/intrinsics/intrinsics.h"
 #include "decompiler/emit/sink/sink.h"
 #include "decompiler/literals/literals.h"
@@ -556,6 +557,24 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 			}
 
+			if ( b.slot_kind ( var ) >= 0 ) {
+
+				int32_t at_index = 0;
+				const slot_field* field = slot_field_at ( b.slot_kind ( var ), 0, item.size, at_index );
+
+				if ( field ) {
+
+					var_name ( var, name );
+					out.put ( name, syntax::LOCAL );
+					out.put ( L"." );
+					out.put ( field->name );
+
+					break;
+
+				}
+
+			}
+
 			bool widened = zero_widened_vars && item.first_arg == 3 && !no_casts && ( outer_kind == op::MUL || outer_kind == op::ADD || outer_kind == op::SUB || outer_kind == op::SHL || outer_kind == op::AND || outer_kind == op::OR ) && widened_var ( var, item.size, outer_size );
 
 			if ( widened ) {
@@ -733,6 +752,27 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 				if ( i )
 					out.put ( L", " );
+
+				if ( i == 2 && item.arg_count == 3 && passed.kind == op::CONST ) {
+
+					const expr& first = b.exprs [ static_cast < size_t > ( b.args [ static_cast < size_t > ( item.first_arg ) ] ) ];
+					const slot_struct* shape_of = first.kind == op::ADDRESS && first.a < 0 ? slot_struct_at ( b.slot_kind ( static_cast < int32_t > ( first.value ) ) ) : nullptr;
+
+					if ( shape_of && shape_of->size == passed.value ) {
+
+						wchar_t sized [ 64 ];
+
+						var_name ( static_cast < int32_t > ( first.value ), sized );
+						out.put ( L"sizeof", syntax::KEYWORD );
+						out.put ( L"(" );
+						out.put ( sized, syntax::LOCAL );
+						out.put ( L")" );
+
+						continue;
+
+					}
+
+				}
 
 				if ( !no_casts && passed.kind == op::CONST && b.long_mode && passed.value > 0 && b.db->function_starting ( static_cast < uint64_t > ( passed.value ) ) >= 0 ) {
 
@@ -1380,6 +1420,9 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 		}
 
 		default: {
+
+			if ( item.kind == op::ADD && struct_member ( index, 0, false ) )
+				break;
 
 			if ( slot_part ( index ) ) {
 

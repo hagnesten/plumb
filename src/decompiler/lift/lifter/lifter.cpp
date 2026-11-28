@@ -1343,6 +1343,7 @@ bool decompiler::builder::lift ( ) {
 
 	}
 
+	struct_slots ( );
 	inner_addresses ( );
 
 	for ( variable& item : vars ) {
