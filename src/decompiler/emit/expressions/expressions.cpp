@@ -1539,6 +1539,23 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 			}
 
+			if ( inner_bases && item.kind == op::ADD && item.a >= 0 && right.kind == op::VAR && !( item.bits & FLOATING ) ) {
+
+				int32_t loaded = strip ( item.a );
+				const expr& load = b.exprs [ static_cast < size_t > ( loaded ) ];
+
+				if ( load.kind == op::LOAD && b.references ( load.a, static_cast < int32_t > ( right.value ), -1 ) ) {
+
+					value ( item.b, mine, bitwise );
+					out.put ( symbol, syntax::OPERATOR );
+					value ( item.a, mine + 1, bitwise );
+
+					break;
+
+				}
+
+			}
+
 			if ( item.kind == op::ADD && right.kind == op::CONST && right.value < 0 && !( right.bits & POINTER ) ) {
 
 				value ( item.a, mine );

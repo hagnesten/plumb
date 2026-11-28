@@ -254,6 +254,8 @@ namespace decompiler {
 
 	extern bool base_first;
 
+	extern bool inner_bases;
+
 	extern bool array_vars;
 
 	extern bool array_memsets;
