@@ -331,6 +331,48 @@
     <Filter Include="src\decompiler\abi">
       <UniqueIdentifier>{8D3F1A62-2B7E-4C95-9E04-6A1B5C7D2E93}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\demangle">
+      <UniqueIdentifier>{5C6C4AE0-813E-4409-BD6C-D27289028B51}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\common">
+      <UniqueIdentifier>{BCAB8DA6-8B93-4D32-ABAE-CEA158D1C7BE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\demangle">
+      <UniqueIdentifier>{CC6C2485-DC37-4234-8E4D-762FF26A2159}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\itanium">
+      <UniqueIdentifier>{E710204E-88DA-4B1D-A2DD-D49FDFF19BDB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\itanium\demangler">
+      <UniqueIdentifier>{DAA2109C-7594-407A-979C-3E33381D7285}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\itanium\nodes">
+      <UniqueIdentifier>{7D988AED-A0AB-4E88-B4E7-25C3789CCDF2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\itanium\parser">
+      <UniqueIdentifier>{C28B9DF9-D3A2-4932-ACC0-418BE0A575F4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\itanium\printer">
+      <UniqueIdentifier>{E3F66B2C-4804-4B0A-A50D-A0921630BD99}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\microsoft">
+      <UniqueIdentifier>{0909138C-7DB6-4499-A9F8-BC9D25FBD523}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\microsoft\demangler">
+      <UniqueIdentifier>{EB8C53E1-7676-40D2-A13A-087DE1CDEE66}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\microsoft\nodes">
+      <UniqueIdentifier>{CAA074D4-963A-4E12-B585-4F10C543A81D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\microsoft\parser">
+      <UniqueIdentifier>{70846E61-A687-4934-BCB5-2E8F4D4FD056}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\microsoft\printer">
+      <UniqueIdentifier>{3F19F6C4-E36D-4BCE-8001-B5AF46FFDF95}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\tests">
+      <UniqueIdentifier>{BEA9EE20-991F-4EF4-96E2-C8B029003801}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler\winstructs">
       <UniqueIdentifier>{7E3A9C51-2B84-4F1D-9A6E-5C0B8D2F4E17}</UniqueIdentifier>
     </Filter>
@@ -1140,6 +1182,33 @@
     <ClCompile Include="src\decompiler\abi\abi.cpp">
       <Filter>src\decompiler\abi</Filter>
     </ClCompile>
+    <ClCompile Include="src\demangle\common\common.cpp">
+      <Filter>src\demangle\common</Filter>
+    </ClCompile>
+    <ClCompile Include="src\demangle\demangle\demangle.cpp">
+      <Filter>src\demangle\demangle</Filter>
+    </ClCompile>
+    <ClCompile Include="src\demangle\itanium\demangler\demangler.cpp">
+      <Filter>src\demangle\itanium\demangler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\demangle\itanium\parser\parser.cpp">
+      <Filter>src\demangle\itanium\parser</Filter>
+    </ClCompile>
+    <ClCompile Include="src\demangle\itanium\printer\printer.cpp">
+      <Filter>src\demangle\itanium\printer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\demangle\microsoft\demangler\demangler.cpp">
+      <Filter>src\demangle\microsoft\demangler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\demangle\microsoft\parser\parser.cpp">
+      <Filter>src\demangle\microsoft\parser</Filter>
+    </ClCompile>
+    <ClCompile Include="src\demangle\microsoft\printer\printer.cpp">
+      <Filter>src\demangle\microsoft\printer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\demangle\tests\tests.cpp">
+      <Filter>src\demangle\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\winstructs\winstructs.cpp">
       <Filter>src\decompiler\winstructs</Filter>
     </ClCompile>
@@ -1861,6 +1930,39 @@
     </ClInclude>
     <ClInclude Include="src\decompiler\abi\abi.h">
       <Filter>src\decompiler\abi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\common\common.h">
+      <Filter>src\demangle\common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\demangle\demangle.h">
+      <Filter>src\demangle\demangle</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\itanium\demangler\demangler.h">
+      <Filter>src\demangle\itanium\demangler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\itanium\nodes\nodes.h">
+      <Filter>src\demangle\itanium\nodes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\itanium\parser\parser.h">
+      <Filter>src\demangle\itanium\parser</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\itanium\printer\printer.h">
+      <Filter>src\demangle\itanium\printer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\microsoft\demangler\demangler.h">
+      <Filter>src\demangle\microsoft\demangler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\microsoft\nodes\nodes.h">
+      <Filter>src\demangle\microsoft\nodes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\microsoft\parser\parser.h">
+      <Filter>src\demangle\microsoft\parser</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\microsoft\printer\printer.h">
+      <Filter>src\demangle\microsoft\printer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\tests\tests.h">
+      <Filter>src\demangle\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\winstructs\winstructs.h">
       <Filter>src\decompiler\winstructs</Filter>

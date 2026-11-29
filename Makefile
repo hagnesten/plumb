@@ -32,6 +32,15 @@ SOURCES = \
 	src/debugger/ptrace/traps/traps.cpp \
 	src/debugger/traps/conditions/conditions.cpp \
 	src/decompiler/abi/abi.cpp \
+	src/demangle/common/common.cpp \
+	src/demangle/demangle/demangle.cpp \
+	src/demangle/itanium/demangler/demangler.cpp \
+	src/demangle/itanium/parser/parser.cpp \
+	src/demangle/itanium/printer/printer.cpp \
+	src/demangle/microsoft/demangler/demangler.cpp \
+	src/demangle/microsoft/parser/parser.cpp \
+	src/demangle/microsoft/printer/printer.cpp \
+	src/demangle/tests/tests.cpp \
 	src/decompiler/apis/apis.cpp \
 	src/decompiler/builder/builder.cpp \
 	src/decompiler/cache/cache.cpp \
