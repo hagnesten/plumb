@@ -233,7 +233,7 @@ print(decompile("fn_140012A40"));
 
 | Function | Result |
 | --- | --- |
-| `debug_start()` | Starts the open executable under the debugger and stops at its entry point. For a DLL it starts the host from `debug_command()`, or `rundll32` with the first export, and stops at the DLL's entry point |
+| `debug_start()` | Starts the open executable (a PE on Windows, an ELF on Linux) under the debugger and stops at its entry point. For a DLL it starts the host from `debug_command()`, or `rundll32` with the first export, and stops at the DLL's entry point |
 | `debug_attach([process])` | Attaches to a running process by ID (as text) or name. Without one it attaches to the process running the open file. Works with nothing open only if a file is open |
 | `debug_detach()` | Lets an attached process keep running without the debugger |
 | `debug_command()`, `set_debug_command(text)` | Arguments for an executable, or `"host.exe arguments"` for a DLL |

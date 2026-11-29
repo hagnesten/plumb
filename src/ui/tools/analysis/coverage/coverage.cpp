@@ -16,6 +16,16 @@ bool ui::app::is_covered ( uint64_t address ) const {
 
 }
 
+bool ui::app::debuggable ( ) const {
+
+#if defined ( _WIN32 )
+	return file.type == loader::format::PE32 || file.type == loader::format::PE64;
+#else
+	return file.type == loader::format::ELF32 || file.type == loader::format::ELF64;
+#endif
+
+}
+
 void ui::app::start_debugging ( bool record ) {
 
 	coverage_blocks.clear ( );
@@ -98,6 +108,12 @@ void ui::app::start_debugging ( bool record ) {
 			arguments.add ( at );
 
 		} else {
+
+#if !defined ( _WIN32 )
+			log ( log_kind::WARN, L"Set a debug command naming the program that loads this library, then start again." );
+
+			return;
+#endif
 
 			wchar_t folder [ 300 ];
 			int32_t length = platform::system_folder ( folder, 300, !file.wide ( ) );

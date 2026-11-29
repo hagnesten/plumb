@@ -872,8 +872,8 @@ bool ui::app::script_control ( script_context& call ) {
 
 		}
 
-		if ( !running && file.type != loader::format::PE32 && file.type != loader::format::PE64 )
-			return call.fail ( L"Only Windows executables and DLLs can be debugged." );
+		if ( !running && !debuggable ( ) )
+			return call.fail ( platform_debug_note );
 
 		uint32_t before = debug_state.serial;
 

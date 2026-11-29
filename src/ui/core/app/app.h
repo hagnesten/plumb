@@ -31,6 +31,12 @@ namespace json {
 
 namespace ui {
 
+#if defined ( _WIN32 )
+	inline constexpr const wchar_t* platform_debug_note = L"Only Windows executables and DLLs can be debugged.";
+#else
+	inline constexpr const wchar_t* platform_debug_note = L"Only Linux ELF programs can be debugged on this system.";
+#endif
+
 	enum class hit : int32_t {
 
 		NONE,
@@ -847,6 +853,8 @@ namespace ui {
 		bool is_covered ( uint64_t address ) const;
 
 		void start_debugging ( bool record );
+
+		bool debuggable ( ) const;
 
 		bool attach_debugger ( const wchar_t* text );
 

@@ -39,6 +39,17 @@ namespace platform::kernel {
 		UNLINKAT = 263,
 		RENAMEAT = 264,
 		READLINKAT = 267,
+		PREAD = 17,
+		PWRITE = 18,
+		GETPID = 39,
+		EXECVE = 59,
+		WAIT4 = 61,
+		KILL = 62,
+		CHDIR = 80,
+		PTRACE = 101,
+		PERSONALITY = 135,
+		PRCTL = 157,
+		TGKILL = 234,
 
 	};
 
@@ -88,6 +99,17 @@ namespace platform::kernel {
 		UNLINKAT = 35,
 		RENAMEAT = 38,
 		READLINKAT = 78,
+		PREAD = 67,
+		PWRITE = 68,
+		GETPID = 172,
+		EXECVE = 221,
+		WAIT4 = 260,
+		KILL = 129,
+		CHDIR = 49,
+		PTRACE = 117,
+		PERSONALITY = 92,
+		PRCTL = 167,
+		TGKILL = 131,
 
 	};
 
@@ -112,6 +134,7 @@ namespace platform::kernel {
 	constexpr long HERE = -100;
 	constexpr long READ_ONLY = 0;
 	constexpr long WRITE_ONLY = 1;
+	constexpr long READ_WRITE = 2;
 	constexpr long CREATE = 0x40;
 	constexpr long TRUNCATE = 0x200;
 	constexpr long CLOSE_ON_EXEC = 0x80000;

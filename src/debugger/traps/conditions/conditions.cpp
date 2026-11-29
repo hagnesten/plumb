@@ -1,6 +1,10 @@
 #include "debugger/traps/conditions/conditions.h"
-#include "debugger/core/state/state.h"
+#include "debugger/target/registers/registers.h"
 #include "base/strings/strings.h"
+
+#if defined ( _WIN32 )
+
+#include "debugger/core/state/state.h"
 #include <windows.h>
 
 bool debugger::condition_holds ( uint64_t address, HANDLE thread ) {
@@ -55,6 +59,8 @@ void debugger::set_condition ( uint64_t rva, const wchar_t* text ) {
 	ReleaseSRWLockExclusive ( &lock );
 
 }
+
+#endif
 
 bool debugger::parse_value ( const wchar_t*& at, uint64_t& value ) {
 

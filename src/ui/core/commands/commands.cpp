@@ -851,9 +851,9 @@ void ui::app::run ( command action ) {
 
 			}
 
-			if ( file.type != loader::format::PE32 && file.type != loader::format::PE64 ) {
+			if ( !debuggable ( ) ) {
 
-				log ( log_kind::WARN, L"Only Windows executables and DLLs can be debugged." );
+				log ( log_kind::WARN, platform_debug_note );
 
 				break;
 
