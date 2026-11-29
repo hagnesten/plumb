@@ -148,6 +148,7 @@
     <ClCompile Include="src\host\state\state.cpp" />
     <ClCompile Include="src\host\window\window.cpp" />
     <ClCompile Include="src\loader\binary\binary.cpp" />
+    <ClCompile Include="src\loader\elf\elf.cpp" />
     <ClCompile Include="src\loader\symbols\symbols.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\precompiled\interface\interface.cpp" />
@@ -380,6 +381,7 @@
     <ClInclude Include="src\host\state\state.h" />
     <ClInclude Include="src\host\window\window.h" />
     <ClInclude Include="src\loader\binary\binary.h" />
+    <ClInclude Include="src\loader\elf\elf.h" />
     <ClInclude Include="src\loader\symbols\symbols.h" />
     <ClInclude Include="src\precompiled\interface\interface.h" />
     <ClInclude Include="src\precompiled\system\system.h" />

@@ -376,6 +376,9 @@
     <Filter Include="src\loader\binary">
       <UniqueIdentifier>{B3814BA6-0D5D-9DAF-AFC1-387785942FC3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\elf">
+      <UniqueIdentifier>{5E2C8A31-7F04-4B9D-A6C2-19E47D3B8F50}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\symbols">
       <UniqueIdentifier>{AC82358D-37C8-FD1B-6D7A-B70CD2833C2B}</UniqueIdentifier>
     </Filter>
@@ -981,6 +984,9 @@
     <ClCompile Include="src\host\window\window.cpp">
       <Filter>src\host\window</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\elf\elf.cpp">
+      <Filter>src\loader\elf</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\binary\binary.cpp">
       <Filter>src\loader\binary</Filter>
     </ClCompile>
@@ -1519,6 +1525,9 @@
     </ClInclude>
     <ClInclude Include="src\host\window\window.h">
       <Filter>src\host\window</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\elf\elf.h">
+      <Filter>src\loader\elf</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\binary\binary.h">
       <Filter>src\loader\binary</Filter>

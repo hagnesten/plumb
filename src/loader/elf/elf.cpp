@@ -1,0 +1,704 @@
+#include "loader/elf/elf.h"
+#include "base/strings/strings.h"
+
+uint8_t loader::elf_reader::u8 ( uint64_t at ) const {
+
+	return at < size ? data [ at ] : 0;
+
+}
+
+uint16_t loader::elf_reader::u16 ( uint64_t at ) const {
+
+	if ( at + 2 > size )
+		return 0;
+
+	return big ? static_cast < uint16_t > ( ( data [ at ] << 8 ) | data [ at + 1 ] ) : static_cast < uint16_t > ( data [ at ] | ( data [ at + 1 ] << 8 ) );
+
+}
+
+uint32_t loader::elf_reader::u32 ( uint64_t at ) const {
+
+	if ( at + 4 > size )
+		return 0;
+
+	uint32_t value = 0;
+
+	for ( int32_t i = 0; i < 4; i++ )
+		value |= static_cast < uint32_t > ( data [ at + static_cast < uint64_t > ( i ) ] ) << ( big ? ( 3 - i ) * 8 : i * 8 );
+
+	return value;
+
+}
+
+uint64_t loader::elf_reader::u64 ( uint64_t at ) const {
+
+	uint64_t low = u32 ( at );
+	uint64_t high = u32 ( at + 4 );
+
+	return big ? ( low << 32 ) | high : ( high << 32 ) | low;
+
+}
+
+uint64_t loader::elf_reader::word ( uint64_t at ) const {
+
+	return wide ? u64 ( at ) : u32 ( at );
+
+}
+
+loader::machine loader::elf_machine_of ( uint16_t code ) {
+
+	switch ( code ) {
+
+		case 3:
+			return machine::X86;
+
+		case 62:
+			return machine::X64;
+
+		case 40:
+			return machine::ARM;
+
+		case 183:
+			return machine::ARM64;
+
+		default:
+			return machine::UNKNOWN;
+
+	}
+
+}
+
+const wchar_t* loader::elf_machine_name ( uint16_t code ) {
+
+	switch ( code ) {
+
+		case 2: return L"SPARC";
+		case 3: return L"x86";
+		case 4: return L"Motorola 68000";
+		case 8: return L"MIPS";
+		case 18: return L"SPARC32+";
+		case 20: return L"PowerPC";
+		case 21: return L"PowerPC64";
+		case 22: return L"IBM S/390";
+		case 40: return L"ARM";
+		case 42: return L"SuperH";
+		case 43: return L"SPARC V9";
+		case 50: return L"IA-64";
+		case 62: return L"x86-64";
+		case 83: return L"AVR";
+		case 94: return L"Xtensa";
+		case 105: return L"MSP430";
+		case 164: return L"Hexagon";
+		case 183: return L"ARM64";
+		case 243: return L"RISC-V";
+		case 247: return L"eBPF";
+		case 258: return L"LoongArch";
+		default: return L"Unknown";
+
+	}
+
+}
+
+bool loader::elf_jump_slot ( uint16_t code, uint32_t type ) {
+
+	switch ( code ) {
+
+		case 3:
+		case 62:
+			return type == 7;
+
+		case 40:
+			return type == 22;
+
+		case 183:
+			return type == 1026;
+
+		case 243:
+			return type == 5;
+
+		default:
+			return false;
+
+	}
+
+}
+
+bool loader::elf_data_slot ( uint16_t code, uint32_t type ) {
+
+	switch ( code ) {
+
+		case 3:
+			return type == 6 || type == 1;
+
+		case 62:
+			return type == 6 || type == 1;
+
+		case 40:
+			return type == 21 || type == 2;
+
+		case 183:
+			return type == 1025 || type == 257;
+
+		case 243:
+			return type == 2;
+
+		default:
+			return false;
+
+	}
+
+}
+
+bool loader::binary::parse_elf ( ) {
+
+	if ( size < 52 || data [ 0 ] != 0x7F || data [ 1 ] != 'E' || data [ 2 ] != 'L' || data [ 3 ] != 'F' )
+		return false;
+
+	if ( ( data [ 4 ] != 1 && data [ 4 ] != 2 ) || ( data [ 5 ] != 1 && data [ 5 ] != 2 ) )
+		return false;
+
+	elf_reader r;
+
+	r.data = data;
+	r.size = size;
+	r.wide = data [ 4 ] == 2;
+	r.big = data [ 5 ] == 2;
+
+	if ( r.wide && size < 64 )
+		return false;
+
+	elf_big = r.big;
+	elf_type = r.u16 ( 16 );
+	elf_machine = r.u16 ( 18 );
+	type = r.wide ? format::ELF64 : format::ELF32;
+	arch = elf_machine_of ( elf_machine );
+	entry = r.word ( 24 );
+
+	uint64_t program_offset = r.wide ? r.u64 ( 32 ) : r.u32 ( 28 );
+	uint64_t section_offset = r.wide ? r.u64 ( 40 ) : r.u32 ( 32 );
+	uint16_t header_bytes = r.u16 ( r.wide ? 52 : 40 );
+	uint16_t program_entry = r.u16 ( r.wide ? 54 : 42 );
+	uint16_t program_count = r.u16 ( r.wide ? 56 : 44 );
+	uint16_t section_entry = r.u16 ( r.wide ? 58 : 46 );
+	uint16_t section_count = r.u16 ( r.wide ? 60 : 48 );
+	uint16_t names_index = r.u16 ( r.wide ? 62 : 50 );
+
+	if ( program_count && ( program_offset >= size || program_offset + static_cast < uint64_t > ( program_entry ) * program_count > size ) )
+		program_count = 0;
+
+	if ( section_count && ( section_offset >= size || section_offset + static_cast < uint64_t > ( section_entry ) * section_count > size ) )
+		section_count = 0;
+
+	uint64_t lowest = ~0ull;
+	uint64_t header_address = ~0ull;
+	uint64_t dynamic_offset = 0;
+	uint64_t dynamic_size = 0;
+
+	for ( uint16_t i = 0; i < program_count; i++ ) {
+
+		uint64_t at = program_offset + static_cast < uint64_t > ( i ) * program_entry;
+		uint32_t kind_code = r.u32 ( at );
+		uint64_t offset = r.wide ? r.u64 ( at + 8 ) : r.u32 ( at + 4 );
+		uint64_t vaddr = r.wide ? r.u64 ( at + 16 ) : r.u32 ( at + 8 );
+		uint64_t filesz = r.wide ? r.u64 ( at + 32 ) : r.u32 ( at + 16 );
+
+		if ( kind_code == 1 ) {
+
+			lowest = base::min ( lowest, vaddr );
+
+			if ( offset == 0 && filesz )
+				header_address = vaddr;
+
+		} else if ( kind_code == 2 ) {
+
+			dynamic_offset = offset;
+			dynamic_size = filesz;
+
+		}
+
+	}
+
+	base = lowest == ~0ull ? 0 : lowest;
+
+	section& head = sections.emplace ( );
+
+	head.name [ 0 ] = L'E';
+	head.name [ 1 ] = L'L';
+	head.name [ 2 ] = L'F';
+	head.address = header_address == ~0ull ? base : header_address;
+	head.size = header_bytes + static_cast < uint64_t > ( program_entry ) * program_count;
+	head.raw = header_address == ~0ull ? 0 : base::min ( head.size, size );
+	head.offset = 0;
+	head.type = kind::HEADER;
+	head.read = true;
+	header_size = static_cast < uint32_t > ( head.size );
+
+	base::list < elf_section_header > shdrs;
+
+	for ( uint16_t i = 0; i < section_count; i++ ) {
+
+		uint64_t at = section_offset + static_cast < uint64_t > ( i ) * section_entry;
+		elf_section_header& h = shdrs.emplace ( );
+
+		h.name = r.u32 ( at );
+		h.type = r.u32 ( at + 4 );
+		h.flags = r.wide ? r.u64 ( at + 8 ) : r.u32 ( at + 8 );
+		h.address = r.wide ? r.u64 ( at + 16 ) : r.u32 ( at + 12 );
+		h.offset = r.wide ? r.u64 ( at + 24 ) : r.u32 ( at + 16 );
+		h.size = r.wide ? r.u64 ( at + 32 ) : r.u32 ( at + 20 );
+		h.link = r.u32 ( at + ( r.wide ? 40 : 24 ) );
+		h.info = r.u32 ( at + ( r.wide ? 44 : 28 ) );
+		h.entry_size = r.wide ? r.u64 ( at + 56 ) : r.u32 ( at + 36 );
+
+	}
+
+	uint64_t names_offset = names_index < shdrs.count ( ) ? shdrs [ names_index ].offset : 0;
+	uint64_t names_size = names_index < shdrs.count ( ) ? shdrs [ names_index ].size : 0;
+
+	auto copy_name = [ & ] ( uint64_t table, uint64_t limit, uint32_t index, wchar_t* out, int32_t room ) {
+
+		int32_t n = 0;
+
+		if ( table && index < limit ) {
+
+			for ( uint64_t at = table + index; at < size && at < table + limit && n < room - 1; at++ ) {
+
+				uint8_t c = data [ at ];
+
+				if ( !c )
+					break;
+
+				out [ n++ ] = static_cast < wchar_t > ( c );
+
+			}
+
+		}
+
+		out [ n ] = 0;
+
+		return n;
+
+	};
+
+	bool any_alloc = false;
+
+	for ( int32_t i = 0; i < shdrs.count ( ); i++ ) {
+
+		const elf_section_header& h = shdrs [ static_cast < size_t > ( i ) ];
+
+		if ( !( h.flags & 2 ) || !h.address || h.type == 0 )
+			continue;
+
+		any_alloc = true;
+
+		section& item = sections.emplace ( );
+
+		copy_name ( names_offset, names_size, h.name, item.name, 32 );
+		item.address = h.address;
+		item.size = h.size;
+		item.offset = h.offset;
+		item.raw = h.type == 8 ? 0 : base::min ( h.size, h.offset < size ? size - h.offset : 0 );
+		item.flags = static_cast < uint32_t > ( h.flags );
+		item.read = true;
+		item.write = ( h.flags & 1 ) != 0;
+		item.execute = ( h.flags & 4 ) != 0;
+		item.type = item.execute ? kind::CODE : ( h.type == 8 ? kind::EMPTY : ( item.write ? kind::DATA : kind::CONSTANT ) );
+
+	}
+
+	if ( !any_alloc ) {
+
+		int32_t loads = 0;
+
+		for ( uint16_t i = 0; i < program_count; i++ ) {
+
+			uint64_t at = program_offset + static_cast < uint64_t > ( i ) * program_entry;
+
+			if ( r.u32 ( at ) != 1 )
+				continue;
+
+			uint32_t flags = r.u32 ( at + ( r.wide ? 4 : 24 ) );
+			section& item = sections.emplace ( );
+			base::writer label;
+
+			label.add ( L"LOAD" ).number ( loads++ );
+
+			for ( int32_t k = 0; label.text ( ) [ k ] && k < 31; k++ )
+				item.name [ k ] = label.text ( ) [ k ];
+
+			item.offset = r.wide ? r.u64 ( at + 8 ) : r.u32 ( at + 4 );
+			item.address = r.wide ? r.u64 ( at + 16 ) : r.u32 ( at + 8 );
+			item.raw = r.wide ? r.u64 ( at + 32 ) : r.u32 ( at + 16 );
+			item.size = r.wide ? r.u64 ( at + 40 ) : r.u32 ( at + 20 );
+			item.read = ( flags & 4 ) != 0;
+			item.write = ( flags & 2 ) != 0;
+			item.execute = ( flags & 1 ) != 0;
+			item.type = item.execute ? kind::CODE : ( item.write ? kind::DATA : kind::CONSTANT );
+
+			if ( item.offset >= size )
+				item.raw = 0;
+			else
+				item.raw = base::min ( item.raw, size - item.offset );
+
+		}
+
+	}
+
+	base::list < base::text > needed;
+	uint64_t dynamic_strings = 0;
+	uint64_t dynamic_strings_size = 0;
+
+	auto offset_at = [ & ] ( uint64_t address, uint64_t& result ) {
+
+		return offset_of ( address, result );
+
+	};
+
+	if ( dynamic_size ) {
+
+		uint64_t step = r.wide ? 16 : 8;
+		uint64_t strtab = 0;
+
+		for ( uint64_t at = dynamic_offset; at + step <= dynamic_offset + dynamic_size && at + step <= size; at += step ) {
+
+			uint64_t tag = r.word ( at );
+			uint64_t value = r.word ( at + ( r.wide ? 8 : 4 ) );
+
+			if ( tag == 0 )
+				break;
+
+			if ( tag == 5 )
+				strtab = value;
+			else if ( tag == 10 )
+				dynamic_strings_size = value;
+
+		}
+
+		if ( strtab && offset_at ( strtab, dynamic_strings ) ) {
+
+			for ( uint64_t at = dynamic_offset; at + step <= dynamic_offset + dynamic_size && at + step <= size; at += step ) {
+
+				uint64_t tag = r.word ( at );
+				uint64_t value = r.word ( at + ( r.wide ? 8 : 4 ) );
+
+				if ( tag == 0 )
+					break;
+
+				if ( tag != 1 )
+					continue;
+
+				wchar_t text [ 128 ];
+
+				copy_name ( dynamic_strings, dynamic_strings_size ? dynamic_strings_size : size - dynamic_strings, static_cast < uint32_t > ( value ), text, 128 );
+				needed.push ( base::text ( text ) );
+
+			}
+
+		}
+
+	}
+
+	int32_t versym_section = -1;
+	int32_t verneed_section = -1;
+
+	for ( int32_t i = 0; i < shdrs.count ( ); i++ ) {
+
+		if ( shdrs [ static_cast < size_t > ( i ) ].type == 0x6FFFFFFFu )
+			versym_section = i;
+		else if ( shdrs [ static_cast < size_t > ( i ) ].type == 0x6FFFFFFEu )
+			verneed_section = i;
+
+	}
+
+	base::list < uint16_t > version_file;
+	base::list < base::text > version_names;
+
+	if ( verneed_section >= 0 ) {
+
+		const elf_section_header& h = shdrs [ static_cast < size_t > ( verneed_section ) ];
+		uint64_t strings = h.link < shdrs.count ( ) ? shdrs [ h.link ].offset : 0;
+		uint64_t strings_size = h.link < shdrs.count ( ) ? shdrs [ h.link ].size : 0;
+		uint64_t at = h.offset;
+
+		for ( uint32_t n = 0; n < 256 && at + 16 <= size && at < h.offset + h.size; n++ ) {
+
+			uint16_t count = r.u16 ( at + 2 );
+			uint32_t file_name = r.u32 ( at + 4 );
+			uint32_t aux = r.u32 ( at + 8 );
+			uint32_t next = r.u32 ( at + 12 );
+			wchar_t file_text [ 128 ];
+
+			copy_name ( strings, strings_size, file_name, file_text, 128 );
+
+			int32_t file_index = version_names.count ( );
+
+			version_names.push ( base::text ( file_text ) );
+
+			uint64_t entry_at = at + aux;
+
+			for ( uint16_t k = 0; k < count && entry_at + 16 <= size; k++ ) {
+
+				uint16_t other = r.u16 ( entry_at + 6 );
+
+				while ( version_file.count ( ) <= other )
+					version_file.push ( 0xFFFF );
+
+				version_file [ other ] = static_cast < uint16_t > ( file_index );
+
+				uint32_t step = r.u32 ( entry_at + 12 );
+
+				if ( !step )
+					break;
+
+				entry_at += step;
+
+			}
+
+			if ( !next )
+				break;
+
+			at += next;
+
+		}
+
+	}
+
+	auto read_symbol = [ & ] ( const elf_section_header& table, uint64_t index, elf_symbol& out ) {
+
+		uint64_t step = table.entry_size ? table.entry_size : ( r.wide ? 24 : 16 );
+		uint64_t at = table.offset + index * step;
+
+		if ( at + step > size || index * step >= table.size )
+			return false;
+
+		out.name = r.u32 ( at );
+
+		if ( r.wide ) {
+
+			out.info = r.u8 ( at + 4 );
+			out.index = r.u16 ( at + 6 );
+			out.value = r.u64 ( at + 8 );
+			out.size = r.u64 ( at + 16 );
+
+		} else {
+
+			out.value = r.u32 ( at + 4 );
+			out.size = r.u32 ( at + 8 );
+			out.info = r.u8 ( at + 12 );
+			out.index = r.u16 ( at + 14 );
+
+		}
+
+		return true;
+
+	};
+
+	base::list < base::list < import > > by_module;
+	base::list < base::text > module_names;
+
+	auto module_index = [ & ] ( const wchar_t* text ) {
+
+		for ( int32_t i = 0; i < module_names.count ( ); i++ ) {
+
+			if ( base::same_text ( module_names [ static_cast < size_t > ( i ) ].get ( ), text ) )
+				return i;
+
+		}
+
+		module_names.push ( base::text ( text ) );
+		by_module.emplace ( );
+
+		return module_names.count ( ) - 1;
+
+	};
+
+	for ( const base::text& item : needed )
+		module_index ( item.get ( ) );
+
+	for ( int32_t i = 0; i < shdrs.count ( ); i++ ) {
+
+		const elf_section_header& relocations = shdrs [ static_cast < size_t > ( i ) ];
+
+		if ( relocations.type != 4 && relocations.type != 9 )
+			continue;
+
+		if ( relocations.link >= shdrs.count ( ) || shdrs [ relocations.link ].type != 11 )
+			continue;
+
+		const elf_section_header& symbols = shdrs [ relocations.link ];
+		uint64_t strings = symbols.link < shdrs.count ( ) ? shdrs [ symbols.link ].offset : 0;
+		uint64_t strings_size = symbols.link < shdrs.count ( ) ? shdrs [ symbols.link ].size : 0;
+		bool with_addend = relocations.type == 4;
+		uint64_t step = relocations.entry_size ? relocations.entry_size : ( r.wide ? ( with_addend ? 24 : 16 ) : ( with_addend ? 12 : 8 ) );
+
+		for ( uint64_t at = relocations.offset; at + step <= relocations.offset + relocations.size && at + step <= size; at += step ) {
+
+			uint64_t where = r.word ( at );
+			uint64_t info = r.word ( at + ( r.wide ? 8 : 4 ) );
+			uint64_t symbol_index = r.wide ? info >> 32 : info >> 8;
+			uint32_t relocation = static_cast < uint32_t > ( r.wide ? info & 0xFFFFFFFFull : info & 0xFF );
+
+			if ( !symbol_index || ( !elf_jump_slot ( elf_machine, relocation ) && !elf_data_slot ( elf_machine, relocation ) ) )
+				continue;
+
+			elf_symbol sym;
+
+			if ( !read_symbol ( symbols, symbol_index, sym ) || sym.index != 0 )
+				continue;
+
+			wchar_t text [ 256 ];
+
+			if ( !copy_name ( strings, strings_size, sym.name, text, 256 ) )
+				continue;
+
+			int32_t owner = -1;
+
+			if ( versym_section >= 0 ) {
+
+				const elf_section_header& versions = shdrs [ static_cast < size_t > ( versym_section ) ];
+				uint16_t version = static_cast < uint16_t > ( r.u16 ( versions.offset + symbol_index * 2 ) & 0x7FFF );
+
+				if ( version < version_file.count ( ) && version_file [ version ] != 0xFFFF && version_file [ version ] < version_names.count ( ) )
+					owner = module_index ( version_names [ version_file [ version ] ].get ( ) );
+
+			}
+
+			if ( owner < 0 )
+				owner = module_names.empty ( ) ? module_index ( L"(external)" ) : 0;
+
+			bool seen = false;
+
+			for ( const import& existing : by_module [ static_cast < size_t > ( owner ) ] )
+				seen = seen || existing.slot == where;
+
+			if ( seen )
+				continue;
+
+			import& made = by_module [ static_cast < size_t > ( owner ) ].emplace ( );
+
+			made.name.set ( text );
+			made.slot = where;
+
+		}
+
+	}
+
+	for ( int32_t m = 0; m < module_names.count ( ); m++ ) {
+
+		module& owner = modules.emplace ( );
+
+		owner.name.set ( module_names [ static_cast < size_t > ( m ) ].get ( ) );
+		owner.first = imports.count ( );
+
+		for ( import& item : by_module [ static_cast < size_t > ( m ) ] ) {
+
+			item.owner = m;
+			imports.push ( base::move ( item ) );
+
+		}
+
+		owner.count = imports.count ( ) - owner.first;
+
+	}
+
+	bool named_entry = false;
+
+	for ( int32_t i = 0; i < shdrs.count ( ); i++ ) {
+
+		const elf_section_header& table = shdrs [ static_cast < size_t > ( i ) ];
+
+		if ( table.type != 2 && table.type != 11 )
+			continue;
+
+		uint64_t strings = table.link < shdrs.count ( ) ? shdrs [ table.link ].offset : 0;
+		uint64_t strings_size = table.link < shdrs.count ( ) ? shdrs [ table.link ].size : 0;
+		uint64_t step = table.entry_size ? table.entry_size : ( r.wide ? 24 : 16 );
+		uint64_t total = step ? table.size / step : 0;
+		bool dynamic = table.type == 11;
+
+		for ( uint64_t k = 1; k < total; k++ ) {
+
+			elf_symbol sym;
+
+			if ( !read_symbol ( table, k, sym ) || !sym.index || sym.index >= 0xFF00 || !sym.value )
+				continue;
+
+			uint8_t symbol_type = sym.info & 15;
+			uint8_t binding = sym.info >> 4;
+
+			if ( symbol_type != 1 && symbol_type != 2 && symbol_type != 10 )
+				continue;
+
+			wchar_t text [ 256 ];
+
+			if ( !copy_name ( strings, strings_size, sym.name, text, 256 ) )
+				continue;
+
+			uint64_t address = sym.value;
+
+			if ( elf_machine == 40 && symbol_type == 2 )
+				address &= ~1ull;
+
+			if ( symbol_type == 2 || symbol_type == 10 ) {
+
+				bool duplicate = false;
+
+				for ( const symbol& existing : functions )
+					duplicate = duplicate || existing.address == address;
+
+				if ( duplicate )
+					continue;
+
+				symbol& item = functions.emplace ( );
+
+				item.name.set ( text );
+				item.address = address;
+				item.type = address == entry ? symbol_kind::ENTRY : ( dynamic ? symbol_kind::EXPORT : symbol_kind::DEBUG );
+				named_entry = named_entry || address == entry;
+
+			} else {
+
+				symbol& item = labels.emplace ( );
+
+				item.name.set ( text );
+				item.address = address;
+				item.type = symbol_kind::DEBUG;
+
+			}
+
+			if ( dynamic && ( binding == 1 || binding == 2 ) ) {
+
+				exported& item = exports.emplace ( );
+
+				item.name.set ( text );
+				item.address = address;
+
+			}
+
+		}
+
+	}
+
+	if ( entry && !named_entry ) {
+
+		symbol& start = functions.emplace ( );
+
+		start.name.set ( elf_type == 3 && !entry ? L"" : L"start" );
+		start.address = entry;
+		start.type = symbol_kind::ENTRY;
+
+	}
+
+	dll = elf_type == 3 && !entry;
+
+	base::writer summary;
+
+	summary.add ( L"ELF " ).add ( r.wide ? L"64" : L"32" ).add ( L"-bit " ).add ( r.big ? L"big" : L"little" ).add ( L"-endian " ).add ( elf_machine_name ( elf_machine ) ).add ( elf_type == 1 ? L" relocatable object" : ( elf_type == 2 ? L" executable" : ( elf_type == 3 ? L" shared object" : L" image" ) ) ).add ( L"." );
+	note ( summary.text ( ) );
+
+	if ( arch == machine::UNKNOWN )
+		note ( L"Plumb can't disassemble this processor yet, so code shows as data." );
+
+	return true;
+
+}

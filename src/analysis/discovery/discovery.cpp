@@ -1053,7 +1053,7 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 	file = &source;
 	x86::prepare ( );
 
-	if ( ( source.type != loader::format::PE32 && source.type != loader::format::PE64 ) || ( source.arch != loader::machine::X86 && source.arch != loader::machine::X64 ) ) {
+	if ( ( source.type != loader::format::PE32 && source.type != loader::format::PE64 && source.type != loader::format::ELF32 && source.type != loader::format::ELF64 ) || ( source.arch != loader::machine::X86 && source.arch != loader::machine::X64 ) ) {
 
 		ready = true;
 

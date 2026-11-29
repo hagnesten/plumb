@@ -12,6 +12,8 @@ namespace loader {
 		RAW,
 		PE32,
 		PE64,
+		ELF32,
+		ELF64,
 
 	};
 
@@ -46,7 +48,7 @@ namespace loader {
 
 	struct section {
 
-		wchar_t name [ 12 ] = { };
+		wchar_t name [ 32 ] = { };
 		uint64_t address = 0;
 		uint64_t size = 0;
 		uint64_t offset = 0;
@@ -185,6 +187,12 @@ namespace loader {
 	private:
 
 		bool parse_pe ( );
+
+		bool parse_elf ( );
+
+		bool elf_big = false;
+		uint16_t elf_type = 0;
+		uint16_t elf_machine = 0;
 
 		bool rva_offset ( uint32_t rva, uint64_t& result ) const;
 
