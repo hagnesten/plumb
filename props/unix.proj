@@ -35,7 +35,11 @@
     </ItemGroup>
   </Target>
 
-  <Target Name="CompileOne" Inputs="$(plumb_root)$(plumb_source)" Outputs="$(plumb_obj)$([System.IO.Path]::ChangeExtension('$(plumb_source)', '.o'))">
+  <ItemGroup>
+    <plumb_header Include="$(plumb_root)src\**\*.h" />
+  </ItemGroup>
+
+  <Target Name="CompileOne" Inputs="$(plumb_root)$(plumb_source);@(plumb_header)" Outputs="$(plumb_obj)$([System.IO.Path]::ChangeExtension('$(plumb_source)', '.o'))">
     <PropertyGroup>
       <plumb_object>$(plumb_obj)$([System.IO.Path]::ChangeExtension('$(plumb_source)', '.o'))</plumb_object>
     </PropertyGroup>

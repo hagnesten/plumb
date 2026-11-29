@@ -310,6 +310,33 @@ void host::handle ( const x11::event& item ) {
 
 			int32_t button = item.detail == 1 ? 0 : ( item.detail == 3 ? 1 : ( item.detail == 2 ? 2 : ( item.detail == 8 ? 3 : 4 ) ) );
 
+			if ( down && button == 0 ) {
+
+				const int32_t edge = 6;
+				bool left = item.x < edge;
+				bool right = item.x >= program->width - edge;
+				bool top = item.y < edge;
+				bool bottom = item.y >= program->height - edge;
+				int32_t direction = top ? ( left ? 0 : ( right ? 2 : 1 ) ) : ( bottom ? ( left ? 6 : ( right ? 4 : 5 ) ) : ( left ? 7 : ( right ? 3 : -1 ) ) );
+
+				if ( direction >= 0 && !program->maximized ) {
+
+					x11::begin_move ( *screen, item.root_x, item.root_y, direction, 1 );
+
+					break;
+
+				}
+
+				if ( program->hit_test ( static_cast < float > ( item.x ), static_cast < float > ( item.y ) ) == ui::hit::CAPTION ) {
+
+					x11::begin_move ( *screen, item.root_x, item.root_y, 8, 1 );
+
+					break;
+
+				}
+
+			}
+
 			program->mouse_move ( static_cast < float > ( item.x ), static_cast < float > ( item.y ) );
 
 			if ( down || button == 0 )
@@ -404,6 +431,15 @@ void host::render_frame ( ) {
 
 	if ( asked == ui::request::CLOSE && program->can_close ( ) )
 		running = false;
+	else if ( asked == ui::request::MAXIMIZE ) {
+
+		x11::toggle_maximize ( *screen );
+		program->set_maximized ( !program->maximized );
+
+	} else if ( asked == ui::request::MINIMIZE )
+		x11::minimize ( *screen );
+
+	x11::set_cursor ( *screen, static_cast < int32_t > ( program->cursor ( ) ) );
 
 }
 

@@ -551,6 +551,26 @@ bool host::x11::create_window ( display& target, int32_t width, int32_t height, 
 
 	request ( target, body );
 
+	uint32_t motif = intern ( target, "_MOTIF_WM_HINTS" );
+
+	body.clear ( );
+	put8 ( body, 18 );
+	put8 ( body, 0 );
+	put16 ( body, 11 );
+	put32 ( body, target.window );
+	put32 ( body, motif );
+	put32 ( body, motif );
+	put8 ( body, 32 );
+	put8 ( body, 0 );
+	put16 ( body, 0 );
+	put32 ( body, 5 );
+	put32 ( body, 2 );
+	put32 ( body, 0 );
+	put32 ( body, 0 );
+	put32 ( body, 0 );
+	put32 ( body, 0 );
+	request ( target, body );
+
 	target.gc = make_id ( target );
 	body.clear ( );
 	put8 ( body, 55 );
@@ -673,6 +693,129 @@ uint32_t host::x11::keysym_of ( const display& target, uint8_t keycode, bool shi
 
 }
 
+namespace {
+
+	void client_message ( host::x11::display& target, uint32_t type, const uint32_t* data ) {
+
+		base::list < uint8_t > body;
+
+		put8 ( body, 25 );
+		put8 ( body, 0 );
+		put16 ( body, 11 );
+		put32 ( body, target.root );
+		put32 ( body, 0x100000 | 0x80000 );
+		put8 ( body, 33 );
+		put8 ( body, 32 );
+		put16 ( body, 0 );
+		put32 ( body, target.window );
+		put32 ( body, type );
+
+		for ( int32_t i = 0; i < 5; i++ )
+			put32 ( body, data [ i ] );
+
+		request ( target, body );
+		host::x11::flush ( target );
+
+	}
+
+}
+
+void host::x11::begin_move ( display& target, int32_t root_x, int32_t root_y, int32_t direction, int32_t button ) {
+
+	base::list < uint8_t > body;
+
+	put8 ( body, 27 );
+	put8 ( body, 0 );
+	put16 ( body, 2 );
+	put32 ( body, 0 );
+	request ( target, body );
+
+	const uint32_t data [ 5 ] = { static_cast < uint32_t > ( root_x ), static_cast < uint32_t > ( root_y ), static_cast < uint32_t > ( direction ), static_cast < uint32_t > ( button ), 1 };
+
+	client_message ( target, intern ( target, "_NET_WM_MOVERESIZE" ), data );
+
+}
+
+void host::x11::toggle_maximize ( display& target ) {
+
+	const uint32_t data [ 5 ] = { 2, intern ( target, "_NET_WM_STATE_MAXIMIZED_VERT" ), intern ( target, "_NET_WM_STATE_MAXIMIZED_HORZ" ), 1, 0 };
+
+	client_message ( target, intern ( target, "_NET_WM_STATE" ), data );
+
+}
+
+void host::x11::minimize ( display& target ) {
+
+	const uint32_t data [ 5 ] = { 3, 0, 0, 0, 0 };
+
+	client_message ( target, intern ( target, "WM_CHANGE_STATE" ), data );
+
+}
+
+void host::x11::set_cursor ( display& target, int32_t shape ) {
+
+	if ( shape < 0 || shape >= 8 || shape == target.cursor_shape )
+		return;
+
+	base::list < uint8_t > body;
+
+	if ( !target.cursor_font ) {
+
+		const char* name = "cursor";
+
+		target.cursor_font = make_id ( target );
+		put8 ( body, 45 );
+		put8 ( body, 0 );
+		put16 ( body, 3 + 2 );
+		put32 ( body, target.cursor_font );
+		put16 ( body, 6 );
+		put16 ( body, 0 );
+
+		for ( int32_t i = 0; i < 6; i++ )
+			body.push ( static_cast < uint8_t > ( name [ i ] ) );
+
+		pad4 ( body );
+		request ( target, body );
+
+	}
+
+	if ( !target.cursors [ shape ] ) {
+
+		const uint16_t glyphs [ 8 ] = { 68, 152, 60, 108, 116, 68, 68, 68 };
+
+		target.cursors [ shape ] = make_id ( target );
+		body.clear ( );
+		put8 ( body, 94 );
+		put8 ( body, 0 );
+		put16 ( body, 8 );
+		put32 ( body, target.cursors [ shape ] );
+		put32 ( body, target.cursor_font );
+		put32 ( body, target.cursor_font );
+		put16 ( body, glyphs [ shape ] );
+		put16 ( body, glyphs [ shape ] + 1 );
+		put16 ( body, 0 );
+		put16 ( body, 0 );
+		put16 ( body, 0 );
+		put16 ( body, 0xFFFF );
+		put16 ( body, 0xFFFF );
+		put16 ( body, 0xFFFF );
+		request ( target, body );
+
+	}
+
+	body.clear ( );
+	put8 ( body, 2 );
+	put8 ( body, 0 );
+	put16 ( body, 4 );
+	put32 ( body, target.window );
+	put32 ( body, 0x4000 );
+	put32 ( body, target.cursors [ shape ] );
+	request ( target, body );
+	flush ( target );
+	target.cursor_shape = shape;
+
+}
+
 bool host::x11::next_event ( display& target, event& out ) {
 
 	out = event ( );
@@ -705,6 +848,8 @@ bool host::x11::next_event ( display& target, event& out ) {
 			case 5:
 				out.kind = code == 4 ? event_kind::BUTTON_DOWN : event_kind::BUTTON_UP;
 				out.detail = raw [ 1 ];
+				out.root_x = static_cast < int16_t > ( get16 ( raw + 20 ) );
+				out.root_y = static_cast < int16_t > ( get16 ( raw + 22 ) );
 				out.x = static_cast < int16_t > ( get16 ( raw + 24 ) );
 				out.y = static_cast < int16_t > ( get16 ( raw + 26 ) );
 				out.state = get16 ( raw + 28 );

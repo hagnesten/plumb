@@ -29,6 +29,8 @@ namespace host::x11 {
 		int32_t y = 0;
 		int32_t width = 0;
 		int32_t height = 0;
+		int32_t root_x = 0;
+		int32_t root_y = 0;
 		uint32_t detail = 0;
 		uint32_t state = 0;
 		uint32_t keysym = 0;
@@ -55,6 +57,9 @@ namespace host::x11 {
 		uint32_t wm_protocols = 0;
 		uint32_t wm_delete = 0;
 		uint32_t utf8 = 0;
+		uint32_t cursor_font = 0;
+		uint32_t cursors [ 8 ] = { };
+		int32_t cursor_shape = -1;
 		int32_t screen_width = 0;
 		int32_t screen_height = 0;
 		base::list < uint8_t > incoming;
@@ -83,5 +88,13 @@ namespace host::x11 {
 	bool next_event ( display& target, event& out );
 
 	uint32_t keysym_of ( const display& target, uint8_t keycode, bool shifted );
+
+	void begin_move ( display& target, int32_t root_x, int32_t root_y, int32_t direction, int32_t button );
+
+	void toggle_maximize ( display& target );
+
+	void minimize ( display& target );
+
+	void set_cursor ( display& target, int32_t shape );
 
 }
