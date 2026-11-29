@@ -7,6 +7,7 @@
 #include "base/strings/strings.h"
 #include "base/sort/sort.h"
 #include "base/clock/clock.h"
+#include "demangle/demangle/demangle.h"
 
 wchar_t decompiler::sink::last ( int32_t back ) const {
 
@@ -479,6 +480,30 @@ void decompiler::sink::finish ( ) {
 }
 
 void decompiler::short_symbol ( wchar_t* name ) {
+
+	if ( name [ 0 ] == L'_' && ( name [ 1 ] == L'Z' || ( name [ 1 ] == L'_' && name [ 2 ] == L'Z' ) ) ) {
+
+		char narrow [ 200 ];
+		wchar_t shorter [ 200 ];
+		int32_t i = 0;
+
+		for ( ; name [ i ] && i < 199; i++ ) {
+
+			if ( name [ i ] > 0x7F )
+				return;
+
+			narrow [ i ] = static_cast < char > ( name [ i ] );
+
+		}
+
+		narrow [ i ] = 0;
+
+		if ( !name [ i ] && demangle::short_name ( narrow, shorter, 200 ) )
+			base::copy_text ( shorter, name, 200 );
+
+		return;
+
+	}
 
 	if ( name [ 0 ] != L'?' )
 		return;

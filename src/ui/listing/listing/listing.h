@@ -20,4 +20,6 @@ namespace ui {
 
 	bool content_kind ( line_kind kind );
 
+	bool demangled_name ( const wchar_t* raw, wchar_t* out, int32_t room );
+
 }

@@ -7,6 +7,7 @@
 #include "base/sort/sort.h"
 #include "decompiler/apis/apis.h"
 #include "decompiler/prototypes/prototypes.h"
+#include "demangle/demangle/demangle.h"
 #include "decompiler/lift/yields/yields.h"
 #include "base/utf8/utf8.h"
 #include "platform/files/files.h"
@@ -1339,6 +1340,32 @@ void ui::app::set_user_text ( base::list < user_name >& list, uint64_t address, 
 
 }
 
+bool ui::demangled_name ( const wchar_t* raw, wchar_t* out, int32_t room ) {
+
+	if ( !( raw [ 0 ] == L'?' || ( raw [ 0 ] == L'_' && raw [ 1 ] == L'Z' ) || ( raw [ 0 ] == L'_' && raw [ 1 ] == L'_' && raw [ 2 ] == L'Z' ) ) )
+		return false;
+
+	char narrow [ 2048 ];
+	int32_t i = 0;
+
+	for ( ; raw [ i ] && i < 2047; i++ ) {
+
+		if ( raw [ i ] > 0x7F )
+			return false;
+
+		narrow [ i ] = static_cast < char > ( raw [ i ] );
+
+	}
+
+	if ( raw [ i ] )
+		return false;
+
+	narrow [ i ] = 0;
+
+	return demangle::short_name ( narrow, out, room );
+
+}
+
 void ui::app::function_name ( int32_t index, wchar_t* out, int32_t room ) const {
 
 	const analysis::function_info& item = db->functions [ static_cast < size_t > ( index ) ];
@@ -1360,7 +1387,8 @@ void ui::app::function_name ( int32_t index, wchar_t* out, int32_t room ) const 
 
 	if ( exported && !ordinal_only ) {
 
-		base::copy_text ( exported, out, room );
+		if ( !demangled_name ( exported, out, room ) )
+			base::copy_text ( exported, out, room );
 
 		return;
 
@@ -1395,7 +1423,8 @@ void ui::app::function_name ( int32_t index, wchar_t* out, int32_t room ) const 
 
 	if ( exported ) {
 
-		base::copy_text ( exported, out, room );
+		if ( !demangled_name ( exported, out, room ) )
+			base::copy_text ( exported, out, room );
 
 		return;
 
