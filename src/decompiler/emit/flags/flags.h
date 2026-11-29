@@ -408,4 +408,6 @@ namespace decompiler {
 
 	extern bool loaded_params;
 
+	extern bool unsigned_call_truncations;
+
 }

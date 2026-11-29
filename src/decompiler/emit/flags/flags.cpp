@@ -330,3 +330,5 @@ bool decompiler::derived_named_locals = true;
 bool decompiler::element_returns = true;
 
 bool decompiler::loaded_params = true;
+
+bool decompiler::unsigned_call_truncations = true;
