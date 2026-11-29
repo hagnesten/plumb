@@ -2,6 +2,7 @@
 #include "decompiler/emit/vectors/vectors.h"
 #include "decompiler/emit/flags/flags.h"
 #include "decompiler/winstructs/winstructs.h"
+#include "decompiler/emit/calltypes/calltypes.h"
 #include "decompiler/lift/intrinsics/intrinsics.h"
 #include "decompiler/emit/sink/sink.h"
 #include "decompiler/literals/literals.h"
@@ -722,6 +723,31 @@ void decompiler::emitter::lvalue_or_load ( const expr& item, int32_t parent ) {
 
 	if ( struct_member ( item.a, item.size, true ) )
 		return;
+
+	if ( typed_call_loads && item.a >= 0 && b.exprs [ static_cast < size_t > ( item.a ) ].kind == op::CALL && b.exprs [ static_cast < size_t > ( item.a ) ].value && !( item.bits & FLOATING ) ) {
+
+		callee_unsigned ( static_cast < uint64_t > ( b.exprs [ static_cast < size_t > ( item.a ) ].value ), -1 );
+
+		c_type pointee;
+		wchar_t clean [ 64 ];
+		wchar_t inner [ 64 ];
+
+		if ( shape_ok && shape->result_type.pointer && shape->result_type.stars == 1 && pointee_of ( shape->result, inner, 64 ) && parse_type ( inner, b.long_mode, pointee, clean, 64 ) && !pointee.pointer && !pointee.custom && pointee.size == item.size && !( pointee.bits & FLOATING ) ) {
+
+			if ( parent > 14 )
+				out.put ( L"(" );
+
+			out.put ( L"*", syntax::OPERATOR );
+			value ( item.a, 14 );
+
+			if ( parent > 14 )
+				out.put ( L")" );
+
+			return;
+
+		}
+
+	}
 
 	if ( indexed_element ( item ) )
 		return;

@@ -300,3 +300,5 @@ bool decompiler::wide_copies = true;
 bool decompiler::ordered_truncations = true;
 
 bool decompiler::wide_masks = true;
+
+bool decompiler::typed_call_loads = true;

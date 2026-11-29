@@ -378,4 +378,6 @@ namespace decompiler {
 
 	extern bool wide_masks;
 
+	extern bool typed_call_loads;
+
 }
