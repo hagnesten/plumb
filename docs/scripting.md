@@ -310,3 +310,23 @@ Scripts are compiled to x86-64 machine code by Plumb's own JIT when they run.
 - **Timings:** a ten-million-iteration loop takes about 30 ms, and `fib(27)` about 14 ms.
 - **Step limit:** scripts stop with an error after 200 million steps, counted per loop iteration, so a runaway loop can't hang Plumb.
 - **Fallback:** on ARM64 builds, or if compiling fails, scripts run in the interpreter.
+
+## Python
+
+Plumb also runs Python 3 scripts (`.py`) with its own Python implementation: no CPython install is needed. They run like `.psc` files (Alt+F7, Ctrl+F7, drag and drop, `run file.py`).
+
+```python
+import plumb
+
+for f in plumb.functions():
+    if len(plumb.refs_to(f)) > 20:
+        print(hex(f), plumb.name(f))
+```
+
+- **The `plumb` module:** every function in the Plumb API above is there under the same name, like `plumb.decompile(f)`, `plumb.locate("main")` or `plumb.debug_start()`. Numbers, text and lists convert both ways, and bytes objects become lists of numbers.
+- **Execution modes:** the JIT is on by default, and there is an ahead-of-time mode too.
+  - **Interpret:** the reference behavior; everything runs in the tree-walking interpreter.
+  - **JIT:** compiles a function to x86-64 after its second call, or on its first call when it has a loop. Integer maths, compares, locals and `for ... in range` loops run as native code, about three times faster in loops.
+  - **AOT:** compiles every function before the script starts.
+- **Choosing a mode:** put `# plumb: interpret`, `# plumb: jit` or `# plumb: aot` in the first three lines of a script, or set the default with `setting("python_jit", 0)` and `setting("python_aot", 1)`.
+- **Language:** classes with single inheritance, generators (`yield`, `yield from`, `send`), exceptions with CPython's messages, big integers, f-strings, comprehensions, `with`, decorators and the usual builtins. Not yet supported: `match`, `async`, `:=`, `eval`/`exec`, multiple inheritance and modules other than `plumb` and `math`.

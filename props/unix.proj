@@ -44,6 +44,9 @@
       <plumb_object>$(plumb_obj)$([System.IO.Path]::ChangeExtension('$(plumb_source)', '.o'))</plumb_object>
     </PropertyGroup>
     <MakeDir Directories="$([System.IO.Path]::GetDirectoryName('$(plumb_object)'))" />
+    <PropertyGroup Condition="$(plumb_source.StartsWith('src/python/'))">
+      <plumb_flags>$(plumb_flags) -fno-finite-math-only</plumb_flags>
+    </PropertyGroup>
     <Exec Command="&quot;$(plumb_llvm)clang++.exe&quot; $(plumb_flags) -c &quot;$(plumb_root)$(plumb_source)&quot; -o &quot;$(plumb_object)&quot;" />
   </Target>
 

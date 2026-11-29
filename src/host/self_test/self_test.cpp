@@ -1,0 +1,38 @@
+#include "host/self_test/self_test.h"
+#include "python/tests/tests.h"
+#include "arm64/tests/tests.h"
+#include "host/headless/capture.h"
+
+bool host::self_test_mode ( ) {
+
+	const wchar_t* target = argument ( L"--self-test" );
+
+	if ( !target )
+		return false;
+
+	base::list < wchar_t > report;
+	base::list < char > out;
+	int32_t failed = 0;
+
+	report.resize ( 1 << 20 );
+	report [ 0 ] = 0;
+	failed += python::self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	report [ 0 ] = 0;
+	failed += arm64::self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	base::writer line;
+
+	line.add ( L"failures " ).number ( failed );
+	append ( out, line );
+	write_text ( target, out );
+
+	return true;
+
+}

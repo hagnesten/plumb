@@ -700,6 +700,10 @@ namespace ui {
 
 		bool run_script_text ( const wchar_t* source, const wchar_t* label, base::list < wchar_t >* capture );
 
+		bool run_python_text ( const wchar_t* source, const wchar_t* label, base::list < wchar_t >* capture );
+
+		void open_path_prompt ( request kind );
+
 		bool script_call ( script::engine& owner, const wchar_t* name, const script::value* args, int32_t count, script::value& result );
 
 		bool script_control ( script_context& call );
@@ -722,6 +726,8 @@ namespace ui {
 
 		base::text last_script;
 		bool script_jit = true;
+		bool python_jit = true;
+		bool python_aot = false;
 		base::list < wchar_t >* script_capture = nullptr;
 		bool script_touched = false;
 		int32_t script_lines = 0;
@@ -1145,6 +1151,7 @@ namespace ui {
 		int32_t prompt_offset = 0;
 		bool prompt_from_var = false;
 		base::text prompt_shown;
+		base::text prompt_matches;
 		int32_t expanded_class = -1;
 		uint64_t references_for = ~0ull;
 		uint32_t references_revision = 0;
@@ -1352,6 +1359,12 @@ namespace ui {
 		void find_signature ( const wchar_t* text );
 
 		void open_prompt ( command action, uint64_t address );
+
+		bool path_prompt ( ) const;
+
+		void complete_prompt_path ( );
+
+		void set_prompt_text ( const wchar_t* text );
 
 		void open_code_prompt ( command action, int32_t mode, const wchar_t* key, const wchar_t* fill );
 

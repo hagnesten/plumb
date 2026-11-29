@@ -86,6 +86,29 @@
     <ClCompile Include="src\render\typeface\typeface.cpp" />
     <ClCompile Include="src\render\raster\raster.cpp" />
     <ClCompile Include="src\render\png\png.cpp" />
+    <ClCompile Include="src\python\big\big.cpp" />
+    <ClCompile Include="src\python\builtins\builtins.cpp" />
+    <ClCompile Include="src\python\calls\calls.cpp" />
+    <ClCompile Include="src\python\dict\dict.cpp" />
+    <ClCompile Include="src\python\evaluate\evaluate.cpp" />
+    <ClCompile Include="src\python\execute\execute.cpp" />
+    <ClCompile Include="src\python\floats\floats.cpp" />
+    <ClCompile Include="src\python\format\format.cpp" />
+    <ClCompile Include="src\python\interpreter\interpreter.cpp" />
+    <ClCompile Include="src\python\jit\arena\arena.cpp" />
+    <ClCompile Include="src\python\jit\compiler\compiler.cpp" />
+    <ClCompile Include="src\python\jit\encoder\encoder.cpp" />
+    <ClCompile Include="src\python\jit\helpers\helpers.cpp" />
+    <ClCompile Include="src\python\lexer\lexer.cpp" />
+    <ClCompile Include="src\python\methods\methods.cpp" />
+    <ClCompile Include="src\python\modules\modules.cpp" />
+    <ClCompile Include="src\python\operators\operators.cpp" />
+    <ClCompile Include="src\python\parser\parser.cpp" />
+    <ClCompile Include="src\python\resolver\resolver.cpp" />
+    <ClCompile Include="src\python\tests\tests.cpp" />
+    <ClCompile Include="src\python\tree\tree.cpp" />
+    <ClCompile Include="src\python\values\values.cpp" />
+    <ClCompile Include="src\python\words\words.cpp" />
     <ClCompile Include="src\loader\macho\macho.cpp" />
     <ClCompile Include="src\runtime\arithmetic\arithmetic.cpp" />
     <ClCompile Include="src\base\files\files.cpp" />
@@ -177,6 +200,9 @@
     <ClCompile Include="src\host\headless\capture.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="src\host\self_test\self_test.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="src\host\screenshots\screenshots.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
     </ClCompile>
@@ -225,6 +251,7 @@
     <ClCompile Include="src\ui\scripting\control\control.cpp" />
     <ClCompile Include="src\ui\scripting\core\core.cpp" />
     <ClCompile Include="src\ui\scripting\data\data.cpp" />
+    <ClCompile Include="src\ui\scripting\python\python.cpp" />
     <ClCompile Include="src\ui\scripting\run\run.cpp" />
     <ClCompile Include="src\ui\scripting\structs\structs.cpp" />
     <ClCompile Include="src\ui\scripting\tools\tools.cpp" />
@@ -296,6 +323,7 @@
     <ClInclude Include="src\ui\shell\dialogs\colors\colors.h" />
     <ClInclude Include="src\ui\scripting\tools\tools.h" />
     <ClInclude Include="src\ui\scripting\structs\structs.h" />
+    <ClInclude Include="src\ui\scripting\python\python.h" />
     <ClInclude Include="src\ui\scripting\run\run.h" />
     <ClInclude Include="src\ui\scripting\data\data.h" />
     <ClInclude Include="src\ui\scripting\core\core.h" />
@@ -346,6 +374,31 @@
     <ClInclude Include="src\render\typeface\typeface.h" />
     <ClInclude Include="src\render\raster\raster.h" />
     <ClInclude Include="src\render\png\png.h" />
+    <ClInclude Include="src\python\big\big.h" />
+    <ClInclude Include="src\python\builtins\builtins.h" />
+    <ClInclude Include="src\python\calls\calls.h" />
+    <ClInclude Include="src\python\dict\dict.h" />
+    <ClInclude Include="src\python\evaluate\evaluate.h" />
+    <ClInclude Include="src\python\execute\execute.h" />
+    <ClInclude Include="src\python\floats\floats.h" />
+    <ClInclude Include="src\python\format\format.h" />
+    <ClInclude Include="src\python\host\host.h" />
+    <ClInclude Include="src\python\interpreter\interpreter.h" />
+    <ClInclude Include="src\python\jit\arena\arena.h" />
+    <ClInclude Include="src\python\jit\compiler\compiler.h" />
+    <ClInclude Include="src\python\jit\encoder\encoder.h" />
+    <ClInclude Include="src\python\jit\helpers\helpers.h" />
+    <ClInclude Include="src\python\lexer\lexer.h" />
+    <ClInclude Include="src\python\methods\methods.h" />
+    <ClInclude Include="src\python\modules\modules.h" />
+    <ClInclude Include="src\python\operators\operators.h" />
+    <ClInclude Include="src\python\parser\parser.h" />
+    <ClInclude Include="src\python\resolver\resolver.h" />
+    <ClInclude Include="src\python\tests\tests.h" />
+    <ClInclude Include="src\python\tokens\tokens.h" />
+    <ClInclude Include="src\python\tree\tree.h" />
+    <ClInclude Include="src\python\values\values.h" />
+    <ClInclude Include="src\python\words\words.h" />
     <ClInclude Include="src\loader\macho\macho.h" />
     <ClInclude Include="src\runtime\arithmetic\arithmetic.h" />
     <ClInclude Include="src\base\colors\colors.h" />
@@ -444,6 +497,7 @@
     <ClInclude Include="src\decompiler\prototypes\prototypes.h" />
     <ClInclude Include="src\host\dpi\dpi.h" />
     <ClInclude Include="src\host\headless\capture.h" />
+    <ClInclude Include="src\host\self_test\self_test.h" />
     <ClInclude Include="src\host\screenshots\screenshots.h" />
     <ClInclude Include="src\host\launch\launch.h" />
     <ClInclude Include="src\host\loop\loop.h" />
@@ -536,6 +590,11 @@
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="assets\plumb.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Update="src\python\**\*.cpp">
+      <AdditionalOptions>/clang:-fno-finite-math-only %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
   </ItemGroup>
   <Import Project="props\plumb.targets" />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -41,6 +41,34 @@ namespace base {
 
 	}
 
+	inline bool ends_with_folded ( const wchar_t* text, const wchar_t* suffix ) {
+
+		int32_t length = text_length ( text );
+		int32_t tail = text_length ( suffix );
+
+		if ( tail > length )
+			return false;
+
+		for ( int32_t i = 0; i < tail; i++ ) {
+
+			wchar_t a = text [ length - tail + i ];
+			wchar_t b = suffix [ i ];
+
+			if ( a >= L'A' && a <= L'Z' )
+				a = static_cast < wchar_t > ( a + 32 );
+
+			if ( b >= L'A' && b <= L'Z' )
+				b = static_cast < wchar_t > ( b + 32 );
+
+			if ( a != b )
+				return false;
+
+		}
+
+		return true;
+
+	}
+
 	inline void copy_text ( const wchar_t* source, wchar_t* out, int32_t room ) {
 
 		int32_t i = 0;

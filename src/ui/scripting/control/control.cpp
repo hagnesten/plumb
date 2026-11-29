@@ -26,6 +26,8 @@ const ui::script_setting ui::script_settings [ ] = {
 	{ L"show_bytes", &app::show_bytes, false },
 	{ L"autosave", &app::autosave, false },
 	{ L"jit", &app::script_jit, false },
+	{ L"python_jit", &app::python_jit, false },
+	{ L"python_aot", &app::python_aot, false },
 
 };
 

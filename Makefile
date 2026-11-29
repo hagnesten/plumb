@@ -95,6 +95,7 @@ SOURCES = \
 	src/decompiler/prototypes/prototypes.cpp \
 	src/decompiler/winstructs/winstructs.cpp \
 	src/host/headless/capture.cpp \
+	src/host/self_test/self_test.cpp \
 	src/host/screenshots/screenshots.cpp \
 	src/host/x11/display/display.cpp \
 	src/host/x11/launch/launch.cpp \
@@ -112,6 +113,29 @@ SOURCES = \
 	src/platform/threads/threads.cpp \
 	src/render/canvas/canvas.cpp \
 	src/render/png/png.cpp \
+	src/python/big/big.cpp \
+	src/python/builtins/builtins.cpp \
+	src/python/calls/calls.cpp \
+	src/python/dict/dict.cpp \
+	src/python/evaluate/evaluate.cpp \
+	src/python/execute/execute.cpp \
+	src/python/floats/floats.cpp \
+	src/python/format/format.cpp \
+	src/python/interpreter/interpreter.cpp \
+	src/python/jit/arena/arena.cpp \
+	src/python/jit/compiler/compiler.cpp \
+	src/python/jit/encoder/encoder.cpp \
+	src/python/jit/helpers/helpers.cpp \
+	src/python/lexer/lexer.cpp \
+	src/python/methods/methods.cpp \
+	src/python/modules/modules.cpp \
+	src/python/operators/operators.cpp \
+	src/python/parser/parser.cpp \
+	src/python/resolver/resolver.cpp \
+	src/python/tests/tests.cpp \
+	src/python/tree/tree.cpp \
+	src/python/values/values.cpp \
+	src/python/words/words.cpp \
 	src/render/raster/raster.cpp \
 	src/render/software/software.cpp \
 	src/render/symbols/symbols.cpp \
@@ -141,6 +165,7 @@ SOURCES = \
 	src/ui/scripting/control/control.cpp \
 	src/ui/scripting/core/core.cpp \
 	src/ui/scripting/data/data.cpp \
+	src/ui/scripting/python/python.cpp \
 	src/ui/scripting/run/run.cpp \
 	src/ui/scripting/structs/structs.cpp \
 	src/ui/scripting/tools/tools.cpp \
@@ -185,6 +210,8 @@ OBJECTS = $(SOURCES:%.cpp=$(OUT)/%.o)
 
 $(OUT)/plumb: $(OBJECTS)
 	$(LD) -static -nostdlib -e _start --gc-sections -z noexecstack -o $@ $(OBJECTS)
+
+$(OUT)/src/python/%.o: FLAGS += -fno-finite-math-only
 
 $(OUT)/%.o: %.cpp
 	@mkdir -p $(dir $@)

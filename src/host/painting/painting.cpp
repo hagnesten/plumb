@@ -39,7 +39,7 @@ void host::render_main ( ) {
 			if ( SUCCEEDED ( CoCreateInstance ( CLSID_FileOpenDialog, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS ( &dialog ) ) ) ) {
 
 				COMDLG_FILTERSPEC kinds [ 4 ] = { { L"Executables and libraries", L"*.exe;*.dll;*.sys;*.ocx;*.cpl;*.scr;*.efi" }, { L"Plumb projects", L"*.plumb" }, { L"Object and data files", L"*.obj;*.bin;*.dat;*.rom" }, { L"All files", L"*.*" } };
-				COMDLG_FILTERSPEC scripts [ 2 ] = { { L"Plumb scripts", L"*.psc" }, { L"All files", L"*.*" } };
+				COMDLG_FILTERSPEC scripts [ 2 ] = { { L"Plumb and Python scripts", L"*.psc;*.py" }, { L"All files", L"*.*" } };
 				IShellItem* picked = nullptr;
 
 				if ( asked == ui::request::SCRIPT )

@@ -6,6 +6,7 @@
 #include "x86/assembler/assembler.h"
 #include "arm64/decoder/decoder.h"
 #include "arm64/printer/printer.h"
+#include "host/self_test/self_test.h"
 #include "analysis/database/database.h"
 #include "base/files/files.h"
 #include "base/clock/clock.h"
@@ -955,6 +956,9 @@ bool host::debug_main ( ) {
 		return false;
 
 	if ( runtime_keys_mode ( ) )
+		return true;
+
+	if ( self_test_mode ( ) )
 		return true;
 
 	if ( psc_mode ( ) )

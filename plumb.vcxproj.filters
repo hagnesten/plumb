@@ -127,6 +127,87 @@
     <Filter Include="src\render\png">
       <UniqueIdentifier>{7A1B3E4F-9C5A-4A59-DAF6-5E8B2D4C9F78}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\python">
+      <UniqueIdentifier>{04FA6480-8737-42DE-B6E2-F00ECFE1CE25}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\big">
+      <UniqueIdentifier>{56359F0A-08D8-4C48-9D47-45CEAAB48491}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\builtins">
+      <UniqueIdentifier>{B2ABC983-5FE7-4A61-A73C-282B024DD728}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\calls">
+      <UniqueIdentifier>{9C3CF954-4241-4FC4-8657-DAFA971342E7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\dict">
+      <UniqueIdentifier>{0D235893-5CBE-414E-A3A3-F04FE7E24C0E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\evaluate">
+      <UniqueIdentifier>{D3DF3B40-A022-4C25-9C47-EE6C636097B4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\execute">
+      <UniqueIdentifier>{75943648-A864-4F84-A2A0-F225DE5A341A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\floats">
+      <UniqueIdentifier>{646368A5-EBD0-47C7-9476-BD8331C11F7A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\format">
+      <UniqueIdentifier>{655C92A6-ABD3-49F2-A080-1E2531613926}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\host">
+      <UniqueIdentifier>{A448172E-86C1-4590-A8BF-6F93D6A9687E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\interpreter">
+      <UniqueIdentifier>{7090A23B-0AFF-42DC-91C6-149F6C3561B1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\jit">
+      <UniqueIdentifier>{3A7E5C21-9B4D-4F60-8E12-6D9C0B2A4F71}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\jit\arena">
+      <UniqueIdentifier>{3A7E5C21-9B4D-4F60-8E12-6D9C0B2A4F72}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\jit\compiler">
+      <UniqueIdentifier>{3A7E5C21-9B4D-4F60-8E12-6D9C0B2A4F73}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\jit\encoder">
+      <UniqueIdentifier>{3A7E5C21-9B4D-4F60-8E12-6D9C0B2A4F74}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\jit\helpers">
+      <UniqueIdentifier>{3A7E5C21-9B4D-4F60-8E12-6D9C0B2A4F75}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\lexer">
+      <UniqueIdentifier>{8D71DF14-54D3-49F8-AB20-F8002E0BD273}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\methods">
+      <UniqueIdentifier>{34780A09-CAAA-451E-9E2C-3A4451DEF375}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\modules">
+      <UniqueIdentifier>{19646B59-B332-4F21-B4B7-627EBBCD1AEC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\operators">
+      <UniqueIdentifier>{3E448B47-ED03-430C-974B-D3ABD6AAE5E5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\parser">
+      <UniqueIdentifier>{C21E0396-0AAA-40B5-B6DD-E9B0A1A370F6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\resolver">
+      <UniqueIdentifier>{3F54C733-485D-42B3-A01D-9B505E8862C1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\tests">
+      <UniqueIdentifier>{3C712BC0-DCCA-4A5B-BD30-789EE204EAED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\tokens">
+      <UniqueIdentifier>{0BB43D5A-D359-4161-9DB0-B2F411F028EE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\tree">
+      <UniqueIdentifier>{2E2FDDD8-F70A-4547-888C-D99B79E0A93A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\values">
+      <UniqueIdentifier>{DB695D3B-DE53-44E9-8AC5-003A9BA891B0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\python\words">
+      <UniqueIdentifier>{ADC9ED3D-5313-42B1-9D17-2411B113CB58}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\macho">
       <UniqueIdentifier>{2D9E6B4A-8C1F-4E3B-A5D7-9B2C6E8F1A04}</UniqueIdentifier>
     </Filter>
@@ -451,6 +532,9 @@
     <Filter Include="src\host\headless">
       <UniqueIdentifier>{390BF664-2E50-B8B9-D1E1-1FF06EB313E5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\self_test">
+      <UniqueIdentifier>{8E4C2A17-5D93-4B6F-A1E8-3C7B9F2D6A54}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\screenshots">
       <UniqueIdentifier>{B4E81C27-6F3D-4A92-8D5C-2E7A9F1B6C40}</UniqueIdentifier>
     </Filter>
@@ -630,6 +714,9 @@
     </Filter>
     <Filter Include="src\ui\scripting\run">
       <UniqueIdentifier>{168553B7-5BF5-12C9-59A3-0CEF7EC437A7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\scripting\python">
+      <UniqueIdentifier>{6B2E9D41-7C3A-4E85-9F16-2A4D8C7E5B39}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ui\scripting\structs">
       <UniqueIdentifier>{07192BF8-91A0-C3E6-6AAB-3AEF12C458AD}</UniqueIdentifier>
@@ -884,6 +971,75 @@
     </ClCompile>
     <ClCompile Include="src\render\raster\raster.cpp">
       <Filter>src\render\raster</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\big\big.cpp">
+      <Filter>src\python\big</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\builtins\builtins.cpp">
+      <Filter>src\python\builtins</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\calls\calls.cpp">
+      <Filter>src\python\calls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\dict\dict.cpp">
+      <Filter>src\python\dict</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\evaluate\evaluate.cpp">
+      <Filter>src\python\evaluate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\execute\execute.cpp">
+      <Filter>src\python\execute</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\floats\floats.cpp">
+      <Filter>src\python\floats</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\format\format.cpp">
+      <Filter>src\python\format</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\interpreter\interpreter.cpp">
+      <Filter>src\python\interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\jit\arena\arena.cpp">
+      <Filter>src\python\jit\arena</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\jit\compiler\compiler.cpp">
+      <Filter>src\python\jit\compiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\jit\encoder\encoder.cpp">
+      <Filter>src\python\jit\encoder</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\jit\helpers\helpers.cpp">
+      <Filter>src\python\jit\helpers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\lexer\lexer.cpp">
+      <Filter>src\python\lexer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\methods\methods.cpp">
+      <Filter>src\python\methods</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\modules\modules.cpp">
+      <Filter>src\python\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\operators\operators.cpp">
+      <Filter>src\python\operators</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\parser\parser.cpp">
+      <Filter>src\python\parser</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\resolver\resolver.cpp">
+      <Filter>src\python\resolver</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\tests\tests.cpp">
+      <Filter>src\python\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\tree\tree.cpp">
+      <Filter>src\python\tree</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\values\values.cpp">
+      <Filter>src\python\values</Filter>
+    </ClCompile>
+    <ClCompile Include="src\python\words\words.cpp">
+      <Filter>src\python\words</Filter>
     </ClCompile>
     <ClCompile Include="src\render\png\png.cpp">
       <Filter>src\render\png</Filter>
@@ -1155,6 +1311,9 @@
     <ClCompile Include="src\host\headless\capture.cpp">
       <Filter>src\host\headless</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\self_test\self_test.cpp">
+      <Filter>src\host\self_test</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\screenshots\screenshots.cpp">
       <Filter>src\host\screenshots</Filter>
     </ClCompile>
@@ -1274,6 +1433,9 @@
     </ClCompile>
     <ClCompile Include="src\ui\scripting\data\data.cpp">
       <Filter>src\ui\scripting\data</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\scripting\python\python.cpp">
+      <Filter>src\ui\scripting\python</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\scripting\run\run.cpp">
       <Filter>src\ui\scripting\run</Filter>
@@ -1489,6 +1651,81 @@
     </ClInclude>
     <ClInclude Include="src\render\raster\raster.h">
       <Filter>src\render\raster</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\big\big.h">
+      <Filter>src\python\big</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\builtins\builtins.h">
+      <Filter>src\python\builtins</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\calls\calls.h">
+      <Filter>src\python\calls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\dict\dict.h">
+      <Filter>src\python\dict</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\evaluate\evaluate.h">
+      <Filter>src\python\evaluate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\execute\execute.h">
+      <Filter>src\python\execute</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\floats\floats.h">
+      <Filter>src\python\floats</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\format\format.h">
+      <Filter>src\python\format</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\host\host.h">
+      <Filter>src\python\host</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\interpreter\interpreter.h">
+      <Filter>src\python\interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\jit\arena\arena.h">
+      <Filter>src\python\jit\arena</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\jit\compiler\compiler.h">
+      <Filter>src\python\jit\compiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\jit\encoder\encoder.h">
+      <Filter>src\python\jit\encoder</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\jit\helpers\helpers.h">
+      <Filter>src\python\jit\helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\lexer\lexer.h">
+      <Filter>src\python\lexer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\methods\methods.h">
+      <Filter>src\python\methods</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\modules\modules.h">
+      <Filter>src\python\modules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\operators\operators.h">
+      <Filter>src\python\operators</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\parser\parser.h">
+      <Filter>src\python\parser</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\resolver\resolver.h">
+      <Filter>src\python\resolver</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\tests\tests.h">
+      <Filter>src\python\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\tokens\tokens.h">
+      <Filter>src\python\tokens</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\tree\tree.h">
+      <Filter>src\python\tree</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\values\values.h">
+      <Filter>src\python\values</Filter>
+    </ClInclude>
+    <ClInclude Include="src\python\words\words.h">
+      <Filter>src\python\words</Filter>
     </ClInclude>
     <ClInclude Include="src\render\png\png.h">
       <Filter>src\render\png</Filter>
@@ -1787,6 +2024,9 @@
     <ClInclude Include="src\host\headless\capture.h">
       <Filter>src\host\headless</Filter>
     </ClInclude>
+    <ClInclude Include="src\host\self_test\self_test.h">
+      <Filter>src\host\self_test</Filter>
+    </ClInclude>
     <ClInclude Include="src\host\screenshots\screenshots.h">
       <Filter>src\host\screenshots</Filter>
     </ClInclude>
@@ -1930,6 +2170,9 @@
     </ClInclude>
     <ClInclude Include="src\ui\scripting\data\data.h">
       <Filter>src\ui\scripting\data</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\scripting\python\python.h">
+      <Filter>src\ui\scripting\python</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\scripting\run\run.h">
       <Filter>src\ui\scripting\run</Filter>
