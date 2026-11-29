@@ -402,4 +402,6 @@ namespace decompiler {
 
 	extern bool derived_named_params;
 
+	extern bool derived_named_locals;
+
 }

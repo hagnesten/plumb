@@ -324,3 +324,5 @@ bool decompiler::call_elements = true;
 bool decompiler::derived_named_results = true;
 
 bool decompiler::derived_named_params = true;
+
+bool decompiler::derived_named_locals = true;
