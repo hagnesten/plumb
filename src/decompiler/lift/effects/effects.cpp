@@ -81,6 +81,9 @@ void decompiler::effects ( const x86::instruction& ins, bool long_mode, uint32_t
 
 		case mnemonic::call:
 
+			if ( ins.direct ( ) && ins.target ( ) == ins.next ( ) )
+				break;
+
 			def |= long_mode ? abi ( ).clobbered : 7u;
 
 			break;

@@ -387,6 +387,12 @@ int32_t decompiler::machine::address_of ( const x86::instruction& ins, const x86
 
 		result = read_reg ( x86::resize_register ( m.base, 8 ) );
 
+		const expr& known = b->exprs [ static_cast < size_t > ( result ) ];
+		uint64_t folded = static_cast < uint32_t > ( known.value + m.value );
+
+		if ( !b->long_mode && m.index == x86::NONE && known.kind == op::CONST && b->file->section_at ( folded ) >= 0 )
+			return b->make ( op::CONST, 8, -1, -1, static_cast < int64_t > ( folded ), POINTER );
+
 		if ( m.value )
 			result = b->binary ( op::ADD, result, b->constant ( m.value, 8 ), 8 );
 
@@ -1180,6 +1186,11 @@ void decompiler::machine::write_memory ( const x86::instruction& ins, const x86:
 
 			}
 
+		} else if ( !b->long_mode && b->file->system_v ( ) && relative >= 0 && relative < 4 * 16 && ( relative & 3 ) == 0 ) {
+
+			stack_args [ relative / 4 ] = value;
+			stack_stmt [ relative / 4 ] = made;
+
 		}
 
 		return;
@@ -1882,6 +1893,21 @@ int32_t decompiler::machine::call_expr ( const x86::instruction& ins, uint32_t l
 
 	} else {
 
+		if ( pushes.empty ( ) && k.file->system_v ( ) ) {
+
+			int32_t known = call_variadic ( k, ins ) ? -1 : ( count >= 0 ? count : call_arguments ( k, ins ) );
+
+			for ( int32_t i = 0; i < 16 && stack_args [ i ] >= 0 && ( known < 0 || i < known ); i++ ) {
+
+				list.push ( stack_args [ i ] );
+
+				if ( stack_stmt [ i ] >= 0 )
+					k.statements [ static_cast < size_t > ( stack_stmt [ i ] ) ].kind = stmt::NOP;
+
+			}
+
+		}
+
 		int32_t take = count >= 0 ? base::min ( count, pushes.count ( ) ) : pushes.count ( );
 
 		for ( int32_t i = 0; i < take; i++ ) {
@@ -1938,6 +1964,13 @@ void decompiler::machine::clobber ( ) {
 
 		regs [ 1 ] = -1;
 		regs [ 2 ] = -1;
+
+		for ( int32_t i = 0; i < 16 && b->file->system_v ( ); i++ ) {
+
+			stack_args [ i ] = -1;
+			stack_stmt [ i ] = -1;
+
+		}
 
 		return;
 
@@ -2309,6 +2342,24 @@ void decompiler::machine::step ( const x86::instruction& ins, uint32_t live_afte
 				flag_result = ins.operands [ 0 ].type == x86::kind::REG ? value : -1;
 
 				return;
+
+			}
+
+			if ( !k.long_mode && ins.count == 2 && ins.operands [ 0 ].type == x86::kind::REG && ins.operands [ 1 ].type == x86::kind::IMM ) {
+
+				int32_t left = read ( ins, 0 );
+				const expr& known = k.exprs [ static_cast < size_t > ( left ) ];
+
+				if ( known.kind == op::CONST ) {
+
+					int32_t value = k.constant ( static_cast < int64_t > ( static_cast < uint32_t > ( known.value + ins.operands [ 1 ].value ) ), size );
+
+					write ( ins, 0, value );
+					set_flags ( 3, value, -1, size );
+
+					return;
+
+				}
 
 			}
 
@@ -2705,6 +2756,16 @@ void decompiler::machine::step ( const x86::instruction& ins, uint32_t live_afte
 
 		case mnemonic::call: {
 
+			if ( ins.direct ( ) && ins.target ( ) == ins.next ( ) ) {
+
+				delta -= k.long_mode ? 8 : 4;
+				pushes.push ( k.constant ( static_cast < int64_t > ( ins.next ( ) ), k.long_mode ? 8 : 4 ) );
+				push_stmts.push ( -1 );
+
+				return;
+
+			}
+
 			if ( regs [ 1 ] >= 0 ) {
 
 				const expr& argument = k.exprs [ static_cast < size_t > ( regs [ 1 ] ) ];
@@ -2725,7 +2786,7 @@ void decompiler::machine::step ( const x86::instruction& ins, uint32_t live_afte
 
 			}
 
-			flush ( k.long_mode ? ~( ( 1u << 0 ) | ( 1u << 1 ) | ( 1u << 2 ) | ( 1u << 8 ) | ( 1u << 9 ) | ( 1u << 10 ) | ( 1u << 11 ) | ( 0x3Fu << 16 ) ) : 0xFFFFFFFFu );
+			flush ( k.long_mode ? ~abi ( ).clobbered : 0xFFFFFFFFu );
 
 			int32_t call = call_expr ( ins, live_after );
 

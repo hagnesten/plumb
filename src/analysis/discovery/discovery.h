@@ -174,6 +174,7 @@ namespace analysis {
 	void scan_prologues ( engine& e, base::list < uint64_t >& out );
 
 	void scan_pointers ( engine& e, base::list < uint64_t >& seeds, bool record, base::list < xref >& found );
+	bool lazy_resume ( const loader::binary& file, const code_map& map, uint64_t offset );
 
 	void read_pdata ( engine& e, base::list < seed_entry >& seeds, base::list < chunk_info >& chunks );
 

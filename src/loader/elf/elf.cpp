@@ -601,6 +601,77 @@ bool loader::binary::parse_elf ( ) {
 
 	}
 
+	uint64_t got_plt = 0;
+
+	for ( const section& item : sections ) {
+
+		if ( base::same_text ( item.name, L".got.plt" ) || ( !got_plt && base::same_text ( item.name, L".got" ) ) )
+			got_plt = item.address;
+
+	}
+
+	for ( const section& item : sections ) {
+
+		bool lazy = base::same_text ( item.name, L".plt" );
+		bool secure = base::same_text ( item.name, L".plt.sec" );
+		bool eager = base::same_text ( item.name, L".plt.got" );
+
+		if ( ( !lazy && !secure && !eager ) || !item.raw || ( elf_machine != 3 && elf_machine != 62 ) )
+			continue;
+
+		uint64_t step = eager ? 8 : 16;
+
+		for ( uint64_t at = lazy ? step : 0; at + 6 <= item.raw; at += step ) {
+
+			uint64_t p = item.offset + at;
+
+			if ( p + 6 > size )
+				break;
+
+			if ( p + 10 <= size && data [ p ] == 0xF3 && data [ p + 1 ] == 0x0F && data [ p + 2 ] == 0x1E && ( data [ p + 3 ] == 0xFA || data [ p + 3 ] == 0xFB ) )
+				p += 4;
+
+			if ( data [ p ] == 0xF2 )
+				p++;
+
+			if ( p + 6 > size || data [ p ] != 0xFF || ( data [ p + 1 ] != 0x25 && data [ p + 1 ] != 0xA3 ) )
+				continue;
+
+			uint32_t displacement = r.u32 ( p + 2 );
+			uint64_t next = item.address + ( p - item.offset ) + 6;
+			uint64_t slot = data [ p + 1 ] == 0xA3 ? got_plt + static_cast < uint64_t > ( static_cast < int64_t > ( static_cast < int32_t > ( displacement ) ) ) : ( r.wide ? next + static_cast < uint64_t > ( static_cast < int64_t > ( static_cast < int32_t > ( displacement ) ) ) : displacement );
+
+			if ( !r.wide )
+				slot &= 0xFFFFFFFFull;
+
+			for ( const import& owned : imports ) {
+
+				if ( owned.slot != slot )
+					continue;
+
+				bool duplicate = false;
+
+				for ( const symbol& existing : functions )
+					duplicate = duplicate || existing.address == item.address + at;
+
+				if ( !duplicate ) {
+
+					symbol& stub = functions.emplace ( );
+
+					stub.name.set ( owned.name.get ( ) );
+					stub.address = item.address + at;
+					stub.type = symbol_kind::DEBUG;
+
+				}
+
+				break;
+
+			}
+
+		}
+
+	}
+
 	bool named_entry = false;
 
 	for ( int32_t i = 0; i < shdrs.count ( ); i++ ) {

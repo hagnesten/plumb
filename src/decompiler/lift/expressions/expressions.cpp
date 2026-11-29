@@ -65,6 +65,17 @@ int32_t decompiler::substitute ( builder& b, int32_t e, int64_t var, int32_t val
 	copy.b = c;
 	copy.c = third;
 
+	if ( !b.long_mode && b.file && b.file->system_v ( ) && ( copy.kind == op::ADD || copy.kind == op::SUB ) && a >= 0 && c >= 0 && b.exprs [ static_cast < size_t > ( a ) ].kind == op::CONST && b.exprs [ static_cast < size_t > ( c ) ].kind == op::CONST && !( ( b.exprs [ static_cast < size_t > ( a ) ].bits | b.exprs [ static_cast < size_t > ( c ) ].bits ) & FLOATING ) ) {
+
+		int64_t left = b.exprs [ static_cast < size_t > ( a ) ].value;
+		int64_t right = b.exprs [ static_cast < size_t > ( c ) ].value;
+		uint64_t folded = static_cast < uint32_t > ( copy.kind == op::ADD ? left + right : left - right );
+
+		if ( b.file->section_at ( folded ) >= 0 )
+			return b.make ( op::CONST, copy.size, -1, -1, static_cast < int64_t > ( folded ), POINTER );
+
+	}
+
 	if ( copy.kind == op::MUL && a >= 0 && c >= 0 && b.exprs [ static_cast < size_t > ( c ) ].kind == op::CONST && b.exprs [ static_cast < size_t > ( a ) ].kind == op::MUL ) {
 
 		const expr& inner = b.exprs [ static_cast < size_t > ( a ) ];

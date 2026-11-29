@@ -559,9 +559,13 @@ void analysis::walk ( worker& w, uint64_t seed ) {
 
 				case x86::flow::CALL: {
 
-					static const uint8_t passed [ 4 ] = { x86::RCX, x86::RDX, x86::R8, x86::R9 };
+					static const uint8_t windows_passed [ 4 ] = { x86::RCX, x86::RDX, x86::R8, x86::R9 };
+					static const uint8_t system_v_passed [ 6 ] = { x86::RDI, x86::RSI, x86::RDX, x86::RCX, x86::R8, x86::R9 };
+					bool system_v = e.file->system_v ( );
+					const uint8_t* passed = system_v ? system_v_passed : windows_passed;
+					int32_t passed_count = system_v ? 6 : 4;
 
-					for ( int32_t k = 0; k < 4 && e.long_mode; k++ ) {
+					for ( int32_t k = 0; k < passed_count && e.long_mode; k++ ) {
 
 						uint64_t value = 0;
 
@@ -580,7 +584,7 @@ void analysis::walk ( worker& w, uint64_t seed ) {
 
 						uint64_t target = ins.target ( );
 
-						if ( db.map_of ( target ) >= 0 ) {
+						if ( target != ins.next ( ) && db.map_of ( target ) >= 0 ) {
 
 							note_ref ( w, target, at, ref::CALL );
 							w.calls.push ( target );
@@ -855,6 +859,17 @@ void analysis::scan_prologues ( engine& e, base::list < uint64_t >& out ) {
 
 }
 
+bool analysis::lazy_resume ( const loader::binary& file, const code_map& map, uint64_t offset ) {
+
+	if ( !file.system_v ( ) || offset < 6 || offset >= map.decodable )
+		return false;
+
+	const uint8_t* at = file.data + map.offset + offset;
+
+	return at [ -6 ] == 0xFF && ( at [ -5 ] == 0x25 || at [ -5 ] == 0xA3 ) && at [ 0 ] == 0x68;
+
+}
+
 void analysis::scan_pointers ( engine& e, base::list < uint64_t >& seeds, bool record, base::list < xref >& found ) {
 
 	const loader::binary& file = *e.file;
@@ -901,7 +916,7 @@ void analysis::scan_pointers ( engine& e, base::list < uint64_t >& seeds, bool r
 
 			}
 
-			if ( atomic_test ( map.covered, offset ) )
+			if ( atomic_test ( map.covered, offset ) || lazy_resume ( file, map, offset ) )
 				continue;
 
 			uint8_t before = offset ? file.data [ map.offset + offset - 1 ] : 0xCC;
