@@ -1,5 +1,6 @@
 #include "debugger/traps/conditions/conditions.h"
 #include "debugger/target/registers/registers.h"
+#include "debugger/target/slots/slots.h"
 #include "base/strings/strings.h"
 
 #if defined ( _WIN32 )
@@ -100,6 +101,12 @@ bool debugger::parse_value ( const wchar_t*& at, uint64_t& value ) {
 
 bool debugger::test_condition ( const wchar_t* text, const uint64_t* registers, bool wide, bool& valid ) {
 
+	return test_condition ( text, registers, register_set::X86, wide, valid );
+
+}
+
+bool debugger::test_condition ( const wchar_t* text, const uint64_t* registers, register_set set, bool wide, bool& valid ) {
+
 	const wchar_t* at = text;
 	wchar_t name [ 16 ];
 	int32_t length = 0;
@@ -116,14 +123,7 @@ bool debugger::test_condition ( const wchar_t* text, const uint64_t* registers, 
 
 	name [ length ] = 0;
 
-	int32_t found = -1;
-
-	for ( int32_t i = 0; i < 18; i++ ) {
-
-		if ( base::same_text ( name, register_name ( i, wide ) ) )
-			found = i;
-
-	}
+	int32_t found = set_register_find ( set, wide, name );
 
 	if ( found < 0 )
 		return false;

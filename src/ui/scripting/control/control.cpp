@@ -7,6 +7,7 @@
 #include "debugger/target/memory/memory.h"
 #include "debugger/target/modules/modules.h"
 #include "debugger/target/registers/registers.h"
+#include "debugger/target/slots/slots.h"
 #include "debugger/traps/conditions/conditions.h"
 #include "debugger/traps/hardware/hardware.h"
 #include "base/utf8/utf8.h"
@@ -555,9 +556,10 @@ bool ui::app::script_control ( script_context& call ) {
 
 		script::value made = call.list ( );
 
-		for ( int32_t i = 0; i < 18; i++ ) {
+		for ( int32_t row = 0; row < debugger::snapshot_rows ( debug_state ); row++ ) {
 
-			const wchar_t* label = debugger::register_name ( i, debug_state.wide );
+			int32_t i = debugger::snapshot_index ( debug_state, row );
+			const wchar_t* label = debugger::snapshot_register_name ( debug_state, i );
 
 			if ( !label || !label [ 0 ] )
 				continue;
@@ -576,11 +578,11 @@ bool ui::app::script_control ( script_context& call ) {
 
 			}
 
-			script::value row = call.list ( );
+			script::value entry = call.list ( );
 
-			call.push_text ( row, label );
-			call.push_number ( row, static_cast < int64_t > ( debug_state.registers [ i ] ) );
-			call.push_list ( made, row );
+			call.push_text ( entry, label );
+			call.push_number ( entry, static_cast < int64_t > ( debug_state.registers [ i ] ) );
+			call.push_list ( made, entry );
 
 		}
 

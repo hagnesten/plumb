@@ -1,6 +1,7 @@
 #pragma once
 
 #include "base/text/text.h"
+#include "debugger/control/session/session.h"
 
 namespace debugger {
 
@@ -18,5 +19,7 @@ namespace debugger {
 	bool parse_value ( const wchar_t*& at, uint64_t& value );
 
 	bool test_condition ( const wchar_t* text, const uint64_t* registers, bool wide, bool& valid );
+
+	bool test_condition ( const wchar_t* text, const uint64_t* registers, register_set set, bool wide, bool& valid );
 
 }

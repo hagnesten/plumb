@@ -7,6 +7,7 @@
 #include "debugger/traps/coverage/coverage.h"
 #include "debugger/control/processes/processes.h"
 #include "debugger/remote/session/session.h"
+#include "debugger/target/slots/slots.h"
 #include "base/utf8/utf8.h"
 #include "platform/files/files.h"
 #include "platform/desktop/desktop.h"
@@ -43,7 +44,7 @@ void ui::app::start_debugging ( bool record ) {
 			if ( item.type != analysis::ref::JUMP && item.type != analysis::ref::BRANCH && item.type != analysis::ref::TABLE )
 				continue;
 
-			uint64_t target = file.base + item.target;
+			uint64_t target = db->ref_target ( item );
 
 			if ( db->is_start ( target ) )
 				starts.push ( target );
@@ -51,7 +52,7 @@ void ui::app::start_debugging ( bool record ) {
 			if ( item.type == analysis::ref::BRANCH ) {
 
 				x86::instruction ins;
-				uint64_t source = file.base + item.source;
+				uint64_t source = db->ref_source ( item );
 
 				if ( db->decode ( source, ins ) && db->is_start ( ins.next ( ) ) )
 					starts.push ( ins.next ( ) );
@@ -492,20 +493,12 @@ bool ui::app::evaluate_watch ( const wchar_t* text, uint64_t& value ) const {
 		uint64_t part = 0;
 		bool found = false;
 
-		for ( int32_t r = 0; r < 18 && !found; r++ ) {
+		int32_t slot = debugger::snapshot_register_find ( debug_state, word );
 
-			const wchar_t* name = debugger::register_name ( r, debug_state.wide );
-			int32_t k = 0;
+		if ( slot >= 0 ) {
 
-			while ( name [ k ] && word [ k ] && base::fold_case ( name [ k ] ) == base::fold_case ( word [ k ] ) )
-				k++;
-
-			if ( name [ 0 ] && !name [ k ] && !word [ k ] ) {
-
-				part = debug_state.registers [ r ];
-				found = true;
-
-			}
+			part = debug_state.registers [ slot ];
+			found = true;
 
 		}
 

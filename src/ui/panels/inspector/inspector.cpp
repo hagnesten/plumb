@@ -4,6 +4,7 @@
 #include "debugger/control/session/session.h"
 #include "debugger/target/modules/modules.h"
 #include "debugger/target/registers/registers.h"
+#include "debugger/target/slots/slots.h"
 #include "debugger/traps/hardware/hardware.h"
 
 void ui::float_text ( base::writer& out, double value ) {
@@ -115,16 +116,17 @@ void ui::app::draw_inspector ( math::rect area, float inner ) {
 
 		if ( debug_state.state == debugger::status::PAUSED ) {
 
-			int32_t shown = debug_state.wide ? 18 : 10;
+			int32_t shown = debugger::snapshot_rows ( debug_state );
 			uint32_t width = debug_state.wide ? 16 : 8;
+			int32_t program = debugger::set_program_slot ( debug_state.set, debug_state.wide );
 
 			for ( int32_t i = 0; i < shown; i++ ) {
 
-				int32_t index = debug_state.wide ? i : ( i < 8 ? i : i + 8 );
+				int32_t index = debugger::snapshot_index ( debug_state, i );
 				base::writer number;
 
 				number.hex ( debug_state.registers [ index ], static_cast < int32_t > ( width ) );
-				pair ( debugger::register_name ( index, debug_state.wide ), number.text ( ), render::font::MONO, ink ( index == 16 ? tone::WARNING : tone::INK ) );
+				pair ( debugger::snapshot_register_name ( debug_state, index ), number.text ( ), render::font::MONO, ink ( index == program ? tone::WARNING : tone::INK ) );
 
 			}
 
@@ -288,6 +290,10 @@ void ui::app::draw_inspector ( math::rect area, float inner ) {
 		}
 
 	}
+
+	if ( file.crash && debug_state.state == debugger::status::IDLE )
+		draw_dump_inspector ( x, value_x, inner, y );
+
 	heading ( L"LOCATION" );
 
 	base::writer text;

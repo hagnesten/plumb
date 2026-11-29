@@ -28,12 +28,25 @@ namespace debugger {
 
 	};
 
+	enum class register_set : uint8_t {
+
+		X86,
+		ARM64,
+		ARM,
+		RISCV,
+		MIPS,
+
+	};
+
+	constexpr int32_t register_room = 48;
+
 	struct snapshot {
 
 		status state = status::IDLE;
 		uint64_t image_base = 0;
 		uint64_t pc = 0;
-		uint64_t registers [ 18 ] = { };
+		uint64_t registers [ register_room ] = { };
+		register_set set = register_set::X86;
 		bool wide = true;
 		bool attached = false;
 		uint32_t exit_code = 0;
