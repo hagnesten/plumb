@@ -130,6 +130,7 @@
     <ClCompile Include="src\loader\macho\macho.cpp" />
     <ClCompile Include="src\runtime\arithmetic\arithmetic.cpp" />
     <ClCompile Include="src\base\files\files.cpp" />
+    <ClCompile Include="src\base\inflate\inflate.cpp" />
     <ClCompile Include="src\base\json\json.cpp" />
     <ClCompile Include="src\base\math\math.cpp" />
     <ClCompile Include="src\base\random\random.cpp" />
@@ -243,13 +244,13 @@
     <ClCompile Include="src\host\window\window.cpp" />
     <ClCompile Include="src\loader\binary\binary.cpp" />
     <ClCompile Include="src\loader\elf\elf.cpp" />
+    <ClCompile Include="src\loader\golang\golang.cpp" />
     <ClCompile Include="src\loader\dwarf\abbrev\abbrev.cpp" />
     <ClCompile Include="src\loader\dwarf\context\context.cpp" />
     <ClCompile Include="src\loader\dwarf\expressions\expressions.cpp" />
     <ClCompile Include="src\loader\dwarf\forms\forms.cpp" />
     <ClCompile Include="src\loader\dwarf\hash\hash.cpp" />
     <ClCompile Include="src\loader\dwarf\image\image.cpp" />
-    <ClCompile Include="src\loader\dwarf\inflate\inflate.cpp" />
     <ClCompile Include="src\loader\dwarf\info\info.cpp" />
     <ClCompile Include="src\loader\dwarf\lines\lines.cpp" />
     <ClCompile Include="src\loader\dwarf\model\model.cpp" />
@@ -477,6 +478,7 @@
     <ClInclude Include="src\runtime\arithmetic\arithmetic.h" />
     <ClInclude Include="src\base\colors\colors.h" />
     <ClInclude Include="src\base\files\files.h" />
+    <ClInclude Include="src\base\inflate\inflate.h" />
     <ClInclude Include="src\base\json\json.h" />
     <ClInclude Include="src\base\list\list.h" />
     <ClInclude Include="src\base\math\math.h" />
@@ -594,6 +596,7 @@
     <ClInclude Include="src\host\window\window.h" />
     <ClInclude Include="src\loader\binary\binary.h" />
     <ClInclude Include="src\loader\elf\elf.h" />
+    <ClInclude Include="src\loader\golang\golang.h" />
     <ClInclude Include="src\loader\dwarf\abbrev\abbrev.h" />
     <ClInclude Include="src\loader\dwarf\constants\constants.h" />
     <ClInclude Include="src\loader\dwarf\context\context.h" />
@@ -601,7 +604,6 @@
     <ClInclude Include="src\loader\dwarf\forms\forms.h" />
     <ClInclude Include="src\loader\dwarf\hash\hash.h" />
     <ClInclude Include="src\loader\dwarf\image\image.h" />
-    <ClInclude Include="src\loader\dwarf\inflate\inflate.h" />
     <ClInclude Include="src\loader\dwarf\info\info.h" />
     <ClInclude Include="src\loader\dwarf\lines\lines.h" />
     <ClInclude Include="src\loader\dwarf\model\model.h" />

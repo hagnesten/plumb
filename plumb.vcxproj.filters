@@ -676,6 +676,9 @@
     <Filter Include="src\loader\elf">
       <UniqueIdentifier>{5E2C8A31-7F04-4B9D-A6C2-19E47D3B8F50}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\golang">
+      <UniqueIdentifier>{7B3E1D59-2A4C-4F86-9E0B-5C8D1A6F3E27}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\dwarf">
       <UniqueIdentifier>{0392D801-CAB3-481D-BC8E-406916689628}</UniqueIdentifier>
     </Filter>
@@ -1656,6 +1659,9 @@
     <ClCompile Include="src\loader\dwarf\units\units.cpp">
       <Filter>src\loader\dwarf\units</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\golang\golang.cpp">
+      <Filter>src\loader\golang</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\elf\elf.cpp">
       <Filter>src\loader\elf</Filter>
     </ClCompile>
@@ -2530,6 +2536,9 @@
     </ClInclude>
     <ClInclude Include="src\loader\dwarf\units\units.h">
       <Filter>src\loader\dwarf\units</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\golang\golang.h">
+      <Filter>src\loader\golang</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\elf\elf.h">
       <Filter>src\loader\elf</Filter>

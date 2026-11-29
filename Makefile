@@ -38,6 +38,7 @@ SOURCES = \
 	src/riscv/tests/tests.cpp \
 	src/base/clock/clock.cpp \
 	src/base/files/files.cpp \
+	src/base/inflate/inflate.cpp \
 	src/base/json/json.cpp \
 	src/base/math/math.cpp \
 	src/base/random/random.cpp \
@@ -129,13 +130,13 @@ SOURCES = \
 	src/host/x11/launch/launch.cpp \
 	src/loader/binary/binary.cpp \
 	src/loader/elf/elf.cpp \
+	src/loader/golang/golang.cpp \
 	src/loader/dwarf/abbrev/abbrev.cpp \
 	src/loader/dwarf/context/context.cpp \
 	src/loader/dwarf/expressions/expressions.cpp \
 	src/loader/dwarf/forms/forms.cpp \
 	src/loader/dwarf/hash/hash.cpp \
 	src/loader/dwarf/image/image.cpp \
-	src/loader/dwarf/inflate/inflate.cpp \
 	src/loader/dwarf/info/info.cpp \
 	src/loader/dwarf/lines/lines.cpp \
 	src/loader/dwarf/model/model.cpp \

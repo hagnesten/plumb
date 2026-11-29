@@ -1,4 +1,5 @@
 #include "loader/binary/binary.h"
+#include "loader/golang/golang.h"
 #include "loader/elf/elf.h"
 #include "loader/macho/macho.h"
 #include "platform/files/files.h"
@@ -247,7 +248,8 @@ bool loader::binary::open ( const wchar_t* file_path, base::writer& problem ) {
 
 		note ( L"No executable header recognized. Showing the file as raw bytes." );
 
-	}
+	} else
+		read_go_symbols ( *this );
 
 	scan_strings ( );
 
