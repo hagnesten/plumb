@@ -415,7 +415,7 @@ void ui::app::draw_memory ( math::rect area ) {
 
 	if ( !live ) {
 
-		c.text ( L"Memory", render::font::SMALL_STRONG, math::vec2 ( area.x + 14.0f, header.center ( ).y ), ink ( tone::INK_SOFT ) );
+		c.text ( L"Fitting", render::font::SMALL_STRONG, math::vec2 ( area.x + 14.0f, header.center ( ).y ), ink ( tone::INK_SOFT ) );
 		c.text ( L"Start the program (F9) or attach to a process to read its memory here.", render::font::UI, math::vec2 ( area.center ( ).x, area.y + 90.0f ), ink ( tone::INK_SOFT ), render::align::CENTER );
 		c.text ( L"Enter follows a pointer, Q D F E P T set how a row reads, C makes a structure from the rows above the cursor, O lays a structure over the memory, and the scanner finds values.", render::font::SMALL, math::vec2 ( area.center ( ).x, area.y + 114.0f ), ink ( tone::INK_FAINT ), render::align::CENTER );
 
@@ -431,7 +431,7 @@ void ui::app::draw_memory ( math::rect area ) {
 	const user_struct* shape = memory_struct >= 0 && memory_struct < structs.count ( ) ? &structs [ static_cast < size_t > ( memory_struct ) ] : nullptr;
 	base::writer title;
 
-	title.add ( L"Memory at " ).hex ( memory_base );
+	title.add ( L"Fitting at " ).hex ( memory_base );
 
 	if ( shape )
 		title.add ( L"  as  " ).add ( shape->name.get ( ) );

@@ -104,7 +104,7 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Hardware breakpoint", L"Alt+F2" },
 	{ L"Process command line", L"" },
 	{ L"Undo history", L"Ctrl+H" },
-	{ L"Memory view and scanner", L"Ctrl+5" },
+	{ L"Fitting and Gauge: live memory, structures and scanner", L"Ctrl+5" },
 	{ L"Export names for IDA (.idc)", L"" },
 	{ L"Export names for Ghidra (.py)", L"" },
 	{ L"Import names from a map file", L"" },

@@ -230,7 +230,7 @@ print(decompile("fn_140012A40"));
 | `export_report()`, `export_classes()` | Writes `name.report.md` or the class header `name.classes.h` next to the file |
 | `export_idc()`, `export_ghidra()` | Writes `name.idc` for IDA or `name.ghidra.py` for Ghidra's Script Manager, carrying function starts, names, comments, notes and prototypes. Addresses are rebased, so the scripts work on a rebased database too |
 | `import_names(path)` | Reads names from an MSVC `.map` file or `nm` output and gives how many were added. Existing names are kept |
-| `view("memory")` | The live memory view and value scanner (Ctrl+5) while debugging |
+| `view("memory")` | Fitting, the live memory and structure view, with Gauge, the value scanner (Ctrl+5) while debugging |
 
 ### Debugger
 

@@ -288,7 +288,7 @@ void ui::app::draw_scanner ( math::rect area ) {
 
 	c.fill ( area, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( area.x, area.y, area.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
-	c.text ( L"Scanner", render::font::SMALL_STRONG, math::vec2 ( x, cy ), ink ( tone::INK_SOFT ) );
+	c.text ( L"Gauge", render::font::SMALL_STRONG, math::vec2 ( x, cy ), ink ( tone::INK_SOFT ) );
 	x += 64.0f;
 
 	for ( int32_t i = 0; i < 7; i++ ) {
