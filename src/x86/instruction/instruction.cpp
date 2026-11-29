@@ -7,6 +7,14 @@ uint64_t x86::instruction::target ( ) const {
 		if ( operands [ i ].type == kind::REL )
 			return static_cast < uint64_t > ( operands [ i ].value );
 
+		if ( operands [ i ].type == kind::PTR && ( prefixes & SIXTEEN ) ) {
+
+			uint64_t raw = static_cast < uint64_t > ( operands [ i ].value );
+
+			return ( ( raw >> 32 ) & 0xFFFF ) * 16 + ( raw & 0xFFFFFFFFull );
+
+		}
+
 	}
 
 	return 0;
@@ -15,7 +23,7 @@ uint64_t x86::instruction::target ( ) const {
 
 bool x86::instruction::direct ( ) const {
 
-	return control != flow::NONE && count > 0 && operands [ 0 ].type == kind::REL;
+	return control != flow::NONE && count > 0 && ( operands [ 0 ].type == kind::REL || ( operands [ 0 ].type == kind::PTR && ( prefixes & SIXTEEN ) ) );
 
 }
 

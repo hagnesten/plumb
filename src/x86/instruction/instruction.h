@@ -43,6 +43,7 @@ namespace x86 {
 		BRANCH_NOT_TAKEN = 1024,
 		NOTRACK = 2048,
 		EVEX = 4096,
+		SIXTEEN = 8192,
 
 	};
 

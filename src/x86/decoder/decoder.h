@@ -6,7 +6,17 @@
 
 namespace x86 {
 
+	enum class mode : uint8_t {
+
+		M16,
+		M32,
+		M64,
+
+	};
+
 	bool decode ( const uint8_t* code, size_t available, uint64_t address, bool long_mode, instruction& out );
+
+	bool decode ( const uint8_t* code, size_t available, uint64_t address, mode bits, instruction& out );
 
 	void prepare ( );
 
@@ -53,6 +63,7 @@ namespace x86 {
 	struct state {
 
 		bool long_mode;
+		bool sixteen;
 		bool rex_present;
 		bool rex_w;
 		bool rex_r;

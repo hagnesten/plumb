@@ -322,6 +322,89 @@ void x86::put_memory ( const instruction& item, const operand& value, line& out,
 
 }
 
+bool x86::put_string16 ( const instruction& item, line& out ) {
+
+	if ( !item.segment || item.count )
+		return false;
+
+	int32_t value = static_cast < int32_t > ( item.name );
+	int32_t movs = static_cast < int32_t > ( mnemonic::movsb );
+	int32_t cmps = static_cast < int32_t > ( mnemonic::cmpsb );
+	int32_t lods = static_cast < int32_t > ( mnemonic::lodsb );
+	int32_t outs = static_cast < int32_t > ( mnemonic::outsb );
+	const wchar_t* stem = nullptr;
+	int32_t width = 0;
+
+	if ( value >= movs && value < movs + 4 ) {
+
+		stem = L"movs";
+		width = value - movs;
+
+	} else if ( value >= cmps && value < cmps + 4 ) {
+
+		stem = L"cmps";
+		width = value - cmps;
+
+	} else if ( value >= lods && value < lods + 4 ) {
+
+		stem = L"lods";
+		width = value - lods;
+
+	} else if ( value >= outs && value < outs + 3 ) {
+
+		stem = L"outs";
+		width = value - outs;
+
+	} else if ( item.name == mnemonic::xlatb )
+		stem = L"xlat";
+	else
+		return false;
+
+	uint8_t size = static_cast < uint8_t > ( 1 << width );
+	bool wide = ( item.prefixes & ADDRSIZE ) != 0;
+	uint8_t source = item.name == mnemonic::xlatb ? ( wide ? EBX : BX ) : ( wide ? ESI : SI );
+	uint8_t target = wide ? EDI : DI;
+
+	auto pointer = [ & ] ( uint8_t segment, uint8_t reg ) {
+
+		out.put ( size_word ( size ), token::SIZE );
+		out.put ( L" ptr ", token::SIZE );
+		out.put ( register_name ( segment ), token::REGISTER );
+		out.put ( L":", token::PUNCT );
+		out.put ( L"[", token::PUNCT );
+		out.put ( register_name ( reg ), token::REGISTER );
+		out.put ( L"]", token::PUNCT );
+
+	};
+
+	out.put ( stem, token::MNEMONIC );
+	out.put ( L" ", token::TEXT );
+
+	if ( stem [ 0 ] == L'm' ) {
+
+		pointer ( ES, target );
+		out.put ( L", ", token::PUNCT );
+		pointer ( item.segment, source );
+
+	} else if ( stem [ 0 ] == L'c' ) {
+
+		pointer ( item.segment, source );
+		out.put ( L", ", token::PUNCT );
+		pointer ( ES, target );
+
+	} else if ( stem [ 0 ] == L'o' ) {
+
+		out.put ( register_name ( DX ), token::REGISTER );
+		out.put ( L", ", token::PUNCT );
+		pointer ( item.segment, source );
+
+	} else
+		pointer ( item.segment, source );
+
+	return true;
+
+}
+
 void x86::format ( const instruction& item, printer& printer_out, symbolizer* names, uint32_t flags ) {
 
 	line out = { printer_out };
@@ -367,6 +450,9 @@ void x86::format ( const instruction& item, printer& printer_out, symbolizer* na
 
 	if ( item.prefixes & NOTRACK )
 		out.put ( L"notrack ", token::PREFIX );
+
+	if ( ( item.prefixes & SIXTEEN ) && put_string16 ( item, out ) )
+		return;
 
 	int32_t predicate = predicate_form ( item );
 	int32_t shown = predicate >= 0 ? item.count - 1 : item.count;

@@ -110,6 +110,8 @@ namespace x86 {
 
 	void put_memory ( const instruction& item, const operand& value, line& out, symbolizer* names, uint32_t flags, bool show_size );
 
+	bool put_string16 ( const instruction& item, line& out );
+
 	struct buffer_printer : printer {
 
 		wchar_t* out;

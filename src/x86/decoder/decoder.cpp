@@ -390,7 +390,7 @@ bool x86::build_operand ( uint8_t which, cursor& in, state& s, instruction& out,
 			}
 
 			item.type = kind::REL;
-			item.size = static_cast < uint8_t > ( s.long_mode ? 8 : 4 );
+			item.size = static_cast < uint8_t > ( s.long_mode ? 8 : ( s.sixteen ? os : 4 ) );
 			item.value = sign_extend ( in.read ( bytes ), bytes );
 
 			break;
@@ -1674,6 +1674,15 @@ bool x86::decode_vector ( cursor& in, state& s, instruction& out, int32_t map, u
 
 bool x86::decode ( const uint8_t* code, size_t available, uint64_t address, bool long_mode, instruction& out ) {
 
+	return decode ( code, available, address, long_mode ? mode::M64 : mode::M32, out );
+
+}
+
+bool x86::decode ( const uint8_t* code, size_t available, uint64_t address, mode bits, instruction& out ) {
+
+	bool long_mode = bits == mode::M64;
+	bool sixteen = bits == mode::M16;
+
 	if ( !ready )
 		prepare ( );
 
@@ -1690,6 +1699,7 @@ bool x86::decode ( const uint8_t* code, size_t available, uint64_t address, bool
 	bool notrack = false;
 
 	s.long_mode = long_mode;
+	s.sixteen = sixteen;
 	s.width = 16;
 
 	for ( ;; ) {
@@ -1798,7 +1808,7 @@ bool x86::decode ( const uint8_t* code, size_t available, uint64_t address, bool
 
 		}
 
-	} else if ( ( first == 0xC4 || first == 0xC5 || first == 0x62 ) && in.at < in.limit && ( long_mode || ( code [ in.at ] & 0xC0 ) == 0xC0 ) ) {
+	} else if ( ( first == 0xC4 || first == 0xC5 || first == 0x62 ) && !sixteen && in.at < in.limit && ( long_mode || ( code [ in.at ] & 0xC0 ) == 0xC0 ) ) {
 
 		if ( rex || opsize || rep || ( prefixes & LOCK ) )
 			return false;
@@ -1997,6 +2007,11 @@ bool x86::decode ( const uint8_t* code, size_t available, uint64_t address, bool
 			s.operand_size = 8;
 
 		s.address_size = addrsize ? 4 : 8;
+
+	} else if ( sixteen ) {
+
+		s.operand_size = opsize_active ? 4 : 2;
+		s.address_size = addrsize ? 4 : 2;
 
 	} else {
 
@@ -2302,8 +2317,11 @@ bool x86::decode ( const uint8_t* code, size_t available, uint64_t address, bool
 	if ( rep && !consumed_rep && !s.vex )
 		prefixes |= rep == 0xF3 ? REP : REPNE;
 
-	if ( notrack && ( f.name == mnemonic::jmp || f.name == mnemonic::call ) && count && out.operands [ 0 ].type != kind::REL )
+	if ( notrack && !sixteen && ( f.name == mnemonic::jmp || f.name == mnemonic::call ) && count && out.operands [ 0 ].type != kind::REL )
 		prefixes |= NOTRACK;
+
+	if ( sixteen )
+		prefixes |= SIXTEEN;
 
 	out.prefixes = prefixes;
 
