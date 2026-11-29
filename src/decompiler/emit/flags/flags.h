@@ -410,4 +410,6 @@ namespace decompiler {
 
 	extern bool unsigned_call_truncations;
 
+	extern bool unsigned_expr_truncations;
+
 }
