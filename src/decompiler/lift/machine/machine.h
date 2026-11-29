@@ -134,6 +134,8 @@ namespace decompiler {
 
 		void unhandled ( const x86::instruction& ins, uint32_t def );
 
+		bool system_call ( const x86::instruction& ins, uint32_t live_after );
+
 		int32_t intrinsic ( int32_t id, uint8_t size, int32_t a, int32_t c = -1, int32_t d = -1 );
 
 		void step ( const x86::instruction& ins, uint32_t live_after, uint32_t def );

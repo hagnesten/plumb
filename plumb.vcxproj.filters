@@ -493,6 +493,9 @@
     <Filter Include="src\decompiler\lift\switches">
       <UniqueIdentifier>{838913AA-8450-B71A-4731-8D7E0CF7F0F0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\decompiler\lift\syscalls">
+      <UniqueIdentifier>{4C9A2E71-6B3D-4D8F-A512-7E0B9C3F1D26}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler\lift\variadic">
       <UniqueIdentifier>{E457D03E-D170-BCF0-7A10-B043D6B3A9B9}</UniqueIdentifier>
     </Filter>
@@ -1281,6 +1284,9 @@
     <ClCompile Include="src\decompiler\lift\switches\switches.cpp">
       <Filter>src\decompiler\lift\switches</Filter>
     </ClCompile>
+    <ClCompile Include="src\decompiler\lift\syscalls\syscalls.cpp">
+      <Filter>src\decompiler\lift\syscalls</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\lift\variadic\variadic.cpp">
       <Filter>src\decompiler\lift\variadic</Filter>
     </ClCompile>
@@ -1987,6 +1993,9 @@
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\switches\switches.h">
       <Filter>src\decompiler\lift\switches</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\syscalls\syscalls.h">
+      <Filter>src\decompiler\lift\syscalls</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\variadic\variadic.h">
       <Filter>src\decompiler\lift\variadic</Filter>

@@ -87,6 +87,7 @@ SOURCES = \
 	src/decompiler/lift/sink_tests/sink_tests.cpp \
 	src/decompiler/lift/stack/stack.cpp \
 	src/decompiler/lift/switches/switches.cpp \
+	src/decompiler/lift/syscalls/syscalls.cpp \
 	src/decompiler/lift/variadic/variadic.cpp \
 	src/decompiler/lift/webs/webs.cpp \
 	src/decompiler/lift/yields/yields.cpp \

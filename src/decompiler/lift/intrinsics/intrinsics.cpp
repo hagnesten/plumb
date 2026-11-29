@@ -1,5 +1,6 @@
 #include "decompiler/lift/intrinsics/intrinsics.h"
 #include "decompiler/builder/builder.h"
+#include "decompiler/lift/syscalls/syscalls.h"
 
 const wchar_t* const decompiler::intrinsics [ ] = {
 	L"__debugbreak", L"memset", L"qmemcpy", L"_tzcnt", L"_lzcnt", L"__popcnt", L"_byteswap", L"_rotl", L"_rotr", L"__umulh", L"__mulh",
@@ -80,6 +81,9 @@ const decompiler::packed_form decompiler::packed_forms [ ] = {
 const int32_t decompiler::packed_forms_count = static_cast < int32_t > ( sizeof ( packed_forms ) / sizeof ( packed_forms [ 0 ] ) );
 
 const wchar_t* decompiler::intrinsic_name ( int32_t id ) {
+
+	if ( id >= syscall_base && id < syscall32_base + syscall_limit )
+		return syscall_intrinsic_name ( id );
 
 	if ( id >= compare_base && id < compare_base + 32 )
 		return compare_names [ id - compare_base ];

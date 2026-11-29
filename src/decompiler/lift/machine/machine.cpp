@@ -3,6 +3,7 @@
 #include "decompiler/lift/effects/effects.h"
 #include "decompiler/lift/propagate/propagate.h"
 #include "decompiler/lift/intrinsics/intrinsics.h"
+#include "decompiler/lift/syscalls/syscalls.h"
 #include "decompiler/lift/yields/yields.h"
 #include "decompiler/lift/lifter/lifter.h"
 #include "decompiler/apis/apis.h"
@@ -2002,6 +2003,72 @@ void decompiler::machine::clobber ( ) {
 
 }
 
+bool decompiler::machine::system_call ( const x86::instruction& ins, uint32_t live_after ) {
+
+	builder& k = *b;
+	bool wide = k.long_mode;
+
+	if ( !k.file || ( k.file->type != loader::format::ELF32 && k.file->type != loader::format::ELF64 ) )
+		return false;
+
+	if ( ins.name == mnemonic::syscall ? !wide : ( ins.count < 1 || ins.operands [ 0 ].type != x86::kind::IMM || ins.operands [ 0 ].value != 0x80 ) )
+		return false;
+
+	flush ( wide ? ~abi ( ).clobbered : 0xFFFFFFFFu );
+
+	int32_t number = family_value ( 0 );
+
+	if ( number < 0 || k.exprs [ static_cast < size_t > ( number ) ].kind != op::CONST )
+		return false;
+
+	int64_t value = k.exprs [ static_cast < size_t > ( number ) ].value;
+	const syscall_entry* entry = linux_syscall ( value, wide );
+
+	if ( !entry )
+		return false;
+
+	static const int32_t slots64 [ 6 ] = { 7, 6, 2, 10, 8, 9 };
+	static const int32_t slots32 [ 6 ] = { 3, 1, 2, 6, 7, 5 };
+	base::list < int32_t > list;
+
+	for ( int32_t i = 0; i < entry->count && i < 6; i++ )
+		list.push ( family_value ( wide ? slots64 [ i ] : slots32 [ i ] ) );
+
+	int32_t made = k.make ( op::INTRINSIC, wide ? 8 : 4, -1, -1, ( wide ? syscall_base : syscall32_base ) + value, 0 );
+	int32_t first = k.args.count ( );
+
+	for ( int32_t item : list )
+		k.args.push ( item );
+
+	k.exprs [ static_cast < size_t > ( made ) ].first_arg = first;
+	k.exprs [ static_cast < size_t > ( made ) ].arg_count = list.count ( );
+
+	for ( int32_t item : list )
+		k.exprs [ static_cast < size_t > ( made ) ].depth = base::max ( k.exprs [ static_cast < size_t > ( made ) ].depth, k.exprs [ static_cast < size_t > ( item ) ].depth + 1 );
+
+	if ( wide ) {
+
+		regs [ 1 ] = -1;
+		regs [ 11 ] = -1;
+
+	}
+
+	if ( live_after & 1u ) {
+
+		regs [ 0 ] = made;
+		materialize ( 0, ins.address );
+
+	} else {
+
+		emit ( stmt::EXPR, -1, made, ins.address );
+		regs [ 0 ] = -1;
+
+	}
+
+	return true;
+
+}
+
 void decompiler::machine::unhandled ( const x86::instruction& ins, uint32_t def ) {
 
 	wchar_t text [ 200 ];
@@ -2714,6 +2781,14 @@ void decompiler::machine::step ( const x86::instruction& ins, uint32_t live_afte
 
 		case mnemonic::bswap:
 			write ( ins, 0, intrinsic ( I_BYTESWAP, size, read ( ins, 0 ) ) );
+			return;
+
+		case mnemonic::syscall:
+		case mnemonic::int_:
+
+			if ( !system_call ( ins, live_after ) )
+				unhandled ( ins, def );
+
 			return;
 
 		case mnemonic::rdtsc:

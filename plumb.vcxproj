@@ -178,6 +178,7 @@
     <ClCompile Include="src\decompiler\lift\signs\signs.cpp" />
     <ClCompile Include="src\decompiler\lift\sink_tests\sink_tests.cpp" />
     <ClCompile Include="src\decompiler\lift\switches\switches.cpp" />
+    <ClCompile Include="src\decompiler\lift\syscalls\syscalls.cpp" />
     <ClCompile Include="src\decompiler\lift\zero_edges\zero_edges.cpp" />
     <ClCompile Include="src\decompiler\lift\global_reloads\global_reloads.cpp" />
     <ClCompile Include="src\decompiler\lift\counters\counters.cpp" />
@@ -475,6 +476,7 @@
     <ClInclude Include="src\decompiler\lift\signs\signs.h" />
     <ClInclude Include="src\decompiler\lift\sink_tests\sink_tests.h" />
     <ClInclude Include="src\decompiler\lift\switches\switches.h" />
+    <ClInclude Include="src\decompiler\lift\syscalls\syscalls.h" />
     <ClInclude Include="src\decompiler\lift\zero_edges\zero_edges.h" />
     <ClInclude Include="src\decompiler\lift\global_reloads\global_reloads.h" />
     <ClInclude Include="src\decompiler\lift\counters\counters.h" />
