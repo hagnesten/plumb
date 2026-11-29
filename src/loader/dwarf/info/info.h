@@ -1,6 +1,7 @@
 #pragma once
 
 #include "loader/dwarf/context/context.h"
+#include "base/sort/sort.h"
 
 namespace loader::dwarf {
 
@@ -18,6 +19,29 @@ namespace loader::dwarf {
 		bool artificial = false;
 
 	};
+
+	template < typename type, typename less >
+	void info_sort_once ( base::list < type >& items, less before ) {
+
+		for ( size_t i = 1; i < items.size ( ); i++ ) {
+
+			if ( before ( items [ i ], items [ i - 1 ] ) ) {
+
+				base::sort ( items.data ( ), items.count ( ), before );
+
+				return;
+
+			}
+
+		}
+
+	}
+
+	void info_set_text ( context& state, const die_view& view, bool qualified, base::text& out );
+
+	void info_set_linkage ( context& state, const origin_facts& facts, base::text& out );
+
+	void info_name_texts ( context& state, const die_view& view, const origin_facts& facts, base::text* plain, base::text* qualified );
 
 	int32_t absorb_origin ( context& state, const die_view& current, origin_facts& out );
 

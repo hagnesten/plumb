@@ -7,88 +7,67 @@
 #include "loader/dwarf/constants/constants.h"
 #include "base/sort/sort.h"
 
-namespace {
+void loader::dwarf::info_set_text ( loader::dwarf::context& state, const loader::dwarf::die_view& view, bool qualified, base::text& out ) {
 
-	template < typename type, typename less >
-	void sort_once ( base::list < type >& items, less before ) {
+	base::list < wchar_t > made;
 
-		for ( size_t i = 1; i < items.size ( ); i++ ) {
+	if ( view.index < 0 )
+		return;
 
-			if ( before ( items [ i ], items [ i - 1 ] ) ) {
+	if ( !qualified && loader::dwarf::cached_name ( state, view, out ) )
+		return;
 
-				base::sort ( items.data ( ), items.count ( ), before );
+	if ( qualified )
+		loader::dwarf::qualified_name ( state, view, made );
+	else
+		loader::dwarf::plain_name ( state, view, made );
 
-				return;
+	loader::dwarf::finish_text ( made, out );
 
-			}
+}
 
-		}
+void loader::dwarf::info_set_linkage ( loader::dwarf::context& state, const loader::dwarf::origin_facts& facts, base::text& out ) {
 
-	}
+	const uint8_t* text = nullptr;
+	uint64_t length = 0;
 
-	void set_text ( loader::dwarf::context& state, const loader::dwarf::die_view& view, bool qualified, base::text& out ) {
+	if ( facts.type_unit < 0 || !facts.linkage.present ( ) )
+		return;
 
-		base::list < wchar_t > made;
+	const loader::dwarf::unit& owner = state.units [ static_cast < size_t > ( facts.type_unit ) ];
 
-		if ( view.index < 0 )
-			return;
+	if ( loader::dwarf::text_of ( state, owner, facts.linkage, text, length ) )
+		loader::dwarf::make_text ( state, text, length, out );
 
-		if ( !qualified && loader::dwarf::cached_name ( state, view, out ) )
-			return;
+}
 
-		if ( qualified )
-			loader::dwarf::qualified_name ( state, view, made );
-		else
-			loader::dwarf::plain_name ( state, view, made );
+void loader::dwarf::info_name_texts ( loader::dwarf::context& state, const loader::dwarf::die_view& view, const loader::dwarf::origin_facts& facts, base::text* plain, base::text* qualified ) {
 
-		loader::dwarf::finish_text ( made, out );
+	if ( facts.name_die < 0 )
+		return;
 
-	}
-
-	void set_linkage ( loader::dwarf::context& state, const loader::dwarf::origin_facts& facts, base::text& out ) {
-
-		const uint8_t* text = nullptr;
-		uint64_t length = 0;
-
-		if ( facts.type_unit < 0 || !facts.linkage.present ( ) )
-			return;
-
-		const loader::dwarf::unit& owner = state.units [ static_cast < size_t > ( facts.type_unit ) ];
-
-		if ( loader::dwarf::text_of ( state, owner, facts.linkage, text, length ) )
-			loader::dwarf::make_text ( state, text, length, out );
-
-	}
-
-	void name_texts ( loader::dwarf::context& state, const loader::dwarf::die_view& view, const loader::dwarf::origin_facts& facts, base::text* plain, base::text* qualified ) {
-
-		if ( facts.name_die < 0 )
-			return;
-
-		if ( facts.name_die == view.index ) {
-
-			if ( plain )
-				set_text ( state, view, false, *plain );
-
-			if ( qualified )
-				set_text ( state, view, true, *qualified );
-
-			return;
-
-		}
-
-		loader::dwarf::die_view named;
-
-		if ( !loader::dwarf::read_die ( state, facts.name_die, named ) )
-			return;
+	if ( facts.name_die == view.index ) {
 
 		if ( plain )
-			set_text ( state, named, false, *plain );
+			info_set_text ( state, view, false, *plain );
 
 		if ( qualified )
-			set_text ( state, named, true, *qualified );
+			info_set_text ( state, view, true, *qualified );
+
+		return;
 
 	}
+
+	loader::dwarf::die_view named;
+
+	if ( !loader::dwarf::read_die ( state, facts.name_die, named ) )
+		return;
+
+	if ( plain )
+		info_set_text ( state, named, false, *plain );
+
+	if ( qualified )
+		info_set_text ( state, named, true, *qualified );
 
 }
 
@@ -238,7 +217,7 @@ void loader::dwarf::collect_variable ( context& state, int32_t die, base::list <
 
 	variable& item = out.emplace ( );
 
-	name_texts ( state, view, facts, &item.name, nullptr );
+	info_name_texts ( state, view, facts, &item.name, nullptr );
 	type_text ( state, facts.type, item.type );
 	item.file = facts.file;
 	item.line = facts.line;
@@ -291,8 +270,8 @@ void loader::dwarf::collect_inline ( context& state, int32_t die, function& owne
 	inline_call& call = owner.inlines.emplace ( );
 	uint64_t value = 0;
 
-	name_texts ( state, view, facts, &call.name, nullptr );
-	set_linkage ( state, facts, call.linkage );
+	info_name_texts ( state, view, facts, &call.name, nullptr );
+	info_set_linkage ( state, facts, call.linkage );
 	call.start = start;
 	call.end = end;
 	call.extra = base::move ( extra );
@@ -379,8 +358,8 @@ void loader::dwarf::collect_function ( context& state, int32_t die ) {
 	made.end = end;
 	made.extra = base::move ( extra );
 	made.unit = home.info;
-	name_texts ( state, view, facts, &made.name, &made.qualified );
-	set_linkage ( state, facts, made.linkage );
+	info_name_texts ( state, view, facts, &made.name, &made.qualified );
+	info_set_linkage ( state, facts, made.linkage );
 	type_text ( state, facts.type, made.returns );
 	made.file = facts.file;
 	made.line = facts.line;
@@ -420,8 +399,8 @@ void loader::dwarf::collect_global ( context& state, int32_t die ) {
 
 	global& made = state.out->globals.emplace ( );
 
-	name_texts ( state, view, facts, &made.name, &made.qualified );
-	set_linkage ( state, facts, made.linkage );
+	info_name_texts ( state, view, facts, &made.name, &made.qualified );
+	info_set_linkage ( state, facts, made.linkage );
 	type_text ( state, facts.type, made.type );
 	made.address = where.address;
 	made.file = facts.file;
@@ -488,13 +467,13 @@ void loader::dwarf::finish_result ( context& state ) {
 
 	result& out = *state.out;
 
-	sort_once ( out.lines, [ ] ( const line_row& a, const line_row& b ) {
+	info_sort_once ( out.lines, [ ] ( const line_row& a, const line_row& b ) {
 
 		return a.address < b.address || ( a.address == b.address && a.end_sequence && !b.end_sequence );
 
 	} );
 
-	sort_once ( out.functions, [ ] ( const function& a, const function& b ) {
+	info_sort_once ( out.functions, [ ] ( const function& a, const function& b ) {
 
 		return a.start < b.start;
 
@@ -523,13 +502,13 @@ void loader::dwarf::finish_result ( context& state ) {
 
 	}
 
-	sort_once ( out.spans, [ ] ( const function_span& a, const function_span& b ) {
+	info_sort_once ( out.spans, [ ] ( const function_span& a, const function_span& b ) {
 
 		return a.start < b.start;
 
 	} );
 
-	sort_once ( out.globals, [ ] ( const global& a, const global& b ) {
+	info_sort_once ( out.globals, [ ] ( const global& a, const global& b ) {
 
 		return a.address < b.address;
 

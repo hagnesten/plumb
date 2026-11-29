@@ -3,6 +3,7 @@
 #include "base/types/types.h"
 #include "base/list/list.h"
 #include "loader/dwarf/model/model.h"
+#include "loader/dwarf/sections/sections.h"
 
 namespace loader::dwarf {
 
@@ -70,6 +71,30 @@ namespace loader::dwarf {
 		int32_t add ( const char* value );
 
 	};
+
+	extern const uint8_t stored_stream [ 36 ];
+
+	extern const uint8_t fixed_stream [ 27 ];
+
+	extern const uint8_t dynamic_stream [ 219 ];
+
+	extern const uint8_t dwarf4_abbrev [ 80 ];
+
+	extern const uint8_t dwarf4_info [ 100 ];
+
+	extern const uint8_t dwarf4_str [ 4 ];
+
+	extern const uint8_t dwarf4_line [ 60 ];
+
+	void dynamic_text ( base::list < uint8_t >& out );
+
+	bool tests_same_bytes ( const base::list < uint8_t >& a, const uint8_t* b, size_t size );
+
+	void set_input ( input& item, const wchar_t* name, const uint8_t* data, uint64_t size );
+
+	void set_input ( input& item, const wchar_t* name, const byte_builder& data );
+
+	uint64_t tests_next_random ( uint64_t& seed );
 
 	void test_inflate ( test_report& report );
 

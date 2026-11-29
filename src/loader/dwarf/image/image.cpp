@@ -3,96 +3,92 @@
 #include "loader/dwarf/reader/reader.h"
 #include "loader/elf/elf.h"
 
-namespace {
+const loader::dwarf::relocation_rule loader::dwarf::relocation_rules [ 29 ] = {
+	{ 62, 1, 8, loader::dwarf::patch::ABSOLUTE },
+	{ 62, 17, 8, loader::dwarf::patch::ABSOLUTE },
+	{ 62, 10, 4, loader::dwarf::patch::ABSOLUTE },
+	{ 62, 11, 4, loader::dwarf::patch::ABSOLUTE },
+	{ 62, 21, 4, loader::dwarf::patch::ABSOLUTE },
+	{ 3, 1, 4, loader::dwarf::patch::ABSOLUTE },
+	{ 3, 32, 4, loader::dwarf::patch::ABSOLUTE },
+	{ 183, 257, 8, loader::dwarf::patch::ABSOLUTE },
+	{ 183, 1028, 8, loader::dwarf::patch::ABSOLUTE },
+	{ 183, 258, 4, loader::dwarf::patch::ABSOLUTE },
+	{ 183, 259, 2, loader::dwarf::patch::ABSOLUTE },
+	{ 40, 2, 4, loader::dwarf::patch::ABSOLUTE },
+	{ 21, 38, 8, loader::dwarf::patch::ABSOLUTE },
+	{ 21, 1, 4, loader::dwarf::patch::ABSOLUTE },
+	{ 243, 1, 4, loader::dwarf::patch::ABSOLUTE },
+	{ 243, 2, 8, loader::dwarf::patch::ABSOLUTE },
+	{ 243, 33, 1, loader::dwarf::patch::ADD },
+	{ 243, 34, 2, loader::dwarf::patch::ADD },
+	{ 243, 35, 4, loader::dwarf::patch::ADD },
+	{ 243, 36, 8, loader::dwarf::patch::ADD },
+	{ 243, 37, 1, loader::dwarf::patch::SUBTRACT },
+	{ 243, 38, 2, loader::dwarf::patch::SUBTRACT },
+	{ 243, 39, 4, loader::dwarf::patch::SUBTRACT },
+	{ 243, 40, 8, loader::dwarf::patch::SUBTRACT },
+	{ 243, 52, 1, loader::dwarf::patch::SUBTRACT6 },
+	{ 243, 53, 1, loader::dwarf::patch::SET6 },
+	{ 243, 54, 1, loader::dwarf::patch::SET },
+	{ 243, 55, 2, loader::dwarf::patch::SET },
+	{ 243, 56, 4, loader::dwarf::patch::SET },
+};
 
-	const loader::dwarf::relocation_rule relocation_rules [ ] = {
-		{ 62, 1, 8, loader::dwarf::patch::ABSOLUTE },
-		{ 62, 17, 8, loader::dwarf::patch::ABSOLUTE },
-		{ 62, 10, 4, loader::dwarf::patch::ABSOLUTE },
-		{ 62, 11, 4, loader::dwarf::patch::ABSOLUTE },
-		{ 62, 21, 4, loader::dwarf::patch::ABSOLUTE },
-		{ 3, 1, 4, loader::dwarf::patch::ABSOLUTE },
-		{ 3, 32, 4, loader::dwarf::patch::ABSOLUTE },
-		{ 183, 257, 8, loader::dwarf::patch::ABSOLUTE },
-		{ 183, 1028, 8, loader::dwarf::patch::ABSOLUTE },
-		{ 183, 258, 4, loader::dwarf::patch::ABSOLUTE },
-		{ 183, 259, 2, loader::dwarf::patch::ABSOLUTE },
-		{ 40, 2, 4, loader::dwarf::patch::ABSOLUTE },
-		{ 21, 38, 8, loader::dwarf::patch::ABSOLUTE },
-		{ 21, 1, 4, loader::dwarf::patch::ABSOLUTE },
-		{ 243, 1, 4, loader::dwarf::patch::ABSOLUTE },
-		{ 243, 2, 8, loader::dwarf::patch::ABSOLUTE },
-		{ 243, 33, 1, loader::dwarf::patch::ADD },
-		{ 243, 34, 2, loader::dwarf::patch::ADD },
-		{ 243, 35, 4, loader::dwarf::patch::ADD },
-		{ 243, 36, 8, loader::dwarf::patch::ADD },
-		{ 243, 37, 1, loader::dwarf::patch::SUBTRACT },
-		{ 243, 38, 2, loader::dwarf::patch::SUBTRACT },
-		{ 243, 39, 4, loader::dwarf::patch::SUBTRACT },
-		{ 243, 40, 8, loader::dwarf::patch::SUBTRACT },
-		{ 243, 52, 1, loader::dwarf::patch::SUBTRACT6 },
-		{ 243, 53, 1, loader::dwarf::patch::SET6 },
-		{ 243, 54, 1, loader::dwarf::patch::SET },
-		{ 243, 55, 2, loader::dwarf::patch::SET },
-		{ 243, 56, 4, loader::dwarf::patch::SET },
-	};
+loader::dwarf::patch loader::dwarf::relocation_kind ( uint16_t machine, uint32_t type, uint32_t& width ) {
 
-	loader::dwarf::patch relocation_kind ( uint16_t machine, uint32_t type, uint32_t& width ) {
+	width = 0;
 
-		width = 0;
+	for ( const loader::dwarf::relocation_rule& rule : relocation_rules ) {
 
-		for ( const loader::dwarf::relocation_rule& rule : relocation_rules ) {
+		if ( rule.machine == machine && rule.type == type ) {
 
-			if ( rule.machine == machine && rule.type == type ) {
+			width = rule.width;
 
-				width = rule.width;
-
-				return rule.kind;
-
-			}
+			return rule.kind;
 
 		}
 
-		return loader::dwarf::patch::NONE;
+	}
+
+	return loader::dwarf::patch::NONE;
+
+}
+
+uint64_t loader::dwarf::image_load_value ( const uint8_t* at, uint32_t width, bool big ) {
+
+	uint64_t value = 0;
+
+	for ( uint32_t i = 0; i < width; i++ )
+		value |= static_cast < uint64_t > ( at [ i ] ) << ( big ? ( width - 1 - i ) * 8 : i * 8 );
+
+	return value;
+
+}
+
+void loader::dwarf::image_store_value ( uint8_t* at, uint32_t width, bool big, uint64_t value ) {
+
+	for ( uint32_t i = 0; i < width; i++ )
+		at [ i ] = static_cast < uint8_t > ( value >> ( big ? ( width - 1 - i ) * 8 : i * 8 ) );
+
+}
+
+void loader::dwarf::image_copy_name ( const uint8_t* data, uint64_t size, uint64_t at, uint64_t limit, base::text& out ) {
+
+	wchar_t buffer [ 64 ];
+	int32_t n = 0;
+
+	for ( ; at < size && at < limit && n < 63; at++ ) {
+
+		if ( !data [ at ] )
+			break;
+
+		buffer [ n++ ] = static_cast < wchar_t > ( data [ at ] );
 
 	}
 
-	uint64_t load_value ( const uint8_t* at, uint32_t width, bool big ) {
-
-		uint64_t value = 0;
-
-		for ( uint32_t i = 0; i < width; i++ )
-			value |= static_cast < uint64_t > ( at [ i ] ) << ( big ? ( width - 1 - i ) * 8 : i * 8 );
-
-		return value;
-
-	}
-
-	void store_value ( uint8_t* at, uint32_t width, bool big, uint64_t value ) {
-
-		for ( uint32_t i = 0; i < width; i++ )
-			at [ i ] = static_cast < uint8_t > ( value >> ( big ? ( width - 1 - i ) * 8 : i * 8 ) );
-
-	}
-
-	void copy_name ( const uint8_t* data, uint64_t size, uint64_t at, uint64_t limit, base::text& out ) {
-
-		wchar_t buffer [ 64 ];
-		int32_t n = 0;
-
-		for ( ; at < size && at < limit && n < 63; at++ ) {
-
-			if ( !data [ at ] )
-				break;
-
-			buffer [ n++ ] = static_cast < wchar_t > ( data [ at ] );
-
-		}
-
-		buffer [ n ] = 0;
-		out.set ( buffer );
-
-	}
+	buffer [ n ] = 0;
+	out.set ( buffer );
 
 }
 
@@ -168,22 +164,22 @@ void loader::dwarf::relocate_elf ( const elf_view& view, const base::list < elf_
 			}
 
 			uint8_t* spot = bytes.data ( ) + where;
-			uint64_t existing = load_value ( spot, width, view.big );
+			uint64_t existing = image_load_value ( spot, width, view.big );
 			uint64_t amount = value + static_cast < uint64_t > ( with_addend ? addend : static_cast < int64_t > ( existing ) );
 
 			switch ( kind ) {
 
 				case patch::ABSOLUTE:
 				case patch::SET:
-					store_value ( spot, width, view.big, amount );
+					image_store_value ( spot, width, view.big, amount );
 					break;
 
 				case patch::ADD:
-					store_value ( spot, width, view.big, existing + value + static_cast < uint64_t > ( addend ) );
+					image_store_value ( spot, width, view.big, existing + value + static_cast < uint64_t > ( addend ) );
 					break;
 
 				case patch::SUBTRACT:
-					store_value ( spot, width, view.big, existing - value - static_cast < uint64_t > ( addend ) );
+					image_store_value ( spot, width, view.big, existing - value - static_cast < uint64_t > ( addend ) );
 					break;
 
 				case patch::SUBTRACT6:
@@ -321,7 +317,7 @@ bool loader::dwarf::gather_elf ( const uint8_t* data, uint64_t size, image_secti
 		base::text name;
 		bool zdebug = false;
 
-		copy_name ( data, size, names_offset + h.name, names_offset + names_size, name );
+		image_copy_name ( data, size, names_offset + h.name, names_offset + names_size, name );
 
 		if ( part_of ( name.get ( ), zdebug ) < 0 || h.offset >= size )
 			continue;
@@ -385,7 +381,7 @@ bool loader::dwarf::gather_macho ( const loader::binary& file, image_sections& o
 
 		if ( item.type == loader::kind::HEADER && item.offset + 4 <= file.size ) {
 
-			uint32_t magic = static_cast < uint32_t > ( load_value ( file.data + item.offset, 4, false ) );
+			uint32_t magic = static_cast < uint32_t > ( image_load_value ( file.data + item.offset, 4, false ) );
 
 			out.big = magic == 0xCEFAEDFEu || magic == 0xCFFAEDFEu;
 
@@ -459,10 +455,10 @@ bool loader::dwarf::gather_pe ( const uint8_t* data, uint64_t size, image_sectio
 			for ( uint64_t k = 1; k < 8 && data [ at + k ] >= '0' && data [ at + k ] <= '9'; k++ )
 				offset = offset * 10 + ( data [ at + k ] - '0' );
 
-			copy_name ( data, size, strings + offset, size, name );
+			image_copy_name ( data, size, strings + offset, size, name );
 
 		} else
-			copy_name ( data, size, at, at + 8, name );
+			image_copy_name ( data, size, at, at + 8, name );
 
 		bool zdebug = false;
 

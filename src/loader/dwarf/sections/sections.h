@@ -20,6 +20,12 @@ namespace loader::dwarf {
 
 	};
 
+	extern const part_name part_names [ 13 ];
+
+	const wchar_t* after_prefix ( const wchar_t* name, const wchar_t* prefix );
+
+	bool unit_part ( part which );
+
 	int32_t part_of ( const wchar_t* name, bool& zdebug );
 
 	bool unpack_elf ( const uint8_t* data, uint64_t size, bool big, bool wide, base::list < uint8_t >& out );

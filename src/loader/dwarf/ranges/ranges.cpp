@@ -3,34 +3,28 @@
 #include "loader/dwarf/expressions/expressions.h"
 #include "loader/dwarf/constants/constants.h"
 
-namespace {
+void loader::dwarf::add_range ( const loader::dwarf::context& state, const loader::dwarf::unit& owner, base::list < loader::dwarf::address_range >& out, uint64_t start, uint64_t end ) {
 
-	constexpr uint32_t list_limit = 1u << 20;
+	if ( start >= end || loader::dwarf::tombstone ( state, owner, start ) )
+		return;
 
-	void add_range ( const loader::dwarf::context& state, const loader::dwarf::unit& owner, base::list < loader::dwarf::address_range >& out, uint64_t start, uint64_t end ) {
+	loader::dwarf::address_range& item = out.emplace ( );
 
-		if ( start >= end || loader::dwarf::tombstone ( state, owner, start ) )
-			return;
+	item.start = start;
+	item.end = end;
 
-		loader::dwarf::address_range& item = out.emplace ( );
+}
 
-		item.start = start;
-		item.end = end;
+void loader::dwarf::add_location ( const loader::dwarf::context& state, const loader::dwarf::unit& owner, base::list < loader::dwarf::ranged_location >& out, uint64_t start, uint64_t end, const uint8_t* expression, uint64_t length ) {
 
-	}
+	if ( start >= end || loader::dwarf::tombstone ( state, owner, start ) )
+		return;
 
-	void add_location ( const loader::dwarf::context& state, const loader::dwarf::unit& owner, base::list < loader::dwarf::ranged_location >& out, uint64_t start, uint64_t end, const uint8_t* expression, uint64_t length ) {
+	loader::dwarf::ranged_location& item = out.emplace ( );
 
-		if ( start >= end || loader::dwarf::tombstone ( state, owner, start ) )
-			return;
-
-		loader::dwarf::ranged_location& item = out.emplace ( );
-
-		item.start = start;
-		item.end = end;
-		item.where = loader::dwarf::decode_location ( state, owner, expression, length );
-
-	}
+	item.start = start;
+	item.end = end;
+	item.where = loader::dwarf::decode_location ( state, owner, expression, length );
 
 }
 
@@ -89,7 +83,7 @@ bool loader::dwarf::read_ranges ( const context& state, const unit& owner, const
 
 	if ( !v5 ) {
 
-		for ( uint32_t n = 0; n < list_limit; n++ ) {
+		for ( uint32_t n = 0; n < ranges_list_limit; n++ ) {
 
 			uint64_t start = c.sized ( size );
 			uint64_t end = c.sized ( size );
@@ -116,7 +110,7 @@ bool loader::dwarf::read_ranges ( const context& state, const unit& owner, const
 
 	}
 
-	for ( uint32_t n = 0; n < list_limit; n++ ) {
+	for ( uint32_t n = 0; n < ranges_list_limit; n++ ) {
 
 		uint8_t kind = c.u8 ( );
 		uint64_t start = 0;
@@ -211,7 +205,7 @@ bool loader::dwarf::read_locations ( const context& state, const unit& owner, co
 
 	if ( !v5 ) {
 
-		for ( uint32_t n = 0; n < list_limit; n++ ) {
+		for ( uint32_t n = 0; n < ranges_list_limit; n++ ) {
 
 			uint64_t start = c.sized ( size );
 			uint64_t end = c.sized ( size );
@@ -244,7 +238,7 @@ bool loader::dwarf::read_locations ( const context& state, const unit& owner, co
 
 	}
 
-	for ( uint32_t n = 0; n < list_limit; n++ ) {
+	for ( uint32_t n = 0; n < ranges_list_limit; n++ ) {
 
 		uint8_t kind = c.u8 ( );
 		uint64_t start = 0;

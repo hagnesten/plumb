@@ -72,6 +72,16 @@ namespace loader::dwarf {
 
 	};
 
+	extern const relocation_rule relocation_rules [ 29 ];
+
+	patch relocation_kind ( uint16_t machine, uint32_t type, uint32_t& width );
+
+	uint64_t image_load_value ( const uint8_t* at, uint32_t width, bool big );
+
+	void image_store_value ( uint8_t* at, uint32_t width, bool big, uint64_t value );
+
+	void image_copy_name ( const uint8_t* data, uint64_t size, uint64_t at, uint64_t limit, base::text& out );
+
 	bool gather_elf ( const uint8_t* data, uint64_t size, image_sections& out );
 
 	bool gather_macho ( const loader::binary& file, image_sections& out );

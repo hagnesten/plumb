@@ -8,6 +8,12 @@ namespace loader::dwarf {
 
 	constexpr uint64_t scope_key = 2ull << 40;
 
+	void types_append_list ( base::list < wchar_t >& out, const base::list < wchar_t >& text );
+
+	void types_attach ( base::list < wchar_t >& out, const base::list < wchar_t >& declarator );
+
+	void types_wrap ( base::list < wchar_t >& out, const base::list < wchar_t >& declarator );
+
 	void render_type ( context& state, int32_t die, base::list < wchar_t >& out );
 
 	void render ( context& state, int32_t die, const base::list < wchar_t >& declarator, base::list < wchar_t >& out, int32_t depth );

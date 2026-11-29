@@ -2,44 +2,40 @@
 #include "base/inflate/inflate.h"
 #include "base/strings/strings.h"
 
-namespace {
+const loader::dwarf::part_name loader::dwarf::part_names [ 13 ] = {
+	{ L"info", loader::dwarf::part::INFO },
+	{ L"abbrev", loader::dwarf::part::ABBREV },
+	{ L"str", loader::dwarf::part::STR },
+	{ L"line_str", loader::dwarf::part::LINE_STR },
+	{ L"str_offsets", loader::dwarf::part::STR_OFFSETS },
+	{ L"str_offs", loader::dwarf::part::STR_OFFSETS },
+	{ L"addr", loader::dwarf::part::ADDR },
+	{ L"ranges", loader::dwarf::part::RANGES },
+	{ L"rnglists", loader::dwarf::part::RNGLISTS },
+	{ L"loc", loader::dwarf::part::LOC },
+	{ L"loclists", loader::dwarf::part::LOCLISTS },
+	{ L"line", loader::dwarf::part::LINE },
+	{ L"types", loader::dwarf::part::TYPES },
+};
 
-	const loader::dwarf::part_name part_names [ ] = {
-		{ L"info", loader::dwarf::part::INFO },
-		{ L"abbrev", loader::dwarf::part::ABBREV },
-		{ L"str", loader::dwarf::part::STR },
-		{ L"line_str", loader::dwarf::part::LINE_STR },
-		{ L"str_offsets", loader::dwarf::part::STR_OFFSETS },
-		{ L"str_offs", loader::dwarf::part::STR_OFFSETS },
-		{ L"addr", loader::dwarf::part::ADDR },
-		{ L"ranges", loader::dwarf::part::RANGES },
-		{ L"rnglists", loader::dwarf::part::RNGLISTS },
-		{ L"loc", loader::dwarf::part::LOC },
-		{ L"loclists", loader::dwarf::part::LOCLISTS },
-		{ L"line", loader::dwarf::part::LINE },
-		{ L"types", loader::dwarf::part::TYPES },
-	};
+const wchar_t* loader::dwarf::after_prefix ( const wchar_t* name, const wchar_t* prefix ) {
 
-	const wchar_t* after_prefix ( const wchar_t* name, const wchar_t* prefix ) {
+	int32_t i = 0;
 
-		int32_t i = 0;
+	for ( ; prefix [ i ]; i++ ) {
 
-		for ( ; prefix [ i ]; i++ ) {
-
-			if ( name [ i ] != prefix [ i ] )
-				return nullptr;
-
-		}
-
-		return name + i;
+		if ( name [ i ] != prefix [ i ] )
+			return nullptr;
 
 	}
 
-	bool unit_part ( loader::dwarf::part which ) {
+	return name + i;
 
-		return which == loader::dwarf::part::INFO || which == loader::dwarf::part::TYPES;
+}
 
-	}
+bool loader::dwarf::unit_part ( loader::dwarf::part which ) {
+
+	return which == loader::dwarf::part::INFO || which == loader::dwarf::part::TYPES;
 
 }
 

@@ -5,44 +5,40 @@
 #include "loader/dwarf/constants/constants.h"
 #include "base/strings/strings.h"
 
-namespace {
+void loader::dwarf::types_append_list ( base::list < wchar_t >& out, const base::list < wchar_t >& text ) {
 
-	void append_list ( base::list < wchar_t >& out, const base::list < wchar_t >& text ) {
+	size_t start = out.size ( );
 
-		size_t start = out.size ( );
+	out.resize ( start + text.size ( ) );
 
-		out.resize ( start + text.size ( ) );
+	for ( size_t i = 0; i < text.size ( ); i++ )
+		out [ start + i ] = text [ i ];
 
-		for ( size_t i = 0; i < text.size ( ); i++ )
-			out [ start + i ] = text [ i ];
+}
 
-	}
+void loader::dwarf::types_attach ( base::list < wchar_t >& out, const base::list < wchar_t >& declarator ) {
 
-	void attach ( base::list < wchar_t >& out, const base::list < wchar_t >& declarator ) {
+	if ( declarator.empty ( ) )
+		return;
 
-		if ( declarator.empty ( ) )
-			return;
+	if ( declarator [ 0 ] != L'[' )
+		out.push ( L' ' );
 
-		if ( declarator [ 0 ] != L'[' )
-			out.push ( L' ' );
+	types_append_list ( out, declarator );
 
-		append_list ( out, declarator );
+}
 
-	}
+void loader::dwarf::types_wrap ( base::list < wchar_t >& out, const base::list < wchar_t >& declarator ) {
 
-	void wrap ( base::list < wchar_t >& out, const base::list < wchar_t >& declarator ) {
+	bool needs = !declarator.empty ( ) && declarator [ 0 ] != L'[' && declarator [ 0 ] != L'(';
 
-		bool needs = !declarator.empty ( ) && declarator [ 0 ] != L'[' && declarator [ 0 ] != L'(';
+	if ( needs )
+		out.push ( L'(' );
 
-		if ( needs )
-			out.push ( L'(' );
+	types_append_list ( out, declarator );
 
-		append_list ( out, declarator );
-
-		if ( needs )
-			out.push ( L')' );
-
-	}
+	if ( needs )
+		out.push ( L')' );
 
 }
 
@@ -221,7 +217,7 @@ void loader::dwarf::scope_prefix ( context& state, int32_t die, base::list < wch
 	}
 
 	remember ( state, key, made );
-	append_list ( out, made );
+	types_append_list ( out, made );
 
 }
 
@@ -298,7 +294,7 @@ void loader::dwarf::named_text ( context& state, int32_t die, base::list < wchar
 		made.push ( L'?' );
 
 	remember ( state, key, made );
-	append_list ( out, made );
+	types_append_list ( out, made );
 
 }
 
@@ -307,7 +303,7 @@ void loader::dwarf::render ( context& state, int32_t die, const base::list < wch
 	if ( die < 0 ) {
 
 		append_text ( out, L"void" );
-		attach ( out, declarator );
+		types_attach ( out, declarator );
 
 		return;
 
@@ -316,7 +312,7 @@ void loader::dwarf::render ( context& state, int32_t die, const base::list < wch
 	if ( depth > render_limit ) {
 
 		out.push ( L'?' );
-		attach ( out, declarator );
+		types_attach ( out, declarator );
 
 		return;
 
@@ -333,7 +329,7 @@ void loader::dwarf::render ( context& state, int32_t die, const base::list < wch
 	if ( !read_die ( state, die, view ) ) {
 
 		out.push ( L'?' );
-		attach ( out, declarator );
+		types_attach ( out, declarator );
 
 		return;
 
@@ -353,12 +349,12 @@ void loader::dwarf::render ( context& state, int32_t die, const base::list < wch
 			base::list < wchar_t > inner;
 
 			append_text ( inner, view.tag == tag_pointer ? L"*" : ( view.tag == tag_reference ? L"&" : L"&&" ) );
-			append_list ( inner, declarator );
+			types_append_list ( inner, declarator );
 
 			if ( target == -2 || ( target < 0 && view.type.present ( ) ) ) {
 
 				out.push ( L'?' );
-				attach ( out, inner );
+				types_attach ( out, inner );
 
 			} else
 				render ( state, target, inner, out, depth + 1 );
@@ -378,7 +374,7 @@ void loader::dwarf::render ( context& state, int32_t die, const base::list < wch
 				inner.push ( L'?' );
 
 			append_text ( inner, L"::*" );
-			append_list ( inner, declarator );
+			types_append_list ( inner, declarator );
 			render ( state, target < -1 ? -1 : target, inner, out, depth + 1 );
 
 			break;
@@ -402,7 +398,7 @@ void loader::dwarf::render ( context& state, int32_t die, const base::list < wch
 				if ( !declarator.empty ( ) ) {
 
 					inner.push ( L' ' );
-					append_list ( inner, declarator );
+					types_append_list ( inner, declarator );
 
 				}
 
@@ -426,7 +422,7 @@ void loader::dwarf::render ( context& state, int32_t die, const base::list < wch
 			bool any = false;
 			int32_t steps = 0;
 
-			wrap ( inner, declarator );
+			types_wrap ( inner, declarator );
 
 			for ( int32_t child = child_after ( state, die, die ); child >= 0 && steps < 64; child = child_after ( state, die, child ), steps++ ) {
 
@@ -485,7 +481,7 @@ void loader::dwarf::render ( context& state, int32_t die, const base::list < wch
 			int32_t params = 0;
 			int32_t steps = 0;
 
-			wrap ( inner, declarator );
+			types_wrap ( inner, declarator );
 			inner.push ( L'(' );
 
 			for ( int32_t child = child_after ( state, die, die ); child >= 0 && steps < 256; child = child_after ( state, die, child ), steps++ ) {
@@ -538,7 +534,7 @@ void loader::dwarf::render ( context& state, int32_t die, const base::list < wch
 
 		default:
 			named_text ( state, die, out );
-			attach ( out, declarator );
+			types_attach ( out, declarator );
 			break;
 
 	}
