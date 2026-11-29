@@ -312,3 +312,5 @@ bool decompiler::register_fastcalls = true;
 bool decompiler::typed_slot_calls = true;
 
 bool decompiler::typed_slot_args = true;
+
+bool decompiler::raw_selectors = true;

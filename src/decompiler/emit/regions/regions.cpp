@@ -653,6 +653,7 @@ int32_t decompiler::emitter::choice ( int32_t block, int32_t stop, const frame& 
 
 	bool selector_unsigned = false;
 	bool selector_char = false;
+	bool selector_raw = false;
 
 	if ( case_styles && item.selector >= 0 ) {
 
@@ -693,6 +694,7 @@ int32_t decompiler::emitter::choice ( int32_t block, int32_t stop, const frame& 
 
 			selector_unsigned = true;
 			selector_char = picked.size == 1;
+			selector_raw = raw_selectors && !( picked.bits & UNSIGNED );
 
 		}
 		else if ( picked.kind == op::CAST ) {
@@ -770,7 +772,9 @@ int32_t decompiler::emitter::choice ( int32_t block, int32_t stop, const frame& 
 
 						out.put ( quoted, syntax::NUMBER );
 
-					} else if ( selector_unsigned )
+					} else if ( selector_raw )
+						number ( link.value, 4, link.value >= 10, false );
+					else if ( selector_unsigned )
 						number ( link.value, 4, link.value >= 10, true );
 					else
 						number ( link.value, 4, false, false );

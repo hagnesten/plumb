@@ -390,4 +390,6 @@ namespace decompiler {
 
 	extern bool typed_slot_args;
 
+	extern bool raw_selectors;
+
 }
