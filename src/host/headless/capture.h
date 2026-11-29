@@ -102,6 +102,8 @@ namespace host {
 
 	bool assemble_mode ( );
 
+	uint64_t number_argument ( const wchar_t* name, uint64_t fallback );
+
 	bool psc_mode ( );
 
 	bool runtime_keys_mode ( );

@@ -154,6 +154,7 @@ Setting a comment, note or name to `""` removes it, the same as the `del_` funct
 | `operand_value(a, n)` | The immediate, the displacement, or the target of a RIP-relative or direct operand |
 | `operand_register(a, n)`, `operand_size(a, n)` | The register (or base register of a memory operand), and the operand size in bytes |
 | `flow(a)`, `target(a)` | `"call"`, `"jump"`, `"branch"`, `"return"`, `"stop"` or `"none"`, and where a call or jump goes |
+| `falls_through(a)` | 1 when execution can go on to the next instruction: 0 after jumps, returns, stops and calls to noreturn functions or imports |
 | `disassemble(a [, lines])` | Listing text for `lines` instructions (20 if left out), with labels |
 
 ### Cross-references
@@ -191,6 +192,7 @@ Variable and type changes show up in the next `decompile` call, so a script can 
 | `struct_add_field(s, offset, name, type)` | Adds a field and gives its offset. Offset `-1` appends it at the end. A name like `"buf[32]"` makes an array. Any field already at that offset is replaced |
 | `struct_del_field(s, field)`, `struct_rename_field(s, field, name)`, `struct_set_field_type(s, field, type)` | Field edits, by offset or name |
 | `struct_text(s)` | The struct as a C declaration with offsets |
+| `load_header(path, [folder, ...])` | Parses a C header with Plumb's own preprocessor and parser, laid out for the open file's target, and adds its structs, unions and enums to Structures and its declarations as prototypes of matching imports and functions. Includes resolve against the header's folder, the extra folders, and on Windows targets the installed Windows SDK. Gives a one-line summary |
 
 Types are the built-ins (`int8_t` to `uint64_t`, `char`, `bool`, `float`, `double`, `size_t`, `DWORD`, `HANDLE`...), struct names, and pointers to either. A pointer to a name Plumb doesn't know is allowed, as in C, and treated as an opaque pointer.
 
@@ -334,3 +336,29 @@ for f in plumb.functions():
   - **AOT:** compiles every function before the script starts.
 - **Choosing a mode:** put `# plumb: interpret`, `# plumb: jit` or `# plumb: aot` in the first three lines of a script, or set the default with `setting("python_jit", 0)` and `setting("python_aot", 1)`.
 - **Language:** classes with single inheritance, generators (`yield`, `yield from`, `send`), exceptions with CPython's messages, big integers, f-strings, comprehensions, `with`, decorators and the usual builtins. Not yet supported: `match`, `async`, `:=`, `eval`/`exec`, multiple inheritance and modules other than `plumb` and `math`.
+
+## IDC
+
+Plumb runs IDA's IDC scripts (`.idc`) with its own IDC interpreter, so scripts written for IDA 7 and 8 work unchanged. They run like the other scripts (Alt+F7, Ctrl+F7, drag and drop, `run file.idc`, and `run_script` over MCP with `language` set to `"idc"`), and their edits are one undo step too.
+
+```c
+#include <idc.idc>
+
+static main() {
+    auto ea;
+    for (ea = get_next_func(0); ea != BADADDR; ea = get_next_func(ea))
+        msg("%a %s %d\n", ea, get_func_name(ea), get_func_attr(ea, FUNCATTR_END) - ea);
+}
+```
+
+- **Language:** IDC as IDA defines it: `static` functions with `main()` run after loading, `auto` and `extern` variables holding longs, floats, strings and objects, C operators, string slices like `s[1:3]` (assignable), `try`/`catch`/`throw` with IDA's exception objects (`description`, `file`, `line`), classes with constructors, single inheritance, `Base::method(this, ...)`, `__getattr__`/`__setattr__`, `&` references, function values, `#include`, `#define` (with parameters), `#ifdef`/`#if`. Type conversions follow IDA: `"a" + 65` is `"aA"`, `"10" * 2` is `20`, and floats print the IDA way, like `1.0e-1`.
+- **Additions:** `+=` and the other compound assignments, `typeof(x)`, `chr(n)`, `new Class(...)`, default parameter values, and object literals `{ name: 1 }` and `[1, 2, 3]`.
+- **`<idc.idc>`** is built in: its constants (`BADADDR`, `FUNCATTR_*`, `SEARCH_*`, `o_*`, `fl_*`, `dr_*`, `SN_*`, `FF_*`, `INF_*`, `SEGATTR_*`) are always defined, and the include is skipped.
+- **Functions:** the modern names and the old aliases both work.
+  - Output and text: `msg`, `print`, `warning`, `error`, `sprintf`/`form` (with `%a`), `strlen`, `substr`, `strstr`, `toupper`, `tolower`, `atol`, `xtol`, `atoa`, `ltoa`, `ord`, `trim`, `strfill`, `rotate_left`, `value_is_*`, `long`/`float`/`char`, `object`, `hasattr`/`getattr`/`setattr`/`delattr`, `firstattr`/`nextattr`/`lastattr`/`prevattr`, `qexit`.
+  - Bytes: `get_wide_byte`/`Byte`, `get_wide_word`/`Word`, `get_wide_dword`/`Dword`, `get_qword`/`Qword`, `get_bytes`, `get_original_byte`, `patch_byte`/`PatchByte` (and word, dword, qword), `is_loaded`, `get_strlit_contents`, `get_flags`/`get_full_flags`/`GetFlags` with `is_code`, `is_tail`, `is_head`, `has_value` and the other flag tests.
+  - Names and comments: `get_name`/`Name`, `set_name`/`MakeName`/`MakeNameEx`, `get_name_ea_simple`/`LocByName`, `get_cmt`/`GetCommentEx`, `set_cmt`/`MakeComm`/`MakeRptCmt`, `get_func_cmt`, `set_func_cmt`.
+  - Functions and segments: `get_func_attr`, `get_func_flags`, `get_next_func`/`NextFunction`, `get_prev_func`, `get_func_name`/`GetFunctionName`, `get_func_off_str`, `find_func_end`, `decompile` (gives the C as text), `get_first_seg`/`FirstSeg`, `get_next_seg`/`NextSeg`, `get_segm_start`, `get_segm_end`, `get_segm_name`/`SegName`, `get_segm_attr`, `get_inf_attr`, `get_imagebase`.
+  - Code and cross-references: `here`/`ScreenEA`, `jumpto`/`Jump`, `next_head`/`NextHead`, `prev_head`/`PrevHead`, `get_item_size`, `get_item_head`, `get_item_end`, `print_insn_mnem`/`GetMnem`, `print_operand`/`GetOpnd`, `get_operand_value`, `get_operand_type`, `generate_disasm_line`/`GetDisasm`, `get_first_cref_to`/`RfirstB` and the rest of the cref, fcref and dref walkers (`Rfirst`, `Rnext`, `DfirstB`, ...), `get_xref_type`, `find_binary`/`FindBinary`, `find_text`, `find_code`, `SetType`/`apply_type` and `get_type`/`GetType` on function prototypes, `auto_wait`.
+- **Not supported:** a function Plumb doesn't have stops the script with an error naming it, like `The IDC function 'create_strlit' is not supported in Plumb.`. Plumb finds functions itself, so `add_func` on a new start is an error too. `exec_idc`, `eval`, `call_system` and the other ways to run outside code are refused.
+- **Where it differs from IDA:** names and listing text are Plumb's (`fn_140001000`, `0x28`), there are no data items, so `next_head` steps over data, `is_data` is never true, and the bytes between functions are not heads. The header is not a segment, as in IDA, but `.rsrc` and `.reloc` are. Floats have double precision, where IDA keeps 25 digits. Object destructors are not called.

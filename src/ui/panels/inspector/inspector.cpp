@@ -6,6 +6,7 @@
 #include "debugger/target/registers/registers.h"
 #include "debugger/target/slots/slots.h"
 #include "debugger/traps/hardware/hardware.h"
+#include "loader/crash/image/image.h"
 
 void ui::float_text ( base::writer& out, double value ) {
 
@@ -301,7 +302,17 @@ void ui::app::draw_inspector ( math::rect area, float inner ) {
 	text.hex ( now->cursor_address, static_cast < int32_t > ( digits ) );
 	pair ( L"Address", text.text ( ), render::font::MONO, ink ( tone::INK ) );
 
-	if ( file.type != loader::format::RAW ) {
+	if ( file.crash ) {
+
+		if ( loader::crash_module_at ( *file.crash, now->cursor_address ) >= 0 ) {
+
+			text.clear ( );
+			loader::crash_place ( *file.crash, now->cursor_address, text );
+			pair ( L"Module", text.text ( ), render::font::MONO, ink ( tone::INK ) );
+
+		}
+
+	} else if ( file.type != loader::format::RAW ) {
 
 		text.clear ( );
 		text.hex ( now->cursor_address - file.base );

@@ -55,8 +55,10 @@ void host::listing_cil_method ( const loader::binary& file, int32_t index, base:
 
 	if ( item.locals ) {
 
+		loader::clr::generic_scope scope = loader::clr::method_scope ( source, index );
+
 		line.add ( L", locals (" );
-		loader::clr::locals_text ( source, item.locals, line );
+		loader::clr::locals_text ( source, item.locals, line, &scope );
 		line.add ( L")" );
 
 	}
@@ -288,16 +290,17 @@ bool host::metadata_names::token ( const cil::instruction& ins, wchar_t* out, in
 
 	const loader::clr::model& source = *file->dotnet;
 	base::writer text;
+	loader::clr::generic_scope caller = loader::clr::method_scope ( source, source.method_at ( ins.address ) );
 
 	switch ( ins.kind ) {
 
 		case cil::operand::METHOD:
 		case cil::operand::FIELD:
-			loader::clr::member_name ( source, ins.token, text );
+			loader::clr::member_name ( source, ins.token, text, &caller );
 			break;
 
 		case cil::operand::TYPE:
-			loader::clr::type_token_name ( source, ins.token, text, 0 );
+			loader::clr::type_token_name ( source, ins.token, text, 0, &caller );
 			break;
 
 		case cil::operand::STRING:
@@ -305,7 +308,7 @@ bool host::metadata_names::token ( const cil::instruction& ins, wchar_t* out, in
 			break;
 
 		default:
-			loader::clr::token_text ( source, ins.token, text );
+			loader::clr::token_text ( source, ins.token, text, &caller );
 			break;
 
 	}

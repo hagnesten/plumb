@@ -26,6 +26,32 @@ int32_t analysis::function_graph::block_at ( uint64_t address ) const {
 
 }
 
+const wchar_t* analysis::edge_name ( edge_kind kind ) {
+
+	switch ( kind ) {
+
+		case edge_kind::TAKEN:
+			return L"taken";
+
+		case edge_kind::NOT_TAKEN:
+			return L"not_taken";
+
+		case edge_kind::JUMP:
+			return L"jump";
+
+		case edge_kind::CASE:
+			return L"case";
+
+		case edge_kind::EXCEPTION:
+			return L"exception";
+
+		default:
+			return L"fall";
+
+	}
+
+}
+
 bool analysis::build_graph ( const database& db, uint64_t function, function_graph& out ) {
 
 	out = function_graph ( );
@@ -188,7 +214,7 @@ bool analysis::build_graph ( const database& db, uint64_t function, function_gra
 								uint64_t offset = 0;
 								uint64_t target = 0;
 
-								if ( cases.type == table_kind::SCALED ) {
+								if ( cases.type == table_kind::SCALED || cases.type == table_kind::SEGMENT_RELATIVE || cases.type == table_kind::STUBS || cases.type == table_kind::SPLIT ) {
 
 									if ( !table_entry ( file, cases, k, target ) )
 										break;
@@ -200,7 +226,7 @@ bool analysis::build_graph ( const database& db, uint64_t function, function_gra
 
 									uint64_t raw = cases.entry_size == 8 ? file.read64 ( offset ) : file.read32 ( offset );
 
-									target = cases.type == table_kind::IMAGE_BASED ? file.base + static_cast < uint32_t > ( raw ) : ( cases.type == table_kind::TABLE_BASED ? cases.anchor + static_cast < uint64_t > ( static_cast < int64_t > ( static_cast < int32_t > ( raw ) ) ) : raw );
+									target = cases.type == table_kind::IMAGE_BASED ? cases.anchor + static_cast < uint32_t > ( raw ) : ( cases.type == table_kind::TABLE_BASED ? cases.anchor + static_cast < uint64_t > ( static_cast < int64_t > ( static_cast < int32_t > ( raw ) ) ) : raw );
 
 								}
 
@@ -368,6 +394,35 @@ bool analysis::build_graph ( const database& db, uint64_t function, function_gra
 		item.kind = link.kind;
 		item.value = link.value;
 		made.push ( item );
+
+	}
+
+	if ( db.bytecode ( ) ) {
+
+		for ( int32_t i = 0; i < out.blocks.count ( ); i++ ) {
+
+			const block& from = out.blocks [ static_cast < size_t > ( i ) ];
+
+			bytecode_handlers ( db, from.start, from.end, cases_found );
+
+			for ( int32_t k = 0; k < cases_found.count ( ); k++ ) {
+
+				int32_t to = out.block_at ( cases_found [ static_cast < size_t > ( k ) ] );
+
+				if ( to < 0 || out.blocks [ static_cast < size_t > ( to ) ].start != cases_found [ static_cast < size_t > ( k ) ] )
+					continue;
+
+				edge item;
+
+				item.from = i;
+				item.to = to;
+				item.kind = edge_kind::EXCEPTION;
+				item.value = k;
+				made.push ( item );
+
+			}
+
+		}
 
 	}
 

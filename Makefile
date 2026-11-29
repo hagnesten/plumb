@@ -14,6 +14,12 @@ SOURCES = \
 	src/analysis/emulation/emulation.cpp \
 	src/analysis/graph/graph.cpp \
 	src/analysis/interrupts/interrupts.cpp \
+	src/analysis/real/pointers/pointers.cpp \
+	src/analysis/real/tables/tables.cpp \
+	src/analysis/real/walk/walk.cpp \
+	src/analysis/real/tests/tests.cpp \
+	src/analysis/real/lookup/lookup.cpp \
+	src/analysis/real/state/state.cpp \
 	src/analysis/jvm/jvm.cpp \
 	src/analysis/machine/machine.cpp \
 	src/analysis/bytecode/bytecode.cpp \
@@ -28,13 +34,45 @@ SOURCES = \
 	src/wasm/instruction/instruction.cpp \
 	src/wasm/printer/printer.cpp \
 	src/wasm/tests/tests.cpp \
+	src/typelib/pool/pool.cpp \
+	src/typelib/lexer/lexer.cpp \
+	src/typelib/targets/targets.cpp \
+	src/typelib/report/report.cpp \
+	src/typelib/numbers/numbers.cpp \
+	src/typelib/paths/paths.cpp \
+	src/typelib/preprocess/preprocess.cpp \
+	src/typelib/macros/macros.cpp \
+	src/typelib/conditions/conditions.cpp \
+	src/typelib/store/store.cpp \
+	src/typelib/layout/layout.cpp \
+	src/typelib/parser/parser.cpp \
+	src/typelib/specifiers/specifiers.cpp \
+	src/typelib/declarators/declarators.cpp \
+	src/typelib/constants/constants.cpp \
+	src/typelib/serialize/serialize.cpp \
+	src/typelib/printer/printer.cpp \
+	src/typelib/sdk/sdk.cpp \
+	src/typelib/build/build.cpp \
+	src/typelib/checks/checks.cpp \
+	src/typelib/cases/cases.cpp \
+	src/typelib/tests/tests.cpp \
 	src/loader/dex/dex.cpp \
+	src/loader/dexdebug/dexdebug.cpp \
+	src/loader/dexvalues/dexvalues.cpp \
+	src/loader/dexlines/dexlines.cpp \
+	src/loader/dexcontainer/dexcontainer.cpp \
 	src/loader/wasm/wasm.cpp \
+	src/loader/wasm_text/wasm_text.cpp \
 	src/host/bytecode/bytecode.cpp \
+	src/host/dalvik/dalvik.cpp \
 	src/host/segmented/segmented.cpp \
 	src/ui/listing/bytecode/bytecode.cpp \
+	src/ui/listing/dalvik/dalvik.cpp \
 	src/analysis/managed/managed.cpp \
 	src/analysis/mips/mips.cpp \
+	src/analysis/noreturn/noreturn.cpp \
+	src/analysis/directories/directories.cpp \
+	src/analysis/tests/tests.cpp \
 	src/analysis/ppc/ppc.cpp \
 	src/analysis/riscv/riscv.cpp \
 	src/analysis/rtti/rtti.cpp \
@@ -60,6 +98,15 @@ SOURCES = \
 	src/ppc/printer/printer.cpp \
 	src/ppc/tests/tests.cpp \
 	src/ppc/vector/vector.cpp \
+	src/ppc/forms/forms.cpp \
+	src/ppc/integer/integer.cpp \
+	src/ppc/system/system.cpp \
+	src/ppc/lanes/lanes.cpp \
+	src/ppc/decimal/decimal.cpp \
+	src/ppc/vsx/vsx.cpp \
+	src/ppc/floating/floating.cpp \
+	src/ppc/matrix/matrix.cpp \
+	src/ppc/prefixed/prefixed.cpp \
 	src/isa/description/description.cpp \
 	src/isa/flow/flow.cpp \
 	src/isa/instruction/instruction.cpp \
@@ -67,6 +114,7 @@ SOURCES = \
 	src/isa/operands/operands.cpp \
 	src/isa/printer/printer.cpp \
 	src/isa/testing/testing.cpp \
+	src/isa/tracking/tracking.cpp \
 	src/cpus/registry/registry.cpp \
 	src/cpus/i8051/hooks/hooks.cpp \
 	src/cpus/i8051/table/table.cpp \
@@ -74,8 +122,10 @@ SOURCES = \
 	src/cpus/avr/hooks/hooks.cpp \
 	src/cpus/avr/table/table.cpp \
 	src/cpus/avr/tests/tests.cpp \
+	src/cpus/m6502/hooks/hooks.cpp \
 	src/cpus/m6502/table/table.cpp \
 	src/cpus/m6502/tests/tests.cpp \
+	src/cpus/z80/hooks/hooks.cpp \
 	src/cpus/z80/table/table.cpp \
 	src/cpus/z80/tests/tests.cpp \
 	src/cpus/sm83/table/table.cpp \
@@ -86,6 +136,21 @@ SOURCES = \
 	src/cpus/ebpf/hooks/hooks.cpp \
 	src/cpus/ebpf/table/table.cpp \
 	src/cpus/ebpf/tests/tests.cpp \
+	src/cpus/m68k/hooks/hooks.cpp \
+	src/cpus/m68k/table/table.cpp \
+	src/cpus/m68k/tests/tests.cpp \
+	src/cpus/superh/hooks/hooks.cpp \
+	src/cpus/superh/table/table.cpp \
+	src/cpus/superh/tests/tests.cpp \
+	src/cpus/sparc/hooks/hooks.cpp \
+	src/cpus/sparc/table/table.cpp \
+	src/cpus/sparc/tests/tests.cpp \
+	src/cpus/xtensa/hooks/hooks.cpp \
+	src/cpus/xtensa/table/table.cpp \
+	src/cpus/xtensa/tests/tests.cpp \
+	src/cpus/loongarch/hooks/hooks.cpp \
+	src/cpus/loongarch/table/table.cpp \
+	src/cpus/loongarch/tests/tests.cpp \
 	src/analysis/described/described.cpp \
 	src/riscv/decoder/decoder.cpp \
 	src/riscv/instruction/instruction.cpp \
@@ -103,6 +168,7 @@ SOURCES = \
 	src/base/files/files.cpp \
 	src/base/inflate/inflate.cpp \
 	src/base/reals/reals.cpp \
+	src/base/extended/extended.cpp \
 	src/base/json/json.cpp \
 	src/base/math/math.cpp \
 	src/base/random/random.cpp \
@@ -115,6 +181,7 @@ SOURCES = \
 	src/debugger/ptrace/traps/traps.cpp \
 	src/debugger/remote/packets/packets.cpp \
 	src/debugger/remote/session/session.cpp \
+	src/debugger/target/slots/slots.cpp \
 	src/debugger/remote/target/target.cpp \
 	src/debugger/remote/stops/stops.cpp \
 	src/debugger/remote/points/points.cpp \
@@ -150,11 +217,46 @@ SOURCES = \
 	src/decompiler/managed/refine/refine.cpp \
 	src/decompiler/managed/sample/sample.cpp \
 	src/decompiler/managed/slots/slots.cpp \
+	src/decompiler/managed/walk/walk.cpp \
+	src/decompiler/managed/closures/closures.cpp \
+	src/decompiler/managed/idioms/idioms.cpp \
+	src/decompiler/managed/machines/machines.cpp \
+	src/decompiler/managed/strings/strings.cpp \
+	src/decompiler/managed/attributes/attributes.cpp \
+	src/decompiler/managed/filters/filters.cpp \
+	src/decompiler/managed/corpus/corpus.cpp \
 	src/decompiler/managed/stack/stack.cpp \
 	src/decompiler/managed/statements/statements.cpp \
 	src/decompiler/managed/structure/structure.cpp \
 	src/decompiler/managed/tests/tests.cpp \
 	src/decompiler/managed/types/types.cpp \
+	src/decompiler/java/model/model.cpp \
+	src/decompiler/java/types/types.cpp \
+	src/decompiler/java/flow/flow.cpp \
+	src/decompiler/java/webs/webs.cpp \
+	src/decompiler/java/simplify/simplify.cpp \
+	src/decompiler/java/regions/regions.cpp \
+	src/decompiler/java/structure/structure.cpp \
+	src/decompiler/java/typing/typing.cpp \
+	src/decompiler/java/sink/sink.cpp \
+	src/decompiler/java/expressions/expressions.cpp \
+	src/decompiler/java/statements/statements.cpp \
+	src/decompiler/java/refine/refine.cpp \
+	src/decompiler/java/pipeline/pipeline.cpp \
+	src/decompiler/jvm/attributes/attributes.cpp \
+	src/decompiler/jvm/members/members.cpp \
+	src/decompiler/jvm/stack/stack.cpp \
+	src/decompiler/jvm/lambdas/lambdas.cpp \
+	src/decompiler/jvm/body/body.cpp \
+	src/decompiler/jvm/classes/classes.cpp \
+	src/decompiler/jvm/entry/entry.cpp \
+	src/decompiler/java/headers/headers.cpp \
+	src/decompiler/dalvik/context/context.cpp \
+	src/decompiler/dalvik/debug/debug.cpp \
+	src/decompiler/dalvik/lift/lift.cpp \
+	src/decompiler/dalvik/body/body.cpp \
+	src/decompiler/dalvik/classes/classes.cpp \
+	src/decompiler/dalvik/entry/entry.cpp \
 	src/decompiler/emit/access/access.cpp \
 	src/decompiler/emit/arrays/arrays.cpp \
 	src/decompiler/emit/booleans/booleans.cpp \
@@ -179,6 +281,7 @@ SOURCES = \
 	src/decompiler/emit/statements/statements.cpp \
 	src/decompiler/emit/vartypes/vartypes.cpp \
 	src/decompiler/emit/vectors/vectors.cpp \
+	src/decompiler/emit/neon/neon.cpp \
 	src/decompiler/lift/api_types/api_types.cpp \
 	src/decompiler/lift/availability/availability.cpp \
 	src/decompiler/lift/compares/compares.cpp \
@@ -216,11 +319,28 @@ SOURCES = \
 	src/decompiler/lift/arm64/machine/arm64_machine.cpp \
 	src/decompiler/lift/arm64/lifter/arm64_lifter.cpp \
 	src/decompiler/lift/arm64/vectors/arm64_vectors.cpp \
+	src/decompiler/lift/ppc/callees/ppc_callees.cpp \
+	src/decompiler/lift/ppc/effects/ppc_effects.cpp \
+	src/decompiler/lift/ppc/machine/ppc_machine.cpp \
+	src/decompiler/lift/ppc/lifter/ppc_lifter.cpp \
+	src/decompiler/lift/ppc/vectors/ppc_vectors.cpp \
+	src/decompiler/lift/x86_16/services/real16_services.cpp \
+	src/decompiler/lift/x86_16/machine/real16_machine.cpp \
+	src/decompiler/lift/x86_16/lifter/real16_lifter.cpp \
+	src/decompiler/wasm/stack/wasm_stack.cpp \
+	src/decompiler/wasm/lifter/wasm_lifter.cpp \
+	src/decompiler/wasm/intrinsics/wasm_intrinsics.cpp \
+	src/decompiler/lift/x86_16/tests/real16_tests.cpp \
+	src/decompiler/lift/arm64/neon/arm64_neon.cpp \
+	src/decompiler/lift/arm64/canary/arm64_canary.cpp \
+	src/decompiler/lift/arm64/abi/arm64_abi.cpp \
+	src/decompiler/lift/arm64/joins/arm64_joins.cpp \
 	src/decompiler/literals/literals.cpp \
 	src/decompiler/prototypes/prototypes.cpp \
 	src/decompiler/winstructs/winstructs.cpp \
 	src/host/headless/capture.cpp \
 	src/host/idadump/idadump.cpp \
+	src/host/isa_lines/isa_lines.cpp \
 	src/host/listings/listings.cpp \
 	src/host/self_test/self_test.cpp \
 	src/host/remote_test/remote_test.cpp \
@@ -231,11 +351,14 @@ SOURCES = \
 	src/loader/clr/image/image.cpp \
 	src/loader/clr/metadata/metadata.cpp \
 	src/loader/clr/names/names.cpp \
+	src/loader/clr/references/references.cpp \
+	src/loader/clr/debug/debug.cpp \
 	src/loader/jvm/archive/archive.cpp \
 	src/loader/jvm/classfile/classfile.cpp \
 	src/loader/jvm/image/image.cpp \
 	src/loader/jvm/names/names.cpp \
 	src/loader/elf/elf.cpp \
+	src/loader/power/power.cpp \
 	src/loader/golang/golang.cpp \
 	src/loader/hex/hex.cpp \
 	src/loader/idb/btree/btree.cpp \
@@ -255,6 +378,21 @@ SOURCES = \
 	src/loader/idb/types/types.cpp \
 	src/loader/crash/image/image.cpp \
 	src/loader/crash/testing/testing.cpp \
+	src/loader/crash/view/view.cpp \
+	src/loader/crash/splice/splice.cpp \
+	src/loader/crash/pdb/pdb.cpp \
+	src/loader/crash/vectors/vectors.cpp \
+	src/loader/crash/checks/checks.cpp \
+	src/loader/crash/unwind/state/state.cpp \
+	src/loader/crash/unwind/pe/pe.cpp \
+	src/loader/crash/unwind/arm64/arm64.cpp \
+	src/loader/crash/unwind/cfi/cfi.cpp \
+	src/loader/crash/unwind/walk/walk.cpp \
+	src/loader/core/symbols/symbols.cpp \
+	src/loader/core/disk/disk.cpp \
+	src/loader/core/vectors/vectors.cpp \
+	src/loader/minidump/disk/disk.cpp \
+	src/loader/minidump/vectors/vectors.cpp \
 	src/loader/minidump/reader/reader.cpp \
 	src/loader/minidump/threads/threads.cpp \
 	src/loader/minidump/modules/modules.cpp \
@@ -269,13 +407,24 @@ SOURCES = \
 	src/loader/firmware/options/options.cpp \
 	src/loader/firmware/reload/reload.cpp \
 	src/loader/firmware/tests/tests.cpp \
+	src/loader/firmware/vectors/vectors.cpp \
+	src/loader/firmware/images/images.cpp \
+	src/loader/amiga/hunk/hunk.cpp \
+	src/loader/atari/prg/prg.cpp \
+	src/loader/sega/genesis/genesis.cpp \
+	src/loader/espressif/image/image.cpp \
 	src/ui/tools/raw/raw.cpp \
 	src/loader/dos/segments/segments.cpp \
 	src/loader/dos/mz/mz.cpp \
 	src/loader/dos/com/com.cpp \
 	src/loader/dos/boot/boot.cpp \
 	src/loader/dos/ne/ne.cpp \
+	src/loader/dos/resources/resources.cpp \
+	src/loader/dos/netest/netest.cpp \
 	src/loader/dos/le/le.cpp \
+	src/loader/dos/exepack/exepack.cpp \
+	src/loader/dos/fixups/fixups.cpp \
+	src/loader/dos/letest/letest.cpp \
 	src/loader/dos/detect/detect.cpp \
 	src/loader/dos/tests/tests.cpp \
 	src/loader/dwarf/abbrev/abbrev.cpp \
@@ -369,11 +518,14 @@ SOURCES = \
 	src/ui/listing/listing/listing.cpp \
 	src/ui/listing/machine/machine.cpp \
 	src/ui/listing/managed/managed.cpp \
+	src/ui/listing/real/real.cpp \
 	src/ui/listing/rows/rows.cpp \
 	src/ui/listing/widgets/widgets.cpp \
 	src/ui/panels/browser/browser.cpp \
 	src/ui/panels/inspector/inspector.cpp \
+	src/ui/panels/dump/dump.cpp \
 	src/ui/panels/manifold/manifold.cpp \
+	src/ui/panels/classtree/classtree.cpp \
 	src/ui/panels/output/output.cpp \
 	src/ui/scripting/code/code.cpp \
 	src/ui/scripting/control/control.cpp \
@@ -399,8 +551,10 @@ SOURCES = \
 	src/ui/tools/analysis/debuginfo/debuginfo.cpp \
 	src/ui/tools/analysis/interop/interop.cpp \
 	src/ui/tools/analysis/idadb/idadb.cpp \
+	src/ui/tools/analysis/idatests/idatests.cpp \
 	src/ui/tools/analysis/report/report.cpp \
 	src/ui/tools/analysis/structs/structs.cpp \
+	src/ui/tools/analysis/headers/headers.cpp \
 	src/ui/tools/editing/emulator/emulator.cpp \
 	src/ui/tools/editing/patching/patching.cpp \
 	src/ui/tools/mcp/mcp.cpp \
@@ -412,12 +566,15 @@ SOURCES = \
 	src/ui/views/calls/calls.cpp \
 	src/ui/views/disassembly/disassembly.cpp \
 	src/ui/views/graph/graph.cpp \
+	src/ui/views/dosheaders/dosheaders.cpp \
 	src/ui/views/headers/headers.cpp \
 	src/ui/views/hex/hex.cpp \
 	src/ui/views/memory/memory.cpp \
 	src/ui/views/pseudocode/pseudocode.cpp \
 	src/ui/views/tabs/tabs.cpp \
 	src/x86/assembler/assembler.cpp \
+	src/x86/assembler16/assembler16.cpp \
+	src/x86/assembler16_tests/assembler16_tests.cpp \
 	src/x86/decoder/decoder.cpp \
 	src/x86/forms/forms.cpp \
 	src/x86/instruction/instruction.cpp \

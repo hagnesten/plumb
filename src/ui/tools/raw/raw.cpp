@@ -31,16 +31,19 @@ void ui::app::raw_prompt_text ( wchar_t* out, int32_t room ) const {
 	if ( room > 0 )
 		out [ 0 ] = 0;
 
-	if ( !file.loaded ( ) || file.arch == loader::machine::UNKNOWN )
+	bool decoded = file.type == loader::format::INTEL_HEX || file.type == loader::format::SREC;
+
+	if ( !file.loaded ( ) || ( file.arch == loader::machine::UNKNOWN && !decoded ) )
 		return;
 
 	loader::raw_options shown;
 	base::writer text;
+	bool guess = file.arch == loader::machine::UNKNOWN;
 
-	shown.arch = file.arch;
-	shown.wide = file.wide ( );
-	shown.big = file.big_endian ( );
-	shown.thumb = file.arch == loader::machine::ARM && file.thumb_entry;
+	shown.arch = guess ? loader::machine::ARM : file.arch;
+	shown.wide = !guess && file.wide ( );
+	shown.big = !guess && file.big_endian ( );
+	shown.thumb = guess || ( file.arch == loader::machine::ARM && file.thumb_entry );
 	shown.bits = file.code_bits == 16 ? 16 : 0;
 	shown.has_arch = true;
 	text.add ( loader::raw_machine_label ( shown ) ).add ( L" 0x" ).hex ( file.low ( ) );

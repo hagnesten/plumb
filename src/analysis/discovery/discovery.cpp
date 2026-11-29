@@ -6,10 +6,17 @@
 #include "analysis/managed/managed.h"
 #include "analysis/interrupts/interrupts.h"
 #include "loader/dos/detect/detect.h"
+#include "loader/dos/segments/segments.h"
+#include "loader/firmware/images/images.h"
+#include "loader/clr/image/image.h"
 #include "base/sort/sort.h"
 #include "base/clock/clock.h"
 #include "x86/decoder/decoder.h"
 #include "platform/threads/threads.h"
+#include "analysis/real/walk/walk.h"
+#include "analysis/real/pointers/pointers.h"
+#include "analysis/noreturn/noreturn.h"
+#include "analysis/directories/directories.h"
 
 void analysis::atomic_set ( uint64_t* words, uint64_t index ) {
 
@@ -105,13 +112,10 @@ bool analysis::in_image ( const engine& e, uint64_t address ) {
 
 void analysis::note_ref ( worker& w, uint64_t target, uint64_t source, ref type ) {
 
-	uint64_t base_address = w.owner->file->base;
 	xref item;
 
-	item.target = static_cast < uint32_t > ( target - base_address );
-	item.source = static_cast < uint32_t > ( source - base_address );
-	item.type = type;
-	w.refs.push ( item );
+	if ( w.owner->db->make_ref ( target, source, type, item ) )
+		w.refs.push ( item );
 
 }
 
@@ -254,6 +258,7 @@ void analysis::resolve_table ( worker& w, const x86::instruction& jump ) {
 	uint8_t index_reg = 0;
 	int32_t load_at = -1;
 	const x86::operand& target = jump.operands [ 0 ];
+	uint64_t image_base = e.db->image_base_at ( jump.address );
 
 	table.jump = jump.address;
 
@@ -304,10 +309,10 @@ void analysis::resolve_table ( worker& w, const x86::instruction& jump ) {
 
 		if ( !register_value ( w, add_at, other, base_value ) ) {
 
-			if ( !same_base || !e.long_mode || memory.value <= 0 || !in_image ( e, file.base + static_cast < uint64_t > ( memory.value ) ) )
+			if ( !same_base || !e.long_mode || memory.value <= 0 || !in_image ( e, image_base + static_cast < uint64_t > ( memory.value ) ) )
 				return;
 
-			base_value = file.base;
+			base_value = image_base;
 
 		}
 
@@ -323,7 +328,7 @@ void analysis::resolve_table ( worker& w, const x86::instruction& jump ) {
 		table.entry_size = 4;
 		index_reg = memory.index;
 
-		if ( base_value == file.base )
+		if ( base_value == image_base )
 			table.type = table_kind::IMAGE_BASED;
 		else if ( base_value == table.table )
 			table.type = table_kind::TABLE_BASED;
@@ -354,7 +359,7 @@ void analysis::resolve_table ( worker& w, const x86::instruction& jump ) {
 					if ( table.type != table_kind::IMAGE_BASED )
 						return;
 
-					byte_base = file.base;
+					byte_base = image_base;
 
 				}
 
@@ -476,7 +481,7 @@ void analysis::resolve_table ( worker& w, const x86::instruction& jump ) {
 		if ( !read_entry ( file, table.table + static_cast < uint64_t > ( k ) * table.entry_size, table.entry_size, raw ) )
 			break;
 
-		uint64_t destination = entry_target ( table, file.base, raw );
+		uint64_t destination = entry_target ( table, table.anchor, raw );
 
 		if ( e.db->map_of ( destination ) < 0 )
 			break;
@@ -496,7 +501,7 @@ void analysis::resolve_table ( worker& w, const x86::instruction& jump ) {
 
 		read_entry ( file, table.table + static_cast < uint64_t > ( k ) * table.entry_size, table.entry_size, raw );
 
-		uint64_t destination = entry_target ( table, file.base, raw );
+		uint64_t destination = entry_target ( table, table.anchor, raw );
 
 		mark_label ( e, destination );
 		note_ref ( w, destination, jump.address, ref::TABLE );
@@ -524,6 +529,14 @@ void analysis::walk ( worker& w, uint64_t seed ) {
 	if ( db.risc ( ) ) {
 
 		machine_walk ( w, seed );
+
+		return;
+
+	}
+
+	if ( e.sixteen ? !loader::real_wide ( *e.file, seed ) : loader::real_narrow ( *e.file, seed ) ) {
+
+		real_walk ( w, seed );
 
 		return;
 
@@ -912,8 +925,13 @@ void analysis::scan_pointers ( engine& e, base::list < uint64_t >& seeds, bool r
 	database& db = *e.db;
 	uint32_t step = e.long_mode ? 8 : 4;
 
-	if ( e.sixteen )
+	if ( e.sixteen ) {
+
+		real_pointers ( e, seeds, record, found );
+
 		return;
+
+	}
 
 	for ( int32_t s = 1; s < file.sections.count ( ); s++ ) {
 
@@ -956,10 +974,8 @@ void analysis::scan_pointers ( engine& e, base::list < uint64_t >& seeds, bool r
 
 					xref entry;
 
-					entry.target = static_cast < uint32_t > ( value - file.base );
-					entry.source = static_cast < uint32_t > ( item.address + p - file.base );
-					entry.type = ref::POINTER;
-					found.push ( entry );
+					if ( db.make_ref ( value, item.address + p, ref::POINTER, entry ) )
+						found.push ( entry );
 
 				}
 
@@ -1030,6 +1046,43 @@ void analysis::scan_pointers ( engine& e, base::list < uint64_t >& seeds, bool r
 			}
 
 		}
+
+	}
+
+}
+
+void analysis::gather_wide_refs ( database& db, base::list < worker >& workers, base::list < xref >& pointer_refs, size_t& total ) {
+
+	base::list < xref > all;
+
+	all.reserve ( total );
+
+	for ( worker& w : workers ) {
+
+		for ( const xref& item : w.refs )
+			all.push ( item );
+
+		w.refs.clear ( );
+
+	}
+
+	for ( const xref& item : pointer_refs )
+		all.push ( item );
+
+	pointer_refs.clear ( );
+	total = 0;
+	radix_sort ( all, [ ] ( const xref& item ) { return ( ref_source_offset ( item ) << 8 ) | static_cast < uint64_t > ( item.type ); } );
+	radix_sort ( all, [ ] ( const xref& item ) { return ref_target_offset ( item ); } );
+	db.refs.reserve ( all.size ( ) );
+
+	for ( size_t i = 0; i < all.size ( ); i++ ) {
+
+		const xref& item = all [ i ];
+
+		if ( i && item.type == all [ i - 1 ].type && ref_target_offset ( item ) == ref_target_offset ( all [ i - 1 ] ) && ref_source_offset ( item ) == ref_source_offset ( all [ i - 1 ] ) )
+			continue;
+
+		db.refs.push ( item );
 
 	}
 
@@ -1115,6 +1168,42 @@ void analysis::read_pdata ( engine& e, base::list < seed_entry >& seeds, base::l
 
 }
 
+void analysis::hinted_chunks ( const loader::binary& file, base::list < chunk_info >& chunks ) {
+
+	for ( const loader::chunk_hint& hint : file.chunk_hints ) {
+
+		bool known = false;
+
+		for ( const chunk_info& item : chunks )
+			known = known || item.start == hint.start;
+
+		if ( known || hint.end <= hint.start )
+			continue;
+
+		chunk_info chunk;
+
+		chunk.start = hint.start;
+		chunk.end = hint.end;
+		chunk.owner = hint.owner;
+		chunks.push ( chunk );
+
+	}
+
+}
+
+bool analysis::hinted_start ( const loader::binary& file, uint64_t address ) {
+
+	for ( const loader::chunk_hint& hint : file.chunk_hints ) {
+
+		if ( hint.start == address )
+			return true;
+
+	}
+
+	return false;
+
+}
+
 void analysis::build_ranks ( code_map& map ) {
 
 	uint64_t blocks = map.words / 8 + 2;
@@ -1159,13 +1248,21 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 	if ( source.arch == loader::machine::CIL || source.arch == loader::machine::JVM )
 		return managed_build ( *this, source, started );
 
+	if ( loader::clr::method_bodies ( source ) ) {
+
+		il_part = new database ( );
+		managed_mixed ( *il_part, source, started );
+
+	}
+
 	bool loose = source.freestanding ( );
 	bool arm_file = source.arch == loader::machine::ARM64 && ( source.type == loader::format::PE64 || source.type == loader::format::ELF64 || source.type == loader::format::MACHO64 || loose );
 	bool elf_file = source.type == loader::format::ELF32 || source.type == loader::format::ELF64;
-	bool described_file = described_machine ( source.arch ) && ( elf_file || source.type == loader::format::RAW );
-	bool risc_file = ( source.arch == loader::machine::ARM && ( source.type == loader::format::ELF32 || source.type == loader::format::PE32 || loose ) ) || ( ( source.arch == loader::machine::RISCV || source.arch == loader::machine::MIPS || source.arch == loader::machine::PPC ) && ( elf_file || loose ) ) || described_file;
+	bool image_file = loader::firmware_format ( source.type );
+	bool described_file = described_machine ( source.arch ) && ( elf_file || source.type == loader::format::RAW || source.type == loader::format::INTEL_HEX || source.type == loader::format::SREC || image_file );
+	bool risc_file = ( source.arch == loader::machine::ARM && ( source.type == loader::format::ELF32 || source.type == loader::format::PE32 || loose ) ) || ( ( source.arch == loader::machine::RISCV || source.arch == loader::machine::MIPS || source.arch == loader::machine::PPC ) && ( elf_file || loose || image_file ) ) || described_file;
 
-	if ( ( source.type != loader::format::PE32 && source.type != loader::format::PE64 && source.type != loader::format::ELF32 && source.type != loader::format::ELF64 && source.type != loader::format::MACHO32 && source.type != loader::format::MACHO64 && !loader::dos_format ( source.type ) && !described_file && !loose ) ||( source.arch != loader::machine::X86 && source.arch != loader::machine::X64 && !arm_file && !risc_file ) ) {
+	if ( ( source.type != loader::format::PE32 && source.type != loader::format::PE64 && source.type != loader::format::ELF32 && source.type != loader::format::ELF64 && source.type != loader::format::MACHO32 && source.type != loader::format::MACHO64 && !loader::dos_format ( source.type ) && !described_file && !image_file && !loose ) ||( source.arch != loader::machine::X86 && source.arch != loader::machine::X64 && !arm_file && !risc_file ) ) {
 
 		ready = true;
 
@@ -1203,6 +1300,8 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 	}
 
+	plan_spans ( source );
+
 	if ( risc_file )
 		machine_setup ( *this, source );
 
@@ -1217,6 +1316,9 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 	e.image_low = source.low ( );
 	e.image_high = source.high ( );
 
+	if ( sixteen )
+		real_prepare ( e );
+
 	for ( int32_t i = 0; i < source.imports.count ( ); i++ ) {
 
 		slot_entry item = { source.imports [ static_cast < size_t > ( i ) ].slot, i };
@@ -1227,7 +1329,7 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 	base::sort ( e.slots.data ( ), e.slots.count ( ), [ ] ( const slot_entry& a, const slot_entry& b ) { return a.address < b.address; } );
 
-	threads = base::clamp ( platform::processors ( ), 1, 32 );
+	threads = base::clamp ( thread_limit > 0 ? thread_limit : platform::processors ( ), 1, 32 );
 
 	base::list < worker > workers;
 
@@ -1259,6 +1361,35 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 	} else
 		read_pdata ( e, seeds, chunks );
 
+	hinted_chunks ( source, chunks );
+
+	base::list < xref > directory_found;
+	base::list < uint64_t > directory_code;
+	base::list < uint64_t > directory_handlers;
+
+	if ( !arm && !risc_file ) {
+
+		exception_refs ( e, directory_found, directory_code, directory_handlers );
+		guard_refs ( e, directory_found );
+
+		for ( uint64_t value : directory_handlers ) {
+
+			bool known = false;
+
+			for ( const seed_entry& seed : seeds )
+				known = known || seed.address == value;
+
+			if ( known )
+				continue;
+
+			seed_entry seed = { value, 0, FROM_POINTER };
+
+			seeds.push ( seed );
+
+		}
+
+	}
+
 	if ( report )
 		report->stage = 1;
 
@@ -1267,6 +1398,9 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 	for ( const chunk_info& chunk : chunks )
 		e.queue.push ( chunk.start );
+
+	for ( uint64_t value : directory_code )
+		e.queue.push ( value );
 
 	unique_addresses ( e.queue );
 	run_round ( e, workers );
@@ -1333,7 +1467,15 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 	base::list < xref > pointer_refs;
 
 	scan_pointers ( e, pointer_seeds, true, pointer_refs );
+
+	for ( const xref& item : directory_found )
+		pointer_refs.push ( item );
+
+	directory_found.clear ( );
 	total_refs += pointer_refs.size ( );
+
+	if ( wide_refs ( ) )
+		gather_wide_refs ( *this, workers, pointer_refs, total_refs );
 
 	base::list < keyed_ref > keyed;
 
@@ -1381,6 +1523,9 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 	keyed.clear ( );
 
+	if ( sixteen )
+		real_finish ( *this, workers );
+
 	for ( worker& w : workers ) {
 
 		for ( const jump_table& table : w.found ) {
@@ -1412,7 +1557,7 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 			seed_entry seed;
 
-			seed.address = source.base + item.target;
+			seed.address = ref_target ( item );
 			seed.end = 0;
 			seed.flags = FROM_CALL;
 			seeds.push ( seed );
@@ -1456,10 +1601,21 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 	base::list < uint64_t > order;
 
-	for ( size_t i = 0; i < seeds.size ( ); i++ )
-		order.push ( ( static_cast < uint64_t > ( seeds [ i ].address - source.base ) << 24 ) | i );
+	if ( wide_refs ( ) ) {
 
-	radix_sort ( order, [ ] ( uint64_t value ) { return value; } );
+		base::sort ( seeds.data ( ), seeds.count ( ), [ ] ( const seed_entry& a, const seed_entry& b ) { return a.address < b.address; } );
+
+		for ( size_t i = 0; i < seeds.size ( ); i++ )
+			order.push ( i );
+
+	} else {
+
+		for ( size_t i = 0; i < seeds.size ( ); i++ )
+			order.push ( ( static_cast < uint64_t > ( seeds [ i ].address - source.base ) << 24 ) | i );
+
+		radix_sort ( order, [ ] ( uint64_t value ) { return value; } );
+
+	}
 
 	for ( size_t k = 0; k < order.size ( ); k++ ) {
 
@@ -1482,6 +1638,9 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 		}
 
 		if ( !functions.empty ( ) && ( functions.back ( ).flags & FROM_PDATA ) && seed.address < functions.back ( ).end && !( seed.flags & ( FROM_PDATA | FROM_EXPORT | FROM_ENTRY ) ) )
+			continue;
+
+		if ( !source.chunk_hints.empty ( ) && hinted_start ( source, seed.address ) && !( seed.flags & ( FROM_EXPORT | FROM_ENTRY ) ) )
 			continue;
 
 		function_info& item = functions.emplace ( );
@@ -1863,6 +2022,7 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 	}
 
+	find_noreturn ( *this );
 	find_classes ( );
 	seconds = base::seconds ( ) - started;
 	ready = true;

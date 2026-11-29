@@ -49,6 +49,38 @@ void ui::push_field ( script_context& call, script::value list, const user_field
 
 bool ui::app::script_structs ( script_context& call ) {
 
+	if ( call.is ( L"load_header" ) ) {
+
+		const wchar_t* given = nullptr;
+
+		if ( !call.takes ( 1, 8 ) || !( given = call.text ( 0 ) ) )
+			return true;
+
+		base::list < base::text > folders;
+
+		for ( int32_t i = 1; i < call.count; i++ ) {
+
+			const wchar_t* folder = call.text ( i );
+
+			if ( !folder )
+				return true;
+
+			folders.emplace ( ).set ( folder );
+
+		}
+
+		base::writer summary;
+
+		if ( !load_header ( given, folders, summary ) )
+			return call.fail ( summary.text ( ) );
+
+		script_changed ( panel::STRUCTS );
+		call.give_text ( summary.text ( ) );
+
+		return true;
+
+	}
+
 	if ( call.is ( L"structs" ) ) {
 
 		if ( !call.takes ( 0, 0 ) )

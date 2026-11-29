@@ -27,4 +27,6 @@ namespace ui {
 
 	};
 
+	void assembler_bases ( const loader::binary& source, const analysis::database* data, uint64_t address, uint64_t& code_base, uint64_t& data_base );
+
 }

@@ -30,6 +30,10 @@ namespace loader {
 		LE,
 		LX,
 		MINIDUMP,
+		AMIGA_HUNK,
+		ATARI_PRG,
+		GENESIS,
+		ESP_IMAGE,
 
 	};
 
@@ -57,6 +61,11 @@ namespace loader {
 		MSP430,
 		EBPF,
 		CBPF,
+		M68K,
+		SH,
+		SPARC,
+		XTENSA,
+		LOONGARCH,
 
 	};
 
@@ -171,6 +180,14 @@ namespace loader {
 
 	};
 
+	struct chunk_hint {
+
+		uint64_t start = 0;
+		uint64_t end = 0;
+		uint64_t owner = 0;
+
+	};
+
 	class binary {
 
 	public:
@@ -255,11 +272,13 @@ namespace loader {
 		uint32_t debug_age = 0;
 		bool debug_known = false;
 		base::list < symbol > labels;
+		base::list < chunk_hint > chunk_hints;
 		base::text symbol_file;
 		uint32_t macho_cpu = 0;
 		uint32_t macho_subtype = 0;
 		base::list < mapping > mappings;
 		uint64_t global_pointer = 0;
+		uint64_t small_data2 = 0;
 		uint32_t machine_flags = 0;
 		bool thumb_entry = false;
 		uint8_t code_bits = 0;

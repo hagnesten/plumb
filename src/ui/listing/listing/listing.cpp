@@ -1,4 +1,6 @@
 #include "ui/listing/listing/listing.h"
+#include "ui/listing/rows/rows.h"
+#include "ui/listing/dalvik/dalvik.h"
 #include "ui/core/app/app.h"
 #include "ui/style/icons/icons.h"
 #include "ui/style/format/format.h"
@@ -77,6 +79,12 @@ void ui::app::build_code_items ( int32_t section, uint64_t& rows ) {
 
 	while ( next_chunk < chunks.count ( ) && chunks [ static_cast < size_t > ( next_chunk ) ].start < map.start )
 		next_chunk++;
+
+	base::list < uint64_t > splits;
+	int32_t next_split = 0;
+
+	remark_addresses ( map.start, raw_end, splits );
+	bytecode_splits ( *this, map.start, raw_end, splits );
 
 	auto fill = [ & ] ( uint64_t from, uint64_t to ) {
 
@@ -246,6 +254,17 @@ void ui::app::build_code_items ( int32_t section, uint64_t& rows ) {
 				push_item ( line_kind::BLANK, section, pos, 0, 1, 1, -1, rows );
 
 			push_item ( line_kind::FUNCTION, section, pos, 0, 1, 1, next_function, rows );
+
+			int32_t continued = remark_rows ( pos, 2 );
+
+			if ( continued )
+				push_item ( line_kind::REMARK, section, pos, 0, static_cast < uint32_t > ( continued ), 1, 2, rows );
+
+			int32_t heading = bytecode_head_rows ( *this, next_function );
+
+			if ( heading )
+				push_item ( line_kind::REMARK, section, pos, 0, static_cast < uint32_t > ( heading ), 1, dalvik_head_remark, rows );
+
 			open = next_function;
 			next_function++;
 
@@ -261,7 +280,53 @@ void ui::app::build_code_items ( int32_t section, uint64_t& rows ) {
 
 		}
 
+		while ( next_split < splits.count ( ) && splits [ static_cast < size_t > ( next_split ) ] < pos )
+			next_split++;
+
+		if ( next_split < splits.count ( ) && splits [ static_cast < size_t > ( next_split ) ] == pos ) {
+
+			int32_t before = remark_rows ( pos, 0 );
+
+			next_split++;
+
+			if ( before )
+				push_item ( line_kind::REMARK, section, pos, 0, static_cast < uint32_t > ( before ), 1, 0, rows );
+
+			int32_t directives = bytecode_directive_rows ( *this, pos );
+
+			if ( directives )
+				push_item ( line_kind::REMARK, section, pos, 0, static_cast < uint32_t > ( directives ), 1, dalvik_directive_remark, rows );
+
+			if ( db->is_covered ( pos ) ) {
+
+				uint64_t limit = db->covered_end ( pos, raw_end );
+				uint64_t next = pos + 1;
+
+				while ( next < limit && !db->is_start ( next ) )
+					next++;
+
+				uint64_t high = db->row_rank_within ( map, next );
+				uint64_t low = db->row_rank_within ( map, pos );
+
+				push_item ( line_kind::CODE, section, pos, next - pos, static_cast < uint32_t > ( high > low ? high - low : 1 ), 1, -1, rows );
+
+				int32_t after = remark_rows ( pos, 1 );
+
+				if ( after )
+					push_item ( line_kind::REMARK, section, pos, 0, static_cast < uint32_t > ( after ), 1, 1, rows );
+
+				pos = next;
+
+				continue;
+
+			}
+
+		}
+
 		uint64_t stop = raw_end;
+
+		if ( next_split < splits.count ( ) && splits [ static_cast < size_t > ( next_split ) ] > pos )
+			stop = base::min ( stop, splits [ static_cast < size_t > ( next_split ) ] );
 
 		if ( next_function < functions.count ( ) )
 			stop = base::min ( stop, functions [ static_cast < size_t > ( next_function ) ].start );
@@ -438,16 +503,17 @@ void ui::app::build_listing ( ) {
 
 		}
 
-		uint32_t previous = 0xFFFFFFFFu;
+		uint64_t previous = ~0ull;
 
 		for ( const analysis::xref& item : db->refs ) {
 
-			if ( item.target == previous )
+			uint64_t address = db->ref_target ( item );
+
+			if ( address == previous )
 				continue;
 
-			previous = item.target;
+			previous = address;
 
-			uint64_t address = file.base + item.target;
 			int32_t owner = file.section_at ( address );
 
 			if ( owner <= 0 || file.sections [ static_cast < size_t > ( owner ) ].type == loader::kind::CODE )
@@ -458,6 +524,23 @@ void ui::app::build_listing ( ) {
 			marks.push ( entry );
 
 		}
+
+	}
+
+	base::list < uint64_t > data_remarks;
+
+	remark_addresses ( 0, ~0ull, data_remarks );
+
+	for ( uint64_t address : data_remarks ) {
+
+		int32_t owner = file.section_at ( address );
+
+		if ( owner < 0 || ( analyzed && file.sections [ static_cast < size_t > ( owner ) ].type == loader::kind::CODE ) )
+			continue;
+
+		mark entry = { address, 0, 4, -1 };
+
+		marks.push ( entry );
 
 	}
 
@@ -553,6 +636,11 @@ void ui::app::build_listing ( ) {
 
 			bool consumed = false;
 			bool labeled = false;
+			uint64_t remark_at = at;
+			int32_t before = remark_rows ( at, 0 );
+
+			if ( before )
+				push_item ( line_kind::REMARK, index, at, 0, static_cast < uint32_t > ( before ), 1, 0, rows );
 
 			while ( next_mark < marks.size ( ) && marks [ next_mark ].address == at ) {
 
@@ -614,6 +702,11 @@ void ui::app::build_listing ( ) {
 				consumed = true;
 
 			}
+
+			int32_t after = remark_rows ( remark_at, 1 );
+
+			if ( after )
+				push_item ( line_kind::REMARK, index, remark_at, 0, static_cast < uint32_t > ( after ), 1, 1, rows );
 
 		}
 
@@ -680,7 +773,7 @@ uint64_t ui::app::address_at_row ( uint64_t row ) const {
 
 bool ui::content_kind ( line_kind kind ) {
 
-	return kind != line_kind::BANNER && kind != line_kind::BLANK && kind != line_kind::FUNCTION && kind != line_kind::END && kind != line_kind::CHUNK && kind != line_kind::LABEL;
+	return kind != line_kind::BANNER && kind != line_kind::BLANK && kind != line_kind::FUNCTION && kind != line_kind::END && kind != line_kind::CHUNK && kind != line_kind::LABEL && kind != line_kind::REMARK;
 
 }
 
@@ -1087,6 +1180,66 @@ bool ui::app::parse_address ( const wchar_t* text, uint64_t& result ) const {
 
 	}
 
+	const wchar_t* plus = nullptr;
+
+	for ( const wchar_t* at = text + 1; *at; at++ ) {
+
+		if ( *at == L'+' )
+			plus = at;
+
+	}
+
+	if ( plus && plus - text < 199 ) {
+
+		wchar_t left [ 200 ];
+		int32_t length = static_cast < int32_t > ( plus - text );
+		uint64_t origin = 0;
+		uint64_t offset = 0;
+		int32_t digits = 0;
+		const wchar_t* right = plus + 1;
+
+		for ( int32_t i = 0; i < length; i++ )
+			left [ i ] = text [ i ];
+
+		while ( length && left [ length - 1 ] == L' ' )
+			length--;
+
+		left [ length ] = 0;
+
+		while ( *right == L' ' )
+			right++;
+
+		if ( right [ 0 ] == L'0' && ( right [ 1 ] == L'x' || right [ 1 ] == L'X' ) )
+			right += 2;
+
+		for ( ; *right && digits >= 0; right++ ) {
+
+			int32_t nibble = base::hex_value ( *right );
+
+			if ( *right == L'h' || *right == L'H' || *right == L' ' )
+				continue;
+
+			if ( nibble < 0 )
+				digits = -1;
+			else {
+
+				offset = ( offset << 4 ) | static_cast < uint64_t > ( nibble );
+				digits++;
+
+			}
+
+		}
+
+		if ( digits > 0 && digits <= 16 && length && parse_address ( left, origin ) ) {
+
+			result = origin + offset;
+
+			return true;
+
+		}
+
+	}
+
 	bool relative = false;
 
 	if ( *text == L'+' ) {
@@ -1327,6 +1480,16 @@ bool ui::app::number_text ( uint64_t at, uint64_t raw, uint8_t size, wchar_t* ou
 void ui::app::set_user_text ( base::list < user_name >& list, uint64_t address, const wchar_t* text ) {
 
 	annotation_revision++;
+
+	if ( &list == &comments || &list == &notes || &list == &above || &list == &below ) {
+
+		int32_t before = line_count ( user_text ( list, address ) );
+		int32_t after = line_count ( text );
+
+		if ( before != after && ( before > 1 || after > 1 || &list == &above || &list == &below || &list == &notes ) )
+			remarks_dirty = true;
+
+	}
 
 	for ( int32_t i = 0; i < list.count ( ); i++ ) {
 
@@ -1858,7 +2021,7 @@ bool ui::app::symbol_name ( uint64_t address, bool code, wchar_t* out, int32_t r
 
 	}
 
-	if ( address == file.base && file.type != loader::format::RAW && file.type != loader::format::JAVA_CLASS && file.type != loader::format::JAVA_ARCHIVE ) {
+	if ( address == file.base && !file.crash && file.type != loader::format::RAW && file.type != loader::format::JAVA_CLASS && file.type != loader::format::JAVA_ARCHIVE ) {
 
 		base::copy_text ( L"__ImageBase", out, room );
 
@@ -2078,7 +2241,7 @@ void ui::app::import_call_sites ( uint64_t slot, base::list < uint64_t >& out ) 
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
-		uint64_t at = file.base + db->refs [ static_cast < size_t > ( first + i ) ].source;
+		uint64_t at = db->ref_source ( db->refs [ static_cast < size_t > ( first + i ) ] );
 		x86::instruction ins;
 
 		if ( !db->decode ( at, ins ) )
@@ -2286,7 +2449,7 @@ const wchar_t* ui::app::data_prefix ( uint64_t address ) const {
 
 		x86::instruction ins;
 
-		if ( !db->decode ( file.base + ref.source, ins ) )
+		if ( !db->decode ( db->ref_source ( ref ), ins ) )
 			continue;
 
 		uint8_t size = 0;
@@ -2335,7 +2498,7 @@ const wchar_t* ui::app::data_prefix ( uint64_t address ) const {
 			continue;
 
 		x86::instruction ins;
-		uint64_t at = file.base + ref.source;
+		uint64_t at = db->ref_source ( ref );
 
 		if ( !db->decode ( at, ins ) || ins.name != x86::mnemonic::lea || ins.count < 2 || ins.operands [ 0 ].type != x86::kind::REG )
 			continue;

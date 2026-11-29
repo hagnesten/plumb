@@ -39,6 +39,9 @@ namespace analysis {
 		x86::instruction ring [ 24 ];
 		int32_t ring_count = 0;
 		uint64_t decoded = 0;
+		base::list < real_assume > assumes;
+		base::list < real_pending > pending;
+		uint64_t real_taken = ~0ull;
 
 	};
 
@@ -55,6 +58,7 @@ namespace analysis {
 		base::list < slot_entry > slots;
 		base::list < uint64_t > queue;
 		volatile long next = 0;
+		real_regs real_base;
 
 	};
 
@@ -178,8 +182,14 @@ namespace analysis {
 	void scan_pointers ( engine& e, base::list < uint64_t >& seeds, bool record, base::list < xref >& found );
 	bool lazy_resume ( const loader::binary& file, const code_map& map, uint64_t offset );
 
+	void gather_wide_refs ( database& db, base::list < worker >& workers, base::list < xref >& pointer_refs, size_t& total );
+
 	void read_pdata ( engine& e, base::list < seed_entry >& seeds, base::list < chunk_info >& chunks );
 
 	void build_ranks ( code_map& map );
+
+	void hinted_chunks ( const loader::binary& file, base::list < chunk_info >& chunks );
+
+	bool hinted_start ( const loader::binary& file, uint64_t address );
 
 }

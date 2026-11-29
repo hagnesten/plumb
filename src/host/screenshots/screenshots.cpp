@@ -161,6 +161,25 @@ bool host::capture_mode ( ) {
 		}
 		else if ( base::same_text ( command, L"async" ) )
 			app->analysis_sync = false;
+		else if ( base::same_text ( command, L"discard" ) )
+			app->ask_discard = true;
+		else if ( base::same_text ( command, L"raw" ) ) {
+
+			wchar_t text [ 200 ];
+
+			reader.word ( text, 200 );
+
+			for ( int32_t i = 0; text [ i ]; i++ ) {
+
+				if ( text [ i ] == L'|' )
+					text [ i ] = L' ';
+
+			}
+
+			app->load_raw ( text );
+			step ( 2 );
+
+		}
 		else if ( base::same_text ( command, L"sleep" ) ) {
 
 			base::pause ( static_cast < int32_t > ( reader.number ( ) * 1000.0f ) );

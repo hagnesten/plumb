@@ -1,9 +1,12 @@
 #include "decompiler/decompile/decompile.h"
+#include "decompiler/lift/ppc/callees/ppc_callees.h"
 #include "decompiler/builder/builder.h"
 #include "decompiler/abi/abi.h"
 #include "decompiler/emit/program/program.h"
 #include "decompiler/emit/layout/layout.h"
 #include "decompiler/managed/entry/entry.h"
+#include "decompiler/jvm/entry/entry.h"
+#include "decompiler/dalvik/entry/entry.h"
 #include "analysis/described/described.h"
 #include "base/clock/clock.h"
 
@@ -19,17 +22,27 @@ bool decompiler::decompile ( const analysis::database& db, uint64_t function, na
 	out.function = function;
 
 	if ( db.managed ( ) && db.cpu == analysis::isa::CIL )
-		return managed::decompile ( db, function, out );
+		return managed::decompile ( db, function, &names, out );
+
+	if ( db.il_part && db.file && db.file->dotnet && ( db.file->dotnet->method_at ( function ) >= 0 || managed::key_type ( function ) >= 0 ) )
+		return managed::decompile ( db, function, &names, out );
+
+	if ( db.managed ( ) && db.cpu == analysis::isa::JVM && db.file && db.file->java )
+		return jvm::decompile ( db, function, out );
+
+	if ( db.cpu == analysis::isa::DALVIK && db.file && db.file->dex )
+		return dalvik::decompile ( db, function, out );
 
 	bool arm64 = db.arm && db.cpu == analysis::isa::ARM64;
+	bool wasm = db.cpu == analysis::isa::WASM && db.file && db.file->wasm;
+	bool ppc = db.cpu == analysis::isa::PPC && db.file;
 
-	if ( ( ( db.arm || db.risc ( ) || db.managed ( ) ) && !arm64 ) || db.sixteen ) {
+	if ( ( db.arm || db.risc ( ) || db.managed ( ) ) && !arm64 && !wasm && !ppc ) {
 
 		const wchar_t* message = db.cpu == analysis::isa::ARM32 ? L"// The decompiler doesn't handle 32-bit ARM yet." : ( db.cpu == analysis::isa::RISCV ? L"// The decompiler doesn't handle RISC-V yet." : L"// The decompiler doesn't handle MIPS yet." );
 		message = db.cpu == analysis::isa::PPC ? L"// The decompiler doesn't handle PowerPC yet." : message;
 		message = db.bytecode ( ) ? ( db.cpu == analysis::isa::WASM ? L"// The decompiler doesn't handle WebAssembly yet." : L"// The decompiler doesn't handle Dalvik bytecode yet." ) : message;
 		message = db.managed ( ) ? ( db.cpu == analysis::isa::CIL ? L"// The decompiler doesn't handle .NET CIL yet." : L"// The decompiler doesn't handle JVM bytecode yet." ) : message;
-		message = db.sixteen ? L"// The decompiler doesn't handle 16-bit x86 yet." : message;
 
 		wchar_t described [ 96 ];
 
@@ -64,14 +77,27 @@ bool decompiler::decompile ( const analysis::database& db, uint64_t function, na
 	b->file = db.file;
 	b->names = &names;
 	b->out = &out;
-	b->long_mode = db.long_mode || arm64;
-	b->system_v = b->long_mode && db.file && db.file->system_v ( );
-	b->arm64 = arm64;
+	b->long_mode = db.long_mode || arm64 || ( ppc && db.xlen == 64 );
+	b->system_v = b->long_mode && db.file && db.file->system_v ( ) && !ppc;
+	b->arm64 = arm64 || ppc;
+	b->ppc = ppc;
+	b->ppc_abi = ppc ? ppc_convention ( db ) : 0;
+	b->sixteen = db.sixteen;
 	b->function = function;
 
 	use_abi ( b->system_v );
 
-	bool ok = arm64 ? b->lift_arm64 ( ) : b->lift ( );
+	const wchar_t* located = arm64 || ppc || b->system_v ? nullptr : names.prototype ( function );
+
+	if ( located && has_locations ( located ) ) {
+
+		base::writer problem;
+
+		b->user_located = parse_prototype ( located, b->long_mode, b->prototype, problem ) && b->prototype.located;
+
+	}
+
+	bool ok = wasm ? b->lift_wasm ( ) : ( db.sixteen ? b->lift_real16 ( ) : ( arm64 ? b->lift_arm64 ( ) : ( ppc ? b->lift_ppc ( ) : b->lift ( ) ) ) );
 
 	if ( ok ) {
 

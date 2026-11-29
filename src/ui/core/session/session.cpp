@@ -6,6 +6,8 @@
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
 #include "loader/symbols/symbols.h"
+#include "loader/crash/pdb/pdb.h"
+#include "loader/crash/unwind/walk/walk.h"
 #include "loader/idb/header/header.h"
 #include "base/utf8/utf8.h"
 #include "platform/files/files.h"
@@ -195,6 +197,30 @@ void ui::app::refresh_filter ( panel which ) {
 
 			}
 
+			for ( int32_t i = 0; i < enums.count ( ) && i < 0x1FFFF; i++ ) {
+
+				const user_enum& item = enums [ static_cast < size_t > ( i ) ];
+
+				if ( !base::contains_folded ( item.name.get ( ), needle ) )
+					continue;
+
+				list.push ( enum_rows + i * 4096 );
+
+				if ( i != expanded_enum )
+					continue;
+
+				for ( int32_t m = 0; m < item.members.count ( ) && m < 4000; m++ )
+					list.push ( enum_rows + i * 4096 + 1 + m );
+
+			}
+
+			for ( int32_t i = 0; i < local_types.count ( ) && i < 0x1FFFFFFF; i++ ) {
+
+				if ( base::contains_folded ( local_types [ static_cast < size_t > ( i ) ].name.get ( ), needle ) || base::contains_folded ( local_types [ static_cast < size_t > ( i ) ].text.get ( ), needle ) )
+					list.push ( type_rows + i );
+
+			}
+
 			break;
 
 		case panel::REFERENCES:
@@ -203,7 +229,7 @@ void ui::app::refresh_filter ( panel which ) {
 
 				if ( needle [ 0 ] ) {
 
-					uint64_t source = file.base + reference_list [ static_cast < size_t > ( i ) ].source;
+					uint64_t source = db ? db->ref_source ( reference_list [ static_cast < size_t > ( i ) ] ) : file.base + reference_list [ static_cast < size_t > ( i ) ].source;
 					int32_t owner = db ? db->function_at ( source ) : -1;
 
 					if ( owner < 0 )
@@ -902,6 +928,24 @@ bool ui::code_names::literal ( uint64_t address, wchar_t* out, int32_t room ) {
 
 }
 
+bool ui::code_names::user_label ( uint64_t address, wchar_t* out, int32_t room ) {
+
+	for ( const user_name& item : owner->renamed ) {
+
+		if ( item.address == address && !item.text.empty ( ) ) {
+
+			base::copy_text ( item.text.get ( ), out, room );
+
+			return true;
+
+		}
+
+	}
+
+	return false;
+
+}
+
 const wchar_t* ui::code_names::local_name ( uint64_t function, const wchar_t* key ) {
 
 	const local_entry* found = owner->local_for ( function, key );
@@ -969,6 +1013,12 @@ bool ui::code_names::index_pointers ( ) {
 wchar_t ui::code_names::number_form ( uint64_t address, int64_t value, int32_t occurrence ) {
 
 	return owner->code_number_form ( address, value, occurrence );
+
+}
+
+bool ui::code_names::enum_constant ( const wchar_t* type, int64_t value, wchar_t* out, int32_t room ) {
+
+	return owner->enum_constant_text ( type, value, out, room );
 
 }
 
@@ -1129,9 +1179,15 @@ bool ui::app::open_file ( const wchar_t* path ) {
 		file.reload_raw ( raw_request );
 
 	raw_requested = false;
+	dump_thread = -1;
 
 	base::writer symbols;
 	bool symbolized = load_pdb && loader::load_symbols ( file, symbols );
+	base::writer module_symbols;
+	int32_t module_pdbs = load_pdb && file.crash ? loader::crash_module_pdbs ( file, module_symbols ) : 0;
+
+	if ( file.crash )
+		loader::crash_walk_all ( file );
 
 	runtime_logged = -1;
 
@@ -1169,12 +1225,22 @@ bool ui::app::open_file ( const wchar_t* path ) {
 	for ( const base::text& note : file.notes )
 		log ( log_kind::INFO, note.get ( ) );
 
+	if ( ( file.type == loader::format::INTEL_HEX || file.type == loader::format::SREC ) && file.arch == loader::machine::UNKNOWN ) {
+
+		log ( log_kind::WARN, L"No processor was recognized, so the segments aren't analyzed yet. Pick one in Load as raw; Cortex-M Thumb is filled in." );
+		open_prompt ( command::LOAD_RAW, file.low ( ) );
+
+	}
+
 	line.clear ( );
 	line.grouped ( static_cast < uint64_t > ( file.imports.count ( ) ) ).add ( L" imports from " ).number ( file.modules.count ( ) ).add ( L" modules, " ).grouped ( static_cast < uint64_t > ( file.exports.count ( ) ) ).add ( L" exports, " ).grouped ( static_cast < uint64_t > ( file.strings.count ( ) ) ).add ( L" strings" );
 	log ( log_kind::INFO, line.text ( ) );
 
 	if ( !file.debug_path.empty ( ) )
 		log ( symbolized ? log_kind::GOOD : log_kind::INFO, symbolized ? symbols.text ( ) : base::writer ( ).add ( L"Debug info points to " ).add ( file.debug_path.get ( ) ).add ( L". " ).add ( symbols.text ( ) ).text ( ) );
+
+	if ( module_pdbs )
+		log ( log_kind::GOOD, base::writer ( ).add ( L"Module symbols: " ).add ( module_symbols.text ( ) ).text ( ) );
 
 	if ( ( file.arch == loader::machine::ARM && ( file.type == loader::format::ELF32 || file.type == loader::format::PE32 ) ) || ( ( file.arch == loader::machine::RISCV || file.arch == loader::machine::MIPS || file.arch == loader::machine::PPC ) && ( file.type == loader::format::ELF32 || file.type == loader::format::ELF64 ) ) )
 		log ( log_kind::INFO, base::writer ( ).add ( file.machine_name ( ) ).add ( L" code is disassembled and analyzed. The decompiler doesn't handle it yet." ).text ( ) );
@@ -1185,7 +1251,7 @@ bool ui::app::open_file ( const wchar_t* path ) {
 	else if ( file.arch == loader::machine::CIL || file.arch == loader::machine::JVM )
 		log ( log_kind::INFO, file.arch == loader::machine::CIL ? L"CIL method bodies are disassembled from the .NET metadata. The C view decompiles them to C#, and Manifold browses the types." : L"JVM bytecode is disassembled from the class files. The decompiler doesn't handle JVM bytecode yet." );
 	else if ( file.arch == loader::machine::DALVIK || file.arch == loader::machine::WASM )
-		log ( log_kind::INFO, file.arch == loader::machine::WASM ? L"WebAssembly function bodies are disassembled in the text format. The decompiler doesn't handle WebAssembly yet." : L"Dalvik methods are disassembled from the dex tables. The decompiler doesn't handle Dalvik bytecode yet." );
+		log ( log_kind::INFO, file.arch == loader::machine::WASM ? L"WebAssembly function bodies are disassembled in the text format and decompiled to C pseudocode over linear memory." : L"Dalvik methods are disassembled from the dex tables. The decompiler doesn't handle Dalvik bytecode yet." );
 
 	load_debug_info ( );
 
@@ -1252,6 +1318,11 @@ void ui::app::close_file ( ) {
 	comments.clear ( );
 	bookmarks.clear ( );
 	notes.clear ( );
+	above.clear ( );
+	below.clear ( );
+	enums.clear ( );
+	local_types.clear ( );
+	expanded_enum = -1;
 	reference_list.clear ( );
 	search_hits.clear ( );
 	total_rows = 0;

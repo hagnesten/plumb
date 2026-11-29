@@ -104,7 +104,7 @@ bool ui::app::run_query ( const wchar_t* text ) {
 			if ( !any_kind && item.type != analysis::ref::CALL && item.type != analysis::ref::JUMP && item.type != analysis::ref::READ )
 				continue;
 
-			int32_t owner = db->function_at ( file.base + item.source );
+			int32_t owner = db->function_at ( db->ref_source ( item ) );
 
 			if ( owner >= 0 )
 				hit [ static_cast < size_t > ( owner ) ] = 1;
@@ -183,8 +183,8 @@ bool ui::app::run_query ( const wchar_t* text ) {
 					if ( item.type != analysis::ref::CALL && item.type != analysis::ref::JUMP )
 						continue;
 
-					int32_t from = db->function_at ( file.base + item.source );
-					int32_t to = db->function_starting ( file.base + item.target );
+					int32_t from = db->function_at ( db->ref_source ( item ) );
+					int32_t to = db->function_starting ( db->ref_target ( item ) );
 
 					if ( from >= 0 && to >= 0 && to != from && callers [ static_cast < size_t > ( from ) ] )
 						hit [ static_cast < size_t > ( to ) ] = 1;

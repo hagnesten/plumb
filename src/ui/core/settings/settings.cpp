@@ -126,6 +126,48 @@ bool ui::app::project_ours ( const wchar_t* path ) const {
 
 }
 
+uint64_t ui::hex_word ( const wchar_t* text ) {
+
+	uint64_t value = 0;
+
+	for ( const wchar_t* c = text; c && *c; c++ ) {
+
+		int32_t digit = *c >= L'0' && *c <= L'9' ? *c - L'0' : ( *c >= L'a' && *c <= L'f' ? *c - L'a' + 10 : ( *c >= L'A' && *c <= L'F' ? *c - L'A' + 10 : -1 ) );
+
+		if ( digit < 0 )
+			break;
+
+		value = ( value << 4 ) | static_cast < uint64_t > ( digit );
+
+	}
+
+	return value;
+
+}
+
+void ui::ida_append_line ( base::list < user_name >& list, uint64_t address, const wchar_t* text ) {
+
+	for ( user_name& item : list ) {
+
+		if ( item.address != address )
+			continue;
+
+		base::writer joined;
+
+		joined.add ( item.text.get ( ) ).add ( L"\n" ).add ( text );
+		item.text.set ( joined.text ( ) );
+
+		return;
+
+	}
+
+	user_name& made = list.emplace ( );
+
+	made.address = address;
+	made.text.set ( text [ 0 ] ? text : L" " );
+
+}
+
 void ui::app::serialize_project ( base::list < char >& out ) const {
 
 	char utf8 [ 1200 ];
@@ -162,6 +204,60 @@ void ui::app::serialize_project ( base::list < char >& out ) const {
 	write_list ( L"number", number_forms );
 	write_list ( L"cnumber", code_numbers );
 	write_list ( L"proto", prototypes );
+
+	auto write_lines = [ & ] ( const wchar_t* key, const base::list < user_name >& list ) {
+
+		for ( const user_name& item : list ) {
+
+			const wchar_t* at = item.text.get ( );
+
+			do {
+
+				base::writer line;
+
+				line.add ( key ).add ( L" " ).hex ( item.address ).add ( L" " );
+
+				while ( *at && *at != L'\n' )
+					line.add ( *at++ );
+
+				push_line ( line );
+
+			} while ( *at++ );
+
+		}
+
+	};
+
+	write_lines ( L"above", above );
+	write_lines ( L"below", below );
+
+	for ( int32_t i = 0; i < enums.count ( ); i++ ) {
+
+		const user_enum& item = enums [ static_cast < size_t > ( i ) ];
+		base::writer line;
+
+		line.add ( L"enum " ).hex ( static_cast < uint64_t > ( i ) ).add ( L" " ).hex ( static_cast < uint64_t > ( item.width ) ).add ( L" " ).add ( item.bitfield ? L"1" : L"0" ).add ( L" " ).add ( item.name.get ( ) );
+		push_line ( line );
+
+		for ( const user_constant& member : item.members ) {
+
+			base::writer entry;
+
+			entry.add ( L"enumval " ).hex ( static_cast < uint64_t > ( i ) ).add ( L" " ).hex ( member.value ).add ( L" " ).hex ( member.mask ).add ( L" " ).add ( member.name.get ( ) );
+			push_line ( entry );
+
+		}
+
+	}
+
+	for ( const user_type& item : local_types ) {
+
+		base::writer line;
+
+		line.add ( L"ltype " ).hex ( static_cast < uint64_t > ( item.ordinal ) ).add ( L" " ).add ( item.name.get ( ) ).add ( L" " ).add ( item.text.get ( ) );
+		push_line ( line );
+
+	}
 
 	for ( uint64_t item : breakpoints ) {
 
@@ -226,6 +322,10 @@ void ui::app::apply_project ( const char* data ) {
 	locals.clear ( );
 	breakpoints.clear ( );
 	structs.clear ( );
+	above.clear ( );
+	below.clear ( );
+	enums.clear ( );
+	local_types.clear ( );
 
 	base::list < patched_byte > before = base::move ( patches );
 
@@ -311,7 +411,48 @@ void ui::app::apply_project ( const char* data ) {
 			set_user_text ( code_numbers, address, at );
 		else if ( base::same_text ( key, L"proto" ) )
 			set_user_text ( prototypes, address, at );
-		else if ( base::same_text ( key, L"bp" ) )
+		else if ( base::same_text ( key, L"above" ) || base::same_text ( key, L"below" ) )
+			ida_append_line ( base::same_text ( key, L"above" ) ? above : below, address, at );
+		else if ( base::same_text ( key, L"enum" ) ) {
+
+			if ( address > 65536 )
+				continue;
+
+			wchar_t* width_text = take_word ( );
+			wchar_t* bits_text = take_word ( );
+
+			while ( enums.count ( ) <= static_cast < int32_t > ( address ) )
+				enums.emplace ( );
+
+			user_enum& item = enums [ static_cast < size_t > ( address ) ];
+
+			item.width = static_cast < uint32_t > ( hex_word ( width_text ) );
+			item.bitfield = bits_text [ 0 ] == L'1';
+			item.name.set ( at );
+
+		} else if ( base::same_text ( key, L"enumval" ) ) {
+
+			if ( address >= static_cast < uint64_t > ( enums.count ( ) ) )
+				continue;
+
+			wchar_t* value_text = take_word ( );
+			wchar_t* mask_text = take_word ( );
+			user_constant& member = enums [ static_cast < size_t > ( address ) ].members.emplace ( );
+
+			member.value = hex_word ( value_text );
+			member.mask = hex_word ( mask_text );
+			member.name.set ( at );
+
+		} else if ( base::same_text ( key, L"ltype" ) ) {
+
+			wchar_t* name = take_word ( );
+			user_type& item = local_types.emplace ( );
+
+			item.ordinal = static_cast < uint32_t > ( address );
+			item.name.set ( name );
+			item.text.set ( at );
+
+		} else if ( base::same_text ( key, L"bp" ) )
 			breakpoints.push ( address );
 		else if ( base::same_text ( key, L"pb" ) ) {
 
@@ -485,7 +626,7 @@ void ui::app::changed ( ) {
 
 bool ui::app::confirm_discard ( int32_t next, const wchar_t* path ) {
 
-	if ( !dirty || !file.loaded ( ) || !persist )
+	if ( !dirty || !file.loaded ( ) || ( !persist && !ask_discard ) )
 		return true;
 
 	discard_open = true;
@@ -512,6 +653,19 @@ void ui::app::finish_discard ( bool save ) {
 		open_file ( discard_path.get ( ) );
 	else
 		close_file ( );
+
+}
+
+void ui::app::cancel_discard ( ) {
+
+	discard_open = false;
+
+	if ( raw_requested ) {
+
+		raw_requested = false;
+		log ( log_kind::INFO, L"Kept the file as it was. The raw reload was cancelled." );
+
+	}
 
 }
 

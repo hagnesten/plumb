@@ -1781,8 +1781,28 @@ int32_t decompiler::machine::call_expr ( const x86::instruction& ins, uint32_t l
 	int32_t made = k.make ( op::CALL, result_size, target, -1, static_cast < int64_t > ( direct ), result_bits );
 	int32_t first = k.args.count ( );
 	base::list < int32_t > list;
+	const wchar_t* declared_place = direct && k.names && !k.system_v ? k.names->prototype ( direct ) : nullptr;
+	c_prototype* located = nullptr;
 
-	if ( k.long_mode && k.system_v ) {
+	if ( declared_place && has_locations ( declared_place ) ) {
+
+		located = new c_prototype ( );
+
+		if ( !located_callee ( k, direct, *located ) ) {
+
+			delete located;
+			located = nullptr;
+
+		}
+
+	}
+
+	if ( located ) {
+
+		located_arguments ( *located, list );
+		delete located;
+
+	} else if ( k.long_mode && k.system_v ) {
 
 		const calling_abi& rules = abi ( );
 		int32_t integers = -1;
@@ -1954,6 +1974,93 @@ int32_t decompiler::machine::call_expr ( const x86::instruction& ins, uint32_t l
 	( void ) live_after;
 
 	return made;
+
+}
+
+void decompiler::machine::located_arguments ( const c_prototype& shape, base::list < int32_t >& list ) {
+
+	builder& k = *b;
+
+	for ( int32_t i = 0; i < shape.count; i++ ) {
+
+		const c_location& place = shape.places [ i ];
+
+		if ( place.family >= 0 && place.family < 32 ) {
+
+			list.push ( place.family >= 16 && regs [ place.family ] >= 0 ? regs [ place.family ] : family_value ( place.family ) );
+
+			continue;
+
+		}
+
+		int32_t offset = stack_place ( shape, i, k.long_mode );
+
+		if ( offset < 0 ) {
+
+			list.push ( k.constant ( 0, shape.params [ i ].size ? shape.params [ i ].size : 4 ) );
+
+			continue;
+
+		}
+
+		if ( k.long_mode ) {
+
+			int32_t index = offset / 8;
+
+			if ( index < 16 && stack_args [ index ] >= 0 ) {
+
+				list.push ( stack_args [ index ] );
+
+				if ( stack_stmt [ index ] >= 0 )
+					k.statements [ static_cast < size_t > ( stack_stmt [ index ] ) ].kind = stmt::NOP;
+
+			} else
+				list.push ( k.var_expr ( k.stack_var ( delta + offset, 8 ), 0 ) );
+
+			continue;
+
+		}
+
+		int32_t at = pushes.count ( ) - 1 - offset / 4;
+
+		if ( at >= 0 ) {
+
+			list.push ( pushes [ static_cast < size_t > ( at ) ] );
+
+			if ( push_stmts [ static_cast < size_t > ( at ) ] >= 0 )
+				k.statements [ static_cast < size_t > ( push_stmts [ static_cast < size_t > ( at ) ] ) ].kind = stmt::NOP;
+
+		} else
+			list.push ( k.var_expr ( k.stack_var ( delta + offset, 4 ), 0 ) );
+
+	}
+
+	if ( !k.long_mode ) {
+
+		pushes.clear ( );
+		push_stmts.clear ( );
+
+	}
+
+}
+
+int32_t decompiler::machine::located_result ( uint64_t callee ) {
+
+	builder& k = *b;
+	const wchar_t* declared = callee && k.names ? k.names->prototype ( callee ) : nullptr;
+
+	if ( !declared || !has_locations ( declared ) )
+		return 0;
+
+	c_prototype* shape = new c_prototype ( );
+	int32_t family = 0;
+
+	if ( located_callee ( k, callee, *shape ) && shape->result_place.family > 0 && shape->result_place.family < 16 )
+		family = shape->result_place.family;
+
+	delete shape;
+
+	return family;
 
 }
 
@@ -2906,7 +3013,14 @@ void decompiler::machine::step ( const x86::instruction& ins, uint32_t live_afte
 
 			}
 
-			if ( nothing ) {
+			int32_t placed = nothing || !declared ? 0 : located_result ( callee );
+
+			if ( placed && ( live_after & ( 1u << placed ) ) ) {
+
+				regs [ placed ] = call;
+				materialize ( placed, ins.address );
+
+			} else if ( nothing ) {
 
 				emit ( stmt::EXPR, -1, call, ins.address );
 				regs [ 0 ] = -1;

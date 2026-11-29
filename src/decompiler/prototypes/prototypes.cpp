@@ -24,7 +24,14 @@ const decompiler::named_type decompiler::known_types [ ] = {
 	{ L"UINT64", 8, UNSIGNED }, { L"ULONG32", 4, UNSIGNED }, { L"LONG32", 4, SIGNED }, { L"DWORD32", 4, UNSIGNED },
 	{ L"DWORDLONG", 8, UNSIGNED }, { L"time_t", 8, SIGNED }, { L"__time64_t", 8, SIGNED }, { L"clock_t", 4, SIGNED },
 	{ L"LARGE_INTEGER", 8, SIGNED }, { L"ULARGE_INTEGER", 8, UNSIGNED }, { L"FILETIME", 8, UNSIGNED }, { L"LUID", 8, UNSIGNED },
-	{ L"REGHANDLE", 8, UNSIGNED }, { L"_crt_app_type", 4, SIGNED }, { L"_crt_argv_mode", 4, SIGNED }
+	{ L"REGHANDLE", 8, UNSIGNED }, { L"_crt_app_type", 4, SIGNED }, { L"_crt_argv_mode", 4, SIGNED },
+	{ L"int8x8_t", 8, FLOATING }, { L"int8x16_t", 16, FLOATING }, { L"uint8x8_t", 8, FLOATING }, { L"uint8x16_t", 16, FLOATING },
+	{ L"int16x4_t", 8, FLOATING }, { L"int16x8_t", 16, FLOATING }, { L"uint16x4_t", 8, FLOATING }, { L"uint16x8_t", 16, FLOATING },
+	{ L"int32x2_t", 8, FLOATING }, { L"int32x4_t", 16, FLOATING }, { L"uint32x2_t", 8, FLOATING }, { L"uint32x4_t", 16, FLOATING },
+	{ L"int64x1_t", 8, FLOATING }, { L"int64x2_t", 16, FLOATING }, { L"uint64x1_t", 8, FLOATING }, { L"uint64x2_t", 16, FLOATING },
+	{ L"float16x4_t", 8, FLOATING }, { L"float16x8_t", 16, FLOATING }, { L"float32x2_t", 8, FLOATING }, { L"float32x4_t", 16, FLOATING },
+	{ L"float64x1_t", 8, FLOATING }, { L"float64x2_t", 16, FLOATING }, { L"poly8x8_t", 8, FLOATING }, { L"poly8x16_t", 16, FLOATING },
+	{ L"poly16x4_t", 8, FLOATING }, { L"poly16x8_t", 16, FLOATING }, { L"poly64x1_t", 8, FLOATING }, { L"poly64x2_t", 16, FLOATING }
 };
 
 const wchar_t* decompiler::pointer_types [ ] = {
@@ -45,7 +52,14 @@ const wchar_t* decompiler::ignored_words [ ] = {
 };
 
 const wchar_t* decompiler::calling_words [ ] = {
-	L"__fastcall", L"__stdcall", L"__cdecl", L"__thiscall", L"__vectorcall", L"__usercall", L"WINAPI", L"CALLBACK", L"APIENTRY", L"NTAPI"
+	L"__fastcall", L"__stdcall", L"__cdecl", L"__thiscall", L"__vectorcall", L"__usercall", L"WINAPI", L"CALLBACK", L"APIENTRY", L"NTAPI", L"__userpurge"
+};
+
+const wchar_t* const decompiler::location_names [ 4 ] [ 8 ] = {
+	{ L"rax", L"rcx", L"rdx", L"rbx", L"rsp", L"rbp", L"rsi", L"rdi" },
+	{ L"eax", L"ecx", L"edx", L"ebx", L"esp", L"ebp", L"esi", L"edi" },
+	{ L"ax", L"cx", L"dx", L"bx", L"sp", L"bp", L"si", L"di" },
+	{ L"al", L"cl", L"dl", L"bl", L"spl", L"bpl", L"sil", L"dil" }
 };
 
 bool decompiler::same ( const wchar_t* a, const wchar_t* b ) {
@@ -341,7 +355,306 @@ bool decompiler::parse_type ( const wchar_t* text, bool long_mode, c_type& out, 
 
 }
 
+bool decompiler::has_locations ( const wchar_t* text ) {
+
+	for ( int32_t i = 0; text [ i ]; i++ ) {
+
+		if ( text [ i ] == L'@' && text [ i + 1 ] == L'<' )
+			return true;
+
+	}
+
+	return false;
+
+}
+
+int32_t decompiler::location_family ( const wchar_t* text, int32_t length, uint8_t& size ) {
+
+	size = 0;
+
+	for ( int32_t form = 0; form < 4; form++ ) {
+
+		for ( int32_t i = 0; i < 8; i++ ) {
+
+			const wchar_t* name = location_names [ form ] [ i ];
+			int32_t k = 0;
+
+			while ( k < length && name [ k ] && name [ k ] == text [ k ] )
+				k++;
+
+			if ( k == length && !name [ k ] ) {
+
+				size = static_cast < uint8_t > ( 8 >> form );
+
+				return i;
+
+			}
+
+		}
+
+	}
+
+	if ( length >= 2 && text [ 0 ] == L'r' && text [ 1 ] >= L'0' && text [ 1 ] <= L'9' ) {
+
+		int32_t at = 1;
+		int32_t number = 0;
+
+		while ( at < length && text [ at ] >= L'0' && text [ at ] <= L'9' )
+			number = number * 10 + ( text [ at++ ] - L'0' );
+
+		if ( number < 8 || number > 15 )
+			return -1;
+
+		if ( at == length )
+			size = 8;
+		else if ( at + 1 == length && text [ at ] == L'd' )
+			size = 4;
+		else if ( at + 1 == length && text [ at ] == L'w' )
+			size = 2;
+		else if ( at + 1 == length && text [ at ] == L'b' )
+			size = 1;
+		else
+			return -1;
+
+		return number;
+
+	}
+
+	if ( length >= 4 && text [ 0 ] == L'x' && text [ 1 ] == L'm' && text [ 2 ] == L'm' ) {
+
+		int32_t number = 0;
+
+		for ( int32_t at = 3; at < length; at++ ) {
+
+			if ( text [ at ] < L'0' || text [ at ] > L'9' )
+				return -1;
+
+			number = number * 10 + ( text [ at ] - L'0' );
+
+		}
+
+		if ( number > 15 )
+			return -1;
+
+		size = 16;
+
+		return 16 + number;
+
+	}
+
+	return -1;
+
+}
+
+bool decompiler::read_location ( const wchar_t* text, int32_t length, c_location& out ) {
+
+	out = c_location ( );
+
+	if ( length <= 0 || length > 23 )
+		return false;
+
+	for ( int32_t i = 0; i < length; i++ )
+		out.text [ i ] = text [ i ];
+
+	out.text [ length ] = 0;
+	out.given = true;
+
+	if ( text [ 0 ] == L'^' ) {
+
+		int32_t at = 1;
+		int64_t value = 0;
+		bool hex = at + 1 < length && text [ at ] == L'0' && ( text [ at + 1 ] == L'x' || text [ at + 1 ] == L'X' );
+
+		if ( hex )
+			at += 2;
+
+		int32_t digits = 0;
+
+		while ( at < length && text [ at ] != L'.' ) {
+
+			wchar_t c = text [ at++ ];
+			int32_t digit = c >= L'0' && c <= L'9' ? c - L'0' : ( hex && c >= L'a' && c <= L'f' ? c - L'a' + 10 : ( hex && c >= L'A' && c <= L'F' ? c - L'A' + 10 : -1 ) );
+
+			if ( digit < 0 )
+				return false;
+
+			value = value * ( hex ? 16 : 10 ) + digit;
+			digits++;
+
+		}
+
+		if ( !digits || value > 0x100000 )
+			return false;
+
+		out.stack = static_cast < int32_t > ( value );
+
+		if ( at < length && text [ at ] == L'.' ) {
+
+			int32_t size = 0;
+
+			for ( at++; at < length; at++ ) {
+
+				if ( text [ at ] < L'0' || text [ at ] > L'9' )
+					return false;
+
+				size = size * 10 + ( text [ at ] - L'0' );
+
+			}
+
+			out.size = static_cast < uint8_t > ( size > 255 ? 255 : size );
+
+		}
+
+		return true;
+
+	}
+
+	int32_t split = -1;
+
+	for ( int32_t i = 0; i < length; i++ ) {
+
+		if ( text [ i ] == L':' )
+			split = i;
+
+	}
+
+	if ( split > 0 ) {
+
+		uint8_t high_size = 0;
+		uint8_t low_size = 0;
+
+		out.high = location_family ( text, split, high_size );
+		out.family = location_family ( text + split + 1, length - split - 1, low_size );
+		out.size = static_cast < uint8_t > ( high_size + low_size );
+
+		return true;
+
+	}
+
+	out.family = location_family ( text, length, out.size );
+
+	return true;
+
+}
+
+int32_t decompiler::stack_place ( const c_prototype& shape, int32_t index, bool long_mode ) {
+
+	int32_t unit = long_mode ? 8 : 4;
+
+	if ( index < 0 || index >= shape.count )
+		return -1;
+
+	const c_location& place = shape.places [ index ];
+
+	if ( place.stack >= 0 )
+		return place.stack;
+
+	if ( place.given )
+		return -1;
+
+	int32_t offset = long_mode ? 0x20 : 0;
+
+	for ( int32_t i = 0; i < index; i++ ) {
+
+		const c_location& before = shape.places [ i ];
+
+		if ( before.given && before.stack < 0 )
+			continue;
+
+		int32_t size = before.size ? before.size : ( shape.params [ i ].size ? shape.params [ i ].size : unit );
+		int32_t span = ( size + unit - 1 ) / unit * unit;
+
+		offset = before.stack >= 0 ? before.stack + span : offset + span;
+
+	}
+
+	return offset;
+
+}
+
 bool decompiler::parse_prototype ( const wchar_t* text, bool long_mode, c_prototype& out, base::writer& problem ) {
+
+	if ( !has_locations ( text ) )
+		return parse_plain ( text, long_mode, out, problem );
+
+	base::list < wchar_t > clean;
+	c_location head;
+	c_location pieces [ 16 ];
+	int32_t piece = -1;
+	int32_t depth = 0;
+	bool purges = false;
+
+	for ( int32_t i = 0; text [ i ]; i++ ) {
+
+		wchar_t c = text [ i ];
+
+		if ( c == L'@' && text [ i + 1 ] == L'<' ) {
+
+			int32_t end = i + 2;
+
+			while ( text [ end ] && text [ end ] != L'>' )
+				end++;
+
+			if ( !text [ end ] ) {
+
+				problem.add ( L"An argument location @<...> isn't closed." );
+
+				return false;
+
+			}
+
+			c_location place;
+
+			if ( !read_location ( text + i + 2, end - i - 2, place ) ) {
+
+				problem.add ( L"Couldn't read the argument location @<...>." );
+
+				return false;
+
+			}
+
+			if ( depth == 0 )
+				head = place;
+			else if ( depth == 1 && piece >= 0 && piece < 16 )
+				pieces [ piece ] = place;
+
+			i = end;
+
+			continue;
+
+		}
+
+		if ( c == L'(' && ++depth == 1 && piece < 0 )
+			piece = 0;
+		else if ( c == L')' )
+			depth--;
+		else if ( c == L',' && depth == 1 )
+			piece++;
+
+		if ( c == L'_' && text [ i + 1 ] == L'_' && base::starts_with ( text + i, 11, L"__userpurge" ) )
+			purges = true;
+
+		clean.push ( c );
+
+	}
+
+	clean.push ( 0 );
+
+	if ( !parse_plain ( clean.data ( ), long_mode, out, problem ) )
+		return false;
+
+	out.located = true;
+	out.purges = purges;
+	out.result_place = head;
+
+	for ( int32_t k = 0; k < 16; k++ )
+		out.places [ k ] = pieces [ k ];
+
+	return true;
+
+}
+
+bool decompiler::parse_plain ( const wchar_t* text, bool long_mode, c_prototype& out, base::writer& problem ) {
 
 	out = c_prototype ( );
 

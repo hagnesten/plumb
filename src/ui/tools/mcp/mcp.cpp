@@ -1,6 +1,7 @@
 #include "ui/tools/mcp/mcp.h"
 #include "ui/core/app/app.h"
 #include "ui/listing/tokens/tokens.h"
+#include "ui/listing/machine/machine.h"
 #include "base/json/json.h"
 #include "base/files/files.h"
 #include "base/strings/strings.h"
@@ -397,6 +398,36 @@ void ui::app::mcp_disassemble ( uint64_t address, int32_t count, uint64_t limit,
 
 	while ( shown < count && at < limit ) {
 
+		if ( db->risc ( ) && !db->bytecode ( ) ) {
+
+			analysis::machine_ins step;
+
+			if ( !db->is_start ( at ) || !analysis::machine_decode ( *db, at, step ) ) {
+
+				if ( ++skipped > 65536 )
+					break;
+
+				at++;
+
+				continue;
+
+			}
+
+			if ( ( db->is_label ( at ) || db->function_starting ( at ) >= 0 ) && symbol_name ( at, true, name, 200 ) )
+				text.line ( base::writer ( ).add ( name ).add ( L":" ).text ( ) );
+
+			base::writer row;
+
+			row.add ( L"  " ).hex ( at, wide ? 9 : 8 ).add ( L"  " );
+			mcp_machine_row ( *this, step, at, row );
+			text.line ( row.text ( ) );
+			shown++;
+			at = step.next ( );
+
+			continue;
+
+		}
+
 		x86::instruction ins;
 
 		if ( !db->is_start ( at ) || !db->decode ( at, ins ) ) {
@@ -435,6 +466,41 @@ void ui::app::mcp_disassemble ( uint64_t address, int32_t count, uint64_t limit,
 		text.line ( L"  ..." );
 
 	out = base::move ( text.out );
+
+}
+
+void ui::mcp_machine_row ( const app& owner, const analysis::machine_ins& ins, uint64_t address, base::writer& row ) {
+
+	token_line tokens;
+	wchar_t piece [ 400 ];
+	base::writer note;
+	tone color = tone::INK;
+	uint64_t target = 0;
+
+	tokens.owner = &owner;
+	tokens.db = owner.db;
+	format_machine ( ins, tokens, &owner );
+
+	int32_t split = tokens.operand_start < 0 ? tokens.length : tokens.operand_start;
+
+	for ( int32_t i = 0; i < tokens.length && i < 399; i++ )
+		piece [ i ] = tokens.text [ i ];
+
+	piece [ split ] = 0;
+	row.add ( piece );
+
+	if ( split < tokens.length ) {
+
+		for ( int32_t i = split; i < tokens.length; i++ )
+			piece [ i - split ] = tokens.text [ i ];
+
+		piece [ tokens.length - split ] = 0;
+		row.add ( L" " ).add ( piece );
+
+	}
+
+	if ( machine_note ( owner, address, ins, note, color, target ) )
+		row.add ( L"    " ).add ( note.text ( ) );
 
 }
 
@@ -871,7 +937,7 @@ bool ui::app::mcp_call ( const char* name, const json::value* args, base::list <
 		for ( int32_t r = first; r < first + count && r < first + 2000; r++ ) {
 
 			const analysis::xref& item = db->refs [ static_cast < size_t > ( r ) ];
-			uint64_t source = file.base + item.source;
+			uint64_t source = db->ref_source ( item );
 			int32_t owner = db->function_at ( source );
 			base::writer row;
 
@@ -916,8 +982,8 @@ bool ui::app::mcp_call ( const char* name, const json::value* args, base::list <
 
 		for ( const analysis::xref& item : db->refs ) {
 
-			uint64_t source = file.base + item.source;
-			uint64_t target = file.base + item.target;
+			uint64_t source = db->ref_source ( item );
+			uint64_t target = db->ref_target ( item );
 			bool call_like = item.type == analysis::ref::CALL || ( item.type == analysis::ref::JUMP && db->function_starting ( target ) >= 0 ) || ( item.type == analysis::ref::READ && file.section_at ( target ) >= 0 );
 
 			if ( !call_like || db->function_at ( source ) != owner || source < info.start )

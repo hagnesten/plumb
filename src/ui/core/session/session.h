@@ -16,6 +16,8 @@ namespace ui {
 
 		const wchar_t* local_name ( uint64_t function, const wchar_t* key ) override;
 
+		bool user_label ( uint64_t address, wchar_t* out, int32_t room ) override;
+
 		const wchar_t* local_type ( uint64_t function, const wchar_t* key ) override;
 
 		const wchar_t* prototype ( uint64_t function ) override;
@@ -39,6 +41,8 @@ namespace ui {
 		bool struct_field ( const wchar_t* type, int64_t offset, wchar_t* out, int32_t room, uint64_t& tag, int32_t& size ) override;
 
 		const wchar_t* comment ( uint64_t address ) override;
+
+		bool enum_constant ( const wchar_t* type, int64_t value, wchar_t* out, int32_t room ) override;
 
 	};
 

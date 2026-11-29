@@ -1,4 +1,5 @@
 #include "ui/views/headers/headers.h"
+#include "ui/views/dosheaders/dosheaders.h"
 #include "ui/core/app/app.h"
 #include "ui/style/icons/icons.h"
 #include "ui/style/format/format.h"
@@ -99,6 +100,41 @@ void ui::app::draw_headers ( math::rect area ) {
 		c.text ( L"This file didn't parse as a PE image, so there are no headers to show.", render::font::UI, math::vec2 ( area.x + 24.0f, area.y + 28.0f ), ink ( tone::INK_SOFT ) );
 
 		return;
+
+	}
+
+	if ( file.type == loader::format::COM ) {
+
+		float y = area.y + 28.0f;
+
+		c.text ( L"DOS COM program, no header: the image loads at offset 100h of its segment", render::font::UI_STRONG, math::vec2 ( area.x + 24.0f, y ), ink ( tone::INK ) );
+		y += 26.0f;
+
+		for ( const base::text& item : file.notes ) {
+
+			if ( y > area.bottom ( ) - 8.0f )
+				break;
+
+			c.text ( item.get ( ), render::font::MONO_SMALL, math::vec2 ( area.x + 24.0f, y ), ink ( tone::INK_SOFT ), render::align::LEFT, area.w - 48.0f );
+			y += 18.0f;
+
+		}
+
+		return;
+
+	}
+
+	{
+
+		base::list < header_row > dos_rows;
+
+		if ( dos_header_rows ( file, dos_rows ) ) {
+
+			draw_header_table ( area, dos_rows );
+
+			return;
+
+		}
 
 	}
 
@@ -284,6 +320,13 @@ void ui::app::draw_headers ( math::rect area ) {
 
 	}
 
+	draw_header_table ( area, rows );
+
+}
+
+void ui::app::draw_header_table ( math::rect area, const base::list < header_row >& rows ) {
+
+	render::canvas& c = canvas;
 	float row_h = 22.0f;
 	float head_h = 38.0f;
 	float content = 16.0f;

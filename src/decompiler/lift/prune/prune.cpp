@@ -3,6 +3,9 @@
 #include "decompiler/lift/effects/effects.h"
 #include "decompiler/lift/intrinsics/intrinsics.h"
 #include "decompiler/lift/arm64/vectors/arm64_vectors.h"
+#include "decompiler/lift/ppc/vectors/ppc_vectors.h"
+#include "decompiler/lift/arm64/neon/arm64_neon.h"
+#include "decompiler/lift/x86_16/services/real16_services.h"
 #include "decompiler/lift/yields/yields.h"
 #include "decompiler/apis/apis.h"
 #include "decompiler/literals/literals.h"
@@ -34,6 +37,17 @@ bool decompiler::pure_intrinsic ( int32_t id ) {
 
 	if ( id >= arm64_vector_base && id < arm64_vector_base + 128 * arm64_vector_slots )
 		return true;
+
+	if ( ppc_intrinsic_id ( id ) )
+		return true;
+
+	int32_t memory_op = 0;
+	int32_t memory_count = 0;
+	int32_t memory_flavor = 0;
+	int32_t memory_shape = 0;
+
+	if ( a64_memory_parts ( id, memory_op, memory_count, memory_flavor, memory_shape ) )
+		return memory_op == a64_op_member || memory_op == a64_op_pack || memory_op == a64_op_pair || memory_op == a64_op_high || memory_op == a64_op_recast || memory_op == a64_op_hfa || memory_op == a64_op_field || memory_op == a64_op_zero;
 
 	switch ( id ) {
 
@@ -72,6 +86,7 @@ bool decompiler::pure_intrinsic ( int32_t id ) {
 		case I_AND_PD:
 		case I_OR_PS:
 		case I_OR_PD:
+		case I_READ_STATUS:
 			return true;
 
 		default:
@@ -89,6 +104,9 @@ bool decompiler::has_effects ( const builder& b, int32_t e ) {
 	const expr& item = b.exprs [ static_cast < size_t > ( e ) ];
 
 	if ( item.kind == op::CALL || ( item.kind == op::INTRINSIC && item.value < packed_base && !( pure_intrinsics && pure_intrinsic ( static_cast < int32_t > ( item.value ) ) ) ) )
+		return true;
+
+	if ( item.kind == op::INTRINSIC && real16_effects ( static_cast < int32_t > ( item.value ) ) )
 		return true;
 
 	if ( has_effects ( b, item.a ) || has_effects ( b, item.b ) || has_effects ( b, item.c ) )

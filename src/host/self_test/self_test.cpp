@@ -9,6 +9,7 @@
 #include "demangle/tests/tests.h"
 #include "loader/dwarf/tests/tests.h"
 #include "loader/idb/tests/tests.h"
+#include "ui/tools/analysis/idatests/idatests.h"
 #include "cil/tests/tests.h"
 #include "decompiler/managed/tests/tests.h"
 #include "jvm/tests/tests.h"
@@ -16,10 +17,17 @@
 #include "wasm/tests/tests.h"
 #include "loader/hex/hex.h"
 #include "x86/tests/tests.h"
+#include "x86/assembler16_tests/assembler16_tests.h"
 #include "analysis/interrupts/interrupts.h"
+#include "analysis/real/tests/tests.h"
+#include "analysis/tests/tests.h"
 #include "loader/dos/tests/tests.h"
+#include "decompiler/lift/x86_16/tests/real16_tests.h"
+#include "loader/dos/netest/netest.h"
+#include "loader/dos/letest/letest.h"
 #include "loader/minidump/tests/tests.h"
 #include "loader/core/tests/tests.h"
+#include "loader/crash/checks/checks.h"
 #include "loader/firmware/tests/tests.h"
 #include "debugger/remote/packets/packets.h"
 #include "cpus/i8051/tests/tests.h"
@@ -29,6 +37,12 @@
 #include "cpus/sm83/tests/tests.h"
 #include "cpus/msp430/tests/tests.h"
 #include "cpus/ebpf/tests/tests.h"
+#include "cpus/m68k/tests/tests.h"
+#include "cpus/superh/tests/tests.h"
+#include "cpus/sparc/tests/tests.h"
+#include "cpus/xtensa/tests/tests.h"
+#include "cpus/loongarch/tests/tests.h"
+#include "typelib/tests/tests.h"
 #include "host/headless/capture.h"
 
 bool host::self_test_mode ( ) {
@@ -111,6 +125,13 @@ bool host::self_test_mode ( ) {
 
 	out.push ( '\n' );
 	report [ 0 ] = 0;
+	failed += ui::ida_self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
 	failed += dalvik::self_test ( report.data ( ), report.count ( ) );
 
 	for ( int32_t i = 0; report [ i ]; i++ )
@@ -160,6 +181,13 @@ bool host::self_test_mode ( ) {
 
 	out.push ( '\n' );
 	report [ 0 ] = 0;
+	failed += x86::assembler16_self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
 	failed += analysis::interrupt_self_test ( report.data ( ), report.count ( ) );
 
 	for ( int32_t i = 0; report [ i ]; i++ )
@@ -167,7 +195,42 @@ bool host::self_test_mode ( ) {
 
 	out.push ( '\n' );
 	report [ 0 ] = 0;
+	failed += analysis::real_self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += analysis::analysis_self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
 	failed += loader::dos_self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += decompiler::real16_self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += loader::ne_self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += loader::le_self_test ( report.data ( ), report.count ( ) );
 
 	for ( int32_t i = 0; report [ i ]; i++ )
 		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
@@ -182,6 +245,13 @@ bool host::self_test_mode ( ) {
 	out.push ( '\n' );
 	report [ 0 ] = 0;
 	failed += loader::core_self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += loader::crash_self_test ( report.data ( ), report.count ( ) );
 
 	for ( int32_t i = 0; report [ i ]; i++ )
 		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
@@ -245,6 +315,48 @@ bool host::self_test_mode ( ) {
 	out.push ( '\n' );
 	report [ 0 ] = 0;
 	failed += cpus::ebpf::self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += cpus::m68k::self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += cpus::superh::self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += cpus::sparc::self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += cpus::xtensa::self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += cpus::loongarch::self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += typelib::self_test ( report.data ( ), report.count ( ), argument ( L"--typelib-root" ), argument ( L"--typelib-emit" ) );
 
 	for ( int32_t i = 0; report [ i ]; i++ )
 		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );

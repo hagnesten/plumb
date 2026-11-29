@@ -11,6 +11,7 @@ namespace analysis {
 		NOT_TAKEN,
 		JUMP,
 		CASE,
+		EXCEPTION,
 
 	};
 
@@ -48,6 +49,8 @@ namespace analysis {
 	};
 
 	bool build_graph ( const database& db, uint64_t function, function_graph& out );
+
+	const wchar_t* edge_name ( edge_kind kind );
 
 	struct pending_edge {
 

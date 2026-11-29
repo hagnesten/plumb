@@ -2,6 +2,10 @@
 #include "decompiler/builder/builder.h"
 #include "decompiler/lift/syscalls/syscalls.h"
 #include "decompiler/lift/arm64/vectors/arm64_vectors.h"
+#include "decompiler/lift/ppc/vectors/ppc_vectors.h"
+#include "decompiler/lift/arm64/neon/arm64_neon.h"
+#include "decompiler/lift/x86_16/services/real16_services.h"
+#include "decompiler/wasm/intrinsics/wasm_intrinsics.h"
 
 const wchar_t* const decompiler::intrinsics [ ] = {
 	L"__debugbreak", L"memset", L"qmemcpy", L"_tzcnt", L"_lzcnt", L"__popcnt", L"_byteswap", L"_rotl", L"_rotr", L"__umulh", L"__mulh",
@@ -86,6 +90,15 @@ const int32_t decompiler::packed_forms_count = static_cast < int32_t > ( sizeof 
 
 const wchar_t* decompiler::intrinsic_name ( int32_t id ) {
 
+	if ( id >= wasm_intrinsic_base && id < wasm_intrinsic_base + wasm_intrinsic_limit )
+		return wasm_intrinsic_name ( id );
+
+	if ( ppc_intrinsic_id ( id ) )
+		return ppc_intrinsic_name ( id );
+
+	if ( id >= real16_base && id < real16_base + real16_limit )
+		return real16_intrinsic_name ( id );
+
 	if ( id >= syscall_base && id < syscall32_base + syscall_limit )
 		return syscall_intrinsic_name ( id );
 
@@ -94,6 +107,9 @@ const wchar_t* decompiler::intrinsic_name ( int32_t id ) {
 
 	if ( id >= arm64_vector_base && id < arm64_vector_base + 128 * arm64_vector_slots )
 		return arm64_vector_name ( id );
+
+	if ( arm64_memory_intrinsic ( id ) )
+		return arm64_memory_name ( id );
 
 	if ( id >= compare_base && id < compare_base + 32 )
 		return compare_names [ id - compare_base ];

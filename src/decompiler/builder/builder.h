@@ -210,6 +210,8 @@ namespace decompiler {
 		bool long_mode = true;
 		bool system_v = false;
 		bool arm64 = false;
+		bool ppc = false;
+		uint8_t ppc_abi = 0;
 		uint64_t function = 0;
 		base::list < expr > exprs;
 		base::list < int32_t > args;
@@ -227,6 +229,7 @@ namespace decompiler {
 		uint8_t spill_widths [ 4 ] = { };
 		int32_t params = 0;
 		bool has_prototype = false;
+		bool user_located = false;
 		c_prototype prototype;
 		base::list < base::text > var_types;
 		base::list < base::text > var_structs;
@@ -269,6 +272,8 @@ namespace decompiler {
 		int32_t var_expr ( int32_t index, uint8_t size );
 
 		int32_t register_var ( int32_t family );
+
+		int32_t result_family ( ) const;
 
 		bool vector_family ( int32_t family ) const;
 
@@ -400,6 +405,20 @@ namespace decompiler {
 		bool lift ( );
 
 		bool lift_arm64 ( );
+
+		bool lift_ppc ( );
+
+		bool sixteen = false;
+		bool far_function = false;
+		bool pascal = false;
+		int32_t pops = 0;
+
+		bool lift_real16 ( );
+
+		base::list < base::text > given_names;
+		bool wasm_rough = false;
+
+		bool lift_wasm ( );
 
 	};
 

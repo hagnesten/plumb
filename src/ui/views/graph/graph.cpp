@@ -757,6 +757,8 @@ void ui::app::draw_graph ( math::rect area ) {
 			color = tone::DANGER;
 		else if ( wire.kind == analysis::edge_kind::CASE )
 			color = tone::CONTROL;
+		else if ( wire.kind == analysis::edge_kind::EXCEPTION )
+			color = tone::WARNING;
 
 		bool lit = wire.from == now->graph_block || wire.to == now->graph_block;
 		render::color tint = ink ( color ).fade ( lit ? 1.0f : 0.62f );

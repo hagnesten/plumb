@@ -347,6 +347,28 @@ int32_t decompiler::builder::stack_var ( int64_t offset, uint8_t size ) {
 
 	}
 
+	if ( ppc ) {
+
+		variable& item = vars.emplace ( );
+		int64_t area = ppc_abi == 0 ? 8 : ( ppc_abi == 1 ? 48 : 32 );
+		int64_t unit = ppc_abi == 0 ? 4 : 8;
+
+		item.kind = var_kind::STACK;
+		item.offset = offset;
+		item.size = size;
+
+		if ( offset >= area && ( ( offset - area ) % unit ) == 0 && ( ppc_abi == 0 || ( offset - area ) / unit >= 8 ) ) {
+
+			item.kind = var_kind::PARAMETER;
+			item.position = static_cast < int32_t > ( ( offset - area ) / unit ) + ( ppc_abi == 0 ? 8 : 0 );
+			params = base::max ( params, item.position + 1 );
+
+		}
+
+		return vars.count ( ) - 1;
+
+	}
+
 	if ( arm64 ) {
 
 		variable& item = vars.emplace ( );
@@ -398,7 +420,23 @@ int32_t decompiler::builder::stack_var ( int64_t offset, uint8_t size ) {
 	item.offset = offset;
 	item.size = size;
 
-	if ( ( long_mode && offset >= 0x28 ) || ( !long_mode && offset >= 4 ) ) {
+	if ( user_located && ( ( long_mode && offset >= 0x28 ) || ( !long_mode && offset >= 4 ) ) ) {
+
+		for ( int32_t i = 0; i < prototype.count; i++ ) {
+
+			int32_t place = stack_place ( prototype, i, long_mode );
+
+			if ( place >= 0 && place + ( long_mode ? 8 : 4 ) == offset ) {
+
+				item.kind = var_kind::PARAMETER;
+				item.position = i;
+				params = base::max ( params, i + 1 );
+
+			}
+
+		}
+
+	} else if ( ( long_mode && offset >= 0x28 ) || ( !long_mode && offset >= 4 ) ) {
 
 		item.kind = var_kind::PARAMETER;
 		item.position = long_mode ? static_cast < int32_t > ( ( offset - 0x28 ) / 8 ) + 4 : static_cast < int32_t > ( ( offset - 4 ) / 4 );

@@ -591,7 +591,7 @@ bool analysis::make_signature ( const database& db, uint64_t address, signature&
 		if ( item.type != ref::CALL && item.type != ref::JUMP )
 			continue;
 
-		uint64_t site = db.file->base + item.source;
+		uint64_t site = db.ref_source ( item );
 		int32_t caller = db.function_at ( site );
 		uint64_t caller_end = caller >= 0 ? db.functions [ static_cast < size_t > ( caller ) ].end : site + 256;
 		signature attempt;

@@ -53,7 +53,7 @@ void ui::app::build_calls ( uint64_t function ) {
 			if ( ref.type != analysis::ref::CALL && ref.type != analysis::ref::JUMP )
 				continue;
 
-			int32_t owner = db->function_at ( file.base + ref.source );
+			int32_t owner = db->function_at ( db->ref_source ( ref ) );
 
 			if ( owner < 0 )
 				continue;
@@ -288,8 +288,8 @@ void ui::app::build_calls ( uint64_t function ) {
 		if ( ref.type != analysis::ref::READ && ref.type != analysis::ref::WRITE && ref.type != analysis::ref::ADDRESS && ref.type != analysis::ref::POINTER )
 			continue;
 
-		uint64_t source = file.base + ref.source;
-		uint64_t target = file.base + ref.target;
+		uint64_t source = db->ref_source ( ref );
+		uint64_t target = db->ref_target ( ref );
 
 		if ( db->function_at ( source ) != owner || db->function_starting ( target ) >= 0 || file.section_at ( target ) < 0 )
 			continue;

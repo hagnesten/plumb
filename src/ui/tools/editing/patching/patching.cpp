@@ -3,6 +3,9 @@
 #include "ui/listing/tokens/tokens.h"
 #include "base/files/files.h"
 #include "x86/assembler/assembler.h"
+#include "x86/assembler16/assembler16.h"
+#include "loader/dos/segments/segments.h"
+#include "analysis/real/lookup/lookup.h"
 #include "base/clock/clock.h"
 #include "base/utf8/utf8.h"
 #include "platform/files/files.h"
@@ -310,6 +313,29 @@ void ui::app::export_patched ( ) {
 
 }
 
+void ui::assembler_bases ( const loader::binary& source, const analysis::database* data, uint64_t address, uint64_t& code_base, uint64_t& data_base ) {
+
+	uint32_t segment = 0;
+	uint32_t offset = 0;
+	uint16_t paragraph = 0;
+
+	code_base = address & ~0xFFFFull;
+
+	if ( loader::real_split ( source, address, segment, offset ) )
+		code_base = static_cast < uint64_t > ( segment ) * 16;
+
+	if ( data )
+		code_base = analysis::real_cs_base ( *data, address );
+
+	data_base = code_base;
+
+	const analysis::real_regs* regs = data ? analysis::real_regs_at ( *data, address ) : nullptr;
+
+	if ( regs && analysis::real_segment_value ( *regs, x86::DS, paragraph ) )
+		data_base = static_cast < uint64_t > ( paragraph ) * 16;
+
+}
+
 bool ui::app::assemble_at ( uint64_t address, const wchar_t* text ) {
 
 	uint8_t bytes [ 32 ];
@@ -318,7 +344,18 @@ bool ui::app::assemble_at ( uint64_t address, const wchar_t* text ) {
 
 	names.owner = this;
 
-	int32_t made = x86::assemble ( text, address, file.wide ( ), &names, bytes, 16, problem, 200 );
+	int32_t made = 0;
+
+	if ( file.code_bits == 16 ) {
+
+		uint64_t code_base = 0;
+		uint64_t data_base = 0;
+
+		assembler_bases ( file, db, address, code_base, data_base );
+		made = x86::assemble16 ( text, address, code_base, data_base, &names, bytes, 16, problem, 200 );
+
+	} else
+		made = x86::assemble ( text, address, file.wide ( ), &names, bytes, 16, problem, 200 );
 
 	if ( made < 0 ) {
 

@@ -27,6 +27,7 @@ const wchar_t* ui::edge_word ( analysis::edge_kind value ) {
 		case analysis::edge_kind::NOT_TAKEN: return L"not_taken";
 		case analysis::edge_kind::JUMP: return L"jump";
 		case analysis::edge_kind::CASE: return L"case";
+		case analysis::edge_kind::EXCEPTION: return L"exception";
 		default: return L"fall";
 
 	}
@@ -261,10 +262,10 @@ bool ui::app::script_code ( script_context& call ) {
 
 		for ( const analysis::xref& item : db->refs ) {
 
-			if ( item.type != analysis::ref::CALL || db->function_at ( file.base + item.source ) != owner_index )
+			if ( item.type != analysis::ref::CALL || db->function_at ( db->ref_source ( item ) ) != owner_index )
 				continue;
 
-			uint64_t target = file.base + item.target;
+			uint64_t target = db->ref_target ( item );
 			bool known = false;
 
 			for ( uint64_t other : seen )
@@ -350,6 +351,22 @@ bool ui::app::script_code ( script_context& call ) {
 
 	}
 
+	if ( call.is ( L"falls_through" ) ) {
+
+		uint64_t where = 0;
+		x86::instruction ins;
+
+		if ( !call.takes ( 1, 1 ) || !call.address ( 0, where ) || !call.need_analysis ( ) || !call.decode ( where, ins ) )
+			return true;
+
+		bool falls = ins.control != x86::flow::JUMP && ins.control != x86::flow::RETURN && ins.control != x86::flow::STOP;
+
+		call.give_number ( falls && db->call_returns ( where ) );
+
+		return true;
+
+	}
+
 	if ( call.is ( L"refs_to_info" ) || call.is ( L"refs_from_info" ) ) {
 
 		uint64_t where = 0;
@@ -371,12 +388,10 @@ bool ui::app::script_code ( script_context& call ) {
 
 		if ( call.is ( L"refs_from_info" ) ) {
 
-			uint32_t source = static_cast < uint32_t > ( where - file.base );
-
 			for ( const analysis::xref& item : db->refs ) {
 
-				if ( item.source == source )
-					push_ref ( file.base + item.target, item.type );
+				if ( db->ref_source ( item ) == where )
+					push_ref ( db->ref_target ( item ), item.type );
 
 			}
 
@@ -391,7 +406,7 @@ bool ui::app::script_code ( script_context& call ) {
 
 				const analysis::xref& item = db->refs [ static_cast < size_t > ( r ) ];
 
-				push_ref ( file.base + item.source, item.type );
+				push_ref ( db->ref_source ( item ), item.type );
 
 			}
 

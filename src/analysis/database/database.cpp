@@ -3,8 +3,11 @@
 #include "analysis/bytecode/bytecode.h"
 #include "analysis/managed/managed.h"
 #include "base/strings/strings.h"
+#include "base/sort/sort.h"
+#include "loader/crash/image/image.h"
 #include "x86/decoder/decoder.h"
 #include "arm64/decoder/decoder.h"
+#include "analysis/real/lookup/lookup.h"
 
 int32_t analysis::ones ( uint64_t value ) {
 
@@ -55,6 +58,8 @@ void analysis::database::clear ( ) {
 		runtime_release ( map.labels );
 		runtime_release ( map.thumb );
 		runtime_release ( map.data );
+		runtime_release ( map.modes [ 0 ] );
+		runtime_release ( map.modes [ 1 ] );
 		runtime_release ( map.start_rank );
 		runtime_release ( map.label_rank );
 
@@ -64,10 +69,14 @@ void analysis::database::clear ( ) {
 	functions.clear ( );
 	chunks.clear ( );
 	refs.clear ( );
+	spans.clear ( );
 	tables.clear ( );
 	names.clear ( );
 	stops.clear ( );
+	real.clear ( );
 	bytecode_release ( *this );
+	delete il_part;
+	il_part = nullptr;
 	file = nullptr;
 	sixteen = false;
 	arm = false;
@@ -426,12 +435,278 @@ int32_t analysis::database::table_for_jump ( uint64_t address ) const {
 
 }
 
+uint64_t analysis::ref_target_offset ( const xref& item ) {
+
+	return static_cast < uint64_t > ( item.target ) | ( static_cast < uint64_t > ( item.high [ 0 ] ) << 32 ) | ( static_cast < uint64_t > ( item.high [ 1 ] & 15 ) << 40 );
+
+}
+
+uint64_t analysis::ref_source_offset ( const xref& item ) {
+
+	return static_cast < uint64_t > ( item.source ) | ( static_cast < uint64_t > ( item.high [ 2 ] ) << 32 ) | ( static_cast < uint64_t > ( item.high [ 1 ] >> 4 ) << 40 );
+
+}
+
+void analysis::ref_pack ( xref& item, uint64_t target, uint64_t source ) {
+
+	item.target = static_cast < uint32_t > ( target );
+	item.source = static_cast < uint32_t > ( source );
+	item.high [ 0 ] = static_cast < uint8_t > ( target >> 32 );
+	item.high [ 1 ] = static_cast < uint8_t > ( ( ( target >> 40 ) & 15 ) | ( ( ( source >> 40 ) & 15 ) << 4 ) );
+	item.high [ 2 ] = static_cast < uint8_t > ( source >> 32 );
+
+}
+
+void analysis::database::plan_spans ( const loader::binary& source ) {
+
+	spans.clear ( );
+
+	bool narrow = true;
+
+	for ( int32_t i = 1; i < source.sections.count ( ) && narrow; i++ ) {
+
+		const loader::section& item = source.sections [ static_cast < size_t > ( i ) ];
+		uint64_t extent = base::max ( item.size, item.raw );
+
+		if ( !extent )
+			continue;
+
+		if ( item.address < source.base || extent > ref_empty_extent || item.address - source.base > ref_empty_extent - extent )
+			narrow = false;
+
+	}
+
+	if ( narrow )
+		return;
+
+	base::list < ref_span > pieces;
+
+	for ( int32_t i = 1; i < source.sections.count ( ); i++ ) {
+
+		const loader::section& item = source.sections [ static_cast < size_t > ( i ) ];
+		uint64_t extent = base::max ( item.size, item.raw );
+		uint64_t room = item.address ? 0 - item.address : ~0ull;
+
+		if ( !item.raw )
+			extent = base::min ( extent, ref_empty_extent );
+
+		extent = base::min ( extent, room );
+
+		if ( !extent )
+			continue;
+
+		ref_span& piece = pieces.emplace ( );
+
+		piece.address = item.address;
+		piece.size = extent;
+
+	}
+
+	base::sort ( pieces.data ( ), pieces.count ( ), [ ] ( const ref_span& a, const ref_span& b ) { return a.address < b.address; } );
+
+	uint64_t offset = 0;
+	uint64_t covered_last = 0;
+	bool any = false;
+
+	for ( const ref_span& piece : pieces ) {
+
+		uint64_t start = piece.address;
+		uint64_t length = piece.size;
+
+		if ( any && start <= covered_last ) {
+
+			uint64_t skip = covered_last - start + 1;
+
+			if ( !skip || skip >= length )
+				continue;
+
+			start += skip;
+			length -= skip;
+
+		}
+
+		if ( offset >= ref_offset_limit )
+			break;
+
+		length = base::min ( length, ref_offset_limit - offset );
+
+		if ( !spans.empty ( ) && start - spans.back ( ).address == spans.back ( ).size )
+			spans.back ( ).size += length;
+		else {
+
+			ref_span& made = spans.emplace ( );
+
+			made.address = start;
+			made.size = length;
+			made.offset = offset;
+
+		}
+
+		offset += length;
+		covered_last = start + length - 1;
+		any = true;
+
+	}
+
+}
+
+bool analysis::database::wide_refs ( ) const {
+
+	return !spans.empty ( );
+
+}
+
+bool analysis::database::ref_offset ( uint64_t address, uint64_t& offset ) const {
+
+	if ( spans.empty ( ) ) {
+
+		offset = file ? static_cast < uint32_t > ( address - file->base ) : static_cast < uint32_t > ( address );
+
+		return true;
+
+	}
+
+	int32_t low = 0;
+	int32_t high = spans.count ( ) - 1;
+
+	while ( low < high ) {
+
+		int32_t middle = ( low + high + 1 ) / 2;
+
+		if ( spans [ static_cast < size_t > ( middle ) ].address <= address )
+			low = middle;
+		else
+			high = middle - 1;
+
+	}
+
+	const ref_span& item = spans [ static_cast < size_t > ( low ) ];
+
+	if ( address < item.address || address - item.address >= item.size )
+		return false;
+
+	offset = item.offset + ( address - item.address );
+
+	return true;
+
+}
+
+uint64_t analysis::database::ref_address ( uint64_t offset ) const {
+
+	if ( spans.empty ( ) )
+		return ( file ? file->base : 0 ) + offset;
+
+	int32_t low = 0;
+	int32_t high = spans.count ( ) - 1;
+
+	while ( low < high ) {
+
+		int32_t middle = ( low + high + 1 ) / 2;
+
+		if ( spans [ static_cast < size_t > ( middle ) ].offset <= offset )
+			low = middle;
+		else
+			high = middle - 1;
+
+	}
+
+	const ref_span& item = spans [ static_cast < size_t > ( low ) ];
+
+	return item.address + ( offset - item.offset );
+
+}
+
+uint64_t analysis::database::ref_target ( const xref& item ) const {
+
+	if ( spans.empty ( ) )
+		return ( file ? file->base : 0 ) + item.target;
+
+	return ref_address ( ref_target_offset ( item ) );
+
+}
+
+uint64_t analysis::database::ref_source ( const xref& item ) const {
+
+	if ( spans.empty ( ) )
+		return ( file ? file->base : 0 ) + item.source;
+
+	return ref_address ( ref_source_offset ( item ) );
+
+}
+
+bool analysis::database::make_ref ( uint64_t target, uint64_t source, ref type, xref& out ) const {
+
+	uint64_t target_at = 0;
+	uint64_t source_at = 0;
+
+	if ( !ref_offset ( target, target_at ) || !ref_offset ( source, source_at ) )
+		return false;
+
+	out = xref ( );
+	ref_pack ( out, target_at, source_at );
+	out.type = type;
+
+	return true;
+
+}
+
+uint64_t analysis::database::image_base_at ( uint64_t address ) const {
+
+	if ( !file )
+		return 0;
+
+	if ( file->crash ) {
+
+		int32_t owner = loader::crash_module_at ( *file->crash, address );
+
+		if ( owner >= 0 )
+			return file->crash->modules [ static_cast < size_t > ( owner ) ].base;
+
+	}
+
+	return file->base;
+
+}
+
 void analysis::database::refs_to ( uint64_t target, int32_t& first, int32_t& count ) const {
 
 	first = 0;
 	count = 0;
 
-	if ( !file || target < file->base || target - file->base > 0xFFFFFFFFull )
+	if ( !file )
+		return;
+
+	if ( !spans.empty ( ) ) {
+
+		uint64_t wanted = 0;
+
+		if ( !ref_offset ( target, wanted ) )
+			return;
+
+		int32_t bottom = 0;
+		int32_t top = refs.count ( );
+
+		while ( bottom < top ) {
+
+			int32_t middle = ( bottom + top ) / 2;
+
+			if ( ref_target_offset ( refs [ static_cast < size_t > ( middle ) ] ) < wanted )
+				bottom = middle + 1;
+			else
+				top = middle;
+
+		}
+
+		first = bottom;
+
+		while ( bottom + count < refs.count ( ) && ref_target_offset ( refs [ static_cast < size_t > ( bottom + count ) ] ) == wanted )
+			count++;
+
+		return;
+
+	}
+
+	if ( target < file->base || target - file->base > 0xFFFFFFFFull )
 		return;
 
 	uint32_t key = static_cast < uint32_t > ( target - file->base );
@@ -473,7 +748,7 @@ bool analysis::database::decode ( uint64_t address, x86::instruction& out ) cons
 		return false;
 
 	if ( sixteen )
-		return x86::decode ( file->data + map.offset + offset, static_cast < size_t > ( map.decodable - offset ), address, x86::mode::M16, out );
+		return real_decode ( *file, file->data + map.offset + offset, static_cast < size_t > ( map.decodable - offset ), address, real_cs_base ( *this, address ), out );
 
 	return x86::decode ( file->data + map.offset + offset, static_cast < size_t > ( map.decodable - offset ), address, long_mode, out );
 
@@ -581,6 +856,40 @@ bool analysis::database::flow_at ( uint64_t address, flow_step& out ) const {
 
 }
 
+bool analysis::database::call_returns ( uint64_t address ) const {
+
+	if ( !file || cpu != isa::X86 || sixteen || !is_start ( address ) )
+		return true;
+
+	x86::instruction ins;
+
+	if ( !decode ( address, ins ) || ins.control != x86::flow::CALL )
+		return true;
+
+	if ( ins.direct ( ) ) {
+
+		int32_t index = function_starting ( ins.target ( ) );
+
+		return index < 0 || !( functions [ static_cast < size_t > ( index ) ].flags & NORETURN );
+
+	}
+
+	uint64_t slot = 0;
+
+	if ( !ins.memory_target ( slot ) )
+		return true;
+
+	for ( const loader::import& item : file->imports ) {
+
+		if ( item.slot == slot )
+			return !is_noreturn_name ( item.name.get ( ) );
+
+	}
+
+	return true;
+
+}
+
 bool analysis::table_entry ( const loader::binary& file, const jump_table& table, uint32_t index, uint64_t& target ) {
 
 	uint64_t offset = 0;
@@ -597,7 +906,7 @@ bool analysis::table_entry ( const loader::binary& file, const jump_table& table
 	switch ( table.type ) {
 
 		case table_kind::IMAGE_BASED:
-			target = file.base + static_cast < uint32_t > ( raw );
+			target = table.anchor + static_cast < uint32_t > ( raw );
 			break;
 
 		case table_kind::TABLE_BASED:
@@ -614,6 +923,27 @@ bool analysis::table_entry ( const loader::binary& file, const jump_table& table
 				value |= ~mask;
 
 			target = table.anchor + ( value << table.shift );
+
+			break;
+
+		}
+
+		case table_kind::SEGMENT_RELATIVE:
+			target = ( ( raw >> 16 ) & 0xFFFF ) * 16 + ( raw & 0xFFFF );
+			break;
+
+		case table_kind::STUBS:
+			target = table.table + static_cast < uint64_t > ( index ) * size;
+			break;
+
+		case table_kind::SPLIT: {
+
+			uint64_t high = 0;
+
+			if ( !file.offset_of ( table.index_table + index, high ) || high >= file.size )
+				return false;
+
+			target = table.anchor + ( ( raw & 0xFF ) | ( static_cast < uint64_t > ( file.byte ( high ) ) << 8 ) );
 
 			break;
 
@@ -643,6 +973,27 @@ bool analysis::is_noreturn_name ( const wchar_t* name ) {
 
 	if ( !name || !name [ 0 ] )
 		return false;
+
+	wchar_t plain [ 64 ];
+
+	if ( name [ 0 ] == L'?' ) {
+
+		int32_t length = 0;
+
+		while ( name [ length + 1 ] && name [ length + 1 ] != L'@' && length < 63 ) {
+
+			plain [ length ] = name [ length + 1 ];
+			length++;
+
+		}
+
+		if ( !length || name [ length + 1 ] != L'@' || name [ length + 2 ] != L'@' )
+			return false;
+
+		plain [ length ] = 0;
+		name = plain;
+
+	}
 
 	for ( const wchar_t* item : list ) {
 
@@ -679,6 +1030,9 @@ const wchar_t* analysis::ref_name ( ref type ) {
 
 		case ref::POINTER:
 			return L"pointer";
+
+		case ref::DIRECTORY:
+			return L"directory";
 
 		default:
 			return L"case";

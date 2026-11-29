@@ -131,6 +131,10 @@ namespace decompiler {
 
 		int32_t call_expr ( const x86::instruction& ins, uint32_t live_after );
 
+		void located_arguments ( const c_prototype& shape, base::list < int32_t >& list );
+
+		int32_t located_result ( uint64_t callee );
+
 		bool cookie_call ( int32_t call );
 
 		void clobber ( );

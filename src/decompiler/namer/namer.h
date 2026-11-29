@@ -16,6 +16,12 @@ namespace decompiler {
 
 		}
 
+		virtual bool user_label ( uint64_t, wchar_t*, int32_t ) {
+
+			return false;
+
+		}
+
 		virtual const wchar_t* local_type ( uint64_t, const wchar_t* ) {
 
 			return nullptr;
@@ -97,6 +103,12 @@ namespace decompiler {
 		virtual const wchar_t* comment ( uint64_t ) {
 
 			return nullptr;
+
+		}
+
+		virtual bool enum_constant ( const wchar_t*, int64_t, wchar_t*, int32_t ) {
+
+			return false;
 
 		}
 

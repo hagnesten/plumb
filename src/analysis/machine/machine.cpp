@@ -183,7 +183,7 @@ bool analysis::machine_read ( const database& db, const uint8_t* bytes, size_t s
 			if ( !ppc::decode ( bytes, size, address, p, mode ) )
 				return false;
 
-			out.length = 4;
+			out.length = p.length;
 			out.control = machine_converted ( p.control );
 			out.direct = p.direct ( );
 			out.target = out.direct ? ( p.control == ppc::flow::CALL ? ppc_entry ( db, p.target ( ) ) : p.target ( ) ) : 0;
@@ -194,7 +194,7 @@ bool analysis::machine_read ( const database& db, const uint8_t* bytes, size_t s
 		}
 
 		case isa::DESCRIBED:
-			return described_read ( db, bytes, size, address, out );
+			return described_read ( db, bytes, size, address, it, out );
 
 		default:
 			return false;
@@ -286,6 +286,9 @@ bool analysis::machine_decode ( const database& db, uint64_t address, machine_in
 
 	}
 
+	if ( db.cpu == isa::DESCRIBED )
+		it = described_mode ( map, offset );
+
 	uint64_t unit = machine_unit ( db, thumb );
 
 	if ( address & ( unit - 1 ) )
@@ -308,18 +311,20 @@ bool analysis::machine_flow ( const database& db, uint64_t address, flow_step& o
 	if ( ins.delay )
 		return true;
 
-	if ( db.cpu == isa::MIPS && address >= 4 && db.is_start ( address - 4 ) ) {
+	uint64_t slot_unit = db.cpu == isa::MIPS ? 4 : ( db.cpu == isa::DESCRIBED && described_delayed ( db ) ? described_unit ( db ) : 0 );
+
+	if ( slot_unit && address >= slot_unit && db.is_start ( address - slot_unit ) ) {
 
 		machine_ins prior;
 
-		if ( machine_decode ( db, address - 4, prior ) && prior.delay ) {
+		if ( machine_decode ( db, address - slot_unit, prior ) && prior.delay && prior.length == slot_unit ) {
 
 			out.control = prior.control;
 			out.direct = prior.direct;
 			out.target = prior.target;
 			out.site = prior.address;
 
-			if ( out.control == x86::flow::CALL && prior.direct && prior.target == address + 4 )
+			if ( out.control == x86::flow::CALL && prior.direct && prior.target == address + slot_unit )
 				out.control = x86::flow::NONE;
 
 			return true;
@@ -331,6 +336,11 @@ bool analysis::machine_flow ( const database& db, uint64_t address, flow_step& o
 	out.control = ins.control;
 	out.direct = ins.direct;
 	out.target = ins.target;
+
+	uint64_t other = 0;
+
+	if ( described_fork ( ins, other ) )
+		out.next = other;
 
 	if ( ins.conditional && ( ins.control == x86::flow::RETURN || ins.control == x86::flow::JUMP ) )
 		out.control = x86::flow::BRANCH;
@@ -738,6 +748,13 @@ void analysis::machine_entry ( const database& db, machine_regs& regs, uint64_t 
 	if ( function && db.cpu == isa::PPC && db.xlen == 64 )
 		machine_set ( regs, 12, start, true );
 
+	if ( db.gp2 && db.cpu == isa::PPC && db.xlen == 32 ) {
+
+		machine_set ( regs, 2, db.gp2, true );
+		regs.pinned |= 1u << 2;
+
+	}
+
 }
 
 void analysis::machine_apply ( const database& db, machine_regs& regs, const machine_ins& ins, machine_effect& out ) {
@@ -811,6 +828,9 @@ uint32_t analysis::machine_clobbered ( const database& db ) {
 
 		case isa::PPC:
 			return 0x1FF9u;
+
+		case isa::DESCRIBED:
+			return described_clobbered ( db );
 
 		default:
 			return 0;
@@ -893,6 +913,9 @@ bool analysis::machine_claim ( worker& w, uint64_t at, bool thumb, uint8_t it, m
 	atomic_set ( map.starts, offset );
 	atomic_cover ( map.covered, offset, out.length );
 
+	if ( db.cpu == isa::DESCRIBED )
+		described_mark ( map, offset, it );
+
 	if ( thumb && map.thumb )
 		atomic_set ( map.thumb, offset );
 
@@ -969,8 +992,14 @@ void analysis::machine_table ( worker& w, base::list < machine_pending >& pendin
 		bound = fx.table_limit;
 	bool absolute = db.cpu == isa::ARM32 && !table.anchor;
 
+	bool stubs = table.type == table_kind::STUBS;
+	bool split = table.type == table_kind::SPLIT;
+
 	table.jump = ins.address;
-	table.type = table_kind::SCALED;
+
+	if ( !stubs && !split )
+		table.type = table_kind::SCALED;
+
 	table.big_endian = db.big;
 	table.thumb_bit = false;
 
@@ -1024,11 +1053,20 @@ void analysis::machine_table ( worker& w, base::list < machine_pending >& pendin
 		next.regs = regs;
 		next.regs.bound = 0;
 		next.thumb = mode;
+		next.it = db.cpu == isa::DESCRIBED ? ins.it : 0;
 
 	}
 
 	table.thumb_bit = absolute;
+
+	if ( stubs )
+		return;
+
 	machine_mark_data ( db, table.table, static_cast < uint64_t > ( valid ) * table.entry_size );
+
+	if ( split )
+		machine_mark_data ( db, table.index_table, valid );
+
 	w.found.push ( table );
 
 }
@@ -1047,13 +1085,16 @@ void analysis::machine_walk ( worker& w, uint64_t seed ) {
 	first.thumb = db.cpu == isa::ARM32 && seed_map >= 0 && db.maps [ static_cast < size_t > ( seed_map ) ].thumb && atomic_test ( db.maps [ static_cast < size_t > ( seed_map ) ].thumb, seed - db.maps [ static_cast < size_t > ( seed_map ) ].start );
 	machine_entry ( db, first.regs, seed, true );
 
+	if ( db.cpu == isa::DESCRIBED && seed_map >= 0 )
+		first.it = described_mode ( db.maps [ static_cast < size_t > ( seed_map ) ], seed - db.maps [ static_cast < size_t > ( seed_map ) ].start );
+
 	while ( !pending.empty ( ) ) {
 
 		machine_pending item = pending.back ( );
 		machine_regs& regs = item.regs;
 		uint64_t at = item.address;
 		bool thumb = item.thumb;
-		uint8_t it = 0;
+		uint8_t it = item.it;
 
 		pending.pop ( );
 
@@ -1120,6 +1161,15 @@ void analysis::machine_walk ( worker& w, uint64_t seed ) {
 
 							note_ref ( w, target, ins.address, ref::CALL );
 							machine_hint ( db, target, fx.target_thumb );
+
+							if ( db.cpu == isa::DESCRIBED && ins.it ) {
+
+								code_map& callee = db.maps [ static_cast < size_t > ( db.map_of ( target ) ) ];
+
+								described_mark ( callee, target - callee.start, ins.it );
+
+							}
+
 							w.calls.push ( target );
 
 						}
@@ -1176,6 +1226,7 @@ void analysis::machine_walk ( worker& w, uint64_t seed ) {
 							next.address = target;
 							next.regs = regs;
 							next.thumb = db.cpu == isa::ARM32 && fx.target_thumb;
+							next.it = db.cpu == isa::DESCRIBED ? ins.it : 0;
 
 							if ( fx.bound_taken )
 								next.regs.bound = fx.bound_taken;
@@ -1201,6 +1252,7 @@ void analysis::machine_walk ( worker& w, uint64_t seed ) {
 							next.address = fx.landing;
 							next.regs = regs;
 							next.thumb = fx.landing_thumb;
+							next.it = db.cpu == isa::DESCRIBED ? ins.it : 0;
 
 						}
 
@@ -1213,6 +1265,27 @@ void analysis::machine_walk ( worker& w, uint64_t seed ) {
 
 					} else
 						stop = true;
+
+					uint64_t other = 0;
+
+					if ( described_fork ( ins, other ) ) {
+
+						if ( db.map_of ( other ) >= 0 ) {
+
+							note_ref ( w, other, ins.address, ref::BRANCH );
+							mark_label ( e, other );
+
+							machine_pending& next = pending.emplace ( );
+
+							next.address = other;
+							next.regs = regs;
+							next.it = ins.it;
+
+						}
+
+						stop = true;
+
+					}
 
 					break;
 
@@ -1248,6 +1321,7 @@ void analysis::machine_setup ( database& db, const loader::binary& file ) {
 	db.xlen = file.wide ( ) ? 64 : 32;
 	db.release6 = db.cpu == isa::MIPS && ( ( file.machine_flags >> 28 ) == 9 || ( file.machine_flags >> 28 ) == 10 );
 	db.gp = db.cpu == isa::ARM32 ? 0 : file.global_pointer;
+	db.gp2 = db.cpu == isa::PPC ? file.small_data2 : 0;
 
 	for ( const loader::section& item : file.sections ) {
 
@@ -1259,6 +1333,9 @@ void analysis::machine_setup ( database& db, const loader::binary& file ) {
 		}
 
 	}
+
+	if ( db.cpu == isa::PPC )
+		ppc_tables ( db, file );
 
 	if ( db.cpu == isa::RISCV && !db.gp && file.entry ) {
 
@@ -1302,6 +1379,13 @@ void analysis::machine_setup ( database& db, const loader::binary& file ) {
 
 		if ( db.cpu == isa::ARM32 )
 			map.thumb = static_cast < uint64_t* > ( runtime_allocate_zero ( sizeof ( uint64_t ) * map.words ) );
+
+		if ( db.cpu == isa::DESCRIBED && described_modal ( db ) ) {
+
+			map.modes [ 0 ] = static_cast < uint64_t* > ( runtime_allocate_zero ( sizeof ( uint64_t ) * map.words ) );
+			map.modes [ 1 ] = static_cast < uint64_t* > ( runtime_allocate_zero ( sizeof ( uint64_t ) * map.words ) );
+
+		}
 
 	}
 
@@ -1398,7 +1482,7 @@ bool analysis::machine_boundary ( const engine& e, const code_map& map, uint64_t
 		if ( back < 8 && ( kind == word_kind::END || kind == word_kind::PAD ) )
 			return true;
 
-		if ( back == 8 && kind == word_kind::END_DELAYED )
+		if ( kind == word_kind::END_DELAYED && back == ( db.cpu == isa::DESCRIBED ? described_unit ( db ) * 2 : 8 ) )
 			return true;
 
 	}
@@ -1444,7 +1528,7 @@ void analysis::machine_prologues ( engine& e, base::list < uint64_t >& out ) {
 
 				}
 
-				word_kind kind = machine_classify ( db, e.file->data + map.offset + at, static_cast < size_t > ( gap_end - at ), thumb );
+				word_kind kind = db.cpu == isa::DESCRIBED ? described_scan ( db, e.file->data + map.offset + at, static_cast < size_t > ( gap_end - at ) ) : machine_classify ( db, e.file->data + map.offset + at, static_cast < size_t > ( gap_end - at ), thumb );
 
 				if ( kind == word_kind::PAD ) {
 
@@ -1480,6 +1564,15 @@ int32_t analysis::machine_thunk ( const engine& e, uint64_t start ) {
 	const database& db = *e.db;
 	machine_regs regs;
 	uint64_t at = start;
+
+	if ( db.cpu == isa::PPC && db.xlen == 32 ) {
+
+		int32_t found = ppc_stub_import ( e, start );
+
+		if ( found >= 0 )
+			return found;
+
+	}
 
 	machine_entry ( db, regs, start, true );
 
@@ -1746,7 +1839,6 @@ uint64_t analysis::machine_bridge ( const database& db, uint64_t start, uint64_t
 		return from;
 
 	uint64_t run_end = db.covered_end ( at, stop );
-	uint64_t base_address = db.file->base;
 	int32_t low = 0;
 	int32_t high = db.refs.count ( );
 
@@ -1754,7 +1846,7 @@ uint64_t analysis::machine_bridge ( const database& db, uint64_t start, uint64_t
 
 		int32_t middle = ( low + high ) / 2;
 
-		if ( db.file->base + db.refs [ static_cast < size_t > ( middle ) ].target < at )
+		if ( db.ref_target ( db.refs [ static_cast < size_t > ( middle ) ] ) < at )
 			low = middle + 1;
 		else
 			high = middle;
@@ -1764,8 +1856,8 @@ uint64_t analysis::machine_bridge ( const database& db, uint64_t start, uint64_t
 	for ( int32_t i = low; i < db.refs.count ( ); i++ ) {
 
 		const xref& item = db.refs [ static_cast < size_t > ( i ) ];
-		uint64_t target = base_address + item.target;
-		uint64_t source = base_address + item.source;
+		uint64_t target = db.ref_target ( item );
+		uint64_t source = db.ref_source ( item );
 
 		if ( target >= run_end )
 			break;
@@ -1798,11 +1890,13 @@ bool analysis::machine_opening ( const database& db, uint64_t address ) {
 	if ( prior >= address || !machine_decode ( db, prior, ins ) )
 		return true;
 
-	if ( db.cpu == isa::MIPS && prior >= 4 && db.is_start ( prior - 4 ) ) {
+	uint64_t slot_unit = db.cpu == isa::MIPS ? 4 : ( db.cpu == isa::DESCRIBED && described_delayed ( db ) ? described_unit ( db ) : 0 );
+
+	if ( slot_unit && prior >= slot_unit && db.is_start ( prior - slot_unit ) ) {
 
 		machine_ins branch;
 
-		if ( machine_decode ( db, prior - 4, branch ) && branch.delay && ( branch.control == x86::flow::JUMP || branch.control == x86::flow::RETURN ) )
+		if ( machine_decode ( db, prior - slot_unit, branch ) && branch.delay && !branch.conditional && ( branch.control == x86::flow::JUMP || branch.control == x86::flow::RETURN ) )
 			return true;
 
 	}

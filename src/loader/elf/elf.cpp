@@ -2,6 +2,7 @@
 #include "loader/core/notes/notes.h"
 #include "base/strings/strings.h"
 #include "base/sort/sort.h"
+#include "loader/power/power.h"
 
 uint8_t loader::elf_reader::u8 ( uint64_t at ) const {
 
@@ -92,6 +93,23 @@ loader::machine loader::elf_machine_of ( uint16_t code ) {
 		case 6502:
 			return machine::M6502;
 
+		case 4:
+			return machine::M68K;
+
+		case 42:
+			return machine::SH;
+
+		case 2:
+		case 18:
+		case 43:
+			return machine::SPARC;
+
+		case 94:
+			return machine::XTENSA;
+
+		case 258:
+			return machine::LOONGARCH;
+
 		default:
 			return machine::UNKNOWN;
 
@@ -164,6 +182,21 @@ bool loader::elf_jump_slot ( uint16_t code, uint32_t type ) {
 		case 21:
 			return type == 21;
 
+		case 2:
+		case 18:
+		case 43:
+		case 4:
+			return type == 21;
+
+		case 42:
+			return type == 164;
+
+		case 94:
+			return type == 4;
+
+		case 258:
+			return type == 5;
+
 		default:
 			return false;
 
@@ -197,6 +230,21 @@ bool loader::elf_data_slot ( uint16_t code, uint32_t type ) {
 		case 20:
 		case 21:
 			return type == 20;
+
+		case 2:
+		case 18:
+		case 43:
+		case 4:
+			return type == 20;
+
+		case 42:
+			return type == 163;
+
+		case 94:
+			return type == 3;
+
+		case 258:
+			return type == 2;
 
 		default:
 			return false;
@@ -1028,6 +1076,9 @@ bool loader::binary::parse_elf ( ) {
 
 	}
 
+	if ( elf_machine == 20 || elf_machine == 21 )
+		power_relocate ( *this, elf_machine == 21 );
+
 	uint64_t descriptors = 0;
 	uint64_t descriptors_end = 0;
 	uint64_t descriptors_offset = 0;
@@ -1096,6 +1147,8 @@ bool loader::binary::parse_elf ( ) {
 
 				if ( copy_name ( strings, strings_size, sym.name, probe, 24 ) && ( base::same_text ( probe, L"_gp" ) || base::same_text ( probe, L"__global_pointer$" ) || base::same_text ( probe, L".TOC." ) || base::same_text ( probe, L"_SDA_BASE_" ) ) )
 					global_pointer = sym.value;
+				else if ( elf_machine == 20 && base::same_text ( probe, L"_SDA2_BASE_" ) )
+					small_data2 = sym.value;
 
 			}
 
@@ -1224,6 +1277,9 @@ bool loader::binary::parse_elf ( ) {
 		}
 
 	}
+
+	if ( elf_machine == 20 || elf_machine == 21 )
+		power_symbols ( *this, elf_machine );
 
 	if ( !mappings.empty ( ) )
 		base::sort ( mappings.data ( ), mappings.count ( ), [ ] ( const mapping& a, const mapping& b ) { return a.address < b.address; } );

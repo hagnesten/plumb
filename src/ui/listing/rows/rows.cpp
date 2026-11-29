@@ -1,6 +1,7 @@
 #include "ui/listing/rows/rows.h"
 #include "ui/core/app/app.h"
 #include "base/strings/strings.h"
+#include "base/sort/sort.h"
 #include "ui/style/format/format.h"
 #include "ui/listing/tokens/tokens.h"
 #include "ui/listing/arm64/arm64.h"
@@ -8,8 +9,10 @@
 #include "analysis/arm64/arm64.h"
 #include "analysis/machine/machine.h"
 #include "ui/listing/managed/managed.h"
+#include "ui/listing/dalvik/dalvik.h"
 #include "analysis/interrupts/interrupts.h"
 #include "loader/dos/segments/segments.h"
+#include "analysis/real/lookup/lookup.h"
 #include "debugger/core/log/log.h"
 #include "debugger/traps/breakpoints/breakpoints.h"
 #include "debugger/traps/conditions/conditions.h"
@@ -88,7 +91,12 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 			base::writer detail;
 			uint64_t span = base::max ( owner.size, owner.raw );
 
-			detail.hex ( owner.address, cols.digits ).add ( L" - " ).hex ( owner.address + span, cols.digits ).add ( L"   " ).add ( loader::kind_name ( owner.type ) ).add ( L"   " ).add ( owner.read ? L"R" : L"-" ).add ( owner.write ? L"W" : L"-" ).add ( owner.execute ? L"X" : L"-" ).add ( L"   " ).grouped ( span ).add ( L" bytes" );
+			if ( file.code_bits == 16 )
+				real_banner_range ( file, owner.address, span, detail );
+			else
+				detail.hex ( owner.address, cols.digits ).add ( L" - " ).hex ( owner.address + span, cols.digits );
+
+			detail.add ( L"   " ).add ( loader::kind_name ( owner.type ) ).add ( L"   " ).add ( owner.read ? L"R" : L"-" ).add ( owner.write ? L"W" : L"-" ).add ( owner.execute ? L"X" : L"-" ).add ( L"   " ).grouped ( span ).add ( L" bytes" );
 			out.decor = true;
 			out.put ( owner.name, tone::LABEL, owner.address, true );
 			out.put_at ( 10, detail.text ( ), tone::INK_SOFT );
@@ -112,7 +120,7 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 
 			if ( note ) {
 
-				meta.add ( L"; " ).add ( note );
+				first_line ( meta.add ( L"; " ), note );
 				put_note ( meta.text ( ), tone::COMMENT, 0 );
 
 				break;
@@ -137,6 +145,8 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 
 			if ( db->managed ( ) )
 				managed_summary ( *this, info.start, meta );
+			else if ( db->bytecode ( ) )
+				dalvik_summary ( *this, info.start, meta );
 
 			out.put_at ( base::max ( cols.operands, out.length + 3 ), meta.text ( ), tone::INK_FAINT );
 
@@ -153,6 +163,26 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 			tag.add ( L"end of " ).add ( name ).add ( L"  \x00B7  " ).grouped ( info.end - info.start ).add ( L" bytes" );
 			out.decor = true;
 			out.put_at ( cols.code, tag.text ( ), tone::INK_FAINT );
+
+			break;
+
+		}
+
+		case line_kind::REMARK: {
+
+			base::writer text;
+			bool aside = false;
+
+			if ( item.ref >= dalvik_directive_remark ) {
+
+				dalvik_remark ( *this, item.address, item.ref, sub, cols, out );
+
+				break;
+
+			}
+
+			if ( remark_line ( item.address, item.ref, sub, text, aside ) )
+				out.put_at ( aside ? base::max ( cols.note, cols.operands ) : cols.code, text.text ( ), tone::COMMENT );
 
 			break;
 
@@ -202,7 +232,7 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 
 					base::writer refs;
 					const analysis::xref& from = db->refs [ static_cast < size_t > ( first_ref ) ];
-					uint64_t source = file.base + from.source;
+					uint64_t source = db->ref_source ( from );
 					int32_t from_function = db->function_at ( source );
 					int32_t function = db->function_at ( address );
 
@@ -345,7 +375,7 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 				uint64_t note_target = 0;
 
 				if ( note )
-					annotation.add ( L"; " ).add ( note );
+					first_line ( annotation.add ( L"; " ), note );
 				else
 					arm_note ( *this, address, ins, annotation, note_tone, note_target );
 
@@ -425,7 +455,7 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 				uint64_t note_target = 0;
 
 				if ( note )
-					annotation.add ( L"; " ).add ( note );
+					first_line ( annotation.add ( L"; " ), note );
 				else
 					managed_note ( *this, ins, annotation, note_tone, note_target );
 
@@ -501,7 +531,7 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 				uint64_t note_target = 0;
 
 				if ( note )
-					annotation.add ( L"; " ).add ( note );
+					first_line ( annotation.add ( L"; " ), note );
 				else
 					machine_note ( *this, address, ins, annotation, note_tone, note_target );
 
@@ -584,7 +614,7 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 
 			if ( note ) {
 
-				annotation.add ( L"; " ).add ( note );
+				first_line ( annotation.add ( L"; " ), note );
 
 			} else if ( ins.name == x86::mnemonic::mov && ins.operands [ 0 ].type == x86::kind::MEM && ( stacked = stack_string ( address ) ) != nullptr ) {
 
@@ -601,6 +631,21 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 
 						if ( ins.operands [ i ].type == x86::kind::IMM && ins.operands [ i ].size >= 4 )
 							target = static_cast < uint64_t > ( ins.operands [ i ].value );
+
+					}
+
+				}
+
+				if ( real_listing ( *this ) ) {
+
+					target = 0;
+
+					for ( int32_t i = 0; i < ins.count && !target; i++ ) {
+
+						uint64_t linear = 0;
+
+						if ( ins.operands [ i ].type == x86::kind::MEM && analysis::real_operand ( *db, ins, ins.operands [ i ], true, linear ) )
+							target = linear;
 
 					}
 
@@ -631,6 +676,10 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 					annotation.add ( L"; " );
 					analysis::interrupt_note ( *db, ins, annotation );
 					note_tone = tone::FUNCTION;
+
+				} else if ( ins.control != x86::flow::JUMP && ins.control != x86::flow::CALL && real_resolved_note ( *this, ins, annotation, note_target ) ) {
+
+					note_tone = tone::GLOBAL;
 
 				} else if ( ins.control == x86::flow::JUMP && !ins.direct ( ) && db->table_for_jump ( address ) >= 0 ) {
 
@@ -725,15 +774,17 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 			}
 
 			const analysis::jump_table& table = db->tables [ static_cast < size_t > ( item.ref ) ];
-			bool scaled = table.type == analysis::table_kind::SCALED;
+			bool scaled = table.type == analysis::table_kind::SCALED || table.type == analysis::table_kind::SEGMENT_RELATIVE || table.type == analysis::table_kind::STUBS || table.type == analysis::table_kind::SPLIT;
 			uint64_t raw = scaled ? 0 : ( table.entry_size == 8 ? file.read64 ( offset_at ) : file.read32 ( offset_at ) );
-			uint64_t target = table.type == analysis::table_kind::IMAGE_BASED ? file.base + static_cast < uint32_t > ( raw ) : ( table.type == analysis::table_kind::TABLE_BASED ? table.anchor + static_cast < uint64_t > ( static_cast < int64_t > ( static_cast < int32_t > ( raw ) ) ) : raw );
+			uint64_t target = table.type == analysis::table_kind::IMAGE_BASED ? table.anchor + static_cast < uint32_t > ( raw ) : ( table.type == analysis::table_kind::TABLE_BASED ? table.anchor + static_cast < uint64_t > ( static_cast < int64_t > ( static_cast < int32_t > ( raw ) ) ) : raw );
 			base::writer value;
 
 			if ( scaled && !analysis::table_entry ( file, table, sub, target ) )
 				target = 0;
 
 			if ( symbol_name ( target, true, name, 200 ) )
+				value.add ( name );
+			else if ( file.code_bits == 16 && loader::real_text ( file, target, name, 200 ) > 0 )
 				value.add ( name );
 			else
 				value.hex ( target );
@@ -821,7 +872,7 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 
 			if ( user ) {
 
-				user_note.add ( L"; " ).add ( user );
+				first_line ( user_note.add ( L"; " ), user );
 				note = user_note.text ( );
 
 			}
@@ -861,13 +912,18 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 			const loader::found_string& found = file.strings [ static_cast < size_t > ( item.ref ) ];
 			base::writer value;
 			int32_t shown_chars = base::min ( static_cast < int32_t > ( found.length ), 240 );
+			wchar_t decoded [ 244 ];
+			bool mutf8 = file.dex && loader::dex_string_chars ( file, found, decoded, 242 );
+
+			if ( mutf8 )
+				shown_chars = base::text_length ( decoded );
 
 			put_address ( );
 			value.add ( L'"' );
 
 			for ( int32_t i = 0; i < shown_chars; i++ ) {
 
-				wchar_t ch = static_cast < wchar_t > ( file.byte ( found.offset + static_cast < uint64_t > ( i ) * ( found.wide ? 2 : 1 ) ) );
+				wchar_t ch = mutf8 ? decoded [ i ] : static_cast < wchar_t > ( file.byte ( found.offset + static_cast < uint64_t > ( i ) * ( found.wide ? 2 : 1 ) ) );
 
 				if ( ch == L'\t' )
 					value.add ( L"\\t" );
@@ -880,7 +936,7 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 
 			}
 
-			if ( shown_chars < static_cast < int32_t > ( found.length ) )
+			if ( mutf8 ? shown_chars >= 239 : shown_chars < static_cast < int32_t > ( found.length ) )
 				value.add ( L"..." );
 
 			value.add ( L"\", 0" );
@@ -1034,6 +1090,157 @@ void ui::app::poll_debugger ( ) {
 		}
 
 	}
+
+}
+
+void ui::first_line ( base::writer& out, const wchar_t* text ) {
+
+	for ( ; text && *text && *text != L'\n'; text++ )
+		out.add ( *text == L'\r' || *text == L'\t' ? L' ' : *text );
+
+}
+
+int32_t ui::line_count ( const wchar_t* text ) {
+
+	if ( !text || !text [ 0 ] )
+		return 0;
+
+	int32_t count = 1;
+
+	for ( ; *text; text++ )
+		count += *text == L'\n' ? 1 : 0;
+
+	return count;
+
+}
+
+bool ui::nth_line ( const wchar_t* text, int32_t index, base::writer& out ) {
+
+	if ( !text )
+		return false;
+
+	for ( int32_t i = 0; i < index; i++ ) {
+
+		while ( *text && *text != L'\n' )
+			text++;
+
+		if ( !*text )
+			return false;
+
+		text++;
+
+	}
+
+	first_line ( out, text );
+
+	return true;
+
+}
+
+bool ui::app::block_note ( uint64_t address ) const {
+
+	return user_text ( notes, address ) && !( db && analysis_applied && db->function_starting ( address ) >= 0 );
+
+}
+
+void ui::app::remark_addresses ( uint64_t from, uint64_t to, base::list < uint64_t >& out ) const {
+
+	out.clear ( );
+
+	const base::list < user_name >* lists [ 4 ] = { &above, &below, &comments, &notes };
+
+	for ( int32_t k = 0; k < 4; k++ ) {
+
+		for ( const user_name& item : *lists [ k ] ) {
+
+			if ( item.address < from || item.address >= to )
+				continue;
+
+			if ( k == 2 && line_count ( item.text.get ( ) ) < 2 )
+				continue;
+
+			if ( k == 3 && !block_note ( item.address ) )
+				continue;
+
+			out.push ( item.address );
+
+		}
+
+	}
+
+	base::sort ( out.data ( ), out.count ( ), [ ] ( uint64_t a, uint64_t b ) { return a < b; } );
+
+	int32_t kept = 0;
+
+	for ( int32_t i = 0; i < out.count ( ); i++ ) {
+
+		if ( !kept || out [ static_cast < size_t > ( kept - 1 ) ] != out [ static_cast < size_t > ( i ) ] )
+			out [ static_cast < size_t > ( kept++ ) ] = out [ static_cast < size_t > ( i ) ];
+
+	}
+
+	out.resize ( static_cast < size_t > ( kept ) );
+
+}
+
+int32_t ui::app::remark_rows ( uint64_t address, int32_t kind ) const {
+
+	if ( kind == 0 )
+		return line_count ( user_text ( above, address ) ) + ( block_note ( address ) ? line_count ( user_text ( notes, address ) ) : 0 );
+
+	if ( kind == 2 ) {
+
+		int32_t lines = line_count ( user_text ( notes, address ) );
+
+		return lines > 1 ? lines - 1 : 0;
+
+	}
+
+	int32_t lines = line_count ( user_text ( comments, address ) );
+
+	return ( lines > 1 ? lines - 1 : 0 ) + line_count ( user_text ( below, address ) );
+
+}
+
+bool ui::app::remark_line ( uint64_t address, int32_t kind, uint32_t line, base::writer& out, bool& aside ) const {
+
+	aside = false;
+
+	if ( kind == 0 ) {
+
+		int32_t first = line_count ( user_text ( above, address ) );
+
+		if ( static_cast < int32_t > ( line ) < first )
+			return nth_line ( user_text ( above, address ), static_cast < int32_t > ( line ), out );
+
+		out.add ( L"; " );
+
+		return nth_line ( user_text ( notes, address ), static_cast < int32_t > ( line ) - first, out );
+
+	}
+
+	if ( kind == 2 ) {
+
+		aside = true;
+		out.add ( L"; " );
+
+		return nth_line ( user_text ( notes, address ), static_cast < int32_t > ( line ) + 1, out );
+
+	}
+
+	const wchar_t* comment = user_text ( comments, address );
+	int32_t extra = line_count ( comment ) - 1;
+
+	if ( extra > 0 && static_cast < int32_t > ( line ) < extra ) {
+
+		aside = true;
+		out.add ( L"; " );
+
+		return nth_line ( comment, static_cast < int32_t > ( line ) + 1, out );
+
+	}
+
+	return nth_line ( user_text ( below, address ), static_cast < int32_t > ( line ) - ( extra > 0 ? extra : 0 ), out );
 
 }
 

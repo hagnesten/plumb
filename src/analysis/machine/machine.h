@@ -47,7 +47,7 @@ namespace analysis {
 
 		uint64_t resume ( ) const {
 
-			return address + ( delay ? 8 : length );
+			return address + ( delay ? length * 2 : length );
 
 		}
 
@@ -130,6 +130,7 @@ namespace analysis {
 		uint64_t address = 0;
 		machine_regs regs;
 		bool thumb = false;
+		uint8_t it = 0;
 
 	};
 

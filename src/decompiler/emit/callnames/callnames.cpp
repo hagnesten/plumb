@@ -49,6 +49,10 @@ void decompiler::name_from_calls ( builder& b, int32_t result_var ) {
 
 	b.call_names.clear ( );
 	b.call_names.resize ( b.vars.size ( ) );
+
+	for ( int32_t v = 0; v < b.given_names.count ( ) && v < b.call_names.count ( ); v++ )
+		b.call_names [ static_cast < size_t > ( v ) ] = b.given_names [ static_cast < size_t > ( v ) ];
+
 	b.call_types.clear ( );
 	b.call_types.resize ( b.vars.size ( ) );
 	b.call_counts.clear ( );

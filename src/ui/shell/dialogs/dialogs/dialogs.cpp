@@ -168,6 +168,8 @@ void ui::app::draw_prompt ( ) {
 		title = L"Go to memory address";
 	else if ( prompt_action == command::IMPORT_NAMES )
 		title = L"Import names from a .map file, nm output, an IDA .idc script or a Ghidra XML export";
+	else if ( prompt_action == command::LOAD_HEADER )
+		title = L"Load a C header: its structures go to Structures, its declarations to matching functions";
 	else if ( prompt_action == command::COMPARE_FILE )
 		title = L"Compare with another build";
 	else if ( prompt_action == command::RUN_SCRIPT )
@@ -462,7 +464,7 @@ void ui::app::draw_discard ( ) {
 	c.pop ( );
 
 	if ( cancel )
-		discard_open = false;
+		cancel_discard ( );
 	else if ( save || drop )
 		finish_discard ( save );
 

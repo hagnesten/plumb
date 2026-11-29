@@ -1,5 +1,6 @@
 #include "decompiler/emit/expressions/expressions.h"
 #include "decompiler/emit/vectors/vectors.h"
+#include "decompiler/emit/neon/neon.h"
 #include "decompiler/emit/flags/flags.h"
 #include "decompiler/winstructs/winstructs.h"
 #include "decompiler/lift/intrinsics/intrinsics.h"
@@ -818,6 +819,22 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 				}
 
+				if ( passed.kind == op::CONST && target && b.names && !( passed.bits & ( FLOATING | POINTER ) ) ) {
+
+					wchar_t constant [ 200 ];
+
+					callee_unsigned ( target, i );
+
+					if ( shape_ok && i < shape->count && shape->types [ i ] [ 0 ] && b.names->enum_constant ( shape->types [ i ], passed.value, constant, 200 ) ) {
+
+						out.put ( constant, syntax::GLOBAL );
+
+						continue;
+
+					}
+
+				}
+
 				if ( i == 2 && item.arg_count == 3 && passed.kind == op::CONST ) {
 
 					const expr& first = b.exprs [ static_cast < size_t > ( b.args [ static_cast < size_t > ( item.first_arg ) ] ) ];
@@ -982,6 +999,9 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 		}
 
 		case op::INTRINSIC: {
+
+			if ( b.arm64 && neon_value ( *this, index, parent ) )
+				break;
 
 			const wchar_t* called = intrinsic_name ( static_cast < int32_t > ( item.value ) );
 

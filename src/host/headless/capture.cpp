@@ -4,6 +4,7 @@
 #include "x86/decoder/decoder.h"
 #include "x86/printer/printer.h"
 #include "x86/assembler/assembler.h"
+#include "x86/assembler16/assembler16.h"
 #include "arm64/decoder/decoder.h"
 #include "arm64/printer/printer.h"
 #include "arm32/decoder/decoder.h"
@@ -24,7 +25,9 @@
 #include "host/bytecode/bytecode.h"
 #include "host/segmented/segmented.h"
 #include "host/idadump/idadump.h"
+#include "host/isa_lines/isa_lines.h"
 #include "analysis/database/database.h"
+#include "analysis/graph/graph.h"
 #include "analysis/signatures/signatures.h"
 #include "analysis/runtime_names/runtime_names.h"
 #include "base/files/files.h"
@@ -239,7 +242,8 @@ bool host::disasm_mode ( ) {
 	x86::prepare ( );
 
 	base::list < char > out;
-	const isa::description* described = cpus::described ( file.arch );
+	const isa::description* described = cpus::described_for ( file );
+	uint8_t described_state = 0;
 	bool long_mode = file.arch == loader::machine::X64;
 	uint64_t decoded = 0;
 	uint64_t bad = 0;
@@ -276,8 +280,12 @@ bool host::disasm_mode ( ) {
 
 				isa::instruction word;
 				uint64_t step = described->align ? described->align : 1;
+				const isa::description* chosen = described->variant ? described->variant ( *described, described_state ) : described;
 
-				if ( isa::decode ( *described, code + at, static_cast < size_t > ( size - at ), address, word ) ) {
+				if ( isa::decode ( chosen ? *chosen : *described, code + at, static_cast < size_t > ( size - at ), address, word ) ) {
+
+					if ( word.cpu && word.cpu->advance )
+						described_state = word.cpu->advance ( *word.cpu, word, described_state );
 
 					isa::format_text ( word, text, 300 );
 					line.add ( text );
@@ -331,8 +339,12 @@ bool host::disasm_mode ( ) {
 					mode.big = file.big_endian ( );
 					ok = ppc::decode ( code + at, static_cast < size_t > ( size - at ), address, word, mode );
 
-					if ( ok )
+					if ( ok ) {
+
 						ppc::format_text ( word, text, 300 );
+						step = word.length;
+
+					}
 
 				} else {
 
@@ -542,6 +554,10 @@ bool host::analyze_mode ( ) {
 
 	double loaded = base::seconds ( ) - opened;
 	analysis::database* db = new analysis::database ( );
+	const wchar_t* thread_text = argument ( L"--threads" );
+
+	if ( thread_text )
+		db->thread_limit = static_cast < int32_t > ( parse_float ( thread_text ) );
 
 	db->build ( file, nullptr );
 
@@ -575,6 +591,14 @@ bool host::analyze_mode ( ) {
 	line.add ( L"classes " ).number ( db->classes.count ( ) ).add ( L", virtual functions named " ).number ( db->virtuals.count ( ) );
 	append ( out, line );
 
+	if ( db->il_part ) {
+
+		line.clear ( );
+		line.add ( L"managed methods " ).grouped ( static_cast < uint64_t > ( db->il_part->functions.count ( ) ) ).add ( L", IL instructions " ).grouped ( db->il_part->decoded ).add ( L", IL refs " ).grouped ( static_cast < uint64_t > ( db->il_part->refs.count ( ) ) );
+		append ( out, line );
+
+	}
+
 	for ( int32_t i = 0; i < db->classes.count ( ) && i < 12; i++ ) {
 
 		const analysis::class_info& item = db->classes [ static_cast < size_t > ( i ) ];
@@ -607,6 +631,71 @@ bool host::analyze_mode ( ) {
 
 			line.clear ( );
 			line.add ( L"table " ).hex ( item.jump ).add ( L" " ).hex ( item.table ).add ( L" " ).number ( item.count ).add ( L" " ).number ( static_cast < int64_t > ( item.type ) );
+			append ( out, line );
+
+		}
+
+	}
+
+	if ( argument ( L"--graphs" ) ) {
+
+		for ( const analysis::function_info& item : db->functions ) {
+
+			analysis::function_graph graph;
+
+			if ( !analysis::build_graph ( *db, item.start, graph ) )
+				continue;
+
+			line.clear ( );
+			line.add ( L"graph " ).hex ( item.start ).add ( L" blocks " ).number ( graph.blocks.count ( ) ).add ( L" edges " ).number ( graph.edges.count ( ) );
+			append ( out, line );
+
+			for ( const analysis::block& piece : graph.blocks ) {
+
+				line.clear ( );
+				line.add ( L"  block " ).hex ( piece.start ).add ( L" " ).hex ( piece.end ).add ( L" " ).number ( piece.instructions );
+				append ( out, line );
+
+			}
+
+			for ( const analysis::edge& link : graph.edges ) {
+
+				line.clear ( );
+				line.add ( L"  edge " ).hex ( graph.blocks [ static_cast < size_t > ( link.from ) ].start ).add ( L" -> " ).hex ( graph.blocks [ static_cast < size_t > ( link.to ) ].start ).add ( L" " ).add ( analysis::edge_name ( link.kind ) ).add ( L" " ).number ( link.value );
+				append ( out, line );
+
+			}
+
+		}
+
+	}
+
+	if ( argument ( L"--notes" ) ) {
+
+		for ( const base::text& item : file.notes ) {
+
+			line.clear ( );
+			line.add ( L"note " ).add ( item.get ( ) );
+			append ( out, line );
+
+		}
+
+		for ( const loader::symbol& item : file.functions ) {
+
+			line.clear ( );
+			line.add ( L"symbol " ).hex ( item.address ).add ( L" " ).add ( item.name.get ( ) );
+			append ( out, line );
+
+		}
+
+	}
+
+	if ( argument ( L"--refs" ) ) {
+
+		for ( const analysis::xref& item : db->refs ) {
+
+			line.clear ( );
+			line.add ( L"ref " ).hex ( db->ref_target ( item ) ).add ( L" " ).hex ( db->ref_source ( item ) ).add ( L" " ).add ( analysis::ref_name ( item.type ) );
 			append ( out, line );
 
 		}
@@ -667,6 +756,7 @@ bool host::decompile_mode ( ) {
 	const wchar_t* limit_text = argument ( L"--count" );
 	int32_t limit = limit_text ? static_cast < int32_t > ( parse_float ( limit_text ) ) : 12;
 	base::list < char > out;
+	base::list < char > timing;
 	plain_names names;
 	int32_t done = 0;
 	double total = 0.0;
@@ -688,6 +778,31 @@ bool host::decompile_mode ( ) {
 
 		const analysis::function_info& item = db.functions [ static_cast < size_t > ( index ) ];
 		uint64_t at = item.start;
+
+		if ( db.arm && db.cpu == analysis::isa::ARM64 ) {
+
+			for ( at = item.start & ~3ull; at + 4 <= item.end; at += 4 ) {
+
+				arm64::instruction ins;
+
+				if ( !db.decode_arm ( at, ins ) || ( ins.control != arm64::flow::CALL && ins.control != arm64::flow::JUMP ) || !ins.direct ( ) )
+					continue;
+
+				uint64_t target = ins.target ( );
+
+				if ( target >= item.start && target < item.end )
+					continue;
+
+				int32_t callee = db.function_starting ( target );
+
+				if ( callee >= 0 && callee != index )
+					out.push ( callee );
+
+			}
+
+			return;
+
+		}
 
 		while ( at < item.end ) {
 
@@ -813,6 +928,18 @@ bool host::decompile_mode ( ) {
 		total += code.seconds;
 		done++;
 
+		if ( argument ( L"--times" ) ) {
+
+			base::list < char > note;
+
+			append ( note, base::writer ( ).hex ( item.start ).add ( L" " ).number ( static_cast < int64_t > ( code.seconds * 1000000.0 ) ).add ( L"\n" ) );
+			for ( char c : note )
+				timing.push ( c );
+
+			write_text ( argument ( L"--times" ), timing );
+
+		}
+
 		if ( !code.ok ) {
 
 			failed++;
@@ -858,6 +985,45 @@ bool host::decompile_mode ( ) {
 
 	}
 
+	for ( int32_t i = 0; argument ( L"--managed" ) && db.il_part && i < db.il_part->functions.count ( ) && done < limit; i++ ) {
+
+		const analysis::function_info& item = db.il_part->functions [ static_cast < size_t > ( i ) ];
+		decompiler::result code;
+		base::writer header;
+
+		decompiler::decompile ( db, item.start, names, code );
+		total += code.seconds;
+		done++;
+
+		if ( !code.ok ) {
+
+			failed++;
+
+			continue;
+
+		}
+
+		header.add ( L"//----- (" ).hex ( item.start, 16 ).add ( L")----------------------------------------------------" );
+		append ( out, header );
+
+		for ( const decompiler::line& line : code.lines ) {
+
+			base::writer text;
+
+			for ( int32_t k = 0; k < line.indent; k++ )
+				text.add ( L"  " );
+
+			for ( int32_t k = 0; k < line.length && k < 1800; k++ )
+				text.add ( code.text [ static_cast < size_t > ( line.text + k ) ] );
+
+			append ( out, text );
+
+		}
+
+		append ( out, base::writer ( ) );
+
+	}
+
 	base::writer summary;
 
 	summary.add ( L"// " ).number ( done ).add ( L" functions, " ).number ( failed ).add ( L" failed, " ).fixed ( total * 1000.0, 1 ).add ( L" ms" );
@@ -865,6 +1031,25 @@ bool host::decompile_mode ( ) {
 	write_text ( target, out );
 
 	return true;
+
+}
+
+uint64_t host::number_argument ( const wchar_t* name, uint64_t fallback ) {
+
+	const wchar_t* text = argument ( name );
+	char narrow [ 32 ];
+	int32_t length = 0;
+	int64_t value = 0;
+
+	if ( !text )
+		return fallback;
+
+	for ( ; text [ length ] && length < 31; length++ )
+		narrow [ length ] = static_cast < char > ( text [ length ] >= L'A' && text [ length ] <= L'Z' ? text [ length ] + 32 : ( text [ length ] < 128 ? text [ length ] : '?' ) );
+
+	narrow [ length ] = 0;
+
+	return x86::parse_number ( narrow, value ) ? static_cast < uint64_t > ( value ) : fallback;
 
 }
 
@@ -880,6 +1065,8 @@ bool host::assemble_mode ( ) {
 
 	base::list < char > input;
 	base::list < char > out;
+	bool sixteen = number_argument ( L"--bits", 64 ) == 16;
+	uint64_t code_base = number_argument ( L"--cs", 0 ) * 16;
 
 	if ( !files::read ( source, input ) )
 		return true;
@@ -913,8 +1100,8 @@ bool host::assemble_mode ( ) {
 		uint8_t bytes [ 16 ];
 		wchar_t problem [ 200 ];
 		wchar_t text [ 300 ];
-		uint64_t address = 0x140001000;
-		int32_t made = x86::assemble ( line, address, true, nullptr, bytes, 16, problem, 200 );
+		uint64_t address = sixteen ? code_base + number_argument ( L"--at", 0x100 ) : 0x140001000;
+		int32_t made = sixteen ? x86::assemble16 ( line, address, code_base, code_base, nullptr, bytes, 16, problem, 200 ) : x86::assemble ( line, address, true, nullptr, bytes, 16, problem, 200 );
 		base::writer result;
 
 		result.add ( line ).add ( L"  |  " );
@@ -928,7 +1115,9 @@ bool host::assemble_mode ( ) {
 			for ( int32_t i = 0; i < made; i++ )
 				result.hex ( bytes [ i ], 2 ).add ( L" " );
 
-			if ( x86::decode ( bytes, static_cast < size_t > ( made ), address, true, ins ) ) {
+			bool decoded = sixteen ? x86::decode ( bytes, static_cast < size_t > ( made ), address, x86::mode::M16, code_base, ins ) : x86::decode ( bytes, static_cast < size_t > ( made ), address, true, ins );
+
+			if ( decoded ) {
 
 				x86::format_text ( ins, text, 300, nullptr, x86::PLAIN_RIP );
 				result.add ( L" =>  " ).add ( text );
@@ -1190,6 +1379,9 @@ bool host::debug_main ( ) {
 		return true;
 
 	if ( disasm_mode ( ) )
+		return true;
+
+	if ( isa_lines_mode ( ) )
 		return true;
 
 	if ( analyze_mode ( ) )

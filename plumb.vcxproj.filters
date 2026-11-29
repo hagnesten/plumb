@@ -73,20 +73,119 @@
     <Filter Include="src\wasm\tests">
       <UniqueIdentifier>{CFA7D4ED-EB5D-4AD7-AC7E-6C8D70411B9A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\typelib">
+      <UniqueIdentifier>{276299D3-3029-4311-B410-96690707C99E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\pool">
+      <UniqueIdentifier>{D155E6F4-0658-4B60-8C74-570E786D0612}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\lexer">
+      <UniqueIdentifier>{E96E8871-5D22-46D4-8532-45CF828C0ECD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\targets">
+      <UniqueIdentifier>{65038662-1171-40FA-BD90-A6E80F003614}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\report">
+      <UniqueIdentifier>{EB0F6E09-12CF-4C70-97B8-257A93AE277D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\numbers">
+      <UniqueIdentifier>{6069E2D9-BF9B-4AC1-91DD-4C40F44691BB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\paths">
+      <UniqueIdentifier>{94F3C6CE-CAEC-428A-88FF-C2031ABAF92C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\preprocess">
+      <UniqueIdentifier>{A2EC1B95-75C8-4159-B2A6-8752B71D1FFA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\macros">
+      <UniqueIdentifier>{E40EE26D-EA6A-4ECF-B411-400F68476494}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\conditions">
+      <UniqueIdentifier>{517F6DE8-A6FC-447E-9DED-7BC9E260C5B4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\store">
+      <UniqueIdentifier>{3DA21D0E-0D37-4839-98FE-56BA7E661EE7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\layout">
+      <UniqueIdentifier>{9EE77AD8-4EBA-4CE5-ACF7-79BC21D6282F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\parser">
+      <UniqueIdentifier>{1BB60A6A-51EB-4E8F-ADB8-5D06DE8F2AC7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\specifiers">
+      <UniqueIdentifier>{82D58DBC-F3CB-4895-9632-AC6A9D014B2D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\declarators">
+      <UniqueIdentifier>{64C7C2C2-33E0-446F-86C7-3BBB13F4B3AC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\constants">
+      <UniqueIdentifier>{A90D2474-D3D3-4D95-937B-6112741B66DB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\serialize">
+      <UniqueIdentifier>{1148C512-C552-46D1-8FD7-822CED136007}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\printer">
+      <UniqueIdentifier>{F3A62CB3-4CE5-4F17-BB5C-F114FE1059AC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\sdk">
+      <UniqueIdentifier>{4B7A073A-524D-4D2C-AD6A-3CC59428D814}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\build">
+      <UniqueIdentifier>{DB11861C-A2FA-4EB6-B6FB-A6624ACC9F60}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\checks">
+      <UniqueIdentifier>{5D3C1E7A-92B4-4F0D-8E61-C2A7F49B3D18}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\cases">
+      <UniqueIdentifier>{81EE9DD6-8F3F-4E7C-AA21-F464E764A15A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\typelib\tests">
+      <UniqueIdentifier>{C4CFF848-0463-40BB-8F78-3C1E41BE0A6B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\dex">
       <UniqueIdentifier>{EC808D54-1543-4A18-8DF8-2A6C71BEFFE2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dexdebug">
+      <UniqueIdentifier>{B3BB5BC3-4764-4B8A-8099-2BD90C93CC01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dexvalues">
+      <UniqueIdentifier>{502B0BEA-6AE1-4520-874D-2B6F9482BDE4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dexlines">
+      <UniqueIdentifier>{3138EFB3-0B1B-451D-BF6C-2D328EFCCA9D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dexcontainer">
+      <UniqueIdentifier>{0C8E57A2-9F60-49B0-AAD7-EFD408217D1F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\loader\wasm">
       <UniqueIdentifier>{7C129208-DE70-4000-A35A-4D9EA8FF145E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\wasm_text">
+      <UniqueIdentifier>{E954B28B-F651-4B30-9043-FB998C263F56}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\bytecode">
       <UniqueIdentifier>{921071AC-CFAD-4895-9F45-9B32D2C27A1A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\dalvik">
+      <UniqueIdentifier>{B2F8ADC3-ECBE-4685-A689-2BABAEF1E677}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ui\listing\bytecode">
       <UniqueIdentifier>{6D285A88-39EE-4615-980C-9D76095E8DC6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\listing\dalvik">
+      <UniqueIdentifier>{422733D8-DF0D-4BED-8961-76C3ECB4C26A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\analysis\mips">
       <UniqueIdentifier>{47DE0B3F-D46A-40B9-9244-350878BD568E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\noreturn">
+      <UniqueIdentifier>{2E507FD8-5A7F-4767-9532-B2F9FA5FB288}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\directories">
+      <UniqueIdentifier>{E75226B6-EBD1-49A2-ADD2-4187A4186EA6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\tests">
+      <UniqueIdentifier>{16FF9E9E-0619-4DAE-8F4A-0853405CE403}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\analysis\ppc">
       <UniqueIdentifier>{0CB27C48-71BB-4BF8-BA68-BD40D6A9C053}</UniqueIdentifier>
@@ -162,6 +261,213 @@
     </Filter>
     <Filter Include="src\ppc\vector">
       <UniqueIdentifier>{89987D59-2C7F-401B-AC49-A478D7F77DF9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ppc\forms">
+      <UniqueIdentifier>{BE44A362-85DC-40B9-8D19-EB0AC1E4E2CF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ppc\integer">
+      <UniqueIdentifier>{63FBF0F7-D228-47E4-93BB-C056BD50A6D6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ppc\system">
+      <UniqueIdentifier>{403C5C86-C36C-46EA-8F32-FB9337D8CA52}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ppc\lanes">
+      <UniqueIdentifier>{84B0AFA5-2B33-450B-B72D-686F69EB9017}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ppc\decimal">
+      <UniqueIdentifier>{FBC4ACA0-DF37-4039-974A-122F2E6ECD6B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ppc\vsx">
+      <UniqueIdentifier>{0A01C255-FBDE-4E09-BD58-3C89B1D7960A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ppc\floating">
+      <UniqueIdentifier>{045ABBCD-375B-4C94-8385-F7AEA64CBEE0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ppc\matrix">
+      <UniqueIdentifier>{AC2B4BC5-C45B-484B-9F2E-9DA6D9F0FEA1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ppc\prefixed">
+      <UniqueIdentifier>{2A9BBB68-48D5-4914-ADB7-816F5443BDD5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\power">
+      <UniqueIdentifier>{ED75CB91-B319-4A1F-A06C-22BB644973C5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\isa">
+      <UniqueIdentifier>{8B952B80-EAB4-45A0-A2DA-1EF0C73087E8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\isa\description">
+      <UniqueIdentifier>{6FF41669-251F-4CD4-A373-7288D0DE76DF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\isa\flow">
+      <UniqueIdentifier>{0BACB834-75D4-48FC-8BDF-C96E99BC3009}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\isa\instruction">
+      <UniqueIdentifier>{228AB5CE-A6A4-4A58-84C8-B34160C1A560}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\isa\matcher">
+      <UniqueIdentifier>{CDDE65C9-3EFB-4544-9100-BCD363A728F0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\isa\operands">
+      <UniqueIdentifier>{9A72DCE4-B300-415B-A8F7-0E3CAC24306F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\isa\printer">
+      <UniqueIdentifier>{B9D28BA4-4AD2-455B-8B4D-3740283A27AB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\isa\testing">
+      <UniqueIdentifier>{6FB922AE-00A7-434E-9416-5A7257D79C1D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\isa\tracking">
+      <UniqueIdentifier>{1DAC3724-95E8-4186-A58E-81CBF2C683DF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus">
+      <UniqueIdentifier>{6BB425A8-E0C7-4A79-804F-E99BCC7839D9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\registry">
+      <UniqueIdentifier>{DBF8CAA1-24B6-48A9-8B1A-AEE9C0E27EA4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\i8051">
+      <UniqueIdentifier>{306536EC-1E16-4DF7-8F5C-B2D6882F1350}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\i8051\hooks">
+      <UniqueIdentifier>{8F5C80B6-709E-4623-9E5F-D341C2F9C7BE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\i8051\table">
+      <UniqueIdentifier>{ADD26935-7CAA-4808-AF64-E5C52EAD932D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\i8051\tests">
+      <UniqueIdentifier>{B048066D-4102-47CF-B967-A6135106F0C2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\avr">
+      <UniqueIdentifier>{D4404898-480B-4B92-9150-5AF98132F27D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\avr\hooks">
+      <UniqueIdentifier>{318FFACD-E974-494B-87CA-86E6D088A1B4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\avr\table">
+      <UniqueIdentifier>{10BBDE56-11F1-40E6-AA09-5F77CE235E0D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\avr\tests">
+      <UniqueIdentifier>{F35C9A00-C7B6-4CC6-A98F-325C043C64DA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\m6502">
+      <UniqueIdentifier>{0225361C-CAA5-4661-A9E3-B75E31F3C3A4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\m6502\hooks">
+      <UniqueIdentifier>{CA3B4A87-23C0-48AC-9488-E9766410C058}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\m6502\table">
+      <UniqueIdentifier>{2F371E27-5CDF-4FA4-914F-960EC4A7DCA0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\m6502\tests">
+      <UniqueIdentifier>{E4A74356-0049-485D-A4D8-9BB9BD7E8DE8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\z80">
+      <UniqueIdentifier>{3C3968C1-2229-40F7-9DD9-EBA819BEC8D3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\z80\hooks">
+      <UniqueIdentifier>{81DC1583-4722-4DE8-BA88-674FF2465A61}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\z80\table">
+      <UniqueIdentifier>{AD70D856-65C8-4549-B2B5-9A2D6A1A4350}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\z80\tests">
+      <UniqueIdentifier>{50119C43-55E8-488B-BF79-4F7FFCBC13D2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\sm83">
+      <UniqueIdentifier>{9F0B05F1-0209-4F48-8B47-CA9A0D4CA9BC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\sm83\table">
+      <UniqueIdentifier>{68FBAC82-AB03-4F59-A58E-4C3BF5CBD0B6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\sm83\tests">
+      <UniqueIdentifier>{FB9BD5D5-BC92-4A7E-AFC7-523CE6FD5CA9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\msp430">
+      <UniqueIdentifier>{EC026EAA-4A19-4DC4-B84B-6C8E516CFCAE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\msp430\hooks">
+      <UniqueIdentifier>{82011B2E-F9BF-4ECD-B8F9-319082D31EC8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\msp430\table">
+      <UniqueIdentifier>{5889ABDE-C97C-42DF-B869-A9EBB484B315}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\msp430\tests">
+      <UniqueIdentifier>{3F057DA8-88DA-4245-9543-F2412376E59B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\ebpf">
+      <UniqueIdentifier>{D1205701-8C97-4DAB-93B9-9A2EF7A5742E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\ebpf\hooks">
+      <UniqueIdentifier>{E90EF605-D13B-4A5E-B06A-5FA835DC282C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\ebpf\table">
+      <UniqueIdentifier>{C08AF257-2AF1-4FD5-B0F4-707A91D550AC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\ebpf\tests">
+      <UniqueIdentifier>{F5CA1D36-12A2-46D6-A348-CB69D7CB5FA8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\m68k">
+      <UniqueIdentifier>{F50408D5-3DA0-4B3E-90E4-A98D938D62C6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\m68k\hooks">
+      <UniqueIdentifier>{E1B264B7-CFE8-4141-958E-BAA1B1287FF8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\m68k\table">
+      <UniqueIdentifier>{392D42BB-C6DD-4844-9025-5FC647F80300}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\m68k\tests">
+      <UniqueIdentifier>{4626D9FC-536B-48B6-B995-8A6796B8166E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\superh">
+      <UniqueIdentifier>{C8A10DC4-1859-4356-B8E1-D7B866B693D0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\superh\hooks">
+      <UniqueIdentifier>{233ABE35-74AC-461F-A921-5455282F74E3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\superh\table">
+      <UniqueIdentifier>{D9000381-24A5-49D8-81E8-B601EAAD42C0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\superh\tests">
+      <UniqueIdentifier>{AA62D8B5-649A-4E53-831D-8CA0E4ACAF98}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\sparc">
+      <UniqueIdentifier>{F5912F5A-B50F-4E84-9FEE-F9251AC1DEBA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\sparc\hooks">
+      <UniqueIdentifier>{28D2BB5B-12EE-48B5-936B-452B8D18FC24}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\sparc\table">
+      <UniqueIdentifier>{8CD54F85-63F3-485A-AC68-ED644FDAD4B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\sparc\tests">
+      <UniqueIdentifier>{2FCB90A4-D0B4-43E9-894D-FCD5D81B41B6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\xtensa">
+      <UniqueIdentifier>{D55ECDB0-41B5-4F4F-87E3-4EE3A925D284}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\xtensa\hooks">
+      <UniqueIdentifier>{D381A579-48FB-45CA-8CE2-4A3AD5422FE7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\xtensa\table">
+      <UniqueIdentifier>{9043B4DA-A4D9-4AA0-AEE0-F7CE99C8BFF1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\xtensa\tests">
+      <UniqueIdentifier>{14D0BA7E-41DA-4D83-AAD5-9E7B772D6261}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\loongarch">
+      <UniqueIdentifier>{35B34B51-1578-4460-9ACC-B4944A63B382}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\loongarch\hooks">
+      <UniqueIdentifier>{1BA3A465-EAFD-46F5-AA7A-67921C6D296A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\loongarch\table">
+      <UniqueIdentifier>{F17A7CC2-435A-486D-90B9-76E9FDF447EF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\loongarch\tests">
+      <UniqueIdentifier>{EA92DB50-FF27-4ADF-8E4E-BD2C161202D2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\described">
+      <UniqueIdentifier>{7027B5A8-F71D-49AF-AD49-5D458E2C104B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\riscv">
       <UniqueIdentifier>{C3E5A7B9-3D4F-4A8B-8C1E-2F3A4B5C6D70}</UniqueIdentifier>
@@ -541,6 +847,9 @@
     <Filter Include="src\debugger\target\regions">
       <UniqueIdentifier>{9B3D5F17-2E8C-4A61-B7D4-0C6E1F8A2B93}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\debugger\target\slots">
+      <UniqueIdentifier>{4D8A2E61-B937-4C05-A1F8-6E3B0D9C2F47}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\debugger\target\registers">
       <UniqueIdentifier>{3BEEB181-BB63-07E5-CB0A-B4A2A823B226}</UniqueIdentifier>
     </Filter>
@@ -673,6 +982,30 @@
     <Filter Include="src\decompiler\managed\slots">
       <UniqueIdentifier>{8430F77D-86DA-4608-8608-4AD6FC9567D0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\decompiler\managed\walk">
+      <UniqueIdentifier>{6CEAECFE-8F9C-40A6-970F-970ACCED0AA1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\managed\closures">
+      <UniqueIdentifier>{F87C5996-4A6C-48FD-B34E-3894ADF59EB4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\managed\idioms">
+      <UniqueIdentifier>{F692D260-A9E4-41B5-BC5D-0572B62676BF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\managed\machines">
+      <UniqueIdentifier>{DE8BED1D-BC44-4CFA-B3FE-172B90B86F80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\managed\strings">
+      <UniqueIdentifier>{69D7D8A9-67D5-4852-8E85-921F91B10DA0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\managed\attributes">
+      <UniqueIdentifier>{75CDF115-2D2A-448D-A152-81F02FCD403C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\managed\filters">
+      <UniqueIdentifier>{A267421B-8803-482A-88D4-ECF7F6298EE3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\managed\corpus">
+      <UniqueIdentifier>{3E7C1A52-94B1-4D6F-A0C8-5B2E91D47F03}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler\managed\stack">
       <UniqueIdentifier>{F47F700D-4DCA-447E-9CD5-CEC07ED536E4}</UniqueIdentifier>
     </Filter>
@@ -687,6 +1020,96 @@
     </Filter>
     <Filter Include="src\decompiler\managed\types">
       <UniqueIdentifier>{A43535C0-2207-4341-BFBC-13D7C65F8C2F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\java">
+      <UniqueIdentifier>{ED03402A-A034-4E36-91E9-67AF22E4B072}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\jvm">
+      <UniqueIdentifier>{FFA7DDB3-26DD-47BB-9EE0-B2FB57F6A4FA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\java\model">
+      <UniqueIdentifier>{483F77C3-3F32-4ACC-B4B0-30AE536C8E8E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\java\types">
+      <UniqueIdentifier>{C4260955-497C-4F8D-9D90-3BDA6418DBB0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\java\flow">
+      <UniqueIdentifier>{69B098F6-D0C1-4741-8F7A-F591F4A50D9B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\java\webs">
+      <UniqueIdentifier>{AC8A4429-F24C-41C5-B96A-F37836DFC4DC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\java\simplify">
+      <UniqueIdentifier>{F988C56A-282D-4C62-91D5-D6E4F0DBA483}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\java\regions">
+      <UniqueIdentifier>{88C811B2-C545-4CEB-A0A0-F3E1ADBEBC4F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\java\structure">
+      <UniqueIdentifier>{76FFB4A1-994C-454F-9A06-6B6D9CABB2FF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\java\typing">
+      <UniqueIdentifier>{83CAEFF6-D2EC-420F-939C-E23C69126C5E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\java\sink">
+      <UniqueIdentifier>{FF2010C4-161F-43EB-9942-132FE4617D94}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\java\expressions">
+      <UniqueIdentifier>{31D08C40-ADFE-4068-9987-315AD7AACC4F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\java\statements">
+      <UniqueIdentifier>{7496A4A9-936B-4899-B499-06A70C826FED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\java\refine">
+      <UniqueIdentifier>{425F0FA9-A12E-4A9C-86AE-72469D0C5EA2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\java\pipeline">
+      <UniqueIdentifier>{3DFABC29-F5B3-463D-98B7-20E66BFFBB35}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\jvm\attributes">
+      <UniqueIdentifier>{85E3EBCA-21C0-4123-9E9B-BE1F41CFE938}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\jvm\members">
+      <UniqueIdentifier>{8696E20B-22FA-4A65-9E37-E2E6070746D5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\jvm\stack">
+      <UniqueIdentifier>{75CBF638-8011-421B-AFCF-40920FC83A2A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\jvm\lambdas">
+      <UniqueIdentifier>{01A5AB57-E230-4DC1-9C47-F56E21CEA3DA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\jvm\body">
+      <UniqueIdentifier>{65D2BB9B-34FD-4763-9418-B8B35CC3A39B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\jvm\classes">
+      <UniqueIdentifier>{A025D943-511A-40A4-A9A8-8E9A6B6C9CEA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\jvm\entry">
+      <UniqueIdentifier>{72E1447A-2F18-47B8-A331-A705A0D5AE55}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\dalvik">
+      <UniqueIdentifier>{1FF22753-1801-4326-8279-B9A8251A2633}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\java\headers">
+      <UniqueIdentifier>{CDA6D689-3456-4393-A355-44C1DC7FF9F1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\dalvik\context">
+      <UniqueIdentifier>{785B3297-08C0-46AA-92E6-F5A115DA0EE4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\dalvik\debug">
+      <UniqueIdentifier>{6134A806-3E3A-463D-90CC-0248A160D8E3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\dalvik\lift">
+      <UniqueIdentifier>{946FB712-E4CC-4AD1-8FED-2A74E06C47E6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\dalvik\body">
+      <UniqueIdentifier>{16B1674B-65EF-4AD3-AC0B-6E7BCC4AA24A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\dalvik\classes">
+      <UniqueIdentifier>{1E6889A7-6225-4F56-9C69-2B54DAFAB72B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\dalvik\entry">
+      <UniqueIdentifier>{D1860CE2-3A4E-42AA-8730-AEB9060BA711}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\decompiler\emit">
       <UniqueIdentifier>{FD1BA565-D757-2786-B20C-730258751F07}</UniqueIdentifier>
@@ -868,8 +1291,68 @@
     <Filter Include="src\decompiler\lift\arm64\lifter">
       <UniqueIdentifier>{A074766E-FB22-4DCF-BAF6-081CBEB66702}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\decompiler\lift\x86_16">
+      <UniqueIdentifier>{3F4313CD-F938-464D-B6B4-29CE91EF0DA9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\wasm">
+      <UniqueIdentifier>{81BF0CB7-A024-480A-A9A7-01A0ADFC39EE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\wasm\stack">
+      <UniqueIdentifier>{328F52E9-E6F0-48CF-8996-DCE94E88EE4E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\wasm\lifter">
+      <UniqueIdentifier>{0E63216A-76ED-45BE-B803-3EC8FCDE7D05}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\wasm\intrinsics">
+      <UniqueIdentifier>{6442AFB4-9E72-44D2-9BA7-737F3265BF77}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\x86_16\services">
+      <UniqueIdentifier>{AF16E5DA-9425-402C-8E39-EE67B2EE7C81}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\x86_16\machine">
+      <UniqueIdentifier>{82D76F33-FDF0-4889-B32D-43A10A5A699A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\x86_16\lifter">
+      <UniqueIdentifier>{01257575-CF73-4773-B90C-BB7905515930}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\x86_16\tests">
+      <UniqueIdentifier>{24D4AB0E-C9CA-407B-8D6F-7E0ECDABC1FD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler\lift\arm64\vectors">
       <UniqueIdentifier>{23B51977-05AF-46FF-BC95-54C86A470A10}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\ppc">
+      <UniqueIdentifier>{9D3C6E41-7A52-4F0B-B8E2-3C1D5A6F7E90}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\ppc\callees">
+      <UniqueIdentifier>{BAC85739-9E78-417D-8471-51252C81495F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\ppc\effects">
+      <UniqueIdentifier>{60C59C4D-E692-4070-9E2C-6EC8BE0785CA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\ppc\machine">
+      <UniqueIdentifier>{79313F02-8F5D-4DDD-8E0F-568521932777}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\ppc\lifter">
+      <UniqueIdentifier>{18BB2155-B51E-442B-852C-7366808BB8EA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\ppc\vectors">
+      <UniqueIdentifier>{4EDE5F7C-CFAB-4C3A-9B20-FB03D373B530}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\arm64\neon">
+      <UniqueIdentifier>{ADFE64AC-B297-433B-A586-4DF64EDF5AE1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\arm64\canary">
+      <UniqueIdentifier>{479D944F-3239-47A1-8942-799BD21B1200}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\arm64\abi">
+      <UniqueIdentifier>{76D8E91E-5735-4E84-B722-0A74B1BE182A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\arm64\joins">
+      <UniqueIdentifier>{E33A6EBE-9426-4BCB-8693-3F1E07B98645}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\emit\neon">
+      <UniqueIdentifier>{A17179C0-62C7-4DF1-8A22-E7146031E3B2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\decompiler\lift\global_reloads">
       <UniqueIdentifier>{4C2B9E71-0D3A-4F68-8B15-6E7A2D9C3F05}</UniqueIdentifier>
@@ -997,6 +1480,12 @@
     <Filter Include="src\host\idadump">
       <UniqueIdentifier>{9A7ADC62-E357-4910-8EA8-4C1E5C2AF203}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\isa_lines">
+      <UniqueIdentifier>{BC4D4EB3-CEF1-47CA-929C-FAE2A7670CD5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\analysis\idatests">
+      <UniqueIdentifier>{93D43E9E-2122-4673-B332-2A4870371A4C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\tools\analysis\idadb">
       <UniqueIdentifier>{E8476F1A-FD7B-40FD-A66C-EF3173537EDF}</UniqueIdentifier>
     </Filter>
@@ -1008,6 +1497,54 @@
     </Filter>
     <Filter Include="src\loader\crash\testing">
       <UniqueIdentifier>{9DF61BF5-8202-4EBD-B0F7-9A100E5A66CD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\crash\view">
+      <UniqueIdentifier>{A703F0BF-5555-4510-A026-784A493C2076}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\crash\splice">
+      <UniqueIdentifier>{87708602-3E7D-494F-8FD4-721B69A8E74A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\crash\pdb">
+      <UniqueIdentifier>{6F245930-5E32-48F8-ACA3-EB1ECD0D7434}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\crash\vectors">
+      <UniqueIdentifier>{65DC4192-34FE-4700-9C66-CF13D1B58BC1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\crash\checks">
+      <UniqueIdentifier>{91C0DE97-6DED-4F61-AC6B-0EE7A7D6B5C4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\crash\unwind">
+      <UniqueIdentifier>{D2BB0201-4259-4BBD-9976-70214643A0FB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\crash\unwind\state">
+      <UniqueIdentifier>{65E0EE3D-2750-4F90-A431-1205E54F9557}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\crash\unwind\pe">
+      <UniqueIdentifier>{C33B1902-0489-4F14-A2DD-ADB90AA21BA7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\crash\unwind\arm64">
+      <UniqueIdentifier>{D83F5C8F-846C-4B56-84B7-0980D9946943}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\crash\unwind\cfi">
+      <UniqueIdentifier>{F1FE5245-E32F-4665-89C9-617161DA5935}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\crash\unwind\walk">
+      <UniqueIdentifier>{70A2F4DF-32D2-414D-B695-4CA0A9338837}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\core\symbols">
+      <UniqueIdentifier>{A495B837-C94C-4569-A306-1AFAF8451DCC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\core\disk">
+      <UniqueIdentifier>{F7F4B7BB-4C87-4696-A4DE-90909F70432A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\core\vectors">
+      <UniqueIdentifier>{88CF6758-9924-4A37-8A17-A55198D30342}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\minidump\disk">
+      <UniqueIdentifier>{AD458056-59DB-4DB6-81DE-6E51609559B8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\minidump\vectors">
+      <UniqueIdentifier>{2AA3BCF4-C426-4E5A-968D-5F48123D8AE5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\loader\minidump">
       <UniqueIdentifier>{FC338EF1-C33F-43C9-8021-DF58E0F08DC5}</UniqueIdentifier>
@@ -1060,6 +1597,36 @@
     <Filter Include="src\loader\firmware\tests">
       <UniqueIdentifier>{76F981A3-E867-4B71-91AC-0FF9614C7CF0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\firmware\vectors">
+      <UniqueIdentifier>{FD034ADD-0AFB-46A8-94F8-75C18B474E18}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\firmware\images">
+      <UniqueIdentifier>{A5B92FC8-9EF5-4C05-AA58-EB1229E2B264}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\amiga">
+      <UniqueIdentifier>{97DF3F4F-0B6E-4B9C-9B47-FC63DBD27FF9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\amiga\hunk">
+      <UniqueIdentifier>{8C99AC04-25D9-4B56-A269-957E0C67DC1A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\atari">
+      <UniqueIdentifier>{A971D2BF-E354-4913-938E-E0E4B4BEB638}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\atari\prg">
+      <UniqueIdentifier>{49DDE0A5-A0EC-4C56-9583-BE69CD953E64}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\sega">
+      <UniqueIdentifier>{C233232B-2D93-4A31-A824-E09650FCD434}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\sega\genesis">
+      <UniqueIdentifier>{4D2B6DC4-3E48-487A-BAD4-8BB79CC45CA8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\espressif">
+      <UniqueIdentifier>{E652F77F-5773-4903-AE7F-A2DE9121E9BA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\espressif\image">
+      <UniqueIdentifier>{C056D38B-D403-4EA5-B79B-B8308313246A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\tools\raw">
       <UniqueIdentifier>{D5390EA8-BBB7-449E-B2B8-186AD197EF02}</UniqueIdentifier>
     </Filter>
@@ -1081,14 +1648,50 @@
     <Filter Include="src\loader\dos\ne">
       <UniqueIdentifier>{A767705B-4608-466F-8E1F-80707F21229F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\dos\resources">
+      <UniqueIdentifier>{3C8E1F52-7A4D-4B19-9E26-5D0B8C71A4E3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dos\netest">
+      <UniqueIdentifier>{B71F94D6-2E3A-4C85-A0D7-91C4F6E2B358}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\dos\le">
       <UniqueIdentifier>{63060C14-CD45-437C-801F-166921DB09CB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dos\exepack">
+      <UniqueIdentifier>{B729F071-3694-4F40-9596-79916B778D32}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dos\fixups">
+      <UniqueIdentifier>{1A151BDC-9302-48FC-9236-DD9F8BB4F315}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dos\letest">
+      <UniqueIdentifier>{07DC9E87-94DE-419F-9098-016157F1438B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\loader\dos\detect">
       <UniqueIdentifier>{0571648C-F6ED-42AB-B075-C3240CDEA2BF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\loader\dos\tests">
       <UniqueIdentifier>{82FB96C5-AA78-4B35-9838-43D812787579}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\real">
+      <UniqueIdentifier>{327F290F-6B29-4C92-9A1C-F42036766390}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\real\state">
+      <UniqueIdentifier>{3406F41B-55F9-4D08-BBB0-1404E03BAD49}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\real\lookup">
+      <UniqueIdentifier>{E77127E9-CCF2-487D-8E0C-16DB16D4AB2C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\real\walk">
+      <UniqueIdentifier>{257E1B75-749A-4FDE-A145-941994579CF6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\real\tests">
+      <UniqueIdentifier>{C41F6E83-2D7A-4B95-8E30-F6A9D21B57C4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\real\tables">
+      <UniqueIdentifier>{B5ABEA40-6052-494E-983F-4658944ED804}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\real\pointers">
+      <UniqueIdentifier>{77E319EB-613D-4207-896B-B400290E1032}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\analysis\interrupts">
       <UniqueIdentifier>{DCCB19D6-4206-4451-957C-089BC81CF795}</UniqueIdentifier>
@@ -1128,6 +1731,9 @@
     </Filter>
     <Filter Include="src\base\reals">
       <UniqueIdentifier>{AE1AEE9B-4399-43F8-893D-60B5E8B43BEC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\extended">
+      <UniqueIdentifier>{5C3E8A71-2B94-4F0D-9E6A-71D4C2B8A039}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\cil">
       <UniqueIdentifier>{EA15C3C5-C65E-469A-9F16-83354E1B0859}</UniqueIdentifier>
@@ -1170,6 +1776,12 @@
     </Filter>
     <Filter Include="src\loader\clr\names">
       <UniqueIdentifier>{A19C3EE3-1FA9-4690-88C7-95F579D52FA8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\clr\references">
+      <UniqueIdentifier>{1D11D394-6AE4-4AF9-8391-526C3B033AE5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\clr\debug">
+      <UniqueIdentifier>{ABBDF9CF-F0BD-4F12-88C6-4A75B3D2BD26}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\loader\jvm">
       <UniqueIdentifier>{4721671A-D95A-4805-AE41-21EA27091A82}</UniqueIdentifier>
@@ -1342,6 +1954,9 @@
     <Filter Include="src\ui\listing\machine">
       <UniqueIdentifier>{6D134AF3-8029-4D73-97CD-C56DC45E82C0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\listing\real">
+      <UniqueIdentifier>{3E8B1C74-52D9-4A6F-B0E2-91C7D4F5A836}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\listing\rows">
       <UniqueIdentifier>{A12E1ACA-D684-1911-5580-AA98F7BC440E}</UniqueIdentifier>
     </Filter>
@@ -1357,8 +1972,14 @@
     <Filter Include="src\ui\panels\browser">
       <UniqueIdentifier>{1B7BA41A-572A-1C1E-9478-AB5FA9CFB258}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\panels\classtree">
+      <UniqueIdentifier>{3D7E91C4-58A2-4F0B-9C6E-2B71D4A8E5F3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\panels\inspector">
       <UniqueIdentifier>{7FC2A5E5-2979-2B6B-0384-504386F460FF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\panels\dump">
+      <UniqueIdentifier>{3E8B1D52-7A64-4C0F-9B27-D51A6E03C8F4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ui\panels\manifold">
       <UniqueIdentifier>{89F6D0AE-957A-4C16-A1A4-BF68EA5A0862}</UniqueIdentifier>
@@ -1474,6 +2095,9 @@
     <Filter Include="src\ui\tools\analysis\structs">
       <UniqueIdentifier>{7B1B0869-E27E-48C9-80D8-A1690D7550CC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\tools\analysis\headers">
+      <UniqueIdentifier>{3409495A-04E2-46B3-A412-39DB9D2D8580}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\tools\editing">
       <UniqueIdentifier>{2466E837-AEB7-3DBD-21A3-8E7180592442}</UniqueIdentifier>
     </Filter>
@@ -1519,6 +2143,9 @@
     <Filter Include="src\ui\views\headers">
       <UniqueIdentifier>{FC8C4507-226C-E16D-D89C-4B3BDF3C59FC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\views\dosheaders">
+      <UniqueIdentifier>{A7D2E914-6B3C-4F85-9E1A-5C08B7F3D261}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\views\hex">
       <UniqueIdentifier>{EBA5A1FB-C332-383A-2F09-1E52EC7FFB5D}</UniqueIdentifier>
     </Filter>
@@ -1536,6 +2163,12 @@
     </Filter>
     <Filter Include="src\x86\assembler">
       <UniqueIdentifier>{DD9648C7-A033-70FB-E9CD-D006CE617DC2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\x86\assembler16">
+      <UniqueIdentifier>{3F1C8A52-7D4E-4B9A-A6C1-5E2D90B7F431}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\x86\assembler16_tests">
+      <UniqueIdentifier>{B86E2D1A-4C07-4F35-9E8B-0A7D3C5F92E6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\x86\decoder">
       <UniqueIdentifier>{66DF9CE3-E8DB-484F-B848-2BA0221A4C55}</UniqueIdentifier>
@@ -1577,6 +2210,24 @@
     </ClCompile>
     <ClCompile Include="src\analysis\graph\graph.cpp">
       <Filter>src\analysis\graph</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\real\state\state.cpp">
+      <Filter>src\analysis\real\state</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\real\lookup\lookup.cpp">
+      <Filter>src\analysis\real\lookup</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\real\walk\walk.cpp">
+      <Filter>src\analysis\real\walk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\real\tests\tests.cpp">
+      <Filter>src\analysis\real\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\real\tables\tables.cpp">
+      <Filter>src\analysis\real\tables</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\real\pointers\pointers.cpp">
+      <Filter>src\analysis\real\pointers</Filter>
     </ClCompile>
     <ClCompile Include="src\analysis\interrupts\interrupts.cpp">
       <Filter>src\analysis\interrupts</Filter>
@@ -1620,14 +2271,98 @@
     <ClCompile Include="src\wasm\tests\tests.cpp">
       <Filter>src\wasm\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\typelib\pool\pool.cpp">
+      <Filter>src\typelib\pool</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\lexer\lexer.cpp">
+      <Filter>src\typelib\lexer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\targets\targets.cpp">
+      <Filter>src\typelib\targets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\report\report.cpp">
+      <Filter>src\typelib\report</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\numbers\numbers.cpp">
+      <Filter>src\typelib\numbers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\paths\paths.cpp">
+      <Filter>src\typelib\paths</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\preprocess\preprocess.cpp">
+      <Filter>src\typelib\preprocess</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\macros\macros.cpp">
+      <Filter>src\typelib\macros</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\conditions\conditions.cpp">
+      <Filter>src\typelib\conditions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\store\store.cpp">
+      <Filter>src\typelib\store</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\layout\layout.cpp">
+      <Filter>src\typelib\layout</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\parser\parser.cpp">
+      <Filter>src\typelib\parser</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\specifiers\specifiers.cpp">
+      <Filter>src\typelib\specifiers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\declarators\declarators.cpp">
+      <Filter>src\typelib\declarators</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\constants\constants.cpp">
+      <Filter>src\typelib\constants</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\serialize\serialize.cpp">
+      <Filter>src\typelib\serialize</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\printer\printer.cpp">
+      <Filter>src\typelib\printer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\sdk\sdk.cpp">
+      <Filter>src\typelib\sdk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\build\build.cpp">
+      <Filter>src\typelib\build</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\checks\checks.cpp">
+      <Filter>src\typelib\checks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\cases\cases.cpp">
+      <Filter>src\typelib\cases</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typelib\tests\tests.cpp">
+      <Filter>src\typelib\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\dex\dex.cpp">
       <Filter>src\loader\dex</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dexdebug\dexdebug.cpp">
+      <Filter>src\loader\dexdebug</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dexvalues\dexvalues.cpp">
+      <Filter>src\loader\dexvalues</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dexlines\dexlines.cpp">
+      <Filter>src\loader\dexlines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dexcontainer\dexcontainer.cpp">
+      <Filter>src\loader\dexcontainer</Filter>
     </ClCompile>
     <ClCompile Include="src\loader\wasm\wasm.cpp">
       <Filter>src\loader\wasm</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\wasm_text\wasm_text.cpp">
+      <Filter>src\loader\wasm_text</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\bytecode\bytecode.cpp">
       <Filter>src\host\bytecode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\dalvik\dalvik.cpp">
+      <Filter>src\host\dalvik</Filter>
     </ClCompile>
     <ClCompile Include="src\host\segmented\segmented.cpp">
       <Filter>src\host\segmented</Filter>
@@ -1635,8 +2370,20 @@
     <ClCompile Include="src\ui\listing\bytecode\bytecode.cpp">
       <Filter>src\ui\listing\bytecode</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\listing\dalvik\dalvik.cpp">
+      <Filter>src\ui\listing\dalvik</Filter>
+    </ClCompile>
     <ClCompile Include="src\analysis\mips\mips.cpp">
       <Filter>src\analysis\mips</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\noreturn\noreturn.cpp">
+      <Filter>src\analysis\noreturn</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\directories\directories.cpp">
+      <Filter>src\analysis\directories</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\tests\tests.cpp">
+      <Filter>src\analysis\tests</Filter>
     </ClCompile>
     <ClCompile Include="src\analysis\ppc\ppc.cpp">
       <Filter>src\analysis\ppc</Filter>
@@ -1709,6 +2456,171 @@
     </ClCompile>
     <ClCompile Include="src\ppc\vector\vector.cpp">
       <Filter>src\ppc\vector</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ppc\forms\forms.cpp">
+      <Filter>src\ppc\forms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ppc\integer\integer.cpp">
+      <Filter>src\ppc\integer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ppc\system\system.cpp">
+      <Filter>src\ppc\system</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ppc\lanes\lanes.cpp">
+      <Filter>src\ppc\lanes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ppc\decimal\decimal.cpp">
+      <Filter>src\ppc\decimal</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ppc\vsx\vsx.cpp">
+      <Filter>src\ppc\vsx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ppc\floating\floating.cpp">
+      <Filter>src\ppc\floating</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ppc\matrix\matrix.cpp">
+      <Filter>src\ppc\matrix</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ppc\prefixed\prefixed.cpp">
+      <Filter>src\ppc\prefixed</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\power\power.cpp">
+      <Filter>src\loader\power</Filter>
+    </ClCompile>
+    <ClCompile Include="src\isa\description\description.cpp">
+      <Filter>src\isa\description</Filter>
+    </ClCompile>
+    <ClCompile Include="src\isa\flow\flow.cpp">
+      <Filter>src\isa\flow</Filter>
+    </ClCompile>
+    <ClCompile Include="src\isa\instruction\instruction.cpp">
+      <Filter>src\isa\instruction</Filter>
+    </ClCompile>
+    <ClCompile Include="src\isa\matcher\matcher.cpp">
+      <Filter>src\isa\matcher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\isa\operands\operands.cpp">
+      <Filter>src\isa\operands</Filter>
+    </ClCompile>
+    <ClCompile Include="src\isa\printer\printer.cpp">
+      <Filter>src\isa\printer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\isa\testing\testing.cpp">
+      <Filter>src\isa\testing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\isa\tracking\tracking.cpp">
+      <Filter>src\isa\tracking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\registry\registry.cpp">
+      <Filter>src\cpus\registry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\i8051\hooks\hooks.cpp">
+      <Filter>src\cpus\i8051\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\i8051\table\table.cpp">
+      <Filter>src\cpus\i8051\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\i8051\tests\tests.cpp">
+      <Filter>src\cpus\i8051\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\avr\hooks\hooks.cpp">
+      <Filter>src\cpus\avr\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\avr\table\table.cpp">
+      <Filter>src\cpus\avr\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\avr\tests\tests.cpp">
+      <Filter>src\cpus\avr\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\m6502\hooks\hooks.cpp">
+      <Filter>src\cpus\m6502\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\m6502\table\table.cpp">
+      <Filter>src\cpus\m6502\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\m6502\tests\tests.cpp">
+      <Filter>src\cpus\m6502\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\z80\hooks\hooks.cpp">
+      <Filter>src\cpus\z80\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\z80\table\table.cpp">
+      <Filter>src\cpus\z80\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\z80\tests\tests.cpp">
+      <Filter>src\cpus\z80\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\sm83\table\table.cpp">
+      <Filter>src\cpus\sm83\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\sm83\tests\tests.cpp">
+      <Filter>src\cpus\sm83\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\msp430\hooks\hooks.cpp">
+      <Filter>src\cpus\msp430\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\msp430\table\table.cpp">
+      <Filter>src\cpus\msp430\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\msp430\tests\tests.cpp">
+      <Filter>src\cpus\msp430\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\ebpf\hooks\hooks.cpp">
+      <Filter>src\cpus\ebpf\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\ebpf\table\table.cpp">
+      <Filter>src\cpus\ebpf\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\ebpf\tests\tests.cpp">
+      <Filter>src\cpus\ebpf\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\m68k\hooks\hooks.cpp">
+      <Filter>src\cpus\m68k\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\m68k\table\table.cpp">
+      <Filter>src\cpus\m68k\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\m68k\tests\tests.cpp">
+      <Filter>src\cpus\m68k\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\superh\hooks\hooks.cpp">
+      <Filter>src\cpus\superh\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\superh\table\table.cpp">
+      <Filter>src\cpus\superh\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\superh\tests\tests.cpp">
+      <Filter>src\cpus\superh\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\sparc\hooks\hooks.cpp">
+      <Filter>src\cpus\sparc\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\sparc\table\table.cpp">
+      <Filter>src\cpus\sparc\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\sparc\tests\tests.cpp">
+      <Filter>src\cpus\sparc\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\xtensa\hooks\hooks.cpp">
+      <Filter>src\cpus\xtensa\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\xtensa\table\table.cpp">
+      <Filter>src\cpus\xtensa\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\xtensa\tests\tests.cpp">
+      <Filter>src\cpus\xtensa\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\loongarch\hooks\hooks.cpp">
+      <Filter>src\cpus\loongarch\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\loongarch\table\table.cpp">
+      <Filter>src\cpus\loongarch\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\loongarch\tests\tests.cpp">
+      <Filter>src\cpus\loongarch\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\described\described.cpp">
+      <Filter>src\analysis\described</Filter>
     </ClCompile>
     <ClCompile Include="src\riscv\decoder\decoder.cpp">
       <Filter>src\riscv\decoder</Filter>
@@ -1995,6 +2907,9 @@
     <ClCompile Include="src\debugger\target\regions\regions.cpp">
       <Filter>src\debugger\target\regions</Filter>
     </ClCompile>
+    <ClCompile Include="src\debugger\target\slots\slots.cpp">
+      <Filter>src\debugger\target\slots</Filter>
+    </ClCompile>
     <ClCompile Include="src\debugger\target\registers\registers.cpp">
       <Filter>src\debugger\target\registers</Filter>
     </ClCompile>
@@ -2100,6 +3015,30 @@
     <ClCompile Include="src\decompiler\managed\slots\slots.cpp">
       <Filter>src\decompiler\managed\slots</Filter>
     </ClCompile>
+    <ClCompile Include="src\decompiler\managed\walk\walk.cpp">
+      <Filter>src\decompiler\managed\walk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\managed\closures\closures.cpp">
+      <Filter>src\decompiler\managed\closures</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\managed\idioms\idioms.cpp">
+      <Filter>src\decompiler\managed\idioms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\managed\machines\machines.cpp">
+      <Filter>src\decompiler\managed\machines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\managed\strings\strings.cpp">
+      <Filter>src\decompiler\managed\strings</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\managed\attributes\attributes.cpp">
+      <Filter>src\decompiler\managed\attributes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\managed\filters\filters.cpp">
+      <Filter>src\decompiler\managed\filters</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\managed\corpus\corpus.cpp">
+      <Filter>src\decompiler\managed\corpus</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\managed\stack\stack.cpp">
       <Filter>src\decompiler\managed\stack</Filter>
     </ClCompile>
@@ -2114,6 +3053,87 @@
     </ClCompile>
     <ClCompile Include="src\decompiler\managed\types\types.cpp">
       <Filter>src\decompiler\managed\types</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\java\model\model.cpp">
+      <Filter>src\decompiler\java\model</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\java\types\types.cpp">
+      <Filter>src\decompiler\java\types</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\java\flow\flow.cpp">
+      <Filter>src\decompiler\java\flow</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\java\webs\webs.cpp">
+      <Filter>src\decompiler\java\webs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\java\simplify\simplify.cpp">
+      <Filter>src\decompiler\java\simplify</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\java\regions\regions.cpp">
+      <Filter>src\decompiler\java\regions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\java\structure\structure.cpp">
+      <Filter>src\decompiler\java\structure</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\java\typing\typing.cpp">
+      <Filter>src\decompiler\java\typing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\java\sink\sink.cpp">
+      <Filter>src\decompiler\java\sink</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\java\expressions\expressions.cpp">
+      <Filter>src\decompiler\java\expressions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\java\statements\statements.cpp">
+      <Filter>src\decompiler\java\statements</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\java\refine\refine.cpp">
+      <Filter>src\decompiler\java\refine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\java\pipeline\pipeline.cpp">
+      <Filter>src\decompiler\java\pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\jvm\attributes\attributes.cpp">
+      <Filter>src\decompiler\jvm\attributes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\jvm\members\members.cpp">
+      <Filter>src\decompiler\jvm\members</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\jvm\stack\stack.cpp">
+      <Filter>src\decompiler\jvm\stack</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\jvm\lambdas\lambdas.cpp">
+      <Filter>src\decompiler\jvm\lambdas</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\jvm\body\body.cpp">
+      <Filter>src\decompiler\jvm\body</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\jvm\classes\classes.cpp">
+      <Filter>src\decompiler\jvm\classes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\jvm\entry\entry.cpp">
+      <Filter>src\decompiler\jvm\entry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\java\headers\headers.cpp">
+      <Filter>src\decompiler\java\headers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\dalvik\context\context.cpp">
+      <Filter>src\decompiler\dalvik\context</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\dalvik\debug\debug.cpp">
+      <Filter>src\decompiler\dalvik\debug</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\dalvik\lift\lift.cpp">
+      <Filter>src\decompiler\dalvik\lift</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\dalvik\body\body.cpp">
+      <Filter>src\decompiler\dalvik\body</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\dalvik\classes\classes.cpp">
+      <Filter>src\decompiler\dalvik\classes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\dalvik\entry\entry.cpp">
+      <Filter>src\decompiler\dalvik\entry</Filter>
     </ClCompile>
     <ClCompile Include="src\decompiler\emit\access\access.cpp">
       <Filter>src\decompiler\emit\access</Filter>
@@ -2186,6 +3206,9 @@
     </ClCompile>
     <ClCompile Include="src\decompiler\emit\vectors\vectors.cpp">
       <Filter>src\decompiler\emit\vectors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\emit\neon\neon.cpp">
+      <Filter>src\decompiler\emit\neon</Filter>
     </ClCompile>
     <ClCompile Include="src\decompiler\lift\api_types\api_types.cpp">
       <Filter>src\decompiler\lift\api_types</Filter>
@@ -2286,8 +3309,56 @@
     <ClCompile Include="src\decompiler\lift\arm64\lifter\arm64_lifter.cpp">
       <Filter>src\decompiler\lift\arm64\lifter</Filter>
     </ClCompile>
+    <ClCompile Include="src\decompiler\lift\x86_16\services\real16_services.cpp">
+      <Filter>src\decompiler\lift\x86_16\services</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\x86_16\machine\real16_machine.cpp">
+      <Filter>src\decompiler\lift\x86_16\machine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\x86_16\lifter\real16_lifter.cpp">
+      <Filter>src\decompiler\lift\x86_16\lifter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\wasm\stack\wasm_stack.cpp">
+      <Filter>src\decompiler\wasm\stack</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\wasm\lifter\wasm_lifter.cpp">
+      <Filter>src\decompiler\wasm\lifter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\wasm\intrinsics\wasm_intrinsics.cpp">
+      <Filter>src\decompiler\wasm\intrinsics</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\x86_16\tests\real16_tests.cpp">
+      <Filter>src\decompiler\lift\x86_16\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\lift\arm64\vectors\arm64_vectors.cpp">
       <Filter>src\decompiler\lift\arm64\vectors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\ppc\callees\ppc_callees.cpp">
+      <Filter>src\decompiler\lift\ppc\callees</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\ppc\effects\ppc_effects.cpp">
+      <Filter>src\decompiler\lift\ppc\effects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\ppc\machine\ppc_machine.cpp">
+      <Filter>src\decompiler\lift\ppc\machine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\ppc\lifter\ppc_lifter.cpp">
+      <Filter>src\decompiler\lift\ppc\lifter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\ppc\vectors\ppc_vectors.cpp">
+      <Filter>src\decompiler\lift\ppc\vectors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\arm64\neon\arm64_neon.cpp">
+      <Filter>src\decompiler\lift\arm64\neon</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\arm64\canary\arm64_canary.cpp">
+      <Filter>src\decompiler\lift\arm64\canary</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\arm64\abi\arm64_abi.cpp">
+      <Filter>src\decompiler\lift\arm64\abi</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\arm64\joins\arm64_joins.cpp">
+      <Filter>src\decompiler\lift\arm64\joins</Filter>
     </ClCompile>
     <ClCompile Include="src\decompiler\lift\global_reloads\global_reloads.cpp">
       <Filter>src\decompiler\lift\global_reloads</Filter>
@@ -2361,6 +3432,9 @@
     <ClCompile Include="src\base\reals\reals.cpp">
       <Filter>src\base\reals</Filter>
     </ClCompile>
+    <ClCompile Include="src\base\extended\extended.cpp">
+      <Filter>src\base\extended</Filter>
+    </ClCompile>
     <ClCompile Include="src\cil\decoder\decoder.cpp">
       <Filter>src\cil\decoder</Filter>
     </ClCompile>
@@ -2393,6 +3467,12 @@
     </ClCompile>
     <ClCompile Include="src\loader\clr\names\names.cpp">
       <Filter>src\loader\clr\names</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\clr\references\references.cpp">
+      <Filter>src\loader\clr\references</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\clr\debug\debug.cpp">
+      <Filter>src\loader\clr\debug</Filter>
     </ClCompile>
     <ClCompile Include="src\loader\jvm\archive\archive.cpp">
       <Filter>src\loader\jvm\archive</Filter>
@@ -2505,14 +3585,65 @@
     <ClCompile Include="src\host\idadump\idadump.cpp">
       <Filter>src\host\idadump</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\isa_lines\isa_lines.cpp">
+      <Filter>src\host\isa_lines</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\tools\analysis\idadb\idadb.cpp">
       <Filter>src\ui\tools\analysis\idadb</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\analysis\idatests\idatests.cpp">
+      <Filter>src\ui\tools\analysis\idatests</Filter>
     </ClCompile>
     <ClCompile Include="src\loader\crash\image\image.cpp">
       <Filter>src\loader\crash\image</Filter>
     </ClCompile>
     <ClCompile Include="src\loader\crash\testing\testing.cpp">
       <Filter>src\loader\crash\testing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\crash\view\view.cpp">
+      <Filter>src\loader\crash\view</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\crash\splice\splice.cpp">
+      <Filter>src\loader\crash\splice</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\crash\pdb\pdb.cpp">
+      <Filter>src\loader\crash\pdb</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\crash\vectors\vectors.cpp">
+      <Filter>src\loader\crash\vectors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\crash\checks\checks.cpp">
+      <Filter>src\loader\crash\checks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\crash\unwind\state\state.cpp">
+      <Filter>src\loader\crash\unwind\state</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\crash\unwind\pe\pe.cpp">
+      <Filter>src\loader\crash\unwind\pe</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\crash\unwind\arm64\arm64.cpp">
+      <Filter>src\loader\crash\unwind\arm64</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\crash\unwind\cfi\cfi.cpp">
+      <Filter>src\loader\crash\unwind\cfi</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\crash\unwind\walk\walk.cpp">
+      <Filter>src\loader\crash\unwind\walk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\core\symbols\symbols.cpp">
+      <Filter>src\loader\core\symbols</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\core\disk\disk.cpp">
+      <Filter>src\loader\core\disk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\core\vectors\vectors.cpp">
+      <Filter>src\loader\core\vectors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\minidump\disk\disk.cpp">
+      <Filter>src\loader\minidump\disk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\minidump\vectors\vectors.cpp">
+      <Filter>src\loader\minidump\vectors</Filter>
     </ClCompile>
     <ClCompile Include="src\loader\minidump\reader\reader.cpp">
       <Filter>src\loader\minidump\reader</Filter>
@@ -2553,6 +3684,24 @@
     <ClCompile Include="src\loader\firmware\reload\reload.cpp">
       <Filter>src\loader\firmware\reload</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\firmware\vectors\vectors.cpp">
+      <Filter>src\loader\firmware\vectors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\firmware\images\images.cpp">
+      <Filter>src\loader\firmware\images</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\amiga\hunk\hunk.cpp">
+      <Filter>src\loader\amiga\hunk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\atari\prg\prg.cpp">
+      <Filter>src\loader\atari\prg</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\sega\genesis\genesis.cpp">
+      <Filter>src\loader\sega\genesis</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\espressif\image\image.cpp">
+      <Filter>src\loader\espressif\image</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\firmware\tests\tests.cpp">
       <Filter>src\loader\firmware\tests</Filter>
     </ClCompile>
@@ -2574,8 +3723,23 @@
     <ClCompile Include="src\loader\dos\ne\ne.cpp">
       <Filter>src\loader\dos\ne</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\dos\resources\resources.cpp">
+      <Filter>src\loader\dos\resources</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dos\netest\netest.cpp">
+      <Filter>src\loader\dos\netest</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\dos\le\le.cpp">
       <Filter>src\loader\dos\le</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dos\exepack\exepack.cpp">
+      <Filter>src\loader\dos\exepack</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dos\fixups\fixups.cpp">
+      <Filter>src\loader\dos\fixups</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dos\letest\letest.cpp">
+      <Filter>src\loader\dos\letest</Filter>
     </ClCompile>
     <ClCompile Include="src\loader\dos\detect\detect.cpp">
       <Filter>src\loader\dos\detect</Filter>
@@ -2658,6 +3822,9 @@
     <ClCompile Include="src\ui\listing\machine\machine.cpp">
       <Filter>src\ui\listing\machine</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\listing\real\real.cpp">
+      <Filter>src\ui\listing\real</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\listing\rows\rows.cpp">
       <Filter>src\ui\listing\rows</Filter>
     </ClCompile>
@@ -2670,8 +3837,14 @@
     <ClCompile Include="src\ui\panels\inspector\inspector.cpp">
       <Filter>src\ui\panels\inspector</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\panels\dump\dump.cpp">
+      <Filter>src\ui\panels\dump</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\panels\manifold\manifold.cpp">
       <Filter>src\ui\panels\manifold</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\panels\classtree\classtree.cpp">
+      <Filter>src\ui\panels\classtree</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\panels\output\output.cpp">
       <Filter>src\ui\panels\output</Filter>
@@ -2748,6 +3921,9 @@
     <ClCompile Include="src\ui\tools\analysis\structs\structs.cpp">
       <Filter>src\ui\tools\analysis\structs</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\tools\analysis\headers\headers.cpp">
+      <Filter>src\ui\tools\analysis\headers</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\tools\editing\emulator\emulator.cpp">
       <Filter>src\ui\tools\editing\emulator</Filter>
     </ClCompile>
@@ -2784,6 +3960,9 @@
     <ClCompile Include="src\ui\views\headers\headers.cpp">
       <Filter>src\ui\views\headers</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\views\dosheaders\dosheaders.cpp">
+      <Filter>src\ui\views\dosheaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\views\hex\hex.cpp">
       <Filter>src\ui\views\hex</Filter>
     </ClCompile>
@@ -2798,6 +3977,12 @@
     </ClCompile>
     <ClCompile Include="src\x86\assembler\assembler.cpp">
       <Filter>src\x86\assembler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\x86\assembler16\assembler16.cpp">
+      <Filter>src\x86\assembler16</Filter>
+    </ClCompile>
+    <ClCompile Include="src\x86\assembler16_tests\assembler16_tests.cpp">
+      <Filter>src\x86\assembler16_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\x86\decoder\decoder.cpp">
       <Filter>src\x86\decoder</Filter>
@@ -2839,6 +4024,24 @@
     </ClInclude>
     <ClInclude Include="src\analysis\graph\graph.h">
       <Filter>src\analysis\graph</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\real\state\state.h">
+      <Filter>src\analysis\real\state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\real\lookup\lookup.h">
+      <Filter>src\analysis\real\lookup</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\real\walk\walk.h">
+      <Filter>src\analysis\real\walk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\real\tests\tests.h">
+      <Filter>src\analysis\real\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\real\tables\tables.h">
+      <Filter>src\analysis\real\tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\real\pointers\pointers.h">
+      <Filter>src\analysis\real\pointers</Filter>
     </ClInclude>
     <ClInclude Include="src\analysis\interrupts\interrupts.h">
       <Filter>src\analysis\interrupts</Filter>
@@ -2882,14 +4085,98 @@
     <ClInclude Include="src\wasm\tests\tests.h">
       <Filter>src\wasm\tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\typelib\pool\pool.h">
+      <Filter>src\typelib\pool</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\lexer\lexer.h">
+      <Filter>src\typelib\lexer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\targets\targets.h">
+      <Filter>src\typelib\targets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\report\report.h">
+      <Filter>src\typelib\report</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\numbers\numbers.h">
+      <Filter>src\typelib\numbers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\paths\paths.h">
+      <Filter>src\typelib\paths</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\preprocess\preprocess.h">
+      <Filter>src\typelib\preprocess</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\macros\macros.h">
+      <Filter>src\typelib\macros</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\conditions\conditions.h">
+      <Filter>src\typelib\conditions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\store\store.h">
+      <Filter>src\typelib\store</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\layout\layout.h">
+      <Filter>src\typelib\layout</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\parser\parser.h">
+      <Filter>src\typelib\parser</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\specifiers\specifiers.h">
+      <Filter>src\typelib\specifiers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\declarators\declarators.h">
+      <Filter>src\typelib\declarators</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\constants\constants.h">
+      <Filter>src\typelib\constants</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\serialize\serialize.h">
+      <Filter>src\typelib\serialize</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\printer\printer.h">
+      <Filter>src\typelib\printer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\sdk\sdk.h">
+      <Filter>src\typelib\sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\build\build.h">
+      <Filter>src\typelib\build</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\checks\checks.h">
+      <Filter>src\typelib\checks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\cases\cases.h">
+      <Filter>src\typelib\cases</Filter>
+    </ClInclude>
+    <ClInclude Include="src\typelib\tests\tests.h">
+      <Filter>src\typelib\tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\loader\dex\dex.h">
       <Filter>src\loader\dex</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dexdebug\dexdebug.h">
+      <Filter>src\loader\dexdebug</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dexvalues\dexvalues.h">
+      <Filter>src\loader\dexvalues</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dexlines\dexlines.h">
+      <Filter>src\loader\dexlines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dexcontainer\dexcontainer.h">
+      <Filter>src\loader\dexcontainer</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\wasm\wasm.h">
       <Filter>src\loader\wasm</Filter>
     </ClInclude>
+    <ClInclude Include="src\loader\wasm_text\wasm_text.h">
+      <Filter>src\loader\wasm_text</Filter>
+    </ClInclude>
     <ClInclude Include="src\host\bytecode\bytecode.h">
       <Filter>src\host\bytecode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\dalvik\dalvik.h">
+      <Filter>src\host\dalvik</Filter>
     </ClInclude>
     <ClInclude Include="src\host\segmented\segmented.h">
       <Filter>src\host\segmented</Filter>
@@ -2897,8 +4184,20 @@
     <ClInclude Include="src\ui\listing\bytecode\bytecode.h">
       <Filter>src\ui\listing\bytecode</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\listing\dalvik\dalvik.h">
+      <Filter>src\ui\listing\dalvik</Filter>
+    </ClInclude>
     <ClInclude Include="src\analysis\mips\mips.h">
       <Filter>src\analysis\mips</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\noreturn\noreturn.h">
+      <Filter>src\analysis\noreturn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\directories\directories.h">
+      <Filter>src\analysis\directories</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\tests\tests.h">
+      <Filter>src\analysis\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\analysis\ppc\ppc.h">
       <Filter>src\analysis\ppc</Filter>
@@ -2971,6 +4270,171 @@
     </ClInclude>
     <ClInclude Include="src\ppc\vector\vector.h">
       <Filter>src\ppc\vector</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ppc\forms\forms.h">
+      <Filter>src\ppc\forms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ppc\integer\integer.h">
+      <Filter>src\ppc\integer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ppc\system\system.h">
+      <Filter>src\ppc\system</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ppc\lanes\lanes.h">
+      <Filter>src\ppc\lanes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ppc\decimal\decimal.h">
+      <Filter>src\ppc\decimal</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ppc\vsx\vsx.h">
+      <Filter>src\ppc\vsx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ppc\floating\floating.h">
+      <Filter>src\ppc\floating</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ppc\matrix\matrix.h">
+      <Filter>src\ppc\matrix</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ppc\prefixed\prefixed.h">
+      <Filter>src\ppc\prefixed</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\power\power.h">
+      <Filter>src\loader\power</Filter>
+    </ClInclude>
+    <ClInclude Include="src\isa\description\description.h">
+      <Filter>src\isa\description</Filter>
+    </ClInclude>
+    <ClInclude Include="src\isa\flow\flow.h">
+      <Filter>src\isa\flow</Filter>
+    </ClInclude>
+    <ClInclude Include="src\isa\instruction\instruction.h">
+      <Filter>src\isa\instruction</Filter>
+    </ClInclude>
+    <ClInclude Include="src\isa\matcher\matcher.h">
+      <Filter>src\isa\matcher</Filter>
+    </ClInclude>
+    <ClInclude Include="src\isa\operands\operands.h">
+      <Filter>src\isa\operands</Filter>
+    </ClInclude>
+    <ClInclude Include="src\isa\printer\printer.h">
+      <Filter>src\isa\printer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\isa\testing\testing.h">
+      <Filter>src\isa\testing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\isa\tracking\tracking.h">
+      <Filter>src\isa\tracking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\registry\registry.h">
+      <Filter>src\cpus\registry</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\i8051\hooks\hooks.h">
+      <Filter>src\cpus\i8051\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\i8051\table\table.h">
+      <Filter>src\cpus\i8051\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\i8051\tests\tests.h">
+      <Filter>src\cpus\i8051\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\avr\hooks\hooks.h">
+      <Filter>src\cpus\avr\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\avr\table\table.h">
+      <Filter>src\cpus\avr\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\avr\tests\tests.h">
+      <Filter>src\cpus\avr\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\m6502\hooks\hooks.h">
+      <Filter>src\cpus\m6502\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\m6502\table\table.h">
+      <Filter>src\cpus\m6502\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\m6502\tests\tests.h">
+      <Filter>src\cpus\m6502\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\z80\hooks\hooks.h">
+      <Filter>src\cpus\z80\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\z80\table\table.h">
+      <Filter>src\cpus\z80\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\z80\tests\tests.h">
+      <Filter>src\cpus\z80\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\sm83\table\table.h">
+      <Filter>src\cpus\sm83\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\sm83\tests\tests.h">
+      <Filter>src\cpus\sm83\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\msp430\hooks\hooks.h">
+      <Filter>src\cpus\msp430\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\msp430\table\table.h">
+      <Filter>src\cpus\msp430\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\msp430\tests\tests.h">
+      <Filter>src\cpus\msp430\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\ebpf\hooks\hooks.h">
+      <Filter>src\cpus\ebpf\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\ebpf\table\table.h">
+      <Filter>src\cpus\ebpf\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\ebpf\tests\tests.h">
+      <Filter>src\cpus\ebpf\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\m68k\hooks\hooks.h">
+      <Filter>src\cpus\m68k\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\m68k\table\table.h">
+      <Filter>src\cpus\m68k\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\m68k\tests\tests.h">
+      <Filter>src\cpus\m68k\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\superh\hooks\hooks.h">
+      <Filter>src\cpus\superh\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\superh\table\table.h">
+      <Filter>src\cpus\superh\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\superh\tests\tests.h">
+      <Filter>src\cpus\superh\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\sparc\hooks\hooks.h">
+      <Filter>src\cpus\sparc\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\sparc\table\table.h">
+      <Filter>src\cpus\sparc\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\sparc\tests\tests.h">
+      <Filter>src\cpus\sparc\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\xtensa\hooks\hooks.h">
+      <Filter>src\cpus\xtensa\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\xtensa\table\table.h">
+      <Filter>src\cpus\xtensa\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\xtensa\tests\tests.h">
+      <Filter>src\cpus\xtensa\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\loongarch\hooks\hooks.h">
+      <Filter>src\cpus\loongarch\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\loongarch\table\table.h">
+      <Filter>src\cpus\loongarch\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\loongarch\tests\tests.h">
+      <Filter>src\cpus\loongarch\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\described\described.h">
+      <Filter>src\analysis\described</Filter>
     </ClInclude>
     <ClInclude Include="src\riscv\decoder\decoder.h">
       <Filter>src\riscv\decoder</Filter>
@@ -3296,6 +4760,9 @@
     <ClInclude Include="src\debugger\target\regions\regions.h">
       <Filter>src\debugger\target\regions</Filter>
     </ClInclude>
+    <ClInclude Include="src\debugger\target\slots\slots.h">
+      <Filter>src\debugger\target\slots</Filter>
+    </ClInclude>
     <ClInclude Include="src\debugger\target\registers\registers.h">
       <Filter>src\debugger\target\registers</Filter>
     </ClInclude>
@@ -3407,6 +4874,30 @@
     <ClInclude Include="src\decompiler\managed\slots\slots.h">
       <Filter>src\decompiler\managed\slots</Filter>
     </ClInclude>
+    <ClInclude Include="src\decompiler\managed\walk\walk.h">
+      <Filter>src\decompiler\managed\walk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\managed\closures\closures.h">
+      <Filter>src\decompiler\managed\closures</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\managed\idioms\idioms.h">
+      <Filter>src\decompiler\managed\idioms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\managed\machines\machines.h">
+      <Filter>src\decompiler\managed\machines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\managed\strings\strings.h">
+      <Filter>src\decompiler\managed\strings</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\managed\attributes\attributes.h">
+      <Filter>src\decompiler\managed\attributes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\managed\filters\filters.h">
+      <Filter>src\decompiler\managed\filters</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\managed\corpus\corpus.h">
+      <Filter>src\decompiler\managed\corpus</Filter>
+    </ClInclude>
     <ClInclude Include="src\decompiler\managed\stack\stack.h">
       <Filter>src\decompiler\managed\stack</Filter>
     </ClInclude>
@@ -3421,6 +4912,87 @@
     </ClInclude>
     <ClInclude Include="src\decompiler\managed\types\types.h">
       <Filter>src\decompiler\managed\types</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\java\model\model.h">
+      <Filter>src\decompiler\java\model</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\java\types\types.h">
+      <Filter>src\decompiler\java\types</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\java\flow\flow.h">
+      <Filter>src\decompiler\java\flow</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\java\webs\webs.h">
+      <Filter>src\decompiler\java\webs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\java\simplify\simplify.h">
+      <Filter>src\decompiler\java\simplify</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\java\regions\regions.h">
+      <Filter>src\decompiler\java\regions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\java\structure\structure.h">
+      <Filter>src\decompiler\java\structure</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\java\typing\typing.h">
+      <Filter>src\decompiler\java\typing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\java\sink\sink.h">
+      <Filter>src\decompiler\java\sink</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\java\expressions\expressions.h">
+      <Filter>src\decompiler\java\expressions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\java\statements\statements.h">
+      <Filter>src\decompiler\java\statements</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\java\refine\refine.h">
+      <Filter>src\decompiler\java\refine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\java\pipeline\pipeline.h">
+      <Filter>src\decompiler\java\pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\jvm\attributes\attributes.h">
+      <Filter>src\decompiler\jvm\attributes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\jvm\members\members.h">
+      <Filter>src\decompiler\jvm\members</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\jvm\stack\stack.h">
+      <Filter>src\decompiler\jvm\stack</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\jvm\lambdas\lambdas.h">
+      <Filter>src\decompiler\jvm\lambdas</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\jvm\body\body.h">
+      <Filter>src\decompiler\jvm\body</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\jvm\classes\classes.h">
+      <Filter>src\decompiler\jvm\classes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\jvm\entry\entry.h">
+      <Filter>src\decompiler\jvm\entry</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\java\headers\headers.h">
+      <Filter>src\decompiler\java\headers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\dalvik\context\context.h">
+      <Filter>src\decompiler\dalvik\context</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\dalvik\debug\debug.h">
+      <Filter>src\decompiler\dalvik\debug</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\dalvik\lift\lift.h">
+      <Filter>src\decompiler\dalvik\lift</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\dalvik\body\body.h">
+      <Filter>src\decompiler\dalvik\body</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\dalvik\classes\classes.h">
+      <Filter>src\decompiler\dalvik\classes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\dalvik\entry\entry.h">
+      <Filter>src\decompiler\dalvik\entry</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\emit\access\access.h">
       <Filter>src\decompiler\emit\access</Filter>
@@ -3493,6 +5065,9 @@
     </ClInclude>
     <ClInclude Include="src\decompiler\emit\vectors\vectors.h">
       <Filter>src\decompiler\emit\vectors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\emit\neon\neon.h">
+      <Filter>src\decompiler\emit\neon</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\api_types\api_types.h">
       <Filter>src\decompiler\lift\api_types</Filter>
@@ -3593,8 +5168,56 @@
     <ClInclude Include="src\decompiler\lift\arm64\lifter\arm64_lifter.h">
       <Filter>src\decompiler\lift\arm64\lifter</Filter>
     </ClInclude>
+    <ClInclude Include="src\decompiler\lift\x86_16\services\real16_services.h">
+      <Filter>src\decompiler\lift\x86_16\services</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\x86_16\machine\real16_machine.h">
+      <Filter>src\decompiler\lift\x86_16\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\x86_16\lifter\real16_lifter.h">
+      <Filter>src\decompiler\lift\x86_16\lifter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\wasm\stack\wasm_stack.h">
+      <Filter>src\decompiler\wasm\stack</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\wasm\lifter\wasm_lifter.h">
+      <Filter>src\decompiler\wasm\lifter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\wasm\intrinsics\wasm_intrinsics.h">
+      <Filter>src\decompiler\wasm\intrinsics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\x86_16\tests\real16_tests.h">
+      <Filter>src\decompiler\lift\x86_16\tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\decompiler\lift\arm64\vectors\arm64_vectors.h">
       <Filter>src\decompiler\lift\arm64\vectors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\ppc\callees\ppc_callees.h">
+      <Filter>src\decompiler\lift\ppc\callees</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\ppc\effects\ppc_effects.h">
+      <Filter>src\decompiler\lift\ppc\effects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\ppc\machine\ppc_machine.h">
+      <Filter>src\decompiler\lift\ppc\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\ppc\lifter\ppc_lifter.h">
+      <Filter>src\decompiler\lift\ppc\lifter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\ppc\vectors\ppc_vectors.h">
+      <Filter>src\decompiler\lift\ppc\vectors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\arm64\neon\arm64_neon.h">
+      <Filter>src\decompiler\lift\arm64\neon</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\arm64\canary\arm64_canary.h">
+      <Filter>src\decompiler\lift\arm64\canary</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\arm64\abi\arm64_abi.h">
+      <Filter>src\decompiler\lift\arm64\abi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\arm64\joins\arm64_joins.h">
+      <Filter>src\decompiler\lift\arm64\joins</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\global_reloads\global_reloads.h">
       <Filter>src\decompiler\lift\global_reloads</Filter>
@@ -3677,6 +5300,9 @@
     <ClInclude Include="src\base\reals\reals.h">
       <Filter>src\base\reals</Filter>
     </ClInclude>
+    <ClInclude Include="src\base\extended\extended.h">
+      <Filter>src\base\extended</Filter>
+    </ClInclude>
     <ClInclude Include="src\cil\decoder\decoder.h">
       <Filter>src\cil\decoder</Filter>
     </ClInclude>
@@ -3709,6 +5335,12 @@
     </ClInclude>
     <ClInclude Include="src\loader\clr\names\names.h">
       <Filter>src\loader\clr\names</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\clr\references\references.h">
+      <Filter>src\loader\clr\references</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\clr\debug\debug.h">
+      <Filter>src\loader\clr\debug</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\jvm\archive\archive.h">
       <Filter>src\loader\jvm\archive</Filter>
@@ -3824,14 +5456,65 @@
     <ClInclude Include="src\host\idadump\idadump.h">
       <Filter>src\host\idadump</Filter>
     </ClInclude>
+    <ClInclude Include="src\host\isa_lines\isa_lines.h">
+      <Filter>src\host\isa_lines</Filter>
+    </ClInclude>
     <ClInclude Include="src\ui\tools\analysis\idadb\idadb.h">
       <Filter>src\ui\tools\analysis\idadb</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\analysis\idatests\idatests.h">
+      <Filter>src\ui\tools\analysis\idatests</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\crash\image\image.h">
       <Filter>src\loader\crash\image</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\crash\testing\testing.h">
       <Filter>src\loader\crash\testing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\crash\view\view.h">
+      <Filter>src\loader\crash\view</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\crash\splice\splice.h">
+      <Filter>src\loader\crash\splice</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\crash\pdb\pdb.h">
+      <Filter>src\loader\crash\pdb</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\crash\vectors\vectors.h">
+      <Filter>src\loader\crash\vectors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\crash\checks\checks.h">
+      <Filter>src\loader\crash\checks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\crash\unwind\state\state.h">
+      <Filter>src\loader\crash\unwind\state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\crash\unwind\pe\pe.h">
+      <Filter>src\loader\crash\unwind\pe</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\crash\unwind\arm64\arm64.h">
+      <Filter>src\loader\crash\unwind\arm64</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\crash\unwind\cfi\cfi.h">
+      <Filter>src\loader\crash\unwind\cfi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\crash\unwind\walk\walk.h">
+      <Filter>src\loader\crash\unwind\walk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\core\symbols\symbols.h">
+      <Filter>src\loader\core\symbols</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\core\disk\disk.h">
+      <Filter>src\loader\core\disk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\core\vectors\vectors.h">
+      <Filter>src\loader\core\vectors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\minidump\disk\disk.h">
+      <Filter>src\loader\minidump\disk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\minidump\vectors\vectors.h">
+      <Filter>src\loader\minidump\vectors</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\minidump\reader\reader.h">
       <Filter>src\loader\minidump\reader</Filter>
@@ -3872,6 +5555,24 @@
     <ClInclude Include="src\loader\firmware\reload\reload.h">
       <Filter>src\loader\firmware\reload</Filter>
     </ClInclude>
+    <ClInclude Include="src\loader\firmware\vectors\vectors.h">
+      <Filter>src\loader\firmware\vectors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\firmware\images\images.h">
+      <Filter>src\loader\firmware\images</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\amiga\hunk\hunk.h">
+      <Filter>src\loader\amiga\hunk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\atari\prg\prg.h">
+      <Filter>src\loader\atari\prg</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\sega\genesis\genesis.h">
+      <Filter>src\loader\sega\genesis</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\espressif\image\image.h">
+      <Filter>src\loader\espressif\image</Filter>
+    </ClInclude>
     <ClInclude Include="src\loader\firmware\tests\tests.h">
       <Filter>src\loader\firmware\tests</Filter>
     </ClInclude>
@@ -3893,8 +5594,23 @@
     <ClInclude Include="src\loader\dos\ne\ne.h">
       <Filter>src\loader\dos\ne</Filter>
     </ClInclude>
+    <ClInclude Include="src\loader\dos\resources\resources.h">
+      <Filter>src\loader\dos\resources</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dos\netest\netest.h">
+      <Filter>src\loader\dos\netest</Filter>
+    </ClInclude>
     <ClInclude Include="src\loader\dos\le\le.h">
       <Filter>src\loader\dos\le</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dos\exepack\exepack.h">
+      <Filter>src\loader\dos\exepack</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dos\fixups\fixups.h">
+      <Filter>src\loader\dos\fixups</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dos\letest\letest.h">
+      <Filter>src\loader\dos\letest</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\dos\detect\detect.h">
       <Filter>src\loader\dos\detect</Filter>
@@ -3995,6 +5711,9 @@
     <ClInclude Include="src\ui\listing\machine\machine.h">
       <Filter>src\ui\listing\machine</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\listing\real\real.h">
+      <Filter>src\ui\listing\real</Filter>
+    </ClInclude>
     <ClInclude Include="src\ui\listing\rows\rows.h">
       <Filter>src\ui\listing\rows</Filter>
     </ClInclude>
@@ -4010,8 +5729,14 @@
     <ClInclude Include="src\ui\panels\inspector\inspector.h">
       <Filter>src\ui\panels\inspector</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\panels\dump\dump.h">
+      <Filter>src\ui\panels\dump</Filter>
+    </ClInclude>
     <ClInclude Include="src\ui\panels\manifold\manifold.h">
       <Filter>src\ui\panels\manifold</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\panels\classtree\classtree.h">
+      <Filter>src\ui\panels\classtree</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\panels\output\output.h">
       <Filter>src\ui\panels\output</Filter>
@@ -4100,6 +5825,9 @@
     <ClInclude Include="src\ui\tools\analysis\structs\structs.h">
       <Filter>src\ui\tools\analysis\structs</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\tools\analysis\headers\headers.h">
+      <Filter>src\ui\tools\analysis\headers</Filter>
+    </ClInclude>
     <ClInclude Include="src\ui\tools\editing\emulator\emulator.h">
       <Filter>src\ui\tools\editing\emulator</Filter>
     </ClInclude>
@@ -4136,6 +5864,9 @@
     <ClInclude Include="src\ui\views\headers\headers.h">
       <Filter>src\ui\views\headers</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\views\dosheaders\dosheaders.h">
+      <Filter>src\ui\views\dosheaders</Filter>
+    </ClInclude>
     <ClInclude Include="src\ui\views\hex\hex.h">
       <Filter>src\ui\views\hex</Filter>
     </ClInclude>
@@ -4150,6 +5881,12 @@
     </ClInclude>
     <ClInclude Include="src\x86\assembler\assembler.h">
       <Filter>src\x86\assembler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\x86\assembler16\assembler16.h">
+      <Filter>src\x86\assembler16</Filter>
+    </ClInclude>
+    <ClInclude Include="src\x86\assembler16_tests\assembler16_tests.h">
+      <Filter>src\x86\assembler16_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\x86\decoder\decoder.h">
       <Filter>src\x86\decoder</Filter>

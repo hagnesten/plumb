@@ -5,6 +5,7 @@
 #include "loader/binary/binary.h"
 #include "x86/instruction/instruction.h"
 #include "arm64/instruction/instruction.h"
+#include "analysis/real/state/state.h"
 
 namespace analysis {
 
@@ -36,6 +37,7 @@ namespace analysis {
 		ADDRESS,
 		POINTER,
 		TABLE,
+		DIRECTORY,
 
 	};
 
@@ -45,6 +47,9 @@ namespace analysis {
 		TABLE_BASED,
 		POINTERS,
 		SCALED,
+		SEGMENT_RELATIVE,
+		STUBS,
+		SPLIT,
 
 	};
 
@@ -92,8 +97,21 @@ namespace analysis {
 		uint32_t target = 0;
 		uint32_t source = 0;
 		ref type = ref::CALL;
+		uint8_t high [ 3 ] = { };
 
 	};
+
+	struct ref_span {
+
+		uint64_t address = 0;
+		uint64_t size = 0;
+		uint64_t offset = 0;
+
+	};
+
+	constexpr uint64_t ref_offset_limit = 1ull << 44;
+
+	constexpr uint64_t ref_empty_extent = 1ull << 32;
 
 	struct jump_table {
 
@@ -135,6 +153,7 @@ namespace analysis {
 		uint64_t* labels = nullptr;
 		uint64_t* thumb = nullptr;
 		uint64_t* data = nullptr;
+		uint64_t* modes [ 2 ] = { };
 		uint32_t* start_rank = nullptr;
 		uint32_t* label_rank = nullptr;
 		uint64_t words = 0;
@@ -225,11 +244,29 @@ namespace analysis {
 
 		void refs_to ( uint64_t target, int32_t& first, int32_t& count ) const;
 
+		void plan_spans ( const loader::binary& source );
+
+		bool wide_refs ( ) const;
+
+		bool ref_offset ( uint64_t address, uint64_t& offset ) const;
+
+		uint64_t ref_address ( uint64_t offset ) const;
+
+		uint64_t ref_target ( const xref& item ) const;
+
+		uint64_t ref_source ( const xref& item ) const;
+
+		bool make_ref ( uint64_t target, uint64_t source, ref type, xref& out ) const;
+
+		uint64_t image_base_at ( uint64_t address ) const;
+
 		bool decode ( uint64_t address, x86::instruction& out ) const;
 
 		bool decode_arm ( uint64_t address, arm64::instruction& out ) const;
 
 		bool flow_at ( uint64_t address, flow_step& out ) const;
+
+		bool call_returns ( uint64_t address ) const;
 
 		bool risc ( ) const;
 
@@ -238,6 +275,7 @@ namespace analysis {
 		bool managed ( ) const;
 
 		const loader::binary* file = nullptr;
+		database* il_part = nullptr;
 		bool long_mode = true;
 		bool sixteen = false;
 		bool arm = false;
@@ -246,23 +284,27 @@ namespace analysis {
 		bool release6 = false;
 		uint8_t xlen = 32;
 		uint64_t gp = 0;
+		uint64_t gp2 = 0;
 		uint64_t got_low = 0;
 		uint64_t got_high = 0;
 		bool ready = false;
 		double seconds = 0.0;
 		int32_t threads = 1;
+		int32_t thread_limit = 0;
 		uint64_t decoded = 0;
 		uint64_t code_bytes = 0;
 		base::list < code_map > maps;
 		base::list < function_info > functions;
 		base::list < chunk_info > chunks;
 		base::list < xref > refs;
+		base::list < ref_span > spans;
 		base::list < jump_table > tables;
 		base::list < base::text > names;
 		base::list < class_info > classes;
 		base::list < base::text > class_bases;
 		base::list < virtual_slot > virtuals;
 		base::list < uint64_t > stops;
+		base::list < real_assume > real;
 		bytecode_state* code_state = nullptr;
 
 	};
@@ -270,6 +312,12 @@ namespace analysis {
 	bool is_noreturn_name ( const wchar_t* name );
 
 	const wchar_t* ref_name ( ref type );
+
+	uint64_t ref_target_offset ( const xref& item );
+
+	uint64_t ref_source_offset ( const xref& item );
+
+	void ref_pack ( xref& item, uint64_t target, uint64_t source );
 
 	bool table_entry ( const loader::binary& file, const jump_table& table, uint32_t index, uint64_t& target );
 

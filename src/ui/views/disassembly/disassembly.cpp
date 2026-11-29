@@ -6,6 +6,14 @@
 
 void ui::app::draw_listing ( math::rect area ) {
 
+	if ( remarks_dirty && file.loaded ( ) ) {
+
+		remarks_dirty = false;
+		build_listing ( );
+		now->cursor_row = row_of ( now->cursor_address );
+
+	}
+
 	render::canvas& c = canvas;
 	float row_h = metric::code_row;
 	float adv = c.measure ( L"0000000000", render::font::MONO ) * 0.1f;

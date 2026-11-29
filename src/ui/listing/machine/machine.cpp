@@ -217,6 +217,9 @@ void ui::format_machine ( const analysis::machine_ins& ins, token_line& line, co
 		int32_t size = machine_operand ( ins, i, text, 200, label, word, target );
 		bool bytecode = ins.cpu == analysis::isa::DALVIK || ins.cpu == analysis::isa::WASM;
 
+		if ( label && ins.cpu == analysis::isa::PPC && ins.control == x86::flow::CALL && ins.direct && ins.target && ins.target != target )
+			target = ins.target;
+
 		if ( label ) {
 
 			wchar_t symbol [ 200 ];

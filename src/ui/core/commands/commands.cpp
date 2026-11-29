@@ -109,7 +109,8 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Export names for Ghidra (.py)", L"" },
 	{ L"Import names from a map file, IDA or Ghidra", L"" },
 	{ L"Export structures as a C header", L"" },
-	{ L"Load as raw\x2026", L"" }
+	{ L"Load as raw\x2026", L"" },
+	{ L"Load C header\x2026", L"" }
 };
 
 const wchar_t* ui::command_label ( command action ) {
@@ -214,6 +215,7 @@ bool ui::app::enabled ( command action ) const {
 		case command::EXPORT_IDC:
 		case command::EXPORT_GHIDRA:
 		case command::IMPORT_NAMES:
+		case command::LOAD_HEADER:
 			return has;
 
 		case command::EXPORT_STRUCTS:
@@ -732,6 +734,29 @@ void ui::app::run ( command action ) {
 
 		}
 
+		case command::LOAD_HEADER: {
+
+			const wchar_t* path = file.path.get ( );
+			int32_t cut = -1;
+			base::writer folder;
+
+			for ( int32_t i = 0; path [ i ]; i++ ) {
+
+				if ( path [ i ] == L'\\' || path [ i ] == L'/' )
+					cut = i;
+
+			}
+
+			for ( int32_t i = 0; i <= cut; i++ )
+				folder.add ( path [ i ] );
+
+			open_prompt ( command::LOAD_HEADER, 0 );
+			set_prompt_text ( folder.text ( ) );
+			prompt_matches.set ( L"" );
+			break;
+
+		}
+
 		case command::LEARN_LIBRARY:
 			learn_library ( );
 			break;
@@ -775,7 +800,7 @@ void ui::app::run ( command action ) {
 
 				}
 
-				int64_t probe = platform::open_keep ( beside.text ( ) );
+				int64_t probe = persist ? platform::open_keep ( beside.text ( ) ) : platform::no_file;
 
 				if ( probe != platform::no_file ) {
 
@@ -787,7 +812,9 @@ void ui::app::run ( command action ) {
 					base::writer folder;
 
 					folder.add ( files::folder ( ) ).add ( L"\\projects" );
-					platform::make_folder ( folder.text ( ) );
+
+					if ( persist )
+						platform::make_folder ( folder.text ( ) );
 					folder.add ( L"\\" ).add ( file.name.get ( ) ).add ( L".plumb" );
 					project_file.set ( folder.text ( ) );
 
@@ -797,7 +824,11 @@ void ui::app::run ( command action ) {
 
 			save_project ( );
 			dirty = false;
-			log ( log_kind::GOOD, base::writer ( ).add ( L"Saved the project to " ).add ( project_file.get ( ) ).text ( ) );
+
+			if ( persist )
+				log ( log_kind::GOOD, base::writer ( ).add ( L"Saved the project to " ).add ( project_file.get ( ) ).text ( ) );
+			else
+				log ( log_kind::INFO, base::writer ( ).add ( L"This session doesn't write files, so the project for " ).add ( project_file.get ( ) ).add ( L" was not saved." ).text ( ) );
 
 			break;
 

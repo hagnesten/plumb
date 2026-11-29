@@ -386,7 +386,7 @@ void ui::app::set_prompt_text ( const wchar_t* text ) {
 
 bool ui::app::path_prompt ( ) const {
 
-	return prompt_open && ( prompt_action == command::OPEN || prompt_action == command::COMPARE_FILE || prompt_action == command::RUN_SCRIPT || prompt_action == command::IMPORT_NAMES );
+	return prompt_open && ( prompt_action == command::OPEN || prompt_action == command::COMPARE_FILE || prompt_action == command::RUN_SCRIPT || prompt_action == command::IMPORT_NAMES || prompt_action == command::LOAD_HEADER );
 
 }
 
@@ -623,7 +623,7 @@ void ui::app::apply_prompt ( ) {
 
 	}
 
-	if ( prompt_action == command::OPEN || prompt_action == command::COMPARE_FILE || prompt_action == command::RUN_SCRIPT || prompt_action == command::IMPORT_NAMES ) {
+	if ( prompt_action == command::OPEN || prompt_action == command::COMPARE_FILE || prompt_action == command::RUN_SCRIPT || prompt_action == command::IMPORT_NAMES || prompt_action == command::LOAD_HEADER ) {
 
 		prompt_matches.set ( L"" );
 
@@ -637,7 +637,17 @@ void ui::app::apply_prompt ( ) {
 
 		if ( prompt_action == command::IMPORT_NAMES )
 			import_names ( text );
-		else if ( prompt_action == command::COMPARE_FILE )
+		else if ( prompt_action == command::LOAD_HEADER ) {
+
+			base::list < base::text > folders;
+			base::writer summary;
+
+			remember_undo ( );
+
+			if ( load_header ( text, folders, summary ) )
+				changed ( );
+
+		} else if ( prompt_action == command::COMPARE_FILE )
 			compare_with ( text );
 		else if ( prompt_action == command::RUN_SCRIPT )
 			run_script_file ( text, nullptr );

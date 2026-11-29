@@ -140,7 +140,7 @@ void decompiler::simd_vars ( builder& b, base::list < uint8_t >& vector, int32_t
 
 	for ( const statement& line : b.statements ) {
 
-		if ( line.kind == stmt::NOP )
+		if ( line.kind == stmt::NOP || line.kind == stmt::ASM )
 			continue;
 
 		if ( line.kind == stmt::ASSIGN && line.left >= 0 && line.right >= 0 && b.exprs [ static_cast < size_t > ( line.right ) ].kind == op::INTRINSIC )
@@ -232,7 +232,7 @@ void decompiler::vector_vars ( builder& b, base::list < uint8_t >& vector ) {
 
 			const statement& line = b.statements [ static_cast < size_t > ( s ) ];
 
-			if ( line.kind == stmt::NOP )
+			if ( line.kind == stmt::NOP || line.kind == stmt::ASM )
 				continue;
 
 			const expr* left = line.left >= 0 ? &b.exprs [ static_cast < size_t > ( line.left ) ] : nullptr;

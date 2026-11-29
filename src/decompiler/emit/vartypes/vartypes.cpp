@@ -519,6 +519,11 @@ const wchar_t* decompiler::emitter::derived_param ( uint64_t target, int32_t ind
 	if ( !target || !b.names || b.names->prototype ( target ) )
 		return nullptr;
 
+	wchar_t callee [ 200 ];
+
+	if ( b.names->name ( target, true, callee, 200 ) && api_prototype ( callee ) )
+		return nullptr;
+
 	if ( target != derived_target ) {
 
 		derived_target = target;

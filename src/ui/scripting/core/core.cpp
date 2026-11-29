@@ -433,12 +433,10 @@ bool ui::app::script_core ( script_context& call ) {
 
 		if ( call.is ( L"refs_from" ) ) {
 
-			uint32_t source = static_cast < uint32_t > ( where - file.base );
-
 			for ( const analysis::xref& item : db->refs ) {
 
-				if ( item.source == source )
-					add_unique ( file.base + item.target );
+				if ( db->ref_source ( item ) == where )
+					add_unique ( db->ref_target ( item ) );
 
 			}
 
@@ -452,7 +450,7 @@ bool ui::app::script_core ( script_context& call ) {
 			for ( int32_t r = first; r < first + total; r++ ) {
 
 				const analysis::xref& item = db->refs [ static_cast < size_t > ( r ) ];
-				uint64_t source = file.base + item.source;
+				uint64_t source = db->ref_source ( item );
 
 				if ( call.is ( L"callers" ) ) {
 

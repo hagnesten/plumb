@@ -11,4 +11,8 @@ namespace ui {
 
 	int64_t read_integer ( const wchar_t* text );
 
+	uint64_t hex_word ( const wchar_t* text );
+
+	void ida_append_line ( base::list < user_name >& list, uint64_t address, const wchar_t* text );
+
 }

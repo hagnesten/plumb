@@ -60,6 +60,64 @@ int32_t decompiler::call_arguments ( builder& b, const x86::instruction& ins ) {
 
 }
 
+int32_t decompiler::builder::result_family ( ) const {
+
+	int32_t family = user_located ? prototype.result_place.family : 0;
+
+	return family > 0 && family < 16 ? family : 0;
+
+}
+
+bool decompiler::located_callee ( builder& b, uint64_t direct, c_prototype& shape ) {
+
+	const wchar_t* declared = direct && b.names ? b.names->prototype ( direct ) : nullptr;
+
+	if ( !declared || !has_locations ( declared ) )
+		return false;
+
+	base::writer problem;
+
+	return parse_prototype ( declared, b.long_mode, shape, problem ) && shape.located;
+
+}
+
+bool decompiler::located_uses ( builder& b, const x86::instruction& ins, uint32_t& mask ) {
+
+	uint64_t direct = 0;
+
+	mask = 0;
+
+	if ( ins.direct ( ) )
+		direct = ins.target ( );
+	else if ( ins.count && ins.operands [ 0 ].type == x86::kind::MEM && ins.operands [ 0 ].rip_relative ( ) )
+		direct = ins.next ( ) + static_cast < uint64_t > ( ins.operands [ 0 ].value );
+
+	const wchar_t* declared = direct && b.names ? b.names->prototype ( direct ) : nullptr;
+
+	if ( !declared || !has_locations ( declared ) )
+		return false;
+
+	c_prototype* shape = new c_prototype ( );
+	bool found = located_callee ( b, direct, *shape );
+
+	for ( int32_t i = 0; found && i < shape->count; i++ ) {
+
+		const c_location& place = shape->places [ i ];
+
+		if ( place.family >= 0 && place.family < 32 )
+			mask |= 1u << place.family;
+
+		if ( place.high >= 0 && place.high < 32 )
+			mask |= 1u << place.high;
+
+	}
+
+	delete shape;
+
+	return found;
+
+}
+
 bool decompiler::call_variadic ( builder& b, const x86::instruction& ins ) {
 
 	uint64_t direct = 0;
@@ -385,10 +443,16 @@ void decompiler::annotate ( builder& b, const base::list < x86::instruction >& l
 
 		} else if ( ins.name == mnemonic::call ) {
 
+			uint32_t located = 0;
+
 			if ( cookie_check ( list, i ) ) {
 
 				u = 1u << 1;
 				d = 0;
+
+			} else if ( located_uses ( b, ins, located ) ) {
+
+				u |= located;
 
 			} else if ( b.long_mode ) {
 
@@ -594,10 +658,31 @@ bool decompiler::builder::lift ( ) {
 
 	entry_live = live_in [ 0 ];
 
-	if ( long_mode && dead_copy_params )
+	if ( long_mode && dead_copy_params && !user_located )
 		entry_live &= ~( 0xFFFFu & ~useful_entry ( *this, listings, ins_uses, ins_defs ) );
 
-	if ( long_mode && system_v ) {
+	if ( user_located ) {
+
+		for ( int32_t i = 0; i < prototype.count; i++ ) {
+
+			int32_t family = prototype.places [ i ].family;
+
+			if ( family < 0 || family >= 32 )
+				continue;
+
+			int32_t var = register_var ( family );
+
+			vars [ static_cast < size_t > ( var ) ].kind = var_kind::PARAMETER;
+			vars [ static_cast < size_t > ( var ) ].position = i;
+
+			if ( family >= 16 )
+				vars [ static_cast < size_t > ( var ) ].bits |= FLOATING;
+
+			params = base::max ( params, i + 1 );
+
+		}
+
+	} else if ( long_mode && system_v ) {
 
 		const calling_abi& rules = abi ( );
 		int32_t integers = 0;
@@ -1183,11 +1268,12 @@ bool decompiler::builder::lift ( ) {
 
 			out_block.end = term::RETURN;
 
-			int32_t rax = state.regs [ 0 ];
+			int32_t result_slot = result_family ( );
+			int32_t rax = state.regs [ result_slot ];
 			int32_t xmm = state.regs [ 16 ];
 
-			if ( rax < 0 && family_var [ 0 ] >= 0 )
-				rax = var_expr ( family_var [ 0 ], 0 );
+			if ( rax < 0 && family_var [ result_slot ] >= 0 )
+				rax = var_expr ( family_var [ result_slot ], 0 );
 
 			if ( xmm < 0 && family_var [ 16 ] >= 0 )
 				xmm = var_expr ( family_var [ 16 ], 0 );
@@ -1195,7 +1281,7 @@ bool decompiler::builder::lift ( ) {
 			bool rax_written = false;
 
 			for ( int32_t k = 0; k < count && !rax_written; k++ )
-				rax_written = ( defs [ static_cast < size_t > ( k ) ] & 1u ) != 0;
+				rax_written = ( defs [ static_cast < size_t > ( k ) ] & ( 1u << result_slot ) ) != 0;
 
 			int32_t last_writer = 0;
 			bool xmm_read_later = false;
@@ -1446,7 +1532,7 @@ bool decompiler::builder::lift ( ) {
 	detect_variadic ( );
 	propagate ( );
 
-	uint32_t result_mask = returns_float ? ( 1u << 16 ) : 1u;
+	uint32_t result_mask = returns_float ? ( 1u << 16 ) : ( 1u << result_family ( ) );
 	base::list < uint8_t > reaching;
 
 	reaching.fill ( static_cast < size_t > ( count ), 0 );
@@ -1499,7 +1585,7 @@ bool decompiler::builder::lift ( ) {
 
 	if ( returns_value && filled_returns ) {
 
-		int32_t family = returns_float ? 16 : 0;
+		int32_t family = returns_float ? 16 : result_family ( );
 
 		for ( block_code& item : code ) {
 

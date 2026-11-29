@@ -245,6 +245,25 @@ void ui::app::handle_keys ( ) {
 
 	field_submit = false;
 
+	int32_t classes = static_cast < int32_t > ( panel::CLASSES );
+
+	if ( manifold_focused && !focused_field && !key_control && !key_alt && manifold_active ( ) ) {
+
+		for ( wchar_t value : typed ) {
+
+			if ( value > 32 && value != 127 ) {
+
+				focused_field = &filters [ classes ];
+				focus_id = make_id ( "filter", classes );
+
+				break;
+
+			}
+
+		}
+
+	}
+
 	if ( focused_field ) {
 
 		for ( wchar_t value : typed ) {
@@ -263,6 +282,12 @@ void ui::app::handle_keys ( ) {
 	typed.clear ( );
 
 	for ( uint32_t code : keys ) {
+
+		bool scrolling = code == keys::UP || code == keys::DOWN || code == keys::PRIOR || code == keys::NEXT;
+		bool walking = code == keys::LEFT || code == keys::RIGHT || code == keys::HOME || code == keys::END || code == keys::RETURN;
+
+		if ( manifold_focused && !key_control && !key_alt && !palette_open && !prompt_open && !history_open && manifold_active ( ) && ( ( !focused_field && ( scrolling || walking ) ) || ( focused_field == &filters [ classes ] && scrolling ) ) && manifold_key ( code ) )
+			continue;
 
 		if ( focused_field && edit_keys ( *focused_field, code ) )
 			continue;
@@ -297,7 +322,7 @@ void ui::app::handle_keys ( ) {
 		if ( code == keys::ESCAPE ) {
 
 			if ( discard_open )
-				discard_open = false;
+				cancel_discard ( );
 			else if ( menu_open >= 0 )
 				menu_open = -1;
 			else if ( colors_open && !focused_field )

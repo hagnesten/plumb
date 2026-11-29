@@ -258,6 +258,7 @@ namespace ui {
 		IMPORT_NAMES,
 		EXPORT_STRUCTS,
 		LOAD_RAW,
+		LOAD_HEADER,
 		COUNT,
 
 	};
@@ -286,6 +287,7 @@ namespace ui {
 		TABLE,
 		CHUNK,
 		VTABLE,
+		REMARK,
 
 	};
 
@@ -317,6 +319,8 @@ namespace ui {
 	};
 
 	struct script_context;
+
+	struct header_row;
 
 	struct sample_token {
 
@@ -497,6 +501,35 @@ namespace ui {
 		base::list < user_field > fields;
 
 	};
+
+	struct user_constant {
+
+		uint64_t value = 0;
+		uint64_t mask = 0;
+		base::text name;
+
+	};
+
+	struct user_enum {
+
+		base::text name;
+		uint32_t width = 0;
+		bool bitfield = false;
+		base::list < user_constant > members;
+
+	};
+
+	struct user_type {
+
+		uint32_t ordinal = 0;
+		base::text name;
+		base::text text;
+
+	};
+
+	constexpr int32_t enum_rows = 0x40000000;
+
+	constexpr int32_t type_rows = 0x60000000;
 
 	enum class memory_kind : uint8_t {
 
@@ -833,6 +866,8 @@ namespace ui {
 
 		void finish_discard ( bool save );
 
+		void cancel_discard ( );
+
 		int32_t struct_named ( const wchar_t* name ) const;
 
 		int32_t struct_size ( int32_t index ) const;
@@ -953,6 +988,8 @@ namespace ui {
 
 		int32_t import_names ( const wchar_t* path );
 
+		bool load_header ( const wchar_t* path, const base::list < base::text >& folders, base::writer& summary );
+
 		int32_t import_idc ( const wchar_t* text, const wchar_t* path );
 
 		int32_t import_ghidra ( const wchar_t* text, const wchar_t* path );
@@ -966,6 +1003,32 @@ namespace ui {
 		int32_t import_ida_database ( const wchar_t* path );
 
 		void list_ida_database ( const loader::idb::database& data );
+
+		int32_t apply_ida_enums ( const loader::idb::database& data );
+
+		int32_t apply_ida_types ( const loader::idb::database& data );
+
+		int32_t apply_ida_segments ( const loader::idb::database& data, uint64_t delta, int32_t& sections_added );
+
+		int32_t apply_ida_tails ( const loader::idb::database& data, uint64_t delta );
+
+		int32_t apply_ida_lines ( const loader::idb::database& data, uint64_t delta );
+
+		bool ida_auto_comment ( const loader::idb::comment_entry& item, uint64_t delta ) const;
+
+		int32_t enum_named ( const wchar_t* name ) const;
+
+		bool enum_constant_text ( const wchar_t* type, int64_t value, wchar_t* out, int32_t room ) const;
+
+		int32_t remark_rows ( uint64_t address, int32_t kind ) const;
+
+		void remark_addresses ( uint64_t from, uint64_t to, base::list < uint64_t >& out ) const;
+
+		bool block_note ( uint64_t address ) const;
+
+		int32_t ida_checks ( base::writer& report );
+
+		bool remark_line ( uint64_t address, int32_t kind, uint32_t line, base::writer& out, bool& aside ) const;
 
 		void load_debug_info ( );
 
@@ -1018,6 +1081,7 @@ namespace ui {
 		float dt = 0.0f;
 		bool fixed_step = false;
 		bool persist = true;
+		bool ask_discard = false;
 		bool load_pdb = true;
 		int32_t runtime_logged = -1;
 		bool settings_frozen = false;
@@ -1228,6 +1292,9 @@ namespace ui {
 		base::text prompt_matches;
 		int32_t expanded_class = -1;
 		manifold_state manifold;
+		bool manifold_focused = false;
+		bool manifold_generated = false;
+		float manifold_view_h = 0.0f;
 		uint64_t references_for = ~0ull;
 		uint32_t references_revision = 0;
 		base::list < analysis::xref > reference_list;
@@ -1252,6 +1319,7 @@ namespace ui {
 		debugger::hardware_point hardware_points [ 4 ];
 		base::list < debugger::module_info > debug_modules;
 		uint32_t modules_seen = 0;
+		int32_t dump_thread = -1;
 		bool c_spaced = false;
 		bool c_no_ternary = false;
 		bool c_hide_casts = false;
@@ -1296,6 +1364,14 @@ namespace ui {
 		loader::dwarf::result debug_info;
 		base::list < local_entry > locals;
 		base::list < user_struct > structs;
+		base::list < user_enum > enums;
+		base::list < user_type > local_types;
+		base::list < user_name > above;
+		base::list < user_name > below;
+		bool ida_all_comments = false;
+		bool ida_reanalyze = false;
+		bool remarks_dirty = false;
+		int32_t expanded_enum = -1;
 		base::list < base::list < char > > undo_stack;
 		base::list < base::list < char > > redo_stack;
 		uint32_t names_revision = 0;
@@ -1545,11 +1621,31 @@ namespace ui {
 
 		void draw_headers ( math::rect area );
 
+		void draw_header_table ( math::rect area, const base::list < header_row >& rows );
+
 		void draw_calls ( math::rect area );
 
 		void draw_inspector ( math::rect area, float inner );
 
+		void draw_dump_inspector ( float x, float value_x, float inner, float& y );
+
+		int32_t dump_current_thread ( ) const;
+
 		bool manifold_active ( ) const;
+
+		bool manifold_hidden_type ( int32_t type ) const;
+
+		bool manifold_hidden_member ( int32_t member ) const;
+
+		bool manifold_expandable ( const manifold_row& row ) const;
+
+		bool manifold_open ( const manifold_row& row ) const;
+
+		void manifold_set_open ( const manifold_row& row, bool open );
+
+		void manifold_reveal ( int32_t pick );
+
+		bool manifold_key ( uint32_t code );
 
 		void index_manifold ( );
 
@@ -1568,6 +1664,26 @@ namespace ui {
 		void click_manifold ( const manifold_row& row );
 
 		void open_type_code ( int32_t type );
+
+		void open_managed_code ( uint64_t key );
+
+		bool classtree_active ( ) const;
+
+		const void* classtree_source ( ) const;
+
+		void index_classtree ( );
+
+		void refresh_classtree ( const wchar_t* needle );
+
+		bool classtree_type_matches ( int32_t type, const wchar_t* needle, int32_t depth );
+
+		bool classtree_member_matches ( int32_t member, const wchar_t* needle );
+
+		void push_classtree_type ( int32_t type, int32_t depth, const wchar_t* needle );
+
+		void classtree_label ( const manifold_row& row, base::writer& text, base::writer& side );
+
+		void click_classtree ( const manifold_row& row );
 
 		void draw_output ( );
 		void draw_log_line ( const log_line& line, int32_t index, math::rect list, int32_t row, int32_t columns, float advance );

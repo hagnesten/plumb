@@ -477,11 +477,17 @@ bool decompiler::builder::vector_family ( int32_t family ) const {
 
 bool decompiler::builder::general_family ( int32_t family ) const {
 
+	if ( ppc )
+		return family >= 0 && family < 32 && family != 1;
+
 	return family >= 0 && family < ( arm64 ? 31 : 16 );
 
 }
 
 bool decompiler::builder::saved_family ( int32_t family ) const {
+
+	if ( ppc )
+		return ( family >= 14 && family <= 31 ) || ( family >= 46 && family <= 63 );
 
 	if ( arm64 )
 		return ( family >= 19 && family <= 30 ) || ( family >= 40 && family <= 47 );
@@ -492,6 +498,9 @@ bool decompiler::builder::saved_family ( int32_t family ) const {
 
 bool decompiler::builder::kept_family ( int32_t family ) const {
 
+	if ( ppc )
+		return family >= 14 && family <= 31;
+
 	if ( arm64 )
 		return family >= 19 && family <= 28;
 
@@ -500,6 +509,9 @@ bool decompiler::builder::kept_family ( int32_t family ) const {
 }
 
 bool decompiler::builder::spoiled_family ( int32_t family ) const {
+
+	if ( ppc )
+		return family == 0 || ( family >= 3 && family <= 12 );
 
 	if ( arm64 )
 		return family >= 1 && family <= 18;

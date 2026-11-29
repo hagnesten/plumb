@@ -3,6 +3,7 @@
 #include "ui/core/app/app.h"
 #include "x86/instruction/instruction.h"
 #include "x86/printer/printer.h"
+#include "ui/listing/real/real.h"
 
 namespace ui {
 
@@ -18,7 +19,13 @@ namespace ui {
 
 		bool number ( uint64_t at, uint64_t raw, uint8_t size, wchar_t* out, int32_t room ) override {
 
-			return owner->number_text ( at, raw, size, out, room );
+			return owner->number_text ( at, raw, size, out, room ) || real_offset_name ( *owner, at, raw, size, out, room );
+
+		}
+
+		bool linear ( const x86::instruction& ins, const x86::operand& item, uint64_t& out ) override {
+
+			return real_linear ( *owner, ins, item, out );
 
 		}
 

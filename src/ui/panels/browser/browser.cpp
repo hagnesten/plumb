@@ -123,7 +123,7 @@ void ui::app::draw_browser ( ) {
 			break;
 
 		case panel::STRUCTS:
-			total = structs.count ( ) + 1;
+			total = structs.count ( ) + enums.count ( ) + local_types.count ( ) + 1;
 			break;
 
 		case panel::REFERENCES:
@@ -411,6 +411,24 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 
 							}
 
+							if ( value >= type_rows )
+								return;
+
+							if ( value >= enum_rows ) {
+
+								int32_t chosen = ( value - enum_rows ) / 4096;
+
+								if ( ( value - enum_rows ) % 4096 == 0 ) {
+
+									expanded_enum = expanded_enum == chosen ? -1 : chosen;
+									refresh_filter ( panel::STRUCTS );
+
+								}
+
+								return;
+
+							}
+
 							int32_t owner = value / 4096;
 							int32_t child = value % 4096;
 
@@ -452,7 +470,7 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 						}
 
 						case panel::REFERENCES:
-							go ( file.base + reference_list [ static_cast < size_t > ( value ) ].source, true );
+							go ( db->ref_source ( reference_list [ static_cast < size_t > ( value ) ] ), true );
 							break;
 
 						case panel::SEARCH:
@@ -618,13 +636,9 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 
 					const loader::found_string& item = file.strings [ static_cast < size_t > ( value ) ];
 					wchar_t preview [ 120 ];
-					int32_t length = base::min ( static_cast < int32_t > ( item.length ), 119 );
 					uint64_t address = 0;
 
-					for ( int32_t k = 0; k < length; k++ )
-						preview [ k ] = static_cast < wchar_t > ( file.byte ( item.offset + static_cast < uint64_t > ( k ) * ( item.wide ? 2 : 1 ) ) );
-
-					preview [ length ] = 0;
+					file.string_text ( item, preview, 120 );
 
 					if ( file.address_of ( item.offset, address ) )
 						where.hex ( address, wide ? 9 : 8 );
@@ -694,6 +708,51 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 
 					}
 
+					if ( value >= type_rows ) {
+
+						const user_type& info = local_types [ static_cast < size_t > ( value - type_rows ) ];
+
+						c.text ( L"type", render::font::TINY, math::vec2 ( row.x + 8.0f, cy ), ink ( tone::INK_FAINT ) );
+						c.text ( info.text.get ( ), render::font::MONO_SMALL, math::vec2 ( row.x + 40.0f, cy ), ink ( tone::TYPE ), render::align::LEFT, row.w - 48.0f );
+
+						break;
+
+					}
+
+					if ( value >= enum_rows ) {
+
+						int32_t chosen = ( value - enum_rows ) / 4096;
+						int32_t child = ( value - enum_rows ) % 4096;
+
+						if ( chosen >= enums.count ( ) )
+							break;
+
+						const user_enum& info = enums [ static_cast < size_t > ( chosen ) ];
+
+						if ( child == 0 ) {
+
+							base::writer count_text;
+
+							c.icon ( chosen == expanded_enum ? icons::CHEVRON_DOWN : icons::CHEVRON_RIGHT, math::vec2 ( row.x + 11.0f, cy ), 9.0f, ink ( chosen == expanded_enum ? tone::ACCENT : tone::INK_FAINT ) );
+							c.text ( info.name.get ( ), render::font::MONO_SMALL, math::vec2 ( row.x + 24.0f, cy ), ink ( tone::TYPE ), render::align::LEFT, row.w - 120.0f );
+							count_text.add ( info.bitfield ? L"bits, " : L"enum, " ).number ( info.members.count ( ) );
+							c.text ( count_text.text ( ), render::font::SMALL, math::vec2 ( row.right ( ) - 10.0f, cy ), ink ( tone::INK_FAINT ), render::align::RIGHT );
+
+						} else if ( child - 1 < info.members.count ( ) ) {
+
+							const user_constant& member = info.members [ static_cast < size_t > ( child - 1 ) ];
+							base::writer shown;
+
+							shown.add ( L"0x" ).hex ( member.value );
+							c.text ( shown.text ( ), render::font::MONO_SMALL, math::vec2 ( row.x + 26.0f, cy ), ink ( tone::NUMBER ), render::align::LEFT, 140.0f );
+							c.text ( member.name.get ( ), render::font::MONO_SMALL, math::vec2 ( row.x + 176.0f, cy ), ink ( tone::GLOBAL ), render::align::LEFT, row.w - 184.0f );
+
+						}
+
+						break;
+
+					}
+
 					int32_t owner = value / 4096;
 					int32_t child = value % 4096;
 
@@ -736,7 +795,7 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 				case panel::REFERENCES: {
 
 					const analysis::xref& item = reference_list [ static_cast < size_t > ( value ) ];
-					uint64_t source = file.base + item.source;
+					uint64_t source = db ? db->ref_source ( item ) : file.base + item.source;
 					int32_t owner = db ? db->function_at ( source ) : -1;
 					wchar_t name [ 200 ];
 					base::writer label;

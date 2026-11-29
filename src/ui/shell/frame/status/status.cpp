@@ -1,6 +1,7 @@
 #include "ui/shell/frame/status/status.h"
 #include "ui/core/app/app.h"
 #include "ui/style/icons/icons.h"
+#include "loader/crash/image/image.h"
 #include "base/utf8/utf8.h"
 #include "platform/files/files.h"
 #include "platform/desktop/desktop.h"
@@ -70,7 +71,16 @@ void ui::app::draw_status ( ) {
 
 		where.hex ( now->cursor_address, file.wide ( ) ? 16 : 8 );
 
-		if ( file.type != loader::format::RAW )
+		if ( file.crash ) {
+
+			if ( loader::crash_module_at ( *file.crash, now->cursor_address ) >= 0 ) {
+
+				where.add ( L"   " );
+				loader::crash_place ( *file.crash, now->cursor_address, where );
+
+			}
+
+		} else if ( file.type != loader::format::RAW )
 			where.add ( L"   RVA " ).hex ( now->cursor_address - file.base );
 
 		if ( file.offset_of ( now->cursor_address, offset ) )

@@ -352,7 +352,9 @@ bool decompiler::emit ( builder& b ) {
 
 	} else if ( b.returns_value ) {
 
-		if ( b.returns_float ) {
+		if ( b.returns_float && b.arm64 && !b.result_text.empty ( ) )
+			head.out.put ( b.result_text.get ( ), syntax::TYPE );
+		else if ( b.returns_float ) {
 
 			uint8_t shown_size = b.return_size ? b.return_size : 4;
 
@@ -400,7 +402,14 @@ bool decompiler::emit ( builder& b ) {
 
 	bool role_input = role_params && known_names && !b.has_prototype && b.names && b.names->role ( b.function ) && known_parameter_type ( b.names->role ( b.function ), 0 );
 
-	if ( b.long_mode && ( b.params > 0 || register_input || role_input ) && !( b.has_prototype && b.prototype.variadic ) && b.variadic_from < 0 )
+	if ( b.sixteen ) {
+
+		head.out.put ( b.pascal ? L"__pascal " : L"__cdecl ", syntax::KEYWORD );
+		head.out.put ( b.far_function ? L"__far " : L"__near ", syntax::KEYWORD );
+
+	} else if ( b.user_located )
+		head.out.put ( b.prototype.purges ? L"__userpurge " : L"__usercall ", syntax::KEYWORD );
+	else if ( b.long_mode && ( b.params > 0 || register_input || role_input ) && !( b.has_prototype && b.prototype.variadic ) && b.variadic_from < 0 )
 		head.out.put ( L"__fastcall ", syntax::KEYWORD );
 
 	bool exits = false;
@@ -425,6 +434,10 @@ bool decompiler::emit ( builder& b ) {
 		head.out.put ( L"__noreturn ", syntax::KEYWORD );
 
 	head.out.put ( name, syntax::FUNCTION, b.function );
+
+	if ( b.user_located && b.prototype.result_place.given && !b.prototype.result_type.empty )
+		head.out.put ( base::writer ( ).add ( L"@<" ).add ( b.prototype.result_place.text ).add ( L">" ).text ( ) );
+
 	head.out.put ( L"(" );
 
 	int32_t shown_params = 0;
@@ -481,6 +494,9 @@ bool decompiler::emit ( builder& b ) {
 			head.out.put ( base::writer ( ).add ( L"a" ).number ( position + 1 ).text ( ), syntax::PARAMETER );
 
 		}
+
+		if ( b.user_located && position < b.prototype.count && b.prototype.places [ position ].given )
+			head.out.put ( base::writer ( ).add ( L"@<" ).add ( b.prototype.places [ position ].text ).add ( L">" ).text ( ) );
 
 	}
 
@@ -616,7 +632,28 @@ bool decompiler::emit ( builder& b ) {
 
 			note.add ( L" // " );
 
-			if ( b.arm64 ) {
+			if ( b.sixteen && item.family >= 40 && item.family < 44 ) {
+
+				int32_t which = item.family - 40;
+
+				note.add ( which == 0 ? L"ah" : ( which == 1 ? L"ch" : ( which == 2 ? L"dh" : L"bh" ) ) );
+
+			} else if ( b.sixteen && item.family >= 8 && item.family < 14 ) {
+
+				int32_t which = item.family - 8;
+
+				note.add ( which == 0 ? L"es" : ( which == 1 ? L"cs" : ( which == 2 ? L"ss" : ( which == 3 ? L"ds" : ( which == 4 ? L"fs" : L"gs" ) ) ) ) );
+
+			} else if ( b.ppc ) {
+
+				if ( b.vector_family ( item.family ) )
+					note.add ( L"f" ).number ( item.family - 32 );
+				else if ( item.family == 1 )
+					note.add ( L"ctr" );
+				else
+					note.add ( L"r" ).number ( item.family );
+
+			} else if ( b.arm64 ) {
 
 				if ( b.vector_family ( item.family ) ) {
 
@@ -673,7 +710,11 @@ bool decompiler::emit ( builder& b ) {
 
 			base::writer note;
 
-			if ( b.arm64 ) {
+			if ( b.sixteen )
+				note.add ( L" // [bp" ).add ( item.offset + 2 < 0 ? L"-" : L"+" ).hex ( static_cast < uint64_t > ( item.offset + 2 < 0 ? -( item.offset + 2 ) : item.offset + 2 ) ).add ( L"h]" );
+			else if ( b.ppc )
+				note.add ( L" // [r1+" ).hex ( static_cast < uint64_t > ( from_rsp < 0 ? 0 : from_rsp ) ).add ( L"h]" );
+			else if ( b.arm64 ) {
 
 				int64_t from_frame = b.has_frame ? item.offset - b.frame_at : item.offset;
 

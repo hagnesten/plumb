@@ -4,10 +4,12 @@
 #include "loader/macho/macho.h"
 #include "loader/wasm/wasm.h"
 #include "loader/dex/dex.h"
+#include "loader/dexcontainer/dexcontainer.h"
 #include "loader/clr/image/image.h"
 #include "loader/jvm/image/image.h"
 #include "loader/hex/hex.h"
 #include "loader/dos/detect/detect.h"
+#include "loader/firmware/images/images.h"
 #include "loader/minidump/dump/dump.h"
 #include "platform/files/files.h"
 
@@ -173,6 +175,21 @@ const wchar_t* loader::binary::machine_name ( ) const {
 		case machine::CBPF:
 			return L"Classic BPF";
 
+		case machine::M68K:
+			return code_bits == 1 ? L"Motorola 68000" : ( code_bits == 2 ? L"Motorola 68010" : ( code_bits == 4 ? L"Motorola 68030" : ( code_bits == 5 ? L"Motorola 68040" : ( code_bits >= 6 ? L"ColdFire" : L"Motorola 68020" ) ) ) );
+
+		case machine::SH:
+			return code_bits == 2 ? L"SuperH SH-2" : L"SuperH SH-4";
+
+		case machine::SPARC:
+			return wide ( ) ? L"SPARC V9" : L"SPARC V8";
+
+		case machine::XTENSA:
+			return L"Xtensa";
+
+		case machine::LOONGARCH:
+			return L"LoongArch64";
+
 		default:
 
 			if ( type == format::MACHO32 || type == format::MACHO64 )
@@ -247,6 +264,18 @@ const wchar_t* loader::binary::format_name ( ) const {
 
 		case format::MINIDUMP:
 			return L"Windows minidump";
+
+		case format::AMIGA_HUNK:
+			return L"Amiga hunk executable";
+
+		case format::ATARI_PRG:
+			return L"Atari ST program";
+
+		case format::GENESIS:
+			return L"Sega Mega Drive ROM";
+
+		case format::ESP_IMAGE:
+			return L"Espressif firmware image";
 
 		default:
 			return L"None";
@@ -357,7 +386,7 @@ bool loader::binary::open ( const wchar_t* file_path, base::writer& problem ) {
 
 void loader::binary::identify ( ) {
 
-	if ( !parse_pe ( ) && !parse_elf ( ) && !jvm::parse ( *this ) && !macho_parse ( *this ) && !wasm_parse ( *this ) && !dex_parse ( *this ) && !minidump_parse ( *this ) && !hex_parse ( *this ) && !dos_parse ( *this ) ) {
+	if ( !parse_pe ( ) && !( dex_oat_file ( data, size ) && dex_parse ( *this ) ) && !parse_elf ( ) && !jvm::parse ( *this ) && !macho_parse ( *this ) && !wasm_parse ( *this ) && !dex_parse ( *this ) && !minidump_parse ( *this ) && !hex_parse ( *this ) && !firmware_parse ( *this ) && !dos_parse ( *this ) ) {
 
 		sections.clear ( );
 		labels.clear ( );
@@ -459,7 +488,7 @@ bool loader::binary::offset_of ( uint64_t address, uint64_t& result ) const {
 
 	}
 
-	if ( type == format::ELF32 || type == format::ELF64 || type == format::MACHO32 || type == format::MACHO64 || type == format::INTEL_HEX || type == format::SREC || type == format::MINIDUMP || dos_format ( type ) ) {
+	if ( type == format::ELF32 || type == format::ELF64 || type == format::MACHO32 || type == format::MACHO64 || type == format::INTEL_HEX || type == format::SREC || type == format::MINIDUMP || dos_format ( type ) || firmware_format ( type ) ) {
 
 		for ( const section& item : sections ) {
 
@@ -1125,7 +1154,7 @@ const loader::symbol* loader::binary::label_at ( uint64_t address ) const {
 
 bool loader::binary::big_endian ( ) const {
 
-	return elf_big;
+	return elf_big || type == format::AMIGA_HUNK || type == format::ATARI_PRG || type == format::GENESIS;
 
 }
 
@@ -1179,6 +1208,9 @@ bool loader::binary::thumb_at ( uint64_t address ) const {
 }
 
 void loader::binary::string_text ( const found_string& item, wchar_t* out, int32_t room ) const {
+
+	if ( dex && dex_string_chars ( *this, item, out, room ) )
+		return;
 
 	int32_t length = base::min ( static_cast < int32_t > ( item.length ), room - 1 );
 
