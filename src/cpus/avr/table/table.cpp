@@ -1,0 +1,151 @@
+#include "cpus/avr/table/table.h"
+#include "cpus/avr/hooks/hooks.h"
+
+const isa::entry cpus::avr::entries [ ] = {
+	{ "0000000000000000", "nop", "" },
+	{ "00000001ddddrrrr", "movw", "r%u2d, r%u2r" },
+	{ "00000010ddddrrrr", "muls", "%Ad, %Ar" },
+	{ "000000110ddd0rrr", "mulsu", "%Bd, %Br" },
+	{ "000000110ddd1rrr", "fmul", "%Bd, %Br" },
+	{ "000000111ddd0rrr", "fmuls", "%Bd, %Br" },
+	{ "000000111ddd1rrr", "fmulsu", "%Bd, %Br" },
+	{ "000001rdddddrrrr", "cpc", "r%ud, r%ur" },
+	{ "000010rdddddrrrr", "sbc", "r%ud, r%ur" },
+	{ "000011rdddddrrrr", "add", "r%ud, r%ur" },
+	{ "000100rdddddrrrr", "cpse", "r%ud, r%ur", isa::flow::BRANCH, isa::HOOKED },
+	{ "000101rdddddrrrr", "cp", "r%ud, r%ur" },
+	{ "000110rdddddrrrr", "sub", "r%ud, r%ur" },
+	{ "000111rdddddrrrr", "adc", "r%ud, r%ur" },
+	{ "001000rdddddrrrr", "and", "r%ud, r%ur" },
+	{ "001001rdddddrrrr", "eor", "r%ud, r%ur" },
+	{ "001010rdddddrrrr", "or", "r%ud, r%ur" },
+	{ "001011rdddddrrrr", "mov", "r%ud, r%ur" },
+	{ "0011kkkkddddkkkk", "cpi", "%Ad, %xk" },
+	{ "0100kkkkddddkkkk", "sbci", "%Ad, %xk" },
+	{ "0101kkkkddddkkkk", "subi", "%Ad, %xk" },
+	{ "0110kkkkddddkkkk", "ori", "%Ad, %xk" },
+	{ "0111kkkkddddkkkk", "andi", "%Ad, %xk" },
+	{ "1000000ddddd0000", "ld", "r%ud, Z" },
+	{ "1000000ddddd1000", "ld", "r%ud, Y" },
+	{ "1000001rrrrr0000", "st", "Z, r%ur" },
+	{ "1000001rrrrr1000", "st", "Y, r%ur" },
+	{ "10q0qq0ddddd0qqq", "ldd", "r%ud, Z+%uq" },
+	{ "10q0qq0ddddd1qqq", "ldd", "r%ud, Y+%uq" },
+	{ "10q0qq1rrrrr0qqq", "std", "Z+%uq, r%ur" },
+	{ "10q0qq1rrrrr1qqq", "std", "Y+%uq, r%ur" },
+	{ "1001000ddddd0000 kkkkkkkkkkkkkkkk", "lds", "r%ud, %mk" },
+	{ "1001000ddddd0001", "ld", "r%ud, Z+" },
+	{ "1001000ddddd0010", "ld", "r%ud, -Z" },
+	{ "1001000ddddd0100", "lpm", "r%ud, Z" },
+	{ "1001000ddddd0101", "lpm", "r%ud, Z+" },
+	{ "1001000ddddd0110", "elpm", "r%ud, Z" },
+	{ "1001000ddddd0111", "elpm", "r%ud, Z+" },
+	{ "1001000ddddd1001", "ld", "r%ud, Y+" },
+	{ "1001000ddddd1010", "ld", "r%ud, -Y" },
+	{ "1001000ddddd1100", "ld", "r%ud, X" },
+	{ "1001000ddddd1101", "ld", "r%ud, X+" },
+	{ "1001000ddddd1110", "ld", "r%ud, -X" },
+	{ "1001000ddddd1111", "pop", "r%ud" },
+	{ "1001001rrrrr0000 kkkkkkkkkkkkkkkk", "sts", "%mk, r%ur", isa::flow::NONE, isa::WRITES },
+	{ "1001001rrrrr0001", "st", "Z+, r%ur" },
+	{ "1001001rrrrr0010", "st", "-Z, r%ur" },
+	{ "1001001rrrrr0100", "xch", "Z, r%ur" },
+	{ "1001001rrrrr0101", "las", "Z, r%ur" },
+	{ "1001001rrrrr0110", "lac", "Z, r%ur" },
+	{ "1001001rrrrr0111", "lat", "Z, r%ur" },
+	{ "1001001rrrrr1001", "st", "Y+, r%ur" },
+	{ "1001001rrrrr1010", "st", "-Y, r%ur" },
+	{ "1001001rrrrr1100", "st", "X, r%ur" },
+	{ "1001001rrrrr1101", "st", "X+, r%ur" },
+	{ "1001001rrrrr1110", "st", "-X, r%ur" },
+	{ "1001001rrrrr1111", "push", "r%ur" },
+	{ "1001010ddddd0000", "com", "r%ud" },
+	{ "1001010ddddd0001", "neg", "r%ud" },
+	{ "1001010ddddd0010", "swap", "r%ud" },
+	{ "1001010ddddd0011", "inc", "r%ud" },
+	{ "1001010ddddd0101", "asr", "r%ud" },
+	{ "1001010ddddd0110", "lsr", "r%ud" },
+	{ "1001010ddddd0111", "ror", "r%ud" },
+	{ "100101000sss1000", "%Ds", "" },
+	{ "100101001sss1000", "%Es", "" },
+	{ "1001010100001000", "ret", "", isa::flow::RETURN },
+	{ "1001010100011000", "reti", "", isa::flow::RETURN },
+	{ "1001010110001000", "sleep", "" },
+	{ "1001010110011000", "break", "" },
+	{ "1001010110101000", "wdr", "" },
+	{ "1001010111001000", "lpm", "" },
+	{ "1001010111011000", "elpm", "" },
+	{ "1001010111101000", "spm", "" },
+	{ "1001010111111000", "spm", "Z+" },
+	{ "1001010000001001", "ijmp", "", isa::flow::JUMP },
+	{ "1001010000011001", "eijmp", "", isa::flow::JUMP },
+	{ "1001010100001001", "icall", "", isa::flow::CALL },
+	{ "1001010100011001", "eicall", "", isa::flow::CALL },
+	{ "1001010ddddd1010", "dec", "r%ud" },
+	{ "10010100kkkk1011", "des", "%xk" },
+	{ "1001010kkkkk110k kkkkkkkkkkkkkkkk", "jmp", "%k2k", isa::flow::JUMP },
+	{ "1001010kkkkk111k kkkkkkkkkkkkkkkk", "call", "%k2k", isa::flow::CALL },
+	{ "10010110kkddkkkk", "adiw", "%Cd, %xk" },
+	{ "10010111kkddkkkk", "sbiw", "%Cd, %xk" },
+	{ "10011000aaaaabbb", "cbi", "%xa, %ub" },
+	{ "10011001aaaaabbb", "sbic", "%xa, %ub", isa::flow::BRANCH, isa::HOOKED },
+	{ "10011010aaaaabbb", "sbi", "%xa, %ub" },
+	{ "10011011aaaaabbb", "sbis", "%xa, %ub", isa::flow::BRANCH, isa::HOOKED },
+	{ "100111rdddddrrrr", "mul", "r%ud, r%ur" },
+	{ "10110aadddddaaaa", "in", "r%ud, %xa" },
+	{ "10111aarrrrraaaa", "out", "%xa, r%ur" },
+	{ "1100kkkkkkkkkkkk", "rjmp", "%j2k", isa::flow::JUMP },
+	{ "1101kkkkkkkkkkkk", "rcall", "%j2k", isa::flow::CALL },
+	{ "1110kkkkddddkkkk", "ldi", "%Ad, %xk" },
+	{ "111100kkkkkkksss", "%Fs", "%j2k", isa::flow::BRANCH },
+	{ "111101kkkkkkksss", "%Gs", "%j2k", isa::flow::BRANCH },
+	{ "1111100ddddd0bbb", "bld", "r%ud, %ub" },
+	{ "1111101ddddd0bbb", "bst", "r%ud, %ub" },
+	{ "1111110rrrrr0bbb", "sbrc", "r%ur, %ub", isa::flow::BRANCH, isa::HOOKED },
+	{ "1111111rrrrr0bbb", "sbrs", "r%ur, %ub", isa::flow::BRANCH, isa::HOOKED },
+};
+
+const int32_t cpus::avr::entry_count = sizeof ( entries ) / sizeof ( entries [ 0 ] );
+
+const char* const cpus::avr::upper_registers [ 16 ] = { "r16", "r17", "r18", "r19", "r20", "r21", "r22", "r23", "r24", "r25", "r26", "r27", "r28", "r29", "r30", "r31" };
+
+const char* const cpus::avr::middle_registers [ 8 ] = { "r16", "r17", "r18", "r19", "r20", "r21", "r22", "r23" };
+
+const char* const cpus::avr::word_registers [ 4 ] = { "r24", "r26", "r28", "r30" };
+
+const char* const cpus::avr::set_flags [ 8 ] = { "sec", "sez", "sen", "sev", "ses", "seh", "set", "sei" };
+
+const char* const cpus::avr::clear_flags [ 8 ] = { "clc", "clz", "cln", "clv", "cls", "clh", "clt", "cli" };
+
+const char* const cpus::avr::set_branches [ 8 ] = { "brcs", "breq", "brmi", "brvs", "brlt", "brhs", "brts", "brie" };
+
+const char* const cpus::avr::clear_branches [ 8 ] = { "brcc", "brne", "brpl", "brvc", "brge", "brhc", "brtc", "brid" };
+
+const isa::name_table cpus::avr::tables [ ] = {
+	{ upper_registers, 16 },
+	{ middle_registers, 8 },
+	{ word_registers, 4 },
+	{ set_flags, 8 },
+	{ clear_flags, 8 },
+	{ set_branches, 8 },
+	{ clear_branches, 8 },
+};
+
+isa::compiled cpus::avr::cache;
+
+const isa::description cpus::avr::cpu = {
+	.name = "avr",
+	.title = "AVR",
+	.entries = entries,
+	.count = sizeof ( entries ) / sizeof ( entries [ 0 ] ),
+	.tables = tables,
+	.table_count = sizeof ( tables ) / sizeof ( tables [ 0 ] ),
+	.cache = &cache,
+	.hook = skip_hook,
+	.data_base = 0x800000,
+	.unit_bits = 16,
+	.index_shift = 8,
+	.address_bits = 23,
+	.align = 2,
+	.high_first = true,
+};
