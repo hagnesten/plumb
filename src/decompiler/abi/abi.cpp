@@ -1,33 +1,24 @@
 #include "decompiler/abi/abi.h"
 
-namespace {
-
-	constexpr uint32_t windows_clobbered = ( 1u << 0 ) | ( 1u << 1 ) | ( 1u << 2 ) | ( 1u << 8 ) | ( 1u << 9 ) | ( 1u << 10 ) | ( 1u << 11 ) | ( 0x3Fu << 16 );
-	constexpr uint32_t system_v_clobbered = ( 1u << 0 ) | ( 1u << 1 ) | ( 1u << 2 ) | ( 1u << 6 ) | ( 1u << 7 ) | ( 1u << 8 ) | ( 1u << 9 ) | ( 1u << 10 ) | ( 1u << 11 ) | ( 0xFFFFu << 16 );
-
-	constexpr decompiler::calling_abi windows_abi = { false, 4, { 1, 2, 8, 9, -1, -1 }, 4, windows_clobbered, 0x20 };
-	constexpr decompiler::calling_abi system_v_abi = { true, 6, { 7, 6, 2, 1, 8, 9 }, 8, system_v_clobbered, 0 };
-	const decompiler::calling_abi* active = &windows_abi;
-
-}
+const decompiler::calling_abi* decompiler::active_abi = &decompiler::windows_abi;
 
 const decompiler::calling_abi& decompiler::abi ( ) {
 
-	return *active;
+	return *active_abi;
 
 }
 
 void decompiler::use_abi ( bool system_v ) {
 
-	active = system_v ? &system_v_abi : &windows_abi;
+	active_abi = system_v ? &system_v_abi : &windows_abi;
 
 }
 
 int32_t decompiler::integer_position ( int32_t family ) {
 
-	for ( int32_t i = 0; i < active->integers; i++ ) {
+	for ( int32_t i = 0; i < active_abi->integers; i++ ) {
 
-		if ( active->integer [ i ] == family )
+		if ( active_abi->integer [ i ] == family )
 			return i;
 
 	}
@@ -38,9 +29,9 @@ int32_t decompiler::integer_position ( int32_t family ) {
 
 uint32_t decompiler::written_registers ( uint32_t written, uint32_t defined ) {
 
-	for ( int32_t p = 0; p < active->integers; p++ ) {
+	for ( int32_t p = 0; p < active_abi->integers; p++ ) {
 
-		if ( defined & ( 1u << active->integer [ p ] ) )
+		if ( defined & ( 1u << active_abi->integer [ p ] ) )
 			written |= 1u << p;
 
 	}
@@ -54,14 +45,14 @@ uint32_t decompiler::passed_registers ( int32_t count, uint32_t written, bool va
 	int32_t highest = -1;
 	uint32_t used = 0;
 
-	for ( int32_t p = 0; p < active->integers; p++ ) {
+	for ( int32_t p = 0; p < active_abi->integers; p++ ) {
 
 		if ( written & ( 1u << p ) )
 			highest = p;
 
 	}
 
-	int32_t fixed = ( count < active->integers ? count : active->integers ) - 1;
+	int32_t fixed = ( count < active_abi->integers ? count : active_abi->integers ) - 1;
 
 	if ( count >= 0 && !variadic )
 		highest = fixed;
@@ -69,7 +60,7 @@ uint32_t decompiler::passed_registers ( int32_t count, uint32_t written, bool va
 		highest = fixed;
 
 	for ( int32_t p = 0; p <= highest; p++ )
-		used |= 1u << active->integer [ p ];
+		used |= 1u << active_abi->integer [ p ];
 
 	uint32_t vectors = written & ( 0xFFu << 16 );
 

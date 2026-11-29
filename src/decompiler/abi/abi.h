@@ -15,6 +15,14 @@ namespace decompiler {
 
 	};
 
+	constexpr uint32_t windows_clobbered = ( 1u << 0 ) | ( 1u << 1 ) | ( 1u << 2 ) | ( 1u << 8 ) | ( 1u << 9 ) | ( 1u << 10 ) | ( 1u << 11 ) | ( 0x3Fu << 16 );
+	constexpr uint32_t system_v_clobbered = ( 1u << 0 ) | ( 1u << 1 ) | ( 1u << 2 ) | ( 1u << 6 ) | ( 1u << 7 ) | ( 1u << 8 ) | ( 1u << 9 ) | ( 1u << 10 ) | ( 1u << 11 ) | ( 0xFFFFu << 16 );
+
+	constexpr calling_abi windows_abi = { false, 4, { 1, 2, 8, 9, -1, -1 }, 4, windows_clobbered, 0x20 };
+	constexpr calling_abi system_v_abi = { true, 6, { 7, 6, 2, 1, 8, 9 }, 8, system_v_clobbered, 0 };
+
+	extern const calling_abi* active_abi;
+
 	const calling_abi& abi ( );
 	void use_abi ( bool system_v );
 	int32_t integer_position ( int32_t family );

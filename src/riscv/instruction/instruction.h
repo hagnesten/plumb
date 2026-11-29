@@ -88,4 +88,8 @@ namespace riscv {
 
 	bool pair_target ( const instruction& high, const instruction& low, uint64_t& result );
 
+	uint32_t pair_field ( uint32_t code, int32_t low, int32_t width );
+
+	int64_t pair_signed_field ( uint64_t value, int32_t width );
+
 }

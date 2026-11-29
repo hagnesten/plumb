@@ -34,6 +34,23 @@ namespace decompiler {
 
 	};
 
+	extern const slot_field version_fields [ 11 ];
+	extern const slot_field system_fields [ 12 ];
+	extern const slot_field find_fields [ 16 ];
+	extern const slot_field context_fields [ 44 ];
+	extern const slot_field rect_fields [ 4 ];
+	extern const slot_field startup_fields [ 18 ];
+	extern const slot_field process_fields [ 4 ];
+	extern const slot_field handle_fields [ 10 ];
+	extern const slot_struct slot_structs [ 8 ];
+
+	template < size_t n >
+	constexpr int32_t slot_field_count ( const slot_field ( & ) [ n ] ) {
+
+		return static_cast < int32_t > ( n );
+
+	}
+
 	const builtin_field* builtin_field_at ( const wchar_t* owner, int64_t offset, int32_t& index );
 
 	int32_t slot_struct_for ( const wchar_t* pointer_type );
