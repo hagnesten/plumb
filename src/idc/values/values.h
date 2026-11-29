@@ -2,6 +2,7 @@
 
 #include "base/types/types.h"
 #include "base/list/list.h"
+#include "base/extended/extended.h"
 
 namespace idc {
 
@@ -25,7 +26,7 @@ namespace idc {
 
 		kind type = kind::LONG;
 		int64_t number = 0;
-		double real = 0.0;
+		base::extended real;
 		text_data* text = nullptr;
 		object_data* object = nullptr;
 
@@ -97,7 +98,7 @@ namespace idc {
 
 	value make_long ( int64_t number );
 
-	value make_real ( double real );
+	value make_real ( const base::extended& real );
 
 	value make_text ( const wchar_t* chars, int32_t length = -1 );
 

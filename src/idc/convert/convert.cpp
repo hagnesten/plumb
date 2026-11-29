@@ -1,5 +1,4 @@
 #include "idc/convert/convert.h"
-#include "base/reals/reals.h"
 
 int64_t idc::parse_long ( const wchar_t* chars, int32_t length, int32_t radix ) {
 
@@ -51,57 +50,14 @@ int64_t idc::parse_long ( const wchar_t* chars, int32_t length, int32_t radix ) 
 
 }
 
-double idc::parse_real ( const wchar_t* chars, int32_t length ) {
+base::extended idc::parse_real ( const wchar_t* chars, int32_t length ) {
 
-	int32_t at = 0;
+	base::extended number;
 
-	while ( at < length && chars [ at ] == L' ' )
-		at++;
+	if ( !base::extended_parse ( chars, length, number ) )
+		return base::extended ( );
 
-	bool negative = false;
-
-	if ( at < length && ( chars [ at ] == L'-' || chars [ at ] == L'+' ) )
-		negative = chars [ at++ ] == L'-';
-
-	double number = 0.0;
-
-	while ( at < length && chars [ at ] >= L'0' && chars [ at ] <= L'9' )
-		number = number * 10.0 + static_cast < double > ( chars [ at++ ] - L'0' );
-
-	if ( at < length && chars [ at ] == L'.' ) {
-
-		double scale = 0.1;
-
-		at++;
-
-		while ( at < length && chars [ at ] >= L'0' && chars [ at ] <= L'9' ) {
-
-			number += static_cast < double > ( chars [ at++ ] - L'0' ) * scale;
-			scale *= 0.1;
-
-		}
-
-	}
-
-	if ( at < length && ( chars [ at ] == L'e' || chars [ at ] == L'E' ) ) {
-
-		at++;
-
-		bool down = false;
-
-		if ( at < length && ( chars [ at ] == L'-' || chars [ at ] == L'+' ) )
-			down = chars [ at++ ] == L'-';
-
-		int32_t power = 0;
-
-		while ( at < length && chars [ at ] >= L'0' && chars [ at ] <= L'9' && power < 400 )
-			power = power * 10 + ( chars [ at++ ] - L'0' );
-
-		number = base::reals_scale ( number, down ? -power : power );
-
-	}
-
-	return negative ? -number : number;
+	return number;
 
 }
 
@@ -114,7 +70,7 @@ int64_t idc::to_long ( const value& item ) {
 			return item.number;
 
 		case kind::REAL:
-			return item.real >= 9.2233720368547758e18 || item.real <= -9.2233720368547758e18 ? static_cast < int64_t > ( 0x8000000000000000ull ) : static_cast < int64_t > ( item.real );
+			return base::extended_clamp_long ( item.real );
 
 		case kind::TEXT:
 			return parse_long ( item.chars ( ), item.length ( ), 0 );
@@ -126,12 +82,12 @@ int64_t idc::to_long ( const value& item ) {
 
 }
 
-double idc::to_real ( const value& item ) {
+base::extended idc::to_real ( const value& item ) {
 
 	switch ( item.type ) {
 
 		case kind::LONG:
-			return static_cast < double > ( item.number );
+			return base::extended_from_long ( item.number );
 
 		case kind::REAL:
 			return item.real;
@@ -140,7 +96,7 @@ double idc::to_real ( const value& item ) {
 			return parse_real ( item.chars ( ), item.length ( ) );
 
 		default:
-			return 0.0;
+			return base::extended ( );
 
 	}
 
@@ -154,7 +110,7 @@ bool idc::truthy ( const value& item ) {
 			return item.number != 0;
 
 		case kind::REAL:
-			return item.real != 0.0;
+			return !base::extended_is_zero ( item.real );
 
 		case kind::TEXT:
 			return item.length ( ) > 0;
@@ -220,96 +176,12 @@ void idc::append_signed ( base::list < wchar_t >& out, int64_t number ) {
 
 }
 
-void idc::append_real ( base::list < wchar_t >& out, double number ) {
+void idc::append_real ( base::list < wchar_t >& out, const base::extended& number, int32_t count ) {
 
-	if ( number != number ) {
+	wchar_t text [ 48 ];
+	int32_t length = base::extended_text ( number, count, text, 48 );
 
-		append ( out, L"nan" );
-
-		return;
-
-	}
-
-	if ( number < 0.0 ) {
-
-		out.push ( L'-' );
-		number = -number;
-
-	}
-
-	if ( number > 1.7976931348623157e308 ) {
-
-		append ( out, L"inf" );
-
-		return;
-
-	}
-
-	if ( number == 0.0 ) {
-
-		append ( out, L"0.0" );
-
-		return;
-
-	}
-
-	int32_t exponent = 0;
-	double scaled = number;
-
-	while ( scaled >= 10.0 && exponent < 400 ) {
-
-		scaled /= 10.0;
-		exponent++;
-
-	}
-
-	while ( scaled < 1.0 && exponent > -400 ) {
-
-		scaled *= 10.0;
-		exponent--;
-
-	}
-
-	scaled = base::reals_scale ( number, -exponent );
-
-	uint64_t digits = static_cast < uint64_t > ( scaled * 1e14 + 0.5 );
-
-	if ( digits >= 1000000000000000ull ) {
-
-		digits /= 10;
-		exponent++;
-
-	}
-
-	if ( digits < 100000000000000ull )
-		digits = 100000000000000ull;
-
-	wchar_t text [ 16 ];
-
-	for ( int32_t i = 14; i >= 0; i-- ) {
-
-		text [ i ] = static_cast < wchar_t > ( L'0' + digits % 10 );
-		digits /= 10;
-
-	}
-
-	int32_t last = 14;
-
-	while ( last > 1 && text [ last ] == L'0' )
-		last--;
-
-	out.push ( text [ 0 ] );
-	out.push ( L'.' );
-
-	for ( int32_t i = 1; i <= last; i++ )
-		out.push ( text [ i ] );
-
-	if ( exponent ) {
-
-		out.push ( L'e' );
-		append_signed ( out, exponent );
-
-	}
+	append ( out, text, length );
 
 }
 

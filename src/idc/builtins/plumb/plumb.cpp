@@ -215,10 +215,7 @@ bool idc::engine::falls_through ( uint64_t address ) {
 
 	value result;
 
-	if ( !plumb_at ( L"flow", address, result ) || !result.is_text ( ) )
-		return false;
-
-	return !same_chars ( result, L"jump" ) && !same_chars ( result, L"return" ) && !same_chars ( result, L"stop" );
+	return plumb_at ( L"falls_through", address, result ) && result.is_long ( ) && result.number != 0;
 
 }
 

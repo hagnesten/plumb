@@ -139,6 +139,19 @@ bool idc::engine::builtin_language ( builtin_call& call ) {
 			if ( args [ 0 ].is_object ( ) )
 				return fail ( *call.at, L"IDC type conversion error" );
 
+			if ( args [ 0 ].is_real ( ) ) {
+
+				int64_t whole = 0;
+
+				if ( !base::extended_to_long ( args [ 0 ].real, whole ) )
+					return fail ( *call.at, L"Floating point value doesn't fit into 32bit long integer" );
+
+				call.give_long ( whole );
+
+				return true;
+
+			}
+
 			call.give_long ( to_long ( args [ 0 ] ) );
 
 			return true;

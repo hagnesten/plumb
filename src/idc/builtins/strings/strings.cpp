@@ -79,8 +79,12 @@ bool idc::engine::builtin_strings ( builtin_call& call ) {
 
 			if ( call.id == code::TRIM ) {
 
-				while ( end > start && ( chars [ end - 1 ] == L' ' || chars [ end - 1 ] == L'\t' || chars [ end - 1 ] == L'\r' || chars [ end - 1 ] == L'\n' ) )
-					end--;
+				int32_t stop = start;
+
+				while ( stop < end && chars [ stop ] )
+					stop++;
+
+				end = stop;
 
 			}
 

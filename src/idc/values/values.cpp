@@ -101,7 +101,7 @@ idc::value idc::make_long ( int64_t number ) {
 
 }
 
-idc::value idc::make_real ( double real ) {
+idc::value idc::make_real ( const base::extended& real ) {
 
 	value made;
 

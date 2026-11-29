@@ -400,10 +400,12 @@ bool idc::engine::lex_number ( lex_cursor& cursor, token& out ) {
 		if ( real ) {
 
 			out.type = symbol::REAL;
-			out.real = parse_real ( source + start, cursor.at - start );
 
 			if ( name_char ( source [ cursor.at ] ) )
 				return lex_error ( cursor, L"Bad number." );
+
+			if ( !base::extended_parse ( source + start, cursor.at - start, out.real ) )
+				return lex_error ( cursor, L"Floating point constant conversion error" );
 
 			return true;
 

@@ -53,6 +53,14 @@ idc::flow idc::engine::execute ( int32_t index ) {
 			if ( raising )
 				return flow::RAISE;
 
+			if ( test.is_real ( ) ) {
+
+				fail ( at, L"IDC type conversion error" );
+
+				return flow::RAISE;
+
+			}
+
 			return truthy ( test ) ? execute ( at.b ) : execute ( at.c );
 
 		}
@@ -151,6 +159,14 @@ idc::flow idc::engine::execute_loop ( const node& at ) {
 				if ( raising )
 					return flow::RAISE;
 
+				if ( test.is_real ( ) ) {
+
+					fail ( at, L"IDC type conversion error" );
+
+					return flow::RAISE;
+
+				}
+
 				if ( !truthy ( test ) )
 					return flow::NEXT;
 
@@ -172,6 +188,14 @@ idc::flow idc::engine::execute_loop ( const node& at ) {
 
 			if ( raising )
 				return flow::RAISE;
+
+			if ( test.is_real ( ) ) {
+
+				fail ( at, L"IDC type conversion error" );
+
+				return flow::RAISE;
+
+			}
 
 			if ( !truthy ( test ) )
 				return flow::NEXT;

@@ -91,7 +91,7 @@ bool ui::idc_bridge::invoke ( const wchar_t* name, const idc::value* args, int32
 		} else if ( item.is_real ( ) ) {
 
 			made.type = script::kind::NUMBER;
-			made.number = static_cast < int64_t > ( item.real );
+			made.number = base::extended_clamp_long ( item.real );
 
 		} else if ( item.is_text ( ) )
 			made = values->text ( item.chars ( ), item.length ( ) );

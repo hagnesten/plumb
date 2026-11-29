@@ -1,6 +1,7 @@
 #pragma once
 
 #include "base/types/types.h"
+#include "base/extended/extended.h"
 
 namespace idc {
 
@@ -67,7 +68,7 @@ namespace idc {
 		int32_t file = 0;
 		int32_t text = -1;
 		int64_t number = 0;
-		double real = 0.0;
+		base::extended real;
 
 	};
 

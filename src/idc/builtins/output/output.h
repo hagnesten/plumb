@@ -19,4 +19,6 @@ namespace idc {
 
 	void put_number ( base::list < wchar_t >& out, const format_spec& spec, const wchar_t* sign, const wchar_t* prefix, const base::list < wchar_t >& digits );
 
+	void put_real ( base::list < wchar_t >& out, const format_spec& spec, const base::extended& number );
+
 }

@@ -8,11 +8,11 @@ namespace idc {
 
 	int64_t to_long ( const value& item );
 
-	double to_real ( const value& item );
+	base::extended to_real ( const value& item );
 
 	int64_t parse_long ( const wchar_t* chars, int32_t length, int32_t radix );
 
-	double parse_real ( const wchar_t* chars, int32_t length );
+	base::extended parse_real ( const wchar_t* chars, int32_t length );
 
 	bool truthy ( const value& item );
 
@@ -22,7 +22,7 @@ namespace idc {
 
 	void append_signed ( base::list < wchar_t >& out, int64_t number );
 
-	void append_real ( base::list < wchar_t >& out, double number );
+	void append_real ( base::list < wchar_t >& out, const base::extended& number, int32_t count = 23 );
 
 	void append_text_of ( base::list < wchar_t >& out, const value& item );
 

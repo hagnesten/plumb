@@ -192,7 +192,7 @@ namespace idc {
 
 		int64_t number ( int32_t index ) const;
 
-		double real ( int32_t index ) const;
+		base::extended real ( int32_t index ) const;
 
 		bool has ( int32_t index ) const {
 
@@ -202,7 +202,7 @@ namespace idc {
 
 		void give_long ( int64_t number );
 
-		void give_real ( double number );
+		void give_real ( const base::extended& number );
 
 		void give_text ( const wchar_t* chars, int32_t length = -1 );
 

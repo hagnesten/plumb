@@ -66,7 +66,7 @@ namespace idc {
 		int32_t text = -1;
 		int32_t extra = -1;
 		int64_t number = 0;
-		double real = 0.0;
+		base::extended real;
 
 	};
 

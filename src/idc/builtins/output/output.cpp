@@ -56,6 +56,138 @@ void idc::put_number ( base::list < wchar_t >& out, const format_spec& spec, con
 
 }
 
+void idc::put_real ( base::list < wchar_t >& out, const format_spec& spec, const base::extended& number ) {
+
+	const wchar_t* sign = number.negative ? L"-" : ( spec.plus ? L"+" : ( spec.space ? L" " : L"" ) );
+	int32_t sign_length = 0;
+	base::list < wchar_t > body;
+
+	while ( sign [ sign_length ] )
+		sign_length++;
+
+	if ( base::extended_is_special ( number ) ) {
+
+		wchar_t text [ 8 ];
+		int32_t length = base::extended_text ( number, 15, text, 8 );
+
+		append_padded ( out, text, length, spec.width, spec.left, L' ' );
+
+		return;
+
+	}
+
+	uint8_t digits [ 32 ];
+	int32_t exponent = 0;
+	int32_t used = base::extended_digits ( number, 15, digits, exponent );
+	int32_t width = spec.width;
+	int32_t precision = spec.precision < 0 ? 0 : spec.precision;
+	bool plain = !width || ( precision && width - precision < 3 );
+	bool fixed = false;
+
+	if ( !plain )
+		fixed = precision ? exponent >= -( width - precision - 2 ) && exponent <= width - precision - 3 : exponent >= -width && exponent <= width;
+
+	auto digit_at = [ & ] ( int32_t index ) {
+
+		return index < used ? static_cast < wchar_t > ( L'0' + digits [ index ] ) : L'0';
+
+	};
+
+	auto put_fraction = [ & ] ( int32_t first, int32_t leading ) {
+
+		base::list < wchar_t > fraction;
+
+		for ( int32_t i = 0; i < leading; i++ )
+			fraction.push ( L'0' );
+
+		for ( int32_t i = first; i < used; i++ )
+			fraction.push ( digit_at ( i ) );
+
+		if ( plain || !precision ) {
+
+			if ( fraction.empty ( ) )
+				fraction.push ( L'0' );
+
+		} else {
+
+			while ( fraction.count ( ) > precision )
+				fraction.pop ( );
+
+			while ( fraction.count ( ) < precision )
+				fraction.push ( L'0' );
+
+		}
+
+		body.push ( L'.' );
+		append ( body, fraction.data ( ), fraction.count ( ) );
+
+	};
+
+	if ( fixed ) {
+
+		if ( exponent >= 0 ) {
+
+			for ( int32_t i = 0; i <= exponent; i++ )
+				body.push ( digit_at ( i ) );
+
+			put_fraction ( exponent + 1, 0 );
+
+		} else {
+
+			body.push ( L'0' );
+			put_fraction ( 0, -exponent - 1 );
+
+		}
+
+	} else {
+
+		body.push ( digit_at ( 0 ) );
+		put_fraction ( 1, 0 );
+
+		if ( exponent ) {
+
+			body.push ( L'e' );
+			append_signed ( body, exponent );
+
+		}
+
+	}
+
+	int32_t total = sign_length + body.count ( );
+
+	if ( spec.left ) {
+
+		append ( out, sign, sign_length );
+		append ( out, body.data ( ), body.count ( ) );
+
+		for ( int32_t i = total; i < width; i++ )
+			out.push ( L' ' );
+
+		return;
+
+	}
+
+	if ( spec.zero ) {
+
+		append ( out, sign, sign_length );
+
+		for ( int32_t i = total; i < width; i++ )
+			out.push ( L'0' );
+
+		append ( out, body.data ( ), body.count ( ) );
+
+		return;
+
+	}
+
+	for ( int32_t i = total; i < width; i++ )
+		out.push ( L' ' );
+
+	append ( out, sign, sign_length );
+	append ( out, body.data ( ), body.count ( ) );
+
+}
+
 void idc::engine::emit_text ( const wchar_t* chars, int32_t length ) {
 
 	if ( current && length > 0 )
@@ -271,6 +403,10 @@ bool idc::engine::format ( builtin_call& call, int32_t first, base::list < wchar
 				}
 
 				int64_t number = to_long ( item );
+
+				if ( item.is_real ( ) && !base::extended_to_long ( item.real, number ) )
+					return true;
+
 				base::list < wchar_t > digits;
 				const wchar_t* sign = L"";
 				const wchar_t* prefix = L"";
@@ -325,6 +461,17 @@ bool idc::engine::format ( builtin_call& call, int32_t first, base::list < wchar
 				value item = take ( );
 				base::list < wchar_t > part;
 
+				if ( item.is_real ( ) ) {
+
+					int64_t number = 0;
+
+					if ( !base::extended_to_long ( item.real, number ) )
+						return true;
+
+					item = make_long ( number );
+
+				}
+
 				if ( item.is_long ( ) && ( item.number & 0xFF ) )
 					part.push ( static_cast < wchar_t > ( item.number & 0xFF ) );
 
@@ -369,10 +516,8 @@ bool idc::engine::format ( builtin_call& call, int32_t first, base::list < wchar
 			case L'G': {
 
 				value item = take ( );
-				base::list < wchar_t > part;
 
-				append_real ( part, to_real ( item ) );
-				append_padded ( out, part.data ( ), part.count ( ), spec.width, spec.left, L' ' );
+				put_real ( out, spec, to_real ( item ) );
 
 				break;
 

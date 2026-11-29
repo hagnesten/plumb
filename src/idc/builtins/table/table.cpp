@@ -459,9 +459,9 @@ int64_t idc::builtin_call::number ( int32_t index ) const {
 
 }
 
-double idc::builtin_call::real ( int32_t index ) const {
+base::extended idc::builtin_call::real ( int32_t index ) const {
 
-	return index < count ? to_real ( args [ index ] ) : 0.0;
+	return index < count ? to_real ( args [ index ] ) : base::extended ( );
 
 }
 
@@ -471,7 +471,7 @@ void idc::builtin_call::give_long ( int64_t number ) {
 
 }
 
-void idc::builtin_call::give_real ( double number ) {
+void idc::builtin_call::give_real ( const base::extended& number ) {
 
 	*result = make_real ( number );
 

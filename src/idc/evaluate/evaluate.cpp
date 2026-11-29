@@ -227,9 +227,21 @@ idc::value idc::engine::step ( const node& at, bool prefix ) {
 
 	value made;
 
-	if ( old.is_real ( ) )
-		made = make_real ( old.real + ( at.op == symbol::PLUS_PLUS ? 1.0 : -1.0 ) );
-	else if ( old.is_long ( ) )
+	if ( old.is_real ( ) ) {
+
+		base::extended_trouble trouble = base::extended_trouble::CLEAN;
+
+		made = make_real ( base::extended_sum ( old.real, base::extended_one, at.op != symbol::PLUS_PLUS, trouble ) );
+
+		if ( trouble != base::extended_trouble::CLEAN ) {
+
+			fail ( at, L"Floating point operation underflow/overflow" );
+
+			return value ( );
+
+		}
+
+	} else if ( old.is_long ( ) )
 		made = make_long ( at.op == symbol::PLUS_PLUS ? wrap_add ( old.number, 1 ) : wrap_sub ( old.number, 1 ) );
 	else {
 
@@ -251,9 +263,13 @@ idc::value idc::engine::unary ( const node& at, symbol op, const value& a ) {
 
 		switch ( op ) {
 
-			case symbol::MINUS: return make_real ( -a.real );
-			case symbol::BANG: return make_long ( a.real == 0.0 );
-			case symbol::TILDE: return make_long ( ~to_long ( a ) );
+			case symbol::MINUS: return make_real ( base::extended_negate ( a.real ) );
+
+			case symbol::BANG:
+			case symbol::TILDE:
+				fail ( at, L"IDC type conversion error" );
+				return value ( );
+
 			default: return a;
 
 		}
@@ -315,10 +331,7 @@ bool idc::engine::compare ( const node& at, symbol op, const value& a, const val
 
 	} else if ( a.is_real ( ) || b.is_real ( ) ) {
 
-		double x = to_real ( a );
-		double y = to_real ( b );
-
-		order = x < y ? -1 : ( x > y ? 1 : 0 );
+		order = base::extended_compare ( to_real ( a ), to_real ( b ) );
 
 	} else {
 
@@ -424,22 +437,22 @@ idc::value idc::engine::binary ( const node& at, symbol op, const value& a, cons
 
 	}
 
-	bool real = ( a.is_real ( ) || b.is_real ( ) ) && ( op == symbol::PLUS || op == symbol::MINUS || op == symbol::STAR || op == symbol::SLASH || op == symbol::PERCENT );
+	if ( a.is_real ( ) || b.is_real ( ) ) {
 
-	if ( real ) {
-
-		double x = to_real ( a );
-		double y = to_real ( b );
+		base::extended x = to_real ( a );
+		base::extended y = to_real ( b );
+		base::extended_trouble trouble = base::extended_trouble::CLEAN;
+		base::extended made;
 
 		switch ( op ) {
 
-			case symbol::PLUS: return make_real ( x + y );
-			case symbol::MINUS: return make_real ( x - y );
-			case symbol::STAR: return make_real ( x * y );
+			case symbol::PLUS: made = base::extended_add ( x, y, trouble ); break;
+			case symbol::MINUS: made = base::extended_subtract ( x, y, trouble ); break;
+			case symbol::STAR: made = base::extended_multiply ( x, y, trouble ); break;
 
 			case symbol::SLASH:
 
-				if ( y == 0.0 ) {
+				if ( base::extended_is_zero ( y ) ) {
 
 					fail ( at, L"Zero divide" );
 
@@ -447,13 +460,25 @@ idc::value idc::engine::binary ( const node& at, symbol op, const value& a, cons
 
 				}
 
-				return make_real ( x / y );
+				made = base::extended_divide ( x, y, trouble );
+
+				break;
 
 			default:
 				fail ( at, L"IDC type conversion error" );
 				return value ( );
 
 		}
+
+		if ( trouble != base::extended_trouble::CLEAN ) {
+
+			fail ( at, L"Floating point operation underflow/overflow" );
+
+			return value ( );
+
+		}
+
+		return make_real ( made );
 
 	}
 
@@ -560,6 +585,14 @@ idc::value idc::engine::evaluate ( int32_t index ) {
 
 			if ( at.op == symbol::AND_AND || at.op == symbol::OR_OR ) {
 
+				if ( left.is_real ( ) ) {
+
+					fail ( at, L"IDC type conversion error" );
+
+					return value ( );
+
+				}
+
 				bool truth = truthy ( left );
 
 				if ( at.op == symbol::AND_AND ? !truth : truth )
@@ -569,6 +602,14 @@ idc::value idc::engine::evaluate ( int32_t index ) {
 
 				if ( raising )
 					return value ( );
+
+				if ( right.is_real ( ) ) {
+
+					fail ( at, L"IDC type conversion error" );
+
+					return value ( );
+
+				}
 
 				return make_long ( truthy ( right ) );
 
@@ -589,6 +630,14 @@ idc::value idc::engine::evaluate ( int32_t index ) {
 
 			if ( raising )
 				return value ( );
+
+			if ( test.is_real ( ) ) {
+
+				fail ( at, L"IDC type conversion error" );
+
+				return value ( );
+
+			}
 
 			return evaluate ( truthy ( test ) ? at.b : at.c );
 
