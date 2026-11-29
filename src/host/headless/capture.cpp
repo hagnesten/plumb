@@ -6,6 +6,8 @@
 #include "x86/assembler/assembler.h"
 #include "arm64/decoder/decoder.h"
 #include "arm64/printer/printer.h"
+#include "arm32/decoder/decoder.h"
+#include "arm32/printer/printer.h"
 #include "host/self_test/self_test.h"
 #include "analysis/database/database.h"
 #include "base/files/files.h"
@@ -226,6 +228,7 @@ bool host::disasm_mode ( ) {
 	double started = base::seconds ( );
 	char utf8 [ 600 ];
 	wchar_t text [ 300 ];
+	uint8_t arm_it = 0;
 
 	for ( const loader::section& item : file.sections ) {
 
@@ -244,6 +247,39 @@ bool host::disasm_mode ( ) {
 			base::writer line;
 
 			line.hex ( address ).add ( L"|" );
+
+			if ( file.arch == loader::machine::ARM ) {
+
+				arm32::instruction word;
+				arm32::mode state = ( file.entry & 1 ) ? arm32::mode::THUMB : arm32::mode::ARM;
+				uint32_t step = state == arm32::mode::THUMB ? 2 : 4;
+
+				if ( arm32::decode ( code + at, static_cast < size_t > ( size - at ), address, state, arm_it, word ) ) {
+
+					arm32::format_text ( word, text, 300 );
+					line.add ( text );
+					arm_it = word.it;
+					step = word.length;
+					decoded++;
+
+				} else {
+
+					line.add ( L"(bad)" );
+					bad++;
+
+				}
+
+				at += step;
+				line.add ( L"\n" );
+
+				int32_t length = base::utf8_from_wide ( line.text ( ), line.size ( ), utf8, 599 );
+
+				for ( int32_t i = 0; i < length; i++ )
+					out.push ( utf8 [ i ] );
+
+				continue;
+
+			}
 
 			if ( file.arch == loader::machine::ARM64 ) {
 
