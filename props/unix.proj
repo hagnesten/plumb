@@ -56,7 +56,8 @@
 
   <Target Name="Link" DependsOnTargets="Compile">
     <MakeDir Directories="$(plumb_out)" />
-    <Exec Command="&quot;$(plumb_llvm)ld.lld.exe&quot; -m $(plumb_emulation) -static -nostdlib -e _start --gc-sections -z noexecstack -o &quot;$(plumb_out)plumb&quot; @(unit_object->'&quot;%(FullPath)&quot;', ' ')" />
+    <WriteLinesToFile File="$(plumb_obj)link.rsp" Lines="@(unit_object->'&quot;%(FullPath)&quot;')" Overwrite="true" />
+    <Exec Command="&quot;$(plumb_llvm)ld.lld.exe&quot; -m $(plumb_emulation) -static -nostdlib -e _start --gc-sections -z noexecstack -o &quot;$(plumb_out)plumb&quot; &quot;@$(plumb_obj)link.rsp&quot;" />
     <Message Importance="high" Text="plumb -&gt; $(plumb_out)plumb" />
   </Target>
 
