@@ -8,15 +8,35 @@ FLAGS = --target=$(TARGET) -std=c++20 -O2 -ffreestanding -fno-exceptions -fno-rt
 SOURCES = \
 	src/analysis/arm32/arm32.cpp \
 	src/analysis/arm64/arm64.cpp \
+	src/analysis/cil/cil.cpp \
 	src/analysis/database/database.cpp \
 	src/analysis/discovery/discovery.cpp \
 	src/analysis/emulation/emulation.cpp \
 	src/analysis/graph/graph.cpp \
+	src/analysis/jvm/jvm.cpp \
 	src/analysis/machine/machine.cpp \
+	src/analysis/bytecode/bytecode.cpp \
+	src/analysis/dalvik/dalvik.cpp \
+	src/analysis/wasm/wasm.cpp \
+	src/base/leb/leb.cpp \
+	src/dalvik/decoder/decoder.cpp \
+	src/dalvik/instruction/instruction.cpp \
+	src/dalvik/printer/printer.cpp \
+	src/dalvik/tests/tests.cpp \
+	src/wasm/decoder/decoder.cpp \
+	src/wasm/instruction/instruction.cpp \
+	src/wasm/printer/printer.cpp \
+	src/wasm/tests/tests.cpp \
+	src/loader/dex/dex.cpp \
+	src/loader/wasm/wasm.cpp \
+	src/host/bytecode/bytecode.cpp \
+	src/ui/listing/bytecode/bytecode.cpp \
+	src/analysis/managed/managed.cpp \
 	src/analysis/mips/mips.cpp \
 	src/analysis/riscv/riscv.cpp \
 	src/analysis/rtti/rtti.cpp \
 	src/analysis/runtime_names/runtime_names.cpp \
+	src/analysis/linux_runtime/linux_runtime.cpp \
 	src/analysis/signatures/signatures.cpp \
 	src/arm64/decoder/decoder.cpp \
 	src/arm64/instruction/instruction.cpp \
@@ -36,9 +56,18 @@ SOURCES = \
 	src/riscv/instruction/instruction.cpp \
 	src/riscv/printer/printer.cpp \
 	src/riscv/tests/tests.cpp \
+	src/cil/decoder/decoder.cpp \
+	src/cil/instruction/instruction.cpp \
+	src/cil/printer/printer.cpp \
+	src/cil/tests/tests.cpp \
+	src/jvm/decoder/decoder.cpp \
+	src/jvm/instruction/instruction.cpp \
+	src/jvm/printer/printer.cpp \
+	src/jvm/tests/tests.cpp \
 	src/base/clock/clock.cpp \
 	src/base/files/files.cpp \
 	src/base/inflate/inflate.cpp \
+	src/base/reals/reals.cpp \
 	src/base/json/json.cpp \
 	src/base/math/math.cpp \
 	src/base/random/random.cpp \
@@ -49,6 +78,13 @@ SOURCES = \
 	src/debugger/ptrace/session/session.cpp \
 	src/debugger/ptrace/state/state.cpp \
 	src/debugger/ptrace/traps/traps.cpp \
+	src/debugger/remote/packets/packets.cpp \
+	src/debugger/remote/session/session.cpp \
+	src/debugger/remote/target/target.cpp \
+	src/debugger/remote/stops/stops.cpp \
+	src/debugger/remote/points/points.cpp \
+	src/debugger/remote/maps/maps.cpp \
+	src/debugger/remote/control/control.cpp \
 	src/debugger/traps/conditions/conditions.cpp \
 	src/decompiler/abi/abi.cpp \
 	src/demangle/common/common.cpp \
@@ -122,17 +158,32 @@ SOURCES = \
 	src/decompiler/lift/webs/webs.cpp \
 	src/decompiler/lift/yields/yields.cpp \
 	src/decompiler/lift/zero_edges/zero_edges.cpp \
+	src/decompiler/lift/arm64/effects/arm64_effects.cpp \
+	src/decompiler/lift/arm64/callees/arm64_callees.cpp \
+	src/decompiler/lift/arm64/machine/arm64_machine.cpp \
+	src/decompiler/lift/arm64/lifter/arm64_lifter.cpp \
+	src/decompiler/lift/arm64/vectors/arm64_vectors.cpp \
 	src/decompiler/literals/literals.cpp \
 	src/decompiler/prototypes/prototypes.cpp \
 	src/decompiler/winstructs/winstructs.cpp \
 	src/host/headless/capture.cpp \
+	src/host/listings/listings.cpp \
 	src/host/self_test/self_test.cpp \
+	src/host/remote_test/remote_test.cpp \
 	src/host/screenshots/screenshots.cpp \
 	src/host/x11/display/display.cpp \
 	src/host/x11/launch/launch.cpp \
 	src/loader/binary/binary.cpp \
+	src/loader/clr/image/image.cpp \
+	src/loader/clr/metadata/metadata.cpp \
+	src/loader/clr/names/names.cpp \
+	src/loader/jvm/archive/archive.cpp \
+	src/loader/jvm/classfile/classfile.cpp \
+	src/loader/jvm/image/image.cpp \
+	src/loader/jvm/names/names.cpp \
 	src/loader/elf/elf.cpp \
 	src/loader/golang/golang.cpp \
+	src/loader/hex/hex.cpp \
 	src/loader/dwarf/abbrev/abbrev.cpp \
 	src/loader/dwarf/context/context.cpp \
 	src/loader/dwarf/expressions/expressions.cpp \
@@ -159,6 +210,7 @@ SOURCES = \
 	src/platform/process/process.cpp \
 	src/platform/syscalls/syscalls.cpp \
 	src/platform/threads/threads.cpp \
+	src/platform/network/network.cpp \
 	src/render/canvas/canvas.cpp \
 	src/render/png/png.cpp \
 	src/python/big/big.cpp \
@@ -205,6 +257,7 @@ SOURCES = \
 	src/ui/listing/arm64/arm64.cpp \
 	src/ui/listing/listing/listing.cpp \
 	src/ui/listing/machine/machine.cpp \
+	src/ui/listing/managed/managed.cpp \
 	src/ui/listing/rows/rows.cpp \
 	src/ui/listing/widgets/widgets.cpp \
 	src/ui/panels/browser/browser.cpp \
