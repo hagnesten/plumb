@@ -18,6 +18,12 @@ SOURCES = \
 	src/arm64/instruction/instruction.cpp \
 	src/arm64/printer/printer.cpp \
 	src/arm64/tests/tests.cpp \
+	src/arm32/decoder/decoder.cpp \
+	src/arm32/instruction/instruction.cpp \
+	src/arm32/printer/printer.cpp \
+	src/arm32/tests/tests.cpp \
+	src/arm32/thumb/thumb.cpp \
+	src/arm32/vector/vector.cpp \
 	src/base/clock/clock.cpp \
 	src/base/files/files.cpp \
 	src/base/json/json.cpp \

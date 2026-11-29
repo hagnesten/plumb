@@ -65,6 +65,12 @@
     <ClCompile Include="src\arm64\instruction\instruction.cpp" />
     <ClCompile Include="src\arm64\printer\printer.cpp" />
     <ClCompile Include="src\arm64\tests\tests.cpp" />
+    <ClCompile Include="src\arm32\decoder\decoder.cpp" />
+    <ClCompile Include="src\arm32\instruction\instruction.cpp" />
+    <ClCompile Include="src\arm32\printer\printer.cpp" />
+    <ClCompile Include="src\arm32\tests\tests.cpp" />
+    <ClCompile Include="src\arm32\thumb\thumb.cpp" />
+    <ClCompile Include="src\arm32\vector\vector.cpp" />
     <ClCompile Include="src\base\clock\clock.cpp" />
     <ClCompile Include="src\base\utf8\utf8.cpp" />
     <ClCompile Include="src\platform\syscalls\syscalls.cpp" />
@@ -388,6 +394,12 @@
     <ClInclude Include="src\arm64\instruction\instruction.h" />
     <ClInclude Include="src\arm64\printer\printer.h" />
     <ClInclude Include="src\arm64\tests\tests.h" />
+    <ClInclude Include="src\arm32\decoder\decoder.h" />
+    <ClInclude Include="src\arm32\instruction\instruction.h" />
+    <ClInclude Include="src\arm32\printer\printer.h" />
+    <ClInclude Include="src\arm32\tests\tests.h" />
+    <ClInclude Include="src\arm32\thumb\thumb.h" />
+    <ClInclude Include="src\arm32\vector\vector.h" />
     <ClInclude Include="src\base\clock\clock.h" />
     <ClInclude Include="src\base\utf8\utf8.h" />
     <ClInclude Include="src\platform\syscalls\syscalls.h" />

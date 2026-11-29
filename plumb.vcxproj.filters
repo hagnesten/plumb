@@ -37,6 +37,27 @@
     <Filter Include="src\arm64">
       <UniqueIdentifier>{53A8BDCA-46CB-4A9C-A609-1068146B53DF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\arm32">
+      <UniqueIdentifier>{A1C3E5F7-1B2D-4E6F-8A9C-0D1E2F3A4B50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\arm32\decoder">
+      <UniqueIdentifier>{A1C3E5F7-1B2D-4E6F-8A9C-0D1E2F3A4B51}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\arm32\instruction">
+      <UniqueIdentifier>{A1C3E5F7-1B2D-4E6F-8A9C-0D1E2F3A4B52}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\arm32\printer">
+      <UniqueIdentifier>{A1C3E5F7-1B2D-4E6F-8A9C-0D1E2F3A4B53}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\arm32\tests">
+      <UniqueIdentifier>{A1C3E5F7-1B2D-4E6F-8A9C-0D1E2F3A4B54}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\arm32\thumb">
+      <UniqueIdentifier>{A1C3E5F7-1B2D-4E6F-8A9C-0D1E2F3A4B55}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\arm32\vector">
+      <UniqueIdentifier>{A1C3E5F7-1B2D-4E6F-8A9C-0D1E2F3A4B56}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\arm64\decoder">
       <UniqueIdentifier>{C8E42F19-C471-4782-84F2-B8DAA0474934}</UniqueIdentifier>
     </Filter>
@@ -1026,6 +1047,24 @@
     <ClCompile Include="src\arm64\printer\printer.cpp">
       <Filter>src\arm64\printer</Filter>
     </ClCompile>
+    <ClCompile Include="src\arm32\decoder\decoder.cpp">
+      <Filter>src\arm32\decoder</Filter>
+    </ClCompile>
+    <ClCompile Include="src\arm32\instruction\instruction.cpp">
+      <Filter>src\arm32\instruction</Filter>
+    </ClCompile>
+    <ClCompile Include="src\arm32\printer\printer.cpp">
+      <Filter>src\arm32\printer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\arm32\tests\tests.cpp">
+      <Filter>src\arm32\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\arm32\thumb\thumb.cpp">
+      <Filter>src\arm32\thumb</Filter>
+    </ClCompile>
+    <ClCompile Include="src\arm32\vector\vector.cpp">
+      <Filter>src\arm32\vector</Filter>
+    </ClCompile>
     <ClCompile Include="src\arm64\tests\tests.cpp">
       <Filter>src\arm64\tests</Filter>
     </ClCompile>
@@ -1798,6 +1837,24 @@
     </ClInclude>
     <ClInclude Include="src\arm64\printer\printer.h">
       <Filter>src\arm64\printer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\arm32\decoder\decoder.h">
+      <Filter>src\arm32\decoder</Filter>
+    </ClInclude>
+    <ClInclude Include="src\arm32\instruction\instruction.h">
+      <Filter>src\arm32\instruction</Filter>
+    </ClInclude>
+    <ClInclude Include="src\arm32\printer\printer.h">
+      <Filter>src\arm32\printer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\arm32\tests\tests.h">
+      <Filter>src\arm32\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\arm32\thumb\thumb.h">
+      <Filter>src\arm32\thumb</Filter>
+    </ClInclude>
+    <ClInclude Include="src\arm32\vector\vector.h">
+      <Filter>src\arm32\vector</Filter>
     </ClInclude>
     <ClInclude Include="src\arm64\tests\tests.h">
       <Filter>src\arm64\tests</Filter>
