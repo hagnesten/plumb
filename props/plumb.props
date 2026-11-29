@@ -4,9 +4,10 @@
   <PropertyGroup>
     <plumb_root>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\'))</plumb_root>
     <plumb_config>$(Configuration.ToLowerInvariant())</plumb_config>
-    <plumb_config Condition="'$(Platform)'=='ARM64'">$(plumb_config)-arm64</plumb_config>
-    <OutDir>$(plumb_root)build\$(plumb_config)\</OutDir>
-    <IntDir>$(plumb_root)build\$(plumb_config)\intermediate\</IntDir>
+    <plumb_target>windows</plumb_target>
+    <plumb_target Condition="'$(Platform)'=='ARM64'">windows-arm64</plumb_target>
+    <OutDir>$(plumb_root)build\$(plumb_config)\$(plumb_target)\</OutDir>
+    <IntDir>$(plumb_root)build\$(plumb_config)\$(plumb_target)\intermediate\</IntDir>
     <LinkIncremental>false</LinkIncremental>
     <GenerateManifest>false</GenerateManifest>
     <EmbedManifest>false</EmbedManifest>
