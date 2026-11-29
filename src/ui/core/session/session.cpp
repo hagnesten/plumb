@@ -1247,11 +1247,11 @@ bool ui::app::open_file ( const wchar_t* path ) {
 	else if ( file.arch == loader::machine::ARM || file.arch == loader::machine::RISCV || file.arch == loader::machine::MIPS || file.arch == loader::machine::PPC )
 		log ( log_kind::WARN, base::writer ( ).add ( L"This is a " ).add ( file.machine_name ( ) ).add ( L" image in a container Plumb doesn't analyze for it yet, so code is shown as bytes." ).text ( ) );
 	else if ( file.arch == loader::machine::ARM64 )
-		log ( log_kind::INFO, L"ARM64 code is disassembled and analyzed. The decompiler doesn't handle ARM64 yet." );
+		log ( log_kind::INFO, L"ARM64 code is disassembled, analyzed and decompiled to C." );
 	else if ( file.arch == loader::machine::CIL || file.arch == loader::machine::JVM )
-		log ( log_kind::INFO, file.arch == loader::machine::CIL ? L"CIL method bodies are disassembled from the .NET metadata. The C view decompiles them to C#, and Manifold browses the types." : L"JVM bytecode is disassembled from the class files. The decompiler doesn't handle JVM bytecode yet." );
+		log ( log_kind::INFO, file.arch == loader::machine::CIL ? L"CIL method bodies are disassembled from the .NET metadata. The C view decompiles them to C#, and Manifold browses the types." : L"JVM bytecode is disassembled from the class files. The C view decompiles it to Java, and Manifold browses the classes." );
 	else if ( file.arch == loader::machine::DALVIK || file.arch == loader::machine::WASM )
-		log ( log_kind::INFO, file.arch == loader::machine::WASM ? L"WebAssembly function bodies are disassembled in the text format and decompiled to C pseudocode over linear memory." : L"Dalvik methods are disassembled from the dex tables. The decompiler doesn't handle Dalvik bytecode yet." );
+		log ( log_kind::INFO, file.arch == loader::machine::WASM ? L"WebAssembly function bodies are disassembled in the text format and decompiled to C pseudocode over linear memory." : L"Dalvik methods are disassembled from the dex tables. The C view decompiles them to Java, and Manifold browses the classes." );
 
 	load_debug_info ( );
 
