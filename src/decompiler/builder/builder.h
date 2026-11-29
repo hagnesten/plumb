@@ -361,6 +361,10 @@ namespace decompiler {
 
 		void struct_slots ( );
 
+		bool impure ( int32_t e, int32_t depth ) const;
+
+		void reload_pure_loads ( );
+
 		base::list < int32_t > slot_kinds;
 
 		int32_t slot_kind ( int32_t var ) const;

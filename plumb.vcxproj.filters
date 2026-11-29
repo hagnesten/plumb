@@ -256,6 +256,9 @@
     <Filter Include="src\decompiler\lift\compares">
       <UniqueIdentifier>{6E2B7C41-9A3D-4F58-B1C7-2D84E5F90A36}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\decompiler\lift\pure_reloads">
+      <UniqueIdentifier>{A41D7E92-3C58-4B06-9F2E-81D5C7B3E604}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler\lift\expressions">
       <UniqueIdentifier>{558B9350-0D97-EA7A-CA28-D15264425A89}</UniqueIdentifier>
     </Filter>
@@ -885,6 +888,9 @@
     <ClCompile Include="src\decompiler\lift\guards\guards.cpp">
       <Filter>src\decompiler\lift\guards</Filter>
     </ClCompile>
+    <ClCompile Include="src\decompiler\lift\pure_reloads\pure_reloads.cpp">
+      <Filter>src\decompiler\lift\pure_reloads</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\lift\compares\compares.cpp">
       <Filter>src\decompiler\lift\compares</Filter>
     </ClCompile>
@@ -1414,6 +1420,9 @@
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\guards\guards.h">
       <Filter>src\decompiler\lift\guards</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\pure_reloads\pure_reloads.h">
+      <Filter>src\decompiler\lift\pure_reloads</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\compares\compares.h">
       <Filter>src\decompiler\lift\compares</Filter>

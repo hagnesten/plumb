@@ -1527,6 +1527,10 @@ bool decompiler::builder::lift ( ) {
 
 	if ( api_result_type ( ) )
 		narrow_webs ( );
+
+	if ( pure_reloads )
+		reload_pure_loads ( );
+
 	merge_conditions ( );
 	fold_switches ( );
 	scale_counters ( );

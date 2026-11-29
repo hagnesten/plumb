@@ -222,4 +222,6 @@ namespace decompiler {
 	extern bool stack_structs;
 
 	extern bool copied_bools;
+
+	extern bool pure_reloads;
 }

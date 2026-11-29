@@ -189,3 +189,4 @@ bool decompiler::sign_bit_tests = true;
 bool decompiler::truncated_reads = true;
 bool decompiler::stack_structs = true;
 bool decompiler::copied_bools = true;
+bool decompiler::pure_reloads = true;
