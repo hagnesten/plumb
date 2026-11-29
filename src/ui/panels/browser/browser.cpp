@@ -56,7 +56,7 @@ void ui::app::draw_rail ( ) {
 
 		c.fill ( math::rect ( center.x - 13.0f, center.y - 13.0f, 26.0f, 26.0f ), metric::radius, ink ( tone::HOVER ).fade ( item.hover * 1.5f ) );
 		c.icon ( panel_glyphs [ i ], center, 14.0f, selected ? ink ( tone::INK ) : ( item.hover > 0.5f ? ink ( tone::INK_SOFT ) : ink ( tone::INK_FAINT ) ) );
-		tip ( id, panel_titles [ i ], hit_area );
+		tip ( id, i == static_cast < int32_t > ( panel::CLASSES ) && manifold_active ( ) ? L"Manifold" : panel_titles [ i ], hit_area );
 
 	}
 
@@ -89,6 +89,15 @@ void ui::app::draw_browser ( ) {
 	if ( browsing == panel::INSPECTOR ) {
 
 		draw_inspector ( area, inner_w );
+		c.pop_clip ( );
+
+		return;
+
+	}
+
+	if ( browsing == panel::CLASSES && manifold_active ( ) ) {
+
+		draw_manifold ( area, inner_w );
 		c.pop_clip ( );
 
 		return;

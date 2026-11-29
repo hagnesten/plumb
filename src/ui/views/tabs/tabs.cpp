@@ -2,6 +2,8 @@
 #include "ui/core/app/app.h"
 #include "ui/style/icons/icons.h"
 #include "ui/style/format/format.h"
+#include "decompiler/managed/entry/entry.h"
+#include "decompiler/managed/types/types.h"
 
 const wchar_t* ui::view_titles [ static_cast < int32_t > ( view::COUNT ) ] = { L"Disassembly", L"Graph", L"C", L"Hex", L"Headers", L"Calls", L"Fitting" };
 
@@ -109,6 +111,11 @@ void ui::app::draw_tabs ( int32_t index ) {
 
 				function_name ( owner, name, 160 );
 				text.add ( L" \x00B7 " ).add ( name );
+
+			} else if ( doc.kind == view::PSEUDOCODE && file.dotnet && decompiler::managed::key_type ( doc.state.function ) >= 0 && decompiler::managed::key_type ( doc.state.function ) < file.dotnet->types.count ( ) ) {
+
+				text.add ( L" \x00B7 " );
+				decompiler::managed::put_trimmed ( text, file.dotnet->string ( file.dotnet->types [ static_cast < size_t > ( decompiler::managed::key_type ( doc.state.function ) ) ].name ) );
 
 			}
 
@@ -222,7 +229,11 @@ void ui::app::draw_tabs ( int32_t index ) {
 			base::writer where;
 			uint64_t address = documents [ doc ].kind == view::PSEUDOCODE ? documents [ doc ].state.function : documents [ doc ].state.cursor_address;
 
-			where.hex ( address, file.wide ( ) ? 9 : 8 );
+			if ( documents [ doc ].kind == view::PSEUDOCODE && decompiler::managed::key_type ( address ) >= 0 )
+				where.add ( L"token 0x" ).hex ( 0x02000001u + static_cast < uint32_t > ( decompiler::managed::key_type ( address ) ), 8 );
+			else
+				where.hex ( address, file.wide ( ) ? 9 : 8 );
+
 			c.text ( where.text ( ), render::font::MONO_SMALL, math::vec2 ( right, area.center ( ).y ), ink ( tone::INK_SOFT ), render::align::RIGHT );
 
 		}
