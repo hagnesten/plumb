@@ -375,7 +375,7 @@ void decompiler::emitter::pointer_constant ( uint64_t address ) {
 
 	wchar_t text [ 300 ];
 
-	if ( b.names->literal ( address, text, 290 ) ) {
+	if ( address != b.file->base && b.names->literal ( address, text, 290 ) ) {
 
 		out.put ( text, syntax::STRING, address );
 

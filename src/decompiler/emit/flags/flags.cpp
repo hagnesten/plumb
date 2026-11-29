@@ -302,3 +302,5 @@ bool decompiler::ordered_truncations = true;
 bool decompiler::wide_masks = true;
 
 bool decompiler::typed_call_loads = true;
+
+bool decompiler::nested_structs = true;

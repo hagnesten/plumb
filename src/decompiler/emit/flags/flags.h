@@ -380,4 +380,6 @@ namespace decompiler {
 
 	extern bool typed_call_loads;
 
+	extern bool nested_structs;
+
 }

@@ -654,6 +654,42 @@ bool decompiler::emitter::indexed_element ( const expr& item ) {
 	return false;
 
 }
+const wchar_t* decompiler::emitter::expr_struct ( int32_t e, int32_t depth ) const {
+
+	if ( e < 0 || depth > 8 )
+		return nullptr;
+
+	const expr& node = b.exprs [ static_cast < size_t > ( e ) ];
+
+	if ( node.kind == op::VAR )
+		return node.value >= 0 && node.value < b.var_structs.count ( ) && !b.var_structs [ static_cast < size_t > ( node.value ) ].empty ( ) ? b.var_structs [ static_cast < size_t > ( node.value ) ].get ( ) : nullptr;
+
+	if ( node.kind != op::LOAD || node.size != 8 || node.a < 0 )
+		return nullptr;
+
+	const expr& where = b.exprs [ static_cast < size_t > ( node.a ) ];
+	int32_t base = node.a;
+	int64_t field = 0;
+
+	if ( where.kind == op::ADD && where.b >= 0 && b.exprs [ static_cast < size_t > ( where.b ) ].kind == op::CONST ) {
+
+		base = where.a;
+		field = b.exprs [ static_cast < size_t > ( where.b ) ].value;
+
+	}
+
+	const wchar_t* owner = expr_struct ( base, depth + 1 );
+
+	if ( !owner )
+		return nullptr;
+
+	int32_t slot = 0;
+	const builtin_field* known = builtin_field_at ( owner, field, slot );
+
+	return known && known->count == 1 && known->size == 8 ? known->pointee : nullptr;
+
+}
+
 bool decompiler::emitter::wide_target ( int32_t e ) {
 
 	if ( e < 0 || b.exprs [ static_cast < size_t > ( e ) ].kind != op::VAR )
@@ -914,6 +950,48 @@ void decompiler::emitter::lvalue_or_load ( const expr& item, int32_t parent ) {
 				out.put ( L"NtCurrentTeb", syntax::FUNCTION );
 				out.put ( L"()->" );
 				out.put ( fields [ slot ], syntax::GLOBAL );
+
+				return;
+
+			}
+
+		}
+
+		const wchar_t* owner = nested_structs && root.kind == op::LOAD ? expr_struct ( base, 0 ) : nullptr;
+
+		if ( owner ) {
+
+			int32_t slot = 0;
+			const builtin_field* known = builtin_field_at ( owner, field, slot );
+			const wchar_t* field_name = known && known->size == item.size ? known->name : nullptr;
+			int32_t count = known ? known->count : 1;
+
+			if ( !known && base::same_text ( owner, L"_CONTEXT" ) ) {
+
+				const slot_field* member = slot_field_at ( 3, field, item.size, slot );
+
+				if ( member ) {
+
+					field_name = member->name;
+					count = member->count;
+
+				}
+
+			}
+
+			if ( field_name ) {
+
+				value ( base, 14 );
+				out.put ( L"->", syntax::OPERATOR );
+				out.put ( field_name, syntax::GLOBAL );
+
+				if ( count > 1 ) {
+
+					out.put ( L"[" );
+					index_number ( slot );
+					out.put ( L"]" );
+
+				}
 
 				return;
 
