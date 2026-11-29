@@ -86,7 +86,18 @@ void platform::flush_code ( void* at, size_t size ) {
 #if defined ( _WIN32 )
 	FlushInstructionCache ( GetCurrentProcess ( ), at, size );
 #elif defined ( __aarch64__ )
-	__builtin___clear_cache ( static_cast < char* > ( at ), static_cast < char* > ( at ) + size );
+	uintptr_t start = reinterpret_cast < uintptr_t > ( at ) & ~static_cast < uintptr_t > ( 63 );
+	uintptr_t end = reinterpret_cast < uintptr_t > ( at ) + size;
+
+	for ( uintptr_t line = start; line < end; line += 64 )
+		__asm__ volatile ( "dc cvau, %0" : : "r" ( line ) : "memory" );
+
+	__asm__ volatile ( "dsb ish" : : : "memory" );
+
+	for ( uintptr_t line = start; line < end; line += 64 )
+		__asm__ volatile ( "ic ivau, %0" : : "r" ( line ) : "memory" );
+
+	__asm__ volatile ( "dsb ish\n\tisb" : : : "memory" );
 #else
 	( void ) at;
 	( void ) size;

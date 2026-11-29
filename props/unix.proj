@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <PropertyGroup>
+    <plumb_os Condition="'$(plumb_os)'==''">linux</plumb_os>
+    <plumb_arch Condition="'$(plumb_arch)'==''">x64</plumb_arch>
+    <plumb_flavor Condition="'$(plumb_flavor)'==''">release</plumb_flavor>
+    <plumb_root>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\'))</plumb_root>
+    <plumb_llvm Condition="'$(plumb_llvm)'==''">$([System.IO.Path]::GetFullPath('$(MSBuildExtensionsPath)\..\VC\Tools\Llvm\x64\bin\'))</plumb_llvm>
+    <plumb_name>$(plumb_os)</plumb_name>
+    <plumb_name Condition="'$(plumb_arch)'=='arm64'">$(plumb_os)-arm64</plumb_name>
+    <plumb_out>$(plumb_root)build\$(plumb_flavor)\$(plumb_name)\</plumb_out>
+    <plumb_obj>$(plumb_out)intermediate\</plumb_obj>
+    <plumb_triple Condition="'$(plumb_os)'=='linux' And '$(plumb_arch)'=='x64'">x86_64-linux-gnu</plumb_triple>
+    <plumb_triple Condition="'$(plumb_os)'=='linux' And '$(plumb_arch)'=='arm64'">aarch64-linux-gnu</plumb_triple>
+    <plumb_emulation Condition="'$(plumb_arch)'=='x64'">elf_x86_64</plumb_emulation>
+    <plumb_emulation Condition="'$(plumb_arch)'=='arm64'">aarch64linux</plumb_emulation>
+    <plumb_optimize>-O2</plumb_optimize>
+    <plumb_optimize Condition="'$(plumb_flavor)'=='debug'">-O1 -g -DPLUMB_DEBUG</plumb_optimize>
+    <plumb_flags>--target=$(plumb_triple) -std=c++20 $(plumb_optimize) -ffreestanding -fno-exceptions -fno-rtti -fshort-wchar -fno-stack-protector -fno-threadsafe-statics -fno-math-errno -ffast-math -fno-pic -Wno-unused-parameter -Wno-missing-braces "-I$(plumb_root)src"</plumb_flags>
+    <plumb_flags Condition="'$(plumb_arch)'=='x64'">$(plumb_flags) -mno-red-zone</plumb_flags>
+  </PropertyGroup>
+
+  <Target Name="Sources">
+    <ReadLinesFromFile File="$(plumb_root)Makefile">
+      <Output TaskParameter="Lines" ItemName="makefile_line" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <unit_line Include="@(makefile_line)" Condition="$([System.String]::Copy('%(Identity)').Trim().StartsWith('src/'))" />
+      <unit Include="$([System.String]::Copy('%(unit_line.Identity)').Replace('\','').Trim())" />
+      <unit_build Include="$(MSBuildThisFileFullPath)">
+        <AdditionalProperties>plumb_source=%(unit.Identity);plumb_os=$(plumb_os);plumb_arch=$(plumb_arch);plumb_flavor=$(plumb_flavor)</AdditionalProperties>
+      </unit_build>
+      <unit_object Include="@(unit->'$(plumb_obj)%(RelativeDir)%(Filename).o')" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CompileOne" Inputs="$(plumb_root)$(plumb_source)" Outputs="$(plumb_obj)$([System.IO.Path]::ChangeExtension('$(plumb_source)', '.o'))">
+    <PropertyGroup>
+      <plumb_object>$(plumb_obj)$([System.IO.Path]::ChangeExtension('$(plumb_source)', '.o'))</plumb_object>
+    </PropertyGroup>
+    <MakeDir Directories="$([System.IO.Path]::GetDirectoryName('$(plumb_object)'))" />
+    <Exec Command="&quot;$(plumb_llvm)clang++.exe&quot; $(plumb_flags) -c &quot;$(plumb_root)$(plumb_source)&quot; -o &quot;$(plumb_object)&quot;" />
+  </Target>
+
+  <Target Name="Compile" DependsOnTargets="Sources">
+    <MSBuild Projects="@(unit_build)" Targets="CompileOne" BuildInParallel="true" />
+  </Target>
+
+  <Target Name="Link" DependsOnTargets="Compile">
+    <MakeDir Directories="$(plumb_out)" />
+    <Exec Command="&quot;$(plumb_llvm)ld.lld.exe&quot; -m $(plumb_emulation) -static -nostdlib -e _start --gc-sections -z noexecstack -o &quot;$(plumb_out)plumb&quot; @(unit_object->'&quot;%(FullPath)&quot;', ' ')" />
+    <Message Importance="high" Text="plumb -&gt; $(plumb_out)plumb" />
+  </Target>
+
+  <Target Name="Build" DependsOnTargets="Link" />
+
+  <Target Name="Clean">
+    <RemoveDir Directories="$(plumb_out)" />
+  </Target>
+
+  <Target Name="Rebuild" DependsOnTargets="Clean;Build" />
+
+</Project>
