@@ -129,8 +129,8 @@ bool ui::app::scan_matches ( const uint8_t* now_bytes, uint64_t previous, uint64
 		if ( !real )
 			return current == wanted;
 
-		double a = scan_as_real (scan_kind, current );
-		double b = scan_as_real (scan_kind, wanted );
+		double a = scan_as_real ( scan_kind, current );
+		double b = scan_as_real ( scan_kind, wanted );
 		double gap = a > b ? a - b : b - a;
 		double scale = b < 0.0 ? -b : b;
 
@@ -145,9 +145,9 @@ bool ui::app::scan_matches ( const uint8_t* now_bytes, uint64_t previous, uint64
 		return current == previous;
 
 	if ( real )
-		return rule == 3 ? scan_as_real (scan_kind, current ) > scan_as_real (scan_kind, previous ) : scan_as_real (scan_kind, current ) < scan_as_real (scan_kind, previous );
+		return rule == 3 ? scan_as_real ( scan_kind, current ) > scan_as_real ( scan_kind, previous ) : scan_as_real ( scan_kind, current ) < scan_as_real ( scan_kind, previous );
 
-	return rule == 3 ? scan_as_signed (scan_kind, current ) > scan_as_signed (scan_kind, previous ) : scan_as_signed (scan_kind, current ) < scan_as_signed (scan_kind, previous );
+	return rule == 3 ? scan_as_signed ( scan_kind, current ) > scan_as_signed ( scan_kind, previous ) : scan_as_signed ( scan_kind, current ) < scan_as_signed ( scan_kind, previous );
 
 }
 
@@ -406,8 +406,8 @@ void ui::app::draw_scanner ( math::rect area ) {
 
 		if ( scan_kind == 2 || scan_kind == 3 ) {
 
-			now_text.fixed ( scan_as_real (scan_kind, live ), 4 );
-			before.fixed ( scan_as_real (scan_kind, hit.previous ), 4 );
+			now_text.fixed ( scan_as_real ( scan_kind, live ), 4 );
+			before.fixed ( scan_as_real ( scan_kind, hit.previous ), 4 );
 
 		} else if ( scan_kind == 4 ) {
 
@@ -420,8 +420,8 @@ void ui::app::draw_scanner ( math::rect area ) {
 
 		} else {
 
-			now_text.number ( scan_as_signed (scan_kind, live ) );
-			before.number ( scan_as_signed (scan_kind, hit.previous ) );
+			now_text.number ( scan_as_signed ( scan_kind, live ) );
+			before.number ( scan_as_signed ( scan_kind, hit.previous ) );
 
 		}
 
