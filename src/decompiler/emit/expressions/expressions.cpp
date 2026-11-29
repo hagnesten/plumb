@@ -686,7 +686,7 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 				short_symbol ( name );
 
-				bool trimmed = imported && name [ 0 ] == L'_' && ( ( name [ 1 ] == L'_' && name [ 2 ] >= L'a' && name [ 2 ] <= L'z' ) || ( trim_crt && name [ 1 ] >= L'a' && name [ 1 ] <= L'z' ) );
+				bool trimmed = imported && !b.system_v && name [ 0 ] == L'_' && ( ( name [ 1 ] == L'_' && name [ 2 ] >= L'a' && name [ 2 ] <= L'z' ) || ( trim_crt && name [ 1 ] >= L'a' && name [ 1 ] <= L'z' ) );
 
 				out.put ( trimmed ? name + 1 : name, imported ? syntax::IMPORT : syntax::FUNCTION, target );
 
