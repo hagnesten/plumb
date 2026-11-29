@@ -328,3 +328,5 @@ bool decompiler::derived_named_params = true;
 bool decompiler::derived_named_locals = true;
 
 bool decompiler::element_returns = true;
+
+bool decompiler::loaded_params = true;

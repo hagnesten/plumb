@@ -406,4 +406,6 @@ namespace decompiler {
 
 	extern bool element_returns;
 
+	extern bool loaded_params;
+
 }

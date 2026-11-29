@@ -201,8 +201,9 @@ void decompiler::infer_call_types ( builder& b, base::list < base::text >& out )
 			const expr& passed = b.exprs [ static_cast < size_t > ( index ) ];
 
 			bool named_local = derived_named_locals && passed.kind == op::VAR && b.vars [ static_cast < size_t > ( passed.value ) ].kind == var_kind::REGISTER && named_param ( shape->types [ i ] );
+			bool loaded_void = loaded_params && ( ( passed.kind == op::LOAD && base::same_text ( shape->types [ i ], L"const void *" ) ) || ( passed.kind == op::ADDRESS && passed.a < 0 && base::same_text ( shape->types [ i ], L"const void **" ) ) );
 
-			if ( cached_derived && !named_local && ( passed.kind != op::VAR || b.vars [ static_cast < size_t > ( passed.value ) ].kind != var_kind::PARAMETER || !( base::same_text ( shape->types [ i ], L"unsigned __int64" ) || base::same_text ( shape->types [ i ], L"unsigned int" ) || base::same_text ( shape->types [ i ], L"unsigned __int16" ) || base::same_text ( shape->types [ i ], L"unsigned __int8" ) || ( derived_named_params && named_param ( shape->types [ i ] ) ) ) ) )
+			if ( cached_derived && !named_local && !loaded_void && ( passed.kind != op::VAR || b.vars [ static_cast < size_t > ( passed.value ) ].kind != var_kind::PARAMETER || !( base::same_text ( shape->types [ i ], L"unsigned __int64" ) || base::same_text ( shape->types [ i ], L"unsigned int" ) || base::same_text ( shape->types [ i ], L"unsigned __int16" ) || base::same_text ( shape->types [ i ], L"unsigned __int8" ) || ( derived_named_params && named_param ( shape->types [ i ] ) ) ) ) )
 				continue;
 
 			if ( passed.kind == op::VAR ) {
@@ -233,6 +234,18 @@ void decompiler::infer_call_types ( builder& b, base::list < base::text >& out )
 
 				if ( pointee_of ( shape->types [ i ], inner, 64 ) )
 					offer ( static_cast < int32_t > ( target_var ), inner, true );
+
+			}
+			else if ( loaded_params && passed.kind == op::LOAD && passed.size == 8 && passed.a >= 0 && b.exprs [ static_cast < size_t > ( passed.a ) ].kind == op::VAR && b.vars [ static_cast < size_t > ( b.exprs [ static_cast < size_t > ( passed.a ) ].value ) ].kind == var_kind::PARAMETER && b.long_mode ) {
+
+				static const wchar_t* const underlying [ ] [ 2 ] = { { L"LPCVOID", L"const void **" }, { L"LPVOID", L"void **" }, { L"PVOID", L"void **" }, { L"LPCWSTR", L"const WCHAR **" }, { L"LPWSTR", L"WCHAR **" }, { L"LPCSTR", L"const CHAR **" }, { L"LPSTR", L"CHAR **" }, { L"const void *", L"const void **" } };
+
+				for ( const auto& pair : underlying ) {
+
+					if ( base::same_text ( shape->types [ i ], pair [ 0 ] ) )
+						offer ( static_cast < int32_t > ( b.exprs [ static_cast < size_t > ( passed.a ) ].value ), pair [ 1 ] );
+
+				}
 
 			}
 
