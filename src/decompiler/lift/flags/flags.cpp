@@ -192,3 +192,4 @@ bool decompiler::copied_bools = true;
 bool decompiler::pure_reloads = true;
 bool decompiler::narrow_reloads = true;
 bool decompiler::slot_rax_jumps = true;
+bool decompiler::register_addresses = true;

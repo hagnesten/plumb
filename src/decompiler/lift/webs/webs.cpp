@@ -47,7 +47,7 @@ void decompiler::web_state::uses_in ( int32_t e, const uint64_t* reaching, base:
 
 	const expr& node = b.exprs [ static_cast < size_t > ( e ) ];
 
-	if ( node.kind == op::VAR && node.value == var ) {
+	if ( ( node.kind == op::VAR || ( register_addresses && node.kind == op::ADDRESS && node.a < 0 && b.vars [ static_cast < size_t > ( var ) ].kind == var_kind::REGISTER ) ) && node.value == var ) {
 
 		int32_t first = -1;
 		int32_t reach = spoil >= 0 && node.first_arg != 1 ? spoil_end : defs.count ( ) + 1;

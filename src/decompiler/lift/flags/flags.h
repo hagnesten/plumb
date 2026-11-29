@@ -228,4 +228,6 @@ namespace decompiler {
 	extern bool narrow_reloads;
 
 	extern bool slot_rax_jumps;
+
+	extern bool register_addresses;
 }
