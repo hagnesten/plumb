@@ -108,6 +108,12 @@ const wchar_t* loader::binary::machine_name ( ) const {
 		case machine::ARM64:
 			return L"ARM64";
 
+		case machine::RISCV:
+			return wide ( ) ? L"RISC-V 64" : L"RISC-V 32";
+
+		case machine::MIPS:
+			return wide ( ) ? L"MIPS64" : L"MIPS32";
+
 		default:
 
 			if ( type == format::MACHO32 || type == format::MACHO64 )

@@ -2,6 +2,8 @@
 #include "python/tests/tests.h"
 #include "arm64/tests/tests.h"
 #include "arm32/tests/tests.h"
+#include "riscv/tests/tests.h"
+#include "mips/tests/tests.h"
 #include "demangle/tests/tests.h"
 #include "loader/dwarf/tests/tests.h"
 #include "host/headless/capture.h"
@@ -32,6 +34,20 @@ bool host::self_test_mode ( ) {
 
 	report [ 0 ] = 0;
 	failed += demangle::self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += riscv::self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += mips::self_test ( report.data ( ), report.count ( ) );
 
 	for ( int32_t i = 0; report [ i ]; i++ )
 		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );

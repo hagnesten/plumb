@@ -1145,8 +1145,8 @@ bool ui::app::open_file ( const wchar_t* path ) {
 	if ( !file.debug_path.empty ( ) )
 		log ( symbolized ? log_kind::GOOD : log_kind::INFO, symbolized ? symbols.text ( ) : base::writer ( ).add ( L"Debug info points to " ).add ( file.debug_path.get ( ) ).add ( L". " ).add ( symbols.text ( ) ).text ( ) );
 
-	if ( file.arch == loader::machine::ARM )
-		log ( log_kind::WARN, L"This is a 32-bit ARM image. Plumb decodes x86, x86-64 and ARM64, so code is shown as bytes." );
+	if ( file.arch == loader::machine::ARM || file.arch == loader::machine::RISCV || file.arch == loader::machine::MIPS )
+		log ( log_kind::WARN, base::writer ( ).add ( L"This is a " ).add ( file.machine_name ( ) ).add ( L" image. Its instructions decode in headless --disasm, but the listing and analysis don't cover it yet, so code is shown as bytes." ).text ( ) );
 	else if ( file.arch == loader::machine::ARM64 )
 		log ( log_kind::INFO, L"ARM64 code is disassembled and analyzed. The decompiler doesn't handle ARM64 yet." );
 

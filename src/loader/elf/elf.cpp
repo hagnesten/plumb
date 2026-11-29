@@ -61,6 +61,13 @@ loader::machine loader::elf_machine_of ( uint16_t code ) {
 		case 183:
 			return machine::ARM64;
 
+		case 243:
+			return machine::RISCV;
+
+		case 8:
+		case 10:
+			return machine::MIPS;
+
 		default:
 			return machine::UNKNOWN;
 

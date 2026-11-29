@@ -8,6 +8,10 @@
 #include "arm64/printer/printer.h"
 #include "arm32/decoder/decoder.h"
 #include "arm32/printer/printer.h"
+#include "riscv/decoder/decoder.h"
+#include "riscv/printer/printer.h"
+#include "mips/decoder/decoder.h"
+#include "mips/printer/printer.h"
 #include "host/self_test/self_test.h"
 #include "analysis/database/database.h"
 #include "base/files/files.h"
@@ -247,6 +251,63 @@ bool host::disasm_mode ( ) {
 			base::writer line;
 
 			line.hex ( address ).add ( L"|" );
+
+			if ( file.arch == loader::machine::RISCV || file.arch == loader::machine::MIPS ) {
+
+				bool ok = false;
+				uint32_t step = 4;
+
+				if ( file.arch == loader::machine::RISCV ) {
+
+					riscv::instruction word;
+
+					ok = riscv::decode ( code + at, static_cast < size_t > ( size - at ), address, word, file.wide ( ) ? 64 : 32 );
+
+					if ( ok ) {
+
+						riscv::format_text ( word, text, 300 );
+						step = word.length;
+
+					} else
+						step = 2;
+
+				} else {
+
+					mips::instruction word;
+					mips::variant mode;
+
+					mode.wide = file.wide ( );
+					mode.big = file.size > 5 && file.data [ 5 ] == 2;
+					ok = mips::decode ( code + at, static_cast < size_t > ( size - at ), address, word, mode );
+
+					if ( ok )
+						mips::format_text ( word, text, 300 );
+
+				}
+
+				if ( ok ) {
+
+					line.add ( text );
+					decoded++;
+
+				} else {
+
+					line.add ( L"(bad)" );
+					bad++;
+
+				}
+
+				at += step;
+				line.add ( L"\n" );
+
+				int32_t length = base::utf8_from_wide ( line.text ( ), line.size ( ), utf8, 599 );
+
+				for ( int32_t i = 0; i < length; i++ )
+					out.push ( utf8 [ i ] );
+
+				continue;
+
+			}
 
 			if ( file.arch == loader::machine::ARM ) {
 

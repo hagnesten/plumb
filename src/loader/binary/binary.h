@@ -27,6 +27,8 @@ namespace loader {
 		X64,
 		ARM,
 		ARM64,
+		RISCV,
+		MIPS,
 
 	};
 
