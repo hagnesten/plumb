@@ -865,10 +865,23 @@ void analysis::scan_prologues ( engine& e, base::list < uint64_t >& out ) {
 
 bool analysis::lazy_resume ( const loader::binary& file, const code_map& map, uint64_t offset ) {
 
-	if ( !file.system_v ( ) || offset < 6 || offset >= map.decodable )
+	if ( !file.system_v ( ) || offset >= map.decodable )
 		return false;
 
 	const uint8_t* at = file.data + map.offset + offset;
+	uint64_t room = map.decodable - offset;
+
+	if ( room >= 11 && at [ 0 ] == 0xF3 && at [ 1 ] == 0x0F && at [ 2 ] == 0x1E && at [ 3 ] == 0xFA && at [ 4 ] == 0x68 && ( at [ 9 ] == 0xE9 || ( at [ 9 ] == 0xF2 && at [ 10 ] == 0xE9 ) ) )
+		return true;
+
+	if ( room >= 12 && at [ 0 ] == 0xFF && at [ 1 ] == 0x35 && at [ 6 ] == 0xFF && at [ 7 ] == 0x25 )
+		return true;
+
+	if ( room >= 13 && at [ 0 ] == 0xFF && at [ 1 ] == 0x35 && at [ 6 ] == 0xF2 && at [ 7 ] == 0xFF && at [ 8 ] == 0x25 )
+		return true;
+
+	if ( offset < 6 )
+		return false;
 
 	return at [ -6 ] == 0xFF && ( at [ -5 ] == 0x25 || at [ -5 ] == 0xA3 ) && at [ 0 ] == 0x68;
 
