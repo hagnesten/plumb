@@ -230,4 +230,6 @@ namespace decompiler {
 	extern bool slot_rax_jumps;
 
 	extern bool register_addresses;
+
+	extern bool role_arguments;
 }

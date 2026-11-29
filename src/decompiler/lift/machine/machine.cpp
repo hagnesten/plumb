@@ -1699,6 +1699,18 @@ int32_t decompiler::machine::call_expr ( const x86::instruction& ins, uint32_t l
 	if ( opaque && count < 0 )
 		count = 4;
 
+	if ( count < 0 && direct && role_arguments && k.names && k.names->role ( direct ) && !k.names->prototype ( direct ) ) {
+
+		int32_t typed = 0;
+
+		while ( typed < 4 && known_parameter_type ( k.names->role ( direct ), typed ) )
+			typed++;
+
+		if ( typed > 0 && internal_arguments ( *k.db, direct, true, 0 ) < typed )
+			count = typed;
+
+	}
+
 	uint8_t result_size = k.long_mode ? 8 : 4;
 	uint8_t result_bits = 0;
 
