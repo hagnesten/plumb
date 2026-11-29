@@ -1414,6 +1414,14 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 			}
 
+			if ( shown && round_trip_casts && !float_change && item.size == 4 && inner.kind == op::CAST && inner.size == 8 && inner.a >= 0 && b.exprs [ static_cast < size_t > ( inner.a ) ].size == 4 && !( inner.bits & FLOATING ) && !( b.exprs [ static_cast < size_t > ( inner.a ) ].bits & FLOATING ) && !( item.bits & FLOATING ) ) {
+
+				value ( inner.a, parent );
+
+				break;
+
+			}
+
 			if ( shown && widened_truncations && !float_change && item.size >= 4 && inner.kind == op::CAST && ( inner.size == 1 || inner.size == 2 ) && inner.a >= 0 && b.exprs [ static_cast < size_t > ( inner.a ) ].size > inner.size && !( item.bits & ( SIGNED | FLOATING | POINTER ) ) && !( inner.bits & ( SIGNED | FLOATING | POINTER ) ) && !( b.exprs [ static_cast < size_t > ( inner.a ) ].bits & FLOATING ) ) {
 
 				if ( parent > 14 )

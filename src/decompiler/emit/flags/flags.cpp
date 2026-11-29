@@ -338,3 +338,5 @@ bool decompiler::unsigned_expr_truncations = true;
 bool decompiler::widened_truncations = true;
 
 bool decompiler::typed_wide_literals = true;
+
+bool decompiler::round_trip_casts = true;
