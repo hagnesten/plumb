@@ -1,6 +1,6 @@
 #include "loader/dwarf/tests/tests.h"
 #include "loader/dwarf/parse/parse.h"
-#include "loader/dwarf/inflate/inflate.h"
+#include "base/inflate/inflate.h"
 #include "loader/dwarf/constants/constants.h"
 #include "base/strings/strings.h"
 
@@ -372,13 +372,13 @@ void loader::dwarf::test_inflate ( test_report& report ) {
 	const char* fixed_text = "abcabcabcabc fixed huffman";
 	base::list < uint8_t > expected;
 
-	report.check ( inflate_zlib ( stored_stream, sizeof ( stored_stream ), out, 25 ) && same_bytes ( out, reinterpret_cast < const uint8_t* > ( stored_text ), 25 ), L"inflate stored block" );
-	report.check ( inflate_zlib ( fixed_stream, sizeof ( fixed_stream ), out, 26 ) && same_bytes ( out, reinterpret_cast < const uint8_t* > ( fixed_text ), 26 ), L"inflate fixed block" );
+	report.check ( base::inflate_zlib ( stored_stream, sizeof ( stored_stream ), out, 25 ) && same_bytes ( out, reinterpret_cast < const uint8_t* > ( stored_text ), 25 ), L"inflate stored block" );
+	report.check ( base::inflate_zlib ( fixed_stream, sizeof ( fixed_stream ), out, 26 ) && same_bytes ( out, reinterpret_cast < const uint8_t* > ( fixed_text ), 26 ), L"inflate fixed block" );
 
 	dynamic_text ( expected );
-	report.check ( inflate_zlib ( dynamic_stream, sizeof ( dynamic_stream ), out, expected.size ( ) ) && same_bytes ( out, expected.data ( ), expected.size ( ) ), L"inflate dynamic block" );
-	report.check ( !inflate_zlib ( dynamic_stream, sizeof ( dynamic_stream ), out, expected.size ( ) - 1 ), L"inflate rejects a short size" );
-	report.check ( !inflate_zlib ( dynamic_stream, sizeof ( dynamic_stream ) - 40, out, expected.size ( ) ), L"inflate rejects a cut stream" );
+	report.check ( base::inflate_zlib ( dynamic_stream, sizeof ( dynamic_stream ), out, expected.size ( ) ) && same_bytes ( out, expected.data ( ), expected.size ( ) ), L"inflate dynamic block" );
+	report.check ( !base::inflate_zlib ( dynamic_stream, sizeof ( dynamic_stream ), out, expected.size ( ) - 1 ), L"inflate rejects a short size" );
+	report.check ( !base::inflate_zlib ( dynamic_stream, sizeof ( dynamic_stream ) - 40, out, expected.size ( ) ), L"inflate rejects a cut stream" );
 
 	uint8_t broken [ sizeof ( dynamic_stream ) ];
 
@@ -386,7 +386,7 @@ void loader::dwarf::test_inflate ( test_report& report ) {
 		broken [ i ] = dynamic_stream [ i ];
 
 	broken [ sizeof ( broken ) - 1 ] ^= 0x5A;
-	report.check ( !inflate_zlib ( broken, sizeof ( broken ), out, expected.size ( ) ), L"inflate checks adler32" );
+	report.check ( !base::inflate_zlib ( broken, sizeof ( broken ), out, expected.size ( ) ), L"inflate checks adler32" );
 
 	uint64_t seed = 7;
 
@@ -396,7 +396,7 @@ void loader::dwarf::test_inflate ( test_report& report ) {
 			broken [ i ] = dynamic_stream [ i ];
 
 		broken [ 2 + next_random ( seed ) % ( sizeof ( broken ) - 2 ) ] ^= static_cast < uint8_t > ( 1 + next_random ( seed ) % 255 );
-		inflate_zlib ( broken, sizeof ( broken ), out, expected.size ( ) );
+		base::inflate_zlib ( broken, sizeof ( broken ), out, expected.size ( ) );
 
 	}
 

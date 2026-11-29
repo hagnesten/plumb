@@ -1,5 +1,5 @@
 #include "loader/dwarf/sections/sections.h"
-#include "loader/dwarf/inflate/inflate.h"
+#include "base/inflate/inflate.h"
 #include "base/strings/strings.h"
 
 namespace {
@@ -114,7 +114,7 @@ bool loader::dwarf::unpack_elf ( const uint8_t* data, uint64_t size, bool big, b
 	if ( type != 1 || c.failed )
 		return false;
 
-	return inflate_zlib ( data + header, size - header, out, expected );
+	return base::inflate_zlib ( data + header, size - header, out, expected );
 
 }
 
@@ -126,7 +126,7 @@ bool loader::dwarf::unpack_zdebug ( const uint8_t* data, uint64_t size, base::li
 	cursor c ( data, size, 4, true );
 	uint64_t expected = c.u64 ( );
 
-	return inflate_zlib ( data + 12, size - 12, out, expected );
+	return base::inflate_zlib ( data + 12, size - 12, out, expected );
 
 }
 

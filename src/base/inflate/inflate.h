@@ -3,7 +3,7 @@
 #include "base/types/types.h"
 #include "base/list/list.h"
 
-namespace loader::dwarf {
+namespace base {
 
 	struct huffman {
 
@@ -34,10 +34,12 @@ namespace loader::dwarf {
 
 	};
 
-	bool inflate ( const uint8_t* data, uint64_t size, base::list < uint8_t >& out, uint64_t limit, uint64_t* used = nullptr );
+	bool inflate ( const uint8_t* data, uint64_t size, list < uint8_t >& out, uint64_t limit, uint64_t* used = nullptr );
 
-	bool inflate_zlib ( const uint8_t* data, uint64_t size, base::list < uint8_t >& out, uint64_t expected );
+	bool inflate_zlib ( const uint8_t* data, uint64_t size, list < uint8_t >& out, uint64_t expected );
 
 	uint32_t adler32 ( const uint8_t* data, uint64_t size );
+
+	uint32_t crc32 ( const uint8_t* data, uint64_t size );
 
 }

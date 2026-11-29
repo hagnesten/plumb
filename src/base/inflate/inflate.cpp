@@ -1,4 +1,4 @@
-#include "loader/dwarf/inflate/inflate.h"
+#include "base/inflate/inflate.h"
 #include "base/utility/utility.h"
 
 namespace {
@@ -8,6 +8,9 @@ namespace {
 	const uint16_t distance_base [ 30 ] = { 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577 };
 	const uint8_t distance_extra [ 30 ] = { 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13 };
 	const uint8_t length_order [ 19 ] = { 16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15 };
+
+	uint32_t crc_table [ 256 ];
+	bool crc_ready = false;
 
 	uint32_t reverse_bits ( uint32_t code, uint32_t length ) {
 
@@ -26,7 +29,7 @@ namespace {
 
 }
 
-bool loader::dwarf::huffman::build ( const uint8_t* lengths, int32_t count ) {
+bool base::huffman::build ( const uint8_t* lengths, int32_t count ) {
 
 	for ( int32_t i = 0; i < 16; i++ )
 		counts [ i ] = 0;
@@ -94,7 +97,7 @@ bool loader::dwarf::huffman::build ( const uint8_t* lengths, int32_t count ) {
 
 }
 
-void loader::dwarf::bit_stream::need ( uint32_t wanted ) {
+void base::bit_stream::need ( uint32_t wanted ) {
 
 	while ( count < wanted ) {
 
@@ -109,7 +112,7 @@ void loader::dwarf::bit_stream::need ( uint32_t wanted ) {
 
 }
 
-uint32_t loader::dwarf::bit_stream::take ( uint32_t wanted ) {
+uint32_t base::bit_stream::take ( uint32_t wanted ) {
 
 	if ( !wanted )
 		return 0;
@@ -125,7 +128,7 @@ uint32_t loader::dwarf::bit_stream::take ( uint32_t wanted ) {
 
 }
 
-int32_t loader::dwarf::bit_stream::decode ( const huffman& table ) {
+int32_t base::bit_stream::decode ( const huffman& table ) {
 
 	need ( 15 );
 
@@ -166,13 +169,13 @@ int32_t loader::dwarf::bit_stream::decode ( const huffman& table ) {
 
 }
 
-bool loader::dwarf::bit_stream::overrun ( ) const {
+bool base::bit_stream::overrun ( ) const {
 
 	return static_cast < uint64_t > ( over ) * 8 > count;
 
 }
 
-bool loader::dwarf::inflate ( const uint8_t* data, uint64_t size, base::list < uint8_t >& out, uint64_t limit, uint64_t* used ) {
+bool base::inflate ( const uint8_t* data, uint64_t size, list < uint8_t >& out, uint64_t limit, uint64_t* used ) {
 
 	out.clear ( );
 
@@ -184,7 +187,7 @@ bool loader::dwarf::inflate ( const uint8_t* data, uint64_t size, base::list < u
 	in.data = data;
 	in.size = size;
 
-	uint64_t room = base::min ( limit, size * 4 + 256 );
+	uint64_t room = min ( limit, size * 4 + 256 );
 	uint64_t made = 0;
 
 	out.resize ( static_cast < size_t > ( room ) );
@@ -199,7 +202,7 @@ bool loader::dwarf::inflate ( const uint8_t* data, uint64_t size, base::list < u
 		if ( wanted <= room )
 			return true;
 
-		uint64_t fresh = base::min ( limit, base::max ( wanted, room * 2 ) );
+		uint64_t fresh = min ( limit, max ( wanted, room * 2 ) );
 
 		out.resize ( static_cast < size_t > ( fresh ) );
 		buffer = out.data ( );
@@ -394,7 +397,7 @@ bool loader::dwarf::inflate ( const uint8_t* data, uint64_t size, base::list < u
 
 }
 
-uint32_t loader::dwarf::adler32 ( const uint8_t* data, uint64_t size ) {
+uint32_t base::adler32 ( const uint8_t* data, uint64_t size ) {
 
 	uint32_t a = 1;
 	uint32_t b = 0;
@@ -402,7 +405,7 @@ uint32_t loader::dwarf::adler32 ( const uint8_t* data, uint64_t size ) {
 
 	while ( at < size ) {
 
-		uint64_t run = base::min ( size - at, static_cast < uint64_t > ( 5552 ) );
+		uint64_t run = min ( size - at, static_cast < uint64_t > ( 5552 ) );
 
 		for ( uint64_t i = 0; i < run; i++ ) {
 
@@ -421,7 +424,35 @@ uint32_t loader::dwarf::adler32 ( const uint8_t* data, uint64_t size ) {
 
 }
 
-bool loader::dwarf::inflate_zlib ( const uint8_t* data, uint64_t size, base::list < uint8_t >& out, uint64_t expected ) {
+uint32_t base::crc32 ( const uint8_t* data, uint64_t size ) {
+
+	if ( !crc_ready ) {
+
+		for ( uint32_t i = 0; i < 256; i++ ) {
+
+			uint32_t value = i;
+
+			for ( int32_t k = 0; k < 8; k++ )
+				value = ( value & 1 ) ? ( value >> 1 ) ^ 0xEDB88320u : value >> 1;
+
+			crc_table [ i ] = value;
+
+		}
+
+		crc_ready = true;
+
+	}
+
+	uint32_t value = 0xFFFFFFFFu;
+
+	for ( uint64_t i = 0; i < size; i++ )
+		value = crc_table [ ( value ^ data [ i ] ) & 0xFF ] ^ ( value >> 8 );
+
+	return value ^ 0xFFFFFFFFu;
+
+}
+
+bool base::inflate_zlib ( const uint8_t* data, uint64_t size, list < uint8_t >& out, uint64_t expected ) {
 
 	out.clear ( );
 
@@ -435,7 +466,7 @@ bool loader::dwarf::inflate_zlib ( const uint8_t* data, uint64_t size, base::lis
 		return false;
 
 	uint64_t ceiling = ( size - 2 ) * 1032 + 1024;
-	uint64_t limit = base::min ( expected, ceiling );
+	uint64_t limit = min ( expected, ceiling );
 	uint64_t used = 0;
 
 	if ( !inflate ( data + 2, size - 2, out, limit, &used ) )
