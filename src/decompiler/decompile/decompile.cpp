@@ -8,7 +8,6 @@
 bool decompiler::decompile ( const analysis::database& db, uint64_t function, namer& names, result& out ) {
 
 	double started = base::seconds ( );
-	builder* b = new builder ( );
 
 	out.text.clear ( );
 	out.spans.clear ( );
@@ -16,6 +15,34 @@ bool decompiler::decompile ( const analysis::database& db, uint64_t function, na
 	out.hints.clear ( );
 	out.aliases.clear ( );
 	out.function = function;
+
+	if ( db.arm ) {
+
+		const wchar_t* message = L"// The decompiler doesn't handle ARM64 yet.";
+		span note;
+		line row;
+
+		for ( int32_t i = 0; message [ i ]; i++ )
+			out.text.push ( message [ i ] );
+
+		note.length = out.text.count ( );
+		note.kind = syntax::COMMENT;
+		row.length = out.text.count ( );
+		row.span_count = 1;
+		row.address = function;
+		out.spans.push ( note );
+		out.lines.push ( row );
+		out.instructions = 0;
+		out.blocks = 0;
+		out.ok = true;
+		out.seconds = base::seconds ( ) - started;
+
+		return true;
+
+	}
+
+	builder* b = new builder ( );
+
 	b->db = &db;
 	b->file = db.file;
 	b->names = &names;

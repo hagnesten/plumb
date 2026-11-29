@@ -6,6 +6,7 @@ OUT ?= build/linux
 FLAGS = --target=$(TARGET) -std=c++20 -O2 -ffreestanding -fno-exceptions -fno-rtti -fshort-wchar -fno-stack-protector -fno-threadsafe-statics -fno-math-errno -ffast-math -fno-pic -mno-red-zone -Wno-unused-parameter -Wno-missing-braces -Isrc
 
 SOURCES = \
+	src/analysis/arm64/arm64.cpp \
 	src/analysis/database/database.cpp \
 	src/analysis/discovery/discovery.cpp \
 	src/analysis/emulation/emulation.cpp \
@@ -13,6 +14,10 @@ SOURCES = \
 	src/analysis/rtti/rtti.cpp \
 	src/analysis/runtime_names/runtime_names.cpp \
 	src/analysis/signatures/signatures.cpp \
+	src/arm64/decoder/decoder.cpp \
+	src/arm64/instruction/instruction.cpp \
+	src/arm64/printer/printer.cpp \
+	src/arm64/tests/tests.cpp \
 	src/base/clock/clock.cpp \
 	src/base/files/files.cpp \
 	src/base/json/json.cpp \
@@ -20,7 +25,12 @@ SOURCES = \
 	src/base/random/random.cpp \
 	src/base/utf8/utf8.cpp \
 	src/base/writer/writer.cpp \
-	src/debugger/ptrace/ptrace.cpp \
+	src/debugger/ptrace/calls/calls.cpp \
+	src/debugger/ptrace/events/events.cpp \
+	src/debugger/ptrace/session/session.cpp \
+	src/debugger/ptrace/state/state.cpp \
+	src/debugger/ptrace/traps/traps.cpp \
+	src/debugger/traps/conditions/conditions.cpp \
 	src/decompiler/abi/abi.cpp \
 	src/decompiler/apis/apis.cpp \
 	src/decompiler/builder/builder.cpp \
@@ -120,6 +130,7 @@ SOURCES = \
 	src/ui/core/input/input.cpp \
 	src/ui/core/session/session.cpp \
 	src/ui/core/settings/settings.cpp \
+	src/ui/listing/arm64/arm64.cpp \
 	src/ui/listing/listing/listing.cpp \
 	src/ui/listing/rows/rows.cpp \
 	src/ui/listing/widgets/widgets.cpp \

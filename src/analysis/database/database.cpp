@@ -1,6 +1,7 @@
 #include "analysis/database/database.h"
 #include "base/strings/strings.h"
 #include "x86/decoder/decoder.h"
+#include "arm64/decoder/decoder.h"
 
 int32_t analysis::ones ( uint64_t value ) {
 
@@ -61,6 +62,7 @@ void analysis::database::clear ( ) {
 	tables.clear ( );
 	names.clear ( );
 	file = nullptr;
+	arm = false;
 	ready = false;
 	decoded = 0;
 	code_bytes = 0;
@@ -410,6 +412,9 @@ void analysis::database::refs_to ( uint64_t target, int32_t& first, int32_t& cou
 
 bool analysis::database::decode ( uint64_t address, x86::instruction& out ) const {
 
+	if ( arm )
+		return false;
+
 	int32_t index = map_of ( address );
 
 	if ( index < 0 || !file )
@@ -422,6 +427,128 @@ bool analysis::database::decode ( uint64_t address, x86::instruction& out ) cons
 		return false;
 
 	return x86::decode ( file->data + map.offset + offset, static_cast < size_t > ( map.decodable - offset ), address, long_mode, out );
+
+}
+
+bool analysis::database::decode_arm ( uint64_t address, arm64::instruction& out ) const {
+
+	int32_t index = map_of ( address );
+
+	if ( !arm || index < 0 || !file || ( address & 3 ) )
+		return false;
+
+	const code_map& map = maps [ static_cast < size_t > ( index ) ];
+	uint64_t offset = address - map.start;
+
+	if ( offset + 4 > map.decodable )
+		return false;
+
+	return arm64::decode ( file->data + map.offset + offset, 4, address, out );
+
+}
+
+bool analysis::database::flow_at ( uint64_t address, flow_step& out ) const {
+
+	out = flow_step ( );
+
+	if ( arm ) {
+
+		arm64::instruction ins;
+
+		if ( !decode_arm ( address, ins ) )
+			return false;
+
+		out.next = ins.next ( );
+		out.direct = ins.direct ( );
+		out.target = out.direct ? ins.target ( ) : 0;
+
+		switch ( ins.control ) {
+
+			case arm64::flow::JUMP:
+				out.control = x86::flow::JUMP;
+				break;
+
+			case arm64::flow::BRANCH:
+				out.control = x86::flow::BRANCH;
+				break;
+
+			case arm64::flow::CALL:
+				out.control = x86::flow::CALL;
+				break;
+
+			case arm64::flow::RETURN:
+				out.control = x86::flow::RETURN;
+				break;
+
+			case arm64::flow::STOP:
+				out.control = x86::flow::STOP;
+				break;
+
+			default:
+				break;
+
+		}
+
+		return true;
+
+	}
+
+	x86::instruction ins;
+
+	if ( !decode ( address, ins ) )
+		return false;
+
+	out.next = ins.next ( );
+	out.direct = ins.direct ( );
+	out.target = out.direct ? ins.target ( ) : 0;
+	out.control = ins.control;
+
+	return true;
+
+}
+
+bool analysis::table_entry ( const loader::binary& file, const jump_table& table, uint32_t index, uint64_t& target ) {
+
+	uint64_t offset = 0;
+	uint64_t size = table.entry_size;
+
+	if ( !size || !file.offset_of ( table.table + static_cast < uint64_t > ( index ) * size, offset ) || offset + size > file.size )
+		return false;
+
+	uint64_t raw = size == 8 ? file.read64 ( offset ) : ( size == 4 ? file.read32 ( offset ) : ( size == 2 ? file.read16 ( offset ) : file.byte ( offset ) ) );
+
+	switch ( table.type ) {
+
+		case table_kind::IMAGE_BASED:
+			target = file.base + static_cast < uint32_t > ( raw );
+			break;
+
+		case table_kind::TABLE_BASED:
+			target = table.anchor + static_cast < uint64_t > ( static_cast < int64_t > ( static_cast < int32_t > ( raw ) ) );
+			break;
+
+		case table_kind::SCALED: {
+
+			uint32_t width = table.value_bits ? table.value_bits : static_cast < uint32_t > ( size * 8 );
+			uint64_t mask = width >= 64 ? ~0ull : ( 1ull << width ) - 1;
+			uint64_t value = raw & mask;
+
+			if ( table.signed_entries && width < 64 && ( ( value >> ( width - 1 ) ) & 1 ) )
+				value |= ~mask;
+
+			target = table.anchor + ( value << table.shift );
+
+			break;
+
+		}
+
+		default:
+			target = raw;
+			break;
+
+	}
+
+	return true;
 
 }
 

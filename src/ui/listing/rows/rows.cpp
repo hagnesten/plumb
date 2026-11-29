@@ -3,6 +3,8 @@
 #include "base/strings/strings.h"
 #include "ui/style/format/format.h"
 #include "ui/listing/tokens/tokens.h"
+#include "ui/listing/arm64/arm64.h"
+#include "analysis/arm64/arm64.h"
 #include "debugger/core/log/log.h"
 #include "debugger/traps/breakpoints/breakpoints.h"
 #include "debugger/traps/conditions/conditions.h"
@@ -197,11 +199,24 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 
 						x86::instruction from_ins;
 
+						arm64::instruction from_arm;
+
 						if ( db->decode ( source, from_ins ) ) {
 
 							wchar_t word [ 32 ];
 
 							x86::mnemonic_text ( from_ins, word, 32 );
+							refs.add ( word ).add ( L" " );
+
+						} else if ( db->arm && db->decode_arm ( source, from_arm ) ) {
+
+							wchar_t word [ 32 ];
+							int32_t length = 0;
+
+							for ( ; from_arm.name [ length ] && length < 15; length++ )
+								word [ length ] = static_cast < wchar_t > ( from_arm.name [ length ] );
+
+							word [ length ] = 0;
 							refs.add ( word ).add ( L" " );
 
 						}
@@ -222,6 +237,82 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 					put_note ( refs.text ( ), tone::INK_FAINT, source );
 
 				}
+
+				break;
+
+			}
+
+			if ( db->arm ) {
+
+				arm64::instruction ins;
+
+				if ( !db->decode_arm ( address, ins ) )
+					break;
+
+				out.instruction = true;
+
+				if ( !patches.empty ( ) && out.count && is_patched ( address, 4 ) )
+					out.runs [ 0 ].color = tone::WARNING;
+
+				if ( cols.bytes && mapped ) {
+
+					base::writer bytes;
+
+					for ( int32_t b = 0; b < 4; b++ ) {
+
+						if ( b )
+							bytes.add ( L' ' );
+
+						bytes.hex ( file.byte ( offset_at + static_cast < uint64_t > ( b ) ), 2 );
+
+					}
+
+					out.put_at ( cols.digits + 2, bytes.text ( ), tone::BYTES );
+
+				}
+
+				token_line line;
+
+				line.owner = this;
+				line.db = db;
+				format_arm ( ins, line, this );
+
+				int32_t split = line.operand_start < 0 ? line.length : line.operand_start;
+				int32_t operand_column = cols.operands;
+
+				for ( int32_t r = 0; r < line.count; r++ ) {
+
+					const token_run& run = line.runs [ r ];
+					wchar_t piece [ 200 ];
+					int32_t length = base::min ( run.length, 199 );
+
+					for ( int32_t i = 0; i < length; i++ )
+						piece [ i ] = line.text [ run.start + i ];
+
+					piece [ length ] = 0;
+
+					if ( run.start < split ) {
+
+						out.put_at ( cols.mnemonic + run.start, piece, run.color == tone::MNEMONIC ? arm_tone ( ins ) : run.color, run.target );
+						operand_column = base::max ( cols.operands, out.length + 1 );
+
+					} else
+						out.put_at ( operand_column + run.start - split, piece, run.color, run.target );
+
+				}
+
+				const wchar_t* note = user_text ( comments, address );
+				base::writer annotation;
+				tone note_tone = tone::COMMENT;
+				uint64_t note_target = 0;
+
+				if ( note )
+					annotation.add ( L"; " ).add ( note );
+				else
+					arm_note ( *this, address, ins, annotation, note_tone, note_target );
+
+				if ( annotation.size ( ) )
+					put_note ( annotation.text ( ), note_tone, note_target );
 
 				break;
 
@@ -434,16 +525,23 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 			}
 
 			const analysis::jump_table& table = db->tables [ static_cast < size_t > ( item.ref ) ];
-			uint64_t raw = table.entry_size == 8 ? file.read64 ( offset_at ) : file.read32 ( offset_at );
+			bool scaled = table.type == analysis::table_kind::SCALED;
+			uint64_t raw = scaled ? 0 : ( table.entry_size == 8 ? file.read64 ( offset_at ) : file.read32 ( offset_at ) );
 			uint64_t target = table.type == analysis::table_kind::IMAGE_BASED ? file.base + static_cast < uint32_t > ( raw ) : ( table.type == analysis::table_kind::TABLE_BASED ? table.anchor + static_cast < uint64_t > ( static_cast < int64_t > ( static_cast < int32_t > ( raw ) ) ) : raw );
 			base::writer value;
+
+			if ( scaled && !analysis::table_entry ( file, table, sub, target ) )
+				target = 0;
 
 			if ( symbol_name ( target, true, name, 200 ) )
 				value.add ( name );
 			else
 				value.hex ( target );
 
-			out.put_at ( cols.mnemonic, table.entry_size == 8 ? L"dq" : L"dd", tone::MNEMONIC );
+			if ( scaled )
+				out.put_at ( cols.mnemonic, table.entry_size == 1 ? L"db" : ( table.entry_size == 2 ? L"dw" : L"dd" ), tone::MNEMONIC );
+			else
+				out.put_at ( cols.mnemonic, table.entry_size == 8 ? L"dq" : L"dd", tone::MNEMONIC );
 			out.put_at ( cols.operands, value.text ( ), tone::LABEL, target );
 			put_note ( base::writer ( ).add ( L"; case " ).number ( sub ).text ( ), tone::COMMENT, 0 );
 
@@ -929,6 +1027,20 @@ uint64_t ui::app::reference_subject ( ) const {
 			return ins.target ( );
 
 		if ( ins.memory_target ( target ) && file.section_at ( target ) > 0 )
+			return target;
+
+	}
+
+	arm64::instruction arm_ins;
+
+	if ( db->arm && db->is_start ( address ) && db->decode_arm ( address, arm_ins ) ) {
+
+		analysis::ref type = analysis::ref::READ;
+
+		if ( arm_ins.direct ( ) && arm_ins.control != arm64::flow::NONE )
+			return arm_ins.target ( );
+
+		if ( analysis::arm_target ( *db, address, target, type ) && file.section_at ( target ) > 0 )
 			return target;
 
 	}

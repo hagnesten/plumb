@@ -94,9 +94,9 @@ bool analysis::build_graph ( const database& db, uint64_t function, function_gra
 
 		for ( ;; ) {
 
-			x86::instruction ins;
+			flow_step ins;
 
-			if ( !db.is_start ( at ) || !db.decode ( at, ins ) ) {
+			if ( !db.is_start ( at ) || !db.flow_at ( at, ins ) ) {
 
 				item.leaves = true;
 
@@ -107,15 +107,15 @@ bool analysis::build_graph ( const database& db, uint64_t function, function_gra
 			item.last = at;
 			item.instructions++;
 
-			uint64_t next = ins.next ( );
+			uint64_t next = ins.next;
 			bool stop = true;
 
 			switch ( ins.control ) {
 
 				case x86::flow::BRANCH:
 
-					if ( ins.direct ( ) && inside ( ins.target ( ) ) )
-						reach ( at, ins.target ( ), edge_kind::TAKEN, 0 );
+					if ( ins.direct && inside ( ins.target ) )
+						reach ( at, ins.target, edge_kind::TAKEN, 0 );
 
 					if ( inside ( next ) )
 						reach ( at, next, edge_kind::NOT_TAKEN, 0 );
@@ -124,10 +124,10 @@ bool analysis::build_graph ( const database& db, uint64_t function, function_gra
 
 				case x86::flow::JUMP:
 
-					if ( ins.direct ( ) ) {
+					if ( ins.direct ) {
 
-						if ( inside ( ins.target ( ) ) )
-							reach ( at, ins.target ( ), edge_kind::JUMP, 0 );
+						if ( inside ( ins.target ) )
+							reach ( at, ins.target, edge_kind::JUMP, 0 );
 						else
 							item.leaves = true;
 
@@ -145,12 +145,23 @@ bool analysis::build_graph ( const database& db, uint64_t function, function_gra
 							for ( uint32_t k = 0; k < cases.count; k++ ) {
 
 								uint64_t offset = 0;
+								uint64_t target = 0;
 
-								if ( !file.offset_of ( cases.table + static_cast < uint64_t > ( k ) * cases.entry_size, offset ) )
-									break;
+								if ( cases.type == table_kind::SCALED ) {
 
-								uint64_t raw = cases.entry_size == 8 ? file.read64 ( offset ) : file.read32 ( offset );
-								uint64_t target = cases.type == table_kind::IMAGE_BASED ? file.base + static_cast < uint32_t > ( raw ) : ( cases.type == table_kind::TABLE_BASED ? cases.anchor + static_cast < uint64_t > ( static_cast < int64_t > ( static_cast < int32_t > ( raw ) ) ) : raw );
+									if ( !table_entry ( file, cases, k, target ) )
+										break;
+
+								} else {
+
+									if ( !file.offset_of ( cases.table + static_cast < uint64_t > ( k ) * cases.entry_size, offset ) )
+										break;
+
+									uint64_t raw = cases.entry_size == 8 ? file.read64 ( offset ) : file.read32 ( offset );
+
+									target = cases.type == table_kind::IMAGE_BASED ? file.base + static_cast < uint32_t > ( raw ) : ( cases.type == table_kind::TABLE_BASED ? cases.anchor + static_cast < uint64_t > ( static_cast < int64_t > ( static_cast < int32_t > ( raw ) ) ) : raw );
+
+								}
 
 								if ( inside ( target ) )
 									reach ( at, target, edge_kind::CASE, static_cast < int32_t > ( k ) );
@@ -242,14 +253,14 @@ bool analysis::build_graph ( const database& db, uint64_t function, function_gra
 
 			while ( at < split ) {
 
-				x86::instruction ins;
+				flow_step ins;
 
-				if ( !db.decode ( at, ins ) )
+				if ( !db.flow_at ( at, ins ) )
 					break;
 
 				last = at;
 				count++;
-				at = ins.next ( );
+				at = ins.next;
 
 			}
 

@@ -1,4 +1,5 @@
 #include "analysis/discovery/discovery.h"
+#include "analysis/arm64/arm64.h"
 #include "base/sort/sort.h"
 #include "base/clock/clock.h"
 #include "x86/decoder/decoder.h"
@@ -506,6 +507,14 @@ void analysis::walk ( worker& w, uint64_t seed ) {
 	engine& e = *w.owner;
 	database& db = *e.db;
 
+	if ( e.arm ) {
+
+		arm_walk ( w, seed );
+
+		return;
+
+	}
+
 	w.stack.clear ( );
 	w.stack.push ( seed );
 
@@ -911,11 +920,25 @@ void analysis::scan_pointers ( engine& e, base::list < uint64_t >& seeds, bool r
 
 			}
 
-			if ( atomic_test ( map.covered, offset ) || lazy_resume ( file, map, offset ) )
-				continue;
+			bool boundary = false;
 
-			uint8_t before = offset ? file.data [ map.offset + offset - 1 ] : 0xCC;
-			bool boundary = !offset || before == 0xCC || before == 0x90 || before == 0xC3 || atomic_test ( map.covered, offset - 1 );
+			if ( e.arm ) {
+
+				if ( ( offset & 3 ) || atomic_test ( map.covered, offset ) )
+					continue;
+
+				boundary = arm_boundary ( e, map, offset );
+
+			} else {
+
+				if ( atomic_test ( map.covered, offset ) || lazy_resume ( file, map, offset ) )
+					continue;
+
+				uint8_t before = offset ? file.data [ map.offset + offset - 1 ] : 0xCC;
+
+				boundary = !offset || before == 0xCC || before == 0x90 || before == 0xC3 || atomic_test ( map.covered, offset - 1 );
+
+			}
 
 			if ( !boundary ) {
 
@@ -1063,7 +1086,9 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 	file = &source;
 	x86::prepare ( );
 
-	if ( ( source.type != loader::format::PE32 && source.type != loader::format::PE64 && source.type != loader::format::ELF32 && source.type != loader::format::ELF64 && source.type != loader::format::MACHO32 && source.type != loader::format::MACHO64 ) || ( source.arch != loader::machine::X86 && source.arch != loader::machine::X64 ) ) {
+	bool arm_file = source.arch == loader::machine::ARM64 && ( source.type == loader::format::PE64 || source.type == loader::format::ELF64 || source.type == loader::format::MACHO64 );
+
+	if ( ( source.type != loader::format::PE32 && source.type != loader::format::PE64 && source.type != loader::format::ELF32 && source.type != loader::format::ELF64 && source.type != loader::format::MACHO32 && source.type != loader::format::MACHO64 ) || ( source.arch != loader::machine::X86 && source.arch != loader::machine::X64 && !arm_file ) ) {
 
 		ready = true;
 
@@ -1071,7 +1096,8 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 	}
 
-	long_mode = source.arch == loader::machine::X64;
+	long_mode = source.arch == loader::machine::X64 || arm_file;
+	arm = arm_file;
 
 	for ( int32_t i = 1; i < source.sections.count ( ); i++ ) {
 
@@ -1101,6 +1127,7 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 	e.db = this;
 	e.report = report;
 	e.long_mode = long_mode;
+	e.arm = arm;
 	e.image_low = source.low ( );
 	e.image_high = source.high ( );
 
@@ -1136,7 +1163,10 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 	}
 
-	read_pdata ( e, seeds, chunks );
+	if ( arm )
+		arm_pdata ( e, seeds );
+	else
+		read_pdata ( e, seeds, chunks );
 
 	if ( report )
 		report->stage = 1;
@@ -1176,7 +1206,10 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 			base::list < uint64_t > found;
 
-			scan_prologues ( e, found );
+			if ( arm )
+				arm_prologues ( e, found );
+			else
+				scan_prologues ( e, found );
 
 			if ( found.empty ( ) )
 				break;
@@ -1451,6 +1484,19 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 					item.import = import;
 
 				}
+
+			}
+
+		}
+
+		if ( arm ) {
+
+			int32_t import = arm_thunk ( e, item.start );
+
+			if ( import >= 0 ) {
+
+				item.flags |= THUNK;
+				item.import = import;
 
 			}
 

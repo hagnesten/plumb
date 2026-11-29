@@ -1,6 +1,7 @@
 #include "ui/views/calls/calls.h"
 #include "ui/core/app/app.h"
 #include "ui/style/icons/icons.h"
+#include "analysis/arm64/arm64.h"
 
 void ui::app::build_calls ( uint64_t function ) {
 
@@ -77,6 +78,54 @@ void ui::app::build_calls ( uint64_t function ) {
 
 		uint64_t end = db->functions [ static_cast < size_t > ( owner ) ].end;
 		uint64_t at = start;
+
+		while ( at < end && out.count ( ) < limit && db->arm ) {
+
+			arm64::instruction ins;
+			uint64_t target = 0;
+			bool slot = false;
+
+			if ( !db->is_start ( at ) || !db->decode_arm ( at, ins ) ) {
+
+				at += 4;
+
+				continue;
+
+			}
+
+			at += 4;
+
+			if ( ins.control != arm64::flow::CALL && ins.control != arm64::flow::JUMP )
+				continue;
+
+			if ( ins.direct ( ) )
+				target = ins.target ( );
+			else if ( analysis::arm_branch_slot ( *db, ins.address, target ) ) {
+
+				for ( const loader::import& item : file.imports )
+					slot = slot || item.slot == target;
+
+				if ( !slot )
+					continue;
+
+			} else
+				continue;
+
+			if ( !slot && ( target == start || db->function_starting ( target ) < 0 ) )
+				continue;
+
+			if ( !slot && ins.control == arm64::flow::JUMP && target >= start && target < end )
+				continue;
+
+			bool seen = false;
+
+			for ( uint64_t item : out )
+				seen = seen || item == target;
+
+			if ( !seen )
+				out.push ( target );
+
+		}
 
 		while ( at < end && out.count ( ) < limit ) {
 

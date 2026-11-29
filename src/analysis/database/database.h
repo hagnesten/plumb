@@ -4,6 +4,7 @@
 #include "base/text/text.h"
 #include "loader/binary/binary.h"
 #include "x86/instruction/instruction.h"
+#include "arm64/instruction/instruction.h"
 
 namespace analysis {
 
@@ -43,6 +44,7 @@ namespace analysis {
 		IMAGE_BASED,
 		TABLE_BASED,
 		POINTERS,
+		SCALED,
 
 	};
 
@@ -85,6 +87,18 @@ namespace analysis {
 		uint64_t anchor = 0;
 		uint8_t entry_size = 4;
 		table_kind type = table_kind::IMAGE_BASED;
+		uint8_t shift = 0;
+		uint8_t value_bits = 0;
+		bool signed_entries = false;
+
+	};
+
+	struct flow_step {
+
+		uint64_t next = 0;
+		uint64_t target = 0;
+		x86::flow control = x86::flow::NONE;
+		bool direct = false;
 
 	};
 
@@ -188,8 +202,13 @@ namespace analysis {
 
 		bool decode ( uint64_t address, x86::instruction& out ) const;
 
+		bool decode_arm ( uint64_t address, arm64::instruction& out ) const;
+
+		bool flow_at ( uint64_t address, flow_step& out ) const;
+
 		const loader::binary* file = nullptr;
 		bool long_mode = true;
+		bool arm = false;
 		bool ready = false;
 		double seconds = 0.0;
 		int32_t threads = 1;
@@ -210,6 +229,8 @@ namespace analysis {
 	bool is_noreturn_name ( const wchar_t* name );
 
 	const wchar_t* ref_name ( ref type );
+
+	bool table_entry ( const loader::binary& file, const jump_table& table, uint32_t index, uint64_t& target );
 
 	uint64_t rank ( const uint64_t* words, const uint32_t* directory, uint64_t index );
 

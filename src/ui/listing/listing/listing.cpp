@@ -115,6 +115,19 @@ void ui::app::build_code_items ( int32_t section, uint64_t& rows ) {
 
 			while ( nops && probe < to ) {
 
+				if ( db->arm ) {
+
+					arm64::instruction step;
+
+					if ( !db->decode_arm ( probe, step ) || step.next ( ) > to || !base::same_text ( step.name, "nop" ) )
+						nops = false;
+					else
+						probe = step.next ( );
+
+					continue;
+
+				}
+
 				x86::instruction ins;
 
 				if ( !db->decode ( probe, ins ) || ins.next ( ) > to || ( ins.name != x86::mnemonic::nop && ins.name != x86::mnemonic::int3 ) )
@@ -1811,9 +1824,11 @@ bool ui::app::symbol_name ( uint64_t address, bool code, wchar_t* out, int32_t r
 		if ( db->is_start ( address ) ) {
 
 			x86::instruction ins;
+			arm64::instruction arm_ins;
 			base::writer text;
+			bool returns = db->arm ? db->decode_arm ( address, arm_ins ) && arm_ins.control == arm64::flow::RETURN : db->decode ( address, ins ) && ins.name == x86::mnemonic::ret;
 
-			text.add ( db->decode ( address, ins ) && ins.name == x86::mnemonic::ret ? L"locret_" : L"loc_" ).hex ( address );
+			text.add ( returns ? L"locret_" : L"loc_" ).hex ( address );
 
 			base::copy_text ( text.text ( ), out, room );
 

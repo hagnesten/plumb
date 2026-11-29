@@ -48,6 +48,7 @@ namespace analysis {
 		database* db = nullptr;
 		progress* report = nullptr;
 		bool long_mode = true;
+		bool arm = false;
 		uint64_t image_low = 0;
 		uint64_t image_high = 0;
 		base::list < slot_entry > slots;

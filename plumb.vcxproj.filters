@@ -10,6 +10,9 @@
     <Filter Include="src\analysis">
       <UniqueIdentifier>{5C36170B-059A-FCF0-CBBB-7311C4063CA4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\analysis\arm64">
+      <UniqueIdentifier>{616E52D1-5531-4D9C-B42D-895FE73DD4AF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\analysis\database">
       <UniqueIdentifier>{CB2ABA44-B11B-8951-3998-1FDF4107B5C6}</UniqueIdentifier>
     </Filter>
@@ -30,6 +33,21 @@
     </Filter>
     <Filter Include="src\analysis\signatures">
       <UniqueIdentifier>{28D7002D-84A5-706E-6D92-38CB6917A9ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\arm64">
+      <UniqueIdentifier>{53A8BDCA-46CB-4A9C-A609-1068146B53DF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\arm64\decoder">
+      <UniqueIdentifier>{C8E42F19-C471-4782-84F2-B8DAA0474934}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\arm64\instruction">
+      <UniqueIdentifier>{99A88DBF-C301-49D9-B7ED-CDE460CE8085}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\arm64\printer">
+      <UniqueIdentifier>{36907C76-E9E1-4161-9C1D-65E5BFA056BE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\arm64\tests">
+      <UniqueIdentifier>{9180A38F-C0DA-48E5-B0DE-1FAD7D2A5ADD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\base">
       <UniqueIdentifier>{42932660-224F-5C4F-D6BD-25B646EA2B32}</UniqueIdentifier>
@@ -69,6 +87,21 @@
     </Filter>
     <Filter Include="src\debugger\ptrace">
       <UniqueIdentifier>{A3C7E19B-4F2D-4B86-9D15-7E2B8C4A6F01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\ptrace\calls">
+      <UniqueIdentifier>{5E1A7C92-0B3D-4F6E-8A2C-9D4B1E7F3A10}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\ptrace\events">
+      <UniqueIdentifier>{5E1A7C92-0B3D-4F6E-8A2C-9D4B1E7F3A11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\ptrace\session">
+      <UniqueIdentifier>{5E1A7C92-0B3D-4F6E-8A2C-9D4B1E7F3A12}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\ptrace\state">
+      <UniqueIdentifier>{5E1A7C92-0B3D-4F6E-8A2C-9D4B1E7F3A13}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\ptrace\traps">
+      <UniqueIdentifier>{5E1A7C92-0B3D-4F6E-8A2C-9D4B1E7F3A14}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\x11">
       <UniqueIdentifier>{C2E84D17-9B3A-4F65-A2D8-5B1E7F3C9D12}</UniqueIdentifier>
@@ -550,6 +583,9 @@
     <Filter Include="src\ui\listing">
       <UniqueIdentifier>{6D0187E5-3C31-FB2D-027D-BDC031982338}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\listing\arm64">
+      <UniqueIdentifier>{5E4F9211-CBB1-4AC3-A66A-6CDB27081A92}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\listing\listing">
       <UniqueIdentifier>{5BC7AAD3-419F-39F9-F25B-72EA1B3DC359}</UniqueIdentifier>
     </Filter>
@@ -753,6 +789,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\analysis\arm64\arm64.cpp">
+      <Filter>src\analysis\arm64</Filter>
+    </ClCompile>
     <ClCompile Include="src\analysis\database\database.cpp">
       <Filter>src\analysis\database</Filter>
     </ClCompile>
@@ -773,6 +812,18 @@
     </ClCompile>
     <ClCompile Include="src\analysis\signatures\signatures.cpp">
       <Filter>src\analysis\signatures</Filter>
+    </ClCompile>
+    <ClCompile Include="src\arm64\decoder\decoder.cpp">
+      <Filter>src\arm64\decoder</Filter>
+    </ClCompile>
+    <ClCompile Include="src\arm64\instruction\instruction.cpp">
+      <Filter>src\arm64\instruction</Filter>
+    </ClCompile>
+    <ClCompile Include="src\arm64\printer\printer.cpp">
+      <Filter>src\arm64\printer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\arm64\tests\tests.cpp">
+      <Filter>src\arm64\tests</Filter>
     </ClCompile>
     <ClCompile Include="src\base\clock\clock.cpp">
       <Filter>src\base\clock</Filter>
@@ -801,8 +852,20 @@
     <ClCompile Include="src\platform\desktop\desktop.cpp">
       <Filter>src\platform\desktop</Filter>
     </ClCompile>
-    <ClCompile Include="src\debugger\ptrace\ptrace.cpp">
-      <Filter>src\debugger\ptrace</Filter>
+    <ClCompile Include="src\debugger\ptrace\calls\calls.cpp">
+      <Filter>src\debugger\ptrace\calls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\ptrace\events\events.cpp">
+      <Filter>src\debugger\ptrace\events</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\ptrace\session\session.cpp">
+      <Filter>src\debugger\ptrace\session</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\ptrace\state\state.cpp">
+      <Filter>src\debugger\ptrace\state</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\ptrace\traps\traps.cpp">
+      <Filter>src\debugger\ptrace\traps</Filter>
     </ClCompile>
     <ClCompile Include="src\host\x11\launch\launch.cpp">
       <Filter>src\host\x11\launch</Filter>
@@ -1179,6 +1242,9 @@
     <ClCompile Include="src\ui\core\settings\settings.cpp">
       <Filter>src\ui\core\settings</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\listing\arm64\arm64.cpp">
+      <Filter>src\ui\listing\arm64</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\listing\listing\listing.cpp">
       <Filter>src\ui\listing\listing</Filter>
     </ClCompile>
@@ -1349,6 +1415,18 @@
     <ClInclude Include="src\analysis\signatures\signatures.h">
       <Filter>src\analysis\signatures</Filter>
     </ClInclude>
+    <ClInclude Include="src\arm64\decoder\decoder.h">
+      <Filter>src\arm64\decoder</Filter>
+    </ClInclude>
+    <ClInclude Include="src\arm64\instruction\instruction.h">
+      <Filter>src\arm64\instruction</Filter>
+    </ClInclude>
+    <ClInclude Include="src\arm64\printer\printer.h">
+      <Filter>src\arm64\printer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\arm64\tests\tests.h">
+      <Filter>src\arm64\tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\base\clock\clock.h">
       <Filter>src\base\clock</Filter>
     </ClInclude>
@@ -1379,8 +1457,20 @@
     <ClInclude Include="src\platform\keys\keys.h">
       <Filter>src\platform\keys</Filter>
     </ClInclude>
-    <ClInclude Include="src\debugger\ptrace\ptrace.h">
-      <Filter>src\debugger\ptrace</Filter>
+    <ClInclude Include="src\debugger\ptrace\calls\calls.h">
+      <Filter>src\debugger\ptrace\calls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\ptrace\events\events.h">
+      <Filter>src\debugger\ptrace\events</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\ptrace\session\session.h">
+      <Filter>src\debugger\ptrace\session</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\ptrace\state\state.h">
+      <Filter>src\debugger\ptrace\state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\ptrace\traps\traps.h">
+      <Filter>src\debugger\ptrace\traps</Filter>
     </ClInclude>
     <ClInclude Include="src\host\x11\launch\launch.h">
       <Filter>src\host\x11\launch</Filter>
@@ -1801,6 +1891,9 @@
     </ClInclude>
     <ClInclude Include="src\ui\core\settings\settings.h">
       <Filter>src\ui\core\settings</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\listing\arm64\arm64.h">
+      <Filter>src\ui\listing\arm64</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\listing\listing\listing.h">
       <Filter>src\ui\listing\listing</Filter>

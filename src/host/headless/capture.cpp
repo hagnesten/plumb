@@ -4,6 +4,8 @@
 #include "x86/decoder/decoder.h"
 #include "x86/printer/printer.h"
 #include "x86/assembler/assembler.h"
+#include "arm64/decoder/decoder.h"
+#include "arm64/printer/printer.h"
 #include "analysis/database/database.h"
 #include "base/files/files.h"
 #include "base/clock/clock.h"
@@ -237,12 +239,42 @@ bool host::disasm_mode ( ) {
 
 		while ( at < size ) {
 
-			x86::instruction ins;
 			uint64_t address = item.address + at;
-			bool ok = x86::decode ( code + at, static_cast < size_t > ( size - at ), address, long_mode, ins );
 			base::writer line;
 
 			line.hex ( address ).add ( L"|" );
+
+			if ( file.arch == loader::machine::ARM64 ) {
+
+				arm64::instruction word;
+
+				if ( size - at >= 4 && arm64::decode ( code + at, 4, address, word ) ) {
+
+					arm64::format_text ( word, text, 300 );
+					line.add ( text );
+					decoded++;
+
+				} else {
+
+					line.add ( L"(bad)" );
+					bad++;
+
+				}
+
+				at += 4;
+				line.add ( L"\n" );
+
+				int32_t length = base::utf8_from_wide ( line.text ( ), line.size ( ), utf8, 599 );
+
+				for ( int32_t i = 0; i < length; i++ )
+					out.push ( utf8 [ i ] );
+
+				continue;
+
+			}
+
+			x86::instruction ins;
+			bool ok = x86::decode ( code + at, static_cast < size_t > ( size - at ), address, long_mode, ins );
 
 			if ( ok ) {
 

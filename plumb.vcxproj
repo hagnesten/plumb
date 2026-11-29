@@ -53,6 +53,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\analysis\arm64\arm64.cpp" />
     <ClCompile Include="src\analysis\database\database.cpp" />
     <ClCompile Include="src\analysis\discovery\discovery.cpp" />
     <ClCompile Include="src\analysis\emulation\emulation.cpp" />
@@ -60,6 +61,10 @@
     <ClCompile Include="src\analysis\rtti\rtti.cpp" />
     <ClCompile Include="src\analysis\runtime_names\runtime_names.cpp" />
     <ClCompile Include="src\analysis\signatures\signatures.cpp" />
+    <ClCompile Include="src\arm64\decoder\decoder.cpp" />
+    <ClCompile Include="src\arm64\instruction\instruction.cpp" />
+    <ClCompile Include="src\arm64\printer\printer.cpp" />
+    <ClCompile Include="src\arm64\tests\tests.cpp" />
     <ClCompile Include="src\base\clock\clock.cpp" />
     <ClCompile Include="src\base\utf8\utf8.cpp" />
     <ClCompile Include="src\platform\syscalls\syscalls.cpp" />
@@ -69,7 +74,11 @@
     <ClCompile Include="src\platform\files\files.cpp" />
     <ClCompile Include="src\platform\process\process.cpp" />
     <ClCompile Include="src\platform\desktop\desktop.cpp" />
-    <ClCompile Include="src\debugger\ptrace\ptrace.cpp" />
+    <ClCompile Include="src\debugger\ptrace\calls\calls.cpp" />
+    <ClCompile Include="src\debugger\ptrace\events\events.cpp" />
+    <ClCompile Include="src\debugger\ptrace\session\session.cpp" />
+    <ClCompile Include="src\debugger\ptrace\state\state.cpp" />
+    <ClCompile Include="src\debugger\ptrace\traps\traps.cpp" />
     <ClCompile Include="src\host\x11\launch\launch.cpp" />
     <ClCompile Include="src\host\x11\display\display.cpp" />
     <ClCompile Include="src\render\software\software.cpp" />
@@ -205,6 +214,7 @@
     <ClCompile Include="src\ui\core\input\input.cpp" />
     <ClCompile Include="src\ui\core\session\session.cpp" />
     <ClCompile Include="src\ui\core\settings\settings.cpp" />
+    <ClCompile Include="src\ui\listing\arm64\arm64.cpp" />
     <ClCompile Include="src\ui\listing\listing\listing.cpp" />
     <ClCompile Include="src\ui\listing\rows\rows.cpp" />
     <ClCompile Include="src\ui\listing\widgets\widgets.cpp" />
@@ -297,10 +307,12 @@
     <ClInclude Include="src\ui\listing\widgets\widgets.h" />
     <ClInclude Include="src\ui\listing\rows\rows.h" />
     <ClInclude Include="src\ui\listing\listing\listing.h" />
+    <ClInclude Include="src\ui\listing\arm64\arm64.h" />
     <ClInclude Include="src\ui\core\settings\settings.h" />
     <ClInclude Include="src\ui\core\session\session.h" />
     <ClInclude Include="src\ui\core\input\input.h" />
     <ClInclude Include="src\ui\core\commands\commands.h" />
+    <ClInclude Include="src\analysis\arm64\arm64.h" />
     <ClInclude Include="src\analysis\database\database.h" />
     <ClInclude Include="src\analysis\discovery\discovery.h" />
     <ClInclude Include="src\analysis\emulation\emulation.h" />
@@ -308,6 +320,10 @@
     <ClInclude Include="src\analysis\rtti\rtti.h" />
     <ClInclude Include="src\analysis\runtime_names\runtime_names.h" />
     <ClInclude Include="src\analysis\signatures\signatures.h" />
+    <ClInclude Include="src\arm64\decoder\decoder.h" />
+    <ClInclude Include="src\arm64\instruction\instruction.h" />
+    <ClInclude Include="src\arm64\printer\printer.h" />
+    <ClInclude Include="src\arm64\tests\tests.h" />
     <ClInclude Include="src\base\clock\clock.h" />
     <ClInclude Include="src\base\utf8\utf8.h" />
     <ClInclude Include="src\platform\syscalls\syscalls.h" />
@@ -318,7 +334,11 @@
     <ClInclude Include="src\platform\process\process.h" />
     <ClInclude Include="src\platform\desktop\desktop.h" />
     <ClInclude Include="src\platform\keys\keys.h" />
-    <ClInclude Include="src\debugger\ptrace\ptrace.h" />
+    <ClInclude Include="src\debugger\ptrace\calls\calls.h" />
+    <ClInclude Include="src\debugger\ptrace\events\events.h" />
+    <ClInclude Include="src\debugger\ptrace\session\session.h" />
+    <ClInclude Include="src\debugger\ptrace\state\state.h" />
+    <ClInclude Include="src\debugger\ptrace\traps\traps.h" />
     <ClInclude Include="src\host\x11\launch\launch.h" />
     <ClInclude Include="src\host\x11\display\display.h" />
     <ClInclude Include="src\render\software\software.h" />

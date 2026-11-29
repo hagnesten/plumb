@@ -3,6 +3,7 @@
 #include "base/sort/sort.h"
 #include "ui/style/icons/icons.h"
 #include "ui/listing/tokens/tokens.h"
+#include "ui/listing/arm64/arm64.h"
 #include "analysis/graph/graph.h"
 
 base::list < ui::graph_layout* > ui::layouts;
@@ -429,15 +430,27 @@ ui::graph_layout* ui::find_layout ( app& owner, uint64_t function, render::canva
 		while ( at < item.end && made->lines.count ( ) - node.first_line < 400 ) {
 
 			x86::instruction ins;
-
-			if ( !owner.db->decode ( at, ins ) )
-				break;
-
+			arm64::instruction arm_ins;
 			token_line line;
 
 			line.owner = &owner;
 			line.db = owner.db;
-			x86::format ( ins, line, &namer, 0 );
+
+			if ( owner.db->arm ) {
+
+				if ( !owner.db->decode_arm ( at, arm_ins ) )
+					break;
+
+				format_arm ( arm_ins, line, &owner );
+
+			} else {
+
+				if ( !owner.db->decode ( at, ins ) )
+					break;
+
+				x86::format ( ins, line, &namer, 0 );
+
+			}
 
 			graph_line& row = made->lines.emplace ( );
 
@@ -447,7 +460,7 @@ ui::graph_layout* ui::find_layout ( app& owner, uint64_t function, render::canva
 			row.split = line.operand_start < 0 ? line.length : line.operand_start;
 			row.first_run = made->runs.count ( );
 			row.run_count = line.count;
-			row.control = ins.control;
+			row.control = owner.db->arm ? arm_flow ( arm_ins.control ) : ins.control;
 
 			for ( int32_t i = 0; i < line.length; i++ )
 				made->text.push ( line.text [ i ] );
@@ -457,7 +470,7 @@ ui::graph_layout* ui::find_layout ( app& owner, uint64_t function, render::canva
 				token_run run = line.runs [ r ];
 
 				if ( run.color == tone::MNEMONIC )
-					run.color = mnemonic_tone ( ins );
+					run.color = owner.db->arm ? arm_tone ( arm_ins ) : mnemonic_tone ( ins );
 
 				made->runs.push ( run );
 
@@ -466,7 +479,7 @@ ui::graph_layout* ui::find_layout ( app& owner, uint64_t function, render::canva
 			int32_t operands = row.length - row.split;
 
 			widest = base::max ( widest, base::max ( row.split, 7 ) + 1 + operands );
-			at = ins.next ( );
+			at = owner.db->arm ? arm_ins.next ( ) : ins.next ( );
 
 		}
 
