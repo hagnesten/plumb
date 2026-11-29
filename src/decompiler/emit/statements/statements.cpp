@@ -630,7 +630,7 @@ void decompiler::emitter::statement_line ( const statement& item ) {
 				real ( right.value, left.size == 4 ? 4 : 8 );
 			else if ( right.kind == op::LOAD && right.size < left.size && !( left.bits & FLOATING ) && !float_target ( item.left ) )
 				extended_load ( right, 2, UNSIGNED );
-			else if ( right.kind == op::CAST && right.a >= 0 && right.size == left.size && !( right.bits & ( FLOATING | POINTER ) ) && b.exprs [ static_cast < size_t > ( right.a ) ].size > right.size && !( b.exprs [ static_cast < size_t > ( right.a ) ].bits & FLOATING ) && b.exprs [ static_cast < size_t > ( right.a ) ].kind == op::VAR )
+			else if ( right.kind == op::CAST && right.a >= 0 && right.size == left.size && !( right.bits & ( FLOATING | POINTER ) ) && b.exprs [ static_cast < size_t > ( right.a ) ].size > right.size && !( b.exprs [ static_cast < size_t > ( right.a ) ].bits & FLOATING ) && ( b.exprs [ static_cast < size_t > ( right.a ) ].kind == op::VAR || ( stored_truncations && !( right.bits & ( SIGNED | UNSIGNED ) ) && b.exprs [ static_cast < size_t > ( right.a ) ].size == 8 && !( b.exprs [ static_cast < size_t > ( right.a ) ].bits & POINTER ) ) ) )
 				value ( right.a, 2 );
 			else if ( right.kind == op::CONST && !( right.bits & POINTER ) && ( left.size == 8 || left.size == 16 ) && b.long_mode && !float_target ( item.left ) && !( left.kind == op::VAR && left.value == result_var && b.result_width ) ) {
 
@@ -702,8 +702,14 @@ void decompiler::emitter::statement_line ( const statement& item ) {
 				} else
 					value ( item.right, 2 );
 
-			} else
+			} else {
+
+				target_width = left.kind == op::VAR && !( left.bits & FLOATING ) && wide_target ( item.left ) ? left.size : 0;
+				holder_size = 0;
 				value ( item.right, 2 );
+				target_width = 0;
+
+			}
 
 			semicolon ( );
 

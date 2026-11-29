@@ -184,8 +184,14 @@ void decompiler::emitter::select_arm ( int32_t left, int32_t arm ) {
 
 	if ( picked.kind == op::CONST && !( picked.bits & POINTER ) && target.size == 8 && b.long_mode )
 		number ( picked.value, 8, !simple_constant ( picked.value ), false );
-	else
+	else {
+
+		target_width = target.kind == op::VAR && !( target.bits & FLOATING ) && wide_target ( left ) ? target.size : 0;
+		holder_size = 0;
 		value ( arm, 2 );
+		target_width = 0;
+
+	}
 
 }
 void decompiler::emitter::value ( int32_t index, int32_t parent, bool hex_hint ) {
@@ -1312,6 +1318,15 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 				if ( parent > 14 )
 					out.put ( L")" );
+
+				break;
+
+			}
+
+			if ( shown && wide_copies && parent == 2 && target_width == 8 && outer_size == 0 && !float_change && item.size == 4 && inner.size == 8 && !( item.bits & ( SIGNED | UNSIGNED | FLOATING | POINTER ) ) && !( inner.bits & FLOATING ) ) {
+
+				out.put ( L"(unsigned int)", syntax::TYPE );
+				value ( item.a, 14 );
 
 				break;
 

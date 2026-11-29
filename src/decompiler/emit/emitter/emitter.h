@@ -42,6 +42,7 @@ namespace decompiler {
 		bool word_store = false;
 		bool divisor_suffix = false;
 		uint8_t holder_size = 0;
+		uint8_t target_width = 0;
 		op holder_kind = op::CONST;
 		int32_t forced_exit = -1;
 		int32_t forced_outer = -1;
@@ -204,6 +205,8 @@ namespace decompiler {
 		bool widened_var ( int32_t var, uint8_t size, uint8_t outer ) const;
 
 		bool struct_member ( int32_t address, int32_t size, bool load );
+
+		bool wide_target ( int32_t e );
 
 		void index_number ( int64_t amount );
 

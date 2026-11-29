@@ -292,3 +292,7 @@ bool decompiler::flow_index = true;
 bool decompiler::last_call_names = true;
 
 bool decompiler::zero_widened_vars = true;
+
+bool decompiler::stored_truncations = true;
+
+bool decompiler::wide_copies = true;

@@ -370,4 +370,8 @@ namespace decompiler {
 
 	extern bool zero_widened_vars;
 
+	extern bool stored_truncations;
+
+	extern bool wide_copies;
+
 }

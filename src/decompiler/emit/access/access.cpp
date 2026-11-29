@@ -653,6 +653,17 @@ bool decompiler::emitter::indexed_element ( const expr& item ) {
 	return false;
 
 }
+bool decompiler::emitter::wide_target ( int32_t e ) {
+
+	if ( e < 0 || b.exprs [ static_cast < size_t > ( e ) ].kind != op::VAR )
+		return false;
+
+	int64_t var = b.exprs [ static_cast < size_t > ( e ) ].value;
+
+	return var >= 0 && var < b.vars.count ( ) && !( b.vars [ static_cast < size_t > ( var ) ].bits & FLOATING );
+
+}
+
 bool decompiler::emitter::struct_member ( int32_t address, int32_t size, bool load ) {
 
 	if ( address < 0 )
