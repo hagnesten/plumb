@@ -300,6 +300,21 @@ void decompiler::emitter::statement_line ( const statement& item ) {
 
 			}
 
+			if ( wide_masks && item.kind == stmt::ASSIGN && left.kind == op::VAR && left.size == 8 && right.kind == op::AND && right.size == 4 && right.a >= 0 && right.b >= 0 && !( right.bits & FLOATING ) && b.exprs [ static_cast < size_t > ( right.b ) ].kind == op::CONST && b.exprs [ static_cast < size_t > ( right.b ) ].value >= 0 && b.exprs [ static_cast < size_t > ( right.b ) ].value <= 0x7FFFFFFF && b.exprs [ static_cast < size_t > ( right.a ) ].kind == op::CAST && b.exprs [ static_cast < size_t > ( right.a ) ].size == 4 && b.exprs [ static_cast < size_t > ( right.a ) ].a >= 0 && b.exprs [ static_cast < size_t > ( b.exprs [ static_cast < size_t > ( right.a ) ].a ) ].size == 8 && b.exprs [ static_cast < size_t > ( b.exprs [ static_cast < size_t > ( right.a ) ].a ) ].kind == op::LOAD && !( b.exprs [ static_cast < size_t > ( b.exprs [ static_cast < size_t > ( right.a ) ].a ) ].bits & FLOATING ) && wide_target ( item.left ) ) {
+
+				int64_t mask = b.exprs [ static_cast < size_t > ( right.b ) ].value;
+
+				value ( item.left, 0 );
+				out.put ( L" = ", syntax::OPERATOR );
+				value ( b.exprs [ static_cast < size_t > ( right.a ) ].a, precedence ( op::AND ) );
+				out.put ( L" & ", syntax::OPERATOR );
+				number ( mask, 8, !simple_constant ( mask ), false );
+				semicolon ( );
+
+				break;
+
+			}
+
 			if ( widen_assign && item.kind == stmt::ASSIGN && left.kind == op::VAR && left.size == 8 && left.value >= 0 && left.value < b.vars.count ( ) && !( b.vars [ static_cast < size_t > ( left.value ) ].bits & ( FLOATING | POINTER ) ) && pointer_step ( item.left ) == 0 && right.size == 4 && !( right.bits & FLOATING ) && ( right.kind == op::ADD || right.kind == op::SUB || right.kind == op::MUL || right.kind == op::SHL || right.kind == op::XOR || right.kind == op::OR ) && ( left.value >= b.var_types.count ( ) || b.var_types [ static_cast < size_t > ( left.value ) ].empty ( ) ) ) {
 
 				value ( item.left, 0 );

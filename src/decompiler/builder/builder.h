@@ -365,6 +365,8 @@ namespace decompiler {
 
 		void reload_pure_loads ( );
 
+		bool narrow_only ( int32_t v ) const;
+
 		base::list < int32_t > slot_kinds;
 
 		int32_t slot_kind ( int32_t var ) const;

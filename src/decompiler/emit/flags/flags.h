@@ -376,4 +376,6 @@ namespace decompiler {
 
 	extern bool ordered_truncations;
 
+	extern bool wide_masks;
+
 }

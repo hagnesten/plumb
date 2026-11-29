@@ -190,3 +190,4 @@ bool decompiler::truncated_reads = true;
 bool decompiler::stack_structs = true;
 bool decompiler::copied_bools = true;
 bool decompiler::pure_reloads = true;
+bool decompiler::narrow_reloads = true;

@@ -26,6 +26,62 @@ bool decompiler::builder::impure ( int32_t e, int32_t depth ) const {
 
 }
 
+bool decompiler::builder::narrow_only ( int32_t v ) const {
+
+	bool wide = false;
+	int32_t found = 0;
+	uint8_t full = vars [ static_cast < size_t > ( v ) ].size;
+
+	auto walk = [ & ] ( auto& self, int32_t e, bool narrowed, int32_t depth ) -> void {
+
+		if ( e < 0 || depth > 64 || wide )
+			return;
+
+		const expr& node = exprs [ static_cast < size_t > ( e ) ];
+
+		if ( node.kind == op::VAR && node.value == v ) {
+
+			found++;
+
+			if ( !narrowed && node.size >= full )
+				wide = true;
+
+			return;
+
+		}
+
+		bool cut = node.kind == op::CAST && node.size < full && !( node.bits & FLOATING );
+
+		self ( self, node.a, cut, depth + 1 );
+		self ( self, node.b, false, depth + 1 );
+		self ( self, node.c, false, depth + 1 );
+
+		for ( int32_t i = 0; i < node.arg_count; i++ )
+			self ( self, args [ static_cast < size_t > ( node.first_arg + i ) ], false, depth + 1 );
+
+	};
+
+	for ( const statement& line : statements ) {
+
+		if ( line.kind == stmt::NOP )
+			continue;
+
+		walk ( walk, line.right, false, 0 );
+
+	}
+
+	for ( const block_code& block : code ) {
+
+		walk ( walk, block.condition, false, 0 );
+		walk ( walk, block.returned, false, 0 );
+		walk ( walk, block.selector, false, 0 );
+
+	}
+
+	return found >= 2 && !wide;
+
+}
+
 void decompiler::builder::reload_pure_loads ( ) {
 
 	int32_t total = vars.count ( );
@@ -99,10 +155,12 @@ void decompiler::builder::reload_pure_loads ( ) {
 
 		const expr* loaded = &exprs [ static_cast < size_t > ( source ) ];
 
-		if ( loaded->kind != op::CAST || loaded->a < 0 || ( loaded->bits & ( FLOATING | SIGNED ) ) )
-			continue;
+		if ( loaded->kind == op::LOAD && narrow_reloads && narrow_only ( v ) ) {
 
-		loaded = &exprs [ static_cast < size_t > ( loaded->a ) ];
+		} else if ( loaded->kind != op::CAST || loaded->a < 0 || ( loaded->bits & ( FLOATING | SIGNED ) ) )
+			continue;
+		else
+			loaded = &exprs [ static_cast < size_t > ( loaded->a ) ];
 
 		if ( loaded->kind != op::LOAD || ( loaded->bits & FLOATING ) || loaded->a < 0 )
 			continue;

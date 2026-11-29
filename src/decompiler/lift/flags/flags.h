@@ -224,4 +224,6 @@ namespace decompiler {
 	extern bool copied_bools;
 
 	extern bool pure_reloads;
+
+	extern bool narrow_reloads;
 }
