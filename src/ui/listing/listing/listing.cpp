@@ -1046,6 +1046,18 @@ bool ui::app::parse_address ( const wchar_t* text, uint64_t& result ) const {
 
 	}
 
+	for ( const loader::symbol& item : file.labels ) {
+
+		if ( item.address && base::compare_folded ( item.name.get ( ), text ) == 0 ) {
+
+			result = item.address;
+
+			return true;
+
+		}
+
+	}
+
 	for ( const loader::section& item : file.sections ) {
 
 		if ( base::compare_folded ( item.name, text ) == 0 ) {
