@@ -44,6 +44,7 @@ namespace decompiler {
 		uint8_t holder_size = 0;
 		uint8_t target_width = 0;
 		uint8_t holder_bits = 0;
+		const wchar_t* call_result_type = nullptr;
 		op holder_kind = op::CONST;
 		int32_t forced_exit = -1;
 		int32_t forced_outer = -1;

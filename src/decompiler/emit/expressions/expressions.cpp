@@ -704,7 +704,8 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 				} else if ( callee_node.kind == op::LOAD && callee_node.size == 8 && callee_node.a >= 0 && b.long_mode ) {
 
 					out.put ( L"(*(" );
-					out.put ( call_unused ? L"void" : L"__int64", syntax::TYPE );
+					out.put ( call_unused ? L"void" : ( call_result_type ? call_result_type : L"__int64" ), syntax::TYPE );
+					call_result_type = nullptr;
 					out.put ( L" (__fastcall **)(" );
 
 					for ( int32_t i = 0; i < item.arg_count; i++ ) {
@@ -1320,6 +1321,16 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 				if ( parent > 14 )
 					out.put ( L")" );
+
+				break;
+
+			}
+
+			if ( shown && typed_slot_calls && !float_change && item.size == 4 && inner.kind == op::CALL && !inner.value && inner.a >= 0 && b.exprs [ static_cast < size_t > ( inner.a ) ].kind == op::LOAD && b.exprs [ static_cast < size_t > ( inner.a ) ].size == 8 && b.exprs [ static_cast < size_t > ( inner.a ) ].a >= 0 && !( b.exprs [ static_cast < size_t > ( b.exprs [ static_cast < size_t > ( inner.a ) ].a ) ].kind == op::CONST && ( b.exprs [ static_cast < size_t > ( b.exprs [ static_cast < size_t > ( inner.a ) ].a ) ].bits & POINTER ) ) && b.long_mode && !( item.bits & ( FLOATING | POINTER ) ) && !( inner.bits & FLOATING ) ) {
+
+				call_result_type = ( item.bits & UNSIGNED ) ? L"unsigned int" : L"int";
+				value ( item.a, parent );
+				call_result_type = nullptr;
 
 				break;
 

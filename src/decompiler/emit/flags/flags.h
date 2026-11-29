@@ -386,4 +386,6 @@ namespace decompiler {
 
 	extern bool register_fastcalls;
 
+	extern bool typed_slot_calls;
+
 }
