@@ -1,9 +1,24 @@
 #pragma once
 
 #include "base/list/list.h"
-#include "x86/instruction/instruction.h"
 
 namespace debugger::remote {
+
+	enum class step_kind : uint8_t {
+
+		OTHER,
+		CALL,
+		RETURN,
+
+	};
+
+	struct step_shape {
+
+		step_kind kind = step_kind::OTHER;
+		uint64_t after = 0;
+		int32_t length = 0;
+
+	};
 
 	int32_t take_order ( );
 
@@ -17,7 +32,11 @@ namespace debugger::remote {
 
 	bool temporary_run ( uint64_t address, const wchar_t* note, base::list < char >& reply );
 
-	bool decode_at ( uint64_t pc, x86::instruction& ins );
+	bool thumb_now ( );
+
+	bool classify_at ( uint64_t pc, step_shape& out );
+
+	int32_t breakpoint_kind ( uint64_t address );
 
 	void step_out ( base::list < char >& reply );
 

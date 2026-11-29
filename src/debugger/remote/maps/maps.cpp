@@ -2,6 +2,9 @@
 #include "debugger/remote/session/session.h"
 #include "debugger/remote/target/target.h"
 #include "debugger/remote/stops/stops.h"
+#include "debugger/target/slots/slots.h"
+#include "base/sort/sort.h"
+#include "base/strings/strings.h"
 
 bool debugger::remote::read_text_file ( const char* path, base::list < char >& out ) {
 
@@ -353,19 +356,253 @@ void debugger::remote::read_executable ( char* out, int32_t room ) {
 
 }
 
+bool debugger::remote::read_feature ( const char* annex, base::list < char >& out ) {
+
+	base::list < char > body;
+	base::list < char > reply;
+	uint64_t offset = 0;
+
+	out.clear ( );
+
+	for ( int32_t rounds = 0; rounds < 256; rounds++ ) {
+
+		body.clear ( );
+		add_text ( body, "qXfer:features:read:" );
+		add_text ( body, annex );
+		body.push ( ':' );
+		add_hex ( body, offset );
+		add_text ( body, ",ffb" );
+
+		if ( !exchange ( body, reply ) || reply.empty ( ) || ( reply [ 0 ] != 'l' && reply [ 0 ] != 'm' ) ) {
+
+			if ( out.empty ( ) )
+				return false;
+
+			terminate ( out );
+
+			return true;
+
+		}
+
+		for ( int32_t i = 1; i < reply.count ( ); i++ )
+			out.push ( reply [ static_cast < size_t > ( i ) ] );
+
+		offset += static_cast < uint64_t > ( reply.count ( ) - 1 );
+
+		if ( reply [ 0 ] == 'l' || reply.count ( ) <= 1 )
+			break;
+
+	}
+
+	terminate ( out );
+
+	return true;
+
+}
+
+bool debugger::remote::feature_attribute ( const char* tag, const char* end, const char* name, char* out, int32_t room ) {
+
+	int32_t length = 0;
+
+	while ( name [ length ] )
+		length++;
+
+	for ( const char* at = tag; at + length + 2 < end; at++ ) {
+
+		if ( at [ -1 ] != ' ' && at [ -1 ] != '\t' && at [ -1 ] != '\n' && at [ -1 ] != '\r' )
+			continue;
+
+		bool same = true;
+
+		for ( int32_t k = 0; k < length && same; k++ )
+			same = at [ k ] == name [ k ];
+
+		if ( !same || at [ length ] != '=' || ( at [ length + 1 ] != '"' && at [ length + 1 ] != '\'' ) )
+			continue;
+
+		char quote = at [ length + 1 ];
+		const char* value = at + length + 2;
+		int32_t k = 0;
+
+		while ( value < end && *value != quote && k < room - 1 )
+			out [ k++ ] = *value++;
+
+		out [ k ] = 0;
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
+void debugger::remote::choose_set ( const char* architecture ) {
+
+	if ( contains_bytes ( architecture, "aarch64" ) ) {
+
+		state.set = register_set::ARM64;
+		state.wide = true;
+
+	} else if ( contains_bytes ( architecture, "x86-64" ) ) {
+
+		state.set = register_set::X86;
+		state.wide = true;
+
+	} else if ( contains_bytes ( architecture, "i386" ) ) {
+
+		state.set = register_set::X86;
+		state.wide = false;
+
+	} else if ( contains_bytes ( architecture, "riscv" ) ) {
+
+		state.set = register_set::RISCV;
+		state.wide = !contains_bytes ( architecture, "rv32" );
+
+	} else if ( contains_bytes ( architecture, "mips" ) ) {
+
+		state.set = register_set::MIPS;
+		state.wide = contains_bytes ( architecture, "64" );
+
+	} else if ( contains_bytes ( architecture, "arm" ) ) {
+
+		state.set = register_set::ARM;
+		state.wide = false;
+
+	}
+
+}
+
+void debugger::remote::parse_features ( const char* text, int32_t depth, int32_t& next_number ) {
+
+	for ( const char* at = text; *at; at++ ) {
+
+		if ( *at != '<' )
+			continue;
+
+		const char* tag = at + 1;
+		const char* end = tag;
+
+		while ( *end && *end != '>' )
+			end++;
+
+		if ( !*end )
+			return;
+
+		if ( begins_bytes ( tag, "architecture>" ) ) {
+
+			char architecture [ 64 ] = { };
+			const char* value = end + 1;
+			int32_t k = 0;
+
+			while ( *value && *value != '<' && k < 63 )
+				architecture [ k++ ] = *value++;
+
+			architecture [ k ] = 0;
+			choose_set ( architecture );
+
+		} else if ( begins_bytes ( tag, "xi:include" ) && depth < 6 ) {
+
+			char annex [ 128 ];
+
+			if ( feature_attribute ( tag, end, "href", annex, 128 ) ) {
+
+				base::list < char > included;
+
+				if ( read_feature ( annex, included ) )
+					parse_features ( included.data ( ), depth + 1, next_number );
+
+			}
+
+		} else if ( begins_bytes ( tag, "reg " ) || begins_bytes ( tag, "reg\t" ) ) {
+
+			char name [ 32 ] = { };
+			char bits [ 16 ] = { };
+			char number [ 16 ] = { };
+
+			if ( feature_attribute ( tag, end, "name", name, 32 ) && feature_attribute ( tag, end, "bitsize", bits, 16 ) ) {
+
+				remote_register& item = state.layout.emplace ( );
+				int32_t size = 0;
+
+				for ( const char* p = bits; *p >= '0' && *p <= '9'; p++ )
+					size = size * 10 + ( *p - '0' );
+
+				if ( feature_attribute ( tag, end, "regnum", number, 16 ) ) {
+
+					int32_t value = 0;
+
+					for ( const char* p = number; *p >= '0' && *p <= '9'; p++ )
+						value = value * 10 + ( *p - '0' );
+
+					next_number = value;
+
+				}
+
+				for ( int32_t k = 0; k < 31 && name [ k ]; k++ )
+					item.name [ k ] = name [ k ];
+
+				item.bits = size;
+				item.number = next_number++;
+
+			}
+
+		}
+
+		at = end;
+
+	}
+
+}
+
+void debugger::remote::finish_layout ( ) {
+
+	base::sort ( state.layout.data ( ), state.layout.count ( ), [ ] ( const remote_register& a, const remote_register& b ) { return a.number < b.number; } );
+
+	int32_t offset = 0;
+
+	for ( remote_register& item : state.layout ) {
+
+		wchar_t wide_name [ 32 ];
+		int32_t k = 0;
+
+		for ( ; item.name [ k ] && k < 31; k++ )
+			wide_name [ k ] = static_cast < wchar_t > ( static_cast < uint8_t > ( item.name [ k ] ) );
+
+		wide_name [ k ] = 0;
+		item.offset = offset;
+		item.slot = set_register_find ( state.set, state.wide, wide_name );
+
+		if ( item.slot < 0 && state.set == register_set::X86 && base::compare_folded ( wide_name, L"eflags" ) == 0 )
+			item.slot = set_register_find ( state.set, state.wide, state.wide ? L"RFLAGS" : L"EFLAGS" );
+
+		offset += ( item.bits + 7 ) / 8;
+
+	}
+
+}
+
 void debugger::remote::detect_architecture ( ) {
 
-	base::list < char > reply;
+	base::list < char > text;
 
-	if ( !exchange ( "qXfer:features:read:target.xml:0,ffff", reply ) || reply.empty ( ) || ( reply [ 0 ] != 'l' && reply [ 0 ] != 'm' ) )
+	state.layout.clear ( );
+
+	if ( !read_feature ( "target.xml", text ) )
 		return;
 
-	terminate ( reply );
+	int32_t next_number = 0;
 
-	if ( contains_bytes ( reply.data ( ), "x86-64" ) )
-		state.wide = true;
-	else if ( contains_bytes ( reply.data ( ), "i386" ) )
-		state.wide = false;
+	parse_features ( text.data ( ), 0, next_number );
+	finish_layout ( );
+
+	bool any = false;
+
+	for ( const remote_register& item : state.layout )
+		any = any || item.slot == set_program_slot ( state.set, state.wide );
+
+	if ( !any )
+		state.layout.clear ( );
 
 }
 

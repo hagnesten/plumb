@@ -1,6 +1,7 @@
 #include "debugger/remote/points/points.h"
 #include "debugger/remote/session/session.h"
 #include "debugger/remote/target/target.h"
+#include "debugger/remote/control/control.h"
 #include "base/writer/writer.h"
 
 bool debugger::remote::place ( int32_t type, uint64_t address, int32_t length, bool insert ) {
@@ -46,7 +47,7 @@ void debugger::remote::sync_points ( ) {
 
 		item.address = state.image_base + rva;
 		item.type = 0;
-		item.length = 1;
+		item.length = 0;
 
 	}
 
@@ -83,10 +84,13 @@ void debugger::remote::sync_points ( ) {
 
 	}
 
-	for ( const placed_point& want : desired ) {
+	for ( placed_point& want : desired ) {
 
 		if ( find_placed ( want.address, want.type ) >= 0 )
 			continue;
+
+		if ( !want.length )
+			want.length = breakpoint_kind ( want.address );
 
 		if ( place ( want.type, want.address, want.length, true ) ) {
 
@@ -113,12 +117,15 @@ bool debugger::remote::user_point ( uint64_t address ) {
 
 bool debugger::remote::add_temporary ( uint64_t address ) {
 
-	if ( find_placed ( address, 0 ) >= 0 || !place ( 0, address, 1, true ) )
+	int32_t length = breakpoint_kind ( address );
+
+	if ( find_placed ( address, 0 ) >= 0 || !place ( 0, address, length, true ) )
 		return false;
 
 	placed_point item;
 
 	item.address = address;
+	item.length = length;
 	state.placed.push ( item );
 
 	return true;
@@ -132,7 +139,7 @@ void debugger::remote::remove_temporary ( uint64_t address ) {
 	if ( slot < 0 )
 		return;
 
-	place ( 0, address, 1, false );
+	place ( 0, address, state.placed [ static_cast < size_t > ( slot ) ].length, false );
 	state.placed.remove_at ( static_cast < size_t > ( slot ) );
 
 }

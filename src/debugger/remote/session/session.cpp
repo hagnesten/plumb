@@ -86,7 +86,7 @@ void debugger::remote::release ( ) {
 
 }
 
-bool debugger::remote::connect ( const wchar_t* address, const wchar_t* module, uint64_t entry_rva, bool wide ) {
+bool debugger::remote::connect ( const wchar_t* address, const wchar_t* module, uint64_t entry_rva, bool wide, bool big ) {
 
 	if ( active ( ) )
 		return false;
@@ -105,6 +105,9 @@ bool debugger::remote::connect ( const wchar_t* address, const wchar_t* module, 
 	state.executable [ 0 ] = 0;
 	state.entry_rva = entry_rva;
 	state.wide = wide;
+	state.big = big;
+	state.set = register_set::X86;
+	state.layout.clear ( );
 	state.pending = 0;
 	state.run_target = 0;
 	state.placed.clear ( );
@@ -236,8 +239,8 @@ uint32_t debugger::remote::worker_main ( void* ) {
 	describe_connection ( );
 	sync_points ( );
 
-	uint64_t registers [ 18 ];
-	bool inside = read_registers ( registers ) && state.image_base && registers [ 16 ] >= state.image_base && registers [ 16 ] < state.image_base + 0x10000000ull;
+	uint64_t registers [ register_room ];
+	bool inside = read_registers ( registers ) && state.image_base && registers [ pc_slot ( ) ] >= state.image_base && registers [ pc_slot ( ) ] < state.image_base + 0x10000000ull;
 
 	if ( state.entry_rva && state.image_base && !inside && !state.module [ 0 ] )
 		temporary_run ( state.image_base + state.entry_rva, L"Stopped at the entry point", reply );

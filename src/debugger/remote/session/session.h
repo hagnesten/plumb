@@ -29,6 +29,16 @@ namespace debugger::remote {
 
 	};
 
+	struct remote_register {
+
+		char name [ 32 ] = { };
+		int32_t number = 0;
+		int32_t bits = 0;
+		int32_t offset = 0;
+		int32_t slot = -1;
+
+	};
+
 	struct remote_state {
 
 		platform::lock guard;
@@ -55,6 +65,9 @@ namespace debugger::remote {
 		char executable [ 300 ] = { };
 		uint64_t entry_rva = 0;
 		bool wide = true;
+		bool big = false;
+		register_set set = register_set::X86;
+		base::list < remote_register > layout;
 		bool engaged = false;
 		bool paused = false;
 		bool alive = false;
@@ -68,7 +81,7 @@ namespace debugger::remote {
 
 	extern remote_state state;
 
-	bool connect ( const wchar_t* address, const wchar_t* module, uint64_t entry_rva, bool wide );
+	bool connect ( const wchar_t* address, const wchar_t* module, uint64_t entry_rva, bool wide, bool big = false );
 
 	bool split_address ( const wchar_t* text, char* host, int32_t room, uint16_t& port );
 

@@ -23,6 +23,12 @@ namespace debugger::remote {
 
 	int32_t gpr_slot ( int32_t gdb, bool wide );
 
+	int32_t pc_slot ( );
+
+	uint64_t read_value ( const uint8_t* bytes, int32_t size, bool big );
+
+	bool read_layout ( const uint8_t* bytes, int32_t made, uint64_t* values );
+
 	bool read_registers ( uint64_t* values );
 
 	void publish ( status value, const wchar_t* note );

@@ -4,6 +4,10 @@
 #include "debugger/remote/stops/stops.h"
 #include "debugger/remote/points/points.h"
 #include "x86/decoder/decoder.h"
+#include "arm64/decoder/decoder.h"
+#include "arm32/decoder/decoder.h"
+#include "riscv/decoder/decoder.h"
+#include "mips/decoder/decoder.h"
 
 int32_t debugger::remote::take_order ( ) {
 
@@ -37,17 +41,21 @@ bool debugger::remote::resume_raw ( char kind ) {
 
 bool debugger::remote::step_raw ( base::list < char >& reply ) {
 
-	uint64_t registers [ 18 ];
+	uint64_t registers [ register_room ];
 	bool lifted = false;
 	uint64_t pc = 0;
+	int32_t length = 1;
 
 	if ( read_registers ( registers ) ) {
 
-		pc = registers [ 16 ];
+		pc = registers [ pc_slot ( ) ];
 
-		if ( find_placed ( pc, 0 ) >= 0 ) {
+		int32_t slot = find_placed ( pc, 0 );
 
-			place ( 0, pc, 1, false );
+		if ( slot >= 0 ) {
+
+			length = state.placed [ static_cast < size_t > ( slot ) ].length;
+			place ( 0, pc, length, false );
 			lifted = true;
 
 		}
@@ -57,7 +65,7 @@ bool debugger::remote::step_raw ( base::list < char >& reply ) {
 	bool ok = resume_raw ( 's' ) && wait_stop ( reply );
 
 	if ( lifted )
-		place ( 0, pc, 1, true );
+		place ( 0, pc, length, true );
 
 	return ok;
 
@@ -65,9 +73,9 @@ bool debugger::remote::step_raw ( base::list < char >& reply ) {
 
 bool debugger::remote::continue_raw ( base::list < char >& reply ) {
 
-	uint64_t registers [ 18 ];
+	uint64_t registers [ register_room ];
 
-	if ( read_registers ( registers ) && find_placed ( registers [ 16 ], 0 ) >= 0 ) {
+	if ( read_registers ( registers ) && find_placed ( registers [ pc_slot ( ) ], 0 ) >= 0 ) {
 
 		if ( !step_raw ( reply ) )
 			return false;
@@ -77,7 +85,7 @@ bool debugger::remote::continue_raw ( base::list < char >& reply ) {
 		if ( info.exited || info.signal != 5 )
 			return true;
 
-		if ( read_registers ( registers ) && find_placed ( registers [ 16 ], 0 ) >= 0 )
+		if ( read_registers ( registers ) && find_placed ( registers [ pc_slot ( ) ], 0 ) >= 0 )
 			return true;
 
 	}
@@ -113,22 +121,141 @@ bool debugger::remote::temporary_run ( uint64_t address, const wchar_t* note, ba
 
 	}
 
-	uint64_t registers [ 18 ];
+	uint64_t registers [ register_room ];
 	stop_info info = parse_stop ( reply );
-	bool arrived = info.stopped && read_registers ( registers ) && registers [ 16 ] == address;
+	bool arrived = info.stopped && read_registers ( registers ) && registers [ pc_slot ( ) ] == address;
 
 	return settle ( reply, arrived ? note : nullptr );
 
 }
 
-bool debugger::remote::decode_at ( uint64_t pc, x86::instruction& ins ) {
+bool debugger::remote::thumb_now ( ) {
+
+	if ( state.set != register_set::ARM )
+		return false;
+
+	uint64_t registers [ register_room ];
+
+	return read_registers ( registers ) && ( registers [ 16 ] & 0x20 );
+
+}
+
+bool debugger::remote::classify_at ( uint64_t pc, step_shape& out ) {
 
 	uint8_t bytes [ 16 ];
+
+	out = step_shape ( );
 
 	if ( !read_raw ( pc, bytes, 16 ) )
 		return false;
 
-	return x86::decode ( bytes, 16, pc, state.wide, ins );
+	switch ( state.set ) {
+
+		case register_set::ARM64: {
+
+			arm64::instruction ins;
+
+			if ( !arm64::decode ( bytes, 16, pc, ins ) )
+				return false;
+
+			out.kind = ins.control == arm64::flow::CALL ? step_kind::CALL : ( ins.control == arm64::flow::RETURN ? step_kind::RETURN : step_kind::OTHER );
+			out.length = 4;
+			out.after = pc + 4;
+
+			return true;
+
+		}
+
+		case register_set::ARM: {
+
+			arm32::instruction ins;
+
+			if ( !arm32::decode ( bytes, 16, pc, thumb_now ( ) ? arm32::mode::THUMB : arm32::mode::ARM, ins ) )
+				return false;
+
+			out.kind = ins.control == arm32::flow::CALL ? step_kind::CALL : ( ins.control == arm32::flow::RETURN ? step_kind::RETURN : step_kind::OTHER );
+			out.length = ins.length;
+			out.after = pc + ins.length;
+
+			return true;
+
+		}
+
+		case register_set::RISCV: {
+
+			riscv::instruction ins;
+
+			if ( !riscv::decode ( bytes, 16, pc, ins, state.wide ? 64 : 32 ) )
+				return false;
+
+			out.kind = ins.control == riscv::flow::CALL ? step_kind::CALL : ( ins.control == riscv::flow::RETURN ? step_kind::RETURN : step_kind::OTHER );
+			out.length = ins.length;
+			out.after = pc + ins.length;
+
+			return true;
+
+		}
+
+		case register_set::MIPS: {
+
+			mips::instruction ins;
+			mips::variant mode;
+
+			mode.wide = state.wide;
+			mode.big = state.big;
+
+			if ( !mips::decode ( bytes, 16, pc, ins, mode ) )
+				return false;
+
+			out.kind = ins.control == mips::flow::CALL ? step_kind::CALL : ( ins.control == mips::flow::RETURN ? step_kind::RETURN : step_kind::OTHER );
+			out.length = 4;
+			out.after = ins.resume ( );
+
+			return true;
+
+		}
+
+		default: {
+
+			x86::instruction ins;
+
+			if ( !x86::decode ( bytes, 16, pc, state.wide, ins ) )
+				return false;
+
+			out.kind = ins.control == x86::flow::CALL ? step_kind::CALL : ( ins.control == x86::flow::RETURN ? step_kind::RETURN : step_kind::OTHER );
+			out.length = ins.length;
+			out.after = pc + ins.length;
+
+			return true;
+
+		}
+
+	}
+
+}
+
+int32_t debugger::remote::breakpoint_kind ( uint64_t address ) {
+
+	switch ( state.set ) {
+
+		case register_set::X86:
+			return 1;
+
+		case register_set::ARM:
+			return thumb_now ( ) ? 2 : 4;
+
+		case register_set::RISCV: {
+
+			step_shape shape;
+
+			return classify_at ( address, shape ) && shape.length == 2 ? 2 : 4;
+
+		}
+
+		default:
+			return 4;
+
+	}
 
 }
 
@@ -147,17 +274,15 @@ void debugger::remote::step_out ( base::list < char >& reply ) {
 
 		}
 
-		uint64_t registers [ 18 ];
-		x86::instruction ins;
+		uint64_t registers [ register_room ];
+		step_shape shape;
 
-		if ( !read_registers ( registers ) || !decode_at ( registers [ 16 ], ins ) )
+		if ( !read_registers ( registers ) || !classify_at ( registers [ pc_slot ( ) ], shape ) )
 			break;
 
-		uint64_t pc = registers [ 16 ];
+		if ( shape.kind == step_kind::CALL ) {
 
-		if ( ins.control == x86::flow::CALL ) {
-
-			uint64_t after = pc + ins.length;
+			uint64_t after = shape.after;
 			bool own = add_temporary ( after );
 			bool ok = continue_raw ( reply );
 
@@ -174,7 +299,7 @@ void debugger::remote::step_out ( base::list < char >& reply ) {
 
 			stop_info info = parse_stop ( reply );
 
-			if ( !info.stopped || !read_registers ( registers ) || registers [ 16 ] != after ) {
+			if ( !info.stopped || !read_registers ( registers ) || registers [ pc_slot ( ) ] != after ) {
 
 				settle ( reply, nullptr );
 
@@ -196,9 +321,9 @@ void debugger::remote::step_out ( base::list < char >& reply ) {
 
 		stop_info info = parse_stop ( reply );
 
-		if ( ins.control == x86::flow::RETURN || !info.stopped || info.signal != 5 ) {
+		if ( shape.kind == step_kind::RETURN || !info.stopped || info.signal != 5 ) {
 
-			settle ( reply, ins.control == x86::flow::RETURN ? L"Stepped out" : nullptr );
+			settle ( reply, shape.kind == step_kind::RETURN ? L"Stepped out" : nullptr );
 
 			return;
 
@@ -298,12 +423,12 @@ void debugger::remote::obey ( int32_t value ) {
 
 	if ( wanted == order::STEP_OVER ) {
 
-		uint64_t registers [ 18 ];
-		x86::instruction ins;
+		uint64_t registers [ register_room ];
+		step_shape shape;
 
-		if ( read_registers ( registers ) && decode_at ( registers [ 16 ], ins ) && ins.control == x86::flow::CALL ) {
+		if ( read_registers ( registers ) && classify_at ( registers [ pc_slot ( ) ], shape ) && shape.kind == step_kind::CALL ) {
 
-			temporary_run ( registers [ 16 ] + ins.length, L"Stepped", reply );
+			temporary_run ( shape.after, L"Stepped", reply );
 
 			return;
 

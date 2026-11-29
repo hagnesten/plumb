@@ -135,18 +135,63 @@ int32_t debugger::remote::gpr_slot ( int32_t gdb, bool wide ) {
 
 }
 
+int32_t debugger::remote::pc_slot ( ) {
+
+	return set_program_slot ( state.set, state.wide );
+
+}
+
+uint64_t debugger::remote::read_value ( const uint8_t* bytes, int32_t size, bool big ) {
+
+	uint64_t value = 0;
+
+	for ( int32_t i = 0; i < size && i < 8; i++ ) {
+
+		int32_t at = big ? i : size - 1 - i;
+
+		value = ( value << 8 ) | bytes [ at ];
+
+	}
+
+	return value;
+
+}
+
+bool debugger::remote::read_layout ( const uint8_t* bytes, int32_t made, uint64_t* values ) {
+
+	bool any = false;
+
+	for ( const remote_register& item : state.layout ) {
+
+		int32_t size = item.bits / 8;
+
+		if ( item.slot < 0 || item.slot >= register_room || size <= 0 || size > 8 || item.offset + size > made )
+			continue;
+
+		values [ item.slot ] = read_value ( bytes + item.offset, size, state.big );
+		any = true;
+
+	}
+
+	return any;
+
+}
+
 bool debugger::remote::read_registers ( uint64_t* values ) {
 
 	base::list < char > reply;
 
-	for ( int32_t i = 0; i < 18; i++ )
+	for ( int32_t i = 0; i < register_room; i++ )
 		values [ i ] = 0;
 
 	if ( !exchange ( "g", reply ) || reply_error ( reply ) )
 		return false;
 
-	uint8_t bytes [ 1024 ];
+	uint8_t bytes [ 4096 ];
 	int32_t made = decode_hex_bytes ( reply.data ( ), reply.count ( ), bytes, sizeof ( bytes ) );
+
+	if ( !state.layout.empty ( ) )
+		return read_layout ( bytes, made, values );
 
 	if ( state.wide ) {
 
@@ -196,7 +241,7 @@ bool debugger::remote::read_registers ( uint64_t* values ) {
 
 void debugger::remote::publish ( status value, const wchar_t* note ) {
 
-	uint64_t registers [ 18 ] = { };
+	uint64_t registers [ register_room ] = { };
 	uint64_t stack [ 64 ] = { };
 	int32_t stack_count = 0;
 	bool have = value == status::PAUSED && read_registers ( registers );
@@ -206,18 +251,10 @@ void debugger::remote::publish ( status value, const wchar_t* note ) {
 		int32_t width = state.wide ? 8 : 4;
 		uint8_t raw [ 512 ];
 
-		if ( read_raw ( registers [ stack_slot ( state.wide ) ], raw, static_cast < size_t > ( 64 * width ) ) ) {
+		if ( read_raw ( registers [ set_stack_slot ( state.set, state.wide ) ], raw, static_cast < size_t > ( 64 * width ) ) ) {
 
-			for ( int32_t i = 0; i < 64; i++ ) {
-
-				uint64_t item = 0;
-
-				for ( int32_t b = width - 1; b >= 0; b-- )
-					item = ( item << 8 ) | raw [ i * width + b ];
-
-				stack [ i ] = item;
-
-			}
+			for ( int32_t i = 0; i < 64; i++ )
+				stack [ i ] = read_value ( raw + i * width, width, state.big );
 
 			stack_count = 64;
 
@@ -232,6 +269,7 @@ void debugger::remote::publish ( status value, const wchar_t* note ) {
 	out.state = value;
 	out.image_base = state.image_base;
 	out.wide = state.wide;
+	out.set = state.set;
 	out.attached = true;
 	out.process_id = state.process_id;
 	out.thread_id = state.thread_id;
@@ -239,10 +277,10 @@ void debugger::remote::publish ( status value, const wchar_t* note ) {
 
 	if ( have ) {
 
-		for ( int32_t i = 0; i < 18; i++ )
+		for ( int32_t i = 0; i < register_room; i++ )
 			out.registers [ i ] = registers [ i ];
 
-		out.pc = registers [ 16 ];
+		out.pc = registers [ pc_slot ( ) ];
 
 		for ( int32_t i = 0; i < 64; i++ )
 			out.stack [ i ] = stack [ i ];

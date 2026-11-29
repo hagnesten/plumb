@@ -74,6 +74,12 @@ bool host::remote_test_mode ( ) {
 	x86::prepare ( );
 
 	const uint64_t entry_rva = 0x1000;
+	const wchar_t* architecture = argument ( L"--gdb-arch" );
+	bool arm = architecture && remote_same ( architecture, L"arm64" );
+	uint64_t unit = arm ? 4 : 1;
+	uint64_t call_rva = arm ? 8 : 4;
+	uint64_t after_rva = arm ? 12 : 9;
+	const wchar_t* condition = arm ? L"x0 == 99999" : L"rax == 99999";
 
 	if ( !debugger::remote::connect ( address, L"", entry_rva, true ) ) {
 
@@ -89,31 +95,33 @@ bool host::remote_test_mode ( ) {
 
 	remote_report ( out, L"entry", now, failures, now.state == debugger::status::PAUSED && base && now.pc == base + entry_rva && remote_same ( now.note, L"Stopped at the entry point" ) );
 
-	remote_report ( out, L"stack register slot", now, failures, now.registers [ debugger::stack_slot ( true ) ] == 0x7FFFFFFFE000ull && now.registers [ debugger::program_slot ( true ) ] == now.pc );
+	debugger::register_set expected = arm ? debugger::register_set::ARM64 : debugger::register_set::X86;
+
+	remote_report ( out, L"register set and slots", now, failures, now.set == expected && now.registers [ debugger::set_stack_slot ( now.set, true ) ] == 0x7FFFFFFFE000ull && now.registers [ debugger::set_program_slot ( now.set, true ) ] == now.pc );
 
 	now = remote_order ( debugger::order::STEP_INTO );
-	remote_report ( out, L"step into", now, failures, now.pc == base + entry_rva + 1 );
+	remote_report ( out, L"step into", now, failures, now.pc == base + entry_rva + unit );
 
 	uint32_t serial = debugger::read ( ).serial;
 
-	debugger::run_to ( entry_rva + 4 );
+	debugger::run_to ( entry_rva + call_rva );
 	now = remote_settle ( serial, 4000 );
-	remote_report ( out, L"run to cursor", now, failures, now.pc == base + entry_rva + 4 && remote_same ( now.note, L"Reached the cursor" ) );
+	remote_report ( out, L"run to cursor", now, failures, now.pc == base + entry_rva + call_rva && remote_same ( now.note, L"Reached the cursor" ) );
 
 	now = remote_order ( debugger::order::STEP_OVER );
-	remote_report ( out, L"step over call", now, failures, now.pc == base + entry_rva + 9 );
+	remote_report ( out, L"step over call", now, failures, now.pc == base + entry_rva + after_rva );
 
-	uint64_t points [ 2 ] = { entry_rva + 0x0C, entry_rva + 0x10 };
+	uint64_t points [ 2 ] = { entry_rva + 0x10, entry_rva + 0x14 };
 
 	debugger::set_breakpoints ( points, 2 );
-	debugger::set_condition ( entry_rva + 0x0C, L"rax == 99999" );
+	debugger::set_condition ( entry_rva + 0x10, condition );
 	now = remote_order ( debugger::order::CONTINUE );
-	remote_report ( out, L"conditional skip then breakpoint", now, failures, now.pc == base + entry_rva + 0x10 && remote_same ( now.note, L"Breakpoint" ) );
+	remote_report ( out, L"conditional skip then breakpoint", now, failures, now.pc == base + entry_rva + 0x14 && remote_same ( now.note, L"Breakpoint" ) );
 
 	uint8_t code [ 4 ] = { };
-	bool read_ok = debugger::read_memory ( base + entry_rva + 4, code, 4 );
+	bool read_ok = debugger::read_memory ( base + entry_rva + call_rva, code, 4 );
 
-	remote_report ( out, L"read memory", now, failures, read_ok && code [ 0 ] == 0xE8 );
+	remote_report ( out, L"read memory", now, failures, read_ok && ( arm ? ( code [ 3 ] & 0xFC ) == 0x94 : code [ 0 ] == 0xE8 ) );
 
 	uint8_t patch [ 3 ] = { 0xAA, 0xBB, 0xCC };
 	uint8_t back [ 3 ] = { };
@@ -130,7 +138,7 @@ bool host::remote_test_mode ( ) {
 	remote_report ( out, L"modules and regions", now, failures, modules.count ( ) == 1 && regions.count ( ) == 2 );
 
 	debugger::set_breakpoints ( nullptr, 0 );
-	debugger::set_condition ( entry_rva + 0x0C, L"" );
+	debugger::set_condition ( entry_rva + 0x10, L"" );
 	now = remote_order ( debugger::order::CONTINUE );
 	remote_report ( out, L"run to exit", now, failures, now.state == debugger::status::EXITED );
 

@@ -150,7 +150,7 @@ bool debugger::remote::condition_passes ( uint64_t address, const uint64_t* regi
 		return true;
 
 	bool valid = true;
-	bool holds = test_condition ( copy.get ( ), registers, state.wide, valid );
+	bool holds = test_condition ( copy.get ( ), registers, state.set, state.wide, valid );
 
 	return holds || !valid;
 
@@ -296,10 +296,11 @@ bool debugger::remote::settle ( base::list < char >& reply, const wchar_t* force
 		if ( info.process )
 			state.process_id = info.process;
 
-		uint64_t registers [ 18 ];
+		uint64_t registers [ register_room ];
 		bool known = read_registers ( registers );
+		uint64_t pc = registers [ pc_slot ( ) ];
 
-		if ( known && !forced && info.signal == 5 && find_placed ( registers [ 16 ], 0 ) >= 0 && !condition_passes ( registers [ 16 ], registers ) ) {
+		if ( known && !forced && info.signal == 5 && find_placed ( pc, 0 ) >= 0 && !condition_passes ( pc, registers ) ) {
 
 			if ( !continue_raw ( reply ) ) {
 
@@ -318,7 +319,7 @@ bool debugger::remote::settle ( base::list < char >& reply, const wchar_t* force
 		if ( forced )
 			base::copy_text ( forced, note, 200 );
 		else
-			stop_note ( info, registers [ 16 ], note, 200 );
+			stop_note ( info, pc, note, 200 );
 
 		refresh_maps ( );
 		publish ( status::PAUSED, note );

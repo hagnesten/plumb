@@ -35,6 +35,16 @@ namespace debugger::remote {
 
 	void read_executable ( char* out, int32_t room );
 
+	bool read_feature ( const char* annex, base::list < char >& out );
+
+	bool feature_attribute ( const char* tag, const char* end, const char* name, char* out, int32_t room );
+
+	void parse_features ( const char* text, int32_t depth, int32_t& next_number );
+
+	void choose_set ( const char* architecture );
+
+	void finish_layout ( );
+
 	void detect_architecture ( );
 
 	bool handshake ( );
