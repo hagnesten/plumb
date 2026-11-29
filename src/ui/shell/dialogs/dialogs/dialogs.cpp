@@ -155,7 +155,7 @@ void ui::app::draw_prompt ( ) {
 	else if ( prompt_action == command::XOR_DECODE )
 		title = L"Decode XOR bytes";
 	else if ( prompt_action == command::DEBUG_ATTACH )
-		title = L"Attach to process";
+		title = L"Attach to a process name or ID, or a GDB server as host:port";
 	else if ( prompt_action == command::DEBUG_HARDWARE )
 		title = L"Hardware breakpoint";
 	else if ( prompt_action == command::DEBUG_COMMAND_LINE )

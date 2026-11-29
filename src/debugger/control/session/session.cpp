@@ -1,9 +1,15 @@
 #include "debugger/control/session/session.h"
 #include "debugger/core/state/state.h"
 #include "debugger/events/loop/loop.h"
+#include "debugger/remote/session/session.h"
 #include <windows.h>
 
 bool debugger::launch ( uint32_t id, const wchar_t* path, const wchar_t* arguments, const wchar_t* module, uint64_t entry_rva, bool wide ) {
+
+	if ( remote::active ( ) )
+		return false;
+
+	remote::release ( );
 
 	if ( active ( ) )
 		return false;
@@ -81,6 +87,14 @@ bool debugger::attach ( uint32_t process_id_value, const wchar_t* module, uint64
 
 void debugger::send ( order value ) {
 
+	if ( remote::engaged ( ) ) {
+
+		remote::send ( value );
+
+		return;
+
+	}
+
 	InterlockedExchange ( &pending, static_cast < long > ( value ) );
 
 	if ( wake )
@@ -90,6 +104,14 @@ void debugger::send ( order value ) {
 
 void debugger::run_to ( uint64_t rva ) {
 
+	if ( remote::engaged ( ) ) {
+
+		remote::run_to ( rva );
+
+		return;
+
+	}
+
 	snapshot now = read ( );
 
 	run_target = now.image_base ? now.image_base + rva : 0;
@@ -98,6 +120,9 @@ void debugger::run_to ( uint64_t rva ) {
 }
 
 debugger::snapshot debugger::read ( ) {
+
+	if ( remote::engaged ( ) )
+		return remote::read ( );
 
 	AcquireSRWLockShared ( &lock );
 

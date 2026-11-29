@@ -1,8 +1,12 @@
 #include "debugger/target/memory/memory.h"
 #include "debugger/core/state/state.h"
+#include "debugger/remote/session/session.h"
 #include <windows.h>
 
 bool debugger::read_memory ( uint64_t address, void* out, size_t size ) {
+
+	if ( remote::engaged ( ) )
+		return remote::read_memory ( address, out, size );
 
 	SIZE_T done = 0;
 
@@ -11,6 +15,9 @@ bool debugger::read_memory ( uint64_t address, void* out, size_t size ) {
 }
 
 bool debugger::write_memory ( uint64_t address, const void* data, size_t size ) {
+
+	if ( remote::engaged ( ) )
+		return remote::write_memory ( address, data, size );
 
 	SIZE_T done = 0;
 	DWORD old = 0;
@@ -34,6 +41,9 @@ bool debugger::write_byte ( uint64_t address, uint8_t value ) {
 }
 
 bool debugger::peek ( uint64_t address, void* out, size_t size ) {
+
+	if ( remote::engaged ( ) )
+		return remote::read_memory ( address, out, size );
 
 	if ( !process || read ( ).state != status::PAUSED )
 		return false;
@@ -62,6 +72,9 @@ bool debugger::peek ( uint64_t address, void* out, size_t size ) {
 }
 
 bool debugger::poke ( uint64_t address, const void* data, size_t size ) {
+
+	if ( remote::engaged ( ) )
+		return remote::write_memory ( address, data, size );
 
 	if ( !process || read ( ).state != status::PAUSED || !size )
 		return false;

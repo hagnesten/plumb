@@ -5,6 +5,7 @@
 #if defined ( _WIN32 )
 
 #include "debugger/core/state/state.h"
+#include "debugger/remote/session/session.h"
 #include <windows.h>
 
 bool debugger::condition_holds ( uint64_t address, HANDLE thread ) {
@@ -38,6 +39,7 @@ bool debugger::condition_holds ( uint64_t address, HANDLE thread ) {
 
 void debugger::set_condition ( uint64_t rva, const wchar_t* text ) {
 
+	remote::set_condition ( rva, text );
 	AcquireSRWLockExclusive ( &lock );
 
 	for ( int32_t i = conditions.count ( ) - 1; i >= 0; i-- ) {

@@ -97,7 +97,7 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Colors", L"Ctrl+Shift+," },
 	{ L"Run script file", L"Alt+F7" },
 	{ L"Run the last script again", L"Ctrl+F7" },
-	{ L"Attach to process", L"Ctrl+Alt+P" },
+	{ L"Attach to process or GDB server", L"Ctrl+Alt+P" },
 	{ L"Detach", L"" },
 	{ L"Step out", L"Shift+F8" },
 	{ L"Run to cursor", L"F4" },

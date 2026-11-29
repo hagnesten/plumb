@@ -6,6 +6,7 @@
 #include "debugger/target/registers/registers.h"
 #include "debugger/traps/coverage/coverage.h"
 #include "debugger/control/processes/processes.h"
+#include "debugger/remote/session/session.h"
 #include "base/utf8/utf8.h"
 #include "platform/files/files.h"
 #include "platform/desktop/desktop.h"
@@ -162,6 +163,30 @@ void ui::app::start_debugging ( bool record ) {
 }
 
 bool ui::app::attach_debugger ( const wchar_t* text ) {
+
+	char host [ 256 ];
+	uint16_t port = 0;
+
+	if ( debugger::remote::split_address ( text, host, 256, port ) ) {
+
+		coverage_blocks.clear ( );
+		debugger::set_coverage ( nullptr, 0 );
+		sync_breakpoints ( );
+		sync_hardware ( );
+
+		if ( !debugger::remote::connect ( text, file.dll ? file.name.get ( ) : L"", file.entry ? file.entry - file.base : 0, file.wide ( ) ) ) {
+
+			log ( log_kind::WARN, L"A debugging session is already running. Stop it before connecting to a GDB server." );
+
+			return false;
+
+		}
+
+		log ( log_kind::INFO, base::writer ( ).add ( L"Connecting to the GDB server at " ).add ( text ).add ( L"." ).text ( ) );
+
+		return true;
+
+	}
 
 	base::list < debugger::process_entry > list;
 	uint32_t chosen = 0;

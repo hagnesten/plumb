@@ -3,9 +3,13 @@
 #if defined ( _WIN32 )
 
 #include "debugger/core/state/state.h"
+#include "debugger/remote/session/session.h"
 #include <windows.h>
 
 int32_t debugger::regions ( base::list < memory_region >& out ) {
+
+	if ( remote::engaged ( ) )
+		return remote::regions ( out );
 
 	out.clear ( );
 

@@ -1,5 +1,6 @@
 #include "debugger/traps/hardware/hardware.h"
 #include "debugger/core/state/state.h"
+#include "debugger/remote/session/session.h"
 #include <windows.h>
 
 const wchar_t* const debugger::watch_names [ 3 ] = { L"execute", L"write", L"access" };
@@ -128,6 +129,7 @@ void debugger::sync_hardware ( ) {
 
 void debugger::set_hardware ( const hardware_point* list, int32_t count ) {
 
+	remote::set_hardware ( list, count );
 	AcquireSRWLockExclusive ( &lock );
 
 	for ( int32_t i = 0; i < 4; i++ )

@@ -5,16 +5,23 @@
 #include "debugger/ptrace/calls/calls.h"
 #include "debugger/ptrace/state/state.h"
 #include "debugger/target/memory/memory.h"
+#include "debugger/remote/session/session.h"
 
 const wchar_t* const debugger::watch_names [ 3 ] = { L"execute", L"write", L"access" };
 
 bool debugger::read_memory ( uint64_t address, void* out, size_t size ) {
+
+	if ( remote::engaged ( ) )
+		return remote::read_memory ( address, out, size );
 
 	return trace::memory_read ( trace::bridge.memory, address, out, size );
 
 }
 
 bool debugger::write_memory ( uint64_t address, const void* data, size_t size ) {
+
+	if ( remote::engaged ( ) )
+		return remote::write_memory ( address, data, size );
 
 	return trace::memory_write ( trace::bridge.memory, address, data, size );
 
@@ -27,6 +34,9 @@ bool debugger::write_byte ( uint64_t address, uint8_t value ) {
 }
 
 bool debugger::peek ( uint64_t address, void* out, size_t size ) {
+
+	if ( remote::engaged ( ) )
+		return remote::read_memory ( address, out, size );
 
 	uint8_t* bytes = static_cast < uint8_t* > ( out );
 
@@ -59,6 +69,9 @@ bool debugger::peek ( uint64_t address, void* out, size_t size ) {
 }
 
 bool debugger::poke ( uint64_t address, const void* data, size_t size ) {
+
+	if ( remote::engaged ( ) )
+		return remote::write_memory ( address, data, size );
 
 	const uint8_t* bytes = static_cast < const uint8_t* > ( data );
 	bool done = false;
@@ -220,6 +233,7 @@ void debugger::sync_points ( ) {
 
 void debugger::set_breakpoints ( const uint64_t* rvas, int32_t count ) {
 
+	remote::set_breakpoints ( rvas, count );
 	trace::bridge.guard.enter ( );
 	trace::bridge.wanted.clear ( );
 
@@ -336,6 +350,7 @@ int32_t debugger::take_coverage ( base::list < uint64_t >& out ) {
 
 void debugger::set_hardware ( const hardware_point* list, int32_t count ) {
 
+	remote::set_hardware ( list, count );
 	trace::bridge.guard.enter ( );
 
 	for ( int32_t i = 0; i < 4; i++ )
@@ -372,6 +387,7 @@ void debugger::sync_hardware ( ) {
 
 void debugger::set_condition ( uint64_t rva, const wchar_t* text ) {
 
+	remote::set_condition ( rva, text );
 	trace::bridge.guard.enter ( );
 
 	for ( int32_t i = trace::bridge.conditions.count ( ) - 1; i >= 0; i-- ) {

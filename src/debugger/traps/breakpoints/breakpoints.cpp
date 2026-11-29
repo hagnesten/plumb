@@ -1,6 +1,7 @@
 #include "debugger/traps/breakpoints/breakpoints.h"
 #include "debugger/core/state/state.h"
 #include "debugger/target/memory/memory.h"
+#include "debugger/remote/session/session.h"
 #include <windows.h>
 
 void debugger::arm ( breakpoint& item ) {
@@ -180,6 +181,7 @@ void debugger::release_traps ( ) {
 
 void debugger::set_breakpoints ( const uint64_t* rvas, int32_t count ) {
 
+	remote::set_breakpoints ( rvas, count );
 	AcquireSRWLockExclusive ( &lock );
 	wanted.clear ( );
 

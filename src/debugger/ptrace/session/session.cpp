@@ -5,6 +5,7 @@
 #include "debugger/ptrace/calls/calls.h"
 #include "debugger/ptrace/events/events.h"
 #include "debugger/ptrace/state/state.h"
+#include "debugger/remote/session/session.h"
 #include "platform/files/files.h"
 #include "platform/threads/threads.h"
 #include "base/strings/strings.h"
@@ -66,6 +67,11 @@ int32_t debugger::processes ( base::list < process_entry >& out ) {
 }
 
 bool debugger::launch ( uint32_t id, const wchar_t* path, const wchar_t* arguments, const wchar_t* module, uint64_t entry_rva, bool wide ) {
+
+	if ( remote::active ( ) )
+		return false;
+
+	remote::release ( );
 
 	if ( active ( ) )
 		return false;
@@ -150,11 +156,27 @@ bool debugger::attach ( uint32_t process_id, const wchar_t* module, uint64_t ent
 
 void debugger::send ( order value ) {
 
+	if ( remote::engaged ( ) ) {
+
+		remote::send ( value );
+
+		return;
+
+	}
+
 	__atomic_store_n ( &trace::bridge.pending, static_cast < int32_t > ( value ), __ATOMIC_RELEASE );
 
 }
 
 void debugger::run_to ( uint64_t rva ) {
+
+	if ( remote::engaged ( ) ) {
+
+		remote::run_to ( rva );
+
+		return;
+
+	}
 
 	snapshot now = read ( );
 
@@ -164,6 +186,9 @@ void debugger::run_to ( uint64_t rva ) {
 }
 
 debugger::snapshot debugger::read ( ) {
+
+	if ( remote::engaged ( ) )
+		return remote::read ( );
 
 	trace::bridge.guard.enter_shared ( );
 
@@ -191,6 +216,9 @@ void debugger::log_text ( const wchar_t* text ) {
 
 bool debugger::take_log ( wchar_t* out, int32_t room ) {
 
+	if ( remote::take_log ( out, room ) )
+		return true;
+
 	bool found = false;
 
 	trace::bridge.guard.enter ( );
@@ -213,6 +241,9 @@ bool debugger::take_log ( wchar_t* out, int32_t room ) {
 }
 
 int32_t debugger::regions ( base::list < memory_region >& out ) {
+
+	if ( remote::engaged ( ) )
+		return remote::regions ( out );
 
 	out.clear ( );
 
@@ -286,6 +317,9 @@ int32_t debugger::regions ( base::list < memory_region >& out ) {
 }
 
 int32_t debugger::modules ( base::list < module_info >& out ) {
+
+	if ( remote::engaged ( ) )
+		return remote::modules ( out );
 
 	out.clear ( );
 

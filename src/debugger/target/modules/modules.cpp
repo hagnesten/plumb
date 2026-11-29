@@ -3,6 +3,7 @@
 #include "debugger/core/state/state.h"
 #include "debugger/target/memory/memory.h"
 #include "base/strings/strings.h"
+#include "debugger/remote/session/session.h"
 #include <windows.h>
 
 void debugger::path_of ( HANDLE file, wchar_t* out, int32_t room ) {
@@ -107,6 +108,9 @@ bool debugger::matches_module ( const wchar_t* path ) {
 }
 
 int32_t debugger::modules ( base::list < module_info >& out ) {
+
+	if ( remote::engaged ( ) )
+		return remote::modules ( out );
 
 	out.clear ( );
 

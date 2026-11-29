@@ -1,6 +1,7 @@
 #include "debugger/core/log/log.h"
 #include "debugger/core/state/state.h"
 #include "debugger/target/memory/memory.h"
+#include "debugger/remote/session/session.h"
 #include <windows.h>
 
 void debugger::log_text ( const wchar_t* text ) {
@@ -81,6 +82,9 @@ void debugger::read_debug_string ( const OUTPUT_DEBUG_STRING_INFO& info ) {
 }
 
 bool debugger::take_log ( wchar_t* out, int32_t room ) {
+
+	if ( remote::take_log ( out, room ) )
+		return true;
 
 	AcquireSRWLockExclusive ( &lock );
 
