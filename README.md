@@ -128,13 +128,11 @@ Alt+F7 runs a script file and Ctrl+F7 runs it again. You can also drop a `.psc` 
 
 ## AI assistants
 
-`Plumb.exe --mcp [file]` runs Plumb without a window as an MCP server over standard input and output, so an AI assistant can explore a binary with the same analysis, names and decompiler as the app. With Claude Code:
+`Plumb.exe --mcp [file]` runs Plumb without a window as an MCP server over standard input and output, so an AI assistant can explore a binary with the same analysis, names and decompiler as the app. Add it to any MCP client's settings:
 
 ```
-claude mcp add plumb -- C:\tools\Plumb.exe --mcp
+{ "command": "C:\\tools\\Plumb.exe", "args": [ "--mcp" ] }
 ```
-
-Other clients take the same command in their MCP settings, for example `{ "command": "C:\\tools\\Plumb.exe", "args": [ "--mcp" ] }`.
 
 The tools are `open_binary`, `binary_info`, `list_functions`, `disassemble`, `decompile`, `xrefs_to`, `calls_from`, `list_strings`, `list_imports`, `list_exports`, `search_code`, `query_functions`, `read_bytes`, `emulate`, `compare_with`, `rename`, `set_comment`, `set_note`, `set_prototype`, `run_script` and `save_project`. Edits made by the assistant go into the same `.plumb` project the app opens.
 
