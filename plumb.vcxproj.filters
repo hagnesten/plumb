@@ -82,6 +82,9 @@
     <Filter Include="src\render\software">
       <UniqueIdentifier>{1B4C8D5A-6E9F-4D26-A7C3-2B5E8A1F6C45}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\render\symbols">
+      <UniqueIdentifier>{7D2E4A91-3C5B-4F18-9E6A-1B8C2D4F7A93}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\render\typeface">
       <UniqueIdentifier>{3D6E9F1B-7A2C-4E37-B8D4-3C6F9B2A7D56}</UniqueIdentifier>
     </Filter>
@@ -810,6 +813,9 @@
     <ClCompile Include="src\render\software\software.cpp">
       <Filter>src\render\software</Filter>
     </ClCompile>
+    <ClCompile Include="src\render\symbols\symbols.cpp">
+      <Filter>src\render\symbols</Filter>
+    </ClCompile>
     <ClCompile Include="src\render\typeface\typeface.cpp">
       <Filter>src\render\typeface</Filter>
     </ClCompile>
@@ -1384,6 +1390,9 @@
     </ClInclude>
     <ClInclude Include="src\render\software\software.h">
       <Filter>src\render\software</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\symbols\symbols.h">
+      <Filter>src\render\symbols</Filter>
     </ClInclude>
     <ClInclude Include="src\render\typeface\typeface.h">
       <Filter>src\render\typeface</Filter>

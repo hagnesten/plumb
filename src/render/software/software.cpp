@@ -313,10 +313,20 @@ const render::glyph_bitmap* render::cached_bitmap ( raster_store& store, int32_t
 
 	cached_glyph& item = store.cache [ static_cast < size_t > ( slot ) ];
 	outline shape;
-	const typeface& source = store.faces [ face ];
 
 	item.key = key;
 	store.cached++;
+
+	if ( face == 5 ) {
+
+		if ( symbol_outline ( glyph, shape ) )
+			rasterize ( shape, pixel_size / symbol_units, static_cast < float > ( fraction_key ) * 0.25f, item.bitmap );
+
+		return &item.bitmap;
+
+	}
+
+	const typeface& source = store.faces [ face ];
 
 	if ( source.glyph_outline ( glyph, shape ) )
 		rasterize ( shape, pixel_size / source.units, static_cast < float > ( fraction_key ) * 0.25f, item.bitmap );
@@ -548,13 +558,13 @@ void render::gpu::draw ( canvas& source, surface& target, const surface*, bool c
 
 		} else if ( item.type == 1 )
 			draw_layout ( store, pixels, source.texts [ static_cast < size_t > ( item.first ) ] );
-		else if ( item.type == 2 && store.present [ 4 ] ) {
+		else if ( item.type == 2 ) {
 
 			const glyph_item& glyph = source.glyphs [ static_cast < size_t > ( item.first ) ];
 			float pixel_size = glyph.size * glyph.scale;
 			float whole = math::floor ( glyph.x );
 			int32_t step = static_cast < int32_t > ( ( glyph.x - whole ) * 4.0f + 0.5f ) & 3;
-			const glyph_bitmap* bitmap = cached_bitmap ( store, 4, glyph.index, pixel_size, static_cast < float > ( step ) * 0.25f );
+			const glyph_bitmap* bitmap = cached_bitmap ( store, store.present [ 4 ] ? 4 : 5, glyph.index, pixel_size, static_cast < float > ( step ) * 0.25f );
 
 			if ( bitmap && bitmap->width )
 				raster_mask ( pixels, *bitmap, static_cast < int32_t > ( whole ) + bitmap->left, static_cast < int32_t > ( math::round ( glyph.y ) ) + bitmap->top, glyph.tint, glyph.clip );
@@ -685,8 +695,23 @@ const render::glyph_entry* render::gpu::glyph ( uint32_t code ) {
 
 	raster_store& store = store_of ( raster_state );
 
-	if ( !store.present [ 4 ] )
-		return nullptr;
+	if ( !store.present [ 4 ] ) {
+
+		outline drawn;
+
+		if ( !symbol_outline ( code, drawn ) )
+			return nullptr;
+
+		glyph_entry& entry = glyphs [ glyph_count++ ];
+
+		entry.code = code;
+		entry.index = static_cast < uint16_t > ( code );
+		entry.middle_x = 0.5f;
+		entry.middle_y = 0.5f;
+
+		return &entry;
+
+	}
 
 	const typeface& face = store.faces [ 4 ];
 	uint16_t index = face.glyph_index ( code );

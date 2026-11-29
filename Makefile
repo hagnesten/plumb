@@ -104,6 +104,7 @@ SOURCES = \
 	src/render/png/png.cpp \
 	src/render/raster/raster.cpp \
 	src/render/software/software.cpp \
+	src/render/symbols/symbols.cpp \
 	src/render/typeface/typeface.cpp \
 	src/runtime/memory/memory.cpp \
 	src/runtime/rounding/rounding.cpp \

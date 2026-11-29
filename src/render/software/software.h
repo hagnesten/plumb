@@ -4,6 +4,7 @@
 #include "render/canvas/canvas.h"
 #include "render/typeface/typeface.h"
 #include "render/raster/raster.h"
+#include "render/symbols/symbols.h"
 
 namespace render {
 
