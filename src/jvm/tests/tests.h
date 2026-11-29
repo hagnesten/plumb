@@ -33,4 +33,8 @@ namespace jvm {
 
 	void test_make_zip ( base::list < uint8_t >& out, const uint8_t* content, uint32_t size, bool deflated );
 
+	void test_put64 ( base::list < uint8_t >& out, uint64_t value );
+
+	void test_make_zip64 ( base::list < uint8_t >& out, const uint8_t* content, uint32_t size );
+
 }

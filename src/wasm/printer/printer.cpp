@@ -47,6 +47,18 @@ const char* wasm::heap_text ( int64_t code ) {
 		case -0x17:
 			return "exn";
 
+		case -0x19:
+			return "string";
+
+		case -0x1A:
+			return "stringview_wtf8";
+
+		case -0x1E:
+			return "stringview_wtf16";
+
+		case -0x1F:
+			return "stringview_iter";
+
 		default:
 			return nullptr;
 
@@ -54,11 +66,19 @@ const char* wasm::heap_text ( int64_t code ) {
 
 }
 
-void wasm::put_named ( text_line& out, kind type, uint32_t index, resolver name, const void* context ) {
+void wasm::put_named ( text_line& out, kind type, uint32_t index, uint64_t scope, resolver name, const void* context ) {
 
 	wchar_t text [ 160 ];
 
-	if ( name && name ( context, type, index, text, 160 ) ) {
+	if ( name && name ( context, type, index, scope, text, 160 ) ) {
+
+		if ( type == kind::STRING ) {
+
+			put_quoted ( out, text );
+
+			return;
+
+		}
 
 		out.put ( L'$' );
 		out.put ( text );
@@ -68,6 +88,36 @@ void wasm::put_named ( text_line& out, kind type, uint32_t index, resolver name,
 	}
 
 	put_decimal ( out, index );
+
+}
+
+void wasm::put_quoted ( text_line& out, const wchar_t* text ) {
+
+	const char* hex = hex_digits;
+
+	out.put ( L'"' );
+
+	for ( int32_t i = 0; text [ i ]; i++ ) {
+
+		wchar_t c = text [ i ];
+
+		if ( c == L'"' || c == L'\\' ) {
+
+			out.put ( L'\\' );
+			out.put ( c );
+
+		} else if ( c < 0x20 ) {
+
+			out.put ( L'\\' );
+			out.put ( static_cast < wchar_t > ( hex [ ( c >> 4 ) & 15 ] ) );
+			out.put ( static_cast < wchar_t > ( hex [ c & 15 ] ) );
+
+		} else
+			out.put ( c );
+
+	}
+
+	out.put ( L'"' );
 
 }
 
@@ -226,7 +276,15 @@ void wasm::put_float ( text_line& out, uint64_t bits, bool wide ) {
 
 }
 
-void wasm::put_heap ( text_line& out, int64_t code ) {
+void wasm::put_heap ( text_line& out, int64_t code, resolver name, const void* context ) {
+
+	if ( code >= 0 ) {
+
+		put_named ( out, kind::TYPEDEF, static_cast < uint32_t > ( code ), 0, name, context );
+
+		return;
+
+	}
 
 	const char* text = heap_text ( code );
 
@@ -237,12 +295,22 @@ void wasm::put_heap ( text_line& out, int64_t code ) {
 
 }
 
-void wasm::put_value_type ( text_line& out, int64_t code, uint64_t heap ) {
+void wasm::put_value_type ( text_line& out, int64_t code, int64_t heap, resolver name, const void* context ) {
 
 	if ( code == -0x1D || code == -0x1C ) {
 
+		const char* shorthand = heap < 0 ? value_name ( heap ) : nullptr;
+
+		if ( code == -0x1D && shorthand && *shorthand && heap_text ( heap ) ) {
+
+			out.put ( shorthand );
+
+			return;
+
+		}
+
 		out.put ( code == -0x1D ? "(ref null " : "(ref " );
-		put_heap ( out, static_cast < int64_t > ( heap ) );
+		put_heap ( out, heap, name, context );
 		out.put ( L')' );
 
 		return;
@@ -262,15 +330,30 @@ void wasm::put_operand ( text_line& out, const instruction& ins, const operand& 
 
 	switch ( item.type ) {
 
-		case kind::BLOCK:
+		case kind::BLOCK: {
+
+			bool labeled = block_label ( ins, name, context );
+
+			if ( labeled ) {
+
+				wchar_t text [ 160 ];
+
+				name ( context, kind::BLOCK, 0, ins.address, text, 160 );
+				out.put ( L'$' );
+				out.put ( text );
+
+			}
 
 			if ( item.value == -0x40 )
 				break;
 
+			if ( labeled )
+				out.put ( L' ' );
+
 			if ( item.value >= 0 ) {
 
 				out.put ( "(type " );
-				put_decimal ( out, static_cast < uint64_t > ( item.value ) );
+				put_named ( out, kind::TYPEDEF, static_cast < uint32_t > ( item.value ), 0, name, context );
 				out.put ( L')' );
 
 				break;
@@ -278,31 +361,47 @@ void wasm::put_operand ( text_line& out, const instruction& ins, const operand& 
 			}
 
 			out.put ( "(result " );
-			put_value_type ( out, item.value, item.extra );
+			put_value_type ( out, item.value, static_cast < int64_t > ( item.extra ), name, context );
 			out.put ( L')' );
 
 			break;
 
+		}
+
 		case kind::DEPTH:
-		case kind::LOCAL:
-		case kind::TABLE:
-		case kind::MEMORY:
-		case kind::DATA:
-		case kind::ELEM:
+		case kind::NUMBER:
 		case kind::LANE:
 			put_decimal ( out, item.type == kind::LANE ? static_cast < uint64_t > ( item.value ) : item.index );
+			break;
+
+		case kind::LOCAL:
+			put_named ( out, item.type, item.index, ins.address, name, context );
+			break;
+
+		case kind::FIELD:
+			put_named ( out, item.type, item.index, item.extra, name, context );
 			break;
 
 		case kind::TAG:
 		case kind::FUNCTION:
 		case kind::GLOBAL:
-			put_named ( out, item.type, item.index, name, context );
+		case kind::TABLE:
+		case kind::MEMORY:
+		case kind::DATA:
+		case kind::ELEM:
+		case kind::TYPEDEF:
+		case kind::STRING:
+			put_named ( out, item.type, item.index, 0, name, context );
 			break;
 
 		case kind::TYPE:
 			out.put ( "(type " );
-			put_decimal ( out, item.index );
+			put_named ( out, kind::TYPEDEF, item.index, 0, name, context );
 			out.put ( L')' );
+			break;
+
+		case kind::REFTYPE:
+			put_value_type ( out, item.extra ? -0x1D : -0x1C, item.value, name, context );
 			break;
 
 		case kind::TARGETS: {
@@ -333,7 +432,7 @@ void wasm::put_operand ( text_line& out, const instruction& ins, const operand& 
 
 			if ( item.index ) {
 
-				put_decimal ( out, item.index );
+				put_named ( out, kind::MEMORY, item.index, 0, name, context );
 				spaced = true;
 
 			}
@@ -378,6 +477,8 @@ void wasm::put_operand ( text_line& out, const instruction& ins, const operand& 
 			uint64_t at = item.at;
 			uint64_t end = ins.kind == role::LOCALS ? item.extra : ins.length;
 
+			uint32_t ordinal = 0;
+
 			if ( ins.kind != role::LOCALS && item.count )
 				out.put ( "(result " );
 
@@ -385,28 +486,50 @@ void wasm::put_operand ( text_line& out, const instruction& ins, const operand& 
 
 				uint32_t repeat = 1;
 				int64_t value = 0;
-				uint64_t heap = 0;
+				int64_t heap = 0;
 
 				if ( ins.kind == role::LOCALS && !base::read_u32 ( ins.bytes, end, at, repeat ) )
 					break;
 
-				if ( at < end && ( ins.bytes [ at ] == 0x63 || ins.bytes [ at ] == 0x64 ) ) {
-
-					uint64_t probe = at + 1;
-					int64_t inner = 0;
-
-					if ( base::read_signed ( ins.bytes, end, probe, inner, 33 ) )
-						heap = static_cast < uint64_t > ( inner );
-
-				}
-
-				if ( !read_value_type ( ins.bytes, end, at, value ) )
+				if ( !read_typed ( ins.bytes, end, at, value, heap ) )
 					break;
 
 				if ( i )
 					out.put ( ins.kind == role::LOCALS ? L", " : L" " );
 
-				put_value_type ( out, value, heap );
+				bool named = false;
+				wchar_t text [ 160 ];
+
+				for ( uint32_t k = 0; ins.kind == role::LOCALS && name && k < repeat && k < 64 && !named; k++ )
+					named = name ( context, kind::VALUES, ordinal + k, ins.address, text, 160 );
+
+				if ( named ) {
+
+					for ( uint32_t k = 0; k < repeat; k++ ) {
+
+						if ( k )
+							out.put ( L", " );
+
+						if ( name ( context, kind::VALUES, ordinal + k, ins.address, text, 160 ) ) {
+
+							out.put ( L'$' );
+							out.put ( text );
+							out.put ( L' ' );
+
+						}
+
+						put_value_type ( out, value, heap, name, context );
+
+					}
+
+					ordinal += repeat;
+
+					continue;
+
+				}
+
+				ordinal += repeat;
+				put_value_type ( out, value, heap, name, context );
 
 				if ( repeat != 1 ) {
 
@@ -426,11 +549,7 @@ void wasm::put_operand ( text_line& out, const instruction& ins, const operand& 
 
 		case kind::HEAP:
 
-			if ( item.value >= 0 )
-				put_decimal ( out, static_cast < uint64_t > ( item.value ) );
-			else
-				put_heap ( out, item.value );
-
+			put_heap ( out, item.value, name, context );
 			break;
 
 		case kind::V128: {
@@ -494,7 +613,7 @@ void wasm::put_operand ( text_line& out, const instruction& ins, const operand& 
 
 				if ( clause < 2 ) {
 
-					put_named ( out, kind::TAG, tag, name, context );
+					put_named ( out, kind::TAG, tag, 0, name, context );
 					out.put ( L' ' );
 
 				}
@@ -515,27 +634,37 @@ void wasm::put_operand ( text_line& out, const instruction& ins, const operand& 
 
 }
 
-int32_t wasm::visible_operands ( const instruction& ins, int32_t* out ) {
+bool wasm::block_label ( const instruction& ins, resolver name, const void* context ) {
+
+	wchar_t text [ 160 ];
+
+	return name && structured ( ins.kind ) && name ( context, kind::BLOCK, 0, ins.address, text, 160 );
+
+}
+
+int32_t wasm::visible_operands ( const instruction& ins, int32_t* out, resolver name, const void* context ) {
 
 	int32_t count = 0;
+	bool indirect = ins.opcode == 0x11 || ins.opcode == 0x13 || ins.opcode == 0xFC0008 || ins.opcode == 0xFC000C;
 
-	for ( int32_t i = 0; i < ins.count; i++ ) {
+	for ( int32_t step = 0; step < ins.count; step++ ) {
 
+		int32_t i = indirect && ins.count == 2 ? 1 - step : step;
 		const operand& item = ins.operands [ i ];
 
-		if ( item.type == kind::BLOCK && item.value == -0x40 )
+		if ( item.type == kind::BLOCK && item.value == -0x40 && !block_label ( ins, name, context ) )
 			continue;
 
 		if ( item.type == kind::MEMARG && !item.index && !item.value && item.extra == item.count )
 			continue;
 
-		if ( item.type == kind::MEMORY && !item.index )
+		if ( item.type == kind::MEMORY && !item.index && !( ins.opcode == 0xFC000A && ( ins.operands [ 0 ].index || ins.operands [ 1 ].index ) ) )
 			continue;
 
 		if ( item.type == kind::TABLE && !item.index && ( ins.opcode == 0x11 || ins.opcode == 0x13 ) )
 			continue;
 
-		if ( item.type == kind::VALUES && !item.count )
+		if ( ( item.type == kind::VALUES || item.type == kind::CATCHES ) && !item.count )
 			continue;
 
 		out [ count++ ] = i;
@@ -550,7 +679,7 @@ void wasm::format_text ( const instruction& ins, wchar_t* out, int32_t room, res
 
 	text_line line = { out, room, 0 };
 	int32_t shown [ 3 ];
-	int32_t count = visible_operands ( ins, shown );
+	int32_t count = visible_operands ( ins, shown, name, context );
 
 	out [ 0 ] = 0;
 	line.put ( ins.name ? ins.name : "(bad)" );

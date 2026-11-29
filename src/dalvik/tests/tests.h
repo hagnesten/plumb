@@ -2,6 +2,7 @@
 
 #include "base/types/types.h"
 #include "dalvik/instruction/instruction.h"
+#include "dalvik/printer/printer.h"
 
 namespace dalvik {
 
@@ -51,6 +52,36 @@ namespace dalvik {
 	extern const uint8_t packed_payload [ 16 ];
 
 	extern const uint8_t array_payload [ 12 ];
+
+	extern const uint8_t mutf8_bytes [ 19 ];
+
+	extern const uint16_t mutf8_units [ 9 ];
+
+	extern const uint8_t value_bytes [ 28 ];
+
+	extern const wchar_t* const value_texts [ 9 ];
+
+	extern const uint8_t debug_bytes [ 18 ];
+
+	extern const uint8_t compact_code [ 16 ];
+
+	extern const uint8_t compact_table [ 32 ];
+
+	struct case_tally {
+
+		text_line* out = nullptr;
+		int32_t passed = 0;
+		int32_t failures = 0;
+
+		void check ( bool ok, const wchar_t* what );
+
+	};
+
+	void put32 ( uint8_t* at, uint32_t value );
+
+	void fake_dex ( uint8_t* at );
+
+	void dex_tests ( case_tally& tally );
 
 	constexpr uint64_t test_base = 0x100;
 

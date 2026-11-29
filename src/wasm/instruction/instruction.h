@@ -30,6 +30,11 @@ namespace wasm {
 		ELEM,
 		TAG,
 		CATCHES,
+		TYPEDEF,
+		FIELD,
+		NUMBER,
+		REFTYPE,
+		STRING,
 
 	};
 

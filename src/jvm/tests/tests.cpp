@@ -146,6 +146,116 @@ void jvm::test_make_zip ( base::list < uint8_t >& out, const uint8_t* content, u
 
 }
 
+void jvm::test_put64 ( base::list < uint8_t >& out, uint64_t value ) {
+
+	test_put32 ( out, static_cast < uint32_t > ( value ) );
+	test_put32 ( out, static_cast < uint32_t > ( value >> 32 ) );
+
+}
+
+void jvm::test_make_zip64 ( base::list < uint8_t >& out, const uint8_t* content, uint32_t size ) {
+
+	const char* names [ 2 ] = { "T.class", "L.class" };
+	uint32_t crc = base::crc32 ( content, size );
+	uint64_t locals [ 2 ] = { };
+
+	out.clear ( );
+
+	for ( int32_t k = 0; k < 2; k++ ) {
+
+		locals [ k ] = out.size ( );
+		test_put32 ( out, 0x04034B50u );
+		test_put16 ( out, 45 );
+		test_put16 ( out, k ? 1 : 8 );
+		test_put16 ( out, 0 );
+		test_put32 ( out, 0 );
+		test_put32 ( out, k ? crc : 0 );
+		test_put32 ( out, k ? size : 0 );
+		test_put32 ( out, k ? size : 0 );
+		test_put16 ( out, 7 );
+		test_put16 ( out, 0 );
+
+		for ( int32_t i = 0; i < 7; i++ )
+			out.push ( static_cast < uint8_t > ( names [ k ] [ i ] ) );
+
+		for ( uint32_t i = 0; i < size; i++ )
+			out.push ( k ? static_cast < uint8_t > ( content [ i ] ^ 0x5A ) : content [ i ] );
+
+		if ( !k ) {
+
+			test_put32 ( out, 0x08074B50u );
+			test_put32 ( out, crc );
+			test_put32 ( out, size );
+			test_put32 ( out, size );
+
+		}
+
+	}
+
+	uint64_t directory = out.size ( );
+
+	for ( int32_t k = 0; k < 2; k++ ) {
+
+		test_put32 ( out, 0x02014B50u );
+		test_put16 ( out, 45 );
+		test_put16 ( out, 45 );
+		test_put16 ( out, k ? 1 : 8 );
+		test_put16 ( out, 0 );
+		test_put32 ( out, 0 );
+		test_put32 ( out, crc );
+		test_put32 ( out, k ? size : 0xFFFFFFFFu );
+		test_put32 ( out, k ? size : 0xFFFFFFFFu );
+		test_put16 ( out, 7 );
+		test_put16 ( out, k ? 0 : 28 );
+		test_put16 ( out, 0 );
+		test_put16 ( out, 0 );
+		test_put16 ( out, 0 );
+		test_put32 ( out, 0 );
+		test_put32 ( out, k ? static_cast < uint32_t > ( locals [ k ] ) : 0xFFFFFFFFu );
+
+		for ( int32_t i = 0; i < 7; i++ )
+			out.push ( static_cast < uint8_t > ( names [ k ] [ i ] ) );
+
+		if ( !k ) {
+
+			test_put16 ( out, 0x0001 );
+			test_put16 ( out, 24 );
+			test_put64 ( out, size );
+			test_put64 ( out, size );
+			test_put64 ( out, locals [ k ] );
+
+		}
+
+	}
+
+	uint64_t length = out.size ( ) - directory;
+	uint64_t record = out.size ( );
+
+	test_put32 ( out, 0x06064B50u );
+	test_put64 ( out, 44 );
+	test_put16 ( out, 45 );
+	test_put16 ( out, 45 );
+	test_put32 ( out, 0 );
+	test_put32 ( out, 0 );
+	test_put64 ( out, 2 );
+	test_put64 ( out, 2 );
+	test_put64 ( out, length );
+	test_put64 ( out, directory );
+	test_put32 ( out, 0x07064B50u );
+	test_put32 ( out, 0 );
+	test_put64 ( out, record );
+	test_put32 ( out, 1 );
+	test_put32 ( out, 0x06054B50u );
+	test_put16 ( out, 0 );
+	test_put16 ( out, 0 );
+	test_put16 ( out, 0xFFFF );
+	test_put16 ( out, 0xFFFF );
+	test_put32 ( out, 0xFFFFFFFFu );
+	test_put32 ( out, 0xFFFFFFFFu );
+	test_put16 ( out, 0 );
+
+}
+
 int32_t jvm::self_test ( wchar_t* report, int32_t room ) {
 
 	text_line out = { report, room, 0 };
@@ -247,6 +357,20 @@ int32_t jvm::self_test ( wchar_t* report, int32_t room ) {
 	base::list < uint8_t > zip;
 	base::list < loader::jvm::zip_entry > entries;
 	base::list < uint8_t > unpacked;
+
+	test_make_zip64 ( zip, sample_class, static_cast < uint32_t > ( sample_class_size ) );
+
+	bool wide = loader::jvm::zip_entries ( zip.data ( ), zip.size ( ), entries ) && entries.count ( ) == 2 && entries [ 0 ].size == static_cast < uint64_t > ( sample_class_size ) && entries [ 0 ].packed == static_cast < uint64_t > ( sample_class_size ) && entries [ 0 ].local == 0;
+
+	check ( wide, L"zip64 end records and extra fields" );
+
+	bool described = wide && ( entries [ 0 ].flags & 8 ) && loader::jvm::zip_extract ( zip.data ( ), zip.size ( ), entries [ 0 ], unpacked ) && unpacked.count ( ) == sample_class_size;
+
+	for ( int32_t i = 0; described && i < sample_class_size; i++ )
+		described = unpacked [ static_cast < size_t > ( i ) ] == sample_class [ i ];
+
+	check ( described, L"zip data descriptor entry" );
+	check ( wide && loader::jvm::zip_encrypted ( entries [ 1 ] ) && !loader::jvm::zip_extract ( zip.data ( ), zip.size ( ), entries [ 1 ], unpacked ), L"zip encrypted entry refused" );
 
 	for ( int32_t round = 0; round < 2; round++ ) {
 

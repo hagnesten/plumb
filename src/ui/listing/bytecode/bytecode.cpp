@@ -1,4 +1,5 @@
 #include "ui/listing/bytecode/bytecode.h"
+#include "ui/listing/dalvik/dalvik.h"
 #include "ui/listing/arm64/arm64.h"
 #include "analysis/bytecode/bytecode.h"
 #include "analysis/wasm/wasm.h"
@@ -30,7 +31,7 @@ int32_t ui::bytecode_count ( const analysis::machine_ins& ins ) {
 
 		int32_t shown [ 3 ];
 
-		return wasm::visible_operands ( ins.body.as_wasm, shown ) + ( wasm_extra ( ins.body.as_wasm ) ? 1 : 0 );
+		return wasm::visible_operands ( ins.body.as_wasm, shown, loader::wasm_name, ins.body.as_wasm.names ) + ( wasm_extra ( ins.body.as_wasm ) ? 1 : 0 );
 
 	}
 
@@ -53,7 +54,7 @@ int32_t ui::bytecode_operand ( const analysis::machine_ins& ins, int32_t index, 
 		const wasm::instruction& w = ins.body.as_wasm;
 		const loader::wasm_image* image = static_cast < const loader::wasm_image* > ( w.names );
 		int32_t shown [ 3 ];
-		int32_t count = wasm::visible_operands ( w, shown );
+		int32_t count = wasm::visible_operands ( w, shown, loader::wasm_name, image );
 		wasm::text_line piece = { out, room, 0 };
 
 		if ( index >= count ) {
@@ -140,7 +141,17 @@ bool ui::bytecode_note ( const app& owner, uint64_t address, const analysis::mac
 				return false;
 
 			out.add ( L"; " );
-			loader::wasm_signature ( *image, image->functions [ static_cast < size_t > ( index ) ].type, out );
+			loader::wasm_signature ( *image, image->functions [ static_cast < size_t > ( index ) ].type, out, image->functions [ static_cast < size_t > ( index ) ].index );
+
+			return true;
+
+		}
+
+		base::writer remark;
+
+		if ( analysis::wasm_remark ( *db, address, ins, remark ) ) {
+
+			out.add ( L"; " ).add ( remark.text ( ) );
 
 			return true;
 
@@ -150,7 +161,7 @@ bool ui::bytecode_note ( const app& owner, uint64_t address, const analysis::mac
 
 			uint32_t type = w.operands [ 0 ].type == wasm::kind::FUNCTION ? loader::wasm_function_type ( *image, w.operands [ 0 ].index ) : w.operands [ 0 ].index;
 
-			if ( w.operands [ 0 ].type != wasm::kind::FUNCTION && w.operands [ 0 ].type != wasm::kind::TYPE )
+			if ( w.operands [ 0 ].type != wasm::kind::FUNCTION && w.operands [ 0 ].type != wasm::kind::TYPE && w.operands [ 0 ].type != wasm::kind::TYPEDEF )
 				return false;
 
 			out.add ( L"; " );
@@ -194,93 +205,6 @@ bool ui::bytecode_note ( const app& owner, uint64_t address, const analysis::mac
 	if ( ins.cpu != analysis::isa::DALVIK )
 		return false;
 
-	const dalvik::instruction& d = ins.body.as_dalvik;
-	const analysis::bytecode_try* scope = analysis::bytecode_try_at ( *db, address );
-
-	if ( scope && db->code_state ) {
-
-		out.add ( L"; try to " );
-		bytecode_label ( owner, scope->end, out );
-
-		for ( uint32_t k = 0; k < scope->count && k < 3; k++ ) {
-
-			const analysis::bytecode_catch& item = db->code_state->catches [ scope->first + k ];
-			const loader::dex_part* part = static_cast < const loader::dex_part* > ( d.names );
-
-			out.add ( k ? L", " : L": " );
-
-			if ( item.type == 0xFFFFFFFFu )
-				out.add ( L"catch-all " );
-			else if ( part ) {
-
-				out.add ( L"catch " );
-				loader::dex_type ( *part, item.type, out );
-				out.add ( L" " );
-
-			}
-
-			bytecode_label ( owner, item.handler, out );
-
-		}
-
-		if ( scope->count > 3 )
-			out.add ( L", \x2026" );
-
-		return true;
-
-	}
-
-	if ( d.opcode == 0x2B || d.opcode == 0x2C ) {
-
-		base::list < uint64_t > cases;
-
-		if ( analysis::bytecode_targets ( *db, address, cases ) ) {
-
-			out.add ( L"; switch, " ).number ( cases.count ( ) ).add ( cases.count ( ) == 1 ? L" case" : L" cases" );
-
-			return true;
-
-		}
-
-		return false;
-
-	}
-
-	if ( d.opcode == 0x26 && db->file ) {
-
-		const analysis::bytecode_payload* payload = analysis::bytecode_payload_at ( *db, d.payload ( ) );
-
-		if ( payload ) {
-
-			const uint8_t* bytes = db->file->data + payload->address;
-			uint32_t width = static_cast < uint32_t > ( bytes [ 2 ] | ( bytes [ 3 ] << 8 ) );
-			uint32_t count = static_cast < uint32_t > ( bytes [ 4 ] ) | ( static_cast < uint32_t > ( bytes [ 5 ] ) << 8 ) | ( static_cast < uint32_t > ( bytes [ 6 ] ) << 16 ) | ( static_cast < uint32_t > ( bytes [ 7 ] ) << 24 );
-
-			out.add ( L"; " ).number ( count ).add ( count == 1 ? L" element of " : L" elements of " ).number ( width ).add ( width == 1 ? L" byte" : L" bytes" );
-
-			return true;
-
-		}
-
-		return false;
-
-	}
-
-	const analysis::bytecode_method* shape = analysis::bytecode_method_at ( *db, address );
-
-	if ( shape ) {
-
-		out.add ( L"; ins " ).number ( shape->ins ).add ( L", outs " ).number ( shape->outs );
-
-		if ( shape->tries )
-			out.add ( L", " ).number ( shape->tries ).add ( shape->tries == 1 ? L" try" : L" tries" );
-
-		color = tone::INK_FAINT;
-
-		return true;
-
-	}
-
-	return false;
+	return dalvik_note ( owner, address, ins, out, color, target );
 
 }

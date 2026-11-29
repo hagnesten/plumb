@@ -22,8 +22,8 @@ const wasm::opcode_info wasm::opcodes [ ] = {
 	{ 0x11, "call_indirect", form::INDIRECT, 0, role::CALL },
 	{ 0x12, "return_call", form::FUNCTION, 0, role::TAIL },
 	{ 0x13, "return_call_indirect", form::INDIRECT, 0, role::TAIL },
-	{ 0x14, "call_ref", form::TYPE, 0, role::CALL },
-	{ 0x15, "return_call_ref", form::TYPE, 0, role::TAIL },
+	{ 0x14, "call_ref", form::TYPEDEF, 0, role::CALL },
+	{ 0x15, "return_call_ref", form::TYPEDEF, 0, role::TAIL },
 	{ 0x18, "delegate", form::DEPTH, 0, role::DELEGATE },
 	{ 0x19, "catch_all", form::NONE, 0, role::CATCH },
 	{ 0x1A, "drop", form::NONE, 0, role::PLAIN },
@@ -201,6 +201,78 @@ const wasm::opcode_info wasm::opcodes [ ] = {
 	{ 0xD4, "ref.as_non_null", form::NONE, 0, role::PLAIN },
 	{ 0xD5, "br_on_null", form::DEPTH, 0, role::BREAK_IF },
 	{ 0xD6, "br_on_non_null", form::DEPTH, 0, role::BREAK_IF },
+	{ 0xFB0000, "struct.new", form::TYPEDEF, 0, role::PLAIN },
+	{ 0xFB0001, "struct.new_default", form::TYPEDEF, 0, role::PLAIN },
+	{ 0xFB0002, "struct.get", form::TYPE_FIELD, 0, role::PLAIN },
+	{ 0xFB0003, "struct.get_s", form::TYPE_FIELD, 0, role::PLAIN },
+	{ 0xFB0004, "struct.get_u", form::TYPE_FIELD, 0, role::PLAIN },
+	{ 0xFB0005, "struct.set", form::TYPE_FIELD, 0, role::PLAIN },
+	{ 0xFB0006, "array.new", form::TYPEDEF, 0, role::PLAIN },
+	{ 0xFB0007, "array.new_default", form::TYPEDEF, 0, role::PLAIN },
+	{ 0xFB0008, "array.new_fixed", form::TYPE_COUNT, 0, role::PLAIN },
+	{ 0xFB0009, "array.new_data", form::TYPE_DATA, 0, role::PLAIN },
+	{ 0xFB000A, "array.new_elem", form::TYPE_ELEM, 0, role::PLAIN },
+	{ 0xFB000B, "array.get", form::TYPEDEF, 0, role::PLAIN },
+	{ 0xFB000C, "array.get_s", form::TYPEDEF, 0, role::PLAIN },
+	{ 0xFB000D, "array.get_u", form::TYPEDEF, 0, role::PLAIN },
+	{ 0xFB000E, "array.set", form::TYPEDEF, 0, role::PLAIN },
+	{ 0xFB000F, "array.len", form::NONE, 0, role::PLAIN },
+	{ 0xFB0010, "array.fill", form::TYPEDEF, 0, role::PLAIN },
+	{ 0xFB0011, "array.copy", form::TWO_TYPES, 0, role::PLAIN },
+	{ 0xFB0012, "array.init_data", form::TYPE_DATA, 0, role::PLAIN },
+	{ 0xFB0013, "array.init_elem", form::TYPE_ELEM, 0, role::PLAIN },
+	{ 0xFB0014, "ref.test", form::REF_TYPE, 0, role::PLAIN },
+	{ 0xFB0015, "ref.test", form::REF_TYPE, 1, role::PLAIN },
+	{ 0xFB0016, "ref.cast", form::REF_TYPE, 0, role::PLAIN },
+	{ 0xFB0017, "ref.cast", form::REF_TYPE, 1, role::PLAIN },
+	{ 0xFB0018, "br_on_cast", form::CAST_BRANCH, 0, role::BREAK_IF },
+	{ 0xFB0019, "br_on_cast_fail", form::CAST_BRANCH, 0, role::BREAK_IF },
+	{ 0xFB001A, "any.convert_extern", form::NONE, 0, role::PLAIN },
+	{ 0xFB001B, "extern.convert_any", form::NONE, 0, role::PLAIN },
+	{ 0xFB001C, "ref.i31", form::NONE, 0, role::PLAIN },
+	{ 0xFB001D, "i31.get_s", form::NONE, 0, role::PLAIN },
+	{ 0xFB001E, "i31.get_u", form::NONE, 0, role::PLAIN },
+	{ 0xFB0080, "string.new_utf8", form::MEMORY, 0, role::PLAIN },
+	{ 0xFB0081, "string.new_wtf16", form::MEMORY, 0, role::PLAIN },
+	{ 0xFB0082, "string.const", form::STRING, 0, role::PLAIN },
+	{ 0xFB0083, "string.measure_utf8", form::NONE, 0, role::PLAIN },
+	{ 0xFB0084, "string.measure_wtf8", form::NONE, 0, role::PLAIN },
+	{ 0xFB0085, "string.measure_wtf16", form::NONE, 0, role::PLAIN },
+	{ 0xFB0086, "string.encode_utf8", form::MEMORY, 0, role::PLAIN },
+	{ 0xFB0087, "string.encode_wtf16", form::MEMORY, 0, role::PLAIN },
+	{ 0xFB0088, "string.concat", form::NONE, 0, role::PLAIN },
+	{ 0xFB0089, "string.eq", form::NONE, 0, role::PLAIN },
+	{ 0xFB008A, "string.is_usv_sequence", form::NONE, 0, role::PLAIN },
+	{ 0xFB008B, "string.new_lossy_utf8", form::MEMORY, 0, role::PLAIN },
+	{ 0xFB008C, "string.new_wtf8", form::MEMORY, 0, role::PLAIN },
+	{ 0xFB008D, "string.encode_lossy_utf8", form::MEMORY, 0, role::PLAIN },
+	{ 0xFB008E, "string.encode_wtf8", form::MEMORY, 0, role::PLAIN },
+	{ 0xFB0090, "string.as_wtf8", form::NONE, 0, role::PLAIN },
+	{ 0xFB0091, "stringview_wtf8.advance", form::NONE, 0, role::PLAIN },
+	{ 0xFB0092, "stringview_wtf8.encode_utf8", form::MEMORY, 0, role::PLAIN },
+	{ 0xFB0093, "stringview_wtf8.slice", form::NONE, 0, role::PLAIN },
+	{ 0xFB0094, "stringview_wtf8.encode_lossy_utf8", form::MEMORY, 0, role::PLAIN },
+	{ 0xFB0095, "stringview_wtf8.encode_wtf8", form::MEMORY, 0, role::PLAIN },
+	{ 0xFB0098, "string.as_wtf16", form::NONE, 0, role::PLAIN },
+	{ 0xFB0099, "stringview_wtf16.length", form::NONE, 0, role::PLAIN },
+	{ 0xFB009A, "stringview_wtf16.get_codeunit", form::NONE, 0, role::PLAIN },
+	{ 0xFB009B, "stringview_wtf16.encode", form::MEMORY, 0, role::PLAIN },
+	{ 0xFB009C, "stringview_wtf16.slice", form::NONE, 0, role::PLAIN },
+	{ 0xFB00A0, "string.as_iter", form::NONE, 0, role::PLAIN },
+	{ 0xFB00A1, "stringview_iter.next", form::NONE, 0, role::PLAIN },
+	{ 0xFB00A2, "stringview_iter.advance", form::NONE, 0, role::PLAIN },
+	{ 0xFB00A3, "stringview_iter.rewind", form::NONE, 0, role::PLAIN },
+	{ 0xFB00A4, "stringview_iter.slice", form::NONE, 0, role::PLAIN },
+	{ 0xFB00A8, "string.compare", form::NONE, 0, role::PLAIN },
+	{ 0xFB00A9, "string.from_code_point", form::NONE, 0, role::PLAIN },
+	{ 0xFB00B0, "string.new_utf8_array", form::NONE, 0, role::PLAIN },
+	{ 0xFB00B1, "string.new_wtf16_array", form::NONE, 0, role::PLAIN },
+	{ 0xFB00B2, "string.encode_utf8_array", form::NONE, 0, role::PLAIN },
+	{ 0xFB00B3, "string.encode_wtf16_array", form::NONE, 0, role::PLAIN },
+	{ 0xFB00B4, "string.new_lossy_utf8_array", form::NONE, 0, role::PLAIN },
+	{ 0xFB00B5, "string.new_wtf8_array", form::NONE, 0, role::PLAIN },
+	{ 0xFB00B6, "string.encode_lossy_utf8_array", form::NONE, 0, role::PLAIN },
+	{ 0xFB00B7, "string.encode_wtf8_array", form::NONE, 0, role::PLAIN },
 	{ 0xFC0000, "i32.trunc_sat_f32_s", form::NONE, 0, role::PLAIN },
 	{ 0xFC0001, "i32.trunc_sat_f32_u", form::NONE, 0, role::PLAIN },
 	{ 0xFC0002, "i32.trunc_sat_f64_s", form::NONE, 0, role::PLAIN },
@@ -219,6 +291,10 @@ const wasm::opcode_info wasm::opcodes [ ] = {
 	{ 0xFC000F, "table.grow", form::TABLE, 0, role::PLAIN },
 	{ 0xFC0010, "table.size", form::TABLE, 0, role::PLAIN },
 	{ 0xFC0011, "table.fill", form::TABLE, 0, role::PLAIN },
+	{ 0xFC0013, "i64.add128", form::NONE, 0, role::PLAIN },
+	{ 0xFC0014, "i64.sub128", form::NONE, 0, role::PLAIN },
+	{ 0xFC0015, "i64.mul_wide_s", form::NONE, 0, role::PLAIN },
+	{ 0xFC0016, "i64.mul_wide_u", form::NONE, 0, role::PLAIN },
 	{ 0xFD0000, "v128.load", form::MEMARG, 4, role::PLAIN },
 	{ 0xFD0001, "v128.load8x8_s", form::MEMARG, 3, role::PLAIN },
 	{ 0xFD0002, "v128.load8x8_u", form::MEMARG, 3, role::PLAIN },
@@ -642,14 +718,22 @@ const wasm::opcode_info* wasm::find_opcode ( uint32_t code ) {
 
 bool wasm::read_value_type ( const uint8_t* bytes, uint64_t size, uint64_t& at, int64_t& value ) {
 
+	int64_t heap = 0;
+
+	return read_typed ( bytes, size, at, value, heap );
+
+}
+
+bool wasm::read_typed ( const uint8_t* bytes, uint64_t size, uint64_t& at, int64_t& value, int64_t& heap ) {
+
+	heap = 0;
+
 	if ( at >= size )
 		return false;
 
 	uint8_t first = bytes [ at ];
 
 	if ( first == 0x63 || first == 0x64 ) {
-
-		int64_t heap = 0;
 
 		at++;
 
@@ -666,6 +750,22 @@ bool wasm::read_value_type ( const uint8_t* bytes, uint64_t size, uint64_t& at, 
 
 }
 
+bool wasm::read_heap ( const uint8_t* bytes, uint64_t size, uint64_t& at, operand& out, bool nullable ) {
+
+	out.type = kind::REFTYPE;
+	out.at = static_cast < uint32_t > ( at );
+	out.extra = nullable ? 1 : 0;
+
+	return base::read_signed ( bytes, size, at, out.value, 33 );
+
+}
+
+bool wasm::structured ( role kind ) {
+
+	return kind == role::BLOCK || kind == role::LOOP || kind == role::IF || kind == role::TRY || kind == role::TRY_TABLE;
+
+}
+
 bool wasm::decode ( const uint8_t* bytes, size_t size, uint64_t address, instruction& out ) {
 
 	out = instruction ( );
@@ -678,7 +778,7 @@ bool wasm::decode ( const uint8_t* bytes, size_t size, uint64_t address, instruc
 	uint64_t at = 1;
 	uint32_t code = bytes [ 0 ];
 
-	if ( code == 0xFC || code == 0xFD || code == 0xFE ) {
+	if ( code == 0xFB || code == 0xFC || code == 0xFD || code == 0xFE ) {
 
 		uint32_t sub = 0;
 
@@ -961,6 +1061,59 @@ bool wasm::decode ( const uint8_t* bytes, size_t size, uint64_t address, instruc
 		case form::FENCE:
 			ok = at < size && bytes [ at ] == 0;
 			at++;
+			break;
+
+		case form::TYPEDEF:
+			ok = read_index ( bytes, size, at, ops [ 0 ], kind::TYPEDEF );
+			out.count = 1;
+			break;
+
+		case form::TYPE_FIELD:
+			ok = read_index ( bytes, size, at, ops [ 0 ], kind::TYPEDEF ) && read_index ( bytes, size, at, ops [ 1 ], kind::FIELD );
+			ops [ 1 ].extra = ops [ 0 ].index;
+			out.count = 2;
+			break;
+
+		case form::TYPE_COUNT:
+			ok = read_index ( bytes, size, at, ops [ 0 ], kind::TYPEDEF ) && read_index ( bytes, size, at, ops [ 1 ], kind::NUMBER );
+			out.count = 2;
+			break;
+
+		case form::TYPE_DATA:
+			ok = read_index ( bytes, size, at, ops [ 0 ], kind::TYPEDEF ) && read_index ( bytes, size, at, ops [ 1 ], kind::DATA );
+			out.count = 2;
+			break;
+
+		case form::TYPE_ELEM:
+			ok = read_index ( bytes, size, at, ops [ 0 ], kind::TYPEDEF ) && read_index ( bytes, size, at, ops [ 1 ], kind::ELEM );
+			out.count = 2;
+			break;
+
+		case form::TWO_TYPES:
+			ok = read_index ( bytes, size, at, ops [ 0 ], kind::TYPEDEF ) && read_index ( bytes, size, at, ops [ 1 ], kind::TYPEDEF );
+			out.count = 2;
+			break;
+
+		case form::REF_TYPE:
+			ok = read_heap ( bytes, size, at, ops [ 0 ], info->align != 0 );
+			out.count = 1;
+			break;
+
+		case form::CAST_BRANCH: {
+
+			uint8_t flags = at < size ? bytes [ at ] : 0xFF;
+
+			at++;
+			ok = flags <= 3 && read_index ( bytes, size, at, ops [ 0 ], kind::DEPTH ) && read_heap ( bytes, size, at, ops [ 1 ], ( flags & 1 ) != 0 ) && read_heap ( bytes, size, at, ops [ 2 ], ( flags & 2 ) != 0 );
+			out.count = 3;
+
+			break;
+
+		}
+
+		case form::STRING:
+			ok = read_index ( bytes, size, at, ops [ 0 ], kind::STRING );
+			out.count = 1;
 			break;
 
 	}

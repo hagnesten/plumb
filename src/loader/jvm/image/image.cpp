@@ -54,6 +54,7 @@ bool loader::jvm::parse ( binary& file ) {
 	base::list < uint32_t > lengths;
 	base::list < uint8_t > image;
 	int32_t broken = 0;
+	int32_t encrypted = 0;
 
 	if ( single ) {
 
@@ -75,10 +76,30 @@ bool loader::jvm::parse ( binary& file ) {
 
 		}
 
+		uint64_t planned = 0;
+
+		for ( const zip_entry& item : entries ) {
+
+			if ( zip_name_ends ( file.data, item, ".class" ) && item.size >= 24 && item.size < ( 1ull << 31 ) )
+				planned += ( item.size + 15 ) & ~15ull;
+
+		}
+
+		if ( planned < ( 1ull << 32 ) )
+			image.reserve ( static_cast < size_t > ( planned ) );
+
 		for ( const zip_entry& item : entries ) {
 
 			if ( !zip_name_ends ( file.data, item, ".class" ) || item.size < 24 )
 				continue;
+
+			if ( zip_encrypted ( item ) ) {
+
+				encrypted++;
+
+				continue;
+
+			}
 
 			if ( !zip_extract ( file.data, file.size, item, unpacked ) ) {
 
@@ -91,9 +112,7 @@ bool loader::jvm::parse ( binary& file ) {
 			uint64_t at = ( image.size ( ) + 15 ) & ~15ull;
 
 			image.resize ( static_cast < size_t > ( at + unpacked.size ( ) ) );
-
-			for ( size_t i = 0; i < unpacked.size ( ); i++ )
-				image [ static_cast < size_t > ( at ) + i ] = unpacked [ i ];
+			__builtin_memcpy ( image.data ( ) + at, unpacked.data ( ), unpacked.size ( ) );
 
 			starts.push ( at );
 			lengths.push ( static_cast < uint32_t > ( unpacked.size ( ) ) );
@@ -101,6 +120,9 @@ bool loader::jvm::parse ( binary& file ) {
 		}
 
 		if ( starts.empty ( ) ) {
+
+			if ( encrypted )
+				file.notes.push ( base::text ( base::writer ( ).number ( encrypted ).add ( L" class entries are encrypted (ZIP encryption) and can't be read without the password." ).text ( ) ) );
 
 			delete source;
 
@@ -198,6 +220,9 @@ bool loader::jvm::parse ( binary& file ) {
 
 	if ( broken || source->skipped )
 		file.notes.push ( base::text ( base::writer ( ).number ( broken + source->skipped ).add ( L" class entries couldn't be unpacked or parsed and were skipped." ).text ( ) ) );
+
+	if ( encrypted )
+		file.notes.push ( base::text ( base::writer ( ).number ( encrypted ).add ( L" class entries are encrypted (ZIP encryption) and were skipped; they can't be read without the password." ).text ( ) ) );
 
 	for ( const symbol& item : file.functions ) {
 

@@ -1,6 +1,9 @@
 #include "host/bytecode/bytecode.h"
+#include "host/dalvik/dalvik.h"
 #include "analysis/bytecode/bytecode.h"
+#include "analysis/wasm/wasm.h"
 #include "loader/wasm/wasm.h"
+#include "loader/wasm_text/wasm_text.h"
 #include "loader/dex/dex.h"
 #include "wasm/printer/printer.h"
 #include "dalvik/printer/printer.h"
@@ -30,6 +33,23 @@ bool host::bytecode_listing ( const loader::binary& file, base::list < char >& o
 	for ( const analysis::code_map& map : db->maps )
 		bytes += map.decodable;
 
+	if ( file.wasm ) {
+
+		base::list < base::text > module;
+
+		loader::wasm_module_text ( file, module );
+
+		for ( const base::text& text : module ) {
+
+			base::writer line;
+
+			line.add ( text.get ( ) );
+			bytecode_emit ( out, line );
+
+		}
+
+	}
+
 	for ( const analysis::function_info& item : db->functions ) {
 
 		base::writer line;
@@ -45,6 +65,7 @@ bool host::bytecode_listing ( const loader::binary& file, base::list < char >& o
 
 		line.add ( L">:" );
 		bytecode_emit ( out, line );
+		dalvik_head_text ( *db, item.start, out );
 
 		for ( uint64_t at = item.start; at < item.end; ) {
 
@@ -87,6 +108,8 @@ bool host::bytecode_listing ( const loader::binary& file, base::list < char >& o
 
 			}
 
+			dalvik_event_text ( *db, at, out );
+
 			wchar_t text [ 600 ];
 
 			if ( ins.cpu == analysis::isa::WASM ) {
@@ -98,6 +121,11 @@ bool host::bytecode_listing ( const loader::binary& file, base::list < char >& o
 					line.add ( L" ;; loc_" ).hex ( ins.target, 8 );
 				else if ( ins.control == x86::flow::RETURN && ins.body.as_wasm.kind != wasm::role::RETURN )
 					line.add ( L" ;; return" );
+
+				base::writer remark;
+
+				if ( analysis::wasm_remark ( *db, at, ins, remark ) )
+					line.add ( L" ;; " ).add ( remark.text ( ) );
 
 			} else {
 
@@ -114,6 +142,7 @@ bool host::bytecode_listing ( const loader::binary& file, base::list < char >& o
 
 	}
 
+	dalvik_class_text ( *db, out );
 	delete db;
 
 	return true;

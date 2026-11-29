@@ -12,6 +12,8 @@ namespace analysis {
 		uint32_t pending = 0;
 		wasm::role kind = wasm::role::BLOCK;
 		bool split = false;
+		int32_t handlers = -1;
+		uint32_t filled = 0;
 
 	};
 
@@ -22,6 +24,20 @@ namespace analysis {
 		int32_t item = -1;
 
 	};
+
+	struct wasm_wait {
+
+		uint32_t level = 0;
+		uint32_t slot = 0;
+		uint64_t site = 0;
+
+	};
+
+	uint32_t wasm_catch_count ( const uint8_t* data, uint64_t at, uint64_t end );
+
+	bool wasm_handlers ( const database& db, uint64_t site, base::list < uint64_t >& out );
+
+	bool wasm_remark ( const database& db, uint64_t address, const machine_ins& ins, base::writer& out );
 
 	x86::flow wasm_flow ( wasm::flow value );
 

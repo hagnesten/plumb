@@ -177,6 +177,179 @@ const analysis::bytecode_method* analysis::bytecode_method_at ( const database& 
 
 }
 
+const analysis::bytecode_method* analysis::bytecode_method_of ( const database& db, uint64_t address ) {
+
+	int32_t owner = db.function_at ( address );
+
+	if ( owner < 0 )
+		return nullptr;
+
+	return bytecode_method_at ( db, db.functions [ static_cast < size_t > ( owner ) ].start );
+
+}
+
+int32_t analysis::bytecode_line_at ( const database& db, uint64_t address, bool& starts ) {
+
+	starts = false;
+
+	const bytecode_method* shape = bytecode_method_of ( db, address );
+
+	if ( !shape || !shape->line_count )
+		return -1;
+
+	int32_t found = -1;
+
+	for ( uint32_t i = 0; i < shape->line_count; i++ ) {
+
+		const bytecode_line& item = db.code_state->lines [ shape->first_line + i ];
+
+		if ( item.address > address )
+			break;
+
+		found = static_cast < int32_t > ( item.line );
+		starts = item.address == address;
+
+	}
+
+	return found;
+
+}
+
+const analysis::bytecode_local* analysis::bytecode_local_at ( const database& db, uint32_t reg, uint64_t address ) {
+
+	const bytecode_method* shape = bytecode_method_of ( db, address );
+
+	if ( !shape )
+		return nullptr;
+
+	const bytecode_local* found = nullptr;
+
+	for ( uint32_t i = 0; i < shape->local_count; i++ ) {
+
+		const bytecode_local& item = db.code_state->locals [ shape->first_local + i ];
+
+		if ( item.reg == reg && item.start <= address && address < item.end )
+			found = &item;
+
+	}
+
+	return found;
+
+}
+
+void analysis::bytecode_handlers ( const database& db, uint64_t from, uint64_t to, base::list < uint64_t >& out ) {
+
+	out.clear ( );
+
+	const bytecode_method* shape = bytecode_method_of ( db, from );
+
+	if ( !shape || !shape->tries )
+		return;
+
+	const base::list < bytecode_try >& items = db.code_state->tries;
+	int32_t low = 0;
+	int32_t high = items.count ( );
+
+	while ( low < high ) {
+
+		int32_t middle = ( low + high ) / 2;
+
+		if ( items [ static_cast < size_t > ( middle ) ].start < shape->code )
+			low = middle + 1;
+		else
+			high = middle;
+
+	}
+
+	for ( int32_t i = low; i < items.count ( ) && items [ static_cast < size_t > ( i ) ].start < shape->end; i++ ) {
+
+		const bytecode_try& item = items [ static_cast < size_t > ( i ) ];
+
+		if ( item.end <= from || item.start >= to )
+			continue;
+
+		for ( uint32_t k = 0; k < item.count; k++ ) {
+
+			uint64_t handler = db.code_state->catches [ item.first + k ].handler;
+			bool seen = false;
+
+			for ( uint64_t value : out )
+				seen = seen || value == handler;
+
+			if ( !seen )
+				out.push ( handler );
+
+		}
+
+	}
+
+}
+
+int32_t analysis::bytecode_events_at ( const database& db, uint64_t address, const bytecode_event*& first ) {
+
+	first = nullptr;
+
+	if ( !db.code_state )
+		return 0;
+
+	const base::list < bytecode_event >& items = db.code_state->events;
+	int32_t low = 0;
+	int32_t high = items.count ( );
+
+	while ( low < high ) {
+
+		int32_t middle = ( low + high ) / 2;
+
+		if ( items [ static_cast < size_t > ( middle ) ].address < address )
+			low = middle + 1;
+		else
+			high = middle;
+
+	}
+
+	int32_t count = 0;
+
+	while ( low + count < items.count ( ) && items [ static_cast < size_t > ( low + count ) ].address == address )
+		count++;
+
+	if ( count )
+		first = &items [ static_cast < size_t > ( low ) ];
+
+	return count;
+
+}
+
+void analysis::bytecode_event_addresses ( const database& db, uint64_t from, uint64_t to, base::list < uint64_t >& out ) {
+
+	if ( !db.code_state )
+		return;
+
+	const base::list < bytecode_event >& items = db.code_state->events;
+	int32_t low = 0;
+	int32_t high = items.count ( );
+
+	while ( low < high ) {
+
+		int32_t middle = ( low + high ) / 2;
+
+		if ( items [ static_cast < size_t > ( middle ) ].address < from )
+			low = middle + 1;
+		else
+			high = middle;
+
+	}
+
+	for ( int32_t i = low; i < items.count ( ) && items [ static_cast < size_t > ( i ) ].address < to; i++ ) {
+
+		uint64_t address = items [ static_cast < size_t > ( i ) ].address;
+
+		if ( out.empty ( ) || out.back ( ) != address )
+			out.push ( address );
+
+	}
+
+}
+
 bool analysis::bytecode_bounds ( const database& db, uint64_t address, const uint8_t*& bytes, uint64_t& room ) {
 
 	int32_t index = db.map_of ( address );

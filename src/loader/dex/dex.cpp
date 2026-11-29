@@ -1,4 +1,6 @@
 #include "loader/dex/dex.h"
+#include "loader/dexdebug/dexdebug.h"
+#include "loader/dexcontainer/dexcontainer.h"
 #include "loader/jvm/archive/archive.h"
 #include "base/inflate/inflate.h"
 #include "base/sort/sort.h"
@@ -62,7 +64,7 @@ void loader::dex_put_escaped ( base::writer& out, wchar_t value ) {
 
 	}
 
-	if ( value < 0x20 || value == 0x7F || ( value >= 0xD800 && value < 0xE000 ) ) {
+	if ( value < 0x20 || value == 0x7F || value == 0xFFFE || value == 0xFFFF ) {
 
 		out.add ( L"\\u" );
 
@@ -135,13 +137,13 @@ void loader::dex_add_label ( binary& file, uint64_t address, const base::writer&
 
 }
 
-uint64_t loader::dex_method_tail ( const binary& file, const dex_part& part, uint64_t code, uint32_t units, uint32_t tries, uint64_t end ) {
+uint64_t loader::dex_method_tail ( const dex_part& part, uint64_t try_items, uint32_t tries, uint64_t end ) {
 
 	dex_cursor walk;
 
-	walk.data = file.data + part.offset;
+	walk.data = part.data + part.offset;
 	walk.size = part.size;
-	walk.at = code + 16 + units * 2ull + ( ( units & 1 ) ? 2 : 0 ) + tries * 8ull;
+	walk.at = try_items + tries * 8ull;
 
 	uint32_t lists = walk.uleb ( );
 
@@ -183,6 +185,9 @@ void loader::dex_read_regions ( binary& file, dex_part& part, bool prefixed ) {
 		item.type = dex_u16 ( part, at );
 		item.count = dex_u32 ( part, at + 4 );
 		item.offset = dex_u32 ( part, at + 8 );
+
+		if ( item.type >= 0x1000 && part.compact )
+			item.offset = static_cast < uint32_t > ( dex_data ( part, item.offset ) );
 
 		if ( item.type == 0x0007 ) {
 
@@ -306,7 +311,7 @@ void loader::dex_read_classes ( binary& file, dex_image& image, const dex_part& 
 
 		uint64_t def = part.class_defs + c * 32ull;
 		uint32_t class_index = dex_u32 ( part, def );
-		uint32_t data_off = dex_u32 ( part, def + 24 );
+		uint64_t data_off = dex_data ( part, dex_u32 ( part, def + 24 ) );
 		base::writer text;
 
 		dex_type ( part, class_index, text );
@@ -318,7 +323,7 @@ void loader::dex_read_classes ( binary& file, dex_image& image, const dex_part& 
 
 		dex_cursor r;
 
-		r.data = file.data + part.offset;
+		r.data = part.data + part.offset;
 		r.size = size;
 		r.at = data_off;
 
@@ -347,28 +352,26 @@ void loader::dex_read_classes ( binary& file, dex_image& image, const dex_part& 
 
 			uint32_t access = r.uleb ( );
 			uint32_t code = r.uleb ( );
+			dex_code shape;
 
-			if ( r.failed || !code || static_cast < uint64_t > ( code ) + 16 > size || method >= part.method_count )
-				continue;
-
-			uint32_t units = dex_u32 ( part, code + 12 );
-
-			if ( static_cast < uint64_t > ( code ) + 16 + units * 2ull > size || !units )
+			if ( r.failed || !code || method >= part.method_count || !dex_code_read ( part, code, shape ) )
 				continue;
 
 			dex_method& made = image.methods.emplace ( );
 
-			made.code = part.offset + code + 16;
-			made.end = made.code + units * 2ull;
-			made.item = part.offset + code;
+			made.code = part.offset + shape.insns;
+			made.end = made.code + shape.units * 2ull;
+			made.item = part.offset + shape.item;
 			made.part = part.index;
 			made.method = method;
 			made.access = access;
-			made.registers = dex_u16 ( part, code );
-			made.ins = dex_u16 ( part, code + 2 );
-			made.outs = dex_u16 ( part, code + 4 );
-			made.tries = dex_u16 ( part, code + 6 );
-			made.tail = made.tries ? dex_method_tail ( file, part, code, units, made.tries, made.end ) : made.end;
+			made.def = c;
+			made.debug = part.compact ? dex_compact_debug ( part, method ) : shape.debug;
+			made.registers = shape.registers;
+			made.ins = shape.ins;
+			made.outs = shape.outs;
+			made.tries = shape.tries;
+			made.tail = made.tries ? dex_method_tail ( part, shape.try_items, made.tries, made.end ) : made.end;
 
 		}
 
@@ -387,6 +390,30 @@ bool loader::dex_read_part ( binary& file, dex_image& image, uint64_t offset, ui
 	part.size = size;
 	part.name.set ( title );
 	part.version = static_cast < uint32_t > ( ( file.data [ offset + 4 ] - '0' ) * 100 + ( file.data [ offset + 5 ] - '0' ) * 10 + ( file.data [ offset + 6 ] - '0' ) );
+	part.compact = file.data [ offset ] == 'c';
+
+	if ( part.compact ) {
+
+		part.version = static_cast < uint32_t > ( ( file.data [ offset + 5 ] - '0' ) * 10 + ( file.data [ offset + 6 ] - '0' ) );
+		part.data_size = dex_u32 ( part, 104 );
+		part.data_base = dex_u32 ( part, 108 );
+		part.features = dex_u32 ( part, 112 );
+		part.debug_pos = dex_u32 ( part, 116 );
+		part.debug_table = dex_u32 ( part, 120 );
+		part.debug_base = dex_u32 ( part, 124 );
+		part.owned_begin = dex_u32 ( part, 128 );
+		part.owned_end = dex_u32 ( part, 132 );
+
+		if ( part.data_base > size ) {
+
+			image.parts.pop ( );
+
+			return false;
+
+		}
+
+	}
+
 	part.string_count = dex_u32 ( part, 56 );
 	part.string_ids = dex_u32 ( part, 60 );
 	part.type_count = dex_u32 ( part, 64 );
@@ -399,7 +426,7 @@ bool loader::dex_read_part ( binary& file, dex_image& image, uint64_t offset, ui
 	part.method_ids = dex_u32 ( part, 92 );
 	part.class_count = dex_u32 ( part, 96 );
 	part.class_defs = dex_u32 ( part, 100 );
-	part.map = dex_u32 ( part, 52 );
+	part.map = static_cast < uint32_t > ( part.compact ? dex_data ( part, dex_u32 ( part, 52 ) ) : dex_u32 ( part, 52 ) );
 
 	auto fits = [ & ] ( uint64_t at, uint64_t count, uint64_t width ) {
 
@@ -415,7 +442,7 @@ bool loader::dex_read_part ( binary& file, dex_image& image, uint64_t offset, ui
 
 	}
 
-	part.checked = base::adler32 ( file.data + offset + 12, size - 12 ) == dex_u32 ( part, 8 );
+	part.checked = dex_checksum ( part ) == dex_u32 ( part, 8 );
 	dex_read_regions ( file, part, prefixed );
 	dex_read_names ( file, part );
 	dex_read_classes ( file, image, part );
@@ -591,7 +618,7 @@ uint64_t loader::dex_string_address ( const dex_part& part, uint32_t index, uint
 	if ( index >= part.string_count )
 		return 0;
 
-	uint32_t data_off = dex_u32 ( part, part.string_ids + index * 4ull );
+	uint64_t data_off = dex_data ( part, dex_u32 ( part, part.string_ids + index * 4ull ) );
 	dex_cursor r;
 
 	r.data = part.data + part.offset;
@@ -630,41 +657,152 @@ void loader::dex_string ( const dex_part& part, uint32_t index, base::writer& ou
 
 	}
 
-	const uint8_t* bytes = part.data + at;
-	uint32_t shown = 0;
+	uint16_t units [ 1024 ];
+	int32_t count = dex_mutf8_units ( part.data + at, length, units, quoted ? 162 : 1024 );
+	int32_t shown = count;
+
+	if ( quoted && count > 160 ) {
+
+		shown = 160;
+
+		if ( units [ 159 ] >= 0xD800 && units [ 159 ] < 0xDC00 )
+			shown = 159;
+
+	}
 
 	if ( quoted )
 		out.add ( L'"' );
 
-	for ( uint32_t i = 0; i < length; shown++ ) {
+	dex_put_units ( out, units, shown, quoted );
 
-		uint32_t first = bytes [ i ];
-		uint32_t value = first;
+	if ( shown < count )
+		out.add ( L"..." );
 
-		if ( first < 0x80 )
-			i++;
-		else if ( ( first & 0xE0 ) == 0xC0 && i + 1 < length ) {
+	if ( quoted )
+		out.add ( L'"' );
 
-			value = ( ( first & 0x1F ) << 6 ) | ( bytes [ i + 1 ] & 0x3F );
-			i += 2;
+}
 
-		} else if ( ( first & 0xF0 ) == 0xE0 && i + 2 < length ) {
+int32_t loader::dex_mutf8_next ( const uint8_t* bytes, uint64_t length, uint64_t& at, uint16_t* units ) {
 
-			value = ( ( first & 0x0F ) << 12 ) | ( ( bytes [ i + 1 ] & 0x3F ) << 6 ) | ( bytes [ i + 2 ] & 0x3F );
-			i += 3;
+	uint32_t first = bytes [ at ];
 
-		} else {
+	auto follows = [ & ] ( uint64_t count ) {
 
-			value = 0xFFFD;
-			i++;
+		for ( uint64_t k = 1; k <= count; k++ ) {
+
+			if ( at + k >= length || ( bytes [ at + k ] & 0xC0 ) != 0x80 )
+				return false;
 
 		}
 
-		if ( quoted && shown >= 160 ) {
+		return true;
 
-			out.add ( L"..." );
+	};
 
-			break;
+	if ( first < 0x80 ) {
+
+		units [ 0 ] = static_cast < uint16_t > ( first );
+		at++;
+
+		return 1;
+
+	}
+
+	if ( ( first & 0xE0 ) == 0xC0 && follows ( 1 ) ) {
+
+		units [ 0 ] = static_cast < uint16_t > ( ( ( first & 0x1F ) << 6 ) | ( bytes [ at + 1 ] & 0x3F ) );
+		at += 2;
+
+		return 1;
+
+	}
+
+	if ( ( first & 0xF0 ) == 0xE0 && follows ( 2 ) ) {
+
+		units [ 0 ] = static_cast < uint16_t > ( ( ( first & 0x0F ) << 12 ) | ( ( bytes [ at + 1 ] & 0x3F ) << 6 ) | ( bytes [ at + 2 ] & 0x3F ) );
+		at += 3;
+
+		return 1;
+
+	}
+
+	if ( ( first & 0xF8 ) == 0xF0 && follows ( 3 ) ) {
+
+		uint32_t code = ( ( first & 0x07 ) << 18 ) | ( static_cast < uint32_t > ( bytes [ at + 1 ] & 0x3F ) << 12 ) | ( static_cast < uint32_t > ( bytes [ at + 2 ] & 0x3F ) << 6 ) | ( bytes [ at + 3 ] & 0x3F );
+
+		if ( code >= 0x10000 && code < 0x110000 ) {
+
+			units [ 0 ] = static_cast < uint16_t > ( 0xD800 + ( ( code - 0x10000 ) >> 10 ) );
+			units [ 1 ] = static_cast < uint16_t > ( 0xDC00 + ( ( code - 0x10000 ) & 0x3FF ) );
+			at += 4;
+
+			return 2;
+
+		}
+
+	}
+
+	units [ 0 ] = 0xFFFD;
+	at++;
+
+	return 1;
+
+}
+
+int32_t loader::dex_mutf8_units ( const uint8_t* bytes, uint64_t length, uint16_t* out, int32_t room ) {
+
+	int32_t count = 0;
+	uint64_t at = 0;
+
+	while ( at < length && count + 2 <= room ) {
+
+		uint16_t pair [ 2 ];
+		int32_t made = dex_mutf8_next ( bytes, length, at, pair );
+
+		for ( int32_t k = 0; k < made; k++ )
+			out [ count++ ] = pair [ k ];
+
+	}
+
+	return count;
+
+}
+
+void loader::dex_put_units ( base::writer& out, const uint16_t* units, int32_t count, bool quoted ) {
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		uint16_t value = units [ i ];
+		bool high = value >= 0xD800 && value < 0xDC00;
+		bool low = value >= 0xDC00 && value < 0xE000;
+
+		if ( high && i + 1 < count && units [ i + 1 ] >= 0xDC00 && units [ i + 1 ] < 0xE000 ) {
+
+			out.add ( static_cast < wchar_t > ( value ) );
+			out.add ( static_cast < wchar_t > ( units [ i + 1 ] ) );
+			i++;
+
+			continue;
+
+		}
+
+		if ( high || low || !value || ( quoted && ( value < 0x20 || value == 0x7F || value == 0xFFFE || value == 0xFFFF ) ) ) {
+
+			if ( quoted && ( value == L'\n' || value == L'\r' || value == L'\t' ) ) {
+
+				dex_put_escaped ( out, static_cast < wchar_t > ( value ) );
+
+				continue;
+
+			}
+
+			out.add ( L"\\u" );
+
+			for ( int32_t k = 3; k >= 0; k-- )
+				out.add ( dex_hex_digits [ ( value >> ( k * 4 ) ) & 15 ] );
+
+			continue;
 
 		}
 
@@ -675,8 +813,34 @@ void loader::dex_string ( const dex_part& part, uint32_t index, base::writer& ou
 
 	}
 
-	if ( quoted )
-		out.add ( L'"' );
+}
+
+bool loader::dex_string_chars ( const binary& file, const found_string& item, wchar_t* out, int32_t room ) {
+
+	if ( !file.dex || item.wide || room <= 0 || item.offset >= file.size )
+		return false;
+
+	uint64_t length = base::min ( static_cast < uint64_t > ( item.length ), file.size - item.offset );
+	const uint8_t* bytes = file.data + item.offset;
+	int32_t count = 0;
+	uint64_t at = 0;
+
+	while ( at < length && count + 2 < room ) {
+
+		uint16_t pair [ 2 ];
+		int32_t made = dex_mutf8_next ( bytes, length, at, pair );
+
+		for ( int32_t k = 0; k < made; k++ )
+			out [ count++ ] = pair [ k ] ? static_cast < wchar_t > ( pair [ k ] ) : static_cast < wchar_t > ( 0x2400 );
+
+	}
+
+	if ( count && out [ count - 1 ] >= 0xD800 && out [ count - 1 ] < 0xDC00 && at < length )
+		count--;
+
+	out [ count ] = 0;
+
+	return true;
 
 }
 
@@ -706,7 +870,7 @@ void loader::dex_proto ( const dex_part& part, uint32_t index, base::writer& out
 
 	uint64_t at = part.proto_ids + index * 12ull;
 	uint32_t result = dex_u32 ( part, at + 4 );
-	uint32_t params = dex_u32 ( part, at + 8 );
+	uint64_t params = dex_data ( part, dex_u32 ( part, at + 8 ) );
 
 	out.add ( L"(" );
 
@@ -798,7 +962,7 @@ void loader::dex_call_site ( const dex_part& part, uint32_t index, base::writer&
 
 	r.data = part.data + part.offset;
 	r.size = part.size;
-	r.at = dex_u32 ( part, part.call_site_ids + index * 4ull );
+	r.at = dex_data ( part, dex_u32 ( part, part.call_site_ids + index * 4ull ) );
 
 	uint32_t count = r.uleb ( );
 	uint32_t values [ 3 ] = { };
@@ -906,6 +1070,11 @@ bool loader::dex_resolve ( const void* context, dalvik::kind type, uint32_t inde
 
 int32_t loader::dex_part_at ( const dex_image& image, uint64_t address ) {
 
+	int32_t method = dex_method_index ( image, address );
+
+	if ( method >= 0 )
+		return static_cast < int32_t > ( image.methods [ static_cast < size_t > ( method ) ].part );
+
 	for ( int32_t i = 0; i < image.parts.count ( ); i++ ) {
 
 		const dex_part& part = image.parts [ static_cast < size_t > ( i ) ];
@@ -1007,6 +1176,306 @@ bool loader::dex_header ( const uint8_t* data, uint64_t size ) {
 
 }
 
+uint32_t loader::dex_read32 ( const uint8_t* data ) {
+
+	return static_cast < uint32_t > ( data [ 0 ] ) | ( static_cast < uint32_t > ( data [ 1 ] ) << 8 ) | ( static_cast < uint32_t > ( data [ 2 ] ) << 16 ) | ( static_cast < uint32_t > ( data [ 3 ] ) << 24 );
+
+}
+
+bool loader::dex_compact_header ( const uint8_t* data, uint64_t size ) {
+
+	if ( size < 0x88 || data [ 0 ] != 'c' || data [ 1 ] != 'd' || data [ 2 ] != 'e' || data [ 3 ] != 'x' || data [ 7 ] != 0 )
+		return false;
+
+	for ( int32_t i = 4; i < 7; i++ ) {
+
+		if ( data [ i ] < '0' || data [ i ] > '9' )
+			return false;
+
+	}
+
+	return dex_read32 ( data + 40 ) == 0x12345678u;
+
+}
+
+bool loader::dex_any_header ( const uint8_t* data, uint64_t size ) {
+
+	return dex_header ( data, size ) || dex_compact_header ( data, size );
+
+}
+
+uint64_t loader::dex_declared_size ( const uint8_t* data, uint64_t size ) {
+
+	if ( size < 0x70 )
+		return size;
+
+	uint32_t declared = dex_read32 ( data + 32 );
+
+	return declared >= 0x70 && declared <= size ? declared : size;
+
+}
+
+uint64_t loader::dex_extent ( const uint8_t* data, uint64_t size ) {
+
+	uint64_t own = dex_declared_size ( data, size );
+
+	if ( !dex_compact_header ( data, size ) )
+		return own;
+
+	uint64_t data_end = static_cast < uint64_t > ( dex_read32 ( data + 108 ) ) + dex_read32 ( data + 104 );
+
+	return base::min ( base::max ( own, data_end ), size );
+
+}
+
+uint32_t loader::dex_checksum ( const dex_part& part ) {
+
+	const uint8_t* begin = part.data + part.offset;
+	uint64_t own = dex_declared_size ( begin, part.size );
+
+	if ( !part.compact )
+		return own > 12 ? base::adler32 ( begin + 12, own - 12 ) : 0;
+
+	uint8_t head [ 0x88 ];
+
+	for ( int32_t i = 0; i < 0x88; i++ )
+		head [ i ] = begin [ i ];
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		head [ 8 + i ] = 0;
+		head [ 104 + i ] = 0;
+		head [ 108 + i ] = 0;
+
+	}
+
+	uint64_t data_end = base::min ( part.data_base + part.data_size, part.size );
+	uint32_t sum = base::adler32 ( head, 0x88 );
+
+	sum = ( sum * 31 ) ^ base::adler32 ( begin + 0x88, own > 0x88 ? own - 0x88 : 0 );
+	sum = ( sum * 31 ) ^ base::adler32 ( begin + part.data_base, data_end > part.data_base ? data_end - part.data_base : 0 );
+
+	return sum;
+
+}
+
+uint64_t loader::dex_data ( const dex_part& part, uint32_t offset ) {
+
+	return offset ? part.data_base + offset : 0;
+
+}
+
+bool loader::dex_code_read ( const dex_part& part, uint32_t offset, dex_code& out ) {
+
+	out = dex_code ( );
+
+	uint64_t at = dex_data ( part, offset );
+
+	if ( !at )
+		return false;
+
+	if ( part.compact ) {
+
+		if ( at + 4 > part.size )
+			return false;
+
+		uint16_t fields = dex_u16 ( part, at );
+		uint16_t flags = dex_u16 ( part, at + 2 );
+		uint64_t back = at;
+		bool bad = false;
+		uint32_t units = flags >> 5;
+		uint32_t registers = ( fields >> 12 ) & 15;
+		uint32_t ins = ( fields >> 8 ) & 15;
+		uint32_t outs = ( fields >> 4 ) & 15;
+		uint32_t tries = fields & 15;
+
+		auto take = [ & ] ( ) -> uint32_t {
+
+			if ( back < 2 ) {
+
+				bad = true;
+
+				return 0;
+
+			}
+
+			back -= 2;
+
+			return dex_u16 ( part, back );
+
+		};
+
+		if ( flags & 0x10 ) {
+
+			units += take ( );
+			units += take ( ) << 16;
+
+		}
+
+		if ( flags & 0x01 )
+			registers += take ( );
+
+		if ( flags & 0x02 )
+			ins += take ( );
+
+		if ( flags & 0x04 )
+			outs += take ( );
+
+		if ( flags & 0x08 )
+			tries += take ( );
+
+		if ( bad )
+			return false;
+
+		out.item = back;
+		out.insns = at + 4;
+		out.registers = static_cast < uint16_t > ( registers + ins );
+		out.ins = static_cast < uint16_t > ( ins );
+		out.outs = static_cast < uint16_t > ( outs );
+		out.tries = static_cast < uint16_t > ( tries );
+		out.units = units;
+
+	} else {
+
+		if ( at + 16 > part.size )
+			return false;
+
+		out.item = at;
+		out.insns = at + 16;
+		out.registers = dex_u16 ( part, at );
+		out.ins = dex_u16 ( part, at + 2 );
+		out.outs = dex_u16 ( part, at + 4 );
+		out.tries = dex_u16 ( part, at + 6 );
+		out.debug = dex_u32 ( part, at + 8 );
+		out.units = dex_u32 ( part, at + 12 );
+
+	}
+
+	if ( !out.units || out.insns + out.units * 2ull > part.size )
+		return false;
+
+	out.try_items = ( out.insns + out.units * 2ull + 3 ) & ~3ull;
+
+	return true;
+
+}
+
+int32_t loader::dex_method_index ( const dex_image& image, uint64_t address ) {
+
+	int32_t low = 0;
+	int32_t high = image.methods.count ( ) - 1;
+	int32_t found = -1;
+
+	while ( low <= high ) {
+
+		int32_t middle = ( low + high ) / 2;
+
+		if ( image.methods [ static_cast < size_t > ( middle ) ].item <= address ) {
+
+			found = middle;
+			low = middle + 1;
+
+		} else
+			high = middle - 1;
+
+	}
+
+	if ( found < 0 || address >= image.methods [ static_cast < size_t > ( found ) ].tail )
+		return -1;
+
+	return found;
+
+}
+
+const loader::dex_head* loader::dex_head_at ( const dex_image& image, uint64_t item ) {
+
+	int32_t low = 0;
+	int32_t high = image.heads.count ( ) - 1;
+
+	while ( low <= high ) {
+
+		int32_t middle = ( low + high ) / 2;
+		uint64_t value = image.heads [ static_cast < size_t > ( middle ) ].item;
+
+		if ( value == item )
+			return &image.heads [ static_cast < size_t > ( middle ) ];
+
+		if ( value < item )
+			low = middle + 1;
+		else
+			high = middle - 1;
+
+	}
+
+	return nullptr;
+
+}
+
+void loader::dex_collect_heads ( dex_image& image ) {
+
+	base::list < base::list < uint8_t > > seen;
+
+	seen.resize ( image.parts.size ( ) );
+
+	for ( uint32_t p = 0; p < image.parts.size ( ); p++ )
+		seen [ p ].fill ( image.parts [ p ].class_count, 0 );
+
+	for ( const dex_method& item : image.methods ) {
+
+		base::list < uint8_t >& flags = seen [ item.part ];
+
+		if ( item.def >= flags.size ( ) || flags [ item.def ] )
+			continue;
+
+		flags [ item.def ] = 1;
+
+		dex_head& made = image.heads.emplace ( );
+
+		made.item = item.item;
+		made.part = item.part;
+		made.def = item.def;
+
+	}
+
+}
+
+bool loader::dex_load_spans ( binary& file, dex_image& image, base::list < dex_span >& spans ) {
+
+	bool shared = false;
+
+	for ( const dex_span& item : spans )
+		shared = shared || item.extent > item.size;
+
+	if ( spans.empty ( ) )
+		return false;
+
+	if ( !shared || spans.count ( ) == 1 )
+		return true;
+
+	base::list < uint8_t > made;
+
+	for ( dex_span& item : spans ) {
+
+		uint64_t at = ( made.size ( ) + 15 ) & ~15ull;
+
+		made.resize ( static_cast < size_t > ( at + item.extent ) );
+
+		for ( uint64_t k = 0; k < item.extent; k++ )
+			made [ static_cast < size_t > ( at + k ) ] = file.data [ item.offset + k ];
+
+		item.offset = at;
+
+	}
+
+	file.owned = base::move ( made );
+	file.data = file.owned.data ( );
+	file.size = file.owned.size ( );
+	image.copied = true;
+
+	return true;
+
+}
+
 void loader::dex_release ( binary& file ) {
 
 	delete file.dex;
@@ -1017,14 +1486,14 @@ void loader::dex_release ( binary& file ) {
 bool loader::dex_parse ( binary& file ) {
 
 	bool zipped = file.size > 4 && file.data [ 0 ] == 'P' && file.data [ 1 ] == 'K' && file.data [ 2 ] == 3 && file.data [ 3 ] == 4;
+	base::list < dex_span > spans;
+	base::writer kind;
+	bool contained = !zipped && dex_container_spans ( file.data, file.size, spans, kind );
 
-	if ( !zipped && !dex_header ( file.data, file.size ) )
+	if ( !zipped && !contained && !dex_any_header ( file.data, file.size ) )
 		return false;
 
 	dex_image* image = new dex_image ( );
-	base::list < uint64_t > starts;
-	base::list < uint64_t > sizes;
-	base::list < base::text > labels;
 
 	if ( zipped ) {
 
@@ -1071,7 +1540,7 @@ bool loader::dex_parse ( binary& file ) {
 
 			const jvm::zip_entry& item = entries [ static_cast < size_t > ( index ) ];
 
-			if ( !jvm::zip_extract ( file.data, file.size, item, unpacked ) || !dex_header ( unpacked.data ( ), unpacked.size ( ) ) )
+			if ( !jvm::zip_extract ( file.data, file.size, item, unpacked ) || !dex_any_header ( unpacked.data ( ), unpacked.size ( ) ) )
 				continue;
 
 			uint64_t at = ( file.owned.size ( ) + 15 ) & ~15ull;
@@ -1088,13 +1557,17 @@ bool loader::dex_parse ( binary& file ) {
 				name [ k ] = static_cast < wchar_t > ( file.data [ item.name + k ] );
 
 			name [ length ] = 0;
-			starts.push ( at );
-			sizes.push ( unpacked.size ( ) );
-			labels.push ( base::text ( name ) );
+
+			dex_span& made = spans.emplace ( );
+
+			made.offset = at;
+			made.size = dex_declared_size ( unpacked.data ( ), unpacked.size ( ) );
+			made.extent = dex_extent ( unpacked.data ( ), unpacked.size ( ) );
+			made.name.set ( name );
 
 		}
 
-		if ( starts.empty ( ) ) {
+		if ( spans.empty ( ) ) {
 
 			file.owned.clear ( );
 			delete image;
@@ -1107,13 +1580,26 @@ bool loader::dex_parse ( binary& file ) {
 		file.size = file.owned.size ( );
 		image->archive = true;
 
+	} else if ( contained ) {
+
+		if ( !dex_load_spans ( file, *image, spans ) ) {
+
+			delete image;
+
+			return false;
+
+		}
+
+		image->container.set ( kind.text ( ) );
+
 	} else {
 
-		uint32_t declared = static_cast < uint32_t > ( file.data [ 32 ] ) | ( static_cast < uint32_t > ( file.data [ 33 ] ) << 8 ) | ( static_cast < uint32_t > ( file.data [ 34 ] ) << 16 ) | ( static_cast < uint32_t > ( file.data [ 35 ] ) << 24 );
+		dex_span& made = spans.emplace ( );
 
-		starts.push ( 0 );
-		sizes.push ( declared >= 0x70 && declared <= file.size ? declared : file.size );
-		labels.push ( file.name );
+		made.offset = 0;
+		made.size = dex_declared_size ( file.data, file.size );
+		made.extent = dex_extent ( file.data, file.size );
+		made.name = file.name;
 
 	}
 
@@ -1126,8 +1612,8 @@ bool loader::dex_parse ( binary& file ) {
 	file.strings.clear ( );
 	file.labels.clear ( );
 
-	for ( int32_t i = 0; i < starts.count ( ); i++ )
-		dex_read_part ( file, *image, starts [ static_cast < size_t > ( i ) ], sizes [ static_cast < size_t > ( i ) ], labels [ static_cast < size_t > ( i ) ].get ( ), starts.count ( ) > 1 );
+	for ( const dex_span& item : spans )
+		dex_read_part ( file, *image, item.offset, item.extent, item.name.get ( ), spans.count ( ) > 1 );
 
 	if ( image->parts.empty ( ) || file.sections.empty ( ) ) {
 
@@ -1152,6 +1638,7 @@ bool loader::dex_parse ( binary& file ) {
 	}
 
 	image->methods = base::move ( unique );
+	dex_collect_heads ( *image );
 
 	for ( const dex_method& item : image->methods ) {
 
@@ -1249,18 +1736,34 @@ bool loader::dex_parse ( binary& file ) {
 	base::writer summary;
 	uint32_t strings = 0;
 	uint32_t methods = 0;
+	uint32_t compact = 0;
 	bool unchecked = false;
 
 	for ( const dex_part& part : image->parts ) {
 
 		strings += part.string_count;
 		methods += part.method_count;
+		compact += part.compact ? 1 : 0;
 		unchecked = unchecked || !part.checked;
 
 	}
 
-	summary.add ( image->archive ? L"Android package with " : L"Dalvik executable, " ).number ( image->parts.count ( ) ).add ( image->parts.count ( ) == 1 ? L" dex file, " : L" dex files, " ).grouped ( image->classes ).add ( L" classes, " ).grouped ( image->methods.count ( ) ).add ( L" methods with code, " ).grouped ( methods ).add ( L" method references, " ).grouped ( image->fields ).add ( L" fields, " ).grouped ( strings ).add ( L" strings." );
+	if ( !image->container.empty ( ) )
+		summary.add ( image->container.get ( ) ).add ( L" with " );
+	else
+		summary.add ( image->archive ? L"Android package with " : ( compact ? L"Compact Dalvik executable, " : L"Dalvik executable, " ) );
+
+	summary.number ( image->parts.count ( ) ).add ( image->parts.count ( ) == 1 ? L" dex file, " : L" dex files, " ).grouped ( image->classes ).add ( L" classes, " ).grouped ( image->methods.count ( ) ).add ( L" methods with code, " ).grouped ( methods ).add ( L" method references, " ).grouped ( image->fields ).add ( L" fields, " ).grouped ( strings ).add ( L" strings." );
 	file.notes.push ( base::text ( summary.text ( ) ) );
+
+	if ( compact && ( compact < static_cast < uint32_t > ( image->parts.count ( ) ) || !image->container.empty ( ) || image->archive ) ) {
+
+		base::writer extra;
+
+		extra.number ( compact ).add ( compact == 1 ? L" of them is compact dex." : L" of them are compact dex." );
+		file.notes.push ( base::text ( extra.text ( ) ) );
+
+	}
 
 	if ( unchecked )
 		file.notes.push ( base::text ( L"A dex checksum doesn't match its contents." ) );

@@ -1,6 +1,10 @@
 #include "dalvik/tests/tests.h"
 #include "dalvik/decoder/decoder.h"
 #include "dalvik/printer/printer.h"
+#include "loader/dex/dex.h"
+#include "loader/dexdebug/dexdebug.h"
+#include "loader/dexvalues/dexvalues.h"
+#include "loader/dexcontainer/dexcontainer.h"
 #include "base/strings/strings.h"
 
 const dalvik::text_case dalvik::text_cases [ ] = {
@@ -187,6 +191,13 @@ int32_t dalvik::self_test ( wchar_t* report, int32_t room ) {
 
 	}
 
+	case_tally tally;
+
+	tally.out = &out;
+	dex_tests ( tally );
+	passed += tally.passed;
+	failures += tally.failures;
+
 	out.put ( L"dalvik: " );
 	put_decimal ( out, static_cast < uint64_t > ( passed ) );
 	out.put ( L" passed, " );
@@ -194,5 +205,196 @@ int32_t dalvik::self_test ( wchar_t* report, int32_t room ) {
 	out.put ( L" failed\n" );
 
 	return failures;
+
+}
+
+const uint8_t dalvik::mutf8_bytes [ 19 ] = { 0x41, 0xC3, 0xA9, 0xE2, 0x9C, 0x93, 0xED, 0xA0, 0xBD, 0xED, 0xB8, 0x80, 0xC0, 0x80, 0xF0, 0x9F, 0x98, 0x80, 0xC3 };
+
+const uint16_t dalvik::mutf8_units [ 9 ] = { 0x41, 0xE9, 0x2713, 0xD83D, 0xDE00, 0x0000, 0xD83D, 0xDE00, 0xFFFD };
+
+const uint8_t dalvik::value_bytes [ 28 ] = { 0x04, 0x2A, 0x24, 0xFE, 0xFF, 0x30, 0xC0, 0x3F, 0x31, 0x02, 0xC0, 0x3F, 0x1E, 0x1C, 0x02, 0x00, 0x05, 0x00, 0xFB, 0x86, 0x89, 0x67, 0x45, 0x23, 0x01, 0x23, 0x36, 0x04 };
+
+const wchar_t* const dalvik::value_texts [ 9 ] = { L"0x2a", L"-0x2", L"1.5f", L"-2.25", L"true", L"null", L"{ 0x5t, -0x5t }", L"0x123456789L", L"'\x0436'" };
+
+const uint8_t dalvik::debug_bytes [ 18 ] = { 0x00, 0x0A, 0x00, 0x07, 0x0E, 0x03, 0x01, 0x00, 0x00, 0x01, 0x03, 0x05, 0x01, 0x1F, 0x06, 0x01, 0x08, 0x00 };
+
+const uint8_t dalvik::compact_code [ 16 ] = { 0x00, 0x00, 0x10, 0x00, 0x10, 0x22, 0x61, 0x00, 0x0E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+const uint8_t dalvik::compact_table [ 32 ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x00, 0x0A, 0x05, 0x10, 0x00, 0x04, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00 };
+
+void dalvik::case_tally::check ( bool ok, const wchar_t* what ) {
+
+	if ( ok ) {
+
+		passed++;
+
+		return;
+
+	}
+
+	failures++;
+	out->put ( L"dex fail: " );
+	out->put ( what );
+	out->put ( L"\n" );
+
+}
+
+void dalvik::put32 ( uint8_t* at, uint32_t value ) {
+
+	for ( int32_t k = 0; k < 4; k++ )
+		at [ k ] = static_cast < uint8_t > ( value >> ( k * 8 ) );
+
+}
+
+void dalvik::fake_dex ( uint8_t* at ) {
+
+	const char* magic = "dex\n035";
+
+	for ( int32_t k = 0; k < 0x70; k++ )
+		at [ k ] = 0;
+
+	for ( int32_t k = 0; k < 7; k++ )
+		at [ k ] = static_cast < uint8_t > ( magic [ k ] );
+
+	put32 ( at + 32, 0x70 );
+	put32 ( at + 36, 0x70 );
+	put32 ( at + 40, 0x12345678 );
+
+}
+
+void dalvik::dex_tests ( case_tally& tally ) {
+
+	uint16_t units [ 16 ];
+	int32_t count = loader::dex_mutf8_units ( mutf8_bytes, sizeof ( mutf8_bytes ), units, 16 );
+	bool same = count == 9;
+
+	for ( int32_t k = 0; same && k < 9; k++ )
+		same = units [ k ] == mutf8_units [ k ];
+
+	tally.check ( same, L"mutf8 units" );
+
+	base::writer text;
+	uint16_t lone [ 3 ] = { 0x61, 0xD800, 0x62 };
+
+	loader::dex_put_units ( text, units, count, true );
+	tally.check ( base::same_text ( text.text ( ), L"A\x00E9\x2713\xD83D\xDE00\\u0000\xD83D\xDE00\xFFFD" ), L"mutf8 quoted" );
+	text.clear ( );
+	loader::dex_put_units ( text, lone, 3, true );
+	tally.check ( base::same_text ( text.text ( ), L"a\\ud800b" ), L"lone surrogate escaped" );
+
+	loader::dex_part part;
+
+	part.data = value_bytes;
+	part.size = sizeof ( value_bytes );
+
+	loader::dex_cursor r;
+
+	r.data = value_bytes;
+	r.size = sizeof ( value_bytes );
+
+	for ( int32_t k = 0; k < 9; k++ ) {
+
+		loader::dex_value value;
+
+		text.clear ( );
+
+		bool read = loader::dex_value_read ( part, r, value, 0 );
+
+		if ( read )
+			loader::dex_value_text ( part, value, text, 0 );
+
+		tally.check ( read && base::same_text ( text.text ( ), value_texts [ k ] ), value_texts [ k ] );
+
+	}
+
+	tally.check ( r.at == sizeof ( value_bytes ) && !r.failed, L"values consumed" );
+
+	loader::dex_part debug_part;
+	loader::dex_debug info;
+
+	debug_part.data = debug_bytes;
+	debug_part.size = sizeof ( debug_bytes );
+
+	bool decoded = loader::dex_debug_read ( debug_part, 0, 1, 2, 0, true, 8, info );
+
+	tally.check ( decoded && info.line_start == 10 && info.positions.count ( ) == 2 && info.positions [ 0 ].address == 0 && info.positions [ 0 ].line == 10 && info.positions [ 1 ].address == 4 && info.positions [ 1 ].line == 12, L"debug positions" );
+	tally.check ( info.locals.count ( ) == 2 && info.locals [ 0 ].reg == 1 && info.locals [ 0 ].start == 0 && info.locals [ 0 ].end == 3 && info.locals [ 1 ].start == 4 && info.locals [ 1 ].end == 8 && info.locals [ 1 ].kind == loader::dex_local_kind::RESTART, L"debug local ranges" );
+	tally.check ( info.events.count ( ) == 7 && info.events [ 0 ].kind == loader::dex_event_kind::PROLOGUE && info.events [ 2 ].kind == loader::dex_event_kind::START && info.events [ 3 ].kind == loader::dex_event_kind::END && info.events [ 3 ].address == 3 && info.events [ 6 ].kind == loader::dex_event_kind::EPILOGUE, L"debug events" );
+	tally.check ( loader::dex_debug_line ( info, 3 ) == 10 && loader::dex_debug_line ( info, 5 ) == 12 && loader::dex_debug_local ( info, 1, 2 ) && !loader::dex_debug_local ( info, 1, 3 ), L"debug lookups" );
+
+	loader::dex_part compact;
+	loader::dex_code shape;
+
+	compact.data = compact_code;
+	compact.size = sizeof ( compact_code );
+	compact.compact = true;
+
+	bool coded = loader::dex_code_read ( compact, 4, shape );
+
+	tally.check ( coded && shape.item == 2 && shape.insns == 8 && shape.registers == 20 && shape.ins == 2 && shape.outs == 1 && shape.tries == 0 && shape.units == 3 && shape.try_items == 16, L"compact code item" );
+
+	loader::dex_part table;
+
+	table.data = compact_table;
+	table.size = sizeof ( compact_table );
+	table.compact = true;
+	table.method_count = 20;
+	table.debug_pos = 0x10;
+	table.debug_table = 8;
+	table.debug_base = 0x40;
+	tally.check ( loader::dex_compact_debug ( table, 1 ) == 0x45 && loader::dex_compact_debug ( table, 3 ) == 0x55 && loader::dex_compact_debug ( table, 0 ) == 0 && loader::dex_compact_debug ( table, 18 ) == 0x60 && loader::dex_compact_debug ( table, 17 ) == 0, L"compact debug table" );
+
+	uint8_t box [ 320 ];
+
+	for ( int32_t k = 0; k < 320; k++ )
+		box [ k ] = 0;
+
+	const char* old_magic = "vdex021";
+	const char* new_magic = "vdex027";
+
+	for ( int32_t k = 0; k < 7; k++ )
+		box [ k ] = static_cast < uint8_t > ( old_magic [ k ] );
+
+	box [ 8 ] = '0';
+	box [ 9 ] = '0';
+	box [ 10 ] = '2';
+	put32 ( box + 12, 2 );
+	put32 ( box + 36, 232 );
+	fake_dex ( box + 52 );
+	fake_dex ( box + 168 );
+
+	base::list < loader::dex_span > spans;
+	base::writer kind;
+
+	tally.check ( loader::dex_vdex_spans ( box, 280, spans, kind ) && spans.count ( ) == 2 && spans [ 0 ].offset == 52 && spans [ 1 ].offset == 168 && spans [ 1 ].size == 0x70, L"vdex 021 spans" );
+
+	for ( int32_t k = 0; k < 320; k++ )
+		box [ k ] = 0;
+
+	for ( int32_t k = 0; k < 7; k++ )
+		box [ k ] = static_cast < uint8_t > ( new_magic [ k ] );
+
+	put32 ( box + 8, 4 );
+	put32 ( box + 12, 0 );
+	put32 ( box + 16, 60 );
+	put32 ( box + 20, 8 );
+	put32 ( box + 24, 1 );
+	put32 ( box + 28, 68 );
+	put32 ( box + 32, 224 );
+	put32 ( box + 36, 2 );
+	put32 ( box + 48, 3 );
+	fake_dex ( box + 68 );
+	fake_dex ( box + 180 );
+	spans.clear ( );
+	kind.clear ( );
+	tally.check ( loader::dex_vdex_spans ( box, 292, spans, kind ) && spans.count ( ) == 2 && spans [ 0 ].offset == 68 && spans [ 1 ].offset == 180 && base::same_text ( kind.text ( ), L"vdex 027 container" ), L"vdex 027 spans" );
+
+	for ( int32_t k = 0; k < 320; k++ )
+		box [ k ] = 0;
+
+	fake_dex ( box + 40 );
+	spans.clear ( );
+	loader::dex_carve ( box, 320, 0, 320, spans );
+	tally.check ( spans.count ( ) == 1 && spans [ 0 ].offset == 40, L"carved dex" );
 
 }

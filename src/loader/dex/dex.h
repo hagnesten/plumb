@@ -32,6 +32,15 @@ namespace loader {
 		uint32_t handle_count = 0;
 		uint32_t handles = 0;
 		uint32_t map = 0;
+		uint64_t data_base = 0;
+		uint32_t data_size = 0;
+		uint32_t features = 0;
+		uint32_t debug_pos = 0;
+		uint32_t debug_table = 0;
+		uint32_t debug_base = 0;
+		uint32_t owned_begin = 0;
+		uint32_t owned_end = 0;
+		bool compact = false;
 		bool checked = false;
 
 	};
@@ -45,10 +54,43 @@ namespace loader {
 		uint32_t part = 0;
 		uint32_t method = 0;
 		uint32_t access = 0;
+		uint32_t debug = 0;
+		uint32_t def = 0;
 		uint16_t registers = 0;
 		uint16_t ins = 0;
 		uint16_t outs = 0;
 		uint16_t tries = 0;
+
+	};
+
+	struct dex_code {
+
+		uint64_t item = 0;
+		uint64_t insns = 0;
+		uint64_t try_items = 0;
+		uint32_t units = 0;
+		uint32_t debug = 0;
+		uint16_t registers = 0;
+		uint16_t ins = 0;
+		uint16_t outs = 0;
+		uint16_t tries = 0;
+
+	};
+
+	struct dex_head {
+
+		uint64_t item = 0;
+		uint32_t part = 0;
+		uint32_t def = 0;
+
+	};
+
+	struct dex_span {
+
+		uint64_t offset = 0;
+		uint64_t size = 0;
+		uint64_t extent = 0;
+		base::text name;
 
 	};
 
@@ -72,9 +114,12 @@ namespace loader {
 		base::list < dex_part > parts;
 		base::list < dex_method > methods;
 		base::list < dex_key > keys;
+		base::list < dex_head > heads;
+		base::text container;
 		uint32_t classes = 0;
 		uint32_t fields = 0;
 		bool archive = false;
+		bool copied = false;
 
 	};
 
@@ -106,7 +151,39 @@ namespace loader {
 
 	void dex_add_label ( binary& file, uint64_t address, const base::writer& text );
 
-	uint64_t dex_method_tail ( const binary& file, const dex_part& part, uint64_t code, uint32_t units, uint32_t tries, uint64_t end );
+	uint64_t dex_method_tail ( const dex_part& part, uint64_t try_items, uint32_t tries, uint64_t end );
+
+	uint64_t dex_data ( const dex_part& part, uint32_t offset );
+
+	bool dex_code_read ( const dex_part& part, uint32_t offset, dex_code& out );
+
+	int32_t dex_mutf8_next ( const uint8_t* bytes, uint64_t length, uint64_t& at, uint16_t* units );
+
+	int32_t dex_mutf8_units ( const uint8_t* bytes, uint64_t length, uint16_t* out, int32_t room );
+
+	void dex_put_units ( base::writer& out, const uint16_t* units, int32_t count, bool quoted );
+
+	bool dex_string_chars ( const binary& file, const found_string& item, wchar_t* out, int32_t room );
+
+	uint32_t dex_read32 ( const uint8_t* data );
+
+	uint32_t dex_checksum ( const dex_part& part );
+
+	bool dex_compact_header ( const uint8_t* data, uint64_t size );
+
+	bool dex_any_header ( const uint8_t* data, uint64_t size );
+
+	uint64_t dex_declared_size ( const uint8_t* data, uint64_t size );
+
+	uint64_t dex_extent ( const uint8_t* data, uint64_t size );
+
+	int32_t dex_method_index ( const dex_image& image, uint64_t address );
+
+	const dex_head* dex_head_at ( const dex_image& image, uint64_t item );
+
+	void dex_collect_heads ( dex_image& image );
+
+	bool dex_load_spans ( binary& file, dex_image& image, base::list < dex_span >& spans );
 
 	void dex_read_regions ( binary& file, dex_part& part, bool prefixed );
 

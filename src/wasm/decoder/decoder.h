@@ -38,6 +38,15 @@ namespace wasm {
 		TAG,
 		TRY_TABLE,
 		FENCE,
+		TYPEDEF,
+		TYPE_FIELD,
+		TYPE_COUNT,
+		TYPE_DATA,
+		TYPE_ELEM,
+		TWO_TYPES,
+		REF_TYPE,
+		CAST_BRANCH,
+		STRING,
 
 	};
 
@@ -64,6 +73,12 @@ namespace wasm {
 	bool read_block ( const uint8_t* bytes, uint64_t size, uint64_t& at, operand& out );
 
 	bool read_value_type ( const uint8_t* bytes, uint64_t size, uint64_t& at, int64_t& value );
+
+	bool read_typed ( const uint8_t* bytes, uint64_t size, uint64_t& at, int64_t& value, int64_t& heap );
+
+	bool read_heap ( const uint8_t* bytes, uint64_t size, uint64_t& at, operand& out, bool nullable );
+
+	bool structured ( role kind );
 
 	bool decode ( const uint8_t* bytes, size_t size, uint64_t address, instruction& out );
 

@@ -67,6 +67,18 @@ const char* wasm::value_name ( int64_t code ) {
 		case -0x17:
 			return "exnref";
 
+		case -0x19:
+			return "stringref";
+
+		case -0x1A:
+			return "stringview_wtf8";
+
+		case -0x1E:
+			return "stringview_wtf16";
+
+		case -0x1F:
+			return "stringview_iter";
+
 		case -0x40:
 			return "";
 
