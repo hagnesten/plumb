@@ -103,7 +103,8 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Run to cursor", L"F4" },
 	{ L"Hardware breakpoint", L"Alt+F2" },
 	{ L"Process command line", L"" },
-	{ L"Undo history", L"Ctrl+H" }
+	{ L"Undo history", L"Ctrl+H" },
+	{ L"Memory view and scanner", L"Ctrl+5" }
 };
 
 const wchar_t* ui::command_label ( command action ) {
@@ -202,7 +203,10 @@ bool ui::app::enabled ( command action ) const {
 			return analyzed && db->is_start ( now->cursor_address );
 
 		case command::DEBUG_ATTACH:
-			return has && !debugger::active ( ) && ( file.type == loader::format::PE32 || file.type == loader::format::PE64 );
+			return has && !debugger::active ( ) && debuggable ( );
+
+		case command::VIEW_MEMORY:
+			return has;
 
 		case command::DEBUG_DETACH:
 			return debugger::active ( ) && debug_state.attached;
@@ -222,7 +226,7 @@ bool ui::app::enabled ( command action ) const {
 		}
 
 		case command::DEBUG_COMMAND_LINE:
-			return has && ( file.type == loader::format::PE32 || file.type == loader::format::PE64 );
+			return has && debuggable ( );
 
 		case command::NUMBER_RADIX:
 		case command::NUMBER_CHAR:
@@ -423,6 +427,16 @@ void ui::app::run ( command action ) {
 		}
 
 		case command::GO_ADDRESS:
+
+			if ( showing == view::MEMORY ) {
+
+				open_prompt ( command::VIEW_MEMORY, memory_base );
+				set_prompt_text ( base::writer ( ).hex ( memory_base ).text ( ) );
+
+				break;
+
+			}
+
 			palette_open = true;
 			palette_address = true;
 			palette_field = field ( );
@@ -517,6 +531,10 @@ void ui::app::run ( command action ) {
 
 		case command::VIEW_HEADERS:
 			open_document ( view::HEADERS, focused_pane, now->cursor_address );
+			break;
+
+		case command::VIEW_MEMORY:
+			open_document ( view::MEMORY, focused_pane, now->cursor_address );
 			break;
 
 		case command::VIEW_PSEUDOCODE:

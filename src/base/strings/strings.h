@@ -41,6 +41,115 @@ namespace base {
 
 	}
 
+	inline bool parse_integer ( const wchar_t* text, int64_t& out ) {
+
+		while ( *text == L' ' )
+			text++;
+
+		bool negative = *text == L'-';
+
+		if ( negative )
+			text++;
+
+		bool hex = text [ 0 ] == L'0' && ( text [ 1 ] == L'x' || text [ 1 ] == L'X' );
+
+		if ( hex )
+			text += 2;
+
+		uint64_t value = 0;
+		bool any = false;
+
+		for ( ; *text; text++ ) {
+
+			wchar_t c = *text;
+			uint32_t digit = c >= L'0' && c <= L'9' ? static_cast < uint32_t > ( c - L'0' ) : ( hex && c >= L'a' && c <= L'f' ? static_cast < uint32_t > ( c - L'a' + 10 ) : ( hex && c >= L'A' && c <= L'F' ? static_cast < uint32_t > ( c - L'A' + 10 ) : 99 ) );
+
+			if ( digit == 99 ) {
+
+				if ( c == L' ' )
+					break;
+
+				return false;
+
+			}
+
+			value = value * ( hex ? 16 : 10 ) + digit;
+			any = true;
+
+		}
+
+		out = negative ? -static_cast < int64_t > ( value ) : static_cast < int64_t > ( value );
+
+		return any;
+
+	}
+
+	inline bool parse_real ( const wchar_t* text, double& out ) {
+
+		while ( *text == L' ' )
+			text++;
+
+		bool negative = *text == L'-';
+
+		if ( negative || *text == L'+' )
+			text++;
+
+		double value = 0.0;
+		bool any = false;
+
+		while ( *text >= L'0' && *text <= L'9' ) {
+
+			value = value * 10.0 + static_cast < double > ( *text - L'0' );
+			any = true;
+			text++;
+
+		}
+
+		if ( *text == L'.' ) {
+
+			double scale = 0.1;
+
+			text++;
+
+			while ( *text >= L'0' && *text <= L'9' ) {
+
+				value += static_cast < double > ( *text - L'0' ) * scale;
+				scale *= 0.1;
+				any = true;
+				text++;
+
+			}
+
+		}
+
+		if ( any && ( *text == L'e' || *text == L'E' ) ) {
+
+			text++;
+
+			bool down = *text == L'-';
+
+			if ( down || *text == L'+' )
+				text++;
+
+			int32_t power = 0;
+
+			while ( *text >= L'0' && *text <= L'9' && power < 400 )
+				power = power * 10 + ( *text++ - L'0' );
+
+			for ( int32_t i = 0; i < power; i++ )
+				value = down ? value / 10.0 : value * 10.0;
+
+		}
+
+		while ( *text == L' ' )
+			text++;
+
+		out = negative ? -value : value;
+
+		return any && !*text;
+
+	}
+
 	inline bool ends_with_folded ( const wchar_t* text, const wchar_t* suffix ) {
 
 		int32_t length = text_length ( text );

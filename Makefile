@@ -191,11 +191,13 @@ SOURCES = \
 	src/ui/tools/search/compare/compare.cpp \
 	src/ui/tools/search/library/library.cpp \
 	src/ui/tools/search/query/query.cpp \
+	src/ui/tools/search/scanner/scanner.cpp \
 	src/ui/views/calls/calls.cpp \
 	src/ui/views/disassembly/disassembly.cpp \
 	src/ui/views/graph/graph.cpp \
 	src/ui/views/headers/headers.cpp \
 	src/ui/views/hex/hex.cpp \
+	src/ui/views/memory/memory.cpp \
 	src/ui/views/pseudocode/pseudocode.cpp \
 	src/ui/views/tabs/tabs.cpp \
 	src/x86/assembler/assembler.cpp \

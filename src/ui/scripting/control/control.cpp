@@ -31,7 +31,7 @@ const ui::script_setting ui::script_settings [ ] = {
 
 };
 
-const wchar_t* ui::view_words [ ] = { L"listing", L"graph", L"c", L"hex", L"headers", L"calls" };
+const wchar_t* ui::view_words [ ] = { L"listing", L"graph", L"c", L"hex", L"headers", L"calls", L"memory" };
 
 const wchar_t* ui::state_word ( debugger::status value ) {
 
@@ -782,7 +782,7 @@ bool ui::app::script_control ( script_context& call ) {
 
 		int32_t index = static_cast < int32_t > ( showing );
 
-		if ( index >= 0 && index < 6 )
+		if ( index >= 0 && index < static_cast < int32_t > ( view::COUNT ) )
 			call.give_text ( view_words [ index ] );
 
 		return true;
@@ -798,7 +798,7 @@ bool ui::app::script_control ( script_context& call ) {
 
 		int32_t found = -1;
 
-		for ( int32_t i = 0; i < 6; i++ ) {
+		for ( int32_t i = 0; i < static_cast < int32_t > ( view::COUNT ); i++ ) {
 
 			if ( base::compare_folded ( view_words [ i ], wanted ) == 0 )
 				found = i;
@@ -809,7 +809,7 @@ bool ui::app::script_control ( script_context& call ) {
 			found = 2;
 
 		if ( found < 0 )
-			return call.fail ( L"Views are \"listing\", \"graph\", \"c\", \"hex\", \"headers\" and \"calls\"." );
+			return call.fail ( L"Views are \"listing\", \"graph\", \"c\", \"hex\", \"headers\", \"calls\" and \"memory\"." );
 
 		view kind = static_cast < view > ( found );
 
@@ -833,6 +833,8 @@ bool ui::app::script_control ( script_context& call ) {
 			action = command::VIEW_HEADERS;
 		else if ( kind == view::CALLS )
 			action = command::VIEW_CALLS;
+		else if ( kind == view::MEMORY )
+			action = command::VIEW_MEMORY;
 
 		if ( !enabled ( action ) ) {
 

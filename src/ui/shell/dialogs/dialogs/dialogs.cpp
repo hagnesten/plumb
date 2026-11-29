@@ -162,6 +162,8 @@ void ui::app::draw_prompt ( ) {
 		title = file.dll ? L"Host process for this DLL" : L"Process arguments";
 	else if ( prompt_action == command::OPEN )
 		title = L"Open a binary";
+	else if ( prompt_action == command::VIEW_MEMORY )
+		title = L"Go to memory address";
 	else if ( prompt_action == command::COMPARE_FILE )
 		title = L"Compare with another build";
 	else if ( prompt_action == command::RUN_SCRIPT )

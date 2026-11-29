@@ -76,6 +76,7 @@ namespace ui {
 		HEX,
 		HEADERS,
 		CALLS,
+		MEMORY,
 		COUNT,
 
 	};
@@ -247,6 +248,7 @@ namespace ui {
 		DEBUG_HARDWARE,
 		DEBUG_COMMAND_LINE,
 		UNDO_HISTORY,
+		VIEW_MEMORY,
 		COUNT,
 
 	};
@@ -484,6 +486,32 @@ namespace ui {
 
 		base::text name;
 		base::list < user_field > fields;
+
+	};
+
+	enum class memory_kind : uint8_t {
+
+		HEX,
+		INT32,
+		FLOAT,
+		DOUBLE,
+		POINTER,
+		TEXT,
+
+	};
+
+	struct memory_override {
+
+		uint64_t address = 0;
+		memory_kind kind = memory_kind::HEX;
+
+	};
+
+	struct scan_hit {
+
+		uint64_t address = 0;
+		uint64_t value = 0;
+		uint64_t previous = 0;
 
 	};
 
@@ -1237,6 +1265,21 @@ namespace ui {
 
 		scroller inspector_scroll;
 		scroller output_scroll;
+		uint64_t memory_base = 0;
+		base::list < uint64_t > memory_history;
+		base::list < memory_override > memory_overrides;
+		base::list < debugger::module_info > memory_modules;
+		int32_t memory_cursor = 0;
+		int32_t memory_struct = -1;
+		scroller memory_scroll;
+		field scan_field;
+		int32_t scan_kind = 0;
+		int32_t scan_rule = 0;
+		base::list < scan_hit > scan_hits;
+		uint64_t scan_total = 0;
+		bool scan_started = false;
+		scroller scan_scroll;
+		base::text scan_status;
 
 		base::list < log_line > output;
 		bool output_focused = false;
@@ -1424,6 +1467,32 @@ namespace ui {
 		void draw_pseudocode ( math::rect area );
 
 		void draw_hex ( math::rect area );
+
+		void draw_memory ( math::rect area );
+
+		bool memory_key ( uint32_t code );
+
+		void memory_go ( uint64_t address, bool remember );
+
+		bool memory_back ( );
+
+		memory_kind kind_at ( uint64_t address ) const;
+
+		void set_memory_kind ( memory_kind kind );
+
+		uint64_t memory_row_address ( int32_t row, int32_t& size, const user_field*& field ) const;
+
+		int32_t memory_rows ( ) const;
+
+		void describe_pointer ( uint64_t value, base::writer& out ) const;
+
+		void draw_scanner ( math::rect area );
+
+		void scan_memory ( bool first );
+
+		bool scan_value ( uint64_t& bits, int32_t& size ) const;
+
+		bool scan_matches ( const uint8_t* now_bytes, uint64_t previous, uint64_t wanted, int32_t size ) const;
 
 		void draw_headers ( math::rect area );
 

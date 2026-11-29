@@ -569,6 +569,51 @@ void ui::app::apply_prompt ( ) {
 	focus_id = 0;
 	focused_field = nullptr;
 
+	if ( prompt_action == command::VIEW_MEMORY ) {
+
+		uint64_t target = 0;
+		const wchar_t* at = text;
+		bool parsed = false;
+
+		if ( at [ 0 ] == L'0' && ( at [ 1 ] == L'x' || at [ 1 ] == L'X' ) )
+			at += 2;
+
+		for ( ; *at; at++ ) {
+
+			wchar_t c = *at;
+			uint32_t digit = c >= L'0' && c <= L'9' ? static_cast < uint32_t > ( c - L'0' ) : ( c >= L'a' && c <= L'f' ? static_cast < uint32_t > ( c - L'a' + 10 ) : ( c >= L'A' && c <= L'F' ? static_cast < uint32_t > ( c - L'A' + 10 ) : 99 ) );
+
+			if ( digit > 15 ) {
+
+				parsed = false;
+
+				break;
+
+			}
+
+			target = target * 16 + digit;
+			parsed = true;
+
+		}
+
+		uint64_t named = 0;
+
+		if ( !parsed && parse_address ( text, named ) ) {
+
+			target = debug_state.image_base ? named - file.base + debug_state.image_base : named;
+			parsed = true;
+
+		}
+
+		if ( parsed )
+			memory_go ( target, true );
+		else
+			log ( log_kind::WARN, L"Type an address in hex or a name." );
+
+		return;
+
+	}
+
 	if ( prompt_action == command::OPEN || prompt_action == command::COMPARE_FILE || prompt_action == command::RUN_SCRIPT ) {
 
 		prompt_matches.set ( L"" );

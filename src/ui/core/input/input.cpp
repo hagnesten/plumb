@@ -543,6 +543,10 @@ void ui::app::handle_keys ( ) {
 					run ( command::VIEW_CALLS );
 					break;
 
+				case '5':
+					run ( command::VIEW_MEMORY );
+					break;
+
 				case keys::OEM_5:
 					run ( command::SPLIT );
 					break;
@@ -607,6 +611,9 @@ void ui::app::handle_keys ( ) {
 		}
 
 		if ( focused_field )
+			continue;
+
+		if ( showing == view::MEMORY && !key_control && !key_alt && memory_key ( code ) )
 			continue;
 
 		if ( showing == view::HEX && file.size && !key_control && !key_alt ) {

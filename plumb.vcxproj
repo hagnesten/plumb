@@ -128,6 +128,7 @@
     <ClCompile Include="src\debugger\events\stepping\stepping.cpp" />
     <ClCompile Include="src\debugger\target\memory\memory.cpp" />
     <ClCompile Include="src\debugger\target\modules\modules.cpp" />
+    <ClCompile Include="src\debugger\target\regions\regions.cpp" />
     <ClCompile Include="src\debugger\target\registers\registers.cpp" />
     <ClCompile Include="src\debugger\traps\breakpoints\breakpoints.cpp" />
     <ClCompile Include="src\debugger\traps\conditions\conditions.cpp" />
@@ -276,12 +277,14 @@
     <ClCompile Include="src\ui\tools\search\compare\compare.cpp" />
     <ClCompile Include="src\ui\tools\search\library\library.cpp" />
     <ClCompile Include="src\ui\tools\search\query\query.cpp" />
+    <ClCompile Include="src\ui\tools\search\scanner\scanner.cpp" />
     <ClCompile Include="src\ui\tools\prompts\prompts.cpp" />
     <ClCompile Include="src\ui\views\calls\calls.cpp" />
     <ClCompile Include="src\ui\views\disassembly\disassembly.cpp" />
     <ClCompile Include="src\ui\views\graph\graph.cpp" />
     <ClCompile Include="src\ui\views\headers\headers.cpp" />
     <ClCompile Include="src\ui\views\hex\hex.cpp" />
+    <ClCompile Include="src\ui\views\memory\memory.cpp" />
     <ClCompile Include="src\ui\views\pseudocode\pseudocode.cpp" />
     <ClCompile Include="src\ui\views\tabs\tabs.cpp" />
     <ClCompile Include="src\x86\assembler\assembler.cpp" />
@@ -297,6 +300,7 @@
     <ClInclude Include="src\ui\views\tabs\tabs.h" />
     <ClInclude Include="src\ui\views\pseudocode\pseudocode.h" />
     <ClInclude Include="src\ui\views\hex\hex.h" />
+    <ClInclude Include="src\ui\views\memory\memory.h" />
     <ClInclude Include="src\ui\views\headers\headers.h" />
     <ClInclude Include="src\ui\views\graph\graph.h" />
     <ClInclude Include="src\ui\views\disassembly\disassembly.h" />
@@ -304,6 +308,7 @@
     <ClInclude Include="src\ui\tools\mcp\mcp.h" />
     <ClInclude Include="src\ui\tools\prompts\prompts.h" />
     <ClInclude Include="src\ui\tools\search\query\query.h" />
+    <ClInclude Include="src\ui\tools\search\scanner\scanner.h" />
     <ClInclude Include="src\ui\tools\search\library\library.h" />
     <ClInclude Include="src\ui\tools\search\compare\compare.h" />
     <ClInclude Include="src\ui\tools\editing\patching\patching.h" />
@@ -426,6 +431,7 @@
     <ClInclude Include="src\debugger\events\stepping\stepping.h" />
     <ClInclude Include="src\debugger\target\memory\memory.h" />
     <ClInclude Include="src\debugger\target\modules\modules.h" />
+    <ClInclude Include="src\debugger\target\regions\regions.h" />
     <ClInclude Include="src\debugger\target\registers\registers.h" />
     <ClInclude Include="src\debugger\traps\breakpoints\breakpoints.h" />
     <ClInclude Include="src\debugger\traps\conditions\conditions.h" />

@@ -301,6 +301,9 @@
     <Filter Include="src\debugger\target\modules">
       <UniqueIdentifier>{EEF3855F-04A8-E0F0-A0D8-3CC750F6A852}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\debugger\target\regions">
+      <UniqueIdentifier>{9B3D5F17-2E8C-4A61-B7D4-0C6E1F8A2B93}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\debugger\target\registers">
       <UniqueIdentifier>{3BEEB181-BB63-07E5-CB0A-B4A2A823B226}</UniqueIdentifier>
     </Filter>
@@ -826,6 +829,9 @@
     <Filter Include="src\ui\tools\search\query">
       <UniqueIdentifier>{E042622C-0CB5-B561-FAAB-28D411FA7E42}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\tools\search\scanner">
+      <UniqueIdentifier>{2F6A8C41-D95E-4B07-83A2-6E1C4D9B7F05}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\views">
       <UniqueIdentifier>{67C271DA-6548-062E-E3DB-57682D0D2340}</UniqueIdentifier>
     </Filter>
@@ -843,6 +849,9 @@
     </Filter>
     <Filter Include="src\ui\views\hex">
       <UniqueIdentifier>{EBA5A1FB-C332-383A-2F09-1E52EC7FFB5D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\memory">
+      <UniqueIdentifier>{C71E4A92-3B5D-4F8E-A016-9D2B7E5C3A48}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ui\views\pseudocode">
       <UniqueIdentifier>{CA3790F7-CF84-72C8-847F-43DC9F1067A2}</UniqueIdentifier>
@@ -1103,6 +1112,9 @@
     </ClCompile>
     <ClCompile Include="src\debugger\target\modules\modules.cpp">
       <Filter>src\debugger\target\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\target\regions\regions.cpp">
+      <Filter>src\debugger\target\regions</Filter>
     </ClCompile>
     <ClCompile Include="src\debugger\target\registers\registers.cpp">
       <Filter>src\debugger\target\registers</Filter>
@@ -1515,6 +1527,9 @@
     <ClCompile Include="src\ui\tools\search\query\query.cpp">
       <Filter>src\ui\tools\search\query</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\tools\search\scanner\scanner.cpp">
+      <Filter>src\ui\tools\search\scanner</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\views\calls\calls.cpp">
       <Filter>src\ui\views\calls</Filter>
     </ClCompile>
@@ -1529,6 +1544,9 @@
     </ClCompile>
     <ClCompile Include="src\ui\views\hex\hex.cpp">
       <Filter>src\ui\views\hex</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\memory\memory.cpp">
+      <Filter>src\ui\views\memory</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\views\pseudocode\pseudocode.cpp">
       <Filter>src\ui\views\pseudocode</Filter>
@@ -1813,6 +1831,9 @@
     </ClInclude>
     <ClInclude Include="src\debugger\target\modules\modules.h">
       <Filter>src\debugger\target\modules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\target\regions\regions.h">
+      <Filter>src\debugger\target\regions</Filter>
     </ClInclude>
     <ClInclude Include="src\debugger\target\registers\registers.h">
       <Filter>src\debugger\target\registers</Filter>
@@ -2264,6 +2285,9 @@
     <ClInclude Include="src\ui\tools\search\query\query.h">
       <Filter>src\ui\tools\search\query</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\tools\search\scanner\scanner.h">
+      <Filter>src\ui\tools\search\scanner</Filter>
+    </ClInclude>
     <ClInclude Include="src\ui\views\calls\calls.h">
       <Filter>src\ui\views\calls</Filter>
     </ClInclude>
@@ -2278,6 +2302,9 @@
     </ClInclude>
     <ClInclude Include="src\ui\views\hex\hex.h">
       <Filter>src\ui\views\hex</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\memory\memory.h">
+      <Filter>src\ui\views\memory</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\views\pseudocode\pseudocode.h">
       <Filter>src\ui\views\pseudocode</Filter>

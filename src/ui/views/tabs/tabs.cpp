@@ -3,7 +3,7 @@
 #include "ui/style/icons/icons.h"
 #include "ui/style/format/format.h"
 
-const wchar_t* ui::view_titles [ static_cast < int32_t > ( view::COUNT ) ] = { L"Disassembly", L"Graph", L"C", L"Hex", L"Headers", L"Calls" };
+const wchar_t* ui::view_titles [ static_cast < int32_t > ( view::COUNT ) ] = { L"Disassembly", L"Graph", L"C", L"Hex", L"Headers", L"Calls", L"Memory" };
 
 const uint32_t ui::view_glyphs [ static_cast < int32_t > ( view::COUNT ) ] = { icons::CODE, icons::BRANCH, icons::FORM, icons::CHIP, icons::INFO, icons::LAYERS };
 
@@ -281,6 +281,10 @@ void ui::app::draw_document ( int32_t index ) {
 
 		case view::CALLS:
 			draw_calls ( item.body );
+			break;
+
+		case view::MEMORY:
+			draw_memory ( item.body );
 			break;
 
 		default:
