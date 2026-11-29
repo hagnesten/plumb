@@ -125,6 +125,11 @@ bool host::capture_mode ( ) {
 			clock += 1.0 / 60.0;
 			app->frame ( clock );
 
+			ui::request asked = app->take_request ( );
+
+			if ( asked == ui::request::OPEN || asked == ui::request::COMPARE || asked == ui::request::SCRIPT )
+				app->open_path_prompt ( asked );
+
 		}
 
 	};

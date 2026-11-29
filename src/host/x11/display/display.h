@@ -62,6 +62,11 @@ namespace host::x11 {
 		int32_t cursor_shape = -1;
 		int32_t screen_width = 0;
 		int32_t screen_height = 0;
+		uint32_t clipboard = 0;
+		uint32_t targets = 0;
+		uint32_t paste_property = 0;
+		bool owns_clipboard = false;
+		base::list < char > clipboard_text;
 		base::list < uint8_t > incoming;
 		base::list < uint8_t > outgoing;
 
@@ -96,5 +101,11 @@ namespace host::x11 {
 	void minimize ( display& target );
 
 	void set_cursor ( display& target, int32_t shape );
+
+	void claim_clipboard ( display& target, const wchar_t* text, int32_t length );
+
+	bool fetch_clipboard ( display& target, base::list < wchar_t >& out );
+
+	void answer_selection ( display& target, const uint8_t* raw );
 
 }

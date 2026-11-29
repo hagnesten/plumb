@@ -1,5 +1,7 @@
 #include "platform/desktop/desktop.h"
 
+platform::clipboard_hooks platform::clipboard_link;
+
 #if defined ( _WIN32 )
 
 #include <windows.h>
@@ -142,11 +144,27 @@ bool platform::clipboard_put ( void*, const wchar_t* text, int32_t length ) {
 	for ( int32_t i = 0; i < length; i++ )
 		clip_text.push ( text [ i ] );
 
+	if ( clipboard_link.claim )
+		clipboard_link.claim ( text, length );
+
 	return true;
 
 }
 
 bool platform::clipboard_take ( void*, base::list < wchar_t >& out ) {
+
+	if ( clipboard_link.fetch && clipboard_link.fetch ( out ) ) {
+
+		while ( !out.empty ( ) && out.back ( ) == 0 )
+			out.pop ( );
+
+		bool any = !out.empty ( );
+
+		out.push ( 0 );
+
+		return any;
+
+	}
 
 	out = clip_text;
 	out.push ( 0 );
@@ -157,7 +175,7 @@ bool platform::clipboard_take ( void*, base::list < wchar_t >& out ) {
 
 bool platform::clipboard_has_text ( ) {
 
-	return clip_text.count ( ) > 0;
+	return clip_text.count ( ) > 0 || clipboard_link.fetch != nullptr;
 
 }
 

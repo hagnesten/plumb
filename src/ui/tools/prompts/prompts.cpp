@@ -6,6 +6,9 @@
 #include "ui/style/icons/icons.h"
 #include "debugger/traps/conditions/conditions.h"
 #include "debugger/traps/hardware/hardware.h"
+#include "platform/files/files.h"
+#include "base/sort/sort.h"
+#include "base/writer/writer.h"
 
 void ui::app::open_code_prompt ( command action, int32_t mode, const wchar_t* key, const wchar_t* fill ) {
 
@@ -357,6 +360,188 @@ void ui::app::open_prompt ( command action, uint64_t address ) {
 
 }
 
+void ui::app::set_prompt_text ( const wchar_t* text ) {
+
+	int32_t i = 0;
+
+	for ( ; text [ i ] && i < 255; i++ )
+		prompt_field.text [ i ] = text [ i ];
+
+	prompt_field.text [ i ] = 0;
+	prompt_field.length = i;
+	prompt_field.caret = i;
+	prompt_field.anchor = i;
+	prompt_field.revision++;
+
+}
+
+bool ui::app::path_prompt ( ) const {
+
+	return prompt_open && ( prompt_action == command::OPEN || prompt_action == command::COMPARE_FILE || prompt_action == command::RUN_SCRIPT );
+
+}
+
+void ui::app::open_path_prompt ( request kind ) {
+
+	command action = kind == request::COMPARE ? command::COMPARE_FILE : ( kind == request::SCRIPT ? command::RUN_SCRIPT : command::OPEN );
+	wchar_t folder [ 256 ] = { };
+	wchar_t separator = platform::path_separator ( );
+
+	open_prompt ( action, 0 );
+	prompt_matches.set ( L"" );
+
+	const wchar_t* source = kind == request::SCRIPT && !last_script.empty ( ) ? last_script.get ( ) : ( file.loaded ( ) ? file.path.get ( ) : nullptr );
+
+	if ( source ) {
+
+		base::copy_text ( source, folder, 256 );
+
+		int32_t cut = -1;
+
+		for ( int32_t i = 0; folder [ i ]; i++ ) {
+
+			if ( folder [ i ] == L'/' || folder [ i ] == L'\\' )
+				cut = i;
+
+		}
+
+		folder [ cut + 1 ] = 0;
+
+	} else {
+
+		int32_t length = platform::environment ( L"HOME", folder, 250 );
+
+		if ( length <= 0 )
+			length = platform::environment ( L"USERPROFILE", folder, 250 );
+
+		if ( length > 0 && length < 250 ) {
+
+			folder [ length ] = separator;
+			folder [ length + 1 ] = 0;
+
+		}
+
+	}
+
+	set_prompt_text ( folder );
+
+}
+
+void ui::app::complete_prompt_path ( ) {
+
+	wchar_t folder [ 256 ] = { };
+	const wchar_t* text = prompt_field.text;
+	int32_t cut = -1;
+
+	for ( int32_t i = 0; i < prompt_field.length; i++ ) {
+
+		if ( text [ i ] == L'/' || text [ i ] == L'\\' )
+			cut = i;
+
+	}
+
+	if ( cut < 0 )
+		return;
+
+	for ( int32_t i = 0; i <= cut; i++ )
+		folder [ i ] = text [ i ];
+
+	folder [ cut + 1 ] = 0;
+
+	const wchar_t* partial = text + cut + 1;
+	int32_t partial_length = prompt_field.length - cut - 1;
+	base::list < platform::folder_entry > entries;
+
+	if ( !platform::list_folder ( folder, entries ) )
+		return;
+
+	base::list < int32_t > matches;
+
+	for ( int32_t i = 0; i < entries.count ( ); i++ ) {
+
+		const wchar_t* name = entries [ static_cast < size_t > ( i ) ].name.get ( );
+
+		if ( base::same_text ( name, L"." ) || base::same_text ( name, L".." ) )
+			continue;
+
+		if ( partial_length == 0 && name [ 0 ] == L'.' )
+			continue;
+
+		bool same = base::text_length ( name ) >= partial_length;
+
+		for ( int32_t k = 0; k < partial_length && same; k++ )
+			same = name [ k ] == partial [ k ];
+
+		if ( same )
+			matches.push ( i );
+
+	}
+
+	if ( matches.empty ( ) ) {
+
+		prompt_matches.set ( L"Nothing here starts with that." );
+
+		return;
+
+	}
+
+	base::sort ( matches.data ( ), matches.count ( ), [ & ] ( int32_t a, int32_t b ) { return base::compare_folded ( entries [ static_cast < size_t > ( a ) ].name.get ( ), entries [ static_cast < size_t > ( b ) ].name.get ( ) ) < 0; } );
+
+	const platform::folder_entry& first = entries [ static_cast < size_t > ( matches [ 0 ] ) ];
+	int32_t common = first.name.size ( );
+
+	for ( int32_t index : matches ) {
+
+		const wchar_t* name = entries [ static_cast < size_t > ( index ) ].name.get ( );
+		int32_t k = 0;
+
+		while ( k < common && name [ k ] && name [ k ] == first.name.get ( ) [ k ] )
+			k++;
+
+		common = k;
+
+	}
+
+	base::writer completed;
+
+	completed.add ( folder );
+
+	for ( int32_t k = 0; k < common; k++ )
+		completed.add ( first.name.get ( ) [ k ] );
+
+	if ( matches.count ( ) == 1 && first.folder )
+		completed.add ( platform::path_separator ( ) );
+
+	set_prompt_text ( completed.text ( ) );
+
+	if ( matches.count ( ) == 1 ) {
+
+		prompt_matches.set ( L"" );
+
+		return;
+
+	}
+
+	base::writer shown;
+
+	for ( int32_t i = 0; i < matches.count ( ) && i < 12; i++ ) {
+
+		const platform::folder_entry& item = entries [ static_cast < size_t > ( matches [ i ] ) ];
+
+		shown.add ( i ? L"   " : L"" ).add ( item.name.get ( ) );
+
+		if ( item.folder )
+			shown.add ( platform::path_separator ( ) );
+
+	}
+
+	if ( matches.count ( ) > 12 )
+		shown.add ( L"   and " ).number ( matches.count ( ) - 12 ).add ( L" more" );
+
+	prompt_matches.set ( shown.text ( ) );
+
+}
+
 void ui::app::apply_prompt ( ) {
 
 	wchar_t text [ 256 ];
@@ -383,6 +568,29 @@ void ui::app::apply_prompt ( ) {
 	prompt_open = false;
 	focus_id = 0;
 	focused_field = nullptr;
+
+	if ( prompt_action == command::OPEN || prompt_action == command::COMPARE_FILE || prompt_action == command::RUN_SCRIPT ) {
+
+		prompt_matches.set ( L"" );
+
+		if ( !length || platform::is_folder ( text ) ) {
+
+			log ( log_kind::WARN, L"Pick a file, not a folder. Tab completes names." );
+
+			return;
+
+		}
+
+		if ( prompt_action == command::COMPARE_FILE )
+			compare_with ( text );
+		else if ( prompt_action == command::RUN_SCRIPT )
+			run_script_file ( text, nullptr );
+		else
+			open_file ( text );
+
+		return;
+
+	}
 
 	if ( prompt_action != command::FIND_SIGNATURE && prompt_action != command::SEARCH_ALL )
 		remember_undo ( );

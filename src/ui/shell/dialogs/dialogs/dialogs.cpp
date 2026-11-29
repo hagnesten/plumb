@@ -160,6 +160,12 @@ void ui::app::draw_prompt ( ) {
 		title = L"Hardware breakpoint";
 	else if ( prompt_action == command::DEBUG_COMMAND_LINE )
 		title = file.dll ? L"Host process for this DLL" : L"Process arguments";
+	else if ( prompt_action == command::OPEN )
+		title = L"Open a binary";
+	else if ( prompt_action == command::COMPARE_FILE )
+		title = L"Compare with another build";
+	else if ( prompt_action == command::RUN_SCRIPT )
+		title = L"Run a Plumb or Python script";
 	else if ( prompt_mode == 1 )
 		title = L"Rename variable";
 	else if ( prompt_mode == 2 )
@@ -179,7 +185,9 @@ void ui::app::draw_prompt ( ) {
 	else if ( prompt_mode == 9 )
 		title = L"Rename struct";
 
-	if ( prompt_action == command::FIND_SIGNATURE )
+	if ( path_prompt ( ) )
+		detail.add ( prompt_matches.empty ( ) ? L"A full path. Tab completes file and folder names." : prompt_matches.get ( ) );
+	else if ( prompt_action == command::FIND_SIGNATURE )
 		detail.add ( L"48 8B 05 ? ? ? ?   48 8B 05 ?? ??   \"\\x48\\x8B\" \"xx\"   or \"text\"" );
 	else if ( prompt_action == command::SEARCH_ALL )
 		detail.add ( L"Text in every instruction.  #0x40 finds immediates and offsets.  c:text searches the C." );

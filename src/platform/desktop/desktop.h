@@ -4,6 +4,15 @@
 
 namespace platform {
 
+	struct clipboard_hooks {
+
+		void ( *claim ) ( const wchar_t* text, int32_t length ) = nullptr;
+		bool ( *fetch ) ( base::list < wchar_t >& out ) = nullptr;
+
+	};
+
+	extern clipboard_hooks clipboard_link;
+
 	void set_title ( void* window, const wchar_t* text );
 
 	bool clipboard_put ( void* window, const wchar_t* text, int32_t length );

@@ -42,6 +42,19 @@ void host::begin ( ) {
 
 }
 
+void host::claim_clipboard_text ( const wchar_t* text, int32_t length ) {
+
+	if ( screen )
+		x11::claim_clipboard ( *screen, text, length );
+
+}
+
+bool host::fetch_clipboard_text ( base::list < wchar_t >& out ) {
+
+	return screen && x11::fetch_clipboard ( *screen, out );
+
+}
+
 bool host::run_debug_modes ( ) {
 
 	return debug_main ( );
@@ -140,6 +153,8 @@ bool host::start_window ( launch_options& options ) {
 	}
 
 	program->resize ( width, height, 1.0f );
+	platform::clipboard_link.claim = &claim_clipboard_text;
+	platform::clipboard_link.fetch = &fetch_clipboard_text;
 
 	if ( options.open_path )
 		program->open_file ( options.open_path );
@@ -438,6 +453,8 @@ void host::render_frame ( ) {
 
 	} else if ( asked == ui::request::MINIMIZE )
 		x11::minimize ( *screen );
+	else if ( asked == ui::request::OPEN || asked == ui::request::COMPARE || asked == ui::request::SCRIPT )
+		program->open_path_prompt ( asked );
 
 	x11::set_cursor ( *screen, static_cast < int32_t > ( program->cursor ( ) ) );
 

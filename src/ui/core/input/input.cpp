@@ -376,6 +376,14 @@ void ui::app::handle_keys ( ) {
 
 		}
 
+		if ( code == keys::TAB && path_prompt ( ) ) {
+
+			complete_prompt_path ( );
+
+			continue;
+
+		}
+
 		if ( prompt_open || signature_open || settings_open || colors_open )
 			continue;
 

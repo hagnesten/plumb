@@ -73,6 +73,20 @@ namespace {
 
 	}
 
+	bool readable ( int64_t socket, int32_t milliseconds ) {
+
+		struct {
+
+			int32_t fd;
+			int16_t events;
+			int16_t returned;
+
+		} watch = { static_cast < int32_t > ( socket ), 1, 0 };
+
+		return call ( POLL, reinterpret_cast < long > ( &watch ), 1, milliseconds ) > 0;
+
+	}
+
 	bool receive ( host::x11::display& target ) {
 
 		uint8_t chunk [ 65536 ];
@@ -394,6 +408,9 @@ bool host::x11::connect ( display& target ) {
 	target.wm_protocols = intern ( target, "WM_PROTOCOLS" );
 	target.wm_delete = intern ( target, "WM_DELETE_WINDOW" );
 	target.utf8 = intern ( target, "UTF8_STRING" );
+	target.clipboard = intern ( target, "CLIPBOARD" );
+	target.targets = intern ( target, "TARGETS" );
+	target.paste_property = intern ( target, "PLUMB_PASTE" );
 
 	base::list < uint8_t > ask;
 	uint32_t count = static_cast < uint32_t > ( target.max_keycode - target.min_keycode + 1 );
@@ -884,6 +901,17 @@ bool host::x11::next_event ( display& target, event& out ) {
 				out.height = get16 ( raw + 22 );
 				break;
 
+			case 29:
+				if ( get32 ( raw + 12 ) == target.clipboard )
+					target.owns_clipboard = false;
+				done = false;
+				break;
+
+			case 30:
+				answer_selection ( target, raw );
+				done = false;
+				break;
+
 			case 33:
 				if ( get32 ( raw + 8 ) == target.wm_protocols && get32 ( raw + 12 ) == target.wm_delete )
 					out.kind = event_kind::CLOSE;
@@ -903,6 +931,216 @@ bool host::x11::next_event ( display& target, event& out ) {
 			return true;
 
 	}
+
+	return true;
+
+}
+
+void host::x11::claim_clipboard ( display& target, const wchar_t* text, int32_t length ) {
+
+	int32_t room = length * 4 + 4;
+
+	target.clipboard_text.resize ( static_cast < size_t > ( room ) );
+
+	int32_t made = base::utf8_from_wide ( text, length, target.clipboard_text.data ( ), room );
+
+	target.clipboard_text.resize ( static_cast < size_t > ( made > 0 ? made : 0 ) );
+
+	base::list < uint8_t > body;
+
+	put8 ( body, 22 );
+	put8 ( body, 0 );
+	put16 ( body, 4 );
+	put32 ( body, target.window );
+	put32 ( body, target.clipboard );
+	put32 ( body, 0 );
+	request ( target, body );
+	flush ( target );
+	target.owns_clipboard = true;
+
+}
+
+void host::x11::answer_selection ( display& target, const uint8_t* raw ) {
+
+	uint32_t time = get32 ( raw + 4 );
+	uint32_t requestor = get32 ( raw + 12 );
+	uint32_t selection = get32 ( raw + 16 );
+	uint32_t wanted = get32 ( raw + 20 );
+	uint32_t property = get32 ( raw + 24 );
+	base::list < uint8_t > body;
+
+	if ( !property )
+		property = wanted;
+
+	bool served = false;
+
+	if ( selection == target.clipboard && target.owns_clipboard ) {
+
+		if ( wanted == target.targets ) {
+
+			put8 ( body, 18 );
+			put8 ( body, 0 );
+			put16 ( body, 6 + 3 );
+			put32 ( body, requestor );
+			put32 ( body, property );
+			put32 ( body, 4 );
+			put8 ( body, 32 );
+			put8 ( body, 0 );
+			put16 ( body, 0 );
+			put32 ( body, 3 );
+			put32 ( body, target.targets );
+			put32 ( body, target.utf8 );
+			put32 ( body, 31 );
+			request ( target, body );
+			served = true;
+
+		} else if ( wanted == target.utf8 || wanted == 31 ) {
+
+			uint32_t length = static_cast < uint32_t > ( target.clipboard_text.size ( ) );
+
+			put8 ( body, 18 );
+			put8 ( body, 0 );
+			put16 ( body, 6 + ( length + 3 ) / 4 );
+			put32 ( body, requestor );
+			put32 ( body, property );
+			put32 ( body, wanted );
+			put8 ( body, 8 );
+			put8 ( body, 0 );
+			put16 ( body, 0 );
+			put32 ( body, length );
+
+			for ( char c : target.clipboard_text )
+				body.push ( static_cast < uint8_t > ( c ) );
+
+			pad4 ( body );
+			request ( target, body );
+			served = true;
+
+		}
+
+	}
+
+	body.clear ( );
+	put8 ( body, 25 );
+	put8 ( body, 0 );
+	put16 ( body, 11 );
+	put32 ( body, requestor );
+	put32 ( body, 0 );
+	put8 ( body, 31 );
+	put8 ( body, 0 );
+	put16 ( body, 0 );
+	put32 ( body, time );
+	put32 ( body, requestor );
+	put32 ( body, selection );
+	put32 ( body, wanted );
+	put32 ( body, served ? property : 0 );
+	put32 ( body, 0 );
+	put32 ( body, 0 );
+	put32 ( body, 0 );
+	request ( target, body );
+	flush ( target );
+
+}
+
+bool host::x11::fetch_clipboard ( display& target, base::list < wchar_t >& out ) {
+
+	out.clear ( );
+
+	if ( target.owns_clipboard ) {
+
+		int32_t made = base::wide_from_utf8 ( target.clipboard_text.data ( ), static_cast < int32_t > ( target.clipboard_text.size ( ) ), nullptr, 0 );
+
+		out.resize ( static_cast < size_t > ( made > 0 ? made : 0 ) );
+
+		if ( made > 0 )
+			base::wide_from_utf8 ( target.clipboard_text.data ( ), static_cast < int32_t > ( target.clipboard_text.size ( ) ), out.data ( ), made );
+
+		return true;
+
+	}
+
+	base::list < uint8_t > body;
+
+	put8 ( body, 24 );
+	put8 ( body, 0 );
+	put16 ( body, 6 );
+	put32 ( body, target.window );
+	put32 ( body, target.clipboard );
+	put32 ( body, target.utf8 );
+	put32 ( body, target.paste_property );
+	put32 ( body, 0 );
+	request ( target, body );
+	flush ( target );
+
+	bool notified = false;
+	bool converted = false;
+
+	for ( int32_t rounds = 0; rounds < 50 && !notified; rounds++ ) {
+
+		size_t at = 0;
+
+		while ( target.incoming.size ( ) >= at + 32 ) {
+
+			const uint8_t* raw = target.incoming.data ( ) + at;
+			uint8_t code = raw [ 0 ] & 0x7F;
+			size_t total = code == 1 ? 32 + static_cast < size_t > ( get32 ( raw + 4 ) ) * 4 : 32;
+
+			if ( target.incoming.size ( ) < at + total )
+				break;
+
+			if ( code == 31 && get32 ( raw + 8 ) == target.window && get32 ( raw + 12 ) == target.clipboard ) {
+
+				converted = get32 ( raw + 20 ) != 0;
+				notified = true;
+				target.incoming.remove_range ( at, total );
+
+				break;
+
+			}
+
+			at += total;
+
+		}
+
+		if ( notified )
+			break;
+
+		if ( readable ( target.socket, 10 ) )
+			receive ( target );
+
+	}
+
+	if ( !converted )
+		return false;
+
+	body.clear ( );
+	put8 ( body, 20 );
+	put8 ( body, 1 );
+	put16 ( body, 6 );
+	put32 ( body, target.window );
+	put32 ( body, target.paste_property );
+	put32 ( body, 0 );
+	put32 ( body, 0 );
+	put32 ( body, 1 << 22 );
+	request ( target, body );
+	flush ( target );
+
+	base::list < uint8_t > answer;
+
+	if ( !wait_reply ( target, answer ) || answer.size ( ) < 32 || answer [ 1 ] != 8 )
+		return false;
+
+	uint32_t length = get32 ( answer.data ( ) + 16 );
+
+	if ( 32 + static_cast < size_t > ( length ) > answer.size ( ) )
+		return false;
+
+	int32_t made = base::wide_from_utf8 ( reinterpret_cast < const char* > ( answer.data ( ) + 32 ), static_cast < int32_t > ( length ), nullptr, 0 );
+
+	out.resize ( static_cast < size_t > ( made > 0 ? made : 0 ) );
+
+	if ( made > 0 )
+		base::wide_from_utf8 ( reinterpret_cast < const char* > ( answer.data ( ) + 32 ), static_cast < int32_t > ( length ), out.data ( ), made );
 
 	return true;
 

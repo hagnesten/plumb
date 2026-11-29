@@ -29,4 +29,8 @@ namespace host {
 
 	void render_frame ( );
 
+	void claim_clipboard_text ( const wchar_t* text, int32_t length );
+
+	bool fetch_clipboard_text ( base::list < wchar_t >& out );
+
 }
