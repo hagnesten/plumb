@@ -187,6 +187,8 @@ namespace analysis {
 
 		uint64_t row_rank ( uint64_t address ) const;
 
+		uint64_t row_rank_within ( const code_map& map, uint64_t address ) const;
+
 		uint64_t start_rank_at ( uint64_t address ) const;
 
 		uint64_t row_address ( uint64_t from, uint64_t to, uint64_t row, bool& label ) const;

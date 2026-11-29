@@ -148,6 +148,14 @@ uint64_t analysis::database::start_rank_at ( uint64_t address ) const {
 
 }
 
+uint64_t analysis::database::row_rank_within ( const code_map& map, uint64_t address ) const {
+
+	uint64_t offset = address <= map.start ? 0 : base::min ( address - map.start, map.size );
+
+	return rank ( map.starts, map.start_rank, offset ) + rank ( map.labels, map.label_rank, offset );
+
+}
+
 uint64_t analysis::database::row_rank ( uint64_t address ) const {
 
 	int32_t index = map_of ( address );

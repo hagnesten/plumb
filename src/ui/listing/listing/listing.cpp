@@ -282,7 +282,9 @@ void ui::app::build_code_items ( int32_t section, uint64_t& rows ) {
 			if ( end <= pos )
 				end = pos + 1;
 
-			uint64_t count = db->row_rank ( end ) - db->row_rank ( pos );
+			uint64_t high = db->row_rank_within ( map, end );
+			uint64_t low = db->row_rank_within ( map, pos );
+			uint64_t count = high > low ? high - low : 1;
 
 			push_item ( line_kind::CODE, section, pos, end - pos, static_cast < uint32_t > ( base::max ( count, static_cast < uint64_t > ( 1 ) ) ), 1, -1, rows );
 			pos = end;
