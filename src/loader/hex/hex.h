@@ -90,6 +90,8 @@ namespace loader {
 
 	bool hex_parse ( binary& file );
 
+	int32_t hex_avr_vectors ( const binary& file );
+
 	int32_t hex_self_test ( wchar_t* report, int32_t room );
 
 	constexpr uint64_t hex_span_limit = 1ull << 28;

@@ -45,7 +45,34 @@ const loader::raw_machine_name loader::raw_machine_names [ ] = {
 	{ L"msp430x", machine::MSP430, false, false, false, 0 },
 	{ L"ebpf", machine::EBPF, false, false, false, 0 },
 	{ L"bpf", machine::EBPF, false, false, false, 0 },
-	{ L"cbpf", machine::CBPF, false, false, false, 0 }
+	{ L"bpfel", machine::EBPF, false, false, false, 0 },
+	{ L"bpfeb", machine::EBPF, false, true, false, 0 },
+	{ L"ebpfeb", machine::EBPF, false, true, false, 0 },
+	{ L"cbpf", machine::CBPF, false, false, false, 0 },
+	{ L"m68k", machine::M68K, false, true, false, 3 },
+	{ L"68000", machine::M68K, false, true, false, 1 },
+	{ L"68010", machine::M68K, false, true, false, 2 },
+	{ L"68020", machine::M68K, false, true, false, 3 },
+	{ L"68030", machine::M68K, false, true, false, 4 },
+	{ L"68040", machine::M68K, false, true, false, 5 },
+	{ L"cf-isaa", machine::M68K, false, true, false, 6 },
+	{ L"cf-isab", machine::M68K, false, true, false, 7 },
+	{ L"coldfire", machine::M68K, false, true, false, 8 },
+	{ L"cf-isac", machine::M68K, false, true, false, 8 },
+	{ L"sh4", machine::SH, false, false, false, 4 },
+	{ L"sh", machine::SH, false, false, false, 4 },
+	{ L"sh4eb", machine::SH, false, true, false, 4 },
+	{ L"sh2", machine::SH, false, true, false, 2 },
+	{ L"sh2le", machine::SH, false, false, false, 2 },
+	{ L"sparc", machine::SPARC, false, true, false, 0 },
+	{ L"sparcv8", machine::SPARC, false, true, false, 0 },
+	{ L"sparcv9", machine::SPARC, true, true, false, 0 },
+	{ L"sparc64", machine::SPARC, true, true, false, 0 },
+	{ L"xtensa", machine::XTENSA, false, false, false, 0 },
+	{ L"esp32", machine::XTENSA, false, false, false, 0 },
+	{ L"esp8266", machine::XTENSA, false, false, false, 0 },
+	{ L"loongarch64", machine::LOONGARCH, true, false, false, 0 },
+	{ L"la64", machine::LOONGARCH, true, false, false, 0 }
 };
 
 const int32_t loader::raw_machine_count = static_cast < int32_t > ( sizeof ( raw_machine_names ) / sizeof ( raw_machine_names [ 0 ] ) );
@@ -242,7 +269,7 @@ const wchar_t* loader::raw_machine_label ( const raw_options& options ) {
 
 		const raw_machine_name& item = raw_machine_names [ i ];
 
-		if ( item.arch == options.arch && item.wide == options.wide && item.thumb == options.thumb && item.bits == options.bits && ( item.arch != machine::MIPS || item.big == options.big ) && ( item.arch != machine::PPC || !item.wide || item.big == options.big ) )
+		if ( item.arch == options.arch && item.wide == options.wide && item.thumb == options.thumb && item.bits == options.bits && ( item.arch != machine::MIPS || item.big == options.big ) && ( item.arch != machine::PPC || !item.wide || item.big == options.big ) && ( item.arch != machine::SH || item.big == options.big ) && ( item.arch != machine::EBPF || item.big == options.big ) )
 			return item.name;
 
 	}

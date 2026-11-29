@@ -1,4 +1,5 @@
 #include "loader/hex/hex.h"
+#include "loader/firmware/vectors/vectors.h"
 #include "base/sort/sort.h"
 
 const wchar_t* const loader::hex_vector_names [ 16 ] = { L"initial_sp", L"reset_handler", L"nmi_handler", L"hard_fault_handler", L"mem_manage_handler", L"bus_fault_handler", L"usage_fault_handler", L"secure_fault_handler", nullptr, nullptr, nullptr, L"svc_handler", L"debug_monitor_handler", nullptr, L"pendsv_handler", L"systick_handler" };
@@ -524,6 +525,13 @@ bool loader::hex_parse ( binary& file ) {
 	file.data = file.owned.data ( );
 	file.size = file.owned.size ( );
 
+	section& head = file.sections.emplace ( );
+
+	hex_section_name ( head, image.srec ? L"SREC" : L"HEX", -1 );
+	head.address = file.base;
+	head.type = kind::HEADER;
+	head.read = true;
+
 	for ( int32_t i = 0; i < image.runs.count ( ); i++ ) {
 
 		const hex_run& run = image.runs [ static_cast < size_t > ( i ) ];
@@ -590,16 +598,76 @@ bool loader::hex_parse ( binary& file ) {
 
 		file.notes.emplace ( ).set ( L"Cortex-M vector table found. Loaded as Thumb code with named exception handlers." );
 
+	} else if ( hex_avr_vectors ( file ) ) {
+
+		file.arch = machine::AVR;
+
+		for ( int32_t i = 1; i < file.sections.count ( ); i++ ) {
+
+			section& item = file.sections [ static_cast < size_t > ( i ) ];
+
+			item.type = kind::CODE;
+			item.execute = true;
+			item.write = false;
+
+		}
+
+		int32_t named = raw_vectors ( file );
+
+		if ( image.has_entry && !named )
+			file.entry = image.entry;
+
+		file.notes.emplace ( ).set ( L"AVR interrupt vector table found. Loaded as AVR code with the reset and interrupt vectors named." );
+
 	} else {
 
 		if ( image.has_entry )
 			file.entry = image.entry;
 
-		file.notes.emplace ( ).set ( L"No processor is recorded in HEX files. Showing the bytes as data." );
+		file.notes.emplace ( ).set ( L"No processor is recorded in this file and none was recognized from its vector table, so the bytes show as data. Choose one with Load as raw." );
 
 	}
 
 	return true;
+
+}
+
+int32_t loader::hex_avr_vectors ( const binary& file ) {
+
+	if ( file.sections.count ( ) < 2 || file.sections [ 1 ].address != 0 || file.sections [ 1 ].raw < 32 )
+		return 0;
+
+	const section& first = file.sections [ 1 ];
+	uint64_t limit = base::min ( first.raw, static_cast < uint64_t > ( 512 ) );
+	int32_t far_count = 0;
+	int32_t near_count = 0;
+
+	for ( uint64_t at = 0; at + 4 <= limit; at += 4 ) {
+
+		uint32_t word = file.read16 ( first.offset + at );
+
+		if ( ( word & 0xFE0E ) != 0x940C )
+			break;
+
+		far_count++;
+
+	}
+
+	for ( uint64_t at = 0; at + 2 <= limit; at += 2 ) {
+
+		uint32_t word = file.read16 ( first.offset + at );
+
+		if ( ( word & 0xF000 ) != 0xC000 )
+			break;
+
+		near_count++;
+
+	}
+
+	if ( far_count >= 8 )
+		return far_count;
+
+	return near_count >= 8 ? near_count : 0;
 
 }
 

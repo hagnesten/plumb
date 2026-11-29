@@ -1,4 +1,5 @@
 #include "loader/firmware/reload/reload.h"
+#include "loader/firmware/vectors/vectors.h"
 #include "loader/hex/hex.h"
 #include "loader/wasm/wasm.h"
 #include "loader/dex/dex.h"
@@ -155,6 +156,7 @@ bool loader::binary::reload_raw ( const raw_options& options ) {
 	macho_cpu = 0;
 	macho_subtype = 0;
 	global_pointer = 0;
+	small_data2 = 0;
 	machine_flags = 0;
 	thumb_entry = false;
 	code_bits = options.bits;
@@ -213,6 +215,9 @@ bool loader::binary::reload_raw ( const raw_options& options ) {
 		}
 
 	}
+
+	if ( code && !options.thumb )
+		raw_vectors ( *this );
 
 	if ( options.has_entry )
 		entry = options.entry;

@@ -29,6 +29,10 @@ namespace loader {
 
 	void raw_test_hex ( crash_report& report );
 
+	void raw_hex_record ( crash_bytes& out, uint32_t address, uint8_t type, const uint8_t* bytes, int32_t count );
+
+	void raw_test_hex_detect ( crash_report& report );
+
 	int32_t raw_self_test ( wchar_t* report, int32_t room );
 
 }

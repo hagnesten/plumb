@@ -178,6 +178,115 @@ void loader::raw_test_hex ( crash_report& report ) {
 
 }
 
+void loader::raw_hex_record ( crash_bytes& out, uint32_t address, uint8_t type, const uint8_t* bytes, int32_t count ) {
+
+	const char* digits = "0123456789ABCDEF";
+	uint8_t line [ 64 ];
+	int32_t used = 0;
+	uint32_t sum = 0;
+
+	line [ used++ ] = static_cast < uint8_t > ( count );
+	line [ used++ ] = static_cast < uint8_t > ( address >> 8 );
+	line [ used++ ] = static_cast < uint8_t > ( address );
+	line [ used++ ] = type;
+
+	for ( int32_t i = 0; i < count && used < 63; i++ )
+		line [ used++ ] = bytes [ i ];
+
+	for ( int32_t i = 0; i < used; i++ )
+		sum += line [ i ];
+
+	line [ used++ ] = static_cast < uint8_t > ( 0x100 - ( sum & 0xFF ) );
+	out.u8 ( ':' );
+
+	for ( int32_t i = 0; i < used; i++ ) {
+
+		out.u8 ( static_cast < uint8_t > ( digits [ line [ i ] >> 4 ] ) );
+		out.u8 ( static_cast < uint8_t > ( digits [ line [ i ] & 15 ] ) );
+
+	}
+
+	out.u8 ( '\n' );
+
+}
+
+void loader::raw_test_hex_detect ( crash_report& report ) {
+
+	crash_bytes cortex;
+	const uint8_t upper [ 2 ] = { 0x08, 0x00 };
+	const uint8_t table [ 16 ] = { 0x00, 0x10, 0x00, 0x20, 0x41, 0x00, 0x00, 0x08, 0x41, 0x00, 0x00, 0x08, 0x41, 0x00, 0x00, 0x08 };
+	const uint8_t code [ 8 ] = { 0x01, 0x20, 0x00, 0xF0, 0x01, 0xF8, 0x70, 0x47 };
+
+	raw_hex_record ( cortex, 0, 4, upper, 2 );
+	raw_hex_record ( cortex, 0, 0, table, 16 );
+	raw_hex_record ( cortex, 0x40, 0, code, 8 );
+	raw_hex_record ( cortex, 0, 1, nullptr, 0 );
+
+	binary file;
+	base::writer problem;
+
+	if ( file.open_memory ( cortex.bytes.data ( ), cortex.bytes.size ( ), L"cortex.hex", problem ) ) {
+
+		report.check ( file.type == format::INTEL_HEX && file.arch == machine::ARM && file.sections.count ( ) >= 2 && file.sections [ 0 ].type == kind::HEADER && file.sections [ 1 ].type == kind::CODE, L"Cortex-M HEX gets a header section so its first segment is code" );
+
+		analysis::database* db = new analysis::database ( );
+
+		db->build ( file, nullptr );
+		report.check ( db->function_starting ( 0x08000040u ) >= 0 && db->is_start ( 0x08000042u ), L"first HEX segment is analyzed without Load as raw" );
+		delete db;
+
+	} else
+		report.check ( false, L"Cortex-M HEX opens" );
+
+	file.close ( );
+
+	crash_bytes avr;
+	uint8_t vectors [ 32 ];
+	const uint8_t loop [ 2 ] = { 0xFF, 0xCF };
+
+	for ( int32_t i = 0; i < 8; i++ ) {
+
+		vectors [ i * 4 ] = 0x0C;
+		vectors [ i * 4 + 1 ] = 0x94;
+		vectors [ i * 4 + 2 ] = 0x34;
+		vectors [ i * 4 + 3 ] = 0x00;
+
+	}
+
+	raw_hex_record ( avr, 0, 0, vectors, 32 );
+	raw_hex_record ( avr, 0x68, 0, loop, 2 );
+	raw_hex_record ( avr, 0, 1, nullptr, 0 );
+
+	if ( file.open_memory ( avr.bytes.data ( ), avr.bytes.size ( ), L"avr.hex", problem ) ) {
+
+		report.check ( file.arch == machine::AVR && file.sections.count ( ) >= 2 && file.sections [ 1 ].type == kind::CODE && crash_note_has ( file, L"AVR interrupt vector table" ), L"AVR HEX is recognized from its jmp vector table" );
+
+		analysis::database* db = new analysis::database ( );
+
+		db->build ( file, nullptr );
+		report.check ( db->function_starting ( 0 ) >= 0 && db->is_start ( 0x68 ), L"AVR HEX is analyzed from its reset vector" );
+		delete db;
+
+	} else
+		report.check ( false, L"AVR HEX opens" );
+
+	file.close ( );
+
+	crash_bytes plain;
+	const uint8_t data [ 8 ] = { 1, 2, 3, 4, 5, 6, 7, 8 };
+
+	raw_hex_record ( plain, 0x100, 0, data, 8 );
+	raw_hex_record ( plain, 0, 1, nullptr, 0 );
+
+	if ( file.open_memory ( plain.bytes.data ( ), plain.bytes.size ( ), L"plain.hex", problem ) )
+		report.check ( file.arch == machine::UNKNOWN && file.sections.count ( ) == 2 && crash_note_has ( file, L"Choose one with Load as raw" ), L"HEX without a recognizable processor says so instead of silently skipping" );
+	else
+		report.check ( false, L"plain HEX opens" );
+
+	file.close ( );
+
+}
+
 int32_t loader::raw_self_test ( wchar_t* report, int32_t room ) {
 
 	crash_report out;
@@ -193,6 +302,7 @@ int32_t loader::raw_self_test ( wchar_t* report, int32_t room ) {
 	raw_test_reload ( out );
 	raw_test_cortex ( out );
 	raw_test_hex ( out );
+	raw_test_hex_detect ( out );
 	out.finish ( );
 
 	return out.failures;
