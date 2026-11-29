@@ -10,248 +10,238 @@
 
 using namespace platform::kernel;
 
-namespace {
+void host::x11::put8 ( base::list < uint8_t >& out, uint32_t value ) {
 
-	void put8 ( base::list < uint8_t >& out, uint32_t value ) {
+	out.push ( static_cast < uint8_t > ( value ) );
 
-		out.push ( static_cast < uint8_t > ( value ) );
+}
 
-	}
+void host::x11::put16 ( base::list < uint8_t >& out, uint32_t value ) {
 
-	void put16 ( base::list < uint8_t >& out, uint32_t value ) {
+	out.push ( static_cast < uint8_t > ( value ) );
+	out.push ( static_cast < uint8_t > ( value >> 8 ) );
 
-		out.push ( static_cast < uint8_t > ( value ) );
-		out.push ( static_cast < uint8_t > ( value >> 8 ) );
+}
 
-	}
+void host::x11::put32 ( base::list < uint8_t >& out, uint32_t value ) {
 
-	void put32 ( base::list < uint8_t >& out, uint32_t value ) {
+	for ( int32_t i = 0; i < 4; i++ )
+		out.push ( static_cast < uint8_t > ( value >> ( i * 8 ) ) );
 
-		for ( int32_t i = 0; i < 4; i++ )
-			out.push ( static_cast < uint8_t > ( value >> ( i * 8 ) ) );
+}
 
-	}
+void host::x11::pad4 ( base::list < uint8_t >& out ) {
 
-	void pad4 ( base::list < uint8_t >& out ) {
+	while ( out.size ( ) & 3 )
+		out.push ( 0 );
 
-		while ( out.size ( ) & 3 )
-			out.push ( 0 );
+}
 
-	}
+uint16_t host::x11::get16 ( const uint8_t* at ) {
 
-	uint16_t get16 ( const uint8_t* at ) {
+	return static_cast < uint16_t > ( at [ 0 ] | ( at [ 1 ] << 8 ) );
 
-		return static_cast < uint16_t > ( at [ 0 ] | ( at [ 1 ] << 8 ) );
+}
 
-	}
+uint32_t host::x11::get32 ( const uint8_t* at ) {
 
-	uint32_t get32 ( const uint8_t* at ) {
+	return static_cast < uint32_t > ( at [ 0 ] ) | ( static_cast < uint32_t > ( at [ 1 ] ) << 8 ) | ( static_cast < uint32_t > ( at [ 2 ] ) << 16 ) | ( static_cast < uint32_t > ( at [ 3 ] ) << 24 );
 
-		return static_cast < uint32_t > ( at [ 0 ] ) | ( static_cast < uint32_t > ( at [ 1 ] ) << 8 ) | ( static_cast < uint32_t > ( at [ 2 ] ) << 16 ) | ( static_cast < uint32_t > ( at [ 3 ] ) << 24 );
+}
 
-	}
+bool host::x11::send_all ( int64_t socket, const uint8_t* data, size_t size ) {
 
-	bool send_all ( int64_t socket, const uint8_t* data, size_t size ) {
+	size_t done = 0;
 
-		size_t done = 0;
+	while ( done < size ) {
 
-		while ( done < size ) {
+		long wrote = call ( WRITE, socket, reinterpret_cast < long > ( data + done ), static_cast < long > ( size - done ) );
 
-			long wrote = call ( WRITE, socket, reinterpret_cast < long > ( data + done ), static_cast < long > ( size - done ) );
+		if ( wrote == -4 || wrote == -11 )
+			continue;
 
-			if ( wrote == -4 || wrote == -11 )
-				continue;
-
-			if ( failed ( wrote ) || wrote == 0 )
-				return false;
-
-			done += static_cast < size_t > ( wrote );
-
-		}
-
-		return true;
-
-	}
-
-	bool readable ( int64_t socket, int32_t milliseconds ) {
-
-		struct {
-
-			int32_t fd;
-			int16_t events;
-			int16_t returned;
-
-		} watch = { static_cast < int32_t > ( socket ), 1, 0 };
-
-		return call ( POLL, reinterpret_cast < long > ( &watch ), 1, milliseconds ) > 0;
-
-	}
-
-	bool receive ( host::x11::display& target ) {
-
-		uint8_t chunk [ 65536 ];
-		long got = call ( READ, target.socket, reinterpret_cast < long > ( chunk ), sizeof ( chunk ) );
-
-		if ( got <= 0 )
+		if ( failed ( wrote ) || wrote == 0 )
 			return false;
 
-		for ( long i = 0; i < got; i++ )
-			target.incoming.push ( chunk [ i ] );
-
-		return true;
+		done += static_cast < size_t > ( wrote );
 
 	}
 
-	bool read_cookie ( const char* display_number, base::list < uint8_t >& name, base::list < uint8_t >& data ) {
+	return true;
 
-		wchar_t path [ 1024 ] = { };
+}
 
-		if ( !platform::environment ( L"XAUTHORITY", path, 1024 ) ) {
+bool host::x11::readable ( int64_t socket, int32_t milliseconds ) {
 
-			if ( !platform::environment ( L"HOME", path, 1000 ) )
-				return false;
+	poll_watch watch = { static_cast < int32_t > ( socket ), 1, 0 };
 
-			int32_t length = base::text_length ( path );
-			const wchar_t* tail = L"/.Xauthority";
+	return call ( POLL, reinterpret_cast < long > ( &watch ), 1, milliseconds ) > 0;
 
-			for ( int32_t i = 0; tail [ i ]; i++ )
-				path [ length++ ] = tail [ i ];
+}
 
-			path [ length ] = 0;
+bool host::x11::receive ( display& target ) {
 
-		}
+	uint8_t chunk [ 65536 ];
+	long got = call ( READ, target.socket, reinterpret_cast < long > ( chunk ), sizeof ( chunk ) );
 
-		int64_t file = platform::open_read ( path );
+	if ( got <= 0 )
+		return false;
 
-		if ( file == platform::no_file )
+	for ( long i = 0; i < got; i++ )
+		target.incoming.push ( chunk [ i ] );
+
+	return true;
+
+}
+
+bool host::x11::read_cookie ( const char* display_number, base::list < uint8_t >& name, base::list < uint8_t >& data ) {
+
+	wchar_t path [ 1024 ] = { };
+
+	if ( !platform::environment ( L"XAUTHORITY", path, 1024 ) ) {
+
+		if ( !platform::environment ( L"HOME", path, 1000 ) )
 			return false;
 
-		int64_t size = platform::file_size ( file );
-		base::list < uint8_t > bytes;
+		int32_t length = base::text_length ( path );
+		const wchar_t* tail = L"/.Xauthority";
 
-		bytes.resize ( static_cast < size_t > ( size > 0 ? size : 0 ) );
-		platform::read ( file, bytes.data ( ), bytes.size ( ) );
-		platform::close ( file );
+		for ( int32_t i = 0; tail [ i ]; i++ )
+			path [ length++ ] = tail [ i ];
 
-		size_t at = 0;
-		bool found = false;
+		path [ length ] = 0;
 
-		while ( at + 2 <= bytes.size ( ) ) {
+	}
 
-			const uint8_t* fields [ 4 ] = { };
-			uint16_t lengths [ 4 ] = { };
+	int64_t file = platform::open_read ( path );
 
+	if ( file == platform::no_file )
+		return false;
+
+	int64_t size = platform::file_size ( file );
+	base::list < uint8_t > bytes;
+
+	bytes.resize ( static_cast < size_t > ( size > 0 ? size : 0 ) );
+	platform::read ( file, bytes.data ( ), bytes.size ( ) );
+	platform::close ( file );
+
+	size_t at = 0;
+	bool found = false;
+
+	while ( at + 2 <= bytes.size ( ) ) {
+
+		const uint8_t* fields [ 4 ] = { };
+		uint16_t lengths [ 4 ] = { };
+
+		at += 2;
+
+		for ( int32_t f = 0; f < 4; f++ ) {
+
+			if ( at + 2 > bytes.size ( ) )
+				return found;
+
+			lengths [ f ] = static_cast < uint16_t > ( ( bytes [ at ] << 8 ) | bytes [ at + 1 ] );
 			at += 2;
+			fields [ f ] = bytes.data ( ) + at;
+			at += lengths [ f ];
 
-			for ( int32_t f = 0; f < 4; f++ ) {
-
-				if ( at + 2 > bytes.size ( ) )
-					return found;
-
-				lengths [ f ] = static_cast < uint16_t > ( ( bytes [ at ] << 8 ) | bytes [ at + 1 ] );
-				at += 2;
-				fields [ f ] = bytes.data ( ) + at;
-				at += lengths [ f ];
-
-				if ( at > bytes.size ( ) )
-					return found;
-
-			}
-
-			bool number_ok = lengths [ 1 ] == 0;
-
-			if ( !number_ok ) {
-
-				int32_t n = 0;
-
-				while ( display_number [ n ] && n < lengths [ 1 ] && display_number [ n ] == static_cast < char > ( fields [ 1 ] [ n ] ) )
-					n++;
-
-				number_ok = n == lengths [ 1 ] && !display_number [ n ];
-
-			}
-
-			bool cookie = lengths [ 2 ] == 18 && __builtin_memcmp ( fields [ 2 ], "MIT-MAGIC-COOKIE-1", 18 ) == 0;
-
-			if ( cookie && ( number_ok || !found ) ) {
-
-				name.clear ( );
-				data.clear ( );
-
-				for ( uint16_t i = 0; i < lengths [ 2 ]; i++ )
-					name.push ( fields [ 2 ] [ i ] );
-
-				for ( uint16_t i = 0; i < lengths [ 3 ]; i++ )
-					data.push ( fields [ 3 ] [ i ] );
-
-				found = true;
-
-				if ( number_ok )
-					return true;
-
-			}
+			if ( at > bytes.size ( ) )
+				return found;
 
 		}
 
-		return found;
+		bool number_ok = lengths [ 1 ] == 0;
+
+		if ( !number_ok ) {
+
+			int32_t n = 0;
+
+			while ( display_number [ n ] && n < lengths [ 1 ] && display_number [ n ] == static_cast < char > ( fields [ 1 ] [ n ] ) )
+				n++;
+
+			number_ok = n == lengths [ 1 ] && !display_number [ n ];
+
+		}
+
+		bool cookie = lengths [ 2 ] == 18 && __builtin_memcmp ( fields [ 2 ], "MIT-MAGIC-COOKIE-1", 18 ) == 0;
+
+		if ( cookie && ( number_ok || !found ) ) {
+
+			name.clear ( );
+			data.clear ( );
+
+			for ( uint16_t i = 0; i < lengths [ 2 ]; i++ )
+				name.push ( fields [ 2 ] [ i ] );
+
+			for ( uint16_t i = 0; i < lengths [ 3 ]; i++ )
+				data.push ( fields [ 3 ] [ i ] );
+
+			found = true;
+
+			if ( number_ok )
+				return true;
+
+		}
 
 	}
 
-	bool wait_reply ( host::x11::display& target, base::list < uint8_t >& reply ) {
+	return found;
 
-		size_t at = 0;
+}
 
-		while ( true ) {
+bool host::x11::wait_reply ( display& target, base::list < uint8_t >& reply ) {
 
-			while ( target.incoming.size ( ) >= at + 32 ) {
+	size_t at = 0;
 
-				const uint8_t* raw = target.incoming.data ( ) + at;
-				uint8_t code = raw [ 0 ] & 0x7F;
-				size_t total = code == 1 ? 32 + static_cast < size_t > ( get32 ( raw + 4 ) ) * 4 : 32;
+	while ( true ) {
 
-				if ( target.incoming.size ( ) < at + total )
-					break;
+		while ( target.incoming.size ( ) >= at + 32 ) {
 
-				if ( code == 1 ) {
+			const uint8_t* raw = target.incoming.data ( ) + at;
+			uint8_t code = raw [ 0 ] & 0x7F;
+			size_t total = code == 1 ? 32 + static_cast < size_t > ( get32 ( raw + 4 ) ) * 4 : 32;
 
-					reply.clear ( );
+			if ( target.incoming.size ( ) < at + total )
+				break;
 
-					for ( size_t i = 0; i < total; i++ )
-						reply.push ( raw [ i ] );
+			if ( code == 1 ) {
 
-					target.incoming.remove_range ( at, total );
+				reply.clear ( );
 
-					return true;
+				for ( size_t i = 0; i < total; i++ )
+					reply.push ( raw [ i ] );
 
-				}
+				target.incoming.remove_range ( at, total );
 
-				if ( code == 0 ) {
-
-					target.incoming.remove_range ( at, 32 );
-
-					return false;
-
-				}
-
-				at += 32;
+				return true;
 
 			}
 
-			if ( !receive ( target ) )
+			if ( code == 0 ) {
+
+				target.incoming.remove_range ( at, 32 );
+
 				return false;
 
+			}
+
+			at += 32;
+
 		}
 
-	}
-
-	void request ( host::x11::display& target, const base::list < uint8_t >& body ) {
-
-		for ( uint8_t b : body )
-			target.outgoing.push ( b );
-
-		target.sequence++;
+		if ( !receive ( target ) )
+			return false;
 
 	}
+
+}
+
+void host::x11::request ( display& target, const base::list < uint8_t >& body ) {
+
+	for ( uint8_t b : body )
+		target.outgoing.push ( b );
+
+	target.sequence++;
 
 }
 
@@ -296,12 +286,7 @@ bool host::x11::connect ( display& target ) {
 	if ( failed ( socket ) )
 		return false;
 
-	struct {
-
-		uint16_t family;
-		char path [ 108 ];
-
-	} address = { };
+	unix_address address = { };
 
 	const char* prefix = "/tmp/.X11-unix/X";
 	int32_t length = 0;
@@ -676,13 +661,7 @@ bool host::x11::wait ( display& target, int32_t milliseconds ) {
 	if ( target.incoming.size ( ) >= 32 )
 		return true;
 
-	struct {
-
-		int32_t fd;
-		int16_t events;
-		int16_t returned;
-
-	} watch = { static_cast < int32_t > ( target.socket ), 1, 0 };
+	poll_watch watch = { static_cast < int32_t > ( target.socket ), 1, 0 };
 
 	long ready = call ( POLL, reinterpret_cast < long > ( &watch ), 1, milliseconds );
 
@@ -710,30 +689,26 @@ uint32_t host::x11::keysym_of ( const display& target, uint8_t keycode, bool shi
 
 }
 
-namespace {
+void host::x11::client_message ( display& target, uint32_t type, const uint32_t* data ) {
 
-	void client_message ( host::x11::display& target, uint32_t type, const uint32_t* data ) {
+	base::list < uint8_t > body;
 
-		base::list < uint8_t > body;
+	put8 ( body, 25 );
+	put8 ( body, 0 );
+	put16 ( body, 11 );
+	put32 ( body, target.root );
+	put32 ( body, 0x100000 | 0x80000 );
+	put8 ( body, 33 );
+	put8 ( body, 32 );
+	put16 ( body, 0 );
+	put32 ( body, target.window );
+	put32 ( body, type );
 
-		put8 ( body, 25 );
-		put8 ( body, 0 );
-		put16 ( body, 11 );
-		put32 ( body, target.root );
-		put32 ( body, 0x100000 | 0x80000 );
-		put8 ( body, 33 );
-		put8 ( body, 32 );
-		put16 ( body, 0 );
-		put32 ( body, target.window );
-		put32 ( body, type );
+	for ( int32_t i = 0; i < 5; i++ )
+		put32 ( body, data [ i ] );
 
-		for ( int32_t i = 0; i < 5; i++ )
-			put32 ( body, data [ i ] );
-
-		request ( target, body );
-		host::x11::flush ( target );
-
-	}
+	request ( target, body );
+	host::x11::flush ( target );
 
 }
 

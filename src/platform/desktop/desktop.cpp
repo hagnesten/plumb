@@ -126,12 +126,9 @@ int64_t platform::standard_output ( ) {
 
 #include "base/strings/strings.h"
 
-namespace {
+base::list < wchar_t > platform::clip_text;
 
-	base::list < wchar_t > clip_text;
-	uint8_t held [ 256 ];
-
-}
+uint8_t platform::held_keys [ 256 ];
 
 void platform::set_title ( void*, const wchar_t* ) {
 
@@ -181,14 +178,14 @@ bool platform::clipboard_has_text ( ) {
 
 bool platform::key_held ( uint32_t code ) {
 
-	return code < 256 && held [ code ];
+	return code < 256 && held_keys [ code ];
 
 }
 
 void platform::note_key ( uint32_t code, bool down ) {
 
 	if ( code < 256 )
-		held [ code ] = down ? 1 : 0;
+		held_keys [ code ] = down ? 1 : 0;
 
 }
 

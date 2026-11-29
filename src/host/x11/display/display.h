@@ -72,6 +72,21 @@ namespace host::x11 {
 
 	};
 
+	struct poll_watch {
+
+		int32_t fd;
+		int16_t events;
+		int16_t returned;
+
+	};
+
+	struct unix_address {
+
+		uint16_t family;
+		char path [ 108 ];
+
+	};
+
 	bool connect ( display& target );
 
 	void disconnect ( display& target );
@@ -107,5 +122,31 @@ namespace host::x11 {
 	bool fetch_clipboard ( display& target, base::list < wchar_t >& out );
 
 	void answer_selection ( display& target, const uint8_t* raw );
+
+	void put8 ( base::list < uint8_t >& out, uint32_t value );
+
+	void put16 ( base::list < uint8_t >& out, uint32_t value );
+
+	void put32 ( base::list < uint8_t >& out, uint32_t value );
+
+	void pad4 ( base::list < uint8_t >& out );
+
+	uint16_t get16 ( const uint8_t* at );
+
+	uint32_t get32 ( const uint8_t* at );
+
+	bool send_all ( int64_t socket, const uint8_t* data, size_t size );
+
+	bool readable ( int64_t socket, int32_t milliseconds );
+
+	bool receive ( display& target );
+
+	bool read_cookie ( const char* display_number, base::list < uint8_t >& name, base::list < uint8_t >& data );
+
+	bool wait_reply ( display& target, base::list < uint8_t >& reply );
+
+	void request ( display& target, const base::list < uint8_t >& body );
+
+	void client_message ( display& target, uint32_t type, const uint32_t* data );
 
 }

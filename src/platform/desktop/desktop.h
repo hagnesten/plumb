@@ -13,6 +13,10 @@ namespace platform {
 
 	extern clipboard_hooks clipboard_link;
 
+	extern base::list < wchar_t > clip_text;
+
+	extern uint8_t held_keys [ 256 ];
+
 	void set_title ( void* window, const wchar_t* text );
 
 	bool clipboard_put ( void* window, const wchar_t* text, int32_t length );

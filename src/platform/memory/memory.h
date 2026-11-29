@@ -55,4 +55,10 @@ namespace platform {
 
 	size_t heap_class_size ( int32_t index );
 
+	extern heap_class heap_pools [ heap_classes ];
+
+	void heap_hold ( volatile int32_t* busy );
+
+	void heap_drop ( volatile int32_t* busy );
+
 }

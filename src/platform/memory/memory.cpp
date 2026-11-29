@@ -105,33 +105,29 @@ void platform::flush_code ( void* at, size_t size ) {
 
 }
 
-namespace {
+platform::heap_class platform::heap_pools [ platform::heap_classes ];
 
-	platform::heap_class classes [ platform::heap_classes ];
+void platform::heap_hold ( volatile int32_t* busy ) {
 
-	void hold ( volatile int32_t* busy ) {
+	while ( __atomic_exchange_n ( busy, 1, __ATOMIC_ACQUIRE ) ) {
 
-		while ( __atomic_exchange_n ( busy, 1, __ATOMIC_ACQUIRE ) ) {
-
-			while ( __atomic_load_n ( busy, __ATOMIC_RELAXED ) ) {
+		while ( __atomic_load_n ( busy, __ATOMIC_RELAXED ) ) {
 
 #if defined ( __x86_64__ ) || defined ( _M_X64 ) || defined ( __i386__ ) || defined ( _M_IX86 )
-				__builtin_ia32_pause ( );
+			__builtin_ia32_pause ( );
 #else
-				__asm__ volatile ( "yield" );
+			__asm__ volatile ( "yield" );
 #endif
-
-			}
 
 		}
 
 	}
 
-	void drop ( volatile int32_t* busy ) {
+}
 
-		__atomic_store_n ( busy, 0, __ATOMIC_RELEASE );
+void platform::heap_drop ( volatile int32_t* busy ) {
 
-	}
+	__atomic_store_n ( busy, 0, __ATOMIC_RELEASE );
 
 }
 
@@ -155,12 +151,12 @@ void* platform::pool_allocate ( size_t size, bool zero ) {
 
 	}
 
-	heap_class& owner = classes [ index ];
+	heap_class& owner = heap_pools [ index ];
 	size_t span = heap_class_size ( index );
 	heap_header* header = nullptr;
 	bool fresh = false;
 
-	hold ( &owner.busy );
+	heap_hold ( &owner.busy );
 
 	if ( owner.free ) {
 
@@ -176,7 +172,7 @@ void* platform::pool_allocate ( size_t size, bool zero ) {
 
 			if ( !made ) {
 
-				drop ( &owner.busy );
+				heap_drop ( &owner.busy );
 
 				return nullptr;
 
@@ -193,7 +189,7 @@ void* platform::pool_allocate ( size_t size, bool zero ) {
 
 	}
 
-	drop ( &owner.busy );
+	heap_drop ( &owner.busy );
 
 	header->size_class = static_cast < uint32_t > ( index );
 	header->mark = heap_mark;
@@ -227,12 +223,12 @@ void platform::pool_release ( void* block ) {
 	if ( header->size_class >= static_cast < uint32_t > ( heap_classes ) )
 		return;
 
-	heap_class& owner = classes [ header->size_class ];
+	heap_class& owner = heap_pools [ header->size_class ];
 
-	hold ( &owner.busy );
+	heap_hold ( &owner.busy );
 	*reinterpret_cast < void** > ( block ) = owner.free;
 	owner.free = header;
-	drop ( &owner.busy );
+	heap_drop ( &owner.busy );
 
 }
 
