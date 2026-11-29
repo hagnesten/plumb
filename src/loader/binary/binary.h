@@ -116,6 +116,13 @@ namespace loader {
 
 	};
 
+	struct mapping {
+
+		uint64_t address = 0;
+		uint8_t kind = 0;
+
+	};
+
 	class binary {
 
 	public:
@@ -155,6 +162,12 @@ namespace loader {
 
 		const symbol* label_at ( uint64_t address ) const;
 
+		bool big_endian ( ) const;
+
+		uint8_t mapping_at ( uint64_t address ) const;
+
+		bool thumb_at ( uint64_t address ) const;
+
 		void poke ( uint64_t offset, uint8_t value );
 
 		base::text path;
@@ -191,6 +204,10 @@ namespace loader {
 		base::text symbol_file;
 		uint32_t macho_cpu = 0;
 		uint32_t macho_subtype = 0;
+		base::list < mapping > mappings;
+		uint64_t global_pointer = 0;
+		uint32_t machine_flags = 0;
+		bool thumb_entry = false;
 
 	private:
 

@@ -103,7 +103,7 @@ const wchar_t* loader::binary::machine_name ( ) const {
 			return L"x86-64";
 
 		case machine::ARM:
-			return L"ARM Thumb-2";
+			return L"ARM";
 
 		case machine::ARM64:
 			return L"ARM64";
@@ -932,6 +932,61 @@ const loader::symbol* loader::binary::label_at ( uint64_t address ) const {
 	}
 
 	return nullptr;
+
+}
+
+bool loader::binary::big_endian ( ) const {
+
+	return elf_big;
+
+}
+
+uint8_t loader::binary::mapping_at ( uint64_t address ) const {
+
+	int32_t low = 0;
+	int32_t high = mappings.count ( );
+
+	while ( low < high ) {
+
+		int32_t middle = ( low + high ) / 2;
+
+		if ( mappings [ static_cast < size_t > ( middle ) ].address <= address )
+			low = middle + 1;
+		else
+			high = middle;
+
+	}
+
+	return low ? mappings [ static_cast < size_t > ( low - 1 ) ].kind : 0;
+
+}
+
+bool loader::binary::thumb_at ( uint64_t address ) const {
+
+	int32_t low = 0;
+	int32_t high = mappings.count ( );
+
+	while ( low < high ) {
+
+		int32_t middle = ( low + high ) / 2;
+
+		if ( mappings [ static_cast < size_t > ( middle ) ].address <= address )
+			low = middle + 1;
+		else
+			high = middle;
+
+	}
+
+	for ( int32_t i = low - 1; i >= 0; i-- ) {
+
+		uint8_t kind = mappings [ static_cast < size_t > ( i ) ].kind;
+
+		if ( kind == 't' || kind == 'a' )
+			return kind == 't';
+
+	}
+
+	return thumb_entry;
 
 }
 

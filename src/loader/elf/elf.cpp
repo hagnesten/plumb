@@ -1,5 +1,6 @@
 #include "loader/elf/elf.h"
 #include "base/strings/strings.h"
+#include "base/sort/sort.h"
 
 uint8_t loader::elf_reader::u8 ( uint64_t at ) const {
 
@@ -123,6 +124,10 @@ bool loader::elf_jump_slot ( uint16_t code, uint32_t type ) {
 		case 243:
 			return type == 5;
 
+		case 8:
+		case 10:
+			return type == 127;
+
 		default:
 			return false;
 
@@ -148,6 +153,10 @@ bool loader::elf_data_slot ( uint16_t code, uint32_t type ) {
 
 		case 243:
 			return type == 2;
+
+		case 8:
+		case 10:
+			return type == 51;
 
 		default:
 			return false;
@@ -180,6 +189,19 @@ bool loader::binary::parse_elf ( ) {
 	type = r.wide ? format::ELF64 : format::ELF32;
 	arch = elf_machine_of ( elf_machine );
 	entry = r.word ( 24 );
+	machine_flags = r.u32 ( r.wide ? 48 : 36 );
+
+	if ( elf_machine == 40 && ( entry & 1 ) ) {
+
+		entry &= ~1ull;
+		thumb_entry = true;
+
+		mapping& start = mappings.emplace ( );
+
+		start.address = entry;
+		start.kind = 't';
+
+	}
 
 	uint64_t program_offset = r.wide ? r.u64 ( 32 ) : r.u32 ( 28 );
 	uint64_t section_offset = r.wide ? r.u64 ( 40 ) : r.u32 ( 32 );
@@ -383,6 +405,11 @@ bool loader::binary::parse_elf ( ) {
 	base::list < base::text > needed;
 	uint64_t dynamic_strings = 0;
 	uint64_t dynamic_strings_size = 0;
+	uint64_t global_table = 0;
+	uint64_t local_entries = 0;
+	uint64_t first_global = 0;
+	uint64_t symbol_total = 0;
+	bool mips = elf_machine == 8 || elf_machine == 10;
 
 	auto offset_at = [ & ] ( uint64_t address, uint64_t& result ) {
 
@@ -407,6 +434,14 @@ bool loader::binary::parse_elf ( ) {
 				strtab = value;
 			else if ( tag == 10 )
 				dynamic_strings_size = value;
+			else if ( mips && tag == 3 )
+				global_table = value;
+			else if ( mips && tag == 0x7000000Aull )
+				local_entries = value;
+			else if ( mips && tag == 0x70000013ull )
+				first_global = value;
+			else if ( mips && tag == 0x70000011ull )
+				symbol_total = value;
 
 		}
 
@@ -802,6 +837,70 @@ bool loader::binary::parse_elf ( ) {
 
 	}
 
+	int32_t dynamic_symbols = -1;
+
+	for ( int32_t i = 0; i < shdrs.count ( ) && mips; i++ ) {
+
+		if ( shdrs [ static_cast < size_t > ( i ) ].type == 11 )
+			dynamic_symbols = i;
+
+	}
+
+	if ( mips && global_table && dynamic_symbols >= 0 && first_global && symbol_total > first_global ) {
+
+		const elf_section_header& symbols = shdrs [ static_cast < size_t > ( dynamic_symbols ) ];
+		uint64_t strings = symbols.link < shdrs.count ( ) ? shdrs [ symbols.link ].offset : 0;
+		uint64_t strings_size = symbols.link < shdrs.count ( ) ? shdrs [ symbols.link ].size : 0;
+		uint64_t width = r.wide ? 8 : 4;
+
+		for ( uint64_t k = first_global; k < symbol_total && k < first_global + 0x100000; k++ ) {
+
+			elf_symbol sym;
+			wchar_t text [ 256 ];
+
+			if ( !read_symbol ( symbols, k, sym ) )
+				break;
+
+			if ( sym.index != 0 || !copy_name ( strings, strings_size, sym.name, text, 256 ) )
+				continue;
+
+			uint64_t where = global_table + ( local_entries + k - first_global ) * width;
+			int32_t owner = -1;
+
+			if ( versym_section >= 0 ) {
+
+				const elf_section_header& versions = shdrs [ static_cast < size_t > ( versym_section ) ];
+				uint16_t version = static_cast < uint16_t > ( r.u16 ( versions.offset + k * 2 ) & 0x7FFF );
+
+				if ( version < version_file.count ( ) && version_file [ version ] != 0xFFFF && version_file [ version ] < version_names.count ( ) )
+					owner = module_index ( version_names [ version_file [ version ] ].get ( ) );
+
+			}
+
+			if ( owner < 0 )
+				owner = module_names.empty ( ) ? module_index ( L"(external)" ) : 0;
+
+			bool seen = false;
+
+			for ( const base::list < import >& group : by_module ) {
+
+				for ( const import& existing : group )
+					seen = seen || existing.slot == where;
+
+			}
+
+			if ( seen )
+				continue;
+
+			import& made = by_module [ static_cast < size_t > ( owner ) ].emplace ( );
+
+			made.name.set ( text );
+			made.slot = where;
+
+		}
+
+	}
+
 	for ( int32_t m = 0; m < module_names.count ( ); m++ ) {
 
 		module& owner = modules.emplace ( );
@@ -905,12 +1004,25 @@ bool loader::binary::parse_elf ( ) {
 		uint64_t step = table.entry_size ? table.entry_size : ( r.wide ? 24 : 16 );
 		uint64_t total = step ? table.size / step : 0;
 		bool dynamic = table.type == 11;
+		bool pointer_named = mips || elf_machine == 243;
 
 		for ( uint64_t k = 1; k < total; k++ ) {
 
 			elf_symbol sym;
 
-			if ( !read_symbol ( table, k, sym ) || !sym.index || sym.index >= 0xFF00 )
+			if ( !read_symbol ( table, k, sym ) )
+				continue;
+
+			if ( pointer_named && sym.index && sym.value && elf_type != 1 ) {
+
+				wchar_t probe [ 24 ];
+
+				if ( copy_name ( strings, strings_size, sym.name, probe, 24 ) && ( base::same_text ( probe, L"_gp" ) || base::same_text ( probe, L"__global_pointer$" ) ) )
+					global_pointer = sym.value;
+
+			}
+
+			if ( !sym.index || sym.index >= 0xFF00 )
 				continue;
 
 			if ( elf_type == 1 ) {
@@ -926,6 +1038,23 @@ bool loader::binary::parse_elf ( ) {
 			uint8_t symbol_type = sym.info & 15;
 			uint8_t binding = sym.info >> 4;
 
+			if ( elf_machine == 40 && symbol_type == 0 && !dynamic ) {
+
+				wchar_t mark [ 8 ];
+
+				if ( copy_name ( strings, strings_size, sym.name, mark, 8 ) && mark [ 0 ] == L'$' && ( mark [ 1 ] == L'a' || mark [ 1 ] == L't' || mark [ 1 ] == L'd' ) && ( !mark [ 2 ] || mark [ 2 ] == L'.' ) ) {
+
+					mapping& item = mappings.emplace ( );
+
+					item.address = sym.value;
+					item.kind = static_cast < uint8_t > ( mark [ 1 ] );
+
+				}
+
+				continue;
+
+			}
+
 			if ( symbol_type != 1 && symbol_type != 2 && symbol_type != 10 )
 				continue;
 
@@ -936,8 +1065,16 @@ bool loader::binary::parse_elf ( ) {
 
 			uint64_t address = sym.value;
 
-			if ( elf_machine == 40 && symbol_type == 2 )
+			if ( elf_machine == 40 && symbol_type == 2 ) {
+
 				address &= ~1ull;
+
+				mapping& item = mappings.emplace ( );
+
+				item.address = address;
+				item.kind = ( sym.value & 1 ) ? 't' : 'a';
+
+			}
 
 			if ( symbol_type == 2 || symbol_type == 10 ) {
 
@@ -978,6 +1115,26 @@ bool loader::binary::parse_elf ( ) {
 		}
 
 	}
+
+	if ( mips && !global_pointer ) {
+
+		if ( global_table )
+			global_pointer = global_table + 0x7FF0;
+		else {
+
+			for ( const section& item : sections ) {
+
+				if ( base::same_text ( item.name, L".got" ) )
+					global_pointer = item.address + 0x7FF0;
+
+			}
+
+		}
+
+	}
+
+	if ( !mappings.empty ( ) )
+		base::sort ( mappings.data ( ), mappings.count ( ), [ ] ( const mapping& a, const mapping& b ) { return a.address < b.address; } );
 
 	if ( entry && !named_entry ) {
 
