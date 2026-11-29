@@ -149,6 +149,22 @@ void ui::app::describe_pointer ( uint64_t value, base::writer& out ) const {
 
 		if ( file.offset_of ( address, offset ) || ( address >= file.base && address < file.base + 0x10000000ull && db && db->map_of ( address ) >= 0 ) ) {
 
+			if ( db && analysis_applied ) {
+
+				for ( const analysis::class_info& item : db->classes ) {
+
+					if ( item.vtable == address ) {
+
+						out.add ( L"vtable for " ).add ( item.name.get ( ) );
+
+						return;
+
+					}
+
+				}
+
+			}
+
 			out.add ( file.name.get ( ) ).add ( L"!" );
 
 			if ( symbol_name ( address, true, name, 200 ) )
