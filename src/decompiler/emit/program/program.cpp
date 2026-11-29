@@ -398,7 +398,9 @@ bool decompiler::emit ( builder& b ) {
 	for ( int32_t v = 0; v < b.vars.count ( ) && register_fastcalls && b.params == 0 && !b.has_prototype && !register_input; v++ )
 		register_input = b.vars [ static_cast < size_t > ( v ) ].family == 0 && head.callee_only ( v );
 
-	if ( b.long_mode && ( b.params > 0 || register_input ) && !( b.has_prototype && b.prototype.variadic ) && b.variadic_from < 0 )
+	bool role_input = role_params && known_names && !b.has_prototype && b.names && b.names->role ( b.function ) && known_parameter_type ( b.names->role ( b.function ), 0 );
+
+	if ( b.long_mode && ( b.params > 0 || register_input || role_input ) && !( b.has_prototype && b.prototype.variadic ) && b.variadic_from < 0 )
 		head.out.put ( L"__fastcall ", syntax::KEYWORD );
 
 	bool exits = false;
@@ -426,8 +428,12 @@ bool decompiler::emit ( builder& b ) {
 	head.out.put ( L"(" );
 
 	int32_t shown_params = 0;
+	int32_t listed = b.params;
 
-	for ( int32_t position = 0; position < b.params; position++ ) {
+	for ( int32_t position = listed; position < 4 && role_params && known_names && !b.has_prototype && b.names && b.names->role ( b.function ) && known_parameter_type ( b.names->role ( b.function ), position ); position++ )
+		listed = position + 1;
+
+	for ( int32_t position = 0; position < listed; position++ ) {
 
 		int32_t found = -1;
 
@@ -459,6 +465,14 @@ bool decompiler::emit ( builder& b ) {
 				head.out.put ( b.prototype.names [ position ], syntax::PARAMETER );
 			else
 				head.out.put ( base::writer ( ).add ( L"a" ).number ( position + 1 ).text ( ), syntax::PARAMETER );
+
+		} else if ( position >= b.params ) {
+
+			const wchar_t* role_type = known_parameter_type ( b.names->role ( b.function ), position );
+
+			head.out.put ( role_type, syntax::TYPE );
+			head.name_after_type ( );
+			head.out.put ( base::writer ( ).add ( L"a" ).number ( position + 1 ).text ( ), syntax::PARAMETER );
 
 		} else {
 

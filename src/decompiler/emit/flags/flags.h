@@ -394,4 +394,6 @@ namespace decompiler {
 
 	extern bool returned_tests;
 
+	extern bool role_params;
+
 }

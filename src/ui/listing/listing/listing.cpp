@@ -1441,7 +1441,7 @@ void ui::app::build_callback_names ( ) {
 		return;
 
 	static const int32_t passed [ 4 ] = { 1, 2, 8, 9 };
-	static const wchar_t* const endings [ ] = { L"ROUTINE", L"PROC", L"FILTER", L"CALLBACK", L"HANDLER", L"_proc_type", L"FUNC" };
+	static const wchar_t* const endings [ ] = { L"ROUTINE", L"PROC", L"FILTER", L"CALLBACK", L"HANDLER", L"_proc_type", L"FUNC", L"FunctionPointer" };
 	base::list < uint64_t > sites;
 	base::list < user_name > found;
 
