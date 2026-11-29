@@ -1,5 +1,6 @@
 #include "decompiler/lift/effects/effects.h"
 #include "decompiler/lift/flags/flags.h"
+#include "decompiler/abi/abi.h"
 #include "x86/decoder/decoder.h"
 
 int32_t decompiler::slot_of ( uint8_t reg ) {
@@ -80,7 +81,7 @@ void decompiler::effects ( const x86::instruction& ins, bool long_mode, uint32_t
 
 		case mnemonic::call:
 
-			def |= long_mode ? ( ( 1u << 0 ) | ( 1u << 1 ) | ( 1u << 2 ) | ( 1u << 8 ) | ( 1u << 9 ) | ( 1u << 10 ) | ( 1u << 11 ) | ( 0x3Fu << 16 ) ) : 7u;
+			def |= long_mode ? abi ( ).clobbered : 7u;
 
 			break;
 

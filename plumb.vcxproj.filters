@@ -148,6 +148,9 @@
     <Filter Include="src\decompiler\apis">
       <UniqueIdentifier>{4BFEBF91-6C3B-E434-AD2D-AFB58544DC3C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\decompiler\abi">
+      <UniqueIdentifier>{8D3F1A62-2B7E-4C95-9E04-6A1B5C7D2E93}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler\winstructs">
       <UniqueIdentifier>{7E3A9C51-2B84-4F1D-9A6E-5C0B8D2F4E17}</UniqueIdentifier>
     </Filter>
@@ -777,6 +780,9 @@
     <ClCompile Include="src\decompiler\apis\apis.cpp">
       <Filter>src\decompiler\apis</Filter>
     </ClCompile>
+    <ClCompile Include="src\decompiler\abi\abi.cpp">
+      <Filter>src\decompiler\abi</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\winstructs\winstructs.cpp">
       <Filter>src\decompiler\winstructs</Filter>
     </ClCompile>
@@ -1312,6 +1318,9 @@
     </ClInclude>
     <ClInclude Include="src\decompiler\apis\apis.h">
       <Filter>src\decompiler\apis</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\abi\abi.h">
+      <Filter>src\decompiler\abi</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\winstructs\winstructs.h">
       <Filter>src\decompiler\winstructs</Filter>

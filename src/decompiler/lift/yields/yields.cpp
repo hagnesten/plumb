@@ -3,6 +3,7 @@
 #include "decompiler/lift/flags/flags.h"
 #include "decompiler/lift/lifter/lifter.h"
 #include "decompiler/apis/apis.h"
+#include "decompiler/abi/abi.h"
 #include "decompiler/prototypes/prototypes.h"
 #include "analysis/graph/graph.h"
 #include "x86/decoder/decoder.h"
@@ -1035,8 +1036,14 @@ int64_t decompiler::entry_arguments ( const analysis::database& db, uint64_t fun
 	if ( !analysis::build_graph ( db, function, graph ) )
 		return -1;
 
-	static const int32_t gpr [ 4 ] = { 1, 2, 8, 9 };
-	const uint32_t arg_mask = ( 1u << 1 ) | ( 1u << 2 ) | ( 1u << 8 ) | ( 1u << 9 ) | ( floats ? 0xF0000u : 0u );
+	const calling_abi& rules = abi ( );
+	const int32_t* gpr = rules.integer;
+	uint32_t integer_mask = 0;
+
+	for ( int32_t i = 0; i < rules.integers; i++ )
+		integer_mask |= 1u << gpr [ i ];
+
+	const uint32_t arg_mask = integer_mask | ( floats ? ( ( ( 1u << rules.floats ) - 1 ) << 16 ) : 0u );
 	int32_t count = graph.blocks.count ( );
 	base::list < uint32_t > uses;
 	base::list < uint32_t > defs;
@@ -1071,7 +1078,7 @@ int64_t decompiler::entry_arguments ( const analysis::database& db, uint64_t fun
 		if ( target && opaque_guard_slots && opaque_thunk ( db, target ) )
 			inner = 4;
 
-		for ( int32_t i = 0; i < inner && i < 4; i++ )
+		for ( int32_t i = 0; i < inner && i < rules.integers; i++ )
 			mask |= 1u << gpr [ i ];
 
 		return mask;
@@ -1124,7 +1131,7 @@ int64_t decompiler::entry_arguments ( const analysis::database& db, uint64_t fun
 				written = 0;
 
 			} else
-				written |= d & ( ( 1u << 1 ) | ( 1u << 2 ) | ( 1u << 8 ) | ( 1u << 9 ) );
+				written |= d & integer_mask;
 
 			bool pure = dead_copy_params && ( ins.name == mnemonic::mov || ins.name == mnemonic::movzx || ins.name == mnemonic::movsx || ins.name == mnemonic::movsxd || ins.name == mnemonic::lea ) && ins.count == 2 && ins.operands [ 0 ].type == x86::kind::REG && ( d & 0xFFFFu ) == d && d;
 
@@ -1186,7 +1193,7 @@ int64_t decompiler::entry_arguments ( const analysis::database& db, uint64_t fun
 	if ( floats )
 		return static_cast < int64_t > ( entry );
 
-	for ( int32_t i = 0; i < 4; i++ ) {
+	for ( int32_t i = 0; i < rules.integers; i++ ) {
 
 		if ( entry & ( 1u << gpr [ i ] ) )
 			highest = i + 1;

@@ -1,5 +1,6 @@
 #include "decompiler/decompile/decompile.h"
 #include "decompiler/builder/builder.h"
+#include "decompiler/abi/abi.h"
 #include "decompiler/emit/program/program.h"
 #include "decompiler/emit/layout/layout.h"
 #include "base/clock/clock.h"
@@ -20,7 +21,10 @@ bool decompiler::decompile ( const analysis::database& db, uint64_t function, na
 	b->names = &names;
 	b->out = &out;
 	b->long_mode = db.long_mode;
+	b->system_v = db.long_mode && db.file && db.file->system_v ( );
 	b->function = function;
+
+	use_abi ( b->system_v );
 
 	bool ok = b->lift ( );
 

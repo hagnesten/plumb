@@ -132,6 +132,7 @@ namespace loader {
 		uint64_t high ( ) const;
 
 		bool wide ( ) const;
+		bool system_v ( ) const;
 
 		const wchar_t* machine_name ( ) const;
 

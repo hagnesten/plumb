@@ -6,6 +6,7 @@
 #include "decompiler/lift/intrinsics/intrinsics.h"
 #include "decompiler/lift/yields/yields.h"
 #include "decompiler/apis/apis.h"
+#include "decompiler/abi/abi.h"
 #include "decompiler/literals/literals.h"
 #include "x86/decoder/decoder.h"
 #include "x86/printer/printer.h"
@@ -56,6 +57,39 @@ int32_t decompiler::call_arguments ( builder& b, const x86::instruction& ins ) {
 		return 4;
 
 	return internal_arguments ( *b.db, direct, b.long_mode, 0 );
+
+}
+
+bool decompiler::call_variadic ( builder& b, const x86::instruction& ins ) {
+
+	uint64_t direct = 0;
+
+	if ( ins.direct ( ) )
+		direct = ins.target ( );
+	else if ( ins.count && ins.operands [ 0 ].type == x86::kind::MEM && ins.operands [ 0 ].rip_relative ( ) )
+		direct = ins.next ( ) + static_cast < uint64_t > ( ins.operands [ 0 ].value );
+
+	if ( !direct )
+		return false;
+
+	const wchar_t* declared = b.names->prototype ( direct );
+	wchar_t name [ 200 ];
+
+	if ( !declared && b.names->name ( direct, true, name, 200 ) )
+		declared = api_prototype ( name );
+
+	int32_t callee = b.db->function_starting ( direct );
+
+	if ( !declared && callee >= 0 && ( b.db->functions [ static_cast < size_t > ( callee ) ].flags & analysis::THUNK ) && b.db->functions [ static_cast < size_t > ( callee ) ].import >= 0 )
+		declared = api_prototype ( b.file->imports [ static_cast < size_t > ( b.db->functions [ static_cast < size_t > ( callee ) ].import ) ].name.get ( ) );
+
+	if ( !declared )
+		return false;
+
+	c_prototype shape;
+	base::writer problem;
+
+	return parse_prototype ( declared, b.long_mode, shape, problem ) && shape.variadic;
 
 }
 
@@ -319,7 +353,19 @@ void decompiler::annotate ( builder& b, const base::list < x86::instruction >& l
 
 		}
 
-		if ( tail ) {
+		if ( b.system_v ) {
+
+			if ( tail || ( ins.name == mnemonic::call && !cookie_check ( list, i ) ) ) {
+
+				u |= passed_registers ( call_arguments ( b, ins ), written, call_variadic ( b, ins ) );
+
+				if ( !tail )
+					written = 0;
+
+			} else
+				written = written_registers ( written, d );
+
+		} else if ( tail ) {
 
 			int32_t count = call_arguments ( b, ins );
 			int32_t highest = -1;
@@ -551,7 +597,49 @@ bool decompiler::builder::lift ( ) {
 	if ( long_mode && dead_copy_params )
 		entry_live &= ~( 0xFFFFu & ~useful_entry ( *this, listings, ins_uses, ins_defs ) );
 
-	if ( long_mode ) {
+	if ( long_mode && system_v ) {
+
+		const calling_abi& rules = abi ( );
+		int32_t integers = 0;
+
+		for ( int32_t i = 0; i < rules.integers; i++ ) {
+
+			if ( entry_live & ( 1u << rules.integer [ i ] ) )
+				integers = i + 1;
+
+		}
+
+		for ( int32_t i = 0; i < integers; i++ ) {
+
+			int32_t var = register_var ( rules.integer [ i ] );
+
+			vars [ static_cast < size_t > ( var ) ].kind = var_kind::PARAMETER;
+			vars [ static_cast < size_t > ( var ) ].position = i;
+			params = base::max ( params, i + 1 );
+
+		}
+
+		int32_t floats = 0;
+
+		for ( int32_t i = 0; i < rules.floats; i++ ) {
+
+			if ( entry_live & ( 1u << ( 16 + i ) ) )
+				floats = i + 1;
+
+		}
+
+		for ( int32_t i = 0; i < floats; i++ ) {
+
+			int32_t var = register_var ( 16 + i );
+
+			vars [ static_cast < size_t > ( var ) ].kind = var_kind::PARAMETER;
+			vars [ static_cast < size_t > ( var ) ].position = integers + i;
+			vars [ static_cast < size_t > ( var ) ].bits |= FLOATING;
+			params = base::max ( params, integers + i + 1 );
+
+		}
+
+	} else if ( long_mode ) {
 
 		static const int32_t gpr [ 4 ] = { 1, 2, 8, 9 };
 		int32_t strict = internal_arguments ( *db, function, long_mode, 0 );
@@ -907,6 +995,7 @@ bool decompiler::builder::lift ( ) {
 			if ( ( extended || resume ) && !spilled && ins.count && ins.operands [ 0 ].type == x86::kind::MEM && ins.name != mnemonic::push )
 				state.prologue = false;
 
+			state.call_uses = ins_uses [ static_cast < size_t > ( index ) ] [ static_cast < size_t > ( i ) ];
 			state.step ( ins, after [ static_cast < size_t > ( i ) ], def_list [ static_cast < size_t > ( i ) ] );
 
 			if ( shared_loads && ins.name != mnemonic::call ) {

@@ -4,6 +4,7 @@
 #include "decompiler/lift/intrinsics/intrinsics.h"
 #include "decompiler/lift/yields/yields.h"
 #include "decompiler/apis/apis.h"
+#include "decompiler/abi/abi.h"
 #include "decompiler/literals/literals.h"
 #include "x86/decoder/decoder.h"
 #include "x86/printer/printer.h"
@@ -11,6 +12,9 @@
 #include "base/sort/sort.h"
 
 bool decompiler::nonvolatile ( int32_t family, bool long_mode ) {
+
+	if ( long_mode && abi ( ).system_v )
+		return family == 3 || family == 5 || ( family >= 12 && family < 16 );
 
 	if ( family == 3 || family == 5 || family == 6 || family == 7 )
 		return true;

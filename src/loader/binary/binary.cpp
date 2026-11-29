@@ -85,6 +85,12 @@ bool loader::binary::wide ( ) const {
 
 }
 
+bool loader::binary::system_v ( ) const {
+
+	return type == format::ELF32 || type == format::ELF64;
+
+}
+
 const wchar_t* loader::binary::machine_name ( ) const {
 
 	switch ( arch ) {

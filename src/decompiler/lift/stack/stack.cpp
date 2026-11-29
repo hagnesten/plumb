@@ -347,6 +347,20 @@ int32_t decompiler::builder::stack_var ( int64_t offset, uint8_t size ) {
 
 	}
 
+	if ( long_mode && system_v && offset >= 8 && ( offset & 7 ) == 0 ) {
+
+		variable& item = vars.emplace ( );
+
+		item.kind = var_kind::PARAMETER;
+		item.offset = offset;
+		item.size = size;
+		item.position = static_cast < int32_t > ( ( offset - 8 ) / 8 ) + 6;
+		params = base::max ( params, item.position + 1 );
+
+		return vars.count ( ) - 1;
+
+	}
+
 	if ( long_mode && offset >= 8 && offset <= 32 && ( offset & 7 ) == 0 ) {
 
 		static const int32_t homes [ 4 ] = { 1, 2, 8, 9 };

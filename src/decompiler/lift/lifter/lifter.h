@@ -9,6 +9,7 @@ namespace decompiler {
 	using x86::mnemonic;
 
 	int32_t call_arguments ( builder& b, const x86::instruction& ins );
+	bool call_variadic ( builder& b, const x86::instruction& ins );
 
 	bool opaque_thunk ( const analysis::database& db, uint64_t address );
 

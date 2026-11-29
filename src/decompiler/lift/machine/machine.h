@@ -45,6 +45,7 @@ namespace decompiler {
 		void note_frame ( );
 		int64_t probe_size = 0;
 		uint32_t arg_written = 0;
+		uint32_t call_uses = 0;
 		int32_t stack_args [ 16 ];
 		int32_t stack_stmt [ 16 ];
 		base::list < int32_t > pushes;

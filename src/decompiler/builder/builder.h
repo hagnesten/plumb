@@ -206,6 +206,7 @@ namespace decompiler {
 		result* out = nullptr;
 		analysis::function_graph graph;
 		bool long_mode = true;
+		bool system_v = false;
 		uint64_t function = 0;
 		base::list < expr > exprs;
 		base::list < int32_t > args;

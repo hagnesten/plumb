@@ -6,6 +6,7 @@
 #include "decompiler/lift/yields/yields.h"
 #include "decompiler/lift/lifter/lifter.h"
 #include "decompiler/apis/apis.h"
+#include "decompiler/abi/abi.h"
 #include "decompiler/literals/literals.h"
 #include "x86/decoder/decoder.h"
 #include "x86/printer/printer.h"
@@ -201,6 +202,14 @@ void decompiler::machine::write_reg ( uint8_t reg, int32_t value ) {
 
 	if ( b->exprs [ static_cast < size_t > ( value ) ].depth > 12 )
 		materialize ( slot, 0 );
+
+	if ( b->system_v ) {
+
+		arg_written = written_registers ( arg_written, 1u << slot );
+
+		return;
+
+	}
 
 	if ( slot == 1 || slot == 2 || slot == 8 || slot == 9 )
 		arg_written |= 1u << ( slot == 1 ? 0 : ( slot == 2 ? 1 : ( slot == 8 ? 2 : 3 ) ) );
@@ -1073,7 +1082,7 @@ void decompiler::machine::write_memory ( const x86::instruction& ins, const x86:
 
 		}
 
-		if ( b->long_mode && slot >= 8 && slot <= 32 && ( slot & 7 ) == 0 ) {
+		if ( b->long_mode && !b->system_v && slot >= 8 && slot <= 32 && ( slot & 7 ) == 0 ) {
 
 			static const int32_t homes [ 4 ] = { 1, 2, 8, 9 };
 			int32_t position = static_cast < int32_t > ( slot / 8 ) - 1;
@@ -1150,13 +1159,14 @@ void decompiler::machine::write_memory ( const x86::instruction& ins, const x86:
 		}
 
 		int64_t relative = slot - delta;
-		int32_t base_offset = b->long_mode ? 0x20 : 0;
+		int32_t base_offset = b->long_mode && !b->system_v ? 0x20 : 0;
+		int32_t first_stacked = b->system_v ? 6 : 4;
 
 		int32_t made = emit ( stmt::ASSIGN, b->make ( op::VAR, item.size, -1, -1, index ), value, ins.address );
 
-		if ( b->long_mode && relative >= base_offset && relative < base_offset + 8 * 12 && ( relative & 7 ) == 0 ) {
+		if ( b->long_mode && relative >= base_offset && relative < base_offset + 8 * ( 16 - first_stacked ) && ( relative & 7 ) == 0 ) {
 
-			int32_t position = 4 + static_cast < int32_t > ( ( relative - base_offset ) / 8 );
+			int32_t position = first_stacked + static_cast < int32_t > ( ( relative - base_offset ) / 8 );
 
 			stack_args [ position ] = value;
 			stack_stmt [ position ] = made;
@@ -1744,7 +1754,50 @@ int32_t decompiler::machine::call_expr ( const x86::instruction& ins, uint32_t l
 	int32_t first = k.args.count ( );
 	base::list < int32_t > list;
 
-	if ( k.long_mode ) {
+	if ( k.long_mode && k.system_v ) {
+
+		const calling_abi& rules = abi ( );
+		int32_t integers = -1;
+		int32_t floats = -1;
+
+		for ( int32_t p = 0; p < rules.integers; p++ ) {
+
+			if ( call_uses & ( 1u << rules.integer [ p ] ) )
+				integers = p;
+
+		}
+
+		for ( int32_t p = 0; p < rules.floats; p++ ) {
+
+			if ( call_uses & ( 1u << ( 16 + p ) ) )
+				floats = p;
+
+		}
+
+		bool variadic = call_variadic ( k, ins );
+		int32_t known = count >= 0 ? count : call_arguments ( k, ins );
+
+		if ( known >= 0 && !variadic && integers + floats + 2 > known )
+			floats = known - integers - 2;
+
+		for ( int32_t p = 0; p <= integers; p++ )
+			list.push ( family_value ( rules.integer [ p ] ) );
+
+		for ( int32_t p = 0; p <= floats; p++ )
+			list.push ( regs [ 16 + p ] >= 0 ? regs [ 16 + p ] : family_value ( 16 + p ) );
+
+		bool spills = integers == rules.integers - 1 && ( known < 0 || known > rules.integers );
+
+		for ( int32_t i = rules.integers; spills && i < 16 && stack_args [ i ] >= 0 && ( known < 0 || list.count ( ) < known ); i++ ) {
+
+			list.push ( stack_args [ i ] );
+
+			if ( stack_stmt [ i ] >= 0 )
+				k.statements [ static_cast < size_t > ( stack_stmt [ i ] ) ].kind = stmt::NOP;
+
+		}
+
+	} else if ( k.long_mode ) {
 
 		static const int32_t gpr [ 4 ] = { 1, 2, 8, 9 };
 		int32_t highest = -1;
@@ -1894,6 +1947,16 @@ void decompiler::machine::clobber ( ) {
 
 	for ( int32_t slot : volatile_regs )
 		regs [ slot ] = -1;
+
+	if ( b->system_v ) {
+
+		regs [ 6 ] = -1;
+		regs [ 7 ] = -1;
+
+		for ( int32_t slot = 22; slot < 32; slot++ )
+			regs [ slot ] = -1;
+
+	}
 
 	for ( int32_t i = 0; i < 16; i++ ) {
 
