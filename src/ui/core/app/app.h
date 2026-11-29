@@ -253,6 +253,7 @@ namespace ui {
 		EXPORT_IDC,
 		EXPORT_GHIDRA,
 		IMPORT_NAMES,
+		EXPORT_STRUCTS,
 		COUNT,
 
 	};
@@ -935,6 +936,8 @@ namespace ui {
 		void export_report ( );
 
 		void export_idc ( );
+
+		void export_structs ( );
 
 		void export_ghidra ( );
 

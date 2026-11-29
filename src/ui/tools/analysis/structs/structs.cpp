@@ -1,6 +1,104 @@
 #include "ui/tools/analysis/structs/structs.h"
 #include "ui/core/app/app.h"
 #include "base/strings/strings.h"
+#include "base/writer/writer.h"
+
+void ui::app::export_structs ( ) {
+
+	if ( structs.empty ( ) ) {
+
+		log ( log_kind::WARN, L"There are no structures to export." );
+
+		return;
+
+	}
+
+	base::list < wchar_t > out;
+	base::writer target;
+
+	auto put = [ & ] ( const wchar_t* text ) {
+
+		for ( ; *text; text++ )
+			out.push ( *text );
+
+	};
+
+	put ( L"#pragma once\n\n" );
+
+	for ( const user_struct& item : structs ) {
+
+		put ( L"struct " );
+		put ( item.name.get ( ) );
+		put ( L" {\n" );
+
+		int32_t at = 0;
+		int32_t gaps = 0;
+
+		for ( const user_field& field : item.fields ) {
+
+			if ( field.offset < at )
+				continue;
+
+			if ( field.offset > at ) {
+
+				put ( base::writer ( ).add ( L"\tunsigned char gap_" ).number ( gaps++ ).add ( L" [ " ).number ( field.offset - at ).add ( L" ];\n" ).text ( ) );
+				at = field.offset;
+
+			}
+
+			const wchar_t* type = field.type.empty ( ) ? L"unsigned char" : field.type.get ( );
+			int32_t bracket = -1;
+
+			for ( int32_t i = 0; type [ i ]; i++ ) {
+
+				if ( type [ i ] == L'[' ) {
+
+					bracket = i;
+
+					break;
+
+				}
+
+			}
+
+			base::writer line;
+
+			line.add ( L"\t" );
+
+			if ( bracket >= 0 ) {
+
+				for ( int32_t i = 0; i < bracket; i++ )
+					line.add ( type [ i ] );
+
+				line.add ( L" " ).add ( field.name.get ( ) ).add ( type + bracket );
+
+			} else {
+
+				line.add ( type );
+
+				if ( type [ 0 ] && type [ base::text_length ( type ) - 1 ] != L'*' )
+					line.add ( L" " );
+
+				line.add ( field.name.get ( ) );
+
+			}
+
+			line.add ( L";\n" );
+			put ( line.text ( ) );
+			at = field.offset + base::max ( field.size, 1 );
+
+		}
+
+		put ( L"};\n\n" );
+
+	}
+
+	if ( write_beside ( L".structs.h", out, target ) )
+		log ( log_kind::GOOD, base::writer ( ).add ( L"Wrote " ).number ( structs.count ( ) ).add ( L" structures to " ).add ( target.text ( ) ).add ( L"." ).text ( ) );
+	else
+		log ( log_kind::FAIL, L"Couldn't write the structures header." );
+
+}
 
 int32_t ui::app::struct_named ( const wchar_t* name ) const {
 

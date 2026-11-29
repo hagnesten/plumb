@@ -316,13 +316,15 @@ bool ui::app::script_tools ( script_context& call ) {
 
 	}
 
-	if ( call.is ( L"export_idc" ) || call.is ( L"export_ghidra" ) ) {
+	if ( call.is ( L"export_idc" ) || call.is ( L"export_ghidra" ) || call.is ( L"export_structs" ) ) {
 
 		if ( !call.takes ( 0, 0 ) )
 			return true;
 
 		if ( call.is ( L"export_idc" ) )
 			export_idc ( );
+		else if ( call.is ( L"export_structs" ) )
+			export_structs ( );
 		else
 			export_ghidra ( );
 

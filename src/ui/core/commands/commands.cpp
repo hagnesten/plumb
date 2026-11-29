@@ -107,7 +107,8 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Memory view and scanner", L"Ctrl+5" },
 	{ L"Export names for IDA (.idc)", L"" },
 	{ L"Export names for Ghidra (.py)", L"" },
-	{ L"Import names from a map file", L"" }
+	{ L"Import names from a map file", L"" },
+	{ L"Export structures as a C header", L"" }
 };
 
 const wchar_t* ui::command_label ( command action ) {
@@ -213,6 +214,9 @@ bool ui::app::enabled ( command action ) const {
 		case command::EXPORT_GHIDRA:
 		case command::IMPORT_NAMES:
 			return has;
+
+		case command::EXPORT_STRUCTS:
+			return has && !structs.empty ( );
 
 		case command::DEBUG_DETACH:
 			return debugger::active ( ) && debug_state.attached;
@@ -691,6 +695,10 @@ void ui::app::run ( command action ) {
 
 		case command::EXPORT_IDC:
 			export_idc ( );
+			break;
+
+		case command::EXPORT_STRUCTS:
+			export_structs ( );
 			break;
 
 		case command::EXPORT_GHIDRA:
