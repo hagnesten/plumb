@@ -71,6 +71,21 @@ bool decompiler::pointee_of ( const wchar_t* type, wchar_t* out, int32_t room ) 
 
 }
 
+bool decompiler::named_pointer ( const wchar_t* type ) {
+
+	static const wchar_t* const named [ ] = { L"FILE *" };
+
+	for ( const wchar_t* item : named ) {
+
+		if ( base::same_text ( item, type ) )
+			return true;
+
+	}
+
+	return false;
+
+}
+
 void decompiler::infer_call_types ( builder& b, base::list < base::text >& out ) {
 
 	out.clear ( );
@@ -142,7 +157,10 @@ void decompiler::infer_call_types ( builder& b, base::list < base::text >& out )
 		const expr& left = b.exprs [ static_cast < size_t > ( item.left ) ];
 		const expr& right = b.exprs [ static_cast < size_t > ( item.right ) ];
 
-		if ( left.kind != op::VAR || right.kind != op::CALL || !load ( static_cast < uint64_t > ( right.value ) ) || cached_derived )
+		if ( left.kind != op::VAR || right.kind != op::CALL || !load ( static_cast < uint64_t > ( right.value ) ) )
+			continue;
+
+		if ( cached_derived && !( derived_named_results && shape->result_type.pointer && named_pointer ( shape->result ) ) )
 			continue;
 
 		if ( !shape->result_type.empty )

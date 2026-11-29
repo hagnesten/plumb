@@ -398,4 +398,6 @@ namespace decompiler {
 
 	extern bool call_elements;
 
+	extern bool derived_named_results;
+
 }
