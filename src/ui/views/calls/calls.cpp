@@ -2,6 +2,7 @@
 #include "ui/core/app/app.h"
 #include "ui/style/icons/icons.h"
 #include "analysis/arm64/arm64.h"
+#include "analysis/machine/machine.h"
 
 void ui::app::build_calls ( uint64_t function ) {
 
@@ -78,6 +79,59 @@ void ui::app::build_calls ( uint64_t function ) {
 
 		uint64_t end = db->functions [ static_cast < size_t > ( owner ) ].end;
 		uint64_t at = start;
+
+		while ( at < end && out.count ( ) < limit && db->risc ( ) ) {
+
+			analysis::machine_ins ins;
+			analysis::machine_effect fx;
+			uint64_t target = 0;
+			bool slot = false;
+
+			if ( !db->is_start ( at ) || !analysis::machine_decode ( *db, at, ins ) ) {
+
+				at += 2;
+
+				continue;
+
+			}
+
+			at = ins.next ( );
+
+			if ( ins.control != x86::flow::CALL && ins.control != x86::flow::JUMP )
+				continue;
+
+			if ( ins.direct )
+				target = ins.target;
+			else if ( analysis::machine_effect_at ( *db, ins.address, ins, fx ) && ( fx.slotted || fx.landed ) ) {
+
+				for ( const loader::import& item : file.imports )
+					slot = slot || ( fx.slotted && item.slot == fx.slot );
+
+				if ( slot )
+					target = fx.slot;
+				else if ( fx.landed )
+					target = fx.landing;
+				else
+					continue;
+
+			} else
+				continue;
+
+			if ( !slot && ( target == start || db->function_starting ( target ) < 0 ) )
+				continue;
+
+			if ( !slot && ins.control == x86::flow::JUMP && target >= start && target < end )
+				continue;
+
+			bool seen = false;
+
+			for ( uint64_t item : out )
+				seen = seen || item == target;
+
+			if ( !seen )
+				out.push ( target );
+
+		}
 
 		while ( at < end && out.count ( ) < limit && db->arm ) {
 

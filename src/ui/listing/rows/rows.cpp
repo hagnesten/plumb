@@ -4,7 +4,9 @@
 #include "ui/style/format/format.h"
 #include "ui/listing/tokens/tokens.h"
 #include "ui/listing/arm64/arm64.h"
+#include "ui/listing/machine/machine.h"
 #include "analysis/arm64/arm64.h"
+#include "analysis/machine/machine.h"
 #include "debugger/core/log/log.h"
 #include "debugger/traps/breakpoints/breakpoints.h"
 #include "debugger/traps/conditions/conditions.h"
@@ -219,6 +221,24 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 							word [ length ] = 0;
 							refs.add ( word ).add ( L" " );
 
+						} else if ( db->risc ( ) ) {
+
+							analysis::machine_ins from_machine;
+
+							if ( analysis::machine_decode ( *db, source, from_machine ) ) {
+
+								wchar_t word [ 32 ];
+								const char* text = from_machine.name ( );
+								int32_t length = 0;
+
+								for ( ; text [ length ] && length < 23; length++ )
+									word [ length ] = static_cast < wchar_t > ( text [ length ] );
+
+								word [ length ] = 0;
+								refs.add ( word ).add ( L" " );
+
+							}
+
 						}
 
 						refs.add ( L"at +" ).hex ( source - db->functions [ static_cast < size_t > ( from_function ) ].start );
@@ -310,6 +330,82 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 					annotation.add ( L"; " ).add ( note );
 				else
 					arm_note ( *this, address, ins, annotation, note_tone, note_target );
+
+				if ( annotation.size ( ) )
+					put_note ( annotation.text ( ), note_tone, note_target );
+
+				break;
+
+			}
+
+			if ( db->risc ( ) ) {
+
+				analysis::machine_ins ins;
+
+				if ( !analysis::machine_decode ( *db, address, ins ) )
+					break;
+
+				out.instruction = true;
+
+				if ( !patches.empty ( ) && out.count && is_patched ( address, ins.length ) )
+					out.runs [ 0 ].color = tone::WARNING;
+
+				if ( cols.bytes && mapped ) {
+
+					base::writer bytes;
+
+					for ( int32_t b = 0; b < ins.length; b++ ) {
+
+						if ( b )
+							bytes.add ( L' ' );
+
+						bytes.hex ( file.byte ( offset_at + static_cast < uint64_t > ( b ) ), 2 );
+
+					}
+
+					out.put_at ( cols.digits + 2, bytes.text ( ), tone::BYTES );
+
+				}
+
+				token_line line;
+
+				line.owner = this;
+				line.db = db;
+				format_machine ( ins, line, this );
+
+				int32_t split = line.operand_start < 0 ? line.length : line.operand_start;
+				int32_t operand_column = cols.operands;
+
+				for ( int32_t r = 0; r < line.count; r++ ) {
+
+					const token_run& run = line.runs [ r ];
+					wchar_t piece [ 200 ];
+					int32_t length = base::min ( run.length, 199 );
+
+					for ( int32_t i = 0; i < length; i++ )
+						piece [ i ] = line.text [ run.start + i ];
+
+					piece [ length ] = 0;
+
+					if ( run.start < split ) {
+
+						out.put_at ( cols.mnemonic + run.start, piece, run.color == tone::MNEMONIC ? machine_tone ( ins ) : run.color, run.target );
+						operand_column = base::max ( cols.operands, out.length + 1 );
+
+					} else
+						out.put_at ( operand_column + run.start - split, piece, run.color, run.target );
+
+				}
+
+				const wchar_t* note = user_text ( comments, address );
+				base::writer annotation;
+				tone note_tone = tone::COMMENT;
+				uint64_t note_target = 0;
+
+				if ( note )
+					annotation.add ( L"; " ).add ( note );
+				else
+					machine_note ( *this, address, ins, annotation, note_tone, note_target );
 
 				if ( annotation.size ( ) )
 					put_note ( annotation.text ( ), note_tone, note_target );
@@ -539,7 +635,7 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 				value.hex ( target );
 
 			if ( scaled )
-				out.put_at ( cols.mnemonic, table.entry_size == 1 ? L"db" : ( table.entry_size == 2 ? L"dw" : L"dd" ), tone::MNEMONIC );
+				out.put_at ( cols.mnemonic, table.entry_size == 1 ? L"db" : ( table.entry_size == 2 ? L"dw" : ( table.entry_size == 8 ? L"dq" : L"dd" ) ), tone::MNEMONIC );
 			else
 				out.put_at ( cols.mnemonic, table.entry_size == 8 ? L"dq" : L"dd", tone::MNEMONIC );
 			out.put_at ( cols.operands, value.text ( ), tone::LABEL, target );
@@ -1042,6 +1138,25 @@ uint64_t ui::app::reference_subject ( ) const {
 
 		if ( analysis::arm_target ( *db, address, target, type ) && file.section_at ( target ) > 0 )
 			return target;
+
+	}
+
+	analysis::machine_ins machine_ins;
+	analysis::machine_effect machine_fx;
+
+	if ( db->risc ( ) && db->is_start ( address ) && analysis::machine_effect_at ( *db, address, machine_ins, machine_fx ) ) {
+
+		if ( machine_ins.direct && machine_ins.control != x86::flow::NONE )
+			return machine_ins.target;
+
+		if ( machine_fx.valued && file.section_at ( machine_fx.value ) > 0 )
+			return machine_fx.value;
+
+		if ( machine_fx.referenced && file.section_at ( machine_fx.target ) > 0 )
+			return machine_fx.target;
+
+		if ( machine_fx.landed && file.section_at ( machine_fx.landing ) > 0 )
+			return machine_fx.landing;
 
 	}
 

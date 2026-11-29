@@ -1145,8 +1145,10 @@ bool ui::app::open_file ( const wchar_t* path ) {
 	if ( !file.debug_path.empty ( ) )
 		log ( symbolized ? log_kind::GOOD : log_kind::INFO, symbolized ? symbols.text ( ) : base::writer ( ).add ( L"Debug info points to " ).add ( file.debug_path.get ( ) ).add ( L". " ).add ( symbols.text ( ) ).text ( ) );
 
-	if ( file.arch == loader::machine::ARM || file.arch == loader::machine::RISCV || file.arch == loader::machine::MIPS )
-		log ( log_kind::WARN, base::writer ( ).add ( L"This is a " ).add ( file.machine_name ( ) ).add ( L" image. Its instructions decode in headless --disasm, but the listing and analysis don't cover it yet, so code is shown as bytes." ).text ( ) );
+	if ( ( file.arch == loader::machine::ARM && ( file.type == loader::format::ELF32 || file.type == loader::format::PE32 ) ) || ( ( file.arch == loader::machine::RISCV || file.arch == loader::machine::MIPS ) && ( file.type == loader::format::ELF32 || file.type == loader::format::ELF64 ) ) )
+		log ( log_kind::INFO, base::writer ( ).add ( file.machine_name ( ) ).add ( L" code is disassembled and analyzed. The decompiler doesn't handle it yet." ).text ( ) );
+	else if ( file.arch == loader::machine::ARM || file.arch == loader::machine::RISCV || file.arch == loader::machine::MIPS )
+		log ( log_kind::WARN, base::writer ( ).add ( L"This is a " ).add ( file.machine_name ( ) ).add ( L" image in a container Plumb doesn't analyze for it yet, so code is shown as bytes." ).text ( ) );
 	else if ( file.arch == loader::machine::ARM64 )
 		log ( log_kind::INFO, L"ARM64 code is disassembled and analyzed. The decompiler doesn't handle ARM64 yet." );
 

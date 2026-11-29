@@ -277,7 +277,8 @@ bool host::disasm_mode ( ) {
 					mips::variant mode;
 
 					mode.wide = file.wide ( );
-					mode.big = file.size > 5 && file.data [ 5 ] == 2;
+					mode.big = file.big_endian ( );
+					mode.release6 = ( file.machine_flags >> 28 ) == 9 || ( file.machine_flags >> 28 ) == 10;
 					ok = mips::decode ( code + at, static_cast < size_t > ( size - at ), address, word, mode );
 
 					if ( ok )
@@ -312,7 +313,7 @@ bool host::disasm_mode ( ) {
 			if ( file.arch == loader::machine::ARM ) {
 
 				arm32::instruction word;
-				arm32::mode state = ( file.entry & 1 ) ? arm32::mode::THUMB : arm32::mode::ARM;
+				arm32::mode state = file.thumb_at ( address ) ? arm32::mode::THUMB : arm32::mode::ARM;
 				uint32_t step = state == arm32::mode::THUMB ? 2 : 4;
 
 				if ( arm32::decode ( code + at, static_cast < size_t > ( size - at ), address, state, arm_it, word ) ) {

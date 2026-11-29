@@ -4,6 +4,7 @@
 #include "ui/style/icons/icons.h"
 #include "ui/listing/tokens/tokens.h"
 #include "ui/listing/arm64/arm64.h"
+#include "ui/listing/machine/machine.h"
 #include "analysis/graph/graph.h"
 
 base::list < ui::graph_layout* > ui::layouts;
@@ -435,6 +436,46 @@ ui::graph_layout* ui::find_layout ( app& owner, uint64_t function, render::canva
 
 			line.owner = &owner;
 			line.db = owner.db;
+
+			if ( owner.db->risc ( ) ) {
+
+				analysis::machine_ins machine_ins;
+
+				if ( !analysis::machine_decode ( *owner.db, at, machine_ins ) )
+					break;
+
+				format_machine ( machine_ins, line, &owner );
+
+				graph_line& row = made->lines.emplace ( );
+
+				row.address = at;
+				row.text = made->text.count ( );
+				row.length = line.length;
+				row.split = line.operand_start < 0 ? line.length : line.operand_start;
+				row.first_run = made->runs.count ( );
+				row.run_count = line.count;
+				row.control = machine_ins.control;
+
+				for ( int32_t i = 0; i < line.length; i++ )
+					made->text.push ( line.text [ i ] );
+
+				for ( int32_t r = 0; r < line.count; r++ ) {
+
+					token_run run = line.runs [ r ];
+
+					if ( run.color == tone::MNEMONIC )
+						run.color = machine_tone ( machine_ins );
+
+					made->runs.push ( run );
+
+				}
+
+				widest = base::max ( widest, base::max ( row.split, 7 ) + 1 + row.length - row.split );
+				at = machine_ins.next ( );
+
+				continue;
+
+			}
 
 			if ( owner.db->arm ) {
 

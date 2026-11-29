@@ -2,6 +2,7 @@
 #include "ui/core/app/app.h"
 #include "ui/style/icons/icons.h"
 #include "ui/style/format/format.h"
+#include "analysis/machine/machine.h"
 #include "base/files/files.h"
 #include "base/strings/strings.h"
 #include "base/sort/sort.h"
@@ -121,6 +122,19 @@ void ui::app::build_code_items ( int32_t section, uint64_t& rows ) {
 					arm64::instruction step;
 
 					if ( !db->decode_arm ( probe, step ) || step.next ( ) > to || !base::same_text ( step.name, "nop" ) )
+						nops = false;
+					else
+						probe = step.next ( );
+
+					continue;
+
+				}
+
+				if ( db->risc ( ) ) {
+
+					analysis::machine_ins step;
+
+					if ( !analysis::machine_decode ( *db, probe, step ) || step.next ( ) > to || !analysis::machine_nop ( step ) )
 						nops = false;
 					else
 						probe = step.next ( );
@@ -1868,6 +1882,14 @@ bool ui::app::symbol_name ( uint64_t address, bool code, wchar_t* out, int32_t r
 			arm64::instruction arm_ins;
 			base::writer text;
 			bool returns = db->arm ? db->decode_arm ( address, arm_ins ) && arm_ins.control == arm64::flow::RETURN : db->decode ( address, ins ) && ins.name == x86::mnemonic::ret;
+
+			if ( db->risc ( ) ) {
+
+				analysis::machine_ins machine_ins;
+
+				returns = analysis::machine_decode ( *db, address, machine_ins ) && machine_ins.control == x86::flow::RETURN && !machine_ins.conditional;
+
+			}
 
 			text.add ( returns ? L"locret_" : L"loc_" ).hex ( address );
 
