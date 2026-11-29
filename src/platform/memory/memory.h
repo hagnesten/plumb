@@ -16,6 +16,10 @@ namespace platform {
 
 	void heap_release ( void* block );
 
+	void* pool_allocate ( size_t size, bool zero );
+
+	void pool_release ( void* block );
+
 	void* pages_allocate ( size_t size );
 
 	bool pages_protect ( void* at, size_t size, access mode );

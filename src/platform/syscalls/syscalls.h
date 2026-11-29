@@ -164,6 +164,8 @@ namespace platform::kernel {
 
 	void wait_on ( volatile int32_t* word, int32_t value );
 
+	void wait_shared ( volatile int32_t* word, int32_t value );
+
 	void wake_all ( volatile int32_t* word );
 
 }

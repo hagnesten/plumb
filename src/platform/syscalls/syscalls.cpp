@@ -28,6 +28,12 @@ void platform::kernel::wait_on ( volatile int32_t* word, int32_t value ) {
 
 }
 
+void platform::kernel::wait_shared ( volatile int32_t* word, int32_t value ) {
+
+	call ( FUTEX, reinterpret_cast < long > ( word ), 0, value, 0 );
+
+}
+
 void platform::kernel::wake_all ( volatile int32_t* word ) {
 
 	call ( FUTEX, reinterpret_cast < long > ( word ), FUTEX_WAKE, 0x7FFFFFFF );

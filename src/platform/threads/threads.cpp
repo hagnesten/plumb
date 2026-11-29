@@ -207,7 +207,7 @@ void platform::join_threads ( void* const* threads, int32_t count ) {
 			if ( !id )
 				break;
 
-			wait_on ( &start->id, id );
+			wait_shared ( &start->id, id );
 
 		}
 
