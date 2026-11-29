@@ -4,6 +4,7 @@
 #include "decompiler/lift/effects/effects.h"
 #include "decompiler/lift/intrinsics/intrinsics.h"
 #include "decompiler/lift/yields/yields.h"
+#include "decompiler/lift/propagate/propagate.h"
 #include "decompiler/apis/apis.h"
 #include "decompiler/literals/literals.h"
 #include "x86/decoder/decoder.h"
@@ -457,14 +458,53 @@ int32_t decompiler::builder::register_var ( int32_t family ) {
 
 	item.kind = var_kind::REGISTER;
 	item.family = family;
-	item.size = static_cast < uint8_t > ( family >= 16 ? 8 : ( long_mode ? 8 : 4 ) );
+	item.size = static_cast < uint8_t > ( vector_family ( family ) ? 8 : ( long_mode ? 8 : 4 ) );
 
-	if ( family >= 16 )
+	if ( vector_family ( family ) )
 		item.bits = FLOATING;
 
 	family_var [ family ] = vars.count ( ) - 1;
 
 	return family_var [ family ];
+
+}
+
+bool decompiler::builder::vector_family ( int32_t family ) const {
+
+	return arm64 ? family >= 32 && family < 64 : family >= 16 && family < 32;
+
+}
+
+bool decompiler::builder::general_family ( int32_t family ) const {
+
+	return family >= 0 && family < ( arm64 ? 31 : 16 );
+
+}
+
+bool decompiler::builder::saved_family ( int32_t family ) const {
+
+	if ( arm64 )
+		return ( family >= 19 && family <= 30 ) || ( family >= 40 && family <= 47 );
+
+	return nonvolatile ( family, long_mode );
+
+}
+
+bool decompiler::builder::kept_family ( int32_t family ) const {
+
+	if ( arm64 )
+		return family >= 19 && family <= 28;
+
+	return family == 3 || family == 5 || family == 6 || family == 7 || ( family >= 12 && family < 16 );
+
+}
+
+bool decompiler::builder::spoiled_family ( int32_t family ) const {
+
+	if ( arm64 )
+		return family >= 1 && family <= 18;
+
+	return family == 1 || family == 2 || ( family >= 8 && family <= 11 );
 
 }
 

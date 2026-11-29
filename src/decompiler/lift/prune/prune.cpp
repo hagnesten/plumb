@@ -2,6 +2,7 @@
 #include "decompiler/lift/flags/flags.h"
 #include "decompiler/lift/effects/effects.h"
 #include "decompiler/lift/intrinsics/intrinsics.h"
+#include "decompiler/lift/arm64/vectors/arm64_vectors.h"
 #include "decompiler/lift/yields/yields.h"
 #include "decompiler/apis/apis.h"
 #include "decompiler/literals/literals.h"
@@ -30,6 +31,9 @@ void decompiler::count_reads ( const builder& b, int32_t e, base::list < int32_t
 }
 
 bool decompiler::pure_intrinsic ( int32_t id ) {
+
+	if ( id >= arm64_vector_base && id < arm64_vector_base + 128 * arm64_vector_slots )
+		return true;
 
 	switch ( id ) {
 

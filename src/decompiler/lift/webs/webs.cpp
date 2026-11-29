@@ -124,7 +124,7 @@ void decompiler::web_state::run ( ) {
 
 	bool parameter = b.vars [ static_cast < size_t > ( var ) ].kind == var_kind::PARAMETER;
 	int32_t family = b.vars [ static_cast < size_t > ( var ) ].family;
-	bool volatile_family = call_spoils && ( family == 1 || family == 2 || ( family >= 8 && family <= 11 ) ) && ( b.vars [ static_cast < size_t > ( var ) ].kind == var_kind::REGISTER || parameter );
+	bool volatile_family = call_spoils && b.spoiled_family ( family ) && ( b.vars [ static_cast < size_t > ( var ) ].kind == var_kind::REGISTER || parameter );
 	int32_t blocks = b.code.count ( );
 	base::list < int32_t > spoil_of_statement;
 	base::list < int32_t > spoil_of_block;
@@ -577,7 +577,7 @@ void decompiler::builder::narrow_floats ( ) {
 
 		const variable& item = vars [ static_cast < size_t > ( v ) ];
 
-		if ( item.family < 16 || item.family >= 32 || !( item.bits & FLOATING ) || item.size < 8 || ( item.kind != var_kind::REGISTER && item.kind != var_kind::PARAMETER ) )
+		if ( !vector_family ( item.family ) || !( item.bits & FLOATING ) || item.size < 8 || ( item.kind != var_kind::REGISTER && item.kind != var_kind::PARAMETER ) )
 			blocked [ static_cast < size_t > ( v ) ] = 1;
 
 	}
@@ -667,7 +667,7 @@ void decompiler::builder::narrow_floats ( ) {
 			const expr& source = exprs [ static_cast < size_t > ( line.right ) ];
 			int32_t from = float_copies ? var_of ( line.right ) : -1;
 
-			if ( from >= 0 && from != target && vars [ static_cast < size_t > ( from ) ].family >= 16 && vars [ static_cast < size_t > ( from ) ].family < 32 && ( vars [ static_cast < size_t > ( from ) ].bits & FLOATING ) && !blocked [ static_cast < size_t > ( target ) ] ) {
+			if ( from >= 0 && from != target && vector_family ( vars [ static_cast < size_t > ( from ) ].family ) && ( vars [ static_cast < size_t > ( from ) ].bits & FLOATING ) && !blocked [ static_cast < size_t > ( target ) ] ) {
 
 				copy_to.push ( target );
 				copy_from.push ( from );
@@ -793,7 +793,7 @@ void decompiler::builder::narrow_byte_params ( uint8_t width ) {
 
 		const variable& item = vars [ static_cast < size_t > ( v ) ];
 
-		if ( ( item.kind != var_kind::PARAMETER && item.kind != var_kind::REGISTER ) || ( item.bits & FLOATING ) || item.flags || item.cookie || item.saved || item.family < 0 || item.family >= 16 )
+		if ( ( item.kind != var_kind::PARAMETER && item.kind != var_kind::REGISTER ) || ( item.bits & FLOATING ) || item.flags || item.cookie || item.saved || !general_family ( item.family ) )
 			return -1;
 
 		return static_cast < int32_t > ( v );
@@ -839,7 +839,7 @@ void decompiler::builder::narrow_byte_params ( uint8_t width ) {
 		const variable& item = vars [ static_cast < size_t > ( v ) ];
 		bool grouped = narrow_copy_groups && members [ static_cast < size_t > ( root ( v ) ) ] > 1;
 
-		if ( item.kind == var_kind::PARAMETER && item.family >= 0 && item.family < 16 && !( item.bits & FLOATING ) && item.size > width && ( !item.assigned || grouped ) )
+		if ( item.kind == var_kind::PARAMETER && general_family ( item.family ) && !( item.bits & FLOATING ) && item.size > width && ( !item.assigned || grouped ) )
 			state [ static_cast < size_t > ( v ) ] = 1;
 		else if ( grouped && item.kind == var_kind::REGISTER && item.size > width )
 			state [ static_cast < size_t > ( v ) ] = 1;
@@ -1137,7 +1137,7 @@ void decompiler::builder::narrow_webs ( ) {
 	for ( int32_t v = 0; v < total; v++ ) {
 
 		const variable& item = vars [ static_cast < size_t > ( v ) ];
-		bool candidate = ( item.kind == var_kind::REGISTER || item.kind == var_kind::PARAMETER ) && item.family >= 0 && item.family < 16 && !item.cookie && !item.saved && !( item.bits & FLOATING ) && ( narrow_pointer_bits || !( item.bits & POINTER ) ) && item.size == 8;
+		bool candidate = ( item.kind == var_kind::REGISTER || item.kind == var_kind::PARAMETER ) && general_family ( item.family ) && !item.cookie && !item.saved && !( item.bits & FLOATING ) && ( narrow_pointer_bits || !( item.bits & POINTER ) ) && item.size == 8;
 
 		if ( !candidate )
 			blocked [ static_cast < size_t > ( v ) ] = 1;
@@ -2101,11 +2101,11 @@ void decompiler::builder::coalesce_copies ( ) {
 		line.kind = stmt::NOP;
 
 		int32_t family = vars [ static_cast < size_t > ( copy ) ].family;
-		bool preserved = family == 3 || family == 5 || family == 6 || family == 7 || ( family >= 12 && family < 16 );
+		bool preserved = kept_family ( family );
 		uint64_t copied_at = line.origin ? line.origin : line.address;
 		bool dies = copied_at != function && !read_later ( *this, source, copied_at );
 
-		if ( ghost_param_copies && ( ghost_float_copies || family < 16 ) && ( !long_mode || !register_param_ghosts || from.position < 4 ) && ( !preserved_ghosts || preserved || dies || !long_mode ) ) {
+		if ( ghost_param_copies && ( ghost_float_copies || !vector_family ( family ) ) && ( !long_mode || !register_param_ghosts || from.position < 4 ) && ( !preserved_ghosts || preserved || dies || !long_mode ) ) {
 
 			vars [ static_cast < size_t > ( copy ) ].ghost = true;
 			vars [ static_cast < size_t > ( copy ) ].born = line.origin ? line.origin : line.address;

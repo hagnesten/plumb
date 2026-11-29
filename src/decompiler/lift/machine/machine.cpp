@@ -27,7 +27,7 @@ void decompiler::machine::note_frame ( ) {
 
 void decompiler::machine::reset ( ) {
 
-	for ( int32_t i = 0; i < 32; i++ ) {
+	for ( int32_t i = 0; i < machine_slots; i++ ) {
 
 		regs [ i ] = -1;
 		reads [ i ] = 0;
@@ -47,6 +47,7 @@ void decompiler::machine::reset ( ) {
 	}
 
 	flag_kind = 0;
+	flag_c = -1;
 	flag_negated = false;
 	entry_flag_var = -1;
 	entry_flag_code = 0;
@@ -87,6 +88,8 @@ uint32_t decompiler::machine::register_sources ( int32_t e, int32_t depth ) cons
 
 		if ( family >= 0 && family < 32 )
 			mask |= 1u << family;
+		else if ( family >= 32 && b->arm64 )
+			mask |= 1u << 31;
 
 	}
 
@@ -134,7 +137,7 @@ bool decompiler::machine::real_product ( int32_t value ) {
 
 int32_t decompiler::machine::family_value ( int32_t slot ) {
 
-	if ( regs [ slot ] >= 0 && shared_products && ( ( slot < 16 && real_product ( regs [ slot ] ) ) || ( shared_vector_reads && slot >= 16 && shared_vector ( regs [ slot ] ) ) ) && !( busy & ( 1u << slot ) ) ) {
+	if ( regs [ slot ] >= 0 && shared_products && ( ( !b->vector_family ( slot ) && real_product ( regs [ slot ] ) ) || ( shared_vector_reads && b->vector_family ( slot ) && shared_vector ( regs [ slot ] ) ) ) && !( busy & ( 1ull << slot ) ) ) {
 
 		if ( read_at [ slot ] != now ) {
 
@@ -622,16 +625,16 @@ bool decompiler::machine::aliases ( int32_t e, bool stack, int64_t target, uint8
 
 }
 
-void decompiler::machine::flush ( uint32_t keep, int32_t where, int64_t target, uint8_t size ) {
+void decompiler::machine::flush ( uint64_t keep, int32_t where, int64_t target, uint8_t size ) {
 
-	int32_t ordered [ 32 ];
+	int32_t ordered [ machine_slots ];
 
-	for ( int32_t slot = 0; slot < 32; slot++ )
+	for ( int32_t slot = 0; slot < machine_slots; slot++ )
 		ordered [ slot ] = slot;
 
 	if ( flush_by_definition ) {
 
-		for ( int32_t i = 1; i < 32; i++ ) {
+		for ( int32_t i = 1; i < machine_slots; i++ ) {
 
 			int32_t moving = ordered [ i ];
 			int32_t j = i - 1;
@@ -649,11 +652,11 @@ void decompiler::machine::flush ( uint32_t keep, int32_t where, int64_t target, 
 
 	}
 
-	for ( int32_t k = 0; k < 32; k++ ) {
+	for ( int32_t k = 0; k < machine_slots; k++ ) {
 
 		int32_t slot = ordered [ k ];
 
-		if ( regs [ slot ] < 0 || !( keep & ( 1u << slot ) ) )
+		if ( regs [ slot ] < 0 || !( keep & ( 1ull << slot ) ) )
 			continue;
 
 		if ( !b->contains_load ( regs [ slot ] ) )
@@ -760,7 +763,7 @@ int32_t decompiler::machine::swap_same ( int32_t e, int32_t target, int32_t var 
 
 void decompiler::machine::forget_kept ( ) {
 
-	for ( int32_t slot = 0; slot < 32; slot++ ) {
+	for ( int32_t slot = 0; slot < machine_slots; slot++ ) {
 
 		kept_source [ slot ] = -1;
 		kept_var [ slot ] = -1;
@@ -774,7 +777,7 @@ int32_t decompiler::machine::recover ( int32_t e, int32_t var, int32_t skip ) {
 	if ( !rescue_flags || e < 0 || !b->references ( e, var, skip ) )
 		return e;
 
-	for ( int32_t slot = 0; slot < 32; slot++ ) {
+	for ( int32_t slot = 0; slot < machine_slots; slot++ ) {
 
 		if ( kept_source [ slot ] < 0 || kept_var [ slot ] == var || !b->references ( kept_source [ slot ], var, -1 ) )
 			continue;
@@ -805,6 +808,9 @@ void decompiler::machine::protect ( int32_t var, int32_t skip, uint64_t address 
 
 	}
 
+	if ( flag_kind && flag_c >= 0 )
+		flag_c = recover ( flag_c, var, skip );
+
 	guard_a = recover ( guard_a, var, skip );
 	guard_b = recover ( guard_b, var, skip );
 
@@ -813,6 +819,9 @@ void decompiler::machine::protect ( int32_t var, int32_t skip, uint64_t address 
 
 	if ( flag_kind && b->references ( flag_b, var, skip ) )
 		flag_b = spill ( flag_b, address );
+
+	if ( flag_kind && flag_c >= 0 && b->references ( flag_c, var, skip ) )
+		flag_c = spill ( flag_c, address );
 
 	for ( int32_t i = 0; i < pushes.count ( ); i++ ) {
 
@@ -840,7 +849,7 @@ int32_t decompiler::machine::shield ( int32_t guard, int32_t var, int32_t source
 
 void decompiler::machine::materialize ( int32_t slot, uint64_t address ) {
 
-	if ( regs [ slot ] < 0 || ( busy & ( 1u << slot ) ) )
+	if ( regs [ slot ] < 0 || ( busy & ( 1ull << slot ) ) )
 		return;
 
 	int32_t var = b->register_var ( slot );
@@ -858,16 +867,16 @@ void decompiler::machine::materialize ( int32_t slot, uint64_t address ) {
 
 	}
 
-	busy |= 1u << slot;
+	busy |= 1ull << slot;
 
 	int32_t first_made = b->statements.count ( );
 
-	for ( int32_t other = 0; other < 32; other++ ) {
+	for ( int32_t other = 0; other < machine_slots; other++ ) {
 
 		if ( other == slot || regs [ other ] < 0 || !b->references ( regs [ other ], var, shared_sources ? source : -1 ) )
 			continue;
 
-		if ( busy & ( 1u << other ) )
+		if ( busy & ( 1ull << other ) )
 			regs [ other ] = spill ( regs [ other ], address );
 		else
 			materialize ( other, address );
@@ -898,7 +907,7 @@ void decompiler::machine::materialize ( int32_t slot, uint64_t address ) {
 		if ( value.kind == op::VAR && value.value == var ) {
 
 			regs [ slot ] = -1;
-			busy &= ~( 1u << slot );
+			busy &= ~( 1ull << slot );
 
 			return;
 
@@ -906,7 +915,7 @@ void decompiler::machine::materialize ( int32_t slot, uint64_t address ) {
 
 	}
 
-	for ( int32_t other = 0; other < 32 && shared_sources; other++ ) {
+	for ( int32_t other = 0; other < machine_slots && shared_sources; other++ ) {
 
 		if ( other != slot && regs [ other ] >= 0 && b->references ( regs [ other ], var, source ) )
 			regs [ other ] = spill ( regs [ other ], address );
@@ -917,7 +926,7 @@ void decompiler::machine::materialize ( int32_t slot, uint64_t address ) {
 
 	int32_t made_line = emit ( stmt::ASSIGN, b->make ( op::VAR, b->vars [ static_cast < size_t > ( var ) ].size, -1, -1, var ), source, address );
 
-	if ( ( !address || block_origins ) && slot >= 0 && slot < 32 && reg_at [ slot ] )
+	if ( ( !address || block_origins ) && slot >= 0 && slot < machine_slots && reg_at [ slot ] )
 		b->statements [ static_cast < size_t > ( made_line ) ].origin = reg_at [ slot ];
 
 	b->vars [ static_cast < size_t > ( var ) ].assigned = true;
@@ -926,6 +935,9 @@ void decompiler::machine::materialize ( int32_t slot, uint64_t address ) {
 
 		flag_a = b->replace ( flag_a, source, b->var_expr ( var, value.size ) );
 		flag_b = b->replace ( flag_b, source, b->var_expr ( var, value.size ) );
+
+		if ( flag_c >= 0 )
+			flag_c = b->replace ( flag_c, source, b->var_expr ( var, value.size ) );
 
 	}
 
@@ -945,11 +957,14 @@ void decompiler::machine::materialize ( int32_t slot, uint64_t address ) {
 		flag_a = b->replace ( flag_a, source, sized );
 		flag_b = b->replace ( flag_b, source, sized );
 
+		if ( flag_c >= 0 )
+			flag_c = b->replace ( flag_c, source, sized );
+
 	}
 
 	int32_t held = sized_regs && value.size < b->vars [ static_cast < size_t > ( var ) ].size && value.kind != op::CONST && !( value.bits & FLOATING ) ? b->var_expr ( var, value.size ) : replacement;
 
-	for ( int32_t other = 0; other < 32; other++ ) {
+	for ( int32_t other = 0; other < machine_slots; other++ ) {
 
 		if ( other != slot && regs [ other ] >= 0 )
 			regs [ other ] = b->replace ( regs [ other ], source, held );
@@ -976,7 +991,7 @@ void decompiler::machine::materialize ( int32_t slot, uint64_t address ) {
 	}
 
 	regs [ slot ] = -1;
-	busy &= ~( 1u << slot );
+	busy &= ~( 1ull << slot );
 
 }
 
@@ -1612,6 +1627,7 @@ void decompiler::machine::set_flags ( int32_t kind, int32_t a, int32_t c, uint8_
 	flag_kind = kind;
 	flag_a = a;
 	flag_b = c;
+	flag_c = -1;
 	flag_size = size;
 
 }

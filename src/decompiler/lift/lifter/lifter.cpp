@@ -435,7 +435,7 @@ void decompiler::annotate ( builder& b, const base::list < x86::instruction >& l
 
 bool decompiler::builder::lift ( ) {
 
-	for ( int32_t i = 0; i < 32; i++ )
+	for ( int32_t i = 0; i < 64; i++ )
 		family_var [ i ] = -1;
 
 	if ( !analysis::build_graph ( *db, function, graph ) )

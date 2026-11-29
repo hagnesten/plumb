@@ -22,13 +22,15 @@ namespace decompiler {
 
 	};
 
+	constexpr int32_t machine_slots = 64;
+
 	struct machine {
 
 		builder* b = nullptr;
-		int32_t regs [ 32 ];
-		uint64_t reg_at [ 32 ] = { };
-		uint8_t reads [ 32 ] = { };
-		uint64_t read_at [ 32 ] = { };
+		int32_t regs [ machine_slots ];
+		uint64_t reg_at [ machine_slots ] = { };
+		uint8_t reads [ machine_slots ] = { };
+		uint64_t read_at [ machine_slots ] = { };
 		uint64_t now = 0;
 		int32_t entry_flag_var = -1;
 		uint8_t entry_flag_code = 0;
@@ -36,6 +38,7 @@ namespace decompiler {
 		int32_t flag_result = -1;
 		int32_t flag_a = -1;
 		int32_t flag_b = -1;
+		int32_t flag_c = -1;
 		uint8_t flag_size = 4;
 		bool flag_negated = false;
 		int64_t delta = 0;
@@ -85,9 +88,9 @@ namespace decompiler {
 
 		bool aliases ( int32_t e, bool stack, int64_t target, uint8_t size, int32_t depth, bool outgoing = false ) const;
 
-		void flush ( uint32_t keep, int32_t where = 0, int64_t target = 0, uint8_t size = 0 );
+		void flush ( uint64_t keep, int32_t where = 0, int64_t target = 0, uint8_t size = 0 );
 
-		uint32_t busy = 0;
+		uint64_t busy = 0;
 		int32_t guard_a = -1;
 		int32_t guard_b = -1;
 
@@ -97,8 +100,8 @@ namespace decompiler {
 
 		int32_t swap_same ( int32_t e, int32_t target, int32_t var );
 
-		int32_t kept_source [ 32 ];
-		int32_t kept_var [ 32 ];
+		int32_t kept_source [ machine_slots ];
+		int32_t kept_var [ machine_slots ];
 
 		void forget_kept ( );
 

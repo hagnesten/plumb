@@ -162,6 +162,8 @@ namespace decompiler {
 		int32_t preds = 0;
 		int32_t writes_first = 0;
 		int32_t writes_count = 0;
+		int32_t flag_c = -1;
+		uint8_t flag_nzcv = 0;
 
 	};
 
@@ -207,6 +209,7 @@ namespace decompiler {
 		analysis::function_graph graph;
 		bool long_mode = true;
 		bool system_v = false;
+		bool arm64 = false;
 		uint64_t function = 0;
 		base::list < expr > exprs;
 		base::list < int32_t > args;
@@ -218,8 +221,8 @@ namespace decompiler {
 		base::list < uint64_t > float_globals;
 		base::list < int64_t > saved_offsets;
 		base::list < int32_t > saved_families;
-		int32_t family_var [ 32 ];
-		uint32_t entry_live = 0;
+		int32_t family_var [ 64 ];
+		uint64_t entry_live = 0;
 		uint32_t home_local = 0;
 		uint8_t spill_widths [ 4 ] = { };
 		int32_t params = 0;
@@ -266,6 +269,16 @@ namespace decompiler {
 		int32_t var_expr ( int32_t index, uint8_t size );
 
 		int32_t register_var ( int32_t family );
+
+		bool vector_family ( int32_t family ) const;
+
+		bool general_family ( int32_t family ) const;
+
+		bool saved_family ( int32_t family ) const;
+
+		bool kept_family ( int32_t family ) const;
+
+		bool spoiled_family ( int32_t family ) const;
 
 		int32_t stack_var ( int64_t offset, uint8_t size );
 
@@ -378,11 +391,15 @@ namespace decompiler {
 
 		void detect_variadic ( );
 
+		base::list < uint64_t > callee_at;
+		base::list < uint64_t > callee_mask;
 		base::list < base::text > call_names;
 		base::list < base::text > call_types;
 		base::list < int32_t > call_counts;
 
 		bool lift ( );
+
+		bool lift_arm64 ( );
 
 	};
 

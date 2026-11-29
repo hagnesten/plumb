@@ -29,7 +29,7 @@ void decompiler::builder::propagate ( ) {
 
 		const variable& item = vars [ static_cast < size_t > ( v ) ];
 
-		if ( item.kind != var_kind::REGISTER || item.family < 0 || ( !nonvolatile ( item.family, long_mode ) && item.family < 16 ) )
+		if ( item.kind != var_kind::REGISTER || item.family < 0 || ( !saved_family ( item.family ) && general_family ( item.family ) ) )
 			continue;
 
 		int32_t count = 0;
@@ -48,7 +48,7 @@ void decompiler::builder::propagate ( ) {
 
 		}
 
-		if ( count != 1 || ( entry_live & ( 1u << item.family ) ) )
+		if ( count != 1 || ( entry_live & ( 1ull << item.family ) ) )
 			continue;
 
 		const expr value = exprs [ static_cast < size_t > ( statements [ static_cast < size_t > ( found ) ].right ) ];

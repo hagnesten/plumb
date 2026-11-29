@@ -509,7 +509,7 @@ void decompiler::builder::inline_temps ( ) {
 				uses [ static_cast < size_t > ( v ) ] = 0;
 				defs [ static_cast < size_t > ( v ) ] = 0;
 				int32_t family = vars [ static_cast < size_t > ( v ) ].family;
-				bool lives = family == 3 || family == 5 || family == 6 || family == 7 || ( family >= 12 && family < 16 ) || read_later ( *this, p, line.origin ? line.origin : line.address );
+				bool lives = kept_family ( family ) || read_later ( *this, p, line.origin ? line.origin : line.address );
 				vars [ static_cast < size_t > ( v ) ].ghost = cast_param_ghosts == 1 || ( cast_param_ghosts == 2 && lives ) || ( cast_param_ghosts == 3 && !lives );
 				vars [ static_cast < size_t > ( v ) ].born = line.origin ? line.origin : line.address;
 
@@ -544,7 +544,7 @@ void decompiler::builder::inline_temps ( ) {
 			if ( !fixed ( source.value ) && !( copy_local && local_only ( v, single [ static_cast < size_t > ( v ) ], source.value, uses [ static_cast < size_t > ( v ) ] ) ) )
 				continue;
 
-			if ( keep_destination && vars [ static_cast < size_t > ( source.value ) ].kind == var_kind::REGISTER && vars [ static_cast < size_t > ( source.value ) ].family == 0 && vars [ static_cast < size_t > ( v ) ].family > 0 && vars [ static_cast < size_t > ( v ) ].family < 16 && defs [ static_cast < size_t > ( source.value ) ] == 1 && single [ static_cast < size_t > ( source.value ) ] >= 0 && !returned [ static_cast < size_t > ( source.value ) ] ) {
+			if ( keep_destination && vars [ static_cast < size_t > ( source.value ) ].kind == var_kind::REGISTER && vars [ static_cast < size_t > ( source.value ) ].family == 0 && vars [ static_cast < size_t > ( v ) ].family > 0 && general_family ( vars [ static_cast < size_t > ( v ) ].family ) && defs [ static_cast < size_t > ( source.value ) ] == 1 && single [ static_cast < size_t > ( source.value ) ] >= 0 && !returned [ static_cast < size_t > ( source.value ) ] ) {
 
 				statement& origin = statements [ static_cast < size_t > ( single [ static_cast < size_t > ( source.value ) ] ) ];
 				int32_t produced = origin.right >= 0 ? origin.right : -1;
