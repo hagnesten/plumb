@@ -613,6 +613,63 @@
     <Filter Include="src\loader\elf">
       <UniqueIdentifier>{5E2C8A31-7F04-4B9D-A6C2-19E47D3B8F50}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\dwarf">
+      <UniqueIdentifier>{0392D801-CAB3-481D-BC8E-406916689628}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\abbrev">
+      <UniqueIdentifier>{16EB4BEE-8061-4EB2-A4D3-0B70FAFE79CC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\constants">
+      <UniqueIdentifier>{288761CC-9232-46F8-AC68-79FFD6D049D6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\context">
+      <UniqueIdentifier>{DD51E62E-73BD-4D14-8887-9402E10B4196}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\expressions">
+      <UniqueIdentifier>{C479D3A1-AA22-41E0-B776-9F573AC8BFA3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\forms">
+      <UniqueIdentifier>{14A0EAB4-3EBE-4914-8B71-57A30DBA6F68}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\hash">
+      <UniqueIdentifier>{DD293E10-AA83-4846-9D4A-0194E4567CF9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\image">
+      <UniqueIdentifier>{82E40F3C-28EA-4474-AED0-600F9481EA66}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\inflate">
+      <UniqueIdentifier>{FA8C2CD7-867C-42EF-9B69-816C0678B73B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\info">
+      <UniqueIdentifier>{2664D308-6B99-4CA1-95C3-E48F38944D3A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\lines">
+      <UniqueIdentifier>{246BBE67-7DEB-4D00-ACB1-2A72C6E24DBC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\model">
+      <UniqueIdentifier>{B886B0D8-3D47-4CA4-B21A-1E04F9B33CE7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\parse">
+      <UniqueIdentifier>{92339051-C5C7-4D6C-9FBF-71FBE23D4BBD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\ranges">
+      <UniqueIdentifier>{CED12314-CEB6-44AE-A798-0AED8E9D2F5C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\reader">
+      <UniqueIdentifier>{3FB09AFD-0D2F-4081-B67B-918D36F36526}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\sections">
+      <UniqueIdentifier>{00DCDFCE-CE22-47B2-8CFF-C8DB43919B52}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\tests">
+      <UniqueIdentifier>{B4E3EBA4-04C3-4B7C-AB95-7F49F38A092C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\types">
+      <UniqueIdentifier>{3B9FD7CF-EBF5-4304-82FC-E8A40BBA3822}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dwarf\units">
+      <UniqueIdentifier>{8B4D7D93-BD69-414D-BBC2-C2E8976D55F5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\symbols">
       <UniqueIdentifier>{AC82358D-37C8-FD1B-6D7A-B70CD2833C2B}</UniqueIdentifier>
     </Filter>
@@ -843,6 +900,9 @@
     </Filter>
     <Filter Include="src\ui\tools\analysis\interop">
       <UniqueIdentifier>{1D8F3B62-7A4C-4E95-B2D1-8C6A0F3E5B17}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\analysis\debuginfo">
+      <UniqueIdentifier>{6E2A9C14-58B3-4D07-9F1E-A3C7B5D2E840}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ui\tools\analysis\structs">
       <UniqueIdentifier>{7B1B0869-E27E-48C9-80D8-A1690D7550CC}</UniqueIdentifier>
@@ -1425,6 +1485,57 @@
     <ClCompile Include="src\host\window\window.cpp">
       <Filter>src\host\window</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\dwarf\abbrev\abbrev.cpp">
+      <Filter>src\loader\dwarf\abbrev</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\context\context.cpp">
+      <Filter>src\loader\dwarf\context</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\expressions\expressions.cpp">
+      <Filter>src\loader\dwarf\expressions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\forms\forms.cpp">
+      <Filter>src\loader\dwarf\forms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\hash\hash.cpp">
+      <Filter>src\loader\dwarf\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\image\image.cpp">
+      <Filter>src\loader\dwarf\image</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\inflate\inflate.cpp">
+      <Filter>src\loader\dwarf\inflate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\info\info.cpp">
+      <Filter>src\loader\dwarf\info</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\lines\lines.cpp">
+      <Filter>src\loader\dwarf\lines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\model\model.cpp">
+      <Filter>src\loader\dwarf\model</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\parse\parse.cpp">
+      <Filter>src\loader\dwarf\parse</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\ranges\ranges.cpp">
+      <Filter>src\loader\dwarf\ranges</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\reader\reader.cpp">
+      <Filter>src\loader\dwarf\reader</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\sections\sections.cpp">
+      <Filter>src\loader\dwarf\sections</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\tests\tests.cpp">
+      <Filter>src\loader\dwarf\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\types\types.cpp">
+      <Filter>src\loader\dwarf\types</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dwarf\units\units.cpp">
+      <Filter>src\loader\dwarf\units</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\elf\elf.cpp">
       <Filter>src\loader\elf</Filter>
     </ClCompile>
@@ -1577,6 +1688,9 @@
     </ClCompile>
     <ClCompile Include="src\ui\tools\analysis\interop\interop.cpp">
       <Filter>src\ui\tools\analysis\interop</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\analysis\debuginfo\debuginfo.cpp">
+      <Filter>src\ui\tools\analysis\debuginfo</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\tools\analysis\structs\structs.cpp">
       <Filter>src\ui\tools\analysis\structs</Filter>
@@ -2186,6 +2300,60 @@
     <ClInclude Include="src\host\window\window.h">
       <Filter>src\host\window</Filter>
     </ClInclude>
+    <ClInclude Include="src\loader\dwarf\abbrev\abbrev.h">
+      <Filter>src\loader\dwarf\abbrev</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\constants\constants.h">
+      <Filter>src\loader\dwarf\constants</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\context\context.h">
+      <Filter>src\loader\dwarf\context</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\expressions\expressions.h">
+      <Filter>src\loader\dwarf\expressions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\forms\forms.h">
+      <Filter>src\loader\dwarf\forms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\hash\hash.h">
+      <Filter>src\loader\dwarf\hash</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\image\image.h">
+      <Filter>src\loader\dwarf\image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\inflate\inflate.h">
+      <Filter>src\loader\dwarf\inflate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\info\info.h">
+      <Filter>src\loader\dwarf\info</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\lines\lines.h">
+      <Filter>src\loader\dwarf\lines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\model\model.h">
+      <Filter>src\loader\dwarf\model</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\parse\parse.h">
+      <Filter>src\loader\dwarf\parse</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\ranges\ranges.h">
+      <Filter>src\loader\dwarf\ranges</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\reader\reader.h">
+      <Filter>src\loader\dwarf\reader</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\sections\sections.h">
+      <Filter>src\loader\dwarf\sections</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\tests\tests.h">
+      <Filter>src\loader\dwarf\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\types\types.h">
+      <Filter>src\loader\dwarf\types</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dwarf\units\units.h">
+      <Filter>src\loader\dwarf\units</Filter>
+    </ClInclude>
     <ClInclude Include="src\loader\elf\elf.h">
       <Filter>src\loader\elf</Filter>
     </ClInclude>
@@ -2371,6 +2539,9 @@
     </ClInclude>
     <ClInclude Include="src\ui\tools\analysis\interop\interop.h">
       <Filter>src\ui\tools\analysis\interop</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\analysis\debuginfo\debuginfo.h">
+      <Filter>src\ui\tools\analysis\debuginfo</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\tools\analysis\structs\structs.h">
       <Filter>src\ui\tools\analysis\structs</Filter>

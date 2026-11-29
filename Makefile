@@ -111,6 +111,23 @@ SOURCES = \
 	src/host/x11/launch/launch.cpp \
 	src/loader/binary/binary.cpp \
 	src/loader/elf/elf.cpp \
+	src/loader/dwarf/abbrev/abbrev.cpp \
+	src/loader/dwarf/context/context.cpp \
+	src/loader/dwarf/expressions/expressions.cpp \
+	src/loader/dwarf/forms/forms.cpp \
+	src/loader/dwarf/hash/hash.cpp \
+	src/loader/dwarf/image/image.cpp \
+	src/loader/dwarf/inflate/inflate.cpp \
+	src/loader/dwarf/info/info.cpp \
+	src/loader/dwarf/lines/lines.cpp \
+	src/loader/dwarf/model/model.cpp \
+	src/loader/dwarf/parse/parse.cpp \
+	src/loader/dwarf/ranges/ranges.cpp \
+	src/loader/dwarf/reader/reader.cpp \
+	src/loader/dwarf/sections/sections.cpp \
+	src/loader/dwarf/tests/tests.cpp \
+	src/loader/dwarf/types/types.cpp \
+	src/loader/dwarf/units/units.cpp \
 	src/loader/macho/macho.cpp \
 	src/loader/symbols/symbols.cpp \
 	src/main.cpp \
@@ -191,6 +208,7 @@ SOURCES = \
 	src/ui/shell/overlays/peek/peek.cpp \
 	src/ui/tools/analysis/classes/classes.cpp \
 	src/ui/tools/analysis/coverage/coverage.cpp \
+	src/ui/tools/analysis/debuginfo/debuginfo.cpp \
 	src/ui/tools/analysis/interop/interop.cpp \
 	src/ui/tools/analysis/report/report.cpp \
 	src/ui/tools/analysis/structs/structs.cpp \
