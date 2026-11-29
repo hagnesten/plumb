@@ -133,7 +133,7 @@ bool analysis::build_graph ( const database& db, uint64_t function, function_gra
 
 					} else {
 
-						int32_t table = db.table_for_jump ( at );
+						int32_t table = db.table_for_jump ( ins.site );
 
 						if ( table >= 0 ) {
 

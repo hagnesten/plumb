@@ -16,9 +16,9 @@ bool decompiler::decompile ( const analysis::database& db, uint64_t function, na
 	out.aliases.clear ( );
 	out.function = function;
 
-	if ( db.arm ) {
+	if ( db.arm || db.risc ( ) ) {
 
-		const wchar_t* message = L"// The decompiler doesn't handle ARM64 yet.";
+		const wchar_t* message = db.cpu == analysis::isa::ARM32 ? L"// The decompiler doesn't handle 32-bit ARM yet." : ( db.cpu == analysis::isa::RISCV ? L"// The decompiler doesn't handle RISC-V yet." : ( db.cpu == analysis::isa::MIPS ? L"// The decompiler doesn't handle MIPS yet." : L"// The decompiler doesn't handle ARM64 yet." ) );
 		span note;
 		line row;
 

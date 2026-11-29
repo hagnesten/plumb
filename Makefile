@@ -6,11 +6,15 @@ OUT ?= build/linux
 FLAGS = --target=$(TARGET) -std=c++20 -O2 -ffreestanding -fno-exceptions -fno-rtti -fshort-wchar -fno-stack-protector -fno-threadsafe-statics -fno-math-errno -ffast-math -fno-pic -mno-red-zone -Wno-unused-parameter -Wno-missing-braces -Isrc
 
 SOURCES = \
+	src/analysis/arm32/arm32.cpp \
 	src/analysis/arm64/arm64.cpp \
 	src/analysis/database/database.cpp \
 	src/analysis/discovery/discovery.cpp \
 	src/analysis/emulation/emulation.cpp \
 	src/analysis/graph/graph.cpp \
+	src/analysis/machine/machine.cpp \
+	src/analysis/mips/mips.cpp \
+	src/analysis/riscv/riscv.cpp \
 	src/analysis/rtti/rtti.cpp \
 	src/analysis/runtime_names/runtime_names.cpp \
 	src/analysis/signatures/signatures.cpp \
@@ -197,6 +201,7 @@ SOURCES = \
 	src/ui/core/settings/settings.cpp \
 	src/ui/listing/arm64/arm64.cpp \
 	src/ui/listing/listing/listing.cpp \
+	src/ui/listing/machine/machine.cpp \
 	src/ui/listing/rows/rows.cpp \
 	src/ui/listing/widgets/widgets.cpp \
 	src/ui/panels/browser/browser.cpp \

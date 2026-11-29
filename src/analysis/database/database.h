@@ -48,6 +48,16 @@ namespace analysis {
 
 	};
 
+	enum class isa : uint8_t {
+
+		X86,
+		ARM64,
+		ARM32,
+		RISCV,
+		MIPS,
+
+	};
+
 	struct function_info {
 
 		uint64_t start = 0;
@@ -90,6 +100,8 @@ namespace analysis {
 		uint8_t shift = 0;
 		uint8_t value_bits = 0;
 		bool signed_entries = false;
+		bool big_endian = false;
+		bool thumb_bit = false;
 
 	};
 
@@ -97,6 +109,7 @@ namespace analysis {
 
 		uint64_t next = 0;
 		uint64_t target = 0;
+		uint64_t site = 0;
 		x86::flow control = x86::flow::NONE;
 		bool direct = false;
 
@@ -112,6 +125,8 @@ namespace analysis {
 		uint64_t* starts = nullptr;
 		uint64_t* covered = nullptr;
 		uint64_t* labels = nullptr;
+		uint64_t* thumb = nullptr;
+		uint64_t* data = nullptr;
 		uint32_t* start_rank = nullptr;
 		uint32_t* label_rank = nullptr;
 		uint64_t words = 0;
@@ -206,9 +221,18 @@ namespace analysis {
 
 		bool flow_at ( uint64_t address, flow_step& out ) const;
 
+		bool risc ( ) const;
+
 		const loader::binary* file = nullptr;
 		bool long_mode = true;
 		bool arm = false;
+		isa cpu = isa::X86;
+		bool big = false;
+		bool release6 = false;
+		uint8_t xlen = 32;
+		uint64_t gp = 0;
+		uint64_t got_low = 0;
+		uint64_t got_high = 0;
 		bool ready = false;
 		double seconds = 0.0;
 		int32_t threads = 1;
@@ -223,6 +247,7 @@ namespace analysis {
 		base::list < class_info > classes;
 		base::list < base::text > class_bases;
 		base::list < virtual_slot > virtuals;
+		base::list < uint64_t > stops;
 
 	};
 

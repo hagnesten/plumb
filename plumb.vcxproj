@@ -53,11 +53,15 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\analysis\arm32\arm32.cpp" />
     <ClCompile Include="src\analysis\arm64\arm64.cpp" />
     <ClCompile Include="src\analysis\database\database.cpp" />
     <ClCompile Include="src\analysis\discovery\discovery.cpp" />
     <ClCompile Include="src\analysis\emulation\emulation.cpp" />
     <ClCompile Include="src\analysis\graph\graph.cpp" />
+    <ClCompile Include="src\analysis\machine\machine.cpp" />
+    <ClCompile Include="src\analysis\mips\mips.cpp" />
+    <ClCompile Include="src\analysis\riscv\riscv.cpp" />
     <ClCompile Include="src\analysis\rtti\rtti.cpp" />
     <ClCompile Include="src\analysis\runtime_names\runtime_names.cpp" />
     <ClCompile Include="src\analysis\signatures\signatures.cpp" />
@@ -284,6 +288,7 @@
     <ClCompile Include="src\ui\core\settings\settings.cpp" />
     <ClCompile Include="src\ui\listing\arm64\arm64.cpp" />
     <ClCompile Include="src\ui\listing\listing\listing.cpp" />
+    <ClCompile Include="src\ui\listing\machine\machine.cpp" />
     <ClCompile Include="src\ui\listing\rows\rows.cpp" />
     <ClCompile Include="src\ui\listing\widgets\widgets.cpp" />
     <ClCompile Include="src\ui\panels\browser\browser.cpp" />
@@ -384,17 +389,22 @@
     <ClInclude Include="src\ui\panels\browser\browser.h" />
     <ClInclude Include="src\ui\listing\widgets\widgets.h" />
     <ClInclude Include="src\ui\listing\rows\rows.h" />
+    <ClInclude Include="src\ui\listing\machine\machine.h" />
     <ClInclude Include="src\ui\listing\listing\listing.h" />
     <ClInclude Include="src\ui\listing\arm64\arm64.h" />
     <ClInclude Include="src\ui\core\settings\settings.h" />
     <ClInclude Include="src\ui\core\session\session.h" />
     <ClInclude Include="src\ui\core\input\input.h" />
     <ClInclude Include="src\ui\core\commands\commands.h" />
+    <ClInclude Include="src\analysis\arm32\arm32.h" />
     <ClInclude Include="src\analysis\arm64\arm64.h" />
     <ClInclude Include="src\analysis\database\database.h" />
     <ClInclude Include="src\analysis\discovery\discovery.h" />
     <ClInclude Include="src\analysis\emulation\emulation.h" />
     <ClInclude Include="src\analysis\graph\graph.h" />
+    <ClInclude Include="src\analysis\machine\machine.h" />
+    <ClInclude Include="src\analysis\mips\mips.h" />
+    <ClInclude Include="src\analysis\riscv\riscv.h" />
     <ClInclude Include="src\analysis\rtti\rtti.h" />
     <ClInclude Include="src\analysis\runtime_names\runtime_names.h" />
     <ClInclude Include="src\analysis\signatures\signatures.h" />

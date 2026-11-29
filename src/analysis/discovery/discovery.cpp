@@ -1,5 +1,6 @@
 #include "analysis/discovery/discovery.h"
 #include "analysis/arm64/arm64.h"
+#include "analysis/machine/machine.h"
 #include "base/sort/sort.h"
 #include "base/clock/clock.h"
 #include "x86/decoder/decoder.h"
@@ -515,6 +516,14 @@ void analysis::walk ( worker& w, uint64_t seed ) {
 
 	}
 
+	if ( db.risc ( ) ) {
+
+		machine_walk ( w, seed );
+
+		return;
+
+	}
+
 	w.stack.clear ( );
 	w.stack.push ( seed );
 
@@ -905,6 +914,18 @@ void analysis::scan_pointers ( engine& e, base::list < uint64_t >& seeds, bool r
 		for ( uint64_t p = 0; p + step <= raw; p += step ) {
 
 			uint64_t value = step == 8 ? file.read64 ( item.offset + p ) : file.read32 ( item.offset + p );
+			bool thumb = false;
+
+			if ( db.big )
+				value = __builtin_bswap64 ( value ) >> ( 64 - step * 8 );
+
+			if ( db.cpu == isa::ARM32 ) {
+
+				thumb = ( value & 1 ) != 0;
+				value &= ~1ull;
+
+			}
+
 			int32_t index = db.map_of ( value );
 
 			if ( index < 0 )
@@ -942,6 +963,13 @@ void analysis::scan_pointers ( engine& e, base::list < uint64_t >& seeds, bool r
 
 				boundary = arm_boundary ( e, map, offset );
 
+			} else if ( db.risc ( ) ) {
+
+				if ( atomic_test ( map.covered, offset ) || !machine_code ( db, value, thumb ) )
+					continue;
+
+				boundary = machine_boundary ( e, map, offset );
+
 			} else {
 
 				if ( atomic_test ( map.covered, offset ) || lazy_resume ( file, map, offset ) )
@@ -963,6 +991,13 @@ void analysis::scan_pointers ( engine& e, base::list < uint64_t >& seeds, bool r
 						continue;
 
 					uint64_t other = step == 8 ? file.read64 ( item.offset + static_cast < uint64_t > ( neighbor ) ) : file.read32 ( item.offset + static_cast < uint64_t > ( neighbor ) );
+
+					if ( db.big )
+						other = __builtin_bswap64 ( other ) >> ( 64 - step * 8 );
+
+					if ( db.cpu == isa::ARM32 )
+						other &= ~1ull;
+
 					int32_t other_map = db.map_of ( other );
 
 					if ( other_map >= 0 && other != value && other - db.maps [ static_cast < size_t > ( other_map ) ].start < db.maps [ static_cast < size_t > ( other_map ) ].decodable )
@@ -972,8 +1007,14 @@ void analysis::scan_pointers ( engine& e, base::list < uint64_t >& seeds, bool r
 
 			}
 
-			if ( boundary )
+			if ( boundary ) {
+
+				if ( thumb )
+					machine_hint ( db, value, thumb );
+
 				seeds.push ( value );
+
+			}
 
 		}
 
@@ -1100,8 +1141,10 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 	x86::prepare ( );
 
 	bool arm_file = source.arch == loader::machine::ARM64 && ( source.type == loader::format::PE64 || source.type == loader::format::ELF64 || source.type == loader::format::MACHO64 );
+	bool elf_file = source.type == loader::format::ELF32 || source.type == loader::format::ELF64;
+	bool risc_file = ( source.arch == loader::machine::ARM && ( source.type == loader::format::ELF32 || source.type == loader::format::PE32 ) ) || ( ( source.arch == loader::machine::RISCV || source.arch == loader::machine::MIPS ) && elf_file );
 
-	if ( ( source.type != loader::format::PE32 && source.type != loader::format::PE64 && source.type != loader::format::ELF32 && source.type != loader::format::ELF64 && source.type != loader::format::MACHO32 && source.type != loader::format::MACHO64 ) || ( source.arch != loader::machine::X86 && source.arch != loader::machine::X64 && !arm_file ) ) {
+	if ( ( source.type != loader::format::PE32 && source.type != loader::format::PE64 && source.type != loader::format::ELF32 && source.type != loader::format::ELF64 && source.type != loader::format::MACHO32 && source.type != loader::format::MACHO64 ) || ( source.arch != loader::machine::X86 && source.arch != loader::machine::X64 && !arm_file && !risc_file ) ) {
 
 		ready = true;
 
@@ -1109,8 +1152,9 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 	}
 
-	long_mode = source.arch == loader::machine::X64 || arm_file;
+	long_mode = source.arch == loader::machine::X64 || arm_file || ( risc_file && source.wide ( ) );
 	arm = arm_file;
+	cpu = arm_file ? isa::ARM64 : ( !risc_file ? isa::X86 : ( source.arch == loader::machine::ARM ? isa::ARM32 : ( source.arch == loader::machine::RISCV ? isa::RISCV : isa::MIPS ) ) );
 
 	for ( int32_t i = 1; i < source.sections.count ( ); i++ ) {
 
@@ -1133,6 +1177,9 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 		code_bytes += map.decodable;
 
 	}
+
+	if ( risc_file )
+		machine_setup ( *this, source );
 
 	engine e;
 
@@ -1178,7 +1225,12 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 	if ( arm )
 		arm_pdata ( e, seeds );
-	else
+	else if ( risc_file ) {
+
+		machine_stops ( e, seeds );
+		machine_seeds ( e, seeds );
+
+	} else
 		read_pdata ( e, seeds, chunks );
 
 	if ( report )
@@ -1221,6 +1273,8 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 			if ( arm )
 				arm_prologues ( e, found );
+			else if ( risc_file )
+				machine_prologues ( e, found );
 			else
 				scan_prologues ( e, found );
 
@@ -1361,6 +1415,9 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 		for ( uint64_t value : w.taken ) {
 
+			if ( risc_file && !machine_opening ( *this, value ) )
+				continue;
+
 			seed_entry seed = { value, 0, FROM_POINTER };
 
 			seeds.push ( seed );
@@ -1479,6 +1536,18 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 			}
 
+			for ( int32_t grow = 0; grow < 4096 && risc_file; grow++ ) {
+
+				uint64_t stop = base::min ( next, limit );
+				uint64_t resume = machine_bridge ( *this, item.start, item.end, stop );
+
+				if ( resume <= item.end )
+					break;
+
+				item.end = base::min ( covered_end ( resume, stop ), next );
+
+			}
+
 		}
 
 		x86::instruction first;
@@ -1505,6 +1574,19 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 		if ( arm ) {
 
 			int32_t import = arm_thunk ( e, item.start );
+
+			if ( import >= 0 ) {
+
+				item.flags |= THUNK;
+				item.import = import;
+
+			}
+
+		}
+
+		if ( risc_file ) {
+
+			int32_t import = machine_thunk ( e, item.start );
 
 			if ( import >= 0 ) {
 

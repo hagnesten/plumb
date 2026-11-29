@@ -1,4 +1,5 @@
 #include "analysis/database/database.h"
+#include "analysis/machine/machine.h"
 #include "base/strings/strings.h"
 #include "x86/decoder/decoder.h"
 #include "arm64/decoder/decoder.h"
@@ -50,6 +51,8 @@ void analysis::database::clear ( ) {
 		runtime_release ( map.starts );
 		runtime_release ( map.covered );
 		runtime_release ( map.labels );
+		runtime_release ( map.thumb );
+		runtime_release ( map.data );
 		runtime_release ( map.start_rank );
 		runtime_release ( map.label_rank );
 
@@ -61,8 +64,16 @@ void analysis::database::clear ( ) {
 	refs.clear ( );
 	tables.clear ( );
 	names.clear ( );
+	stops.clear ( );
 	file = nullptr;
 	arm = false;
+	cpu = isa::X86;
+	big = false;
+	release6 = false;
+	xlen = 32;
+	gp = 0;
+	got_low = 0;
+	got_high = 0;
 	ready = false;
 	decoded = 0;
 	code_bytes = 0;
@@ -412,7 +423,7 @@ void analysis::database::refs_to ( uint64_t target, int32_t& first, int32_t& cou
 
 bool analysis::database::decode ( uint64_t address, x86::instruction& out ) const {
 
-	if ( arm )
+	if ( arm || cpu != isa::X86 )
 		return false;
 
 	int32_t index = map_of ( address );
@@ -447,9 +458,19 @@ bool analysis::database::decode_arm ( uint64_t address, arm64::instruction& out 
 
 }
 
+bool analysis::database::risc ( ) const {
+
+	return cpu == isa::ARM32 || cpu == isa::RISCV || cpu == isa::MIPS;
+
+}
+
 bool analysis::database::flow_at ( uint64_t address, flow_step& out ) const {
 
 	out = flow_step ( );
+	out.site = address;
+
+	if ( risc ( ) )
+		return machine_flow ( *this, address, out );
 
 	if ( arm ) {
 
@@ -517,6 +538,9 @@ bool analysis::table_entry ( const loader::binary& file, const jump_table& table
 
 	uint64_t raw = size == 8 ? file.read64 ( offset ) : ( size == 4 ? file.read32 ( offset ) : ( size == 2 ? file.read16 ( offset ) : file.byte ( offset ) ) );
 
+	if ( table.big_endian )
+		raw = __builtin_bswap64 ( raw ) >> ( 64 - size * 8 );
+
 	switch ( table.type ) {
 
 		case table_kind::IMAGE_BASED:
@@ -547,6 +571,9 @@ bool analysis::table_entry ( const loader::binary& file, const jump_table& table
 			break;
 
 	}
+
+	if ( table.thumb_bit )
+		target &= ~1ull;
 
 	return true;
 

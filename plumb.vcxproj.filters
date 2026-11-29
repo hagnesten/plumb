@@ -10,6 +10,9 @@
     <Filter Include="src\analysis">
       <UniqueIdentifier>{5C36170B-059A-FCF0-CBBB-7311C4063CA4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\analysis\arm32">
+      <UniqueIdentifier>{9D28DB94-5B38-4B17-AC25-A38C899BCC62}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\analysis\arm64">
       <UniqueIdentifier>{616E52D1-5531-4D9C-B42D-895FE73DD4AF}</UniqueIdentifier>
     </Filter>
@@ -24,6 +27,15 @@
     </Filter>
     <Filter Include="src\analysis\graph">
       <UniqueIdentifier>{C0FA301C-F6D6-2976-F29D-7329F92021B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\machine">
+      <UniqueIdentifier>{AA455D12-74A2-4FF7-8F01-35797CEEB3B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\mips">
+      <UniqueIdentifier>{47DE0B3F-D46A-40B9-9244-350878BD568E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\riscv">
+      <UniqueIdentifier>{062E2DFA-8DA9-41FE-912D-1225CC2CDDA8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\analysis\rtti">
       <UniqueIdentifier>{2A016AFC-9CE9-66CC-CA7C-237CE004F5E5}</UniqueIdentifier>
@@ -829,6 +841,9 @@
     <Filter Include="src\ui\listing\listing">
       <UniqueIdentifier>{5BC7AAD3-419F-39F9-F25B-72EA1B3DC359}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\listing\machine">
+      <UniqueIdentifier>{6D134AF3-8029-4D73-97CD-C56DC45E82C0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\listing\rows">
       <UniqueIdentifier>{A12E1ACA-D684-1911-5580-AA98F7BC440E}</UniqueIdentifier>
     </Filter>
@@ -1044,6 +1059,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\analysis\arm32\arm32.cpp">
+      <Filter>src\analysis\arm32</Filter>
+    </ClCompile>
     <ClCompile Include="src\analysis\arm64\arm64.cpp">
       <Filter>src\analysis\arm64</Filter>
     </ClCompile>
@@ -1058,6 +1076,15 @@
     </ClCompile>
     <ClCompile Include="src\analysis\graph\graph.cpp">
       <Filter>src\analysis\graph</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\machine\machine.cpp">
+      <Filter>src\analysis\machine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\mips\mips.cpp">
+      <Filter>src\analysis\mips</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\riscv\riscv.cpp">
+      <Filter>src\analysis\riscv</Filter>
     </ClCompile>
     <ClCompile Include="src\analysis\rtti\rtti.cpp">
       <Filter>src\analysis\rtti</Filter>
@@ -1701,6 +1728,9 @@
     <ClCompile Include="src\ui\listing\listing\listing.cpp">
       <Filter>src\ui\listing\listing</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\listing\machine\machine.cpp">
+      <Filter>src\ui\listing\machine</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\listing\rows\rows.cpp">
       <Filter>src\ui\listing\rows</Filter>
     </ClCompile>
@@ -1862,6 +1892,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\analysis\arm32\arm32.h">
+      <Filter>src\analysis\arm32</Filter>
+    </ClInclude>
     <ClInclude Include="src\analysis\database\database.h">
       <Filter>src\analysis\database</Filter>
     </ClInclude>
@@ -1873,6 +1906,15 @@
     </ClInclude>
     <ClInclude Include="src\analysis\graph\graph.h">
       <Filter>src\analysis\graph</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\machine\machine.h">
+      <Filter>src\analysis\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\mips\mips.h">
+      <Filter>src\analysis\mips</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\riscv\riscv.h">
+      <Filter>src\analysis\riscv</Filter>
     </ClInclude>
     <ClInclude Include="src\analysis\rtti\rtti.h">
       <Filter>src\analysis\rtti</Filter>
@@ -2578,6 +2620,9 @@
     </ClInclude>
     <ClInclude Include="src\ui\listing\listing\listing.h">
       <Filter>src\ui\listing\listing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\listing\machine\machine.h">
+      <Filter>src\ui\listing\machine</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\listing\rows\rows.h">
       <Filter>src\ui\listing\rows</Filter>
