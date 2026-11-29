@@ -21,6 +21,35 @@ namespace loader {
 
 	};
 
+	struct crash_vector {
+
+		wchar_t name [ 12 ] = { };
+		uint8_t bytes [ 64 ] = { };
+		uint8_t width = 16;
+		uint8_t kind = 0;
+
+	};
+
+	enum class frame_source : uint8_t {
+
+		CONTEXT,
+		TABLE,
+		CFI,
+		CHAIN,
+		LEAF,
+		SCAN,
+
+	};
+
+	struct crash_frame {
+
+		uint64_t pc = 0;
+		uint64_t sp = 0;
+		uint64_t frame = 0;
+		frame_source how = frame_source::CONTEXT;
+
+	};
+
 	struct crash_thread {
 
 		uint32_t id = 0;
@@ -33,6 +62,10 @@ namespace loader {
 		uint64_t sp = 0;
 		int32_t first = 0;
 		int32_t count = 0;
+		int32_t first_vector = 0;
+		int32_t vector_count = 0;
+		int32_t first_frame = 0;
+		int32_t frame_count = 0;
 		int32_t signal = 0;
 		bool context = false;
 
@@ -55,6 +88,13 @@ namespace loader {
 		bool unloaded = false;
 		bool mapped = false;
 		bool present = false;
+		bool from_disk = false;
+		int32_t symbols = 0;
+		base::text disk_path;
+		base::list < uint8_t > debug_frame;
+		uint64_t debug_frame_bias = 0;
+		uint64_t eh_frame_header = 0;
+		bool eh_frame_probed = false;
 
 	};
 
@@ -62,6 +102,8 @@ namespace loader {
 
 		base::list < crash_thread > threads;
 		base::list < crash_register > registers;
+		base::list < crash_vector > vectors;
+		base::list < crash_frame > frames;
 		base::list < crash_module > modules;
 		base::list < base::text > comments;
 		base::text process;
@@ -91,6 +133,7 @@ namespace loader {
 		uint64_t entry_point = 0;
 		uint64_t interpreter = 0;
 		uint64_t page_size = 0;
+		int32_t stack_note_first = -1;
 
 	};
 
@@ -116,7 +159,19 @@ namespace loader {
 
 	void crash_register_notes ( binary& file, const crash_image& image, int32_t thread );
 
+	void crash_begin_vectors ( crash_image& image, crash_thread& thread );
+
+	void crash_add_vector ( crash_image& image, crash_thread& thread, const wchar_t* name, int32_t number, const uint8_t* bytes, uint8_t width, uint8_t kind );
+
+	const crash_vector* crash_vector_named ( const crash_image& image, int32_t thread, const wchar_t* name );
+
+	void crash_vector_text ( const crash_vector& item, base::writer& out );
+
+	void crash_vector_notes ( binary& file, const crash_image& image, int32_t thread );
+
 	void crash_sort_sections ( binary& file );
+
+	void crash_symbol_notes ( binary& file, const crash_image& image );
 
 	void crash_name_sections ( binary& file, const crash_image& image, bool decimal );
 

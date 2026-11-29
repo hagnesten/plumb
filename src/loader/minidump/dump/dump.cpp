@@ -5,6 +5,8 @@
 #include "loader/minidump/exception/exception.h"
 #include "loader/minidump/system/system.h"
 #include "loader/minidump/images/images.h"
+#include "loader/minidump/disk/disk.h"
+#include "loader/crash/unwind/walk/walk.h"
 
 bool loader::minidump_parse ( binary& file ) {
 
@@ -67,10 +69,11 @@ bool loader::minidump_parse ( binary& file ) {
 	} else
 		file.base = lowest;
 
+	minidump_load_disk ( file, image );
+
 	for ( int32_t i = 0; i < image.modules.count ( ); i++ ) {
 
 		crash_module& item = image.modules [ static_cast < size_t > ( i ) ];
-		wchar_t label [ 64 ];
 
 		if ( item.unloaded )
 			continue;
@@ -84,15 +87,11 @@ bool loader::minidump_parse ( binary& file ) {
 		}
 
 		minidump_read_image ( file, image, i, i == 0 );
-
-		if ( i ) {
-
-			crash_label_text ( item.name.get ( ), label, 64 );
-			crash_add_label ( file, label, item.base );
-
-		}
+		crash_add_label ( file, item.name.get ( ), item.base );
 
 	}
+
+	crash_unique_functions ( file );
 
 	if ( image.has_exception )
 		file.entry = image.fault_address;
@@ -101,6 +100,7 @@ bool loader::minidump_parse ( binary& file ) {
 
 	crash_sort_labels ( file );
 	minidump_notes ( file, image, handles );
+	crash_walk_all ( file );
 
 	return true;
 
@@ -214,7 +214,9 @@ void loader::minidump_notes ( binary& file, const crash_image& image, const base
 
 		const crash_module& main = image.modules [ 0 ];
 
-		if ( main.mapped )
+		if ( main.from_disk )
+			line.add ( L"Image bytes of " ).add ( main.name.get ( ) ).add ( L" that the dump lacks were read from " ).add ( main.disk_path.get ( ) ).add ( L", relocated to its dumped base and analyzed there." );
+		else if ( main.mapped )
 			line.add ( L"The image of " ).add ( main.name.get ( ) ).add ( L" is in the dump with its headers, so it is disassembled and analyzed in place." );
 		else if ( main.present )
 			line.add ( L"Code of " ).add ( main.name.get ( ) ).add ( L" is in the dump without its headers, so it is analyzed from the dumped bytes." );
@@ -234,6 +236,34 @@ void loader::minidump_notes ( binary& file, const crash_image& image, const base
 			line.clear ( );
 
 		}
+
+	}
+
+	int32_t from_disk = 0;
+
+	for ( const crash_module& item : image.modules ) {
+
+		if ( !item.from_disk )
+			continue;
+
+		line.add ( from_disk ? L", " : L"Image bytes missing from the dump were read from disk for: " ).add ( item.name.get ( ) );
+		from_disk++;
+
+		if ( line.size ( ) > 1500 ) {
+
+			line.add ( L", ..." );
+
+			break;
+
+		}
+
+	}
+
+	if ( from_disk ) {
+
+		line.add ( L"." );
+		file.notes.emplace ( ).set ( line.text ( ) );
+		line.clear ( );
 
 	}
 

@@ -238,7 +238,7 @@ void loader::core_test_x64 ( crash_report& report ) {
 	report.check ( image.entry_point == 0x400000 && image.interpreter == 0x7F0000000000ull && image.page_size == 0x1000, L"NT_AUXV entry, base and page size" );
 	report.check ( image.modules.count ( ) == 2 && base::same_text ( image.modules [ 1 ].name.get ( ), L"libc.so.6" ), L"NT_FILE mapped files" );
 	report.check ( image.has_signal && image.code == 11 && image.code_detail == 1 && image.fault_data == 0x10, L"NT_SIGINFO signal, code and address" );
-	report.check ( crash_has_label ( file, L"crash", 0x400000 ) && crash_has_label ( file, L"libc_so_6", 0x7F0000000000ull ), L"mapped files label their bases" );
+	report.check ( crash_has_label ( file, L"crash", 0x400000 ) && crash_has_label ( file, L"libc.so.6", 0x7F0000000000ull ), L"mapped files label their bases" );
 	report.check ( code > 0 && file.sections [ static_cast < size_t > ( code ) ].type == kind::CODE, L"program segment named and executable" );
 	report.check ( crash_section_named ( file, L"libc.so.6" ) > 0 && crash_section_named ( file, L"stack 100" ) > 0, L"library and stack segments named" );
 	report.check ( file.offset_of ( 0x400010, offset ) && file.byte ( offset ) == 0xC7, L"PT_LOAD bytes mapped" );

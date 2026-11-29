@@ -1,4 +1,5 @@
 #include "loader/minidump/threads/threads.h"
+#include "loader/minidump/vectors/vectors.h"
 
 const loader::crash_layout loader::minidump_x64_layout [ ] = {
 	{ L"rax", 120, 8, 0 }, { L"rbx", 144, 8, 0 }, { L"rcx", 128, 8, 0 }, { L"rdx", 136, 8, 0 },
@@ -78,6 +79,7 @@ bool loader::minidump_read_context ( const minidump_reader& r, machine arch, uin
 	}
 
 	crash_apply_layout ( image, thread, layout, count, r.data + at, size, false );
+	minidump_read_vectors ( r, arch, size, at, image, thread );
 
 	if ( arch == machine::ARM )
 		thread.pc &= ~1ull;

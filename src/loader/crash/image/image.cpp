@@ -203,6 +203,147 @@ void loader::crash_register_notes ( binary& file, const crash_image& image, int3
 
 	}
 
+	crash_vector_notes ( file, image, thread );
+
+}
+
+void loader::crash_begin_vectors ( crash_image& image, crash_thread& thread ) {
+
+	thread.first_vector = image.vectors.count ( );
+	thread.vector_count = 0;
+
+}
+
+void loader::crash_add_vector ( crash_image& image, crash_thread& thread, const wchar_t* name, int32_t number, const uint8_t* bytes, uint8_t width, uint8_t kind ) {
+
+	if ( thread.first_vector + thread.vector_count != image.vectors.count ( ) )
+		crash_begin_vectors ( image, thread );
+
+	crash_vector& item = image.vectors.emplace ( );
+	base::writer label;
+
+	label.add ( name );
+
+	if ( number >= 0 )
+		label.number ( number );
+
+	base::copy_text ( label.text ( ), item.name, 12 );
+	item.width = static_cast < uint8_t > ( base::min ( static_cast < int32_t > ( width ), 64 ) );
+	item.kind = kind;
+
+	for ( int32_t i = 0; i < item.width; i++ )
+		item.bytes [ i ] = bytes ? bytes [ i ] : 0;
+
+	thread.vector_count++;
+
+}
+
+const loader::crash_vector* loader::crash_vector_named ( const crash_image& image, int32_t thread, const wchar_t* name ) {
+
+	if ( thread < 0 || thread >= image.threads.count ( ) )
+		return nullptr;
+
+	const crash_thread& item = image.threads [ static_cast < size_t > ( thread ) ];
+
+	for ( int32_t i = 0; i < item.vector_count; i++ ) {
+
+		const crash_vector& value = image.vectors [ static_cast < size_t > ( item.first_vector + i ) ];
+
+		if ( base::same_text ( value.name, name ) )
+			return &value;
+
+	}
+
+	return nullptr;
+
+}
+
+void loader::crash_vector_text ( const crash_vector& item, base::writer& out ) {
+
+	for ( int32_t i = item.width - 1; i >= 0; i-- ) {
+
+		out.hex ( item.bytes [ i ], 2 );
+
+		if ( item.kind == 0 && i && ( i % 8 ) == 0 )
+			out.add ( L'_' );
+
+	}
+
+}
+
+void loader::crash_vector_notes ( binary& file, const crash_image& image, int32_t thread ) {
+
+	if ( thread < 0 || thread >= image.threads.count ( ) )
+		return;
+
+	const crash_thread& item = image.threads [ static_cast < size_t > ( thread ) ];
+	base::writer line;
+	int32_t on_line = 0;
+
+	for ( int32_t i = 0; i < item.vector_count; i++ ) {
+
+		const crash_vector& value = image.vectors [ static_cast < size_t > ( item.first_vector + i ) ];
+		int32_t per_line = value.width > 16 ? 1 : ( value.width > 8 ? 2 : 4 );
+
+		if ( on_line && ( on_line >= per_line || line.size ( ) > 1800 ) ) {
+
+			file.notes.emplace ( ).set ( line.text ( ) );
+			line.clear ( );
+			on_line = 0;
+
+		}
+
+		line.add ( L"  " ).add ( value.name ).add ( L"=" );
+		crash_vector_text ( value, line );
+		on_line++;
+
+	}
+
+	if ( on_line )
+		file.notes.emplace ( ).set ( line.text ( ) );
+
+}
+
+void loader::crash_symbol_notes ( binary& file, const crash_image& image ) {
+
+	base::writer line;
+	int32_t on_line = 0;
+
+	for ( const crash_module& item : image.modules ) {
+
+		if ( item.unloaded || ( !item.symbols && !item.from_disk ) )
+			continue;
+
+		if ( !on_line )
+			line.add ( L"Symbols:" );
+
+		line.add ( on_line ? L", " : L" " ).add ( item.name.get ( ) ).add ( L" " ).grouped ( static_cast < uint64_t > ( item.symbols ) );
+
+		if ( item.from_disk )
+			line.add ( L" from " ).add ( item.disk_path.get ( ) );
+		else
+			line.add ( L" from memory" );
+
+		on_line++;
+
+		if ( on_line == 6 || line.size ( ) > 1500 ) {
+
+			line.add ( L"." );
+			file.notes.emplace ( ).set ( line.text ( ) );
+			line.clear ( );
+			on_line = 0;
+
+		}
+
+	}
+
+	if ( on_line ) {
+
+		line.add ( L"." );
+		file.notes.emplace ( ).set ( line.text ( ) );
+
+	}
+
 }
 
 void loader::crash_sort_sections ( binary& file ) {

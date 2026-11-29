@@ -1,4 +1,7 @@
 #include "loader/core/notes/notes.h"
+#include "loader/core/disk/disk.h"
+#include "loader/core/vectors/vectors.h"
+#include "loader/crash/unwind/walk/walk.h"
 #include "base/strings/strings.h"
 
 const loader::core_signal loader::core_signals [ ] = {
@@ -276,8 +279,11 @@ void loader::core_walk_notes ( const elf_reader& r, uint64_t at, uint64_t size, 
 			break;
 
 		bool core = name_size >= 4 && r.u8 ( name_at ) == 'C' && r.u8 ( name_at + 1 ) == 'O' && r.u8 ( name_at + 2 ) == 'R' && r.u8 ( name_at + 3 ) == 'E';
+		bool linux_note = name_size >= 5 && r.u8 ( name_at ) == 'L' && r.u8 ( name_at + 1 ) == 'I' && r.u8 ( name_at + 2 ) == 'N' && r.u8 ( name_at + 3 ) == 'U' && r.u8 ( name_at + 4 ) == 'X';
 
-		if ( core ) {
+		if ( ( core || linux_note ) && core_vector_note ( type ) )
+			core_read_vectors ( r, data_at, data_size, type, machine_code, image );
+		else if ( core ) {
 
 			if ( type == core_prstatus )
 				core_read_prstatus ( r, data_at, data_size, machine_code, image );
@@ -336,14 +342,8 @@ void loader::core_build_modules ( binary& file, crash_image& image, const base::
 
 	}
 
-	for ( const crash_module& item : image.modules ) {
-
-		wchar_t label [ 64 ];
-
-		crash_label_text ( item.name.get ( ), label, 64 );
-		crash_add_label ( file, label, item.base );
-
-	}
+	for ( const crash_module& item : image.modules )
+		crash_add_label ( file, item.name.get ( ), item.base );
 
 }
 
@@ -482,6 +482,8 @@ void loader::core_notes ( binary& file, const crash_image& image, int32_t segmen
 
 	}
 
+	crash_symbol_notes ( file, image );
+
 }
 
 bool loader::elf_core_parse ( binary& file, const elf_reader& r, uint64_t program_offset, uint16_t program_entry, uint16_t program_count, uint16_t machine_code ) {
@@ -545,6 +547,7 @@ bool loader::elf_core_parse ( binary& file, const elf_reader& r, uint64_t progra
 
 	core_build_modules ( file, image, files );
 	crash_name_sections ( file, image, true );
+	core_load_modules ( file, image );
 
 	if ( image.faulting >= 0 )
 		file.entry = image.fault_address;
@@ -565,6 +568,7 @@ bool loader::elf_core_parse ( binary& file, const elf_reader& r, uint64_t progra
 
 	crash_sort_labels ( file );
 	core_notes ( file, image, segments );
+	crash_walk_all ( file );
 
 	return true;
 

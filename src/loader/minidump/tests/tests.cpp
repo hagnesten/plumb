@@ -466,7 +466,7 @@ void loader::minidump_test_full ( crash_report& report ) {
 	report.check ( crash_has_function ( file, L"start", 0x140001000ull ), L"entry point from the in-memory PE header" );
 	report.check ( crash_has_function ( file, L"crash_here", 0x140001010ull ), L"export from the in-memory PE header" );
 	report.check ( file.imports.count ( ) == 1 && file.imports [ 0 ].slot == 0x140000360ull && base::same_text ( file.imports [ 0 ].name.get ( ), L"RtlExitUserProcess" ), L"imports from the in-memory PE header" );
-	report.check ( crash_has_label ( file, L"ntdll_dll", 0x7FFA00000000ull ), L"module name labels its base" );
+	report.check ( crash_has_label ( file, L"ntdll.dll", 0x7FFA00000000ull ), L"module name labels its base" );
 	report.check ( crash_note_has ( file, L"EXCEPTION_ACCESS_VIOLATION" ) && crash_note_has ( file, L"writing 0x10" ), L"exception note" );
 	report.check ( crash_note_has ( file, L"at app.exe+0x1010" ), L"faulting module and offset" );
 	report.check ( crash_note_has ( file, L"2 threads" ) && crash_note_has ( file, L"process 4242" ), L"summary note" );
