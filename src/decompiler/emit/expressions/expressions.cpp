@@ -885,9 +885,16 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 					number ( passed.value, 8, !simple_constant ( passed.value ), false );
 				else if ( b.long_mode && !no_casts && target && passed.kind != op::CONST && passed.size == 4 && !( passed.bits & FLOATING ) && ( callee_unsigned ( target, i ), !shape_ok ) && !( i < 4 && callee_argument_width ( *b.db, target, i, 0 ) == 4 ) && !derived_narrow_param ( target, i ) && !( passed.kind == op::VAR && passed.value >= 0 && passed.value < b.vars.count ( ) && ( b.vars [ static_cast < size_t > ( passed.value ) ].bits & UNSIGNED ) && b.vars [ static_cast < size_t > ( passed.value ) ].size == 4 ) ) {
 
-					out.put ( L"(unsigned int)" );
+					bool widening = widened_truncations && passed.kind == op::CAST && passed.a >= 0 && b.exprs [ static_cast < size_t > ( passed.a ) ].size < passed.size && !( passed.bits & FLOATING ) && !( b.exprs [ static_cast < size_t > ( passed.a ) ].bits & FLOATING );
 
-					if ( call_untruncate && passed.kind == op::CAST && passed.a >= 0 && b.exprs [ static_cast < size_t > ( passed.a ) ].kind == op::VAR && b.exprs [ static_cast < size_t > ( passed.a ) ].size == 8 )
+					if ( !widening )
+						out.put ( L"(unsigned int)" );
+
+					if ( widening )
+						value ( argument, 14 );
+					else if ( call_untruncate && passed.kind == op::CAST && passed.a >= 0 && b.exprs [ static_cast < size_t > ( passed.a ) ].kind == op::VAR && b.exprs [ static_cast < size_t > ( passed.a ) ].size == 8 )
+						value ( passed.a, 14 );
+					else if ( unsigned_expr_truncations && passed.kind == op::CAST && passed.size == 4 && passed.a >= 0 && b.exprs [ static_cast < size_t > ( passed.a ) ].size == 8 && !( passed.bits & ( FLOATING | SIGNED ) ) && !( b.exprs [ static_cast < size_t > ( passed.a ) ].bits & FLOATING ) )
 						value ( passed.a, 14 );
 					else
 						value ( argument, 14 );
@@ -1375,6 +1382,21 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 				out.put ( L"(unsigned int)", syntax::TYPE );
 				value ( item.a, 14 );
+
+				if ( parent > 14 )
+					out.put ( L")" );
+
+				break;
+
+			}
+
+			if ( shown && widened_truncations && !float_change && item.size >= 4 && inner.kind == op::CAST && ( inner.size == 1 || inner.size == 2 ) && inner.a >= 0 && b.exprs [ static_cast < size_t > ( inner.a ) ].size > inner.size && !( item.bits & ( SIGNED | FLOATING | POINTER ) ) && !( inner.bits & ( SIGNED | FLOATING | POINTER ) ) && !( b.exprs [ static_cast < size_t > ( inner.a ) ].bits & FLOATING ) ) {
+
+				if ( parent > 14 )
+					out.put ( L"(" );
+
+				out.put ( inner.size == 1 ? L"(unsigned __int8)" : L"(unsigned __int16)", syntax::TYPE );
+				value ( inner.a, 14 );
 
 				if ( parent > 14 )
 					out.put ( L")" );

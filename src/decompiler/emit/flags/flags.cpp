@@ -334,3 +334,5 @@ bool decompiler::loaded_params = true;
 bool decompiler::unsigned_call_truncations = true;
 
 bool decompiler::unsigned_expr_truncations = true;
+
+bool decompiler::widened_truncations = true;

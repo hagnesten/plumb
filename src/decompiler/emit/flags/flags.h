@@ -412,4 +412,6 @@ namespace decompiler {
 
 	extern bool unsigned_expr_truncations;
 
+	extern bool widened_truncations;
+
 }
