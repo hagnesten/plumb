@@ -374,4 +374,6 @@ namespace decompiler {
 
 	extern bool wide_copies;
 
+	extern bool ordered_truncations;
+
 }
