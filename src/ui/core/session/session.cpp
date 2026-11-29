@@ -6,7 +6,10 @@
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
 #include "loader/symbols/symbols.h"
-#include <windows.h>
+#include "base/utf8/utf8.h"
+#include "platform/files/files.h"
+#include "platform/threads/threads.h"
+#include "platform/desktop/desktop.h"
 
 void ui::app::refresh_filter ( panel which ) {
 
@@ -460,7 +463,7 @@ void ui::app::refresh_references ( ) {
 
 }
 
-unsigned long __stdcall ui::analysis_entry ( void* parameter ) {
+uint32_t ui::analysis_entry ( void* parameter ) {
 
 	app* owner = static_cast < app* > ( parameter );
 	analysis::database* target = owner->building ? owner->building : owner->db;
@@ -469,7 +472,7 @@ unsigned long __stdcall ui::analysis_entry ( void* parameter ) {
 	__atomic_store_n ( &owner->analysis_done, 1, __ATOMIC_RELEASE );
 
 	if ( owner->window )
-		PostMessageW ( static_cast < HWND > ( owner->window ), WM_APP + 1, 0, 0 );
+		platform::wake ( owner->window, 1, 0 );
 
 	return 0;
 
@@ -488,7 +491,7 @@ void ui::app::start_analysis ( ) {
 	analysis_state.total = 0;
 
 	if ( !analysis_sync && window )
-		analysis_thread = CreateThread ( nullptr, 0, analysis_entry, this, 0, nullptr );
+		analysis_thread = platform::start_thread ( analysis_entry, this );
 
 	if ( !analysis_thread ) {
 
@@ -527,7 +530,7 @@ void ui::app::reanalyze ( ) {
 	analysis_state.total = 0;
 
 	if ( !analysis_sync )
-		analysis_thread = CreateThread ( nullptr, 0, analysis_entry, this, 0, nullptr );
+		analysis_thread = platform::start_thread ( analysis_entry, this );
 
 	if ( !analysis_thread ) {
 
@@ -544,8 +547,7 @@ void ui::app::wait_analysis ( ) {
 	if ( !analysis_thread )
 		return;
 
-	WaitForSingleObject ( static_cast < HANDLE > ( analysis_thread ), INFINITE );
-	CloseHandle ( static_cast < HANDLE > ( analysis_thread ) );
+	platform::join_threads ( &analysis_thread, 1 );
 	analysis_thread = nullptr;
 
 }
@@ -1039,12 +1041,12 @@ bool ui::app::open_file ( const wchar_t* path ) {
 			while ( end < data.count ( ) && data [ static_cast < size_t > ( end ) ] != '\n' && data [ static_cast < size_t > ( end ) ] != '\r' && data [ static_cast < size_t > ( end ) ] )
 				end++;
 
-			made = MultiByteToWideChar ( CP_UTF8, 0, data.data ( ) + 5, end - 5, binary, 599 );
+			made = base::wide_from_utf8 ( data.data ( ) + 5, end - 5, binary, 599 );
 			binary [ made > 0 ? made : 0 ] = 0;
 
 		}
 
-		if ( !binary [ 0 ] || GetFileAttributesW ( binary ) == INVALID_FILE_ATTRIBUTES ) {
+		if ( !binary [ 0 ] || !platform::exists ( binary ) ) {
 
 			int32_t k = 0;
 
@@ -1053,7 +1055,7 @@ bool ui::app::open_file ( const wchar_t* path ) {
 
 			binary [ k ] = 0;
 
-			if ( GetFileAttributesW ( binary ) == INVALID_FILE_ATTRIBUTES ) {
+			if ( !platform::exists ( binary ) ) {
 
 				static const wchar_t* const kinds [ 8 ] = { L".exe", L".dll", L".sys", L".ocx", L".cpl", L".scr", L".efi", L".bin" };
 
@@ -1066,7 +1068,7 @@ bool ui::app::open_file ( const wchar_t* path ) {
 
 					binary [ at ] = 0;
 
-					if ( GetFileAttributesW ( binary ) != INVALID_FILE_ATTRIBUTES )
+					if ( platform::exists ( binary ) )
 						break;
 
 					binary [ k ] = 0;

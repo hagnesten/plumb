@@ -4,7 +4,9 @@
 #include "base/files/files.h"
 #include "base/sort/sort.h"
 #include "base/strings/strings.h"
-#include <windows.h>
+#include "base/utf8/utf8.h"
+#include "platform/files/files.h"
+#include "platform/desktop/desktop.h"
 
 void ui::app::library_file ( base::writer& out ) const {
 
@@ -58,7 +60,7 @@ void ui::app::read_library ( base::list < library_entry >& out ) const {
 			if ( length > 0 && data [ static_cast < size_t > ( end - 1 ) ] == '\r' )
 				length--;
 
-			int32_t made = length > 0 ? MultiByteToWideChar ( CP_UTF8, 0, data.data ( ) + p + 1, length, name, 399 ) : 0;
+			int32_t made = length > 0 ? base::wide_from_utf8 ( data.data ( ) + p + 1, length, name, 399 ) : 0;
 
 			if ( made > 0 ) {
 
@@ -187,7 +189,7 @@ void ui::app::learn_library ( ) {
 
 		data.push ( ' ' );
 
-		int32_t made = WideCharToMultiByte ( CP_UTF8, 0, item.name.get ( ), -1, utf8, 1200, nullptr, nullptr );
+		int32_t made = base::utf8_from_wide ( item.name.get ( ), -1, utf8, 1200 );
 
 		for ( int32_t k = 0; k + 1 < made; k++ )
 			data.push ( utf8 [ k ] );

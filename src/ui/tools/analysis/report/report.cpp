@@ -1,18 +1,20 @@
 #include "ui/tools/analysis/report/report.h"
 #include "ui/core/app/app.h"
 #include "base/files/files.h"
-#include <windows.h>
+#include "base/utf8/utf8.h"
+#include "platform/files/files.h"
+#include "platform/desktop/desktop.h"
 
 bool ui::app::write_beside ( const wchar_t* suffix, const base::list < wchar_t >& text, base::writer& target ) {
 
 	base::list < char > data;
 	int32_t length = text.count ( ) > 0 && text.back ( ) == 0 ? text.count ( ) - 1 : text.count ( );
-	int32_t needed = length ? WideCharToMultiByte ( CP_UTF8, 0, text.data ( ), length, nullptr, 0, nullptr, nullptr ) : 0;
+	int32_t needed = length ? base::utf8_from_wide ( text.data ( ), length, nullptr, 0 ) : 0;
 
 	data.resize ( static_cast < size_t > ( base::max ( needed, 0 ) ) );
 
 	if ( needed > 0 )
-		WideCharToMultiByte ( CP_UTF8, 0, text.data ( ), length, data.data ( ), needed, nullptr, nullptr );
+		base::utf8_from_wide ( text.data ( ), length, data.data ( ), needed );
 
 	const wchar_t* path = file.path.get ( );
 	int32_t dot = -1;
@@ -49,7 +51,7 @@ bool ui::app::write_beside ( const wchar_t* suffix, const base::list < wchar_t >
 
 	target.clear ( );
 	target.add ( files::folder ( ) ).add ( L"\\exports" );
-	CreateDirectoryW ( target.text ( ), nullptr );
+	platform::make_folder ( target.text ( ) );
 	target.add ( L"\\" );
 
 	for ( int32_t i = 0; short_name [ i ] && ( name_dot < 0 || i < name_dot ); i++ )

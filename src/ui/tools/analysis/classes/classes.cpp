@@ -3,7 +3,9 @@
 #include "base/files/files.h"
 #include "base/sort/sort.h"
 #include "base/strings/strings.h"
-#include <windows.h>
+#include "base/utf8/utf8.h"
+#include "platform/files/files.h"
+#include "platform/desktop/desktop.h"
 
 void ui::app::export_classes ( ) {
 

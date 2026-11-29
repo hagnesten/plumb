@@ -8,7 +8,9 @@
 #include "decompiler/apis/apis.h"
 #include "decompiler/prototypes/prototypes.h"
 #include "decompiler/lift/yields/yields.h"
-#include <windows.h>
+#include "base/utf8/utf8.h"
+#include "platform/files/files.h"
+#include "platform/desktop/desktop.h"
 
 void ui::sort_marks ( base::list < mark >& items ) {
 
@@ -254,7 +256,7 @@ void ui::app::build_code_items ( int32_t section, uint64_t& rows ) {
 
 			uint64_t count = db->row_rank ( end ) - db->row_rank ( pos );
 
-			push_item ( line_kind::CODE, section, pos, end - pos, static_cast < uint32_t > ( base::max ( count, 1ull ) ), 1, -1, rows );
+			push_item ( line_kind::CODE, section, pos, end - pos, static_cast < uint32_t > ( base::max ( count, static_cast < uint64_t > ( 1 ) ) ), 1, -1, rows );
 			pos = end;
 
 		} else {
@@ -469,7 +471,7 @@ void ui::app::build_listing ( ) {
 			}
 
 			uint64_t end = base::min ( to, raw_end );
-			uint64_t chunk = base::min ( end - from, 0x100000ull * 8 );
+			uint64_t chunk = base::min ( end - from, static_cast < uint64_t > ( 0x100000 ) * 8 );
 
 			push_item ( line_kind::DATA, section, from, chunk, static_cast < uint32_t > ( ( chunk + 7 ) / 8 ), 8, -1, rows );
 			from += chunk;
@@ -703,7 +705,7 @@ uint64_t ui::app::row_of ( uint64_t address ) const {
 
 	const line_item& item = items [ static_cast < size_t > ( low ) ];
 
-	if ( address >= item.address + base::max ( item.size, 1ull ) )
+	if ( address >= item.address + base::max ( item.size, static_cast < uint64_t > ( 1 ) ) )
 		return item.first_row;
 
 	switch ( item.kind ) {

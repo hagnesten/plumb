@@ -16,4 +16,6 @@ namespace platform {
 
 	int32_t executable_path ( wchar_t* out, int32_t room );
 
+	void report_crashes ( const wchar_t* path );
+
 }

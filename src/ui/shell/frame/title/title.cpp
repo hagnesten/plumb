@@ -1,7 +1,9 @@
 #include "ui/shell/frame/title/title.h"
 #include "ui/core/app/app.h"
 #include "ui/style/icons/icons.h"
-#include <windows.h>
+#include "base/utf8/utf8.h"
+#include "platform/files/files.h"
+#include "platform/desktop/desktop.h"
 
 const ui::menu_spec ui::menus [ ] = {
 	{ L"File", { command::OPEN, command::SAVE_PROJECT, command::CLOSE, command::COUNT, command::RUN_SCRIPT, command::RERUN_SCRIPT, command::COUNT, command::TOGGLE_AUTOSAVE, command::SETTINGS, command::COUNT, command::EXIT }, 11 },

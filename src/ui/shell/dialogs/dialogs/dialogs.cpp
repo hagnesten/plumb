@@ -1,7 +1,9 @@
 #include "ui/shell/dialogs/dialogs/dialogs.h"
 #include "ui/core/app/app.h"
 #include "ui/style/icons/icons.h"
-#include <windows.h>
+#include "base/utf8/utf8.h"
+#include "platform/files/files.h"
+#include "platform/desktop/desktop.h"
 
 void ui::app::draw_dialogs ( ) {
 

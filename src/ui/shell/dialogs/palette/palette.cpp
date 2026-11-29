@@ -2,7 +2,9 @@
 #include "ui/core/app/app.h"
 #include "base/strings/strings.h"
 #include "ui/style/icons/icons.h"
-#include <windows.h>
+#include "base/utf8/utf8.h"
+#include "platform/files/files.h"
+#include "platform/desktop/desktop.h"
 
 int32_t ui::fuzzy_score ( const wchar_t* text, const wchar_t* query ) {
 

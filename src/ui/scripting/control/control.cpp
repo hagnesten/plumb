@@ -9,7 +9,9 @@
 #include "debugger/target/registers/registers.h"
 #include "debugger/traps/conditions/conditions.h"
 #include "debugger/traps/hardware/hardware.h"
-#include <windows.h>
+#include "base/utf8/utf8.h"
+#include "platform/files/files.h"
+#include "platform/desktop/desktop.h"
 
 const ui::script_setting ui::script_settings [ ] = {
 
@@ -374,7 +376,7 @@ bool ui::app::script_control ( script_context& call ) {
 		if ( !call.takes ( 0, 1 ) || ( call.has ( 0 ) && !call.number ( 0, limit ) ) )
 			return true;
 
-		double until = base::seconds ( ) + static_cast < double > ( base::clamp ( limit, 0ll, 600000ll ) ) / 1000.0;
+		double until = base::seconds ( ) + static_cast < double > ( base::clamp ( limit, static_cast < int64_t > ( 0 ), static_cast < int64_t > ( 600000 ) ) ) / 1000.0;
 
 		for ( ;; ) {
 
@@ -383,7 +385,7 @@ bool ui::app::script_control ( script_context& call ) {
 			if ( !debugger::active ( ) || debug_state.state != debugger::status::RUNNING || base::seconds ( ) >= until )
 				break;
 
-			Sleep ( 5 );
+			base::pause ( 5 );
 
 		}
 
@@ -480,7 +482,7 @@ bool ui::app::script_control ( script_context& call ) {
 
 		debugger::send ( detach ? debugger::order::DETACH : debugger::order::STEP_OUT );
 
-		for ( double until = base::seconds ( ) + 1.0; base::seconds ( ) < until; Sleep ( 1 ) ) {
+		for ( double until = base::seconds ( ) + 1.0; base::seconds ( ) < until; base::pause ( 1 ) ) {
 
 			poll_debugger ( );
 
@@ -512,7 +514,7 @@ bool ui::app::script_control ( script_context& call ) {
 
 		run ( stopping ? command::DEBUG_STOP : command::DEBUG_PAUSE );
 
-		for ( double until = base::seconds ( ) + 5.0; base::seconds ( ) < until; Sleep ( 2 ) ) {
+		for ( double until = base::seconds ( ) + 5.0; base::seconds ( ) < until; base::pause ( 2 ) ) {
 
 			poll_debugger ( );
 
@@ -888,7 +890,7 @@ bool ui::app::script_control ( script_context& call ) {
 				if ( debug_state.serial != before )
 					break;
 
-				Sleep ( 1 );
+				base::pause ( 1 );
 
 			}
 
@@ -943,7 +945,7 @@ bool ui::app::script_control ( script_context& call ) {
 
 		debugger::run_to ( where - file.base );
 
-		for ( double until = base::seconds ( ) + 1.0; base::seconds ( ) < until; Sleep ( 1 ) ) {
+		for ( double until = base::seconds ( ) + 1.0; base::seconds ( ) < until; base::pause ( 1 ) ) {
 
 			poll_debugger ( );
 

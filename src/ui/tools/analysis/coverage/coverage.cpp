@@ -6,7 +6,9 @@
 #include "debugger/target/registers/registers.h"
 #include "debugger/traps/coverage/coverage.h"
 #include "debugger/control/processes/processes.h"
-#include <windows.h>
+#include "base/utf8/utf8.h"
+#include "platform/files/files.h"
+#include "platform/desktop/desktop.h"
 
 bool ui::app::is_covered ( uint64_t address ) const {
 
@@ -98,10 +100,10 @@ void ui::app::start_debugging ( bool record ) {
 		} else {
 
 			wchar_t folder [ 300 ];
-			UINT length = file.wide ( ) ? GetSystemDirectoryW ( folder, 300 ) : GetSystemWow64DirectoryW ( folder, 300 );
+			int32_t length = platform::system_folder ( folder, 300, !file.wide ( ) );
 
 			if ( !length )
-				length = GetSystemDirectoryW ( folder, 300 );
+				length = platform::system_folder ( folder, 300, false );
 
 			folder [ length < 300 ? length : 299 ] = 0;
 			host.add ( folder ).add ( L"\\rundll32.exe" );

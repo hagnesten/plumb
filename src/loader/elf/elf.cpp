@@ -193,6 +193,7 @@ bool loader::binary::parse_elf ( ) {
 	uint64_t header_address = ~0ull;
 	uint64_t dynamic_offset = 0;
 	uint64_t dynamic_size = 0;
+	bool interpreted = false;
 
 	for ( uint16_t i = 0; i < program_count; i++ ) {
 
@@ -214,7 +215,8 @@ bool loader::binary::parse_elf ( ) {
 			dynamic_offset = offset;
 			dynamic_size = filesz;
 
-		}
+		} else if ( kind_code == 3 )
+			interpreted = true;
 
 	}
 
@@ -764,7 +766,7 @@ bool loader::binary::parse_elf ( ) {
 
 	base::writer summary;
 
-	summary.add ( L"ELF " ).add ( r.wide ? L"64" : L"32" ).add ( L"-bit " ).add ( r.big ? L"big" : L"little" ).add ( L"-endian " ).add ( elf_machine_name ( elf_machine ) ).add ( elf_type == 1 ? L" relocatable object" : ( elf_type == 2 ? L" executable" : ( elf_type == 3 ? L" shared object" : L" image" ) ) ).add ( L"." );
+	summary.add ( L"ELF " ).add ( r.wide ? L"64" : L"32" ).add ( L"-bit " ).add ( r.big ? L"big" : L"little" ).add ( L"-endian " ).add ( elf_machine_name ( elf_machine ) ).add ( elf_type == 1 ? L" relocatable object" : ( elf_type == 2 ? L" executable" : ( elf_type == 3 ? ( interpreted ? L" position-independent executable" : L" shared object" ) : L" image" ) ) ).add ( L"." );
 	note ( summary.text ( ) );
 
 	if ( arch == machine::UNKNOWN )

@@ -1,7 +1,9 @@
 #include "ui/shell/dialogs/history/history.h"
 #include "ui/core/app/app.h"
 #include "base/strings/strings.h"
-#include <windows.h>
+#include "base/utf8/utf8.h"
+#include "platform/files/files.h"
+#include "platform/desktop/desktop.h"
 
 void ui::split_lines ( const char* text, base::list < base::list < char > >& out ) {
 
@@ -61,7 +63,7 @@ void ui::field_of ( const char* line, int32_t index, wchar_t* out, int32_t room,
 	while ( *end && ( rest || *end != ' ' ) )
 		end++;
 
-	int32_t made = end > at ? MultiByteToWideChar ( CP_UTF8, 0, at, static_cast < int32_t > ( end - at ), out, room - 1 ) : 0;
+	int32_t made = end > at ? base::wide_from_utf8 ( at, static_cast < int32_t > ( end - at ), out, room - 1 ) : 0;
 
 	out [ made > 0 ? made : 0 ] = 0;
 

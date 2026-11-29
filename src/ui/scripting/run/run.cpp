@@ -3,7 +3,9 @@
 #include "base/files/files.h"
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
-#include <windows.h>
+#include "base/utf8/utf8.h"
+#include "platform/files/files.h"
+#include "platform/desktop/desktop.h"
 
 bool ui::load_text_file ( const wchar_t* path, base::list < wchar_t >& out ) {
 
@@ -20,13 +22,13 @@ bool ui::load_text_file ( const wchar_t* path, base::list < wchar_t >& out ) {
 	if ( length <= 0 )
 		return true;
 
-	int32_t made = MultiByteToWideChar ( CP_UTF8, 0, raw.data ( ) + skip, length, nullptr, 0 );
+	int32_t made = base::wide_from_utf8 ( raw.data ( ) + skip, length, nullptr, 0 );
 
 	if ( made <= 0 )
 		return false;
 
 	out.resize ( static_cast < size_t > ( made ) );
-	MultiByteToWideChar ( CP_UTF8, 0, raw.data ( ) + skip, length, out.data ( ), made );
+	base::wide_from_utf8 ( raw.data ( ) + skip, length, out.data ( ), made );
 
 	return true;
 

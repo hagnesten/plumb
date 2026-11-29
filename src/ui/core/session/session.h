@@ -4,7 +4,7 @@
 
 namespace ui {
 
-	unsigned long __stdcall analysis_entry ( void* parameter );
+	uint32_t analysis_entry ( void* parameter );
 
 	struct code_names : decompiler::namer {
 

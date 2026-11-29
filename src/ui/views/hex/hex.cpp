@@ -250,7 +250,7 @@ void ui::app::draw_hex ( math::rect area ) {
 
 				uint64_t first_runtime = 0;
 				uint64_t last_runtime = 0;
-				uint64_t span = base::min ( file.size - start, 16ull );
+				uint64_t span = base::min ( file.size - start, static_cast < uint64_t > ( 16 ) );
 
 				if ( live_address ( start, first_runtime ) && live_address ( start + span - 1, last_runtime ) && last_runtime == first_runtime + span - 1 && debugger::peek ( first_runtime, row_live, static_cast < size_t > ( span ) ) ) {
 

@@ -4,7 +4,9 @@
 #include "base/json/json.h"
 #include "base/files/files.h"
 #include "base/strings/strings.h"
-#include <windows.h>
+#include "base/utf8/utf8.h"
+#include "platform/files/files.h"
+#include "platform/desktop/desktop.h"
 
 const ui::mcp_tool ui::mcp_tools [ ] = {
 	{ "open_binary", "Open a Windows executable or DLL (or a .plumb project) and analyze it. Everything else works on the open file.", "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"Full path to the file\"}},\"required\":[\"path\"]}" },
@@ -500,12 +502,12 @@ bool ui::app::mcp_call ( const char* name, const json::value* args, base::list <
 				length++;
 
 			base::list < wchar_t > source;
-			int32_t made = length ? MultiByteToWideChar ( CP_UTF8, 0, utf8, length, nullptr, 0 ) : 0;
+			int32_t made = length ? base::wide_from_utf8 ( utf8, length, nullptr, 0 ) : 0;
 
 			source.resize ( static_cast < size_t > ( made + 1 ) );
 
 			if ( made )
-				MultiByteToWideChar ( CP_UTF8, 0, utf8, length, source.data ( ), made );
+				base::wide_from_utf8 ( utf8, length, source.data ( ), made );
 
 			source [ static_cast < size_t > ( made ) ] = 0;
 			ok = run_script_text ( source.data ( ), L"mcp", &captured );
@@ -1291,22 +1293,22 @@ void ui::app::mcp_message ( const json::value& message, json::writer& reply ) {
 
 int32_t ui::app::serve_mcp ( ) {
 
-	HANDLE input = GetStdHandle ( STD_INPUT_HANDLE );
-	HANDLE output_handle = GetStdHandle ( STD_OUTPUT_HANDLE );
+	int64_t input = platform::standard_input ( );
+	int64_t output_handle = platform::standard_output ( );
 	base::list < char > pending_bytes;
 	char chunk [ 65536 ];
 
-	if ( !input || input == INVALID_HANDLE_VALUE || !output_handle || output_handle == INVALID_HANDLE_VALUE )
+	if ( input < 0 || output_handle < 0 )
 		return 1;
 
 	while ( true ) {
 
-		DWORD got = 0;
+		int64_t got = platform::read_some ( input, chunk, sizeof ( chunk ) );
 
-		if ( !ReadFile ( input, chunk, sizeof ( chunk ), &got, nullptr ) || !got )
+		if ( got <= 0 )
 			break;
 
-		for ( DWORD i = 0; i < got; i++ )
+		for ( int64_t i = 0; i < got; i++ )
 			pending_bytes.push ( chunk [ i ] );
 
 		int32_t start = 0;
@@ -1343,10 +1345,8 @@ int32_t ui::app::serve_mcp ( ) {
 
 			if ( reply.size ( ) > 2 ) {
 
-				DWORD wrote = 0;
-
-				WriteFile ( output_handle, reply.text ( ), static_cast < DWORD > ( reply.size ( ) ), &wrote, nullptr );
-				WriteFile ( output_handle, "\n", 1, &wrote, nullptr );
+				platform::write ( output_handle, reply.text ( ), static_cast < uint64_t > ( reply.size ( ) ) );
+				platform::write ( output_handle, "\n", 1 );
 
 			}
 

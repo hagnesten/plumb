@@ -648,7 +648,7 @@ bool ui::app::script_code ( script_context& call ) {
 
 		base::list < wchar_t > out;
 
-		mcp_disassemble ( where, static_cast < int32_t > ( base::clamp ( lines, 1ll, 100000ll ) ), file.high ( ), out );
+		mcp_disassemble ( where, static_cast < int32_t > ( base::clamp ( lines, static_cast < int64_t > ( 1 ), static_cast < int64_t > ( 100000 ) ) ), file.high ( ), out );
 
 		int32_t length = out.count ( );
 

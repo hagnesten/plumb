@@ -5,7 +5,8 @@
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
 #include "debugger/control/session/session.h"
-#include <windows.h>
+#include "platform/desktop/desktop.h"
+#include "platform/keys/keys.h"
 
 uint64_t ui::make_id ( const char* name, int64_t index ) {
 
@@ -306,9 +307,9 @@ void ui::app::mouse_button ( int32_t button, bool down ) {
 
 		press_event = true;
 		mouse_down = true;
-		key_control = ( GetKeyState ( VK_CONTROL ) & 0x8000 ) != 0;
-		key_shift = ( GetKeyState ( VK_SHIFT ) & 0x8000 ) != 0;
-		key_alt = ( GetKeyState ( VK_MENU ) & 0x8000 ) != 0;
+		key_control = platform::key_held ( keys::CONTROL );
+		key_shift = platform::key_held ( keys::SHIFT );
+		key_alt = platform::key_held ( keys::MENU );
 
 		if ( now_time - last_press < 0.45 && dx * dx + dy * dy < 25.0f && !double_event_last )
 			double_event = true;
@@ -760,29 +761,8 @@ void ui::app::add_log_line ( log_kind kind, const wchar_t* text, int32_t length 
 
 void ui::app::copy_text ( const wchar_t* text ) {
 
-	if ( !text || !OpenClipboard ( static_cast < HWND > ( window ) ) )
-		return;
-
-	EmptyClipboard ( );
-
-	size_t length = static_cast < size_t > ( base::text_length ( text ) ) + 1;
-	HGLOBAL block = GlobalAlloc ( GMEM_MOVEABLE, length * sizeof ( wchar_t ) );
-
-	if ( block ) {
-
-		wchar_t* target = static_cast < wchar_t* > ( GlobalLock ( block ) );
-
-		for ( size_t i = 0; i < length; i++ )
-			target [ i ] = text [ i ];
-
-		GlobalUnlock ( block );
-
-		if ( !SetClipboardData ( CF_UNICODETEXT, block ) )
-			GlobalFree ( block );
-
-	}
-
-	CloseClipboard ( );
+	if ( text )
+		platform::clipboard_put ( window, text, base::text_length ( text ) );
 
 }
 
@@ -952,7 +932,7 @@ void ui::app::sync_window_title ( ) {
 		return;
 
 	shown_title.set ( wanted.text ( ) );
-	SetWindowTextW ( static_cast < HWND > ( window ), wanted.text ( ) );
+	platform::set_title ( window, wanted.text ( ) );
 
 }
 

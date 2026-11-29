@@ -6,8 +6,6 @@
 #include "base/writer/writer.h"
 #include "base/strings/strings.h"
 
-struct _EXCEPTION_POINTERS;
-
 namespace host {
 
 	bool debug_main ( );
@@ -92,10 +90,6 @@ namespace host {
 
 	};
 
-	uint32_t key_code ( const wchar_t* name, bool& control, bool& shift, bool& alt );
-
-	bool capture_mode ( );
-
 	bool disasm_mode ( );
 
 	void write_text ( const wchar_t* path, const base::list < char >& out );
@@ -103,10 +97,6 @@ namespace host {
 	void append ( base::list < char >& out, const base::writer& line );
 
 	bool analyze_mode ( );
-
-	extern const wchar_t* crash_path;
-
-	long __stdcall crash_report ( _EXCEPTION_POINTERS* info );
 
 	bool decompile_mode ( );
 

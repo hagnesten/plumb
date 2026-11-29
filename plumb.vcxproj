@@ -60,6 +60,7 @@
     <ClCompile Include="src\platform\memory\memory.cpp" />
     <ClCompile Include="src\platform\files\files.cpp" />
     <ClCompile Include="src\platform\process\process.cpp" />
+    <ClCompile Include="src\platform\desktop\desktop.cpp" />
     <ClCompile Include="src\base\files\files.cpp" />
     <ClCompile Include="src\base\json\json.cpp" />
     <ClCompile Include="src\base\math\math.cpp" />
@@ -147,6 +148,9 @@
     <ClCompile Include="src\decompiler\prototypes\prototypes.cpp" />
     <ClCompile Include="src\host\dpi\dpi.cpp" />
     <ClCompile Include="src\host\headless\capture.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\host\screenshots\screenshots.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="src\host\launch\launch.cpp" />
@@ -294,6 +298,8 @@
     <ClInclude Include="src\platform\memory\memory.h" />
     <ClInclude Include="src\platform\files\files.h" />
     <ClInclude Include="src\platform\process\process.h" />
+    <ClInclude Include="src\platform\desktop\desktop.h" />
+    <ClInclude Include="src\platform\keys\keys.h" />
     <ClInclude Include="src\base\colors\colors.h" />
     <ClInclude Include="src\base\files\files.h" />
     <ClInclude Include="src\base\json\json.h" />
@@ -390,6 +396,7 @@
     <ClInclude Include="src\decompiler\prototypes\prototypes.h" />
     <ClInclude Include="src\host\dpi\dpi.h" />
     <ClInclude Include="src\host\headless\capture.h" />
+    <ClInclude Include="src\host\screenshots\screenshots.h" />
     <ClInclude Include="src\host\launch\launch.h" />
     <ClInclude Include="src\host\loop\loop.h" />
     <ClInclude Include="src\host\pacing\pacing.h" />

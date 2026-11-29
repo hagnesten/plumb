@@ -61,6 +61,12 @@
     <Filter Include="src\platform\process">
       <UniqueIdentifier>{1F6A9C3E-4D85-4B27-9F3A-6C8E2D5B1A18}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\platform\desktop">
+      <UniqueIdentifier>{6E2A8D4F-1B37-4C59-8A6E-3D9F7C2B5E29}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\keys">
+      <UniqueIdentifier>{0D7C3B9E-5A46-4E18-B3F7-9C1E6A4D8B3A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\colors">
       <UniqueIdentifier>{213CA6BF-FBE1-41C2-6BF5-EF3C59759C08}</UniqueIdentifier>
     </Filter>
@@ -378,6 +384,9 @@
     </Filter>
     <Filter Include="src\host\headless">
       <UniqueIdentifier>{390BF664-2E50-B8B9-D1E1-1FF06EB313E5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\screenshots">
+      <UniqueIdentifier>{B4E81C27-6F3D-4A92-8D5C-2E7A9F1B6C40}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\launch">
       <UniqueIdentifier>{6032B422-6278-AACA-77F3-683A39C2953F}</UniqueIdentifier>
@@ -756,6 +765,9 @@
     <ClCompile Include="src\platform\process\process.cpp">
       <Filter>src\platform\process</Filter>
     </ClCompile>
+    <ClCompile Include="src\platform\desktop\desktop.cpp">
+      <Filter>src\platform\desktop</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\files\files.cpp">
       <Filter>src\base\files</Filter>
     </ClCompile>
@@ -1016,6 +1028,9 @@
     </ClCompile>
     <ClCompile Include="src\host\headless\capture.cpp">
       <Filter>src\host\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\screenshots\screenshots.cpp">
+      <Filter>src\host\screenshots</Filter>
     </ClCompile>
     <ClCompile Include="src\host\launch\launch.cpp">
       <Filter>src\host\launch</Filter>
@@ -1294,6 +1309,12 @@
     </ClInclude>
     <ClInclude Include="src\platform\process\process.h">
       <Filter>src\platform\process</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\desktop\desktop.h">
+      <Filter>src\platform\desktop</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\keys\keys.h">
+      <Filter>src\platform\keys</Filter>
     </ClInclude>
     <ClInclude Include="src\base\colors\colors.h">
       <Filter>src\base\colors</Filter>
@@ -1582,6 +1603,9 @@
     </ClInclude>
     <ClInclude Include="src\host\headless\capture.h">
       <Filter>src\host\headless</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\screenshots\screenshots.h">
+      <Filter>src\host\screenshots</Filter>
     </ClInclude>
     <ClInclude Include="src\host\launch\launch.h">
       <Filter>src\host\launch</Filter>

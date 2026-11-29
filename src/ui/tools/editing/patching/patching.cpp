@@ -4,7 +4,9 @@
 #include "base/files/files.h"
 #include "x86/assembler/assembler.h"
 #include "base/clock/clock.h"
-#include <windows.h>
+#include "base/utf8/utf8.h"
+#include "platform/files/files.h"
+#include "platform/desktop/desktop.h"
 
 int32_t ui::app::patch_index ( uint64_t offset ) const {
 
@@ -277,22 +279,22 @@ void ui::app::export_patched ( ) {
 	if ( dot >= 0 )
 		target.add ( path + dot );
 
-	HANDLE handle = CreateFileW ( target.text ( ), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr );
+	int64_t handle = platform::open_write ( target.text ( ) );
 
-	if ( handle == INVALID_HANDLE_VALUE ) {
+	if ( handle == platform::no_file ) {
 
 		base::writer folder;
 
 		folder.add ( files::folder ( ) ).add ( L"\\patched" );
-		CreateDirectoryW ( folder.text ( ), nullptr );
+		platform::make_folder ( folder.text ( ) );
 		folder.add ( L"\\" ).add ( file.name.get ( ) );
 		target.clear ( );
 		target.add ( folder.text ( ) );
-		handle = CreateFileW ( target.text ( ), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr );
+		handle = platform::open_write ( target.text ( ) );
 
 	}
 
-	if ( handle == INVALID_HANDLE_VALUE ) {
+	if ( handle == platform::no_file ) {
 
 		log ( log_kind::FAIL, L"Couldn't write the patched copy." );
 
@@ -300,21 +302,10 @@ void ui::app::export_patched ( ) {
 
 	}
 
-	uint64_t written_total = 0;
+	int64_t wrote = platform::write ( handle, file.data, file.size );
+	uint64_t written_total = wrote > 0 ? static_cast < uint64_t > ( wrote ) : 0;
 
-	while ( written_total < file.size ) {
-
-		DWORD chunk = static_cast < DWORD > ( base::min ( file.size - written_total, static_cast < uint64_t > ( 1 << 26 ) ) );
-		DWORD written = 0;
-
-		if ( !WriteFile ( handle, file.data + written_total, chunk, &written, nullptr ) || !written )
-			break;
-
-		written_total += written;
-
-	}
-
-	CloseHandle ( handle );
+	platform::close ( handle );
 	log ( written_total == file.size ? log_kind::GOOD : log_kind::FAIL, base::writer ( ).add ( L"Wrote " ).add ( target.text ( ) ).add ( L" with " ).number ( patches.count ( ) ).add ( patches.count ( ) == 1 ? L" patched byte." : L" patched bytes." ).text ( ) );
 
 }

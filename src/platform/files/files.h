@@ -19,9 +19,13 @@ namespace platform {
 
 	int64_t open_write ( const wchar_t* path );
 
+	int64_t open_keep ( const wchar_t* path );
+
 	int64_t file_size ( int64_t file );
 
 	int64_t read ( int64_t file, void* into, uint64_t size );
+
+	int64_t read_some ( int64_t file, void* into, uint32_t size );
 
 	int64_t write ( int64_t file, const void* from, uint64_t size );
 

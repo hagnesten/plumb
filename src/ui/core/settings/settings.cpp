@@ -3,7 +3,9 @@
 #include "ui/style/icons/icons.h"
 #include "base/files/files.h"
 #include "base/strings/strings.h"
-#include <windows.h>
+#include "base/utf8/utf8.h"
+#include "platform/files/files.h"
+#include "platform/desktop/desktop.h"
 
 void ui::app::remember_recent ( const wchar_t* path ) {
 
@@ -116,11 +118,11 @@ bool ui::app::project_ours ( const wchar_t* path ) const {
 		end++;
 
 	wchar_t owner [ 600 ];
-	int32_t made = MultiByteToWideChar ( CP_UTF8, 0, data.data ( ) + 5, end - 5, owner, 599 );
+	int32_t made = base::wide_from_utf8 ( data.data ( ) + 5, end - 5, owner, 599 );
 
 	owner [ made > 0 ? made : 0 ] = 0;
 
-	return CompareStringOrdinal ( owner, -1, file.path.get ( ), -1, TRUE ) == CSTR_EQUAL;
+	return platform::compare_ordinal ( owner, -1, file.path.get ( ), -1, true ) == 0;
 
 }
 
@@ -130,7 +132,7 @@ void ui::app::serialize_project ( base::list < char >& out ) const {
 
 	auto push_line = [ & ] ( const base::writer& line ) {
 
-		int32_t length = WideCharToMultiByte ( CP_UTF8, 0, line.text ( ), line.size ( ), utf8, 1199, nullptr, nullptr );
+		int32_t length = base::utf8_from_wide ( line.text ( ), line.size ( ), utf8, 1199 );
 
 		for ( int32_t i = 0; i < length; i++ )
 			out.push ( utf8 [ i ] == '\n' ? ' ' : utf8 [ i ] );
@@ -245,7 +247,7 @@ void ui::app::apply_project ( const char* data ) {
 			cursor++;
 
 		wchar_t wide [ 1200 ];
-		int32_t made = MultiByteToWideChar ( CP_UTF8, 0, line, length, wide, 1199 );
+		int32_t made = base::wide_from_utf8 ( line, length, wide, 1199 );
 
 		wide [ made > 0 ? made : 0 ] = 0;
 
@@ -401,7 +403,7 @@ void ui::app::save_project ( ) {
 
 		head.add ( L"file " ).add ( file.path.get ( ) ).add ( L"\n" );
 
-		int32_t length = WideCharToMultiByte ( CP_UTF8, 0, head.text ( ), head.size ( ), utf8, 1199, nullptr, nullptr );
+		int32_t length = base::utf8_from_wide ( head.text ( ), head.size ( ), utf8, 1199 );
 
 		for ( int32_t i = 0; i < length; i++ )
 			shared.push ( utf8 [ i ] );
@@ -415,7 +417,7 @@ void ui::app::save_project ( ) {
 
 	if ( out.empty ( ) ) {
 
-		DeleteFileW ( path );
+		platform::remove_file ( path );
 
 		return;
 
@@ -449,9 +451,9 @@ void ui::app::load_project ( ) {
 		project_beside ( beside );
 		legacy.add ( file.path.get ( ) ).add ( L".plumb" );
 
-		if ( GetFileAttributesW ( beside.text ( ) ) != INVALID_FILE_ATTRIBUTES && project_ours ( beside.text ( ) ) )
+		if ( platform::exists ( beside.text ( ) ) && project_ours ( beside.text ( ) ) )
 			project_file.set ( beside.text ( ) );
-		else if ( GetFileAttributesW ( legacy.text ( ) ) != INVALID_FILE_ATTRIBUTES && files::read ( legacy.text ( ), data ) ) {
+		else if ( platform::exists ( legacy.text ( ) ) && files::read ( legacy.text ( ), data ) ) {
 
 			loaded = true;
 			project_file.set ( project_ours ( beside.text ( ) ) ? beside.text ( ) : legacy.text ( ) );
@@ -566,7 +568,7 @@ void ui::put_line ( base::list < char >& out, const char* key, const wchar_t* va
 	out.push ( '=' );
 
 	char utf8 [ 1024 ];
-	int32_t length = WideCharToMultiByte ( CP_UTF8, 0, value, -1, utf8, 1023, nullptr, nullptr );
+	int32_t length = base::utf8_from_wide ( value, -1, utf8, 1023 );
 
 	for ( int32_t i = 0; i < length - 1; i++ )
 		out.push ( utf8 [ i ] );
@@ -738,7 +740,7 @@ void ui::app::load_settings ( ) {
 			cursor++;
 
 		wchar_t value [ 1024 ];
-		int32_t made = MultiByteToWideChar ( CP_UTF8, 0, start, static_cast < int32_t > ( cursor - start ), value, 1023 );
+		int32_t made = base::wide_from_utf8 ( start, static_cast < int32_t > ( cursor - start ), value, 1023 );
 
 		value [ made > 0 ? made : 0 ] = 0;
 

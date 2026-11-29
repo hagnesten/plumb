@@ -47,7 +47,7 @@ bool ui::app::script_data ( script_context& call ) {
 		int64_t length = 1;
 
 		if ( call.takes ( 1, 2 ) && call.address ( 0, where ) && ( !call.has ( 1 ) || call.number ( 1, length ) ) )
-			call.give_number ( is_patched ( where, static_cast < int32_t > ( base::clamp ( length, 1ll, 1ll << 30 ) ) ) );
+			call.give_number ( is_patched ( where, static_cast < int32_t > ( base::clamp ( length, static_cast < int64_t > ( 1 ), static_cast < int64_t > ( 1 ) << 30 ) ) ) );
 
 		return true;
 

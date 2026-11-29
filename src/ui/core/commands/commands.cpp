@@ -5,7 +5,7 @@
 #include "x86/printer/printer.h"
 #include "base/strings/strings.h"
 #include "debugger/control/session/session.h"
-#include <windows.h>
+#include "platform/files/files.h"
 
 const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT ) ] = {
 	{ L"Open file", L"Ctrl+O" },
@@ -708,11 +708,11 @@ void ui::app::run ( command action ) {
 
 				}
 
-				HANDLE probe = CreateFileW ( beside.text ( ), GENERIC_WRITE, 0, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr );
+				int64_t probe = platform::open_keep ( beside.text ( ) );
 
-				if ( probe != INVALID_HANDLE_VALUE ) {
+				if ( probe != platform::no_file ) {
 
-					CloseHandle ( probe );
+					platform::close ( probe );
 					project_file.set ( beside.text ( ) );
 
 				} else {
@@ -720,7 +720,7 @@ void ui::app::run ( command action ) {
 					base::writer folder;
 
 					folder.add ( files::folder ( ) ).add ( L"\\projects" );
-					CreateDirectoryW ( folder.text ( ), nullptr );
+					platform::make_folder ( folder.text ( ) );
 					folder.add ( L"\\" ).add ( file.name.get ( ) ).add ( L".plumb" );
 					project_file.set ( folder.text ( ) );
 

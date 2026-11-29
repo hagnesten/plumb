@@ -8,8 +8,10 @@
 #include "base/files/files.h"
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
-#include <windows.h>
-#include <shellapi.h>
+#include "base/utf8/utf8.h"
+#include "host/screenshots/screenshots.h"
+#include "platform/files/files.h"
+#include "platform/process/process.h"
 
 int32_t host::argument_count = 0;
 
@@ -197,308 +199,6 @@ bool host::plain_names::expand_ternary ( ) {
 
 }
 
-uint32_t host::key_code ( const wchar_t* name, bool& control, bool& shift, bool& alt ) {
-
-	control = false;
-	shift = false;
-	alt = false;
-
-	while ( true ) {
-
-		if ( name [ 0 ] == L'c' && name [ 1 ] == L't' && name [ 2 ] == L'r' && name [ 3 ] == L'l' && name [ 4 ] == L'+' ) {
-
-			control = true;
-			name += 5;
-
-		} else if ( name [ 0 ] == L's' && name [ 1 ] == L'h' && name [ 2 ] == L'i' && name [ 3 ] == L'f' && name [ 4 ] == L't' && name [ 5 ] == L'+' ) {
-
-			shift = true;
-			name += 6;
-
-		} else if ( name [ 0 ] == L'a' && name [ 1 ] == L'l' && name [ 2 ] == L't' && name [ 3 ] == L'+' ) {
-
-			alt = true;
-			name += 4;
-
-		} else
-			break;
-
-	}
-
-	const wchar_t* names [ ] = { L"left", L"right", L"up", L"down", L"escape", L"enter", L"pagedown", L"pageup", L"home", L"end", L"f1", L"f5", L"tab", L"back", L"f2", L"f7", L"f8", L"f9", L"f12", L"space", L"backslash", L"numminus", L"numplus", L"comma", L"slash" };
-	const uint32_t codes [ ] = { VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN, VK_ESCAPE, VK_RETURN, VK_NEXT, VK_PRIOR, VK_HOME, VK_END, VK_F1, VK_F5, VK_TAB, VK_BACK, VK_F2, VK_F7, VK_F8, VK_F9, VK_F12, VK_SPACE, VK_OEM_5, VK_SUBTRACT, VK_ADD, VK_OEM_COMMA, VK_OEM_2 };
-
-	for ( int32_t i = 0; i < 25; i++ ) {
-
-		if ( base::same_text ( name, names [ i ] ) )
-			return codes [ i ];
-
-	}
-
-	if ( name [ 0 ] && !name [ 1 ] )
-		return static_cast < uint32_t > ( name [ 0 ] >= L'a' && name [ 0 ] <= L'z' ? name [ 0 ] - 32 : name [ 0 ] );
-
-	return 0;
-
-}
-
-bool host::capture_mode ( ) {
-
-	const wchar_t* prefix = argument ( L"--capture" );
-
-	if ( !prefix )
-		return false;
-
-	float width = 1440.0f;
-	float height = 900.0f;
-	float scale = 1.0f;
-	const wchar_t* size_text = argument ( L"--size" );
-	const wchar_t* scale_text = argument ( L"--scale" );
-	const wchar_t* script = argument ( L"--script" );
-	base::list < char > script_file;
-	base::list < wchar_t > script_wide;
-
-	if ( size_text ) {
-
-		width = parse_float ( size_text );
-
-		for ( const wchar_t* p = size_text; *p; p++ ) {
-
-			if ( *p == L'x' ) {
-
-				height = parse_float ( p + 1 );
-
-				break;
-
-			}
-
-		}
-
-	}
-
-	if ( scale_text )
-		scale = parse_float ( scale_text );
-
-	const wchar_t* script_path = argument ( L"--script-file" );
-
-	if ( script_path && files::read ( script_path, script_file ) ) {
-
-		int32_t length = MultiByteToWideChar ( CP_UTF8, 0, script_file.data ( ), -1, nullptr, 0 );
-
-		script_wide.resize ( static_cast < size_t > ( base::max ( length, 1 ) ) );
-		script_wide [ 0 ] = 0;
-		MultiByteToWideChar ( CP_UTF8, 0, script_file.data ( ), -1, script_wide.data ( ), length );
-		script = script_wide.data ( );
-
-	}
-
-	render::gpu* gpu = new render::gpu ( );
-
-	if ( !gpu->setup ( ) )
-		return true;
-
-	ui::app* app = new ui::app ( );
-
-	app->fixed_step = true;
-	app->persist = false;
-
-	if ( !app->setup ( gpu, nullptr ) )
-		return true;
-
-	app->resize ( static_cast < int32_t > ( width * scale ), static_cast < int32_t > ( height * scale ), scale );
-
-	double clock = 0.0;
-	auto step = [ & ] ( int32_t frames ) {
-
-		for ( int32_t i = 0; i < frames; i++ ) {
-
-			clock += 1.0 / 60.0;
-			app->frame ( clock );
-
-		}
-
-	};
-
-	step ( 20 );
-
-	script_reader reader = { script ? script : L"shot main" };
-	wchar_t command [ 600 ];
-
-	while ( reader.word ( command, 600 ) ) {
-
-		if ( base::same_text ( command, L"wait" ) )
-			step ( base::max ( static_cast < int32_t > ( reader.number ( ) * 60.0f + 0.5f ), 1 ) );
-		else if ( base::same_text ( command, L"frames" ) )
-			step ( static_cast < int32_t > ( reader.number ( ) ) );
-		else if ( base::same_text ( command, L"persist" ) ) {
-
-			app->persist = true;
-			app->settings_frozen = true;
-
-		}
-		else if ( base::same_text ( command, L"library" ) ) {
-
-			wchar_t path [ 600 ];
-
-			reader.word ( path, 600 );
-			app->library_path.set ( path );
-
-		}
-		else if ( base::same_text ( command, L"async" ) )
-			app->analysis_sync = false;
-		else if ( base::same_text ( command, L"sleep" ) ) {
-
-			Sleep ( static_cast < DWORD > ( reader.number ( ) * 1000.0f ) );
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"open" ) ) {
-
-			wchar_t path [ 600 ];
-
-			reader.word ( path, 600 );
-
-			for ( int32_t i = 0; path [ i ]; i++ ) {
-
-				if ( path [ i ] == L'|' )
-					path [ i ] = L' ';
-
-			}
-
-			app->open_file ( path );
-			step ( 2 );
-
-		} else if ( base::same_text ( command, L"theme" ) ) {
-
-			wchar_t name [ 32 ];
-
-			reader.word ( name, 32 );
-			app->set_theme ( base::same_text ( name, L"light" ) );
-			step ( 1 );
-
-		} else if ( base::same_text ( command, L"move" ) ) {
-
-			float x = reader.number ( );
-			float y = reader.number ( );
-
-			app->mouse_move ( x * scale, y * scale );
-			step ( 1 );
-
-		} else if ( base::same_text ( command, L"click" ) ) {
-
-			float x = reader.number ( );
-			float y = reader.number ( );
-
-			app->mouse_move ( x * scale, y * scale );
-			step ( 2 );
-			app->mouse_button ( 0, true );
-			step ( 1 );
-			app->mouse_button ( 0, false );
-			step ( 1 );
-
-		} else if ( base::same_text ( command, L"caret" ) ) {
-
-			app->now->code_line = static_cast < int32_t > ( reader.number ( ) ) - 1;
-			app->now->code_col = static_cast < int32_t > ( reader.number ( ) );
-			app->now->code_anchor = app->now->code_line;
-			app->now->code_anchor_col = app->now->code_col;
-			app->now->code_ranged = false;
-			app->mouse_leave ( );
-			step ( 2 );
-
-		} else if ( base::same_text ( command, L"rclick" ) ) {
-
-			float x = reader.number ( );
-			float y = reader.number ( );
-
-			app->mouse_move ( x * scale, y * scale );
-			step ( 2 );
-			app->mouse_button ( 1, true );
-			step ( 2 );
-
-		} else if ( base::same_text ( command, L"down" ) ) {
-
-			app->mouse_button ( 0, true );
-			step ( 1 );
-
-		} else if ( base::same_text ( command, L"up" ) ) {
-
-			app->mouse_button ( 0, false );
-			step ( 1 );
-
-		} else if ( base::same_text ( command, L"leave" ) ) {
-
-			app->mouse_leave ( );
-			step ( 1 );
-
-		} else if ( base::same_text ( command, L"wheel" ) ) {
-
-			app->mouse_wheel ( reader.number ( ), false );
-			step ( 1 );
-
-		} else if ( base::same_text ( command, L"cwheel" ) ) {
-
-			app->mouse_wheel ( reader.number ( ), false, true );
-			step ( 1 );
-
-		} else if ( base::same_text ( command, L"key" ) ) {
-
-			wchar_t name [ 64 ];
-			bool control = false;
-			bool shift = false;
-			bool alt = false;
-
-			reader.word ( name, 64 );
-
-			uint32_t code = key_code ( name, control, shift, alt );
-
-			if ( code )
-				app->key ( code, control, shift, alt );
-
-			step ( 1 );
-
-		} else if ( base::same_text ( command, L"type" ) ) {
-
-			wchar_t text [ 256 ];
-
-			reader.word ( text, 256 );
-
-			for ( int32_t i = 0; text [ i ]; i++ ) {
-
-				app->character ( text [ i ] == L'_' ? L' ' : text [ i ] );
-				step ( 2 );
-
-			}
-
-		} else if ( base::same_text ( command, L"run" ) ) {
-
-			app->run ( static_cast < ui::command > ( static_cast < int32_t > ( reader.number ( ) ) ) );
-			step ( 1 );
-
-		} else if ( base::same_text ( command, L"size" ) ) {
-
-			width = reader.number ( );
-			height = reader.number ( );
-			app->resize ( static_cast < int32_t > ( width * scale ), static_cast < int32_t > ( height * scale ), scale );
-			step ( 2 );
-
-		} else if ( base::same_text ( command, L"shot" ) ) {
-
-			wchar_t name [ 64 ];
-			base::writer line;
-
-			reader.word ( name, 64 );
-			line.add ( prefix ).add ( L"_" ).add ( name ).add ( L".png" );
-			gpu->save ( gpu->chrome, line.text ( ), app->tones [ static_cast < int32_t > ( ui::tone::BASE ) ], app->width, app->height );
-
-		}
-
-	}
-
-	return true;
-
-}
-
 bool host::disasm_mode ( ) {
 
 	const wchar_t* source = argument ( L"--disasm" );
@@ -561,7 +261,7 @@ bool host::disasm_mode ( ) {
 
 			line.add ( L"\n" );
 
-			int32_t length = WideCharToMultiByte ( CP_UTF8, 0, line.text ( ), line.size ( ), utf8, 599, nullptr, nullptr );
+			int32_t length = base::utf8_from_wide ( line.text ( ), line.size ( ), utf8, 599 );
 
 			for ( int32_t i = 0; i < length; i++ )
 				out.push ( utf8 [ i ] );
@@ -571,34 +271,25 @@ bool host::disasm_mode ( ) {
 	}
 
 	double elapsed = base::seconds ( ) - started;
-	HANDLE handle = CreateFileW ( target, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr );
 
-	if ( handle != INVALID_HANDLE_VALUE ) {
-
-		DWORD written = 0;
-
-		WriteFile ( handle, out.data ( ), static_cast < DWORD > ( out.size ( ) ), &written, nullptr );
-		CloseHandle ( handle );
-
-	}
+	write_text ( target, out );
 
 	base::writer summary;
 	char line_out [ 400 ];
 
 	summary.add ( L"decoded " ).number ( static_cast < int64_t > ( decoded ) ).add ( L" bad " ).number ( static_cast < int64_t > ( bad ) ).add ( L" bytes " ).number ( static_cast < int64_t > ( bytes ) ).add ( L" seconds " ).fixed ( elapsed, 4 ).add ( L"\n" );
 
-	int32_t length = WideCharToMultiByte ( CP_UTF8, 0, summary.text ( ), summary.size ( ), line_out, 399, nullptr, nullptr );
+	int32_t length = base::utf8_from_wide ( summary.text ( ), summary.size ( ), line_out, 399 );
 	base::writer summary_path;
 
 	summary_path.add ( target ).add ( L".summary" );
-	handle = CreateFileW ( summary_path.text ( ), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr );
 
-	if ( handle != INVALID_HANDLE_VALUE ) {
+	int64_t handle = platform::open_write ( summary_path.text ( ) );
 
-		DWORD written = 0;
+	if ( handle != platform::no_file ) {
 
-		WriteFile ( handle, line_out, static_cast < DWORD > ( length ), &written, nullptr );
-		CloseHandle ( handle );
+		platform::write ( handle, line_out, static_cast < uint64_t > ( length ) );
+		platform::close ( handle );
 
 	}
 
@@ -608,22 +299,20 @@ bool host::disasm_mode ( ) {
 
 void host::write_text ( const wchar_t* path, const base::list < char >& out ) {
 
-	HANDLE handle = CreateFileW ( path, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr );
+	int64_t handle = platform::open_write ( path );
 
-	if ( handle == INVALID_HANDLE_VALUE )
+	if ( handle == platform::no_file )
 		return;
 
-	DWORD written = 0;
-
-	WriteFile ( handle, out.data ( ), static_cast < DWORD > ( out.size ( ) ), &written, nullptr );
-	CloseHandle ( handle );
+	platform::write ( handle, out.data ( ), static_cast < uint64_t > ( out.size ( ) ) );
+	platform::close ( handle );
 
 }
 
 void host::append ( base::list < char >& out, const base::writer& line ) {
 
 	char utf8 [ 4200 ];
-	int32_t length = WideCharToMultiByte ( CP_UTF8, 0, line.text ( ), line.size ( ), utf8, 4199, nullptr, nullptr );
+	int32_t length = base::utf8_from_wide ( line.text ( ), line.size ( ), utf8, 4199 );
 
 	for ( int32_t i = 0; i < length; i++ )
 		out.push ( utf8 [ i ] );
@@ -726,42 +415,6 @@ bool host::analyze_mode ( ) {
 
 }
 
-const wchar_t* host::crash_path = nullptr;
-
-long __stdcall host::crash_report ( EXCEPTION_POINTERS* info ) {
-
-	if ( !crash_path || info->ExceptionRecord->ExceptionCode != 0xC0000005u )
-		return EXCEPTION_CONTINUE_SEARCH;
-
-	base::list < char > out;
-	base::writer line;
-	uint64_t base_address = reinterpret_cast < uint64_t > ( GetModuleHandleW ( nullptr ) );
-
-	line.add ( L"rip " ).hex ( info->ContextRecord->Rip - base_address + 0x140000000ull );
-	append ( out, line );
-
-	uint64_t* stack = reinterpret_cast < uint64_t* > ( info->ContextRecord->Rsp );
-
-	for ( int32_t i = 0; i < 400; i++ ) {
-
-		uint64_t value = stack [ i ];
-
-		if ( value > base_address && value < base_address + 0x200000 ) {
-
-			line.clear ( );
-			line.add ( L"ret " ).hex ( value - base_address + 0x140000000ull );
-			append ( out, line );
-
-		}
-
-	}
-
-	write_text ( crash_path, out );
-
-	return EXCEPTION_CONTINUE_SEARCH;
-
-}
-
 bool host::decompile_mode ( ) {
 
 	const wchar_t* source = argument ( L"--decompile" );
@@ -772,8 +425,7 @@ bool host::decompile_mode ( ) {
 
 	ui::app* app = new ui::app ( );
 
-	crash_path = argument ( L"--crash" );
-	AddVectoredExceptionHandler ( 1, crash_report );
+	platform::report_crashes ( argument ( L"--crash" ) );
 	app->persist = false;
 	app->analysis_sync = true;
 	x86::prepare ( );
@@ -1092,12 +744,12 @@ bool host::psc_mode ( ) {
 
 	app->run_script_file ( script_path, &captured );
 
-	int32_t length = WideCharToMultiByte ( CP_UTF8, 0, captured.data ( ), captured.count ( ), nullptr, 0, nullptr, nullptr );
+	int32_t length = base::utf8_from_wide ( captured.data ( ), captured.count ( ), nullptr, 0 );
 
 	if ( length > 0 ) {
 
 		out.resize ( static_cast < size_t > ( length ) );
-		WideCharToMultiByte ( CP_UTF8, 0, captured.data ( ), captured.count ( ), out.data ( ), length, nullptr, nullptr );
+		base::utf8_from_wide ( captured.data ( ), captured.count ( ), out.data ( ), length );
 
 	}
 
@@ -1264,7 +916,7 @@ bool host::runtime_keys_mode ( ) {
 
 bool host::debug_main ( ) {
 
-	arguments = CommandLineToArgvW ( GetCommandLineW ( ), &argument_count );
+	argument_count = platform::arguments ( arguments );
 
 	if ( !arguments || argument_count < 2 )
 		return false;

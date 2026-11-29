@@ -20,6 +20,14 @@ int64_t platform::open_write ( const wchar_t* path ) {
 
 }
 
+int64_t platform::open_keep ( const wchar_t* path ) {
+
+	HANDLE handle = CreateFileW ( path, GENERIC_WRITE, 0, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr );
+
+	return handle == INVALID_HANDLE_VALUE ? no_file : reinterpret_cast < int64_t > ( handle );
+
+}
+
 int64_t platform::file_size ( int64_t file ) {
 
 	LARGE_INTEGER size = { };
@@ -68,6 +76,17 @@ int64_t platform::write ( int64_t file, const void* from, uint64_t size ) {
 	}
 
 	return static_cast < int64_t > ( total );
+
+}
+
+int64_t platform::read_some ( int64_t file, void* into, uint32_t size ) {
+
+	DWORD done = 0;
+
+	if ( !ReadFile ( reinterpret_cast < HANDLE > ( file ), into, size, &done, nullptr ) )
+		return -1;
+
+	return done;
 
 }
 
@@ -239,6 +258,19 @@ int64_t platform::open_write ( const wchar_t* path ) {
 
 }
 
+int64_t platform::open_keep ( const wchar_t* path ) {
+
+	char bytes [ 2048 ];
+
+	if ( !path_bytes ( path, bytes, sizeof ( bytes ) ) )
+		return no_file;
+
+	long handle = call ( OPENAT, HERE, reinterpret_cast < long > ( bytes ), WRITE_ONLY | CREATE | CLOSE_ON_EXEC, 0644 );
+
+	return failed ( handle ) ? no_file : handle;
+
+}
+
 int64_t platform::file_size ( int64_t file ) {
 
 	file_status status = { };
@@ -296,6 +328,19 @@ int64_t platform::write ( int64_t file, const void* from, uint64_t size ) {
 	}
 
 	return static_cast < int64_t > ( total );
+
+}
+
+int64_t platform::read_some ( int64_t file, void* into, uint32_t size ) {
+
+	while ( true ) {
+
+		long done = call ( READ, static_cast < long > ( file ), reinterpret_cast < long > ( into ), static_cast < long > ( size ) );
+
+		if ( done != -4 )
+			return failed ( done ) ? -1 : done;
+
+	}
 
 }
 

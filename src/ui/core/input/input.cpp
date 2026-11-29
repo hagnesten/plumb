@@ -4,40 +4,31 @@
 #include "base/files/files.h"
 #include "base/strings/strings.h"
 #include "debugger/control/session/session.h"
-#include <windows.h>
+#include "platform/desktop/desktop.h"
+#include "platform/keys/keys.h"
 
 bool ui::read_clipboard ( void* window, wchar_t* out, int32_t room ) {
 
+	base::list < wchar_t > taken;
+
 	out [ 0 ] = 0;
 
-	if ( !IsClipboardFormatAvailable ( CF_UNICODETEXT ) || !OpenClipboard ( static_cast < HWND > ( window ) ) )
+	if ( !platform::clipboard_take ( window, taken ) )
 		return false;
 
-	HANDLE block = GetClipboardData ( CF_UNICODETEXT );
-	bool ok = false;
+	int32_t i = 0;
 
-	if ( block ) {
+	for ( ; taken [ static_cast < size_t > ( i ) ] && i < room - 1; i++ ) {
 
-		const wchar_t* source = static_cast < const wchar_t* > ( GlobalLock ( block ) );
+		wchar_t c = taken [ static_cast < size_t > ( i ) ];
 
-		if ( source ) {
-
-			int32_t i = 0;
-
-			for ( ; source [ i ] && i < room - 1; i++ )
-				out [ i ] = source [ i ] == L'\r' || source [ i ] == L'\n' || source [ i ] == L'\t' ? L' ' : source [ i ];
-
-			out [ i ] = 0;
-			ok = true;
-			GlobalUnlock ( block );
-
-		}
+		out [ i ] = c == L'\r' || c == L'\n' || c == L'\t' ? L' ' : c;
 
 	}
 
-	CloseClipboard ( );
+	out [ i ] = 0;
 
-	return ok;
+	return true;
 
 }
 
@@ -147,23 +138,23 @@ bool ui::app::edit_keys ( field& value, uint32_t code ) {
 
 	switch ( code ) {
 
-		case VK_LEFT:
+		case keys::LEFT:
 			move_to ( !key_shift && low != high ? low : ( key_control ? word_left ( value.caret ) : value.caret - 1 ) );
 			return true;
 
-		case VK_RIGHT:
+		case keys::RIGHT:
 			move_to ( !key_shift && low != high ? high : ( key_control ? word_right ( value.caret ) : value.caret + 1 ) );
 			return true;
 
-		case VK_HOME:
+		case keys::HOME:
 			move_to ( 0 );
 			return true;
 
-		case VK_END:
+		case keys::END:
 			move_to ( value.length );
 			return true;
 
-		case VK_BACK:
+		case keys::BACK:
 
 			if ( low != high )
 				field_erase ( value, low, high );
@@ -172,7 +163,7 @@ bool ui::app::edit_keys ( field& value, uint32_t code ) {
 
 			return true;
 
-		case VK_DELETE:
+		case keys::DELETE_KEY:
 
 			if ( low != high )
 				field_erase ( value, low, high );
@@ -229,11 +220,11 @@ bool ui::app::edit_keys ( field& value, uint32_t code ) {
 
 		}
 
-		case VK_RETURN:
+		case keys::RETURN:
 			field_submit = true;
 			return true;
 
-		case VK_ESCAPE:
+		case keys::ESCAPE:
 
 			if ( palette_open || prompt_open )
 				return false;
@@ -276,25 +267,25 @@ void ui::app::handle_keys ( ) {
 		if ( focused_field && edit_keys ( *focused_field, code ) )
 			continue;
 
-		if ( code == VK_F9 || code == VK_F7 || code == VK_F8 || code == VK_F12 || code == VK_F2 || ( code == VK_F4 && !key_alt ) ) {
+		if ( code == keys::F9 || code == keys::F7 || code == keys::F8 || code == keys::F12 || code == keys::F2 || ( code == keys::F4 && !key_alt ) ) {
 
-			if ( code == VK_F4 )
+			if ( code == keys::F4 )
 				run ( command::DEBUG_RUN_TO );
-			else if ( code == VK_F8 && key_shift )
+			else if ( code == keys::F8 && key_shift )
 				run ( command::DEBUG_STEP_OUT );
-			else if ( code == VK_F2 && key_alt )
+			else if ( code == keys::F2 && key_alt )
 				run ( command::DEBUG_HARDWARE );
-			else if ( code == VK_F9 )
+			else if ( code == keys::F9 )
 				run ( key_shift && !debugger::active ( ) ? command::DEBUG_COVERAGE : command::DEBUG_RUN );
-			else if ( code == VK_F7 && key_alt )
+			else if ( code == keys::F7 && key_alt )
 				run ( command::RUN_SCRIPT );
-			else if ( code == VK_F7 && key_control )
+			else if ( code == keys::F7 && key_control )
 				run ( command::RERUN_SCRIPT );
-			else if ( code == VK_F7 )
+			else if ( code == keys::F7 )
 				run ( command::DEBUG_STEP_INTO );
-			else if ( code == VK_F8 )
+			else if ( code == keys::F8 )
 				run ( command::DEBUG_STEP_OVER );
-			else if ( code == VK_F12 )
+			else if ( code == keys::F12 )
 				run ( command::DEBUG_PAUSE );
 			else
 				run ( key_control ? command::DEBUG_STOP : ( key_shift ? command::DEBUG_CONDITION : command::DEBUG_BREAKPOINT ) );
@@ -303,7 +294,7 @@ void ui::app::handle_keys ( ) {
 
 		}
 
-		if ( code == VK_ESCAPE ) {
+		if ( code == keys::ESCAPE ) {
 
 			if ( discard_open )
 				discard_open = false;
@@ -348,9 +339,9 @@ void ui::app::handle_keys ( ) {
 
 		if ( palette_open ) {
 
-			if ( code == VK_DOWN )
+			if ( code == keys::DOWN )
 				palette_pick++;
-			else if ( code == VK_UP )
+			else if ( code == keys::UP )
 				palette_pick--;
 
 			continue;
@@ -359,14 +350,14 @@ void ui::app::handle_keys ( ) {
 
 		if ( discard_open ) {
 
-			if ( code == VK_RETURN )
+			if ( code == keys::RETURN )
 				finish_discard ( true );
 
 			continue;
 
 		}
 
-		if ( key_control && code == VK_OEM_COMMA ) {
+		if ( key_control && code == keys::OEM_COMMA ) {
 
 			run ( key_shift ? command::COLORS : command::SETTINGS );
 
@@ -376,9 +367,9 @@ void ui::app::handle_keys ( ) {
 
 		if ( history_open ) {
 
-			if ( code == VK_UP || code == VK_DOWN )
-				history_pick = base::clamp ( history_pick + ( code == VK_UP ? -1 : 1 ), 0, base::max ( history_rows.count ( ) - 1, 0 ) );
-			else if ( code == VK_RETURN && history_pick >= 0 && history_pick < history_rows.count ( ) )
+			if ( code == keys::UP || code == keys::DOWN )
+				history_pick = base::clamp ( history_pick + ( code == keys::UP ? -1 : 1 ), 0, base::max ( history_rows.count ( ) - 1, 0 ) );
+			else if ( code == keys::RETURN && history_pick >= 0 && history_pick < history_rows.count ( ) )
 				history_jump ( history_pick );
 
 			continue;
@@ -423,7 +414,7 @@ void ui::app::handle_keys ( ) {
 				run ( command::COPY_FUNCTION );
 			else if ( code == 'F' )
 				run ( command::SEARCH_ALL );
-			else if ( code == VK_TAB )
+			else if ( code == keys::TAB )
 				run ( command::NEXT_TAB );
 
 			continue;
@@ -432,9 +423,9 @@ void ui::app::handle_keys ( ) {
 
 		if ( key_alt ) {
 
-			if ( code == VK_LEFT )
+			if ( code == keys::LEFT )
 				run ( command::BACK );
-			else if ( code == VK_RIGHT )
+			else if ( code == keys::RIGHT )
 				run ( command::FORWARD );
 			else if ( code == '0' )
 				run ( command::SHOW_NOTES );
@@ -544,38 +535,38 @@ void ui::app::handle_keys ( ) {
 					run ( command::VIEW_CALLS );
 					break;
 
-				case VK_OEM_5:
+				case keys::OEM_5:
 					run ( command::SPLIT );
 					break;
 
-				case VK_SUBTRACT:
-				case VK_ADD:
+				case keys::SUBTRACT:
+				case keys::ADD:
 
-					if ( showing == view::PSEUDOCODE && c_collapse_locals != ( code == VK_SUBTRACT ) )
+					if ( showing == view::PSEUDOCODE && c_collapse_locals != ( code == keys::SUBTRACT ) )
 						run ( command::COLLAPSE_LOCALS );
 
 					break;
 
-				case VK_TAB:
+				case keys::TAB:
 					run ( command::NEXT_TAB );
 					break;
 
-				case VK_NEXT:
+				case keys::NEXT:
 					run ( command::NEXT_SECTION );
 					break;
 
-				case VK_PRIOR:
+				case keys::PRIOR:
 					run ( command::PREVIOUS_SECTION );
 					break;
 
-				case VK_HOME:
+				case keys::HOME:
 
 					if ( file.loaded ( ) && showing == view::LISTING )
 						set_cursor_row ( 0, false );
 
 					break;
 
-				case VK_END:
+				case keys::END:
 
 					if ( total_rows && showing == view::LISTING )
 						set_cursor_row ( total_rows - 1, false );
@@ -591,7 +582,7 @@ void ui::app::handle_keys ( ) {
 
 		}
 
-		if ( code == VK_F5 ) {
+		if ( code == keys::F5 ) {
 
 			run ( command::VIEW_PSEUDOCODE );
 
@@ -599,7 +590,7 @@ void ui::app::handle_keys ( ) {
 
 		}
 
-		if ( code == VK_F1 ) {
+		if ( code == keys::F1 ) {
 
 			run ( command::SHORTCUTS );
 
@@ -612,7 +603,7 @@ void ui::app::handle_keys ( ) {
 
 		if ( showing == view::HEX && file.size && !key_control && !key_alt ) {
 
-			int32_t nibble = code >= '0' && code <= '9' ? static_cast < int32_t > ( code - '0' ) : ( code >= 'A' && code <= 'F' ? static_cast < int32_t > ( code - 'A' + 10 ) : ( code >= VK_NUMPAD0 && code <= VK_NUMPAD9 ? static_cast < int32_t > ( code - VK_NUMPAD0 ) : -1 ) );
+			int32_t nibble = code >= '0' && code <= '9' ? static_cast < int32_t > ( code - '0' ) : ( code >= 'A' && code <= 'F' ? static_cast < int32_t > ( code - 'A' + 10 ) : ( code >= keys::NUMPAD0 && code <= keys::NUMPAD9 ? static_cast < int32_t > ( code - keys::NUMPAD0 ) : -1 ) );
 
 			if ( nibble >= 0 ) {
 
@@ -665,42 +656,42 @@ void ui::app::handle_keys ( ) {
 				run ( command::SHOW_REFERENCES );
 				continue;
 
-			case VK_OEM_1:
+			case keys::OEM_1:
 				run ( command::COMMENT );
 				continue;
 
-			case VK_OEM_5:
+			case keys::OEM_5:
 
 				if ( showing == view::PSEUDOCODE )
 					run ( command::HIDE_CASTS );
 
 				continue;
 
-			case VK_OEM_2:
-			case VK_DIVIDE:
+			case keys::OEM_2:
+			case keys::DIVIDE:
 				run ( command::COMMENT );
 				continue;
 
-			case VK_SUBTRACT:
-			case VK_ADD:
+			case keys::SUBTRACT:
+			case keys::ADD:
 
-				if ( showing == view::PSEUDOCODE && c_collapse_locals != ( code == VK_SUBTRACT ) )
+				if ( showing == view::PSEUDOCODE && c_collapse_locals != ( code == keys::SUBTRACT ) )
 					run ( command::COLLAPSE_LOCALS );
 
 				continue;
 
-			case VK_TAB:
+			case keys::TAB:
 				run ( command::SWAP_VIEW );
 				continue;
 
-			case VK_SPACE:
+			case keys::SPACE:
 
 				if ( showing == view::LISTING || showing == view::GRAPH )
 					run ( command::TOGGLE_GRAPH );
 
 				continue;
 
-			case VK_RETURN:
+			case keys::RETURN:
 
 				if ( showing == view::CALLS ) {
 
@@ -712,7 +703,7 @@ void ui::app::handle_keys ( ) {
 
 				break;
 
-			case VK_BACK:
+			case keys::BACK:
 				run ( command::BACK );
 				continue;
 
@@ -726,7 +717,7 @@ void ui::app::handle_keys ( ) {
 
 		if ( showing == view::LISTING ) {
 
-			if ( code == VK_RETURN ) {
+			if ( code == keys::RETURN ) {
 
 				run ( command::FOLLOW );
 
@@ -737,12 +728,12 @@ void ui::app::handle_keys ( ) {
 			int64_t page = static_cast < int64_t > ( panes [ focused_pane ].body.h / ( metric::code_row * listing_zoom ) ) - 2;
 			int64_t move = 0;
 
-			if ( code == VK_LEFT || code == VK_RIGHT ) {
+			if ( code == keys::LEFT || code == keys::RIGHT ) {
 
 				row_line line;
 
 				compose_row ( now->cursor_row, listing_cols, line );
-				now->caret_col = step_caret ( line.text, line.length, base::min ( now->caret_col, line.length ), code == VK_RIGHT, key_control );
+				now->caret_col = step_caret ( line.text, line.length, base::min ( now->caret_col, line.length ), code == keys::RIGHT, key_control );
 				blink_from = clock;
 
 				if ( key_shift )
@@ -758,13 +749,13 @@ void ui::app::handle_keys ( ) {
 
 			}
 
-			if ( code == VK_DOWN )
+			if ( code == keys::DOWN )
 				move = 1;
-			else if ( code == VK_UP )
+			else if ( code == keys::UP )
 				move = -1;
-			else if ( code == VK_NEXT )
+			else if ( code == keys::NEXT )
 				move = page;
-			else if ( code == VK_PRIOR )
+			else if ( code == keys::PRIOR )
 				move = -page;
 
 			if ( move ) {
@@ -797,7 +788,7 @@ void ui::app::handle_keys ( ) {
 			int32_t page = static_cast < int32_t > ( panes [ focused_pane ].body.h / ( metric::code_row * code_zoom ) ) - 2;
 			int32_t move = 0;
 
-			if ( ( code == VK_LEFT || code == VK_RIGHT ) && count ) {
+			if ( ( code == keys::LEFT || code == keys::RIGHT ) && count ) {
 
 				const decompiler::line& item = code_view->lines [ static_cast < size_t > ( base::clamp ( now->code_line, 0, count - 1 ) ) ];
 				wchar_t text [ 1024 ];
@@ -810,7 +801,7 @@ void ui::app::handle_keys ( ) {
 					text [ length++ ] = code_view->text [ static_cast < size_t > ( item.text + k ) ];
 
 				text [ length ] = 0;
-				now->code_col = step_caret ( text, length, base::min ( now->code_col, length ), code == VK_RIGHT, key_control );
+				now->code_col = step_caret ( text, length, base::min ( now->code_col, length ), code == keys::RIGHT, key_control );
 				blink_from = clock;
 
 				if ( key_shift )
@@ -826,15 +817,15 @@ void ui::app::handle_keys ( ) {
 
 			}
 
-			if ( code == VK_DOWN )
+			if ( code == keys::DOWN )
 				move = 1;
-			else if ( code == VK_UP )
+			else if ( code == keys::UP )
 				move = -1;
-			else if ( code == VK_NEXT )
+			else if ( code == keys::NEXT )
 				move = page;
-			else if ( code == VK_PRIOR )
+			else if ( code == keys::PRIOR )
 				move = -page;
-			else if ( code == VK_RETURN && now->code_line < count ) {
+			else if ( code == keys::RETURN && now->code_line < count ) {
 
 				const decompiler::line& item = code_view->lines [ static_cast < size_t > ( now->code_line ) ];
 
@@ -893,17 +884,17 @@ void ui::app::handle_keys ( ) {
 			int64_t page = ( static_cast < int64_t > ( panes [ focused_pane ].body.h / metric::code_row ) - 3 ) * 16;
 			int64_t move = 0;
 
-			if ( code == VK_RIGHT )
+			if ( code == keys::RIGHT )
 				move = 1;
-			else if ( code == VK_LEFT )
+			else if ( code == keys::LEFT )
 				move = -1;
-			else if ( code == VK_DOWN )
+			else if ( code == keys::DOWN )
 				move = 16;
-			else if ( code == VK_UP )
+			else if ( code == keys::UP )
 				move = -16;
-			else if ( code == VK_NEXT )
+			else if ( code == keys::NEXT )
 				move = page;
-			else if ( code == VK_PRIOR )
+			else if ( code == keys::PRIOR )
 				move = -page;
 
 			if ( move ) {

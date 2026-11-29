@@ -141,13 +141,17 @@ uint64_t analysis::database::row_rank ( uint64_t address ) const {
 
 	if ( index < 0 ) {
 
-		if ( !maps.empty ( ) && address >= maps.back ( ).start + maps.back ( ).size ) {
+		const code_map* before = nullptr;
 
-			const code_map& map = maps.back ( );
+		for ( const code_map& map : maps ) {
 
-			return rank ( map.starts, map.start_rank, map.size ) + rank ( map.labels, map.label_rank, map.size );
+			if ( address >= map.start + map.size && ( !before || map.start > before->start ) )
+				before = &map;
 
 		}
+
+		if ( before )
+			return rank ( before->starts, before->start_rank, before->size ) + rank ( before->labels, before->label_rank, before->size );
 
 		return 0;
 

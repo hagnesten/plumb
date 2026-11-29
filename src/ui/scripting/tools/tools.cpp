@@ -187,7 +187,7 @@ bool ui::app::script_tools ( script_context& call ) {
 
 		base::list < uint64_t > hits;
 
-		analysis::scan ( file, find, false, hits, static_cast < int32_t > ( base::clamp ( limit, 1ll, 1000000ll ) ) );
+		analysis::scan ( file, find, false, hits, static_cast < int32_t > ( base::clamp ( limit, static_cast < int64_t > ( 1 ), static_cast < int64_t > ( 1000000 ) ) ) );
 
 		script::value made = call.list ( );
 

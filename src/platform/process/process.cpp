@@ -45,6 +45,86 @@ int32_t platform::executable_path ( wchar_t* out, int32_t room ) {
 
 }
 
+namespace {
+
+	const wchar_t* crash_file = nullptr;
+
+	int32_t hex_line ( char* out, const char* label, uint64_t value ) {
+
+		int32_t n = 0;
+
+		for ( const char* c = label; *c; c++ )
+			out [ n++ ] = *c;
+
+		char digits [ 16 ];
+		int32_t count = 0;
+
+		do {
+
+			uint32_t nibble = static_cast < uint32_t > ( value & 15 );
+
+			digits [ count++ ] = static_cast < char > ( nibble < 10 ? '0' + nibble : 'A' + nibble - 10 );
+			value >>= 4;
+
+		} while ( value );
+
+		while ( count )
+			out [ n++ ] = digits [ --count ];
+
+		out [ n++ ] = '\n';
+
+		return n;
+
+	}
+
+	long __stdcall crash_handler ( EXCEPTION_POINTERS* info ) {
+
+		if ( !crash_file || info->ExceptionRecord->ExceptionCode != 0xC0000005u )
+			return EXCEPTION_CONTINUE_SEARCH;
+
+		char text [ 32 * 404 ];
+		int32_t used = 0;
+		uint64_t base_address = reinterpret_cast < uint64_t > ( GetModuleHandleW ( nullptr ) );
+
+		used += hex_line ( text + used, "rip ", info->ContextRecord->Rip - base_address + 0x140000000ull );
+
+		uint64_t* stack = reinterpret_cast < uint64_t* > ( info->ContextRecord->Rsp );
+
+		for ( int32_t i = 0; i < 400; i++ ) {
+
+			uint64_t value = stack [ i ];
+
+			if ( value > base_address && value < base_address + 0x200000 )
+				used += hex_line ( text + used, "ret ", value - base_address + 0x140000000ull );
+
+		}
+
+		HANDLE handle = CreateFileW ( crash_file, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr );
+
+		if ( handle != INVALID_HANDLE_VALUE ) {
+
+			DWORD written = 0;
+
+			WriteFile ( handle, text, static_cast < DWORD > ( used ), &written, nullptr );
+			CloseHandle ( handle );
+
+		}
+
+		return EXCEPTION_CONTINUE_SEARCH;
+
+	}
+
+}
+
+void platform::report_crashes ( const wchar_t* path ) {
+
+	crash_file = path;
+
+	if ( path )
+		AddVectoredExceptionHandler ( 1, crash_handler );
+
+}
+
 #elif defined ( __linux__ )
 
 #include "platform/syscalls/syscalls.h"
@@ -126,6 +206,10 @@ int32_t platform::executable_path ( wchar_t* out, int32_t room ) {
 	int32_t made = base::wide_from_utf8 ( bytes, -1, out, room );
 
 	return made > 0 ? made - 1 : 0;
+
+}
+
+void platform::report_crashes ( const wchar_t* ) {
 
 }
 
