@@ -77,6 +77,7 @@
     <ClCompile Include="src\host\bytecode\bytecode.cpp" />
     <ClCompile Include="src\ui\listing\bytecode\bytecode.cpp" />
     <ClCompile Include="src\analysis\mips\mips.cpp" />
+    <ClCompile Include="src\analysis\ppc\ppc.cpp" />
     <ClCompile Include="src\analysis\riscv\riscv.cpp" />
     <ClCompile Include="src\analysis\rtti\rtti.cpp" />
     <ClCompile Include="src\analysis\runtime_names\runtime_names.cpp" />
@@ -96,6 +97,11 @@
     <ClCompile Include="src\mips\instruction\instruction.cpp" />
     <ClCompile Include="src\mips\printer\printer.cpp" />
     <ClCompile Include="src\mips\tests\tests.cpp" />
+    <ClCompile Include="src\ppc\decoder\decoder.cpp" />
+    <ClCompile Include="src\ppc\instruction\instruction.cpp" />
+    <ClCompile Include="src\ppc\printer\printer.cpp" />
+    <ClCompile Include="src\ppc\tests\tests.cpp" />
+    <ClCompile Include="src\ppc\vector\vector.cpp" />
     <ClCompile Include="src\riscv\decoder\decoder.cpp" />
     <ClCompile Include="src\riscv\instruction\instruction.cpp" />
     <ClCompile Include="src\riscv\printer\printer.cpp" />
@@ -478,6 +484,7 @@
     <ClInclude Include="src\host\bytecode\bytecode.h" />
     <ClInclude Include="src\ui\listing\bytecode\bytecode.h" />
     <ClInclude Include="src\analysis\mips\mips.h" />
+    <ClInclude Include="src\analysis\ppc\ppc.h" />
     <ClInclude Include="src\analysis\riscv\riscv.h" />
     <ClInclude Include="src\analysis\rtti\rtti.h" />
     <ClInclude Include="src\analysis\runtime_names\runtime_names.h" />
@@ -497,6 +504,11 @@
     <ClInclude Include="src\mips\instruction\instruction.h" />
     <ClInclude Include="src\mips\printer\printer.h" />
     <ClInclude Include="src\mips\tests\tests.h" />
+    <ClInclude Include="src\ppc\decoder\decoder.h" />
+    <ClInclude Include="src\ppc\instruction\instruction.h" />
+    <ClInclude Include="src\ppc\printer\printer.h" />
+    <ClInclude Include="src\ppc\tests\tests.h" />
+    <ClInclude Include="src\ppc\vector\vector.h" />
     <ClInclude Include="src\riscv\decoder\decoder.h" />
     <ClInclude Include="src\riscv\instruction\instruction.h" />
     <ClInclude Include="src\riscv\printer\printer.h" />

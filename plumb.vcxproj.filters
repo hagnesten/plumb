@@ -88,6 +88,9 @@
     <Filter Include="src\analysis\mips">
       <UniqueIdentifier>{47DE0B3F-D46A-40B9-9244-350878BD568E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\analysis\ppc">
+      <UniqueIdentifier>{0CB27C48-71BB-4BF8-BA68-BD40D6A9C053}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\analysis\riscv">
       <UniqueIdentifier>{062E2DFA-8DA9-41FE-912D-1225CC2CDDA8}</UniqueIdentifier>
     </Filter>
@@ -141,6 +144,24 @@
     </Filter>
     <Filter Include="src\mips\tests">
       <UniqueIdentifier>{B2D4F6A8-2C3E-4F7A-9B0D-1E2F3A4B5C64}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ppc">
+      <UniqueIdentifier>{FBA98237-6223-4FD3-A0B0-7DFA94FEF2EF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ppc\decoder">
+      <UniqueIdentifier>{E22BDEF5-86AB-4376-9072-F6A372BC05BA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ppc\instruction">
+      <UniqueIdentifier>{1A7C4CAA-F6B2-42A3-9915-81C436770DB7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ppc\printer">
+      <UniqueIdentifier>{08573DBA-0ED7-4D45-92AE-514283886FFE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ppc\tests">
+      <UniqueIdentifier>{2AA12C0F-8199-4A6C-B366-8D6D294F7464}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ppc\vector">
+      <UniqueIdentifier>{89987D59-2C7F-401B-AC49-A478D7F77DF9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\riscv">
       <UniqueIdentifier>{C3E5A7B9-3D4F-4A8B-8C1E-2F3A4B5C6D70}</UniqueIdentifier>
@@ -1326,6 +1347,9 @@
     <ClCompile Include="src\analysis\mips\mips.cpp">
       <Filter>src\analysis\mips</Filter>
     </ClCompile>
+    <ClCompile Include="src\analysis\ppc\ppc.cpp">
+      <Filter>src\analysis\ppc</Filter>
+    </ClCompile>
     <ClCompile Include="src\analysis\riscv\riscv.cpp">
       <Filter>src\analysis\riscv</Filter>
     </ClCompile>
@@ -1379,6 +1403,21 @@
     </ClCompile>
     <ClCompile Include="src\mips\tests\tests.cpp">
       <Filter>src\mips\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ppc\decoder\decoder.cpp">
+      <Filter>src\ppc\decoder</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ppc\instruction\instruction.cpp">
+      <Filter>src\ppc\instruction</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ppc\printer\printer.cpp">
+      <Filter>src\ppc\printer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ppc\tests\tests.cpp">
+      <Filter>src\ppc\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ppc\vector\vector.cpp">
+      <Filter>src\ppc\vector</Filter>
     </ClCompile>
     <ClCompile Include="src\riscv\decoder\decoder.cpp">
       <Filter>src\riscv\decoder</Filter>
@@ -2324,6 +2363,9 @@
     <ClInclude Include="src\analysis\mips\mips.h">
       <Filter>src\analysis\mips</Filter>
     </ClInclude>
+    <ClInclude Include="src\analysis\ppc\ppc.h">
+      <Filter>src\analysis\ppc</Filter>
+    </ClInclude>
     <ClInclude Include="src\analysis\riscv\riscv.h">
       <Filter>src\analysis\riscv</Filter>
     </ClInclude>
@@ -2377,6 +2419,21 @@
     </ClInclude>
     <ClInclude Include="src\mips\tests\tests.h">
       <Filter>src\mips\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ppc\decoder\decoder.h">
+      <Filter>src\ppc\decoder</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ppc\instruction\instruction.h">
+      <Filter>src\ppc\instruction</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ppc\printer\printer.h">
+      <Filter>src\ppc\printer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ppc\tests\tests.h">
+      <Filter>src\ppc\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ppc\vector\vector.h">
+      <Filter>src\ppc\vector</Filter>
     </ClInclude>
     <ClInclude Include="src\riscv\decoder\decoder.h">
       <Filter>src\riscv\decoder</Filter>

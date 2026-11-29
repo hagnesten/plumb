@@ -33,6 +33,7 @@ SOURCES = \
 	src/ui/listing/bytecode/bytecode.cpp \
 	src/analysis/managed/managed.cpp \
 	src/analysis/mips/mips.cpp \
+	src/analysis/ppc/ppc.cpp \
 	src/analysis/riscv/riscv.cpp \
 	src/analysis/rtti/rtti.cpp \
 	src/analysis/runtime_names/runtime_names.cpp \
@@ -52,6 +53,11 @@ SOURCES = \
 	src/mips/instruction/instruction.cpp \
 	src/mips/printer/printer.cpp \
 	src/mips/tests/tests.cpp \
+	src/ppc/decoder/decoder.cpp \
+	src/ppc/instruction/instruction.cpp \
+	src/ppc/printer/printer.cpp \
+	src/ppc/tests/tests.cpp \
+	src/ppc/vector/vector.cpp \
 	src/riscv/decoder/decoder.cpp \
 	src/riscv/instruction/instruction.cpp \
 	src/riscv/printer/printer.cpp \
