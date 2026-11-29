@@ -26,6 +26,47 @@ void loader::idb::dump_escaped ( base::list < wchar_t >& out, const wchar_t* tex
 
 }
 
+void loader::idb::dump_bytes ( base::list < wchar_t >& out, const uint8_t* bytes, uint32_t size ) {
+
+	for ( uint32_t i = 0; i < size; i++ ) {
+
+		uint8_t value = bytes [ i ];
+
+		if ( value >= 32 && value < 127 && value != '\\' ) {
+
+			out.push ( static_cast < wchar_t > ( value ) );
+
+			continue;
+
+		}
+
+		uint8_t high = value >> 4;
+		uint8_t low = value & 15;
+
+		out.push ( L'\\' );
+		out.push ( L'x' );
+		out.push ( static_cast < wchar_t > ( high < 10 ? L'0' + high : L'a' + high - 10 ) );
+		out.push ( static_cast < wchar_t > ( low < 10 ? L'0' + low : L'a' + low - 10 ) );
+
+	}
+
+}
+
+void loader::idb::dump_keys ( const database& data, base::list < wchar_t >& out ) {
+
+	for ( int32_t i = 0; i < data.index.records.count ( ); i++ ) {
+
+		const record& item = data.index.records [ static_cast < size_t > ( i ) ];
+
+		dump_bytes ( out, data.index.bytes.data ( ) + item.key, item.key_size );
+		dump_put ( out, L" = " );
+		dump_bytes ( out, data.index.bytes.data ( ) + item.value, item.value_size );
+		out.push ( L'\n' );
+
+	}
+
+}
+
 void loader::idb::dump_database ( const database& data, const wchar_t* path, base::list < wchar_t >& out ) {
 
 	base::writer line;
@@ -50,7 +91,7 @@ void loader::idb::dump_database ( const database& data, const wchar_t* path, bas
 		if ( !entry.present )
 			continue;
 
-		line.add ( L"section " ).add ( section_titles [ i ] ).add ( L" offset 0x" ).hex ( entry.offset ).add ( L" stored " ).number ( static_cast < int64_t > ( entry.stored ) ).add ( L" size " ).number ( static_cast < int64_t > ( entry.size ) ).add ( entry.method ? L" compressed " : L" plain " ).number ( entry.method ).add ( L" checksum " ).hex ( entry.checksum, 8 );
+		line.add ( L"section " ).add ( section_titles [ i ] ).add ( L" offset 0x" ).hex ( entry.offset ).add ( L" stored " ).number ( static_cast < int64_t > ( entry.stored ) ).add ( L" size " ).number ( static_cast < int64_t > ( entry.size ) ).add ( entry.method ? L" compressed " : L" plain " ).number ( entry.method ).add ( L" checksum " ).hex ( entry.checksum, 8 ).add ( entry.checked ? ( entry.matches ? L" crc32 ok" : L" crc32 MISMATCH" ) : L" unchecked" );
 		flush ( );
 
 	}
@@ -69,7 +110,7 @@ void loader::idb::dump_database ( const database& data, const wchar_t* path, bas
 
 	line.add ( L"input " ).add ( data.input_path.get ( ) );
 	flush ( );
-	line.add ( L"input size " ).number ( static_cast < int64_t > ( data.input_size ) ).add ( L" crc32 " ).hex ( data.input_crc, 8 ).add ( L" image base 0x" ).hex ( data.image_base ).add ( L" ida " ).add ( data.version.get ( ) );
+	line.add ( L"input size " ).number ( static_cast < int64_t > ( data.input_size ) ).add ( L" crc32 " ).hex ( data.input_crc, 8 ).add ( L" image base 0x" ).hex ( data.image_base ).add ( L" ida " ).add ( data.version.get ( ) ).add ( L" processor " ).add ( data.processor.get ( ) );
 	flush ( );
 
 	if ( data.has_md5 ) {
@@ -113,6 +154,44 @@ void loader::idb::dump_database ( const database& data, const wchar_t* path, bas
 
 	line.add ( L"counts segments " ).number ( data.segments.count ( ) ).add ( L" functions " ).number ( data.functions.count ( ) ).add ( L" names " ).number ( data.names.count ( ) ).add ( L" auto " ).number ( automatic ).add ( L" comments " ).number ( data.comments.count ( ) ).add ( L" function comments " ).number ( data.function_comments.count ( ) ).add ( L" prototypes " ).number ( data.prototypes.count ( ) ).add ( L" user " ).number ( user_types ).add ( L" typed " ).number ( data.typed.count ( ) ).add ( L" data types " ).number ( data.data_types ).add ( L" structs " ).number ( data.structs.count ( ) ).add ( L" enums " ).number ( data.enums.count ( ) ).add ( L" local types " ).number ( data.local_types.count ( ) ).add ( L" extra lines " ).number ( data.extra_lines );
 	flush ( );
+
+	int32_t automatic_comments = 0;
+
+	for ( const comment_entry& item : data.comments )
+		automatic_comments += item.automatic ? 1 : 0;
+
+	line.add ( L"counts tails " ).number ( data.tails.count ( ) ).add ( L" automatic comments " ).number ( automatic_comments ).add ( L" user comments " ).number ( data.comments.count ( ) - automatic_comments ).add ( L" btree format " ).number ( data.index.format ).add ( L" header layout " ).number ( static_cast < int32_t > ( data.header.layout ) );
+	flush ( );
+
+	for ( const comment_entry& item : data.comments ) {
+
+		if ( item.automatic )
+			continue;
+
+		line.add ( L"kept 0x" ).hex ( item.address ).add ( L" " );
+		dump_put ( out, line.text ( ) );
+		line.clear ( );
+		dump_escaped ( out, item.text.get ( ) );
+		out.push ( L'\n' );
+
+	}
+
+	for ( const tail_entry& item : data.tails ) {
+
+		line.add ( L"tail 0x" ).hex ( item.start ).add ( L"-0x" ).hex ( item.end ).add ( L" owner 0x" ).hex ( item.owner );
+		flush ( );
+
+	}
+
+	for ( const extra_line& item : data.extra ) {
+
+		line.add ( item.posterior ? L"below 0x" : L"above 0x" ).hex ( item.address ).add ( L" " ).number ( item.line ).add ( L" " );
+		dump_put ( out, line.text ( ) );
+		line.clear ( );
+		dump_escaped ( out, item.text.get ( ) );
+		out.push ( L'\n' );
+
+	}
 
 	for ( const segment_entry& item : data.segments ) {
 
@@ -192,12 +271,16 @@ void loader::idb::dump_database ( const database& data, const wchar_t* path, bas
 
 	for ( const enum_entry& item : data.enums ) {
 
-		line.add ( L"enum " ).add ( item.name.get ( ) ).add ( L" members " ).number ( item.members.count ( ) );
+		line.add ( L"enum " ).add ( item.name.get ( ) ).add ( L" members " ).number ( item.members.count ( ) ).add ( L" width " ).number ( item.width ).add ( item.bitfield ? L" bitfield" : L"" );
 		flush ( );
 
 		for ( const enum_member& member : item.members ) {
 
 			line.add ( L"  " ).add ( member.name.get ( ) ).add ( L" = 0x" ).hex ( member.value );
+
+			if ( item.bitfield )
+				line.add ( L" mask 0x" ).hex ( member.mask );
+
 			flush ( );
 
 		}
@@ -208,6 +291,13 @@ void loader::idb::dump_database ( const database& data, const wchar_t* path, bas
 
 		line.add ( L"local " ).number ( item.ordinal ).add ( L" " ).add ( item.name.get ( ) );
 		flush ( );
+
+		if ( !item.declaration.empty ( ) ) {
+
+			line.add ( L"  decl " ).add ( item.declaration.get ( ) );
+			flush ( );
+
+		}
 
 	}
 

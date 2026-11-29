@@ -93,10 +93,15 @@ bool loader::idb::read_bucket_entries ( const uint8_t* data, uint64_t size, uint
 		const uint8_t* name = in.text ( length );
 		uint32_t name_length = length;
 		uint32_t ordinal = in.u32 ( );
+		uint32_t type_length = 0;
+		uint32_t fields_length = 0;
+		const uint8_t* type = in.text ( type_length );
 
-		for ( int32_t k = 0; k < 4; k++ )
-			in.text ( length );
+		in.text ( length );
 
+		const uint8_t* fields = in.text ( fields_length );
+
+		in.text ( length );
 		in.u8 ( );
 
 		if ( in.failed )
@@ -109,6 +114,12 @@ bool loader::idb::read_bucket_entries ( const uint8_t* data, uint64_t size, uint
 
 		item.ordinal = ordinal;
 		utf8_text ( name, name_length, item.name );
+
+		for ( uint32_t k = 0; k < type_length; k++ )
+			item.type.push ( type [ k ] );
+
+		for ( uint32_t k = 0; k < fields_length; k++ )
+			item.fields.push ( fields [ k ] );
 
 	}
 

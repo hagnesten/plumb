@@ -4,6 +4,7 @@
 #include "loader/idb/header/header.h"
 #include "loader/idb/packed/packed.h"
 #include "loader/idb/types/types.h"
+#include "decompiler/prototypes/prototypes.h"
 #include "base/inflate/inflate.h"
 #include "base/sort/sort.h"
 #include "base/strings/strings.h"
@@ -79,7 +80,7 @@ void loader::idb::test_page::open ( uint32_t size, uint32_t first ) {
 	count = 0;
 	top = size;
 
-	for ( uint32_t i = 0; i < 4; i++ )
+	for ( uint32_t i = 0; i < ( narrow ? 2u : 4u ); i++ )
 		bytes [ i ] = static_cast < uint8_t > ( first >> ( i * 8 ) );
 
 }
@@ -111,31 +112,38 @@ uint32_t loader::idb::test_page::place ( const uint8_t* key, uint32_t key_size, 
 void loader::idb::test_page::leaf ( uint32_t indent, const uint8_t* key, uint32_t key_size, const uint8_t* value, uint32_t value_size ) {
 
 	uint32_t offset = place ( key + indent, key_size - indent, value, value_size );
-	uint8_t* entry = bytes.data ( ) + 6 + count * 6;
+	uint32_t step = narrow ? 4u : 6u;
+	uint8_t* entry = bytes.data ( ) + step + count * step;
+	uint32_t counter = narrow ? 2u : 4u;
 
 	entry [ 0 ] = static_cast < uint8_t > ( indent );
-	entry [ 1 ] = static_cast < uint8_t > ( indent >> 8 );
-	entry [ 4 ] = static_cast < uint8_t > ( offset );
-	entry [ 5 ] = static_cast < uint8_t > ( offset >> 8 );
+
+	if ( !narrow )
+		entry [ 1 ] = static_cast < uint8_t > ( indent >> 8 );
+
+	entry [ step - 2 ] = static_cast < uint8_t > ( offset );
+	entry [ step - 1 ] = static_cast < uint8_t > ( offset >> 8 );
 	count++;
-	bytes [ 4 ] = static_cast < uint8_t > ( count );
-	bytes [ 5 ] = static_cast < uint8_t > ( count >> 8 );
+	bytes [ counter ] = static_cast < uint8_t > ( count );
+	bytes [ counter + 1 ] = static_cast < uint8_t > ( count >> 8 );
 
 }
 
 void loader::idb::test_page::index ( uint32_t child, const uint8_t* key, uint32_t key_size, const uint8_t* value, uint32_t value_size ) {
 
 	uint32_t offset = place ( key, key_size, value, value_size );
-	uint8_t* entry = bytes.data ( ) + 6 + count * 6;
+	uint32_t step = narrow ? 4u : 6u;
+	uint8_t* entry = bytes.data ( ) + step + count * step;
+	uint32_t counter = narrow ? 2u : 4u;
 
-	for ( uint32_t i = 0; i < 4; i++ )
+	for ( uint32_t i = 0; i < step - 2; i++ )
 		entry [ i ] = static_cast < uint8_t > ( child >> ( i * 8 ) );
 
-	entry [ 4 ] = static_cast < uint8_t > ( offset );
-	entry [ 5 ] = static_cast < uint8_t > ( offset >> 8 );
+	entry [ step - 2 ] = static_cast < uint8_t > ( offset );
+	entry [ step - 1 ] = static_cast < uint8_t > ( offset >> 8 );
 	count++;
-	bytes [ 4 ] = static_cast < uint8_t > ( count );
-	bytes [ 5 ] = static_cast < uint8_t > ( count >> 8 );
+	bytes [ counter ] = static_cast < uint8_t > ( count );
+	bytes [ counter + 1 ] = static_cast < uint8_t > ( count >> 8 );
 
 }
 
@@ -175,7 +183,14 @@ void loader::idb::put_le ( base::list < uint8_t >& out, uint64_t value, uint32_t
 
 void loader::idb::build_tree ( base::list < uint8_t >& out, const base::list < test_key >& keys, const base::list < test_key >& values, uint32_t page_size ) {
 
+	build_tree ( out, keys, values, page_size, 20 );
+
+}
+
+void loader::idb::build_tree ( base::list < uint8_t >& out, const base::list < test_key >& keys, const base::list < test_key >& values, uint32_t page_size, uint32_t format ) {
+
 	base::list < int32_t > order;
+	bool narrow = format == 15;
 
 	for ( int32_t i = 0; i < keys.count ( ); i++ )
 		order.push ( i );
@@ -193,6 +208,7 @@ void loader::idb::build_tree ( base::list < uint8_t >& out, const base::list < t
 	test_page root;
 	int32_t at = 0;
 
+	root.narrow = narrow;
 	root.open ( page_size, 2 );
 
 	while ( at < order.count ( ) ) {
@@ -200,6 +216,7 @@ void loader::idb::build_tree ( base::list < uint8_t >& out, const base::list < t
 		test_page& page = leaves.emplace ( );
 		const test_key* previous = nullptr;
 
+		page.narrow = narrow;
 		page.open ( page_size, 0 );
 
 		for ( int32_t k = 0; k < 3 && at < order.count ( ); k++, at++ ) {
@@ -228,6 +245,7 @@ void loader::idb::build_tree ( base::list < uint8_t >& out, const base::list < t
 
 				test_page& empty = leaves.emplace ( );
 
+				empty.narrow = narrow;
 				empty.open ( page_size, 0 );
 
 			}
@@ -247,14 +265,31 @@ void loader::idb::build_tree ( base::list < uint8_t >& out, const base::list < t
 
 	uint32_t pages = static_cast < uint32_t > ( 2 + leaves.count ( ) );
 
-	head [ 4 ] = static_cast < uint8_t > ( page_size );
-	head [ 5 ] = static_cast < uint8_t > ( page_size >> 8 );
-	head [ 6 ] = 1;
-	head [ 10 ] = static_cast < uint8_t > ( keys.count ( ) );
-	head [ 14 ] = static_cast < uint8_t > ( pages );
+	if ( format == 20 ) {
 
-	for ( int32_t i = 0; i < 9; i++ )
-		head [ static_cast < size_t > ( 19 + i ) ] = static_cast < uint8_t > ( tree_signature [ i ] );
+		head [ 4 ] = static_cast < uint8_t > ( page_size );
+		head [ 5 ] = static_cast < uint8_t > ( page_size >> 8 );
+		head [ 6 ] = 1;
+		head [ 10 ] = static_cast < uint8_t > ( keys.count ( ) );
+		head [ 14 ] = static_cast < uint8_t > ( pages );
+
+		for ( int32_t i = 0; i < 9; i++ )
+			head [ static_cast < size_t > ( 19 + i ) ] = static_cast < uint8_t > ( tree_signature [ i ] );
+
+	} else {
+
+		const char* signature = format == 15 ? early_signature : middle_signature;
+
+		head [ 2 ] = static_cast < uint8_t > ( page_size );
+		head [ 3 ] = static_cast < uint8_t > ( page_size >> 8 );
+		head [ 4 ] = 1;
+		head [ 6 ] = static_cast < uint8_t > ( keys.count ( ) );
+		head [ 10 ] = static_cast < uint8_t > ( pages );
+
+		for ( int32_t i = 0; i < 25; i++ )
+			head [ static_cast < size_t > ( 13 + i ) ] = static_cast < uint8_t > ( signature [ i ] );
+
+	}
 
 	for ( uint8_t value : head )
 		out.push ( value );
@@ -580,6 +615,344 @@ void loader::idb::test_damage ( test_log& log ) {
 
 }
 
+const uint8_t loader::idb::usercall_types [ 9 ] [ 40 ] = {
+	{ 0x0C, 0xF3, 0x07, 0x01, 0x04, 0x07, 0x02, 0x07, 0x03, 0x07, 0x80, 0x00 },
+	{ 0x0C, 0xF3, 0x05, 0x81, 0x03, 0x04, 0x32, 0x12, 0x03, 0x07, 0x07, 0x08, 0x00 },
+	{ 0x0C, 0xAF, 0x80, 0x88, 0x40, 0xF3, 0x07, 0x01, 0x04, 0x07, 0xFF, 0x21, 0x44, 0x40, 0x07, 0x01, 0x07, 0x80, 0x00 },
+	{ 0x0C, 0xE3, 0x01, 0x04, 0x07, 0x04, 0x07, 0x80, 0x07, 0x80, 0x00 },
+	{ 0x0C, 0xD3, 0x07, 0x01, 0x03, 0x07, 0x02, 0x07, 0x80, 0x00 },
+	{ 0x0C, 0xF0, 0x05, 0x01, 0x06, 0x07, 0x02, 0x0A, 0x01, 0x03, 0x3D, 0x07, 's', 'i', 'z', 'e', '_', 't', 0x09, 0x3D, 0x07, 's', 'i', 'z', 'e', '_', 't', 0x80, 0x07, 0x80, 0x00 },
+	{ 0x0C, 0xF3, 0x07, 0x07, 0x04, 0x09, 0x42, 0x07, 0x04, 0x19, 0x41, 0x00 },
+	{ 0x0C, 0xF3, 0x07, 0x06, 0x06, 0x07, 0x05, 0x07, 0x06, 0x32, 0x15, 0x32, 0x16, 0x32, 0x17, 0x00 },
+	{ 0x0C, 0xAF, 0x80, 0x88, 0x40, 0xF3, 0x07, 0x01, 0x04, 0x07, 0xFF, 0x21, 0x48, 0x40, 0x07, 0xFF, 0x21, 0x84, 0x40, 0x40, 0x07, 0xFF, 0x21, 0x4C, 0x40, 0x00 }
+};
+
+const uint32_t loader::idb::usercall_sizes [ 9 ] = { 12, 13, 19, 11, 10, 31, 12, 16, 26 };
+
+const uint8_t loader::idb::usercall_fields [ 9 ] [ 16 ] = {
+	{ 0x02, 'a', 0x02, 'b', 0x02, 'c', 0x00 },
+	{ 0x02, 'x', 0x02, 'y', 0x02, 'z', 0x00 },
+	{ 0x02, 'a', 0x02, 'b', 0x02, 'c', 0x00 },
+	{ 0x02, 'a', 0x02, 'b', 0x02, 'c', 0x00 },
+	{ 0x02, 'a', 0x02, 'b', 0x00 },
+	{ 0x01, 0x05, 'B', 'u', 'f', '1', 0x05, 'S', 'i', 'z', 'e', 0x00 },
+	{ 0x02, 'a', 0x02, 'b', 0x02, 'd', 0x00 },
+	{ 0x02, 'a', 0x02, 'b', 0x02, 'c', 0x02, 'd', 0x02, 'e', 0x00 },
+	{ 0x02, 'a', 0x02, 'b', 0x02, 'c', 0x00 }
+};
+
+const uint32_t loader::idb::usercall_field_sizes [ 9 ] = { 7, 7, 7, 7, 5, 12, 7, 11, 7 };
+
+const bool loader::idb::usercall_wide [ 9 ] = { false, false, false, false, false, true, false, false, false };
+
+const wchar_t* const loader::idb::usercall_texts [ 9 ] = {
+	L"int __usercall f@<eax>(int a@<ecx>, int b@<edx>, int c)",
+	L"__int64 __usercall f@<edx:eax>(char x@<cl>, __int16 y@<si>, int z@<edi>)",
+	L"int __usercall f@<eax>(int a@<^4.4>, int b@<eax>, int c@<^0.4>)",
+	L"void __userpurge f(int a@<ebx>, int b, int c)",
+	L"int __usercall f@<eax>(int a@<ecx>, int b, ...)",
+	L"__int64 __usercall f@<rax>(int@<ecx>, void *Buf1@<rdx>, size_t Size@<r8>, size_t, int)",
+	L"int __usercall f@<esi>(float a@<xmm1>, int b@<ebx>, double d@<xmm0>)",
+	L"int __usercall f@<ebp>(int a@<esp>, int b@<ebp>, char c@<ah>, char d@<ch>, char e@<dh>)",
+	L"int __usercall f@<eax>(int a@<^8.4>, int b@<^256.4>, int c@<^12.4>)"
+};
+
+void loader::idb::test_usercall ( test_log& log ) {
+
+	for ( int32_t i = 0; i < 9; i++ ) {
+
+		database data;
+		base::writer out;
+
+		data.wide = usercall_wide [ i ];
+
+		bool made = type_text ( data, usercall_types [ i ], usercall_sizes [ i ], usercall_fields [ i ], usercall_field_sizes [ i ], L"f", out );
+
+		log.check ( made, L"usercall type renders" );
+		log.same ( out.text ( ), usercall_texts [ i ], L"usercall prototype text" );
+
+	}
+
+	database data;
+	base::writer out;
+	const uint8_t broken [ 6 ] = { 0x0C, 0xF3, 0x07, 0xFF, 0x05, 0x00 };
+
+	log.check ( !type_text ( data, broken, 6, nullptr, 0, L"f", out ), L"unknown argument location kinds are refused" );
+
+}
+
+void loader::idb::test_prototypes ( test_log& log ) {
+
+	decompiler::c_prototype* shape = new decompiler::c_prototype ( );
+	decompiler::c_prototype* plain = new decompiler::c_prototype ( );
+	base::writer problem;
+
+	bool read = decompiler::parse_prototype ( L"__int64 __usercall sub_140007004@<rax>(int@<ecx>, void *Buf1@<rdx>, size_t Size@<r8>, size_t, int)", true, *shape, problem );
+
+	log.check ( read && shape->located && shape->count == 5 && !shape->purges, L"usercall prototype parses" );
+	log.same ( shape->name, L"sub_140007004", L"usercall name drops the location" );
+	log.check ( shape->result_place.family == 0 && shape->result_place.size == 8, L"usercall result register" );
+	log.check ( shape->places [ 0 ].family == 1 && shape->places [ 0 ].size == 4 && shape->places [ 1 ].family == 2 && shape->places [ 2 ].family == 8 && shape->places [ 2 ].size == 8, L"usercall argument registers" );
+	log.check ( !shape->places [ 3 ].given && decompiler::stack_place ( *shape, 3, true ) == 0x20 && decompiler::stack_place ( *shape, 4, true ) == 0x28, L"usercall natural stack slots on x64" );
+	log.same ( shape->types [ 1 ], L"void *", L"usercall argument type" );
+	log.same ( shape->names [ 2 ], L"Size", L"usercall argument name" );
+	log.same ( shape->places [ 2 ].text, L"r8", L"usercall location text" );
+
+	read = decompiler::parse_prototype ( L"int __usercall sub_4067D5@<eax>(void *@<ecx>, size_t Size@<edx>, void *Src, size_t)", false, *shape, problem );
+	log.check ( read && shape->count == 4 && shape->places [ 0 ].family == 1 && shape->places [ 1 ].family == 2 && decompiler::stack_place ( *shape, 2, false ) == 0 && decompiler::stack_place ( *shape, 3, false ) == 4, L"usercall on x86 with stack arguments" );
+
+	read = decompiler::parse_prototype ( L"__int64 __usercall f@<edx:eax>(char x@<cl>, __int16 y@<si>, int a@<^8.4>, float b@<xmm1>, int c@<r10d>)", true, *shape, problem );
+	log.check ( read && shape->result_place.family == 0 && shape->result_place.high == 2 && shape->places [ 0 ].family == 1 && shape->places [ 0 ].size == 1 && shape->places [ 1 ].family == 6 && shape->places [ 1 ].size == 2 && shape->places [ 2 ].stack == 8 && shape->places [ 2 ].size == 4 && shape->places [ 3 ].family == 17 && shape->places [ 4 ].family == 10 && shape->places [ 4 ].size == 4, L"register pairs, sub-registers, stack offsets and vectors" );
+
+	read = decompiler::parse_prototype ( L"void __userpurge f(int a@<ebx>, int b, int c)", false, *shape, problem );
+	log.check ( read && shape->purges && shape->result_type.empty && shape->places [ 0 ].family == 3 && decompiler::stack_place ( *shape, 2, false ) == 4, L"userpurge prototype" );
+
+	read = decompiler::parse_prototype ( L"int __usercall f@<eax>(int a@<ecx>, int b, ...)", false, *shape, problem );
+	log.check ( read && shape->variadic && shape->count == 2, L"variadic usercall" );
+
+	log.check ( !decompiler::parse_prototype ( L"int __usercall f@<eax(int a)", false, *shape, problem ), L"unclosed location is refused" );
+
+	read = decompiler::parse_prototype ( L"int __fastcall f(int count, char *text)", true, *shape, problem );
+
+	bool same = read && decompiler::parse_plain ( L"int __fastcall f(int count, char *text)", true, *plain, problem );
+
+	same = same && !shape->located && shape->count == plain->count && base::same_text ( shape->name, plain->name ) && base::same_text ( shape->types [ 1 ], plain->types [ 1 ] ) && base::same_text ( shape->names [ 0 ], plain->names [ 0 ] ) && shape->params [ 1 ].size == plain->params [ 1 ].size;
+	log.check ( same, L"prototypes without locations parse exactly as before" );
+
+	delete shape;
+	delete plain;
+
+}
+
+void loader::idb::sample_keys ( base::list < test_key >& keys, base::list < test_key >& values ) {
+
+	keys.emplace ( ).text ( "NRoot Node" );
+	values.emplace ( ).u8 ( 0x02 ).u8 ( 0 ).u8 ( 0 ).u8 ( 0xFF );
+	keys.emplace ( ).text ( "." ).be32 ( 0xFF000002u ).text ( "V" );
+	values.emplace ( ).text ( "C:\\old\\app.exe" ).u8 ( 0 );
+
+	for ( uint32_t i = 0; i < 7; i++ ) {
+
+		keys.emplace ( ).text ( "." ).be32 ( 0x401000 + i * 16 ).text ( "N" );
+		values.emplace ( ).text ( "old_name" ).u8 ( '0' + i );
+
+	}
+
+}
+
+void loader::idb::build_layout_file ( base::list < uint8_t >& out, const base::list < uint8_t >& tree_bytes, header_layout layout, char magic, uint16_t version, bool checksum ) {
+
+	out.clear ( );
+
+	for ( int32_t i = 0; i < 0x80; i++ )
+		out.push ( 0 );
+
+	out [ 0 ] = 'I';
+	out [ 1 ] = 'D';
+	out [ 2 ] = 'A';
+	out [ 3 ] = static_cast < uint8_t > ( magic );
+
+	if ( layout == header_layout::CURRENT ) {
+
+		out [ 6 ] = 0x80;
+		out [ 26 ] = 0xDD;
+		out [ 27 ] = 0xCC;
+		out [ 28 ] = 0xBB;
+		out [ 29 ] = 0xAA;
+		out [ 30 ] = static_cast < uint8_t > ( version );
+		out.push ( 0 );
+		put_le ( out, tree_bytes.size ( ), 8 );
+
+	} else {
+
+		out [ 6 ] = 0x80;
+
+		if ( layout == header_layout::EARLY ) {
+
+			out [ 26 ] = 0xDD;
+			out [ 27 ] = 0xCC;
+			out [ 28 ] = 0xBB;
+			out [ 29 ] = 0xAA;
+			out [ 30 ] = static_cast < uint8_t > ( version );
+
+		}
+
+		out.push ( 0 );
+		put_le ( out, tree_bytes.size ( ), 4 );
+
+	}
+
+	for ( uint8_t value : tree_bytes )
+		out.push ( value );
+
+	if ( checksum ) {
+
+		uint32_t check = base::crc32 ( tree_bytes.data ( ), tree_bytes.size ( ) );
+		uint32_t slot = layout == header_layout::CURRENT ? 56 : 36;
+
+		for ( uint32_t i = 0; i < 4; i++ )
+			out [ slot + i ] = static_cast < uint8_t > ( check >> ( i * 8 ) );
+
+	}
+
+}
+
+void loader::idb::test_layouts ( test_log& log ) {
+
+	base::list < test_key > keys;
+	base::list < test_key > values;
+
+	sample_keys ( keys, values );
+
+	const header_layout layouts [ 3 ] = { header_layout::UNSIGNED, header_layout::EARLY, header_layout::CURRENT };
+	const uint32_t formats [ 3 ] = { 15, 16, 20 };
+	const char magics [ 3 ] = { '0', '1', '2' };
+	const uint16_t versions [ 3 ] = { 0, 4, 6 };
+	int32_t good = 0;
+	int32_t tried = 0;
+
+	for ( int32_t l = 0; l < 3; l++ ) {
+
+		for ( int32_t f = 0; f < 3; f++ ) {
+
+			for ( int32_t m = 0; m < 2; m++ ) {
+
+				base::list < uint8_t > image;
+				base::list < uint8_t > file;
+				database data;
+				base::writer problem;
+
+				build_tree ( image, keys, values, 256, formats [ f ] );
+				build_layout_file ( file, image, layouts [ l ], magics [ m ], versions [ l ], l != 0 );
+				tried++;
+
+				bool read = read_database ( file.data ( ), file.size ( ), data, problem );
+				bool names = read && data.names.count ( ) == 7 && base::same_text ( data.names [ 6 ].text.get ( ), L"old_name6" ) && base::same_text ( data.input_path.get ( ), L"C:\\old\\app.exe" );
+				bool shape = read && data.header.layout == layouts [ l ] && data.index.format == formats [ f ] && data.header.magic [ 3 ] == magics [ m ] && ( l == 0 || ( data.header.sections [ 0 ].checked && data.header.sections [ 0 ].matches ) );
+
+				good += names && shape ? 1 : 0;
+
+			}
+
+		}
+
+	}
+
+	log.check ( good == tried, L"unsigned, early and current headers with B-tree v1.5, v1.6 and v2 and IDA0/IDA1 magic" );
+
+	base::list < uint8_t > image;
+	base::list < uint8_t > file;
+	database data;
+	base::writer problem;
+
+	build_tree ( image, keys, values, 256, 15 );
+	build_layout_file ( file, image, header_layout::UNSIGNED, '1', 0, false );
+	log.check ( is_database ( file.data ( ), file.size ( ) ) && unsigned_header ( file.data ( ), file.size ( ) ), L"unsigned header is recognized" );
+
+	file [ 0x80 + 5 + 13 + 9 ] = '9';
+	log.check ( !read_database ( file.data ( ), file.size ( ), data, problem ) && problem.size ( ) > 0, L"unknown B-tree version is refused" );
+
+}
+
+void loader::idb::test_checksums ( test_log& log ) {
+
+	base::list < test_key > keys;
+	base::list < test_key > values;
+
+	sample_keys ( keys, values );
+
+	base::list < uint8_t > image;
+	base::list < uint8_t > file;
+	database data;
+	base::writer problem;
+
+	build_tree ( image, keys, values, 256 );
+	build_layout_file ( file, image, header_layout::CURRENT, '1', 6, true );
+
+	bool read = read_database ( file.data ( ), file.size ( ), data, problem );
+	bool quiet = true;
+
+	for ( const base::text& note : data.notes )
+		quiet = quiet && !base::contains_folded ( note.get ( ), L"CRC-32" );
+
+	log.check ( read && data.header.sections [ 0 ].checked && data.header.sections [ 0 ].matches && quiet, L"section CRC-32 verifies" );
+
+	file [ 56 ] ^= 0x5A;
+	read = read_database ( file.data ( ), file.size ( ), data, problem );
+
+	bool warned = false;
+
+	for ( const base::text& note : data.notes )
+		warned = warned || base::contains_folded ( note.get ( ), L"CRC-32" );
+
+	log.check ( read && data.header.sections [ 0 ].checked && !data.header.sections [ 0 ].matches && warned, L"section CRC-32 mismatch is a warning, not a failure" );
+
+	const uint8_t sample [ 9 ] = { '1', '2', '3', '4', '5', '6', '7', '8', '9' };
+
+	log.check ( base::crc32 ( sample, 9 ) == 0xCBF43926u, L"CRC-32 check value" );
+
+}
+
+void loader::idb::test_extras ( test_log& log ) {
+
+	base::list < test_key > keys;
+	base::list < test_key > values;
+	uint32_t funcs = 0xFF000010u;
+	uint32_t start = 0x401000u;
+
+	keys.emplace ( ).text ( "N$ funcs" );
+	values.emplace ( ).u8 ( 0x10 ).u8 ( 0 ).u8 ( 0 ).u8 ( 0xFF );
+	keys.emplace ( ).text ( "." ).be32 ( funcs ).text ( "S" ).be32 ( start );
+	values.emplace ( ).u8 ( 0xC0 ).u8 ( 0x40 ).u8 ( 0x10 ).u8 ( 0x00 ).u8 ( 0x20 ).u8 ( 0x00 );
+	keys.emplace ( ).text ( "." ).be32 ( funcs ).text ( "S" ).be32 ( start + 0x66 );
+	values.emplace ( ).u8 ( 0xC0 ).u8 ( 0x40 ).u8 ( 0x10 ).u8 ( 0x66 ).u8 ( 0x06 ).u8 ( 0xFF ).u8 ( 0x80 ).u8 ( 0x00 ).u8 ( 0x42 ).u8 ( 0x00 );
+	keys.emplace ( ).text ( "." ).be32 ( start ).text ( "S" ).be32 ( 0 );
+	values.emplace ( ).text ( "user note" ).u8 ( 0 );
+	keys.emplace ( ).text ( "." ).be32 ( start + 4 ).text ( "S" ).be32 ( 0 );
+	values.emplace ( ).text ( "hWnd" ).u8 ( 0 );
+	keys.emplace ( ).text ( "." ).be32 ( start + 4 ).text ( "A" ).be32 ( 8 );
+	values.emplace ( ).u8 ( 0x00 ).u8 ( 0x80 ).u8 ( 0x00 ).u8 ( 0x00 );
+	keys.emplace ( ).text ( "." ).be32 ( start + 8 ).text ( "S" ).be32 ( 1000 );
+	values.emplace ( ).text ( "anterior one" ).u8 ( 0 );
+	keys.emplace ( ).text ( "." ).be32 ( start + 8 ).text ( "S" ).be32 ( 1001 );
+	values.emplace ( ).u8 ( 0 );
+	keys.emplace ( ).text ( "." ).be32 ( start + 8 ).text ( "S" ).be32 ( 2000 );
+	values.emplace ( ).text ( "posterior one" ).u8 ( 0 );
+
+	base::list < uint8_t > image;
+	base::list < uint8_t > file;
+	database data;
+	base::writer problem;
+
+	build_tree ( image, keys, values, 256 );
+	build_file ( file, image, false );
+
+	bool read = read_database ( file.data ( ), file.size ( ), data, problem );
+
+	log.check ( read && data.functions.count ( ) == 1 && data.tails.count ( ) == 1 && data.tails [ 0 ].start == start + 0x66 && data.tails [ 0 ].end == start + 0x6C && data.tails [ 0 ].owner == start + 0x24, L"function tail with its owner" );
+	log.check ( read && data.comments.count ( ) == 2 && !data.comments [ 0 ].automatic && data.comments [ 1 ].automatic, L"type comments flagged automatic by AFL_TILCMT" );
+	log.check ( read && data.extra.count ( ) == 3 && !data.extra [ 0 ].posterior && data.extra [ 0 ].line == 0 && data.extra [ 1 ].line == 1 && data.extra [ 1 ].text.empty ( ) && data.extra [ 2 ].posterior, L"anterior and posterior extra lines" );
+	log.same ( read && data.extra.count ( ) ? data.extra [ 0 ].text.get ( ) : L"", L"anterior one", L"extra line text" );
+
+}
+
+void loader::idb::test_member_types ( test_log& log ) {
+
+	base::writer out;
+	const uint32_t flags [ 9 ] = { 0x00000400u, 0x10000400u, 0x20000400u, 0x30000400u, 0x40000400u, 0x70000400u, 0x80000400u, 0x90000400u, 0x10000400u };
+	const uint64_t sizes [ 9 ] = { 3, 2, 4, 8, 10, 16, 4, 8, 8 };
+	const wchar_t* const wanted [ 9 ] = { L"char[3]", L"__int16", L"int", L"__int64", L"_TBYTE", L"__int128", L"float", L"double", L"__int16[4]" };
+
+	for ( int32_t i = 0; i < 9; i++ ) {
+
+		out.clear ( );
+		flag_type ( flags [ i ], sizes [ i ], out );
+		log.same ( out.text ( ), wanted [ i ], L"member type from flags" );
+
+	}
+
+}
+
 int32_t loader::idb::self_test ( wchar_t* report, int32_t room ) {
 
 	test_log log;
@@ -596,6 +969,12 @@ int32_t loader::idb::self_test ( wchar_t* report, int32_t room ) {
 	test_netnodes ( log, true );
 	test_types ( log );
 	test_damage ( log );
+	test_usercall ( log );
+	test_prototypes ( log );
+	test_layouts ( log );
+	test_checksums ( log );
+	test_extras ( log );
+	test_member_types ( log );
 
 	base::writer line;
 

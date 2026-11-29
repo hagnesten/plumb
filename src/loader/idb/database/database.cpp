@@ -8,6 +8,7 @@
 #include "loader/idb/segments/segments.h"
 #include "loader/idb/structs/structs.h"
 #include "loader/idb/netnode/netnode.h"
+#include "loader/idb/types/types.h"
 #include "platform/files/files.h"
 
 bool loader::idb::read_parts ( database& out, const uint8_t* index, uint64_t index_size, const uint8_t* flags, uint64_t flags_size, const uint8_t* types, uint64_t types_size, base::writer& problem ) {
@@ -46,6 +47,7 @@ bool loader::idb::read_parts ( database& out, const uint8_t* index, uint64_t ind
 	read_segments ( out );
 	read_structs ( out );
 	read_enums ( out );
+	describe_locals ( out );
 
 	return true;
 
@@ -59,6 +61,7 @@ bool loader::idb::read_database ( const uint8_t* data, uint64_t size, database& 
 		return false;
 
 	out.wide = out.header.wide;
+	checksum_notes ( out.header, out.notes );
 
 	base::list < uint8_t > index;
 	base::list < uint8_t > flags;

@@ -8,6 +8,10 @@ const uint32_t loader::idb::section_slots [ 6 ] = { 6, 14, 32, 40, 48, 76 };
 
 const uint32_t loader::idb::checksum_slots [ 6 ] = { 56, 60, 64, 68, 72, 84 };
 
+const uint32_t loader::idb::early_section_slots [ 6 ] = { 6, 10, 14, 18, 22, 56 };
+
+const uint32_t loader::idb::early_checksum_slots [ 6 ] = { 36, 40, 44, 48, 52, 60 };
+
 const wchar_t* const loader::idb::section_titles [ 6 ] = { L"ID0", L"ID1", L"NAM", L"SEG", L"TIL", L"ID2" };
 
 bool loader::idb::is_database ( const uint8_t* data, uint64_t size ) {
@@ -31,7 +35,7 @@ bool loader::idb::is_database_file ( const wchar_t* path ) {
 
 	platform::close ( handle );
 
-	if ( got == static_cast < int64_t > ( sizeof ( head ) ) && is_database ( head, sizeof ( head ) ) && little ( head + 26, 4 ) == 0xAABBCCDDull )
+	if ( got == static_cast < int64_t > ( sizeof ( head ) ) && is_database ( head, sizeof ( head ) ) && ( little ( head + 26, 4 ) == 0xAABBCCDDull || unsigned_header ( head, sizeof ( head ) ) ) )
 		return true;
 
 	return is_unpacked_file ( path );
@@ -53,7 +57,30 @@ bool loader::idb::is_unpacked_file ( const wchar_t* path ) {
 
 	platform::close ( handle );
 
-	return got == static_cast < int64_t > ( sizeof ( head ) ) && memcmp ( head + 19, "B-tree v2", 9 ) == 0;
+	return got == static_cast < int64_t > ( sizeof ( head ) ) && ( memcmp ( head + 19, "B-tree v2", 9 ) == 0 || memcmp ( head + 13, "B-tree v 1.", 11 ) == 0 );
+
+}
+
+bool loader::idb::unsigned_header ( const uint8_t* data, uint64_t size ) {
+
+	if ( !data || size < 26 || little ( data + 26, 4 ) == 0xAABBCCDDull )
+		return false;
+
+	uint64_t first = little ( data + 6, 4 );
+
+	if ( first < 26 )
+		return false;
+
+	for ( int32_t i = 1; i < 5; i++ ) {
+
+		uint64_t offset = little ( data + 6 + i * 4, 4 );
+
+		if ( offset && offset < 26 )
+			return false;
+
+	}
+
+	return true;
 
 }
 
@@ -61,7 +88,7 @@ bool loader::idb::read_header ( const uint8_t* data, uint64_t size, file_header&
 
 	out = file_header ( );
 
-	if ( !is_database ( data, size ) || size < 96 ) {
+	if ( !is_database ( data, size ) || size < 64 ) {
 
 		problem.add ( L"This isn't an IDA database (no IDA0, IDA1 or IDA2 signature)." );
 
@@ -73,35 +100,52 @@ bool loader::idb::read_header ( const uint8_t* data, uint64_t size, file_header&
 		out.magic [ i ] = static_cast < char > ( data [ i ] );
 
 	out.wide = data [ 3 ] == '2';
-	out.version = static_cast < uint16_t > ( little ( data + 30, 2 ) );
 
-	if ( little ( data + 26, 4 ) != 0xAABBCCDDull ) {
+	bool signed_header = little ( data + 26, 4 ) == 0xAABBCCDDull;
 
-		problem.add ( L"The database header has no 0xAABBCCDD signature, so it is from an IDA version older than 6.0." );
+	if ( !signed_header && !unsigned_header ( data, size ) ) {
+
+		problem.add ( L"The database header has neither the 0xAABBCCDD signature nor a usable unsigned section table." );
+
+		return false;
+
+	}
+
+	out.version = signed_header ? static_cast < uint16_t > ( little ( data + 30, 2 ) ) : 0;
+	out.layout = !signed_header ? header_layout::UNSIGNED : ( out.version < 5 ? header_layout::EARLY : header_layout::CURRENT );
+
+	if ( out.layout == header_layout::CURRENT && size < 96 ) {
+
+		problem.add ( L"The database header is cut short." );
 
 		return false;
 
 	}
 
-	if ( out.version < 6 ) {
-
-		problem.add ( L"The database uses header version " ).number ( out.version ).add ( L"; Plumb reads version 6 and later (IDA 6.x to 8.x)." );
-
-		return false;
-
-	}
+	bool current = out.layout == header_layout::CURRENT;
+	uint32_t width = current ? 8u : 4u;
+	uint32_t head = current ? 9u : 5u;
 
 	for ( int32_t i = 0; i < 6; i++ ) {
 
 		section_entry& entry = out.sections [ i ];
 
-		entry.offset = little ( data + section_slots [ i ], 8 );
-		entry.checksum = static_cast < uint32_t > ( little ( data + checksum_slots [ i ], 4 ) );
+		entry.head = head;
+
+		if ( out.layout == header_layout::UNSIGNED && i == 5 )
+			continue;
+
+		entry.offset = little ( data + ( current ? section_slots [ i ] : early_section_slots [ i ] ), width );
+
+		if ( out.layout == header_layout::CURRENT )
+			entry.checksum = static_cast < uint32_t > ( little ( data + checksum_slots [ i ], 4 ) );
+		else if ( out.layout == header_layout::EARLY )
+			entry.checksum = static_cast < uint32_t > ( little ( data + early_checksum_slots [ i ], i == 5 && out.version == 1 ? 2 : 4 ) );
 
 		if ( !entry.offset )
 			continue;
 
-		if ( entry.offset + 9 > size ) {
+		if ( entry.offset + head > size ) {
 
 			problem.add ( L"The " ).add ( section_titles [ i ] ).add ( L" section starts past the end of the file." );
 
@@ -110,9 +154,9 @@ bool loader::idb::read_header ( const uint8_t* data, uint64_t size, file_header&
 		}
 
 		entry.method = data [ entry.offset ];
-		entry.stored = little ( data + entry.offset + 1, 8 );
+		entry.stored = little ( data + entry.offset + 1, head - 1 );
 
-		if ( entry.stored > size - entry.offset - 9 ) {
+		if ( entry.stored > size - entry.offset - head ) {
 
 			problem.add ( L"The " ).add ( section_titles [ i ] ).add ( L" section is cut short; the database file looks truncated." );
 
@@ -122,6 +166,16 @@ bool loader::idb::read_header ( const uint8_t* data, uint64_t size, file_header&
 
 		entry.present = true;
 		entry.size = entry.stored;
+
+		if ( out.layout != header_layout::UNSIGNED && entry.checksum ) {
+
+			uint32_t computed = base::crc32 ( data + entry.offset + head, entry.stored );
+
+			entry.checked = true;
+			entry.computed = computed;
+			entry.matches = i == 5 && out.version == 1 ? ( computed & 0xFFFF ) == entry.checksum : computed == entry.checksum;
+
+		}
 
 	}
 
@@ -134,6 +188,24 @@ bool loader::idb::read_header ( const uint8_t* data, uint64_t size, file_header&
 	}
 
 	return true;
+
+}
+
+void loader::idb::checksum_notes ( const file_header& header, base::list < base::text >& notes ) {
+
+	for ( int32_t i = 0; i < 6; i++ ) {
+
+		const section_entry& entry = header.sections [ i ];
+
+		if ( !entry.checked || entry.matches )
+			continue;
+
+		base::writer line;
+
+		line.add ( L"Warning: the " ).add ( section_titles [ i ] ).add ( L" section's CRC-32 is " ).hex ( entry.computed, 8 ).add ( L" but the header stores " ).hex ( entry.checksum, 8 ).add ( L"; the database may be damaged." );
+		notes.emplace ( ).set ( line.text ( ) );
+
+	}
 
 }
 
@@ -171,10 +243,10 @@ bool loader::idb::read_section ( const uint8_t* data, uint64_t size, section_ent
 
 	out.clear ( );
 
-	if ( !entry.present || entry.offset + 9 + entry.stored > size )
+	if ( !entry.present || entry.offset + entry.head + entry.stored > size )
 		return false;
 
-	const uint8_t* body = data + entry.offset + 9;
+	const uint8_t* body = data + entry.offset + entry.head;
 
 	if ( !entry.method ) {
 

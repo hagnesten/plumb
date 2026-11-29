@@ -26,6 +26,33 @@ namespace loader::idb {
 
 	};
 
+	struct typedef_width {
+
+		const wchar_t* name;
+		uint8_t size;
+
+	};
+
+	extern const wchar_t* const byte_registers [ 8 ];
+
+	extern const wchar_t* const word_registers [ 8 ];
+
+	extern const wchar_t* const half_registers [ 8 ];
+
+	extern const wchar_t* const segment_registers [ 6 ];
+
+	extern const typedef_width standard_widths [ 61 ];
+
+	bool register_text ( uint32_t reg, uint64_t size, bool wide, base::writer& out );
+
+	bool location_text ( const database& data, type_cursor& in, uint64_t size, bool explicit_stack, base::writer& out );
+
+	const local_type* local_type_at ( const database& data, uint32_t ordinal );
+
+	uint64_t named_size ( const database& data, const wchar_t* name, int32_t depth );
+
+	uint64_t type_size ( const database& data, type_cursor& in, int32_t depth );
+
 	const wchar_t* simple_type ( uint8_t value, bool wide );
 
 	const wchar_t* calling_name ( uint8_t convention );
@@ -45,5 +72,7 @@ namespace loader::idb {
 	bool type_text ( const database& data, const uint8_t* type, uint32_t size, const uint8_t* fields, uint32_t fields_size, const wchar_t* name, base::writer& out );
 
 	bool flag_type ( uint32_t flags, uint64_t size, base::writer& out );
+
+	void describe_locals ( database& data );
 
 }

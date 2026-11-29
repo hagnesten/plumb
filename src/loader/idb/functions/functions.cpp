@@ -36,7 +36,18 @@ void loader::idb::read_functions ( database& data ) {
 
 		if ( flags & function_tail ) {
 
+			uint64_t back = in.ea ( data.wide );
+
 			tails++;
+
+			if ( in.failed )
+				continue;
+
+			tail_entry& item = data.tails.emplace ( );
+
+			item.start = start;
+			item.end = start + size;
+			item.owner = data.wide ? start - back : static_cast < uint32_t > ( start - back );
 
 			continue;
 
@@ -71,8 +82,8 @@ void loader::idb::read_functions ( database& data ) {
 
 	base::sort ( data.function_comments.data ( ), data.function_comments.count ( ), [ ] ( const comment_entry& a, const comment_entry& b ) { return a.address < b.address || ( a.address == b.address && !a.repeatable && b.repeatable ); } );
 
-	if ( tails )
-		data.notes.emplace ( ).set ( base::writer ( ).number ( tails ).add ( L" function tail chunks were skipped; Plumb finds chunk bounds itself." ).text ( ) );
+	if ( tails != data.tails.count ( ) )
+		data.notes.emplace ( ).set ( base::writer ( ).number ( tails - data.tails.count ( ) ).add ( L" function tail chunks had no readable owner." ).text ( ) );
 
 }
 

@@ -29,6 +29,7 @@ namespace loader::idb {
 		base::list < uint8_t > bytes;
 		uint32_t count = 0;
 		uint32_t top = 0;
+		bool narrow = false;
 
 		void open ( uint32_t size, uint32_t first );
 
@@ -67,9 +68,39 @@ namespace loader::idb {
 
 	void put_le ( base::list < uint8_t >& out, uint64_t value, uint32_t width );
 
+	extern const uint8_t usercall_types [ 9 ] [ 40 ];
+
+	extern const uint32_t usercall_sizes [ 9 ];
+
+	extern const uint8_t usercall_fields [ 9 ] [ 16 ];
+
+	extern const uint32_t usercall_field_sizes [ 9 ];
+
+	extern const bool usercall_wide [ 9 ];
+
+	extern const wchar_t* const usercall_texts [ 9 ];
+
 	void build_tree ( base::list < uint8_t >& out, const base::list < test_key >& keys, const base::list < test_key >& values, uint32_t page_size );
 
+	void build_tree ( base::list < uint8_t >& out, const base::list < test_key >& keys, const base::list < test_key >& values, uint32_t page_size, uint32_t format );
+
 	void build_file ( base::list < uint8_t >& out, const base::list < uint8_t >& tree_bytes, bool compress );
+
+	void build_layout_file ( base::list < uint8_t >& out, const base::list < uint8_t >& tree_bytes, header_layout layout, char magic, uint16_t version, bool checksum );
+
+	void sample_keys ( base::list < test_key >& keys, base::list < test_key >& values );
+
+	void test_usercall ( test_log& log );
+
+	void test_prototypes ( test_log& log );
+
+	void test_layouts ( test_log& log );
+
+	void test_checksums ( test_log& log );
+
+	void test_extras ( test_log& log );
+
+	void test_member_types ( test_log& log );
 
 	void test_packed ( test_log& log );
 

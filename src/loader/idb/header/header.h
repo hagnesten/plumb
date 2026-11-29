@@ -13,7 +13,15 @@ namespace loader::idb {
 
 	extern const wchar_t* const section_titles [ 6 ];
 
+	extern const uint32_t early_section_slots [ 6 ];
+
+	extern const uint32_t early_checksum_slots [ 6 ];
+
 	bool is_database ( const uint8_t* data, uint64_t size );
+
+	bool unsigned_header ( const uint8_t* data, uint64_t size );
+
+	void checksum_notes ( const file_header& header, base::list < base::text >& notes );
 
 	bool is_database_file ( const wchar_t* path );
 

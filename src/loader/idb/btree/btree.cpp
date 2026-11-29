@@ -4,6 +4,10 @@
 
 const char loader::idb::tree_signature [ 10 ] = "B-tree v2";
 
+const char loader::idb::early_signature [ 26 ] = "B-tree v 1.5 (C) Pol 1990";
+
+const char loader::idb::middle_signature [ 26 ] = "B-tree v 1.6 (C) Pol 1990";
+
 bool loader::idb::read_tree ( const uint8_t* data, uint64_t size, tree& out, base::writer& problem ) {
 
 	out = tree ( );
@@ -17,24 +21,39 @@ bool loader::idb::read_tree ( const uint8_t* data, uint64_t size, tree& out, bas
 	}
 
 	bool signed_v2 = memcmp ( data + 19, tree_signature, 9 ) == 0;
+	bool signed_15 = memcmp ( data + 13, early_signature, 12 ) == 0;
+	bool signed_16 = memcmp ( data + 13, middle_signature, 12 ) == 0;
 
-	if ( !signed_v2 ) {
+	if ( !signed_v2 && !signed_15 && !signed_16 ) {
 
 		bool old = false;
 
 		for ( uint32_t i = 0; i + 8 < 64 && !old; i++ )
 			old = memcmp ( data + i, "B-tree v", 8 ) == 0;
 
-		problem.add ( old ? L"The ID0 B-tree uses the pre-6.0 layout (B-tree v1.x), which Plumb doesn't read." : L"The ID0 section has no B-tree v2 signature." );
+		problem.add ( old ? L"The ID0 B-tree has a version signature Plumb doesn't know (it reads v1.5, v1.6 and v2)." : L"The ID0 section has no B-tree signature." );
 
 		return false;
 
 	}
 
-	out.page_size = static_cast < uint32_t > ( little ( data + 4, 2 ) );
-	out.root = static_cast < uint32_t > ( little ( data + 6, 4 ) );
-	out.declared = static_cast < uint32_t > ( little ( data + 10, 4 ) );
-	out.pages = static_cast < uint32_t > ( little ( data + 14, 4 ) );
+	if ( signed_v2 ) {
+
+		out.format = 20;
+		out.page_size = static_cast < uint32_t > ( little ( data + 4, 2 ) );
+		out.root = static_cast < uint32_t > ( little ( data + 6, 4 ) );
+		out.declared = static_cast < uint32_t > ( little ( data + 10, 4 ) );
+		out.pages = static_cast < uint32_t > ( little ( data + 14, 4 ) );
+
+	} else {
+
+		out.format = signed_15 ? 15 : 16;
+		out.page_size = static_cast < uint32_t > ( little ( data + 2, 2 ) );
+		out.root = static_cast < uint32_t > ( little ( data + 4, 2 ) );
+		out.declared = static_cast < uint32_t > ( little ( data + 6, 4 ) );
+		out.pages = static_cast < uint32_t > ( little ( data + 10, 2 ) );
+
+	}
 
 	if ( out.page_size < 64 || out.page_size > 0x10000 || size % out.page_size ) {
 
@@ -152,10 +171,13 @@ bool loader::idb::read_tree_page ( const uint8_t* data, uint64_t size, tree& out
 	out.visited++;
 
 	const uint8_t* at = data + static_cast < uint64_t > ( page ) * out.page_size;
-	uint32_t first = static_cast < uint32_t > ( little ( at, 4 ) );
-	uint32_t count = static_cast < uint32_t > ( little ( at + 4, 2 ) );
+	bool narrow = out.format == 15;
+	uint32_t top = narrow ? 4u : 6u;
+	uint32_t step = narrow ? 4u : 6u;
+	uint32_t first = static_cast < uint32_t > ( little ( at, narrow ? 2 : 4 ) );
+	uint32_t count = static_cast < uint32_t > ( little ( at + ( narrow ? 2 : 4 ), 2 ) );
 
-	if ( 6 + count * 6 > out.page_size ) {
+	if ( top + count * step > out.page_size ) {
 
 		problem.add ( L"ID0 page " ).number ( page ).add ( L" claims more entries than fit in it." );
 
@@ -169,9 +191,9 @@ bool loader::idb::read_tree_page ( const uint8_t* data, uint64_t size, tree& out
 
 		for ( uint32_t i = 0; i < count; i++ ) {
 
-			const uint8_t* entry = at + 6 + i * 6;
-			uint32_t indent = static_cast < uint32_t > ( little ( entry, 2 ) );
-			uint32_t offset = static_cast < uint32_t > ( little ( entry + 4, 2 ) );
+			const uint8_t* entry = at + top + i * step;
+			uint32_t indent = static_cast < uint32_t > ( narrow ? entry [ 0 ] : little ( entry, 2 ) );
+			uint32_t offset = static_cast < uint32_t > ( little ( entry + step - 2, 2 ) );
 
 			if ( !add_record ( out, at, out.page_size, offset, previous, indent ) ) {
 
@@ -194,9 +216,9 @@ bool loader::idb::read_tree_page ( const uint8_t* data, uint64_t size, tree& out
 
 	for ( uint32_t i = 0; i < count; i++ ) {
 
-		const uint8_t* entry = at + 6 + i * 6;
-		uint32_t child = static_cast < uint32_t > ( little ( entry, 4 ) );
-		uint32_t offset = static_cast < uint32_t > ( little ( entry + 4, 2 ) );
+		const uint8_t* entry = at + top + i * step;
+		uint32_t child = static_cast < uint32_t > ( little ( entry, narrow ? 2 : 4 ) );
+		uint32_t offset = static_cast < uint32_t > ( little ( entry + step - 2, 2 ) );
 
 		if ( !add_record ( out, at, out.page_size, offset, -1, 0 ) ) {
 

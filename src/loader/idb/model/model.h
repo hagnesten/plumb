@@ -24,8 +24,20 @@ namespace loader::idb {
 		uint64_t stored = 0;
 		uint64_t size = 0;
 		uint32_t checksum = 0;
+		uint32_t computed = 0;
+		uint32_t head = 9;
 		uint8_t method = 0;
 		bool present = false;
+		bool checked = false;
+		bool matches = false;
+
+	};
+
+	enum class header_layout : int32_t {
+
+		UNSIGNED,
+		EARLY,
+		CURRENT,
 
 	};
 
@@ -34,6 +46,7 @@ namespace loader::idb {
 		char magic [ 5 ] = { };
 		uint16_t version = 0;
 		bool wide = false;
+		header_layout layout = header_layout::CURRENT;
 		section_entry sections [ 6 ];
 
 	};
@@ -56,6 +69,7 @@ namespace loader::idb {
 		uint32_t pages = 0;
 		uint32_t declared = 0;
 		uint32_t visited = 0;
+		uint32_t format = 20;
 		bool sorted = true;
 
 	};
@@ -88,6 +102,24 @@ namespace loader::idb {
 		uint64_t address = 0;
 		base::text text;
 		bool repeatable = false;
+		bool automatic = false;
+
+	};
+
+	struct extra_line {
+
+		uint64_t address = 0;
+		uint32_t line = 0;
+		bool posterior = false;
+		base::text text;
+
+	};
+
+	struct tail_entry {
+
+		uint64_t start = 0;
+		uint64_t end = 0;
+		uint64_t owner = 0;
 
 	};
 
@@ -153,6 +185,7 @@ namespace loader::idb {
 	struct enum_member {
 
 		uint64_t value = 0;
+		uint64_t mask = 0;
 		base::text name;
 
 	};
@@ -160,7 +193,11 @@ namespace loader::idb {
 	struct enum_entry {
 
 		uint64_t node = 0;
+		uint32_t width = 0;
+		bool bitfield = false;
+		bool from_library = false;
 		base::text name;
+		base::text comment;
 		base::list < enum_member > members;
 
 	};
@@ -169,6 +206,9 @@ namespace loader::idb {
 
 		uint32_t ordinal = 0;
 		base::text name;
+		base::text declaration;
+		base::list < uint8_t > type;
+		base::list < uint8_t > fields;
 
 	};
 
@@ -183,6 +223,7 @@ namespace loader::idb {
 		uint64_t root = 0;
 		base::text input_path;
 		base::text version;
+		base::text processor;
 		uint8_t md5 [ 16 ] = { };
 		uint8_t sha256 [ 32 ] = { };
 		bool has_md5 = false;
@@ -195,8 +236,10 @@ namespace loader::idb {
 		base::list < name_entry > names;
 		base::list < comment_entry > comments;
 		base::list < comment_entry > function_comments;
+		base::list < extra_line > extra;
 		base::list < typed_entry > typed;
 		base::list < function_entry > functions;
+		base::list < tail_entry > tails;
 		base::list < segment_entry > segments;
 		base::list < prototype_entry > prototypes;
 		base::list < struct_entry > structs;

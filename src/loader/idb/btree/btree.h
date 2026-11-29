@@ -9,6 +9,10 @@ namespace loader::idb {
 
 	extern const char tree_signature [ 10 ];
 
+	extern const char early_signature [ 26 ];
+
+	extern const char middle_signature [ 26 ];
+
 	bool read_tree ( const uint8_t* data, uint64_t size, tree& out, base::writer& problem );
 
 	bool read_tree_page ( const uint8_t* data, uint64_t size, tree& out, base::list < uint8_t >& seen, uint32_t page, int32_t depth, base::writer& problem );

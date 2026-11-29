@@ -11,6 +11,14 @@ uint64_t loader::idb::negative_index ( const database& data, uint32_t back ) {
 
 }
 
+uint64_t loader::idb::address_flags ( const database& data, uint64_t address ) {
+
+	int32_t found = node_value ( data, address, 'A', 8 );
+
+	return found >= 0 ? record_number ( data, found ) : 0;
+
+}
+
 void loader::idb::read_root ( database& data ) {
 
 	uint64_t root = 0;
@@ -26,6 +34,32 @@ void loader::idb::read_root ( database& data ) {
 	data.root = root;
 	record_text ( data, node_value ( data, root, 'V' ), data.input_path );
 	record_text ( data, node_value ( data, root, 'S', root_version ), data.version );
+
+	int32_t info = node_value ( data, root, 'S', root_info );
+
+	if ( info >= 0 ) {
+
+		const uint8_t* bytes = record_value ( data.index, info );
+		uint32_t size = record_size ( data, info );
+
+		for ( uint32_t at = 3; at + 1 < size && data.processor.empty ( ); at++ ) {
+
+			uint32_t length = bytes [ at ];
+
+			if ( length < 2 || length > 16 || at + length >= size )
+				continue;
+
+			bool name = true;
+
+			for ( uint32_t k = 1; k <= length && name; k++ )
+				name = ( bytes [ at + k ] >= 'a' && bytes [ at + k ] <= 'z' ) || ( bytes [ at + k ] >= '0' && bytes [ at + k ] <= '9' );
+
+			if ( name )
+				utf8_text ( bytes + at + 1, length, data.processor );
+
+		}
+
+	}
 
 	int32_t md5 = node_value ( data, root, 'S', root_md5 );
 
@@ -103,11 +137,22 @@ void loader::idb::read_addresses ( database& data ) {
 
 			entry.address = node;
 			entry.repeatable = item == 1;
+			entry.automatic = ( address_flags ( data, node ) & type_comment_flag ) != 0;
 			data.comments.push ( base::move ( entry ) );
 
 		} else if ( item >= 1000 && item < 3000 ) {
 
 			data.extra_lines++;
+
+			extra_line entry;
+
+			if ( !record_text ( data, i, entry.text ) && record_size ( data, i ) > 1 )
+				continue;
+
+			entry.address = node;
+			entry.posterior = item >= 2000;
+			entry.line = static_cast < uint32_t > ( item - ( entry.posterior ? 2000 : 1000 ) );
+			data.extra.push ( base::move ( entry ) );
 
 		} else if ( item == type_slot ) {
 
