@@ -7,24 +7,20 @@
 #include "platform/keys/keys.h"
 #include "base/strings/strings.h"
 
-namespace {
+const wchar_t* const ui::memory_kind_names [ 6 ] = { L"hex", L"int32", L"float", L"double", L"pointer", L"text" };
 
-	const wchar_t* const kind_names [ 6 ] = { L"hex", L"int32", L"float", L"double", L"pointer", L"text" };
+const wchar_t* ui::memory_leaf_name ( const wchar_t* path ) {
 
-	const wchar_t* leaf_name ( const wchar_t* path ) {
+	const wchar_t* leaf = path;
 
-		const wchar_t* leaf = path;
+	for ( const wchar_t* p = path; *p; p++ ) {
 
-		for ( const wchar_t* p = path; *p; p++ ) {
-
-			if ( *p == L'/' || *p == L'\\' )
-				leaf = p + 1;
-
-		}
-
-		return leaf;
+		if ( *p == L'/' || *p == L'\\' )
+			leaf = p + 1;
 
 	}
+
+	return leaf;
 
 }
 
@@ -182,7 +178,7 @@ void ui::app::describe_pointer ( uint64_t value, base::writer& out ) const {
 
 		if ( value >= item.base && value < item.base + item.size ) {
 
-			out.add ( leaf_name ( item.path ) ).add ( L"+" ).hex ( value - item.base );
+			out.add ( memory_leaf_name ( item.path ) ).add ( L"+" ).hex ( value - item.base );
 
 			return;
 
@@ -613,7 +609,7 @@ void ui::app::draw_memory ( math::rect area ) {
 			c.text ( note.text ( ), render::font::MONO, math::vec2 ( x_note, cy ), ink ( note.text ( ) [ 0 ] == L'"' || note.text ( ) [ 0 ] == L'L' ? tone::STRING : tone::FUNCTION ), render::align::LEFT, area.right ( ) - x_note - 70.0f );
 
 		if ( kind != memory_kind::HEX )
-			c.text ( kind_names [ static_cast < int32_t > ( kind ) ], render::font::SMALL, math::vec2 ( area.right ( ) - 16.0f, cy ), ink ( tone::INK_FAINT ), render::align::RIGHT );
+			c.text ( memory_kind_names [ static_cast < int32_t > ( kind ) ], render::font::SMALL, math::vec2 ( area.right ( ) - 16.0f, cy ), ink ( tone::INK_FAINT ), render::align::RIGHT );
 
 	}
 

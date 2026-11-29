@@ -3,80 +3,69 @@
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 
-namespace {
+bool loader::go_known_magic ( uint32_t value ) {
 
-	constexpr uint32_t go_12 = 0xFFFFFFFBu;
-	constexpr uint32_t go_116 = 0xFFFFFFFAu;
-	constexpr uint32_t go_118 = 0xFFFFFFF0u;
-	constexpr uint32_t go_120 = 0xFFFFFFF1u;
+	return value == go_12 || value == go_116 || value == go_118 || value == go_120;
 
-	bool known_magic ( uint32_t value ) {
+}
 
-		return value == go_12 || value == go_116 || value == go_118 || value == go_120;
+bool loader::go_plausible ( const binary& file, uint64_t offset ) {
 
-	}
+	if ( offset + 16 > file.size )
+		return false;
 
-	bool plausible ( const loader::binary& file, uint64_t offset ) {
+	const uint8_t* at = file.data + offset;
+	uint32_t magic = at [ 0 ] | ( at [ 1 ] << 8 ) | ( at [ 2 ] << 16 ) | ( static_cast < uint32_t > ( at [ 3 ] ) << 24 );
 
-		if ( offset + 16 > file.size )
+	return go_known_magic ( magic ) && at [ 4 ] == 0 && at [ 5 ] == 0 && ( at [ 6 ] == 1 || at [ 6 ] == 2 || at [ 6 ] == 4 ) && ( at [ 7 ] == 4 || at [ 7 ] == 8 );
+
+}
+
+uint64_t loader::go_word ( const go_reader_view& view, uint64_t at ) {
+
+	uint64_t place = view.start + at;
+
+	if ( place + view.pointer > view.limit )
+		return 0;
+
+	return view.pointer == 8 ? view.file->read64 ( place ) : view.file->read32 ( place );
+
+}
+
+uint32_t loader::go_u32 ( const go_reader_view& view, uint64_t at ) {
+
+	uint64_t place = view.start + at;
+
+	return place + 4 <= view.limit ? view.file->read32 ( place ) : 0;
+
+}
+
+bool loader::go_name_at ( const go_reader_view& view, uint64_t at, wchar_t* out, int32_t room ) {
+
+	uint64_t place = view.start + at;
+	int32_t length = 0;
+
+	if ( place >= view.limit )
+		return false;
+
+	while ( place + static_cast < uint64_t > ( length ) < view.limit && length < room - 1 ) {
+
+		uint8_t c = view.file->data [ place + static_cast < uint64_t > ( length ) ];
+
+		if ( !c )
+			break;
+
+		if ( c < 0x20 || c > 0x7E )
 			return false;
 
-		const uint8_t* at = file.data + offset;
-		uint32_t magic = at [ 0 ] | ( at [ 1 ] << 8 ) | ( at [ 2 ] << 16 ) | ( static_cast < uint32_t > ( at [ 3 ] ) << 24 );
-
-		return known_magic ( magic ) && at [ 4 ] == 0 && at [ 5 ] == 0 && ( at [ 6 ] == 1 || at [ 6 ] == 2 || at [ 6 ] == 4 ) && ( at [ 7 ] == 4 || at [ 7 ] == 8 );
+		out [ length ] = static_cast < wchar_t > ( c );
+		length++;
 
 	}
 
-	using loader::go_reader_view;
+	out [ length ] = 0;
 
-	uint64_t word ( const go_reader_view& view, uint64_t at ) {
-
-		uint64_t place = view.start + at;
-
-		if ( place + view.pointer > view.limit )
-			return 0;
-
-		return view.pointer == 8 ? view.file->read64 ( place ) : view.file->read32 ( place );
-
-	}
-
-	uint32_t u32 ( const go_reader_view& view, uint64_t at ) {
-
-		uint64_t place = view.start + at;
-
-		return place + 4 <= view.limit ? view.file->read32 ( place ) : 0;
-
-	}
-
-	bool name_at ( const go_reader_view& view, uint64_t at, wchar_t* out, int32_t room ) {
-
-		uint64_t place = view.start + at;
-		int32_t length = 0;
-
-		if ( place >= view.limit )
-			return false;
-
-		while ( place + static_cast < uint64_t > ( length ) < view.limit && length < room - 1 ) {
-
-			uint8_t c = view.file->data [ place + static_cast < uint64_t > ( length ) ];
-
-			if ( !c )
-				break;
-
-			if ( c < 0x20 || c > 0x7E )
-				return false;
-
-			out [ length ] = static_cast < wchar_t > ( c );
-			length++;
-
-		}
-
-		out [ length ] = 0;
-
-		return length > 0;
-
-	}
+	return length > 0;
 
 }
 
@@ -88,7 +77,7 @@ bool loader::find_go_table ( const binary& file, go_table& out ) {
 
 		for ( const wchar_t* name : names ) {
 
-			if ( base::same_text ( item.name, name ) && item.raw && plausible ( file, item.offset ) ) {
+			if ( base::same_text ( item.name, name ) && item.raw && go_plausible ( file,item.offset ) ) {
 
 				out.offset = item.offset;
 				out.size = item.raw;
@@ -137,7 +126,7 @@ bool loader::find_go_table ( const binary& file, go_table& out ) {
 
 			for ( uint64_t at = 0; at + 16 <= item.raw; at += 4 ) {
 
-				if ( plausible ( file, item.offset + at ) ) {
+				if ( go_plausible ( file,item.offset + at ) ) {
 
 					out.offset = item.offset + at;
 					out.size = item.raw - at;
@@ -177,7 +166,7 @@ int32_t loader::read_go_symbols ( binary& file ) {
 
 	go_reader_view view = { &file, table.offset, base::min ( file.size, table.offset + table.size ), table.pointer };
 	uint64_t p = table.pointer;
-	uint64_t count = word ( view, 8 );
+	uint64_t count = go_word ( view, 8 );
 	uint64_t text_start = 0;
 	uint64_t names_base = 0;
 	uint64_t functions_base = 0;
@@ -185,9 +174,9 @@ int32_t loader::read_go_symbols ( binary& file ) {
 
 	if ( table.magic == go_118 || table.magic == go_120 ) {
 
-		text_start = word ( view, 8 + 2 * p );
-		names_base = word ( view, 8 + 3 * p );
-		functions_base = word ( view, 8 + 7 * p );
+		text_start = go_word ( view, 8 + 2 * p );
+		names_base = go_word ( view, 8 + 3 * p );
+		functions_base = go_word ( view, 8 + 7 * p );
 		narrow = true;
 
 		if ( !text_start ) {
@@ -208,8 +197,8 @@ int32_t loader::read_go_symbols ( binary& file ) {
 
 	} else if ( table.magic == go_116 ) {
 
-		names_base = word ( view, 8 + 2 * p );
-		functions_base = word ( view, 8 + 6 * p );
+		names_base = go_word ( view, 8 + 2 * p );
+		functions_base = go_word ( view, 8 + 6 * p );
 
 	} else
 		functions_base = 8 + p;
@@ -257,19 +246,19 @@ int32_t loader::read_go_symbols ( binary& file ) {
 
 		if ( narrow ) {
 
-			entry = text_start + u32 ( view, functions_base + i * 8 );
-			function = functions_base + u32 ( view, functions_base + i * 8 + 4 );
+			entry = text_start + go_u32 ( view, functions_base + i * 8 );
+			function = functions_base + go_u32 ( view, functions_base + i * 8 + 4 );
 
 		} else {
 
-			entry = word ( view, functions_base + i * 2 * p );
-			function = ( table.magic == go_12 ? 0 : functions_base ) + word ( view, functions_base + i * 2 * p + p );
+			entry = go_word ( view, functions_base + i * 2 * p );
+			function = ( table.magic == go_12 ? 0 : functions_base ) + go_word ( view, functions_base + i * 2 * p + p );
 
 		}
 
-		int32_t name_offset = static_cast < int32_t > ( u32 ( view, function + ( narrow ? 4 : p ) ) );
+		int32_t name_offset = static_cast < int32_t > ( go_u32 ( view, function + ( narrow ? 4 : p ) ) );
 
-		if ( !entry || name_offset < 0 || !name_at ( view, names_base + static_cast < uint64_t > ( name_offset ), name, 512 ) )
+		if ( !entry || name_offset < 0 || !go_name_at ( view, names_base + static_cast < uint64_t > ( name_offset ), name, 512 ) )
 			continue;
 
 		if ( exists ( entry ) )

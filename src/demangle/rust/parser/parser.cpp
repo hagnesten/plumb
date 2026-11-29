@@ -1,91 +1,87 @@
 #include "demangle/rust/parser/parser.h"
 
-namespace {
+const char* demangle::rust::basic_type ( char tag ) {
 
-	const char* basic_type ( char tag ) {
+	switch ( tag ) {
 
-		switch ( tag ) {
-
-			case 'a': return "i8";
-			case 'b': return "bool";
-			case 'c': return "char";
-			case 'd': return "f64";
-			case 'e': return "str";
-			case 'f': return "f32";
-			case 'h': return "u8";
-			case 'i': return "isize";
-			case 'j': return "usize";
-			case 'l': return "i32";
-			case 'm': return "u32";
-			case 'n': return "i128";
-			case 'o': return "u128";
-			case 's': return "i16";
-			case 't': return "u16";
-			case 'u': return "()";
-			case 'v': return "...";
-			case 'x': return "i64";
-			case 'y': return "u64";
-			case 'z': return "!";
-			case 'p': return "_";
-			default: return nullptr;
-
-		}
+		case 'a': return "i8";
+		case 'b': return "bool";
+		case 'c': return "char";
+		case 'd': return "f64";
+		case 'e': return "str";
+		case 'f': return "f32";
+		case 'h': return "u8";
+		case 'i': return "isize";
+		case 'j': return "usize";
+		case 'l': return "i32";
+		case 'm': return "u32";
+		case 'n': return "i128";
+		case 'o': return "u128";
+		case 's': return "i16";
+		case 't': return "u16";
+		case 'u': return "()";
+		case 'v': return "...";
+		case 'x': return "i64";
+		case 'y': return "u64";
+		case 'z': return "!";
+		case 'p': return "_";
+		default: return nullptr;
 
 	}
 
-	bool signed_integer ( char tag ) {
+}
 
-		return tag == 'a' || tag == 's' || tag == 'l' || tag == 'x' || tag == 'n' || tag == 'i';
+bool demangle::rust::signed_integer ( char tag ) {
 
-	}
+	return tag == 'a' || tag == 's' || tag == 'l' || tag == 'x' || tag == 'n' || tag == 'i';
 
-	bool unsigned_integer ( char tag ) {
+}
 
-		return tag == 'h' || tag == 't' || tag == 'm' || tag == 'y' || tag == 'o' || tag == 'j';
+bool demangle::rust::unsigned_integer ( char tag ) {
 
-	}
+	return tag == 'h' || tag == 't' || tag == 'm' || tag == 'y' || tag == 'o' || tag == 'j';
 
-	int32_t hex_value ( char value ) {
+}
 
-		if ( value >= '0' && value <= '9' )
-			return value - '0';
+int32_t demangle::rust::hex_value ( char value ) {
 
-		if ( value >= 'a' && value <= 'f' )
-			return value - 'a' + 10;
+	if ( value >= '0' && value <= '9' )
+		return value - '0';
 
-		return -1;
+	if ( value >= 'a' && value <= 'f' )
+		return value - 'a' + 10;
 
-	}
+	return -1;
 
-	int32_t puny_digit ( char value ) {
+}
 
-		if ( value >= 'a' && value <= 'z' )
-			return value - 'a';
+int32_t demangle::rust::puny_digit ( char value ) {
 
-		if ( value >= '0' && value <= '9' )
-			return value - '0' + 26;
+	if ( value >= 'a' && value <= 'z' )
+		return value - 'a';
 
-		return -1;
+	if ( value >= '0' && value <= '9' )
+		return value - '0' + 26;
 
-	}
+	return -1;
 
-	uint32_t puny_adapt ( uint32_t delta, uint32_t points, bool first ) {
+}
 
-		delta = first ? delta / 700 : delta / 2;
-		delta += delta / points;
+uint32_t demangle::rust::puny_adapt ( uint32_t delta, uint32_t points, bool first ) {
 
-		uint32_t k = 0;
+	delta = first ? delta / 700 : delta / 2;
+	delta += delta / points;
 
-		while ( delta > ( ( 36 - 1 ) * 26 ) / 2 ) {
+	uint32_t k = 0;
 
-			delta /= 36 - 1;
-			k += 36;
+	while ( delta > ( ( 36 - 1 ) * 26 ) / 2 ) {
 
-		}
-
-		return k + ( 36 * delta ) / ( delta + 38 );
+		delta /= 36 - 1;
+		k += 36;
 
 	}
+
+	return k + ( 36 * delta ) / ( delta + 38 );
 
 }
 

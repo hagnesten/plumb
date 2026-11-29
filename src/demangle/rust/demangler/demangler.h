@@ -10,6 +10,10 @@ namespace demangle::rust {
 
 	bool short_name ( const char* mangled, wchar_t* out, int32_t room );
 
+	int32_t prefix_length ( const char* text );
+
+	bool run ( const char* mangled, wchar_t* out, int32_t room, bool brief );
+
 	constexpr int32_t input_limit = 1 << 16;
 
 }

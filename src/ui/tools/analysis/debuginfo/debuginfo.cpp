@@ -7,148 +7,97 @@
 #include "base/writer/writer.h"
 #include "platform/files/files.h"
 
-namespace {
+bool ui::debug_elf_section ( const loader::binary& file, const char* wanted, uint64_t& offset, uint64_t& size ) {
 
-	bool elf_section ( const loader::binary& file, const char* wanted, uint64_t& offset, uint64_t& size ) {
+	const uint8_t* data = file.data;
 
-		const uint8_t* data = file.data;
-
-		if ( file.size < 64 || data [ 0 ] != 0x7F || data [ 1 ] != 'E' || data [ 5 ] != 1 )
-			return false;
-
-		bool wide = data [ 4 ] == 2;
-		auto u16 = [ & ] ( uint64_t at ) { return at + 2 <= file.size ? static_cast < uint64_t > ( data [ at ] | ( data [ at + 1 ] << 8 ) ) : 0ull; };
-		auto u32 = [ & ] ( uint64_t at ) { return at + 4 <= file.size ? static_cast < uint64_t > ( data [ at ] ) | ( static_cast < uint64_t > ( data [ at + 1 ] ) << 8 ) | ( static_cast < uint64_t > ( data [ at + 2 ] ) << 16 ) | ( static_cast < uint64_t > ( data [ at + 3 ] ) << 24 ) : 0ull; };
-		auto word = [ & ] ( uint64_t at ) { return wide ? u32 ( at ) | ( u32 ( at + 4 ) << 32 ) : u32 ( at ); };
-		uint64_t table = word ( wide ? 40 : 32 );
-		uint64_t entry = u16 ( wide ? 58 : 46 );
-		uint64_t count = u16 ( wide ? 60 : 48 );
-		uint64_t names = u16 ( wide ? 62 : 50 );
-
-		if ( !table || entry < ( wide ? 64u : 40u ) || names >= count || table + count * entry > file.size )
-			return false;
-
-		uint64_t strings = word ( table + names * entry + ( wide ? 24 : 16 ) );
-		int32_t length = base::text_length ( wanted );
-
-		for ( uint64_t i = 0; i < count; i++ ) {
-
-			uint64_t at = table + i * entry;
-			uint64_t name = strings + u32 ( at );
-			bool same = name + static_cast < uint64_t > ( length ) < file.size;
-
-			for ( int32_t k = 0; same && k <= length; k++ )
-				same = data [ name + static_cast < uint64_t > ( k ) ] == static_cast < uint8_t > ( wanted [ k ] );
-
-			if ( !same )
-				continue;
-
-			offset = word ( at + ( wide ? 24 : 16 ) );
-			size = word ( at + ( wide ? 32 : 20 ) );
-
-			return offset + size <= file.size;
-
-		}
-
+	if ( file.size < 64 || data [ 0 ] != 0x7F || data [ 1 ] != 'E' || data [ 5 ] != 1 )
 		return false;
+
+	bool wide = data [ 4 ] == 2;
+	auto u16 = [ & ] ( uint64_t at ) { return at + 2 <= file.size ? static_cast < uint64_t > ( data [ at ] | ( data [ at + 1 ] << 8 ) ) : 0ull; };
+	auto u32 = [ & ] ( uint64_t at ) { return at + 4 <= file.size ? static_cast < uint64_t > ( data [ at ] ) | ( static_cast < uint64_t > ( data [ at + 1 ] ) << 8 ) | ( static_cast < uint64_t > ( data [ at + 2 ] ) << 16 ) | ( static_cast < uint64_t > ( data [ at + 3 ] ) << 24 ) : 0ull; };
+	auto word = [ & ] ( uint64_t at ) { return wide ? u32 ( at ) | ( u32 ( at + 4 ) << 32 ) : u32 ( at ); };
+	uint64_t table = word ( wide ? 40 : 32 );
+	uint64_t entry = u16 ( wide ? 58 : 46 );
+	uint64_t count = u16 ( wide ? 60 : 48 );
+	uint64_t names = u16 ( wide ? 62 : 50 );
+
+	if ( !table || entry < ( wide ? 64u : 40u ) || names >= count || table + count * entry > file.size )
+		return false;
+
+	uint64_t strings = word ( table + names * entry + ( wide ? 24 : 16 ) );
+	int32_t length = base::text_length ( wanted );
+
+	for ( uint64_t i = 0; i < count; i++ ) {
+
+		uint64_t at = table + i * entry;
+		uint64_t name = strings + u32 ( at );
+		bool same = name + static_cast < uint64_t > ( length ) < file.size;
+
+		for ( int32_t k = 0; same && k <= length; k++ )
+			same = data [ name + static_cast < uint64_t > ( k ) ] == static_cast < uint8_t > ( wanted [ k ] );
+
+		if ( !same )
+			continue;
+
+		offset = word ( at + ( wide ? 24 : 16 ) );
+		size = word ( at + ( wide ? 32 : 20 ) );
+
+		return offset + size <= file.size;
 
 	}
 
-	bool try_debug_file ( const wchar_t* path, loader::binary& out ) {
+	return false;
 
-		base::writer problem;
+}
 
-		if ( !platform::exists ( path ) || !out.open ( path, problem ) )
-			return false;
+bool ui::try_debug_file ( const wchar_t* path, loader::binary& out ) {
 
-		if ( loader::dwarf::has_dwarf ( out ) )
-			return true;
+	base::writer problem;
 
-		out.close ( );
-
+	if ( !platform::exists ( path ) || !out.open ( path, problem ) )
 		return false;
 
-	}
+	if ( loader::dwarf::has_dwarf ( out ) )
+		return true;
 
-	bool find_debug_file ( const loader::binary& file, loader::binary& out, base::writer& found ) {
+	out.close ( );
 
-		uint64_t offset = 0;
-		uint64_t size = 0;
+	return false;
 
-		if ( elf_section ( file, ".note.gnu.build-id", offset, size ) && size > 16 ) {
+}
 
-			uint32_t name_size = file.data [ offset ] | ( file.data [ offset + 1 ] << 8 );
-			uint32_t desc_size = file.data [ offset + 4 ] | ( file.data [ offset + 5 ] << 8 );
-			uint64_t desc = offset + 12 + ( ( name_size + 3 ) & ~3u );
+bool ui::find_debug_file ( const loader::binary& file, loader::binary& out, base::writer& found ) {
 
-			if ( desc_size >= 2 && desc + desc_size <= offset + size ) {
+	uint64_t offset = 0;
+	uint64_t size = 0;
 
-				base::writer path;
+	if ( debug_elf_section ( file, ".note.gnu.build-id", offset, size ) && size > 16 ) {
 
-				path.add ( L"/usr/lib/debug/.build-id/" ).hex ( file.data [ desc ], 2 ).add ( L"/" );
+		uint32_t name_size = file.data [ offset ] | ( file.data [ offset + 1 ] << 8 );
+		uint32_t desc_size = file.data [ offset + 4 ] | ( file.data [ offset + 5 ] << 8 );
+		uint64_t desc = offset + 12 + ( ( name_size + 3 ) & ~3u );
 
-				for ( uint32_t i = 1; i < desc_size; i++ )
-					path.hex ( file.data [ desc + i ], 2 );
+		if ( desc_size >= 2 && desc + desc_size <= offset + size ) {
 
-				path.add ( L".debug" );
+			base::writer path;
 
-				base::writer lower;
+			path.add ( L"/usr/lib/debug/.build-id/" ).hex ( file.data [ desc ], 2 ).add ( L"/" );
 
-				for ( const wchar_t* p = path.text ( ); *p; p++ )
-					lower.add ( *p >= L'A' && *p <= L'F' ? static_cast < wchar_t > ( *p + 32 ) : *p );
+			for ( uint32_t i = 1; i < desc_size; i++ )
+				path.hex ( file.data [ desc + i ], 2 );
 
-				if ( try_debug_file ( lower.text ( ), out ) ) {
+			path.add ( L".debug" );
 
-					found.add ( lower.text ( ) );
+			base::writer lower;
 
-					return true;
+			for ( const wchar_t* p = path.text ( ); *p; p++ )
+				lower.add ( *p >= L'A' && *p <= L'F' ? static_cast < wchar_t > ( *p + 32 ) : *p );
 
-				}
+			if ( try_debug_file ( lower.text ( ), out ) ) {
 
-			}
-
-		}
-
-		if ( !elf_section ( file, ".gnu_debuglink", offset, size ) || !size )
-			return false;
-
-		wchar_t link [ 260 ] = { };
-
-		for ( uint64_t i = 0; i < size && i < 259 && file.data [ offset + i ]; i++ )
-			link [ i ] = static_cast < wchar_t > ( file.data [ offset + i ] );
-
-		const wchar_t* path = file.path.get ( );
-		int32_t cut = -1;
-
-		for ( int32_t i = 0; path [ i ]; i++ ) {
-
-			if ( path [ i ] == L'/' || path [ i ] == L'\\' )
-				cut = i;
-
-		}
-
-		base::writer folder;
-
-		for ( int32_t i = 0; i <= cut; i++ )
-			folder.add ( path [ i ] );
-
-		const wchar_t* tries [ 3 ] = { L"", L".debug/", L"" };
-
-		for ( int32_t t = 0; t < 3; t++ ) {
-
-			base::writer candidate;
-
-			if ( t == 2 )
-				candidate.add ( L"/usr/lib/debug" ).add ( folder.text ( ) ).add ( link );
-			else
-				candidate.add ( folder.text ( ) ).add ( tries [ t ] ).add ( link );
-
-			if ( base::same_text ( candidate.text ( ), path ) )
-				continue;
-
-			if ( try_debug_file ( candidate.text ( ), out ) ) {
-
-				found.add ( candidate.text ( ) );
+				found.add ( lower.text ( ) );
 
 				return true;
 
@@ -156,9 +105,56 @@ namespace {
 
 		}
 
+	}
+
+	if ( !debug_elf_section ( file, ".gnu_debuglink", offset, size ) || !size )
 		return false;
 
+	wchar_t link [ 260 ] = { };
+
+	for ( uint64_t i = 0; i < size && i < 259 && file.data [ offset + i ]; i++ )
+		link [ i ] = static_cast < wchar_t > ( file.data [ offset + i ] );
+
+	const wchar_t* path = file.path.get ( );
+	int32_t cut = -1;
+
+	for ( int32_t i = 0; path [ i ]; i++ ) {
+
+		if ( path [ i ] == L'/' || path [ i ] == L'\\' )
+			cut = i;
+
 	}
+
+	base::writer folder;
+
+	for ( int32_t i = 0; i <= cut; i++ )
+		folder.add ( path [ i ] );
+
+	const wchar_t* tries [ 3 ] = { L"", L".debug/", L"" };
+
+	for ( int32_t t = 0; t < 3; t++ ) {
+
+		base::writer candidate;
+
+		if ( t == 2 )
+			candidate.add ( L"/usr/lib/debug" ).add ( folder.text ( ) ).add ( link );
+		else
+			candidate.add ( folder.text ( ) ).add ( tries [ t ] ).add ( link );
+
+		if ( base::same_text ( candidate.text ( ), path ) )
+			continue;
+
+		if ( try_debug_file ( candidate.text ( ), out ) ) {
+
+			found.add ( candidate.text ( ) );
+
+			return true;
+
+		}
+
+	}
+
+	return false;
 
 }
 

@@ -3,65 +3,61 @@
 #include "ui/scripting/core/core.h"
 #include "base/strings/strings.h"
 
-namespace {
+void ui::interop_put ( base::list < wchar_t >& out, const wchar_t* text ) {
 
-	void put ( base::list < wchar_t >& out, const wchar_t* text ) {
+	for ( ; *text; text++ )
+		out.push ( *text );
 
-		for ( ; *text; text++ )
+}
+
+void ui::interop_put_quoted ( base::list < wchar_t >& out, const wchar_t* text ) {
+
+	out.push ( L'"' );
+
+	for ( ; *text; text++ ) {
+
+		if ( *text == L'"' || *text == L'\\' ) {
+
+			out.push ( L'\\' );
+			out.push ( *text );
+
+		} else if ( *text == L'\n' )
+			interop_put ( out, L"\\n" );
+		else if ( *text != L'\r' )
 			out.push ( *text );
 
 	}
 
-	void put_quoted ( base::list < wchar_t >& out, const wchar_t* text ) {
+	out.push ( L'"' );
 
-		out.push ( L'"' );
+}
 
-		for ( ; *text; text++ ) {
+void ui::interop_put_offset ( base::list < wchar_t >& out, uint64_t value ) {
 
-			if ( *text == L'"' || *text == L'\\' ) {
+	interop_put ( out, base::writer ( ).add ( L"0x" ).hex ( value ).text ( ) );
 
-				out.push ( L'\\' );
-				out.push ( *text );
+}
 
-			} else if ( *text == L'\n' )
-				put ( out, L"\\n" );
-			else if ( *text != L'\r' )
-				out.push ( *text );
+bool ui::interop_hex_token ( const wchar_t* text, int32_t length, uint64_t& out ) {
 
-		}
+	if ( length <= 0 || length > 16 )
+		return false;
 
-		out.push ( L'"' );
+	out = 0;
 
-	}
+	for ( int32_t i = 0; i < length; i++ ) {
 
-	void put_offset ( base::list < wchar_t >& out, uint64_t value ) {
+		wchar_t c = text [ i ];
+		uint32_t digit = c >= L'0' && c <= L'9' ? static_cast < uint32_t > ( c - L'0' ) : ( c >= L'a' && c <= L'f' ? static_cast < uint32_t > ( c - L'a' + 10 ) : ( c >= L'A' && c <= L'F' ? static_cast < uint32_t > ( c - L'A' + 10 ) : 99 ) );
 
-		put ( out, base::writer ( ).add ( L"0x" ).hex ( value ).text ( ) );
-
-	}
-
-	bool hex_token ( const wchar_t* text, int32_t length, uint64_t& out ) {
-
-		if ( length <= 0 || length > 16 )
+		if ( digit > 15 )
 			return false;
 
-		out = 0;
-
-		for ( int32_t i = 0; i < length; i++ ) {
-
-			wchar_t c = text [ i ];
-			uint32_t digit = c >= L'0' && c <= L'9' ? static_cast < uint32_t > ( c - L'0' ) : ( c >= L'a' && c <= L'f' ? static_cast < uint32_t > ( c - L'a' + 10 ) : ( c >= L'A' && c <= L'F' ? static_cast < uint32_t > ( c - L'A' + 10 ) : 99 ) );
-
-			if ( digit > 15 )
-				return false;
-
-			out = out * 16 + digit;
-
-		}
-
-		return true;
+		out = out * 16 + digit;
 
 	}
+
+	return true;
 
 }
 
@@ -74,51 +70,51 @@ void ui::app::export_idc ( ) {
 	base::writer target;
 	int32_t written = 0;
 
-	put ( out, L"#include <idc.idc>\n\nstatic main ( ) {\n\n\tauto base = get_imagebase ( );\n\n" );
+	interop_put (out, L"#include <idc.idc>\n\nstatic main ( ) {\n\n\tauto base = get_imagebase ( );\n\n" );
 
 	if ( db && analysis_applied ) {
 
 		for ( const analysis::function_info& item : db->functions ) {
 
-			put ( out, L"\tadd_func ( base + " );
-			put_offset ( out, item.start - file.base );
-			put ( out, L" );\n" );
+			interop_put (out, L"\tadd_func ( base + " );
+			interop_put_offset (out, item.start - file.base );
+			interop_put (out, L" );\n" );
 
 		}
 
-		put ( out, L"\n" );
+		interop_put (out, L"\n" );
 
 	}
 
 	for ( const user_name& item : renamed ) {
 
-		put ( out, L"\tset_name ( base + " );
-		put_offset ( out, item.address - file.base );
-		put ( out, L", " );
-		put_quoted ( out, item.text.get ( ) );
-		put ( out, L", SN_NOWARN | SN_NOCHECK );\n" );
+		interop_put (out, L"\tset_name ( base + " );
+		interop_put_offset (out, item.address - file.base );
+		interop_put (out, L", " );
+		interop_put_quoted (out, item.text.get ( ) );
+		interop_put (out, L", SN_NOWARN | SN_NOCHECK );\n" );
 		written++;
 
 	}
 
 	for ( const user_name& item : comments ) {
 
-		put ( out, L"\tset_cmt ( base + " );
-		put_offset ( out, item.address - file.base );
-		put ( out, L", " );
-		put_quoted ( out, item.text.get ( ) );
-		put ( out, L", 0 );\n" );
+		interop_put (out, L"\tset_cmt ( base + " );
+		interop_put_offset (out, item.address - file.base );
+		interop_put (out, L", " );
+		interop_put_quoted (out, item.text.get ( ) );
+		interop_put (out, L", 0 );\n" );
 		written++;
 
 	}
 
 	for ( const user_name& item : notes ) {
 
-		put ( out, L"\tset_func_cmt ( base + " );
-		put_offset ( out, item.address - file.base );
-		put ( out, L", " );
-		put_quoted ( out, item.text.get ( ) );
-		put ( out, L", 1 );\n" );
+		interop_put (out, L"\tset_func_cmt ( base + " );
+		interop_put_offset (out, item.address - file.base );
+		interop_put (out, L", " );
+		interop_put_quoted (out, item.text.get ( ) );
+		interop_put (out, L", 1 );\n" );
 		written++;
 
 	}
@@ -128,16 +124,16 @@ void ui::app::export_idc ( ) {
 		base::writer typed;
 
 		typed.add ( item.text.get ( ) ).add ( L";" );
-		put ( out, L"\tSetType ( base + " );
-		put_offset ( out, item.address - file.base );
-		put ( out, L", " );
-		put_quoted ( out, typed.text ( ) );
-		put ( out, L" );\n" );
+		interop_put (out, L"\tSetType ( base + " );
+		interop_put_offset (out, item.address - file.base );
+		interop_put (out, L", " );
+		interop_put_quoted (out, typed.text ( ) );
+		interop_put (out, L" );\n" );
 		written++;
 
 	}
 
-	put ( out, L"\n\tmsg ( \"Plumb: names, comments and prototypes applied.\\n\" );\n\n}\n" );
+	interop_put (out, L"\n\tmsg ( \"Plumb: names, comments and prototypes applied.\\n\" );\n\n}\n" );
 
 	if ( write_beside ( L".idc", out, target ) )
 		log ( log_kind::GOOD, base::writer ( ).add ( L"Wrote " ).grouped ( static_cast < uint64_t > ( written ) ).add ( L" names, comments and prototypes for IDA to " ).add ( target.text ( ) ).add ( L". Run it with File > Script file." ).text ( ) );
@@ -155,25 +151,25 @@ void ui::app::export_ghidra ( ) {
 	base::writer target;
 	int32_t written = 0;
 
-	put ( out, L"# Names, comments and prototypes from Plumb. Run it in Ghidra's Script Manager.\n" );
-	put ( out, L"from ghidra.program.model.symbol import SourceType\n" );
-	put ( out, L"from ghidra.app.cmd.function import ApplyFunctionSignatureCmd\n" );
-	put ( out, L"from ghidra.app.util.parser import FunctionSignatureParser\n\n" );
-	put ( out, L"base = currentProgram.getImageBase()\n\n" );
-	put ( out, L"def at(rva):\n    return base.add(rva)\n\n" );
-	put ( out, L"def function(rva):\n    if getFunctionAt(at(rva)) is None:\n        createFunction(at(rva), None)\n\n" );
-	put ( out, L"def name(rva, text):\n    owner = getFunctionAt(at(rva))\n    if owner is not None:\n        owner.setName(text, SourceType.USER_DEFINED)\n    else:\n        createLabel(at(rva), text, True, SourceType.USER_DEFINED)\n\n" );
-	put ( out, L"def comment(rva, text):\n    setEOLComment(at(rva), text)\n\n" );
-	put ( out, L"def note(rva, text):\n    setPlateComment(at(rva), text)\n\n" );
-	put ( out, L"def prototype(rva, text):\n    owner = getFunctionAt(at(rva))\n    if owner is None:\n        return\n    try:\n        parser = FunctionSignatureParser(currentProgram.getDataTypeManager(), None)\n        signature = parser.parse(owner.getSignature(), text)\n        ApplyFunctionSignatureCmd(owner.getEntryPoint(), signature, SourceType.USER_DEFINED).applyTo(currentProgram)\n    except Exception:\n        pass\n\n" );
+	interop_put (out, L"# Names, comments and prototypes from Plumb. Run it in Ghidra's Script Manager.\n" );
+	interop_put (out, L"from ghidra.program.model.symbol import SourceType\n" );
+	interop_put (out, L"from ghidra.app.cmd.function import ApplyFunctionSignatureCmd\n" );
+	interop_put (out, L"from ghidra.app.util.parser import FunctionSignatureParser\n\n" );
+	interop_put (out, L"base = currentProgram.getImageBase()\n\n" );
+	interop_put (out, L"def at(rva):\n    return base.add(rva)\n\n" );
+	interop_put (out, L"def function(rva):\n    if getFunctionAt(at(rva)) is None:\n        createFunction(at(rva), None)\n\n" );
+	interop_put (out, L"def name(rva, text):\n    owner = getFunctionAt(at(rva))\n    if owner is not None:\n        owner.setName(text, SourceType.USER_DEFINED)\n    else:\n        createLabel(at(rva), text, True, SourceType.USER_DEFINED)\n\n" );
+	interop_put (out, L"def comment(rva, text):\n    setEOLComment(at(rva), text)\n\n" );
+	interop_put (out, L"def note(rva, text):\n    setPlateComment(at(rva), text)\n\n" );
+	interop_put (out, L"def prototype(rva, text):\n    owner = getFunctionAt(at(rva))\n    if owner is None:\n        return\n    try:\n        parser = FunctionSignatureParser(currentProgram.getDataTypeManager(), None)\n        signature = parser.parse(owner.getSignature(), text)\n        ApplyFunctionSignatureCmd(owner.getEntryPoint(), signature, SourceType.USER_DEFINED).applyTo(currentProgram)\n    except Exception:\n        pass\n\n" );
 
 	if ( db && analysis_applied ) {
 
 		for ( const analysis::function_info& item : db->functions ) {
 
-			put ( out, L"function(" );
-			put_offset ( out, item.start - file.base );
-			put ( out, L")\n" );
+			interop_put (out, L"function(" );
+			interop_put_offset (out, item.start - file.base );
+			interop_put (out, L")\n" );
 
 		}
 
@@ -183,12 +179,12 @@ void ui::app::export_ghidra ( ) {
 
 		for ( const user_name& item : list ) {
 
-			put ( out, call );
-			put ( out, L"(" );
-			put_offset ( out, item.address - file.base );
-			put ( out, L", " );
-			put_quoted ( out, item.text.get ( ) );
-			put ( out, L")\n" );
+			interop_put (out, call );
+			interop_put (out, L"(" );
+			interop_put_offset (out, item.address - file.base );
+			interop_put (out, L", " );
+			interop_put_quoted (out, item.text.get ( ) );
+			interop_put (out, L")\n" );
 			written++;
 
 		}
@@ -199,7 +195,7 @@ void ui::app::export_ghidra ( ) {
 	emit ( L"comment", comments );
 	emit ( L"note", notes );
 	emit ( L"prototype", prototypes );
-	put ( out, L"\nprint(\"Plumb: names, comments and prototypes applied.\")\n" );
+	interop_put (out, L"\nprint(\"Plumb: names, comments and prototypes applied.\")\n" );
 
 	if ( write_beside ( L".ghidra.py", out, target ) )
 		log ( log_kind::GOOD, base::writer ( ).add ( L"Wrote " ).grouped ( static_cast < uint64_t > ( written ) ).add ( L" names, comments and prototypes for Ghidra to " ).add ( target.text ( ) ).add ( L"." ).text ( ) );
@@ -264,17 +260,17 @@ int32_t ui::app::import_names ( const wchar_t* path ) {
 		uint64_t address = 0;
 		bool segmented = count >= 3 && lengths [ 0 ] > 5 && tokens [ 0 ] [ 4 ] == L':';
 
-		if ( segmented && hex_token ( tokens [ 2 ], lengths [ 2 ], address ) ) {
+		if ( segmented && interop_hex_token (tokens [ 2 ], lengths [ 2 ], address ) ) {
 
 			name = tokens [ 1 ];
 			name_length = lengths [ 1 ];
 
-		} else if ( count >= 3 && lengths [ 1 ] == 1 && hex_token ( tokens [ 0 ], lengths [ 0 ], address ) ) {
+		} else if ( count >= 3 && lengths [ 1 ] == 1 && interop_hex_token (tokens [ 0 ], lengths [ 0 ], address ) ) {
 
 			name = tokens [ 2 ];
 			name_length = lengths [ 2 ];
 
-		} else if ( count >= 2 && hex_token ( tokens [ 0 ], lengths [ 0 ], address ) ) {
+		} else if ( count >= 2 && interop_hex_token (tokens [ 0 ], lengths [ 0 ], address ) ) {
 
 			name = tokens [ 1 ];
 			name_length = lengths [ 1 ];

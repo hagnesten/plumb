@@ -13,6 +13,18 @@ namespace demangle::rust {
 
 	};
 
+	const char* basic_type ( char tag );
+
+	bool signed_integer ( char tag );
+
+	bool unsigned_integer ( char tag );
+
+	int32_t hex_value ( char value );
+
+	int32_t puny_digit ( char value );
+
+	uint32_t puny_adapt ( uint32_t delta, uint32_t points, bool first );
+
 	class parser {
 
 	public:

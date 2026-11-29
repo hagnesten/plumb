@@ -6,51 +6,43 @@
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
 
-namespace {
+const wchar_t* const ui::scan_kind_labels [ 7 ] = { L"4 bytes", L"8 bytes", L"Float", L"Double", L"Text", L"Byte", L"2 bytes" };
 
-	const wchar_t* const kind_labels [ 7 ] = { L"4 bytes", L"8 bytes", L"Float", L"Double", L"Text", L"Byte", L"2 bytes" };
+const int32_t ui::scan_kind_sizes [ 7 ] = { 4, 8, 4, 8, 0, 1, 2 };
 
-	const int32_t kind_sizes [ 7 ] = { 4, 8, 4, 8, 0, 1, 2 };
+const int32_t ui::scan_kind_steps [ 7 ] = { 4, 8, 4, 8, 1, 1, 2 };
 
-	const int32_t kind_steps [ 7 ] = { 4, 8, 4, 8, 1, 1, 2 };
+const wchar_t* const ui::scan_rule_labels [ 5 ] = { L"Exact value", L"Changed", L"Unchanged", L"Increased", L"Decreased" };
 
-	const wchar_t* const rule_labels [ 5 ] = { L"Exact value", L"Changed", L"Unchanged", L"Increased", L"Decreased" };
+double ui::scan_as_real ( int32_t kind, uint64_t bits ) {
 
-	constexpr int32_t hit_limit = 2000000;
+	if ( kind == 2 ) {
 
-	constexpr uint64_t scan_budget = 1ull << 31;
+		float value = 0.0f;
+		uint32_t low = static_cast < uint32_t > ( bits );
 
-	double as_real ( int32_t kind, uint64_t bits ) {
+		__builtin_memcpy ( &value, &low, 4 );
 
-		if ( kind == 2 ) {
-
-			float value = 0.0f;
-			uint32_t low = static_cast < uint32_t > ( bits );
-
-			__builtin_memcpy ( &value, &low, 4 );
-
-			return static_cast < double > ( value );
-
-		}
-
-		double value = 0.0;
-
-		__builtin_memcpy ( &value, &bits, 8 );
-
-		return value;
+		return static_cast < double > ( value );
 
 	}
 
-	int64_t as_signed ( int32_t kind, uint64_t bits ) {
+	double value = 0.0;
 
-		switch ( kind ) {
+	__builtin_memcpy ( &value, &bits, 8 );
 
-			case 0: return static_cast < int32_t > ( static_cast < uint32_t > ( bits ) );
-			case 5: return static_cast < int8_t > ( static_cast < uint8_t > ( bits ) );
-			case 6: return static_cast < int16_t > ( static_cast < uint16_t > ( bits ) );
-			default: return static_cast < int64_t > ( bits );
+	return value;
 
-		}
+}
+
+int64_t ui::scan_as_signed ( int32_t kind, uint64_t bits ) {
+
+	switch ( kind ) {
+
+		case 0: return static_cast < int32_t > ( static_cast < uint32_t > ( bits ) );
+		case 5: return static_cast < int8_t > ( static_cast < uint8_t > ( bits ) );
+		case 6: return static_cast < int16_t > ( static_cast < uint16_t > ( bits ) );
+		default: return static_cast < int64_t > ( bits );
 
 	}
 
@@ -59,7 +51,7 @@ namespace {
 bool ui::app::scan_value ( uint64_t& bits, int32_t& size ) const {
 
 	bits = 0;
-	size = kind_sizes [ scan_kind ];
+	size = scan_kind_sizes [ scan_kind ];
 
 	if ( scan_kind == 4 ) {
 
@@ -137,8 +129,8 @@ bool ui::app::scan_matches ( const uint8_t* now_bytes, uint64_t previous, uint64
 		if ( !real )
 			return current == wanted;
 
-		double a = as_real ( scan_kind, current );
-		double b = as_real ( scan_kind, wanted );
+		double a = scan_as_real (scan_kind, current );
+		double b = scan_as_real (scan_kind, wanted );
 		double gap = a > b ? a - b : b - a;
 		double scale = b < 0.0 ? -b : b;
 
@@ -153,9 +145,9 @@ bool ui::app::scan_matches ( const uint8_t* now_bytes, uint64_t previous, uint64
 		return current == previous;
 
 	if ( real )
-		return rule == 3 ? as_real ( scan_kind, current ) > as_real ( scan_kind, previous ) : as_real ( scan_kind, current ) < as_real ( scan_kind, previous );
+		return rule == 3 ? scan_as_real (scan_kind, current ) > scan_as_real (scan_kind, previous ) : scan_as_real (scan_kind, current ) < scan_as_real (scan_kind, previous );
 
-	return rule == 3 ? as_signed ( scan_kind, current ) > as_signed ( scan_kind, previous ) : as_signed ( scan_kind, current ) < as_signed ( scan_kind, previous );
+	return rule == 3 ? scan_as_signed (scan_kind, current ) > scan_as_signed (scan_kind, previous ) : scan_as_signed (scan_kind, current ) < scan_as_signed (scan_kind, previous );
 
 }
 
@@ -183,14 +175,14 @@ void ui::app::scan_memory ( bool first ) {
 	}
 
 	if ( scan_kind != 4 )
-		size = kind_sizes [ scan_kind ];
+		size = scan_kind_sizes [ scan_kind ];
 
 	if ( first ) {
 
 		base::list < debugger::memory_region > areas;
 		base::list < uint8_t > chunk;
 		uint64_t scanned = 0;
-		int32_t step = kind_steps [ scan_kind ];
+		int32_t step = scan_kind_steps [ scan_kind ];
 
 		scan_hits.clear ( );
 		scan_started = false;
@@ -199,10 +191,10 @@ void ui::app::scan_memory ( bool first ) {
 
 		for ( const debugger::memory_region& area : areas ) {
 
-			if ( !area.writable || scanned >= scan_budget || scan_hits.count ( ) >= hit_limit )
+			if ( !area.writable || scanned >= scan_byte_budget || scan_hits.count ( ) >= scan_hit_limit )
 				continue;
 
-			for ( uint64_t at = 0; at < area.size && scan_hits.count ( ) < hit_limit; at += chunk.size ( ) ) {
+			for ( uint64_t at = 0; at < area.size && scan_hits.count ( ) < scan_hit_limit; at += chunk.size ( ) ) {
 
 				uint64_t take = base::min ( static_cast < uint64_t > ( chunk.size ( ) ), area.size - at );
 
@@ -211,7 +203,7 @@ void ui::app::scan_memory ( bool first ) {
 
 				scanned += take;
 
-				for ( uint64_t p = 0; p + static_cast < uint64_t > ( size ) <= take && scan_hits.count ( ) < hit_limit; p += static_cast < uint64_t > ( step ) ) {
+				for ( uint64_t p = 0; p + static_cast < uint64_t > ( size ) <= take && scan_hits.count ( ) < scan_hit_limit; p += static_cast < uint64_t > ( step ) ) {
 
 					if ( !scan_matches ( chunk.data ( ) + p, 0, wanted, size ) )
 						continue;
@@ -264,7 +256,7 @@ void ui::app::scan_memory ( bool first ) {
 
 	line.grouped ( static_cast < uint64_t > ( scan_hits.count ( ) ) ).add ( scan_hits.count ( ) == 1 ? L" result" : L" results" );
 
-	if ( scan_hits.count ( ) >= hit_limit )
+	if ( scan_hits.count ( ) >= scan_hit_limit )
 		line.add ( L" (stopped at the limit, narrow it down with Next scan)" );
 
 	if ( first && scan_total >= ( 1ull << 20 ) )
@@ -293,7 +285,7 @@ void ui::app::draw_scanner ( math::rect area ) {
 
 	for ( int32_t i = 0; i < 7; i++ ) {
 
-		float w = c.measure ( kind_labels [ i ], render::font::SMALL ) + 16.0f;
+		float w = c.measure ( scan_kind_labels [ i ], render::font::SMALL ) + 16.0f;
 		math::rect chip ( x, bar.y + 3.0f, w, bar.h - 6.0f );
 		uint64_t chip_id = make_id ( "scan_kind", i );
 		widget& item = state ( chip_id );
@@ -303,7 +295,7 @@ void ui::app::draw_scanner ( math::rect area ) {
 			scan_kind = i;
 
 		c.fill ( chip, metric::radius, picked ? ink ( tone::ACCENT_SOFT ) : ( item.hover > 0.5f ? ink ( tone::HOVER ) : render::color ( 0.0f, 0.0f, 0.0f, 0.0f ) ) );
-		c.text ( kind_labels [ i ], render::font::SMALL, math::vec2 ( chip.center ( ).x, cy ), picked ? ink ( tone::INK ) : ( scan_started ? ink ( tone::INK_FAINT ) : ink ( tone::INK_SOFT ) ), render::align::CENTER );
+		c.text ( scan_kind_labels [ i ], render::font::SMALL, math::vec2 ( chip.center ( ).x, cy ), picked ? ink ( tone::INK ) : ( scan_started ? ink ( tone::INK_FAINT ) : ink ( tone::INK_SOFT ) ), render::align::CENTER );
 		x += w + 2.0f;
 
 	}
@@ -339,7 +331,7 @@ void ui::app::draw_scanner ( math::rect area ) {
 
 		for ( int32_t i = 0; i < 5; i++ ) {
 
-			float w = c.measure ( rule_labels [ i ], render::font::SMALL ) + 16.0f;
+			float w = c.measure ( scan_rule_labels [ i ], render::font::SMALL ) + 16.0f;
 			math::rect chip ( bx, controls.y + 2.0f, w, controls.h - 4.0f );
 			uint64_t chip_id = make_id ( "scan_rule", i );
 			widget& item = state ( chip_id );
@@ -349,7 +341,7 @@ void ui::app::draw_scanner ( math::rect area ) {
 				scan_rule = i;
 
 			c.fill ( chip, metric::radius, picked ? ink ( tone::ACCENT_SOFT ) : ( item.hover > 0.5f ? ink ( tone::HOVER ) : render::color ( 0.0f, 0.0f, 0.0f, 0.0f ) ) );
-			c.text ( rule_labels [ i ], render::font::SMALL, math::vec2 ( chip.center ( ).x, chip.center ( ).y ), picked ? ink ( tone::INK ) : ink ( tone::INK_SOFT ), render::align::CENTER );
+			c.text ( scan_rule_labels [ i ], render::font::SMALL, math::vec2 ( chip.center ( ).x, chip.center ( ).y ), picked ? ink ( tone::INK ) : ink ( tone::INK_SOFT ), render::align::CENTER );
 			bx += w + 2.0f;
 
 		}
@@ -394,7 +386,7 @@ void ui::app::draw_scanner ( math::rect area ) {
 		const scan_hit& hit = scan_hits [ static_cast < size_t > ( first + k ) ];
 		float y = list.y + static_cast < float > ( k ) * row_h - shift;
 		float ry = y + row_h * 0.5f;
-		int32_t width = scan_kind == 4 ? 0 : kind_sizes [ scan_kind ];
+		int32_t width = scan_kind == 4 ? 0 : scan_kind_sizes [ scan_kind ];
 		uint64_t live = hit.value;
 		uint8_t bytes [ 8 ] = { };
 
@@ -414,8 +406,8 @@ void ui::app::draw_scanner ( math::rect area ) {
 
 		if ( scan_kind == 2 || scan_kind == 3 ) {
 
-			now_text.fixed ( as_real ( scan_kind, live ), 4 );
-			before.fixed ( as_real ( scan_kind, hit.previous ), 4 );
+			now_text.fixed ( scan_as_real (scan_kind, live ), 4 );
+			before.fixed ( scan_as_real (scan_kind, hit.previous ), 4 );
 
 		} else if ( scan_kind == 4 ) {
 
@@ -428,8 +420,8 @@ void ui::app::draw_scanner ( math::rect area ) {
 
 		} else {
 
-			now_text.number ( as_signed ( scan_kind, live ) );
-			before.number ( as_signed ( scan_kind, hit.previous ) );
+			now_text.number ( scan_as_signed (scan_kind, live ) );
+			before.number ( scan_as_signed (scan_kind, hit.previous ) );
 
 		}
 
