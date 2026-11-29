@@ -30,6 +30,24 @@ HANDLE debugger::thread_handle ( DWORD id ) {
 
 bool debugger::get_registers ( HANDLE thread, uint64_t* values ) {
 
+#if defined ( _M_IX86 )
+
+	CONTEXT narrow = { };
+
+	narrow.ContextFlags = CONTEXT_FULL;
+
+	if ( !GetThreadContext ( thread, &narrow ) )
+		return false;
+
+	const uint64_t registers [ 18 ] = { narrow.Eax, narrow.Ecx, narrow.Edx, narrow.Ebx, narrow.Esp, narrow.Ebp, narrow.Esi, narrow.Edi, 0, 0, 0, 0, 0, 0, 0, 0, narrow.Eip, narrow.EFlags };
+
+	for ( int32_t i = 0; i < 18; i++ )
+		values [ i ] = registers [ i ];
+
+	return true;
+
+#else
+
 	if ( wide_target ) {
 
 		CONTEXT context = { };
@@ -62,9 +80,33 @@ bool debugger::get_registers ( HANDLE thread, uint64_t* values ) {
 
 	return true;
 
+#endif
+
 }
 
 void debugger::adjust ( HANDLE thread, bool set_pc, uint64_t pc, bool trap ) {
+
+#if defined ( _M_IX86 )
+
+	CONTEXT narrow = { };
+
+	narrow.ContextFlags = CONTEXT_FULL;
+
+	if ( !GetThreadContext ( thread, &narrow ) )
+		return;
+
+	if ( set_pc )
+		narrow.Eip = static_cast < DWORD > ( pc );
+
+	if ( trap )
+		narrow.EFlags |= 0x100;
+
+	if ( resume_flag )
+		narrow.EFlags |= 0x10000;
+
+	SetThreadContext ( thread, &narrow );
+
+#else
 
 	if ( wide_target ) {
 
@@ -107,5 +149,7 @@ void debugger::adjust ( HANDLE thread, bool set_pc, uint64_t pc, bool trap ) {
 		context.EFlags |= 0x10000;
 
 	Wow64SetThreadContext ( thread, &context );
+
+#endif
 
 }

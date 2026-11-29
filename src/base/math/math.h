@@ -11,6 +11,34 @@ namespace math {
 	constexpr float radians_to_degrees = 180.0f / pi;
 	constexpr float infinity = __builtin_huge_valf ( );
 
+	inline void multiply_wide ( uint64_t a, uint64_t b, uint64_t& low, uint64_t& high ) {
+
+		uint64_t a0 = a & 0xFFFFFFFFull;
+		uint64_t a1 = a >> 32;
+		uint64_t b0 = b & 0xFFFFFFFFull;
+		uint64_t b1 = b >> 32;
+		uint64_t p00 = a0 * b0;
+		uint64_t p01 = a0 * b1;
+		uint64_t p10 = a1 * b0;
+		uint64_t middle = ( p00 >> 32 ) + ( p01 & 0xFFFFFFFFull ) + ( p10 & 0xFFFFFFFFull );
+
+		low = ( middle << 32 ) | ( p00 & 0xFFFFFFFFull );
+		high = a1 * b1 + ( p01 >> 32 ) + ( p10 >> 32 ) + ( middle >> 32 );
+
+	}
+
+	inline void multiply_wide_signed ( int64_t a, int64_t b, uint64_t& low, uint64_t& high ) {
+
+		multiply_wide ( static_cast < uint64_t > ( a ), static_cast < uint64_t > ( b ), low, high );
+
+		if ( a < 0 )
+			high -= static_cast < uint64_t > ( b );
+
+		if ( b < 0 )
+			high -= static_cast < uint64_t > ( a );
+
+	}
+
 	inline float sqrt ( float value ) {
 
 		return __builtin_sqrtf ( value );

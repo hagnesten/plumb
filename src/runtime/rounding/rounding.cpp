@@ -112,3 +112,32 @@ extern "C" double floor ( double value ) {
 	return __builtin_bit_cast ( double, bits & ~mask );
 
 }
+
+extern "C" double ceil ( double value ) {
+
+	uint64_t bits = __builtin_bit_cast ( uint64_t, value );
+	int32_t exponent = static_cast < int32_t > ( ( bits >> 52 ) & 0x7FF ) - 1023;
+
+	if ( exponent >= 52 )
+		return value;
+
+	if ( exponent < 0 ) {
+
+		if ( ( bits & 0x7FFFFFFFFFFFFFFFull ) == 0 )
+			return value;
+
+		return ( bits >> 63 ) ? -0.0 : 1.0;
+
+	}
+
+	uint64_t mask = 0x000FFFFFFFFFFFFFull >> exponent;
+
+	if ( ( bits & mask ) == 0 )
+		return value;
+
+	if ( !( bits >> 63 ) )
+		bits += mask;
+
+	return __builtin_bit_cast ( double, bits & ~mask );
+
+}

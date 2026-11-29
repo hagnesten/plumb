@@ -94,6 +94,9 @@
     <Filter Include="src\loader\macho">
       <UniqueIdentifier>{2D9E6B4A-8C1F-4E3B-A5D7-9B2C6E8F1A04}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\runtime\arithmetic">
+      <UniqueIdentifier>{4F1A7C3E-9D2B-4A68-B6E1-0C3D8A5F2B15}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\colors">
       <UniqueIdentifier>{213CA6BF-FBE1-41C2-6BF5-EF3C59759C08}</UniqueIdentifier>
     </Filter>
@@ -819,6 +822,9 @@
     <ClCompile Include="src\loader\macho\macho.cpp">
       <Filter>src\loader\macho</Filter>
     </ClCompile>
+    <ClCompile Include="src\runtime\arithmetic\arithmetic.cpp">
+      <Filter>src\runtime\arithmetic</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\files\files.cpp">
       <Filter>src\base\files</Filter>
     </ClCompile>
@@ -1390,6 +1396,9 @@
     </ClInclude>
     <ClInclude Include="src\loader\macho\macho.h">
       <Filter>src\loader\macho</Filter>
+    </ClInclude>
+    <ClInclude Include="src\runtime\arithmetic\arithmetic.h">
+      <Filter>src\runtime\arithmetic</Filter>
     </ClInclude>
     <ClInclude Include="src\base\colors\colors.h">
       <Filter>src\base\colors</Filter>

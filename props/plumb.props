@@ -6,6 +6,7 @@
     <plumb_config>$(Configuration.ToLowerInvariant())</plumb_config>
     <plumb_target>windows</plumb_target>
     <plumb_target Condition="'$(Platform)'=='ARM64'">windows-arm64</plumb_target>
+    <plumb_target Condition="'$(Platform)'=='Win32'">windows-x86</plumb_target>
     <OutDir>$(plumb_root)build\$(plumb_config)\$(plumb_target)\</OutDir>
     <IntDir>$(plumb_root)build\$(plumb_config)\$(plumb_target)\intermediate\</IntDir>
     <LinkIncremental>false</LinkIncremental>
@@ -51,6 +52,8 @@
       <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;shell32.lib;ole32.lib;advapi32.lib;dwmapi.lib;d3d11.lib;dxgi.lib;d2d1.lib;dwrite.lib;dcomp.lib;windowscodecs.lib;uuid.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <TargetMachine Condition="'$(Platform)'=='x64'">MachineX64</TargetMachine>
       <TargetMachine Condition="'$(Platform)'=='ARM64'">MachineARM64</TargetMachine>
+      <TargetMachine Condition="'$(Platform)'=='Win32'">MachineX86</TargetMachine>
+      <ImageHasSafeExceptionHandlers Condition="'$(Platform)'=='Win32'">false</ImageHasSafeExceptionHandlers>
       <RandomizedBaseAddress>true</RandomizedBaseAddress>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>

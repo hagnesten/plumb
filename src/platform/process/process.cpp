@@ -86,9 +86,18 @@ namespace {
 		int32_t used = 0;
 		uint64_t base_address = reinterpret_cast < uint64_t > ( GetModuleHandleW ( nullptr ) );
 
-		used += hex_line ( text + used, "rip ", info->ContextRecord->Rip - base_address + 0x140000000ull );
-
+#if defined ( _M_X64 )
+		uint64_t pc = info->ContextRecord->Rip;
 		uint64_t* stack = reinterpret_cast < uint64_t* > ( info->ContextRecord->Rsp );
+#elif defined ( _M_IX86 )
+		uint64_t pc = info->ContextRecord->Eip;
+		uint64_t* stack = reinterpret_cast < uint64_t* > ( static_cast < uintptr_t > ( info->ContextRecord->Esp ) );
+#else
+		uint64_t pc = info->ContextRecord->Pc;
+		uint64_t* stack = reinterpret_cast < uint64_t* > ( info->ContextRecord->Sp );
+#endif
+
+		used += hex_line ( text + used, "rip ", pc - base_address + 0x140000000ull );
 
 		for ( int32_t i = 0; i < 400; i++ ) {
 

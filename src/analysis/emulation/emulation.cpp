@@ -1,5 +1,6 @@
 #include "analysis/emulation/emulation.h"
 #include "base/strings/strings.h"
+#include "base/math/math.h"
 #include "x86/decoder/decoder.h"
 
 analysis::machine::~machine ( ) {
@@ -710,10 +711,15 @@ bool analysis::emulate ( const database& db, uint64_t start, const uint64_t* see
 
 					int64_t left = machine::extend ( m.get ( ins.count == 3 ? b : a, ins ) & full, size );
 					int64_t right = machine::extend ( m.get ( ins.count == 3 ? ins.operands [ 2 ] : b, ins ) & machine::mask ( ins.count == 3 ? operand_size ( ins, 2 ) : size ), ins.count == 3 ? operand_size ( ins, 2 ) : size );
-					__int128 product = static_cast < __int128 > ( left ) * right;
-					uint64_t value = static_cast < uint64_t > ( product ) & full;
+					uint64_t low = 0;
+					uint64_t high = 0;
 
-					m.cf = m.of = static_cast < __int128 > ( machine::extend ( value, size ) ) != product;
+					math::multiply_wide_signed ( left, right, low, high );
+
+					uint64_t value = low & full;
+					int64_t back = machine::extend ( value, size );
+
+					m.cf = m.of = static_cast < uint64_t > ( back ) != low || high != ( back < 0 ? ~0ull : 0ull );
 					m.put ( a, ins, value );
 
 					break;
@@ -727,19 +733,13 @@ bool analysis::emulate ( const database& db, uint64_t start, const uint64_t* see
 
 					if ( name == mnemonic::mul ) {
 
-						unsigned __int128 product = static_cast < unsigned __int128 > ( accumulator ) * multiplier;
-
-						m.r [ 0 ] = static_cast < uint64_t > ( product );
-						m.r [ 2 ] = static_cast < uint64_t > ( product >> 64 );
+						math::multiply_wide ( accumulator, multiplier, m.r [ 0 ], m.r [ 2 ] );
 						m.cf = m.of = m.r [ 2 ] != 0;
 
 					} else {
 
-						__int128 product = static_cast < __int128 > ( static_cast < int64_t > ( accumulator ) ) * static_cast < int64_t > ( multiplier );
-
-						m.r [ 0 ] = static_cast < uint64_t > ( product );
-						m.r [ 2 ] = static_cast < uint64_t > ( product >> 64 );
-						m.cf = m.of = static_cast < __int128 > ( static_cast < int64_t > ( m.r [ 0 ] ) ) != product;
+						math::multiply_wide_signed ( static_cast < int64_t > ( accumulator ), static_cast < int64_t > ( multiplier ), m.r [ 0 ], m.r [ 2 ] );
+						m.cf = m.of = m.r [ 2 ] != ( static_cast < int64_t > ( m.r [ 0 ] ) < 0 ? ~0ull : 0ull );
 
 					}
 
