@@ -4,45 +4,41 @@
 #include "demangle/microsoft/parser/parser.h"
 #include "demangle/microsoft/printer/printer.h"
 
-namespace {
+int32_t demangle::microsoft::bounded_length ( const char* text ) {
 
-	int32_t bounded_length ( const char* text ) {
+	int32_t length = 0;
 
-		int32_t length = 0;
+	while ( text [ length ] && length <= demangle::microsoft::input_limit )
+		length++;
 
-		while ( text [ length ] && length <= demangle::microsoft::input_limit )
-			length++;
+	return length;
 
-		return length;
+}
 
-	}
+bool demangle::microsoft::run ( const char* mangled, wchar_t* out, int32_t room, bool brief ) {
 
-	bool run ( const char* mangled, wchar_t* out, int32_t room, bool brief ) {
+	if ( !mangled || !out || room <= 0 || !demangle::microsoft::is_mangled ( mangled ) )
+		return false;
 
-		if ( !mangled || !out || room <= 0 || !demangle::microsoft::is_mangled ( mangled ) )
-			return false;
+	int32_t length = bounded_length ( mangled );
 
-		int32_t length = bounded_length ( mangled );
+	if ( length > demangle::microsoft::input_limit )
+		return false;
 
-		if ( length > demangle::microsoft::input_limit )
-			return false;
+	demangle::microsoft::tree nodes;
+	demangle::microsoft::parser reader ( nodes, mangled, length );
+	int32_t root = reader.parse ( );
 
-		demangle::microsoft::tree nodes;
-		demangle::microsoft::parser reader ( nodes, mangled, length );
-		int32_t root = reader.parse ( );
+	if ( root < 0 )
+		return false;
 
-		if ( root < 0 )
-			return false;
+	demangle::output text;
+	demangle::microsoft::printer writer ( nodes, text );
 
-		demangle::output text;
-		demangle::microsoft::printer writer ( nodes, text );
+	if ( !writer.run ( root, brief ) )
+		return false;
 
-		if ( !writer.run ( root, brief ) )
-			return false;
-
-		return text.copy ( out, room );
-
-	}
+	return text.copy ( out, room );
 
 }
 

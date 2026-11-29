@@ -93,4 +93,20 @@ namespace demangle::itanium {
 
 	};
 
+	extern const char* const special_long [ 6 ];
+
+	extern const char* const special_short [ 6 ];
+
+	uint64_t hex_bits ( const char* text, int32_t count );
+
+	void hex_digits ( output& out, uint64_t bits, int32_t digits );
+
+	void exponent ( output& out, int64_t value );
+
+	void hex_double ( output& out, uint64_t bits );
+
+	void hex_extended ( output& out, uint64_t high, uint64_t mantissa );
+
+	uint64_t float_to_double ( uint32_t bits );
+
 }

@@ -219,4 +219,20 @@ namespace demangle::microsoft {
 
 	};
 
+	extern const char* const basic_codes [ 36 ];
+
+	extern const char* const under_codes [ 36 ];
+
+	extern const char* const double_under_codes [ 36 ];
+
+	bool is_digit ( char c );
+
+	bool rebased_hex ( char c );
+
+	uint32_t trailing_nulls ( const uint8_t* bytes, int32_t length );
+
+	uint32_t embedded_nulls ( const uint8_t* bytes, uint32_t length );
+
+	uint32_t char_size ( const uint8_t* bytes, uint32_t chars, uint64_t total );
+
 }

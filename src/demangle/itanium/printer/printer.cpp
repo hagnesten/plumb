@@ -1,171 +1,167 @@
 #include "demangle/itanium/printer/printer.h"
 
-namespace {
+const char* const demangle::itanium::special_long [ 6 ] = { "allocator", "basic_string", "basic_string", "basic_istream", "basic_ostream", "basic_iostream" };
 
-	const char* const special_long [ ] = { "allocator", "basic_string", "basic_string", "basic_istream", "basic_ostream", "basic_iostream" };
+const char* const demangle::itanium::special_short [ 6 ] = { "allocator", "basic_string", "string", "istream", "ostream", "iostream" };
 
-	const char* const special_short [ ] = { "allocator", "basic_string", "string", "istream", "ostream", "iostream" };
+uint64_t demangle::itanium::hex_bits ( const char* text, int32_t count ) {
 
-	uint64_t hex_bits ( const char* text, int32_t count ) {
+	uint64_t value = 0;
 
-		uint64_t value = 0;
+	for ( int32_t i = 0; i < count; i++ ) {
 
-		for ( int32_t i = 0; i < count; i++ ) {
+		char c = text [ i ];
+		uint64_t digit = c >= '0' && c <= '9' ? static_cast < uint64_t > ( c - '0' ) : static_cast < uint64_t > ( c - 'a' + 10 );
 
-			char c = text [ i ];
-			uint64_t digit = c >= '0' && c <= '9' ? static_cast < uint64_t > ( c - '0' ) : static_cast < uint64_t > ( c - 'a' + 10 );
-
-			value = ( value << 4 ) | digit;
-
-		}
-
-		return value;
+		value = ( value << 4 ) | digit;
 
 	}
 
-	void hex_digits ( demangle::output& out, uint64_t bits, int32_t digits ) {
+	return value;
 
-		char buffer [ 20 ];
-		int32_t count = 0;
+}
 
-		for ( int32_t i = digits - 1; i >= 0; i-- ) {
+void demangle::itanium::hex_digits ( demangle::output& out, uint64_t bits, int32_t digits ) {
 
-			uint32_t nibble = static_cast < uint32_t > ( ( bits >> ( i * 4 ) ) & 0xF );
+	char buffer [ 20 ];
+	int32_t count = 0;
 
-			buffer [ count++ ] = static_cast < char > ( nibble < 10 ? '0' + nibble : 'a' + nibble - 10 );
+	for ( int32_t i = digits - 1; i >= 0; i-- ) {
 
-		}
+		uint32_t nibble = static_cast < uint32_t > ( ( bits >> ( i * 4 ) ) & 0xF );
 
-		while ( count > 0 && buffer [ count - 1 ] == '0' )
-			count--;
-
-		if ( count ) {
-
-			out.add ( '.' );
-			out.add ( buffer, count );
-
-		}
+		buffer [ count++ ] = static_cast < char > ( nibble < 10 ? '0' + nibble : 'a' + nibble - 10 );
 
 	}
 
-	void exponent ( demangle::output& out, int64_t value ) {
+	while ( count > 0 && buffer [ count - 1 ] == '0' )
+		count--;
 
-		out.add ( 'p' );
+	if ( count ) {
 
-		if ( value < 0 ) {
-
-			out.add ( '-' );
-			value = -value;
-
-		} else
-			out.add ( '+' );
-
-		out.number ( static_cast < uint64_t > ( value ) );
+		out.add ( '.' );
+		out.add ( buffer, count );
 
 	}
 
-	void hex_double ( demangle::output& out, uint64_t bits ) {
+}
 
-		bool negative = ( bits >> 63 ) != 0;
-		int32_t biased = static_cast < int32_t > ( ( bits >> 52 ) & 0x7FF );
-		uint64_t mantissa = bits & 0xFFFFFFFFFFFFFull;
+void demangle::itanium::exponent ( demangle::output& out, int64_t value ) {
 
-		if ( biased == 0x7FF ) {
+	out.add ( 'p' );
 
-			if ( negative )
-				out.add ( '-' );
+	if ( value < 0 ) {
 
-			out.add ( mantissa ? "nan" : "inf" );
+		out.add ( '-' );
+		value = -value;
 
-			return;
+	} else
+		out.add ( '+' );
 
-		}
+	out.number ( static_cast < uint64_t > ( value ) );
+
+}
+
+void demangle::itanium::hex_double ( demangle::output& out, uint64_t bits ) {
+
+	bool negative = ( bits >> 63 ) != 0;
+	int32_t biased = static_cast < int32_t > ( ( bits >> 52 ) & 0x7FF );
+	uint64_t mantissa = bits & 0xFFFFFFFFFFFFFull;
+
+	if ( biased == 0x7FF ) {
 
 		if ( negative )
 			out.add ( '-' );
 
-		if ( biased == 0 && mantissa == 0 ) {
+		out.add ( mantissa ? "nan" : "inf" );
 
-			out.add ( "0x0p+0" );
-
-			return;
-
-		}
-
-		out.add ( biased == 0 ? "0x0" : "0x1" );
-		hex_digits ( out, mantissa, 13 );
-		exponent ( out, biased == 0 ? -1022 : biased - 1023 );
+		return;
 
 	}
 
-	void hex_extended ( demangle::output& out, uint64_t high, uint64_t mantissa ) {
+	if ( negative )
+		out.add ( '-' );
 
-		bool negative = ( high >> 15 ) != 0;
-		int32_t biased = static_cast < int32_t > ( high & 0x7FFF );
+	if ( biased == 0 && mantissa == 0 ) {
 
-		if ( biased == 0x7FFF ) {
+		out.add ( "0x0p+0" );
 
-			if ( negative )
-				out.add ( '-' );
+		return;
 
-			out.add ( ( mantissa << 1 ) ? "nan" : "inf" );
+	}
 
-			return;
+	out.add ( biased == 0 ? "0x0" : "0x1" );
+	hex_digits ( out, mantissa, 13 );
+	exponent ( out, biased == 0 ? -1022 : biased - 1023 );
 
-		}
+}
+
+void demangle::itanium::hex_extended ( demangle::output& out, uint64_t high, uint64_t mantissa ) {
+
+	bool negative = ( high >> 15 ) != 0;
+	int32_t biased = static_cast < int32_t > ( high & 0x7FFF );
+
+	if ( biased == 0x7FFF ) {
 
 		if ( negative )
 			out.add ( '-' );
 
-		if ( biased == 0 && mantissa == 0 ) {
+		out.add ( ( mantissa << 1 ) ? "nan" : "inf" );
 
-			out.add ( "0x0p+0" );
-
-			return;
-
-		}
-
-		uint32_t lead = static_cast < uint32_t > ( mantissa >> 60 );
-
-		out.add ( "0x" );
-		out.add ( static_cast < char > ( lead < 10 ? '0' + lead : 'a' + lead - 10 ) );
-		hex_digits ( out, mantissa & 0x0FFFFFFFFFFFFFFFull, 15 );
-		exponent ( out, ( biased == 0 ? 1 : biased ) - 16383 - 3 );
+		return;
 
 	}
 
-	uint64_t float_to_double ( uint32_t bits ) {
+	if ( negative )
+		out.add ( '-' );
 
-		uint64_t sign = static_cast < uint64_t > ( bits >> 31 ) << 63;
-		int32_t biased = static_cast < int32_t > ( ( bits >> 23 ) & 0xFF );
-		uint64_t mantissa = bits & 0x7FFFFF;
+	if ( biased == 0 && mantissa == 0 ) {
 
-		if ( biased == 0xFF )
-			return sign | ( 0x7FFull << 52 ) | ( mantissa << 29 );
+		out.add ( "0x0p+0" );
 
-		if ( biased == 0 ) {
+		return;
 
-			if ( !mantissa )
-				return sign;
+	}
 
-			int32_t shift = 0;
+	uint32_t lead = static_cast < uint32_t > ( mantissa >> 60 );
 
-			while ( !( mantissa & 0x800000 ) ) {
+	out.add ( "0x" );
+	out.add ( static_cast < char > ( lead < 10 ? '0' + lead : 'a' + lead - 10 ) );
+	hex_digits ( out, mantissa & 0x0FFFFFFFFFFFFFFFull, 15 );
+	exponent ( out, ( biased == 0 ? 1 : biased ) - 16383 - 3 );
 
-				mantissa <<= 1;
-				shift++;
+}
 
-			}
+uint64_t demangle::itanium::float_to_double ( uint32_t bits ) {
 
-			mantissa &= 0x7FFFFF;
+	uint64_t sign = static_cast < uint64_t > ( bits >> 31 ) << 63;
+	int32_t biased = static_cast < int32_t > ( ( bits >> 23 ) & 0xFF );
+	uint64_t mantissa = bits & 0x7FFFFF;
 
-			return sign | ( static_cast < uint64_t > ( 1 - 127 - shift + 1023 ) << 52 ) | ( mantissa << 29 );
+	if ( biased == 0xFF )
+		return sign | ( 0x7FFull << 52 ) | ( mantissa << 29 );
+
+	if ( biased == 0 ) {
+
+		if ( !mantissa )
+			return sign;
+
+		int32_t shift = 0;
+
+		while ( !( mantissa & 0x800000 ) ) {
+
+			mantissa <<= 1;
+			shift++;
 
 		}
 
-		return sign | ( static_cast < uint64_t > ( biased - 127 + 1023 ) << 52 ) | ( mantissa << 29 );
+		mantissa &= 0x7FFFFF;
+
+		return sign | ( static_cast < uint64_t > ( 1 - 127 - shift + 1023 ) << 52 ) | ( mantissa << 29 );
 
 	}
+
+	return sign | ( static_cast < uint64_t > ( biased - 127 + 1023 ) << 52 ) | ( mantissa << 29 );
 
 }
 

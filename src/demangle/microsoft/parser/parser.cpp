@@ -1,101 +1,97 @@
 #include "demangle/microsoft/parser/parser.h"
 #include "demangle/microsoft/printer/printer.h"
 
-namespace {
+const char* const demangle::microsoft::basic_codes [ 36 ] = {
+	nullptr, nullptr, "operator new", "operator delete", "operator=", "operator>>", "operator<<", "operator!", "operator==", "operator!=",
+	"operator[]", nullptr, "operator->", "operator*", "operator++", "operator--", "operator-", "operator+", "operator&", "operator->*",
+	"operator/", "operator%", "operator<", "operator<=", "operator>", "operator>=", "operator,", "operator()", "operator~", "operator^",
+	"operator|", "operator&&", "operator||", "operator*=", "operator+=", "operator-="
+};
 
-	const char* const basic_codes [ 36 ] = {
-		nullptr, nullptr, "operator new", "operator delete", "operator=", "operator>>", "operator<<", "operator!", "operator==", "operator!=",
-		"operator[]", nullptr, "operator->", "operator*", "operator++", "operator--", "operator-", "operator+", "operator&", "operator->*",
-		"operator/", "operator%", "operator<", "operator<=", "operator>", "operator>=", "operator,", "operator()", "operator~", "operator^",
-		"operator|", "operator&&", "operator||", "operator*=", "operator+=", "operator-="
-	};
+const char* const demangle::microsoft::under_codes [ 36 ] = {
+	"operator/=", "operator%=", "operator>>=", "operator<<=", "operator&=", "operator|=", "operator^=", nullptr, nullptr, nullptr,
+	nullptr, nullptr, nullptr, "`vbase dtor'", "`vector deleting dtor'", "`default ctor closure'", "`scalar deleting dtor'", "`vector ctor iterator'", "`vector dtor iterator'", "`vector vbase ctor iterator'",
+	"`virtual displacement map'", "`eh vector ctor iterator'", "`eh vector dtor iterator'", "`eh vector vbase ctor iterator'", "`copy ctor closure'", nullptr, nullptr, nullptr, nullptr, "`local vftable ctor closure'",
+	"operator new[]", "operator delete[]", nullptr, nullptr, nullptr, nullptr
+};
 
-	const char* const under_codes [ 36 ] = {
-		"operator/=", "operator%=", "operator>>=", "operator<<=", "operator&=", "operator|=", "operator^=", nullptr, nullptr, nullptr,
-		nullptr, nullptr, nullptr, "`vbase dtor'", "`vector deleting dtor'", "`default ctor closure'", "`scalar deleting dtor'", "`vector ctor iterator'", "`vector dtor iterator'", "`vector vbase ctor iterator'",
-		"`virtual displacement map'", "`eh vector ctor iterator'", "`eh vector dtor iterator'", "`eh vector vbase ctor iterator'", "`copy ctor closure'", nullptr, nullptr, nullptr, nullptr, "`local vftable ctor closure'",
-		"operator new[]", "operator delete[]", nullptr, nullptr, nullptr, nullptr
-	};
+const char* const demangle::microsoft::double_under_codes [ 36 ] = {
+	nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+	"`managed vector ctor iterator'", "`managed vector dtor iterator'", "`EH vector copy ctor iterator'", "`EH vector vbase copy ctor iterator'", nullptr, nullptr, "`vector copy ctor iterator'", "`vector vbase copy constructor iterator'", "`managed vector vbase copy constructor iterator'", nullptr,
+	nullptr, "operator co_await", "operator<=>", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+	nullptr, nullptr, nullptr, nullptr, nullptr, nullptr
+};
 
-	const char* const double_under_codes [ 36 ] = {
-		nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
-		"`managed vector ctor iterator'", "`managed vector dtor iterator'", "`EH vector copy ctor iterator'", "`EH vector vbase copy ctor iterator'", nullptr, nullptr, "`vector copy ctor iterator'", "`vector vbase copy constructor iterator'", "`managed vector vbase copy constructor iterator'", nullptr,
-		nullptr, "operator co_await", "operator<=>", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
-		nullptr, nullptr, nullptr, nullptr, nullptr, nullptr
-	};
+bool demangle::microsoft::is_digit ( char c ) {
 
-	bool is_digit ( char c ) {
+	return c >= '0' && c <= '9';
 
-		return c >= '0' && c <= '9';
+}
+
+bool demangle::microsoft::rebased_hex ( char c ) {
+
+	return c >= 'A' && c <= 'P';
+
+}
+
+uint32_t demangle::microsoft::trailing_nulls ( const uint8_t* bytes, int32_t length ) {
+
+	uint32_t count = 0;
+
+	while ( length > 0 && bytes [ length - 1 ] == 0 ) {
+
+		length--;
+		count++;
 
 	}
 
-	bool rebased_hex ( char c ) {
+	return count;
 
-		return c >= 'A' && c <= 'P';
+}
 
-	}
+uint32_t demangle::microsoft::embedded_nulls ( const uint8_t* bytes, uint32_t length ) {
 
-	uint32_t trailing_nulls ( const uint8_t* bytes, int32_t length ) {
+	uint32_t count = 0;
 
-		uint32_t count = 0;
+	for ( uint32_t i = 0; i < length; i++ ) {
 
-		while ( length > 0 && bytes [ length - 1 ] == 0 ) {
-
-			length--;
+		if ( bytes [ i ] == 0 )
 			count++;
 
-		}
-
-		return count;
-
 	}
 
-	uint32_t embedded_nulls ( const uint8_t* bytes, uint32_t length ) {
+	return count;
 
-		uint32_t count = 0;
+}
 
-		for ( uint32_t i = 0; i < length; i++ ) {
+uint32_t demangle::microsoft::char_size ( const uint8_t* bytes, uint32_t chars, uint64_t total ) {
 
-			if ( bytes [ i ] == 0 )
-				count++;
+	if ( total % 2 == 1 )
+		return 1;
 
-		}
+	if ( total < 32 ) {
 
-		return count;
+		uint32_t nulls = trailing_nulls ( bytes, static_cast < int32_t > ( chars ) );
 
-	}
-
-	uint32_t char_size ( const uint8_t* bytes, uint32_t chars, uint64_t total ) {
-
-		if ( total % 2 == 1 )
-			return 1;
-
-		if ( total < 32 ) {
-
-			uint32_t nulls = trailing_nulls ( bytes, static_cast < int32_t > ( chars ) );
-
-			if ( nulls >= 4 && total % 4 == 0 )
-				return 4;
-
-			if ( nulls >= 2 )
-				return 2;
-
-			return 1;
-
-		}
-
-		uint32_t nulls = embedded_nulls ( bytes, chars );
-
-		if ( nulls >= 2 * chars / 3 && total % 4 == 0 )
+		if ( nulls >= 4 && total % 4 == 0 )
 			return 4;
 
-		if ( nulls >= chars / 3 )
+		if ( nulls >= 2 )
 			return 2;
 
 		return 1;
 
 	}
+
+	uint32_t nulls = embedded_nulls ( bytes, chars );
+
+	if ( nulls >= 2 * chars / 3 && total % 4 == 0 )
+		return 4;
+
+	if ( nulls >= chars / 3 )
+		return 2;
+
+	return 1;
 
 }
 

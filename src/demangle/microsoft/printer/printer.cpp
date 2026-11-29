@@ -1,37 +1,33 @@
 #include "demangle/microsoft/printer/printer.h"
 
-namespace {
+bool demangle::microsoft::is_alnum ( char c ) {
 
-	bool is_alnum ( char c ) {
+	return ( c >= '0' && c <= '9' ) || ( c >= 'a' && c <= 'z' ) || ( c >= 'A' && c <= 'Z' );
 
-		return ( c >= '0' && c <= '9' ) || ( c >= 'a' && c <= 'z' ) || ( c >= 'A' && c <= 'Z' );
+}
 
-	}
+void demangle::microsoft::hex_escape ( demangle::output& out, uint32_t value ) {
 
-	void hex_escape ( demangle::output& out, uint32_t value ) {
+	char buffer [ 16 ];
+	int32_t count = 0;
 
-		char buffer [ 16 ];
-		int32_t count = 0;
+	while ( value != 0 && count < 16 ) {
 
-		while ( value != 0 && count < 16 ) {
+		for ( int32_t i = 0; i < 2; i++ ) {
 
-			for ( int32_t i = 0; i < 2; i++ ) {
+			uint32_t digit = value % 16;
 
-				uint32_t digit = value % 16;
-
-				buffer [ count++ ] = static_cast < char > ( digit < 10 ? '0' + digit : 'A' + digit - 10 );
-				value /= 16;
-
-			}
+			buffer [ count++ ] = static_cast < char > ( digit < 10 ? '0' + digit : 'A' + digit - 10 );
+			value /= 16;
 
 		}
 
-		out.add ( "\\x" );
-
-		while ( count )
-			out.add ( buffer [ --count ] );
-
 	}
+
+	out.add ( "\\x" );
+
+	while ( count )
+		out.add ( buffer [ --count ] );
 
 }
 

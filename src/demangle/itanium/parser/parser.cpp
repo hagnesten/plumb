@@ -68,30 +68,26 @@ const demangle::itanium::operator_info demangle::itanium::operators [ ] = {
 
 const int32_t demangle::itanium::operator_count = sizeof ( operators ) / sizeof ( operators [ 0 ] );
 
-namespace {
+const char* demangle::itanium::symbol_of ( const demangle::itanium::operator_info* op ) {
 
-	const char* symbol_of ( const demangle::itanium::operator_info* op ) {
+	const char* name = op->name;
 
-		const char* name = op->name;
+	if ( op->type < demangle::itanium::OP_NAMED_CAST ) {
 
-		if ( op->type < demangle::itanium::OP_NAMED_CAST ) {
+		name += 8;
 
-			name += 8;
-
-			if ( *name == ' ' )
-				name++;
-
-		}
-
-		return name;
+		if ( *name == ' ' )
+			name++;
 
 	}
 
-	bool is_digit ( char c ) {
+	return name;
 
-		return c >= '0' && c <= '9';
+}
 
-	}
+bool demangle::itanium::is_digit ( char c ) {
+
+	return c >= '0' && c <= '9';
 
 }
 

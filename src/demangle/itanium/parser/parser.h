@@ -258,4 +258,8 @@ namespace demangle::itanium {
 
 	extern const int32_t operator_count;
 
+	const char* symbol_of ( const operator_info* op );
+
+	bool is_digit ( char c );
+
 }

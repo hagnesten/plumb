@@ -68,4 +68,8 @@ namespace demangle::microsoft {
 
 	void escaped_char ( output& out, uint32_t value );
 
+	bool is_alnum ( char c );
+
+	void hex_escape ( output& out, uint32_t value );
+
 }
