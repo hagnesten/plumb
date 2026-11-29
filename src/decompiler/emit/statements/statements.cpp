@@ -1098,6 +1098,20 @@ void decompiler::emitter::return_line ( const block_code& item ) {
 
 			}
 
+			if ( !widened && element_returns && return_casts && b.long_mode && !b.has_prototype && !b.returns_float && b.result_width == 0 && b.result_text.empty ( ) && top.kind == op::LOAD && top.size == 4 && !( top.bits & ( FLOATING | SIGNED ) ) && top.a >= 0 ) {
+
+				const expr& where = b.exprs [ static_cast < size_t > ( top.a ) ];
+				int32_t base_var = where.kind == op::VAR ? top.a : ( where.kind == op::ADD && where.a >= 0 && b.exprs [ static_cast < size_t > ( where.a ) ].kind == op::VAR ? where.a : -1 );
+
+				if ( base_var >= 0 && pointer_step ( base_var ) == 4 ) {
+
+					widened = true;
+					inner = item.returned;
+
+				}
+
+			}
+
 			const expr& sum = b.exprs [ static_cast < size_t > ( inner >= 0 ? inner : item.returned ) ];
 			int32_t truncated = sum.a >= 0 ? b.exprs [ static_cast < size_t > ( sum.a ) ].a : -1;
 

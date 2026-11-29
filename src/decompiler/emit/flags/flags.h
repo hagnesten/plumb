@@ -404,4 +404,6 @@ namespace decompiler {
 
 	extern bool derived_named_locals;
 
+	extern bool element_returns;
+
 }
