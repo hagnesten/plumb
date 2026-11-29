@@ -215,7 +215,7 @@ void decompiler::stack_arrays ( builder& b, base::list < int32_t >& array_of, ba
 			if ( other.offset >= end )
 				break;
 
-			if ( reads [ static_cast < size_t > ( stack [ static_cast < size_t > ( j ) ] ) ] || addressed [ static_cast < size_t > ( stack [ static_cast < size_t > ( j ) ] ) ] || other.offset + other.size > end ) {
+			if ( reads [ static_cast < size_t > ( stack [ static_cast < size_t > ( j ) ] ) ] || addressed [ static_cast < size_t > ( stack [ static_cast < size_t > ( j ) ] ) ] || other.offset + other.size > end || ( b.arm64 && ( other.cookie || other.saved ) ) ) {
 
 				end = other.offset;
 

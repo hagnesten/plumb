@@ -988,7 +988,7 @@ void decompiler::emitter::return_line ( const block_code& item ) {
 
 		}
 
-		if ( v >= 0 && v < b.vars.count ( ) && b.vars [ static_cast < size_t > ( v ) ].kind == var_kind::REGISTER && writes == 1 && b.vars [ static_cast < size_t > ( v ) ].uses == 1 && find_init ( v, found, line_at ) && line_at == out.r->lines.count ( ) - 1 ) {
+		if ( v >= 0 && v < b.vars.count ( ) && b.vars [ static_cast < size_t > ( v ) ].kind == var_kind::REGISTER && writes == 1 && b.vars [ static_cast < size_t > ( v ) ].uses == 1 && find_init ( v, found, line_at ) && line_at == out.r->lines.count ( ) - 1 && !( b.arm64 && found >= 0 && b.statements [ static_cast < size_t > ( found ) ].right >= 0 && b.exprs [ static_cast < size_t > ( b.statements [ static_cast < size_t > ( found ) ].right ) ].kind == op::TERNARY ) ) {
 
 			const statement& seed = b.statements [ static_cast < size_t > ( found ) ];
 			const line held = out.r->lines.back ( );

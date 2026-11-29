@@ -103,7 +103,7 @@ void decompiler::simd_vars ( builder& b, base::list < uint8_t >& vector, int32_t
 
 		const variable& item = b.vars [ static_cast < size_t > ( node.value ) ];
 
-		if ( item.kind != var_kind::REGISTER || !( item.bits & FLOATING ) || ( item.family < 16 && item.family >= 0 ) )
+		if ( item.kind != var_kind::REGISTER || !( item.bits & FLOATING ) || b.general_family ( item.family ) )
 			return;
 
 		uint8_t& slot = vector [ static_cast < size_t > ( node.value ) ];

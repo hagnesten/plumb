@@ -616,7 +616,18 @@ bool decompiler::emit ( builder& b ) {
 
 			note.add ( L" // " );
 
-			if ( item.family >= 16 ) {
+			if ( b.arm64 ) {
+
+				if ( b.vector_family ( item.family ) ) {
+
+					bool whole = head.vector.count ( ) > v && head.vector [ static_cast < size_t > ( v ) ];
+
+					note.add ( whole || item.size == 16 ? L"q" : ( item.size == 8 ? L"d" : ( item.size == 4 ? L"s" : ( item.size == 2 ? L"h" : L"b" ) ) ) ).number ( item.family - 32 );
+
+				} else
+					note.add ( item.size == 8 ? L"x" : L"w" ).number ( item.family );
+
+			} else if ( item.family >= 16 ) {
 
 				bool partial = head.vector.count ( ) <= v || !head.vector [ static_cast < size_t > ( v ) ];
 
@@ -643,7 +654,7 @@ bool decompiler::emit ( builder& b ) {
 		} else if ( item.flags ) {
 
 			int64_t code = item.offset;
-			const wchar_t* flag = code == 2 || code == 3 ? L" // cf" : ( code == 8 || code == 9 ? L" // sf" : ( code == 0 || code == 1 ? L" // of" : L" // zf" ) );
+			const wchar_t* flag = code == 2 || code == 3 ? L" // cf" : ( code == 8 || code == 9 ? ( b.arm64 ? L" // nf" : L" // sf" ) : ( code == 0 || code == 1 ? ( b.arm64 ? L" // vf" : L" // of" ) : L" // zf" ) );
 
 			head.out.put ( flag, syntax::COMMENT );
 
@@ -662,7 +673,14 @@ bool decompiler::emit ( builder& b ) {
 
 			base::writer note;
 
-			note.add ( L" // [rsp+" ).hex ( static_cast < uint64_t > ( from_rsp < 0 ? 0 : from_rsp ) ).add ( L"h] [rbp" ).add ( from_rbp < 0 ? L"-" : L"+" ).hex ( static_cast < uint64_t > ( from_rbp < 0 ? -from_rbp : from_rbp ) ).add ( L"h]" );
+			if ( b.arm64 ) {
+
+				int64_t from_frame = b.has_frame ? item.offset - b.frame_at : item.offset;
+
+				note.add ( L" // [xsp+" ).hex ( static_cast < uint64_t > ( from_rsp < 0 ? 0 : from_rsp ) ).add ( L"h] [xbp" ).add ( from_frame < 0 ? L"-" : L"+" ).hex ( static_cast < uint64_t > ( from_frame < 0 ? -from_frame : from_frame ) ).add ( L"h]" );
+
+			} else
+				note.add ( L" // [rsp+" ).hex ( static_cast < uint64_t > ( from_rsp < 0 ? 0 : from_rsp ) ).add ( L"h] [rbp" ).add ( from_rbp < 0 ? L"-" : L"+" ).hex ( static_cast < uint64_t > ( from_rbp < 0 ? -from_rbp : from_rbp ) ).add ( L"h]" );
 
 			if ( by_reference )
 				note.add ( L" BYREF" );

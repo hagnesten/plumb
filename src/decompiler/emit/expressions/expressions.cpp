@@ -1135,6 +1135,17 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 			const expr& inner = b.exprs [ static_cast < size_t > ( item.a ) ];
 			bool float_change = ( inner.bits & FLOATING ) != ( item.bits & FLOATING );
 
+			if ( b.arm64 && ( inner.bits & FLOATING ) && inner.size == item.size && ( item.size == 4 || item.size == 8 ) && !( item.bits & ( FLOATING | SIGNED | UNSIGNED | POINTER ) ) && !no_casts ) {
+
+				out.put ( item.size == 8 ? L"COERCE_UNSIGNED_INT64" : L"COERCE_UNSIGNED_INT", syntax::FUNCTION );
+				out.put ( L"(" );
+				value ( item.a, 0 );
+				out.put ( L")" );
+
+				break;
+
+			}
+
 			if ( float_views && inner.kind == op::VAR && ( inner.bits & FLOATING ) && inner.size == 8 && item.size == 4 && !( item.bits & ( FLOATING | SIGNED | UNSIGNED | POINTER ) ) && !no_casts ) {
 
 				if ( outer_kind == op::SHL || outer_kind == op::SHR || outer_kind == op::OR || outer_kind == op::AND || outer_kind == op::XOR ) {
