@@ -14,10 +14,16 @@
 #include "mips/printer/printer.h"
 #include "ppc/decoder/decoder.h"
 #include "ppc/printer/printer.h"
+#include "isa/matcher/matcher.h"
+#include "isa/printer/printer.h"
+#include "cpus/registry/registry.h"
+#include "loader/firmware/options/options.h"
 #include "host/self_test/self_test.h"
 #include "host/remote_test/remote_test.h"
 #include "host/listings/listings.h"
 #include "host/bytecode/bytecode.h"
+#include "host/segmented/segmented.h"
+#include "host/idadump/idadump.h"
 #include "analysis/database/database.h"
 #include "analysis/signatures/signatures.h"
 #include "analysis/runtime_names/runtime_names.h"
@@ -229,9 +235,11 @@ bool host::disasm_mode ( ) {
 	if ( !file.open ( source, problem ) )
 		return true;
 
+	loader::raw_arguments ( file, argument ( L"--arch" ), argument ( L"--base" ), problem );
 	x86::prepare ( );
 
 	base::list < char > out;
+	const isa::description* described = cpus::described ( file.arch );
 	bool long_mode = file.arch == loader::machine::X64;
 	uint64_t decoded = 0;
 	uint64_t bad = 0;
@@ -241,6 +249,10 @@ bool host::disasm_mode ( ) {
 	wchar_t text [ 300 ];
 	uint8_t arm_it = 0;
 	bool managed = managed_listing ( file, out, decoded, bad, bytes ) || bytecode_listing ( file, out, decoded, bad, bytes );
+	bool sixteen = file.arch == loader::machine::X86 && file.code_bits == 16;
+	segmented_listing real;
+
+	real.names.file = &file;
 
 	for ( const loader::section& item : file.sections ) {
 
@@ -258,7 +270,38 @@ bool host::disasm_mode ( ) {
 			uint64_t address = item.address + at;
 			base::writer line;
 
-			line.hex ( address ).add ( L"|" );
+			listing_address ( file, address, line );
+
+			if ( described ) {
+
+				isa::instruction word;
+				uint64_t step = described->align ? described->align : 1;
+
+				if ( isa::decode ( *described, code + at, static_cast < size_t > ( size - at ), address, word ) ) {
+
+					isa::format_text ( word, text, 300 );
+					line.add ( text );
+					step = word.length;
+					decoded++;
+
+				} else {
+
+					line.add ( L"(bad)" );
+					bad++;
+
+				}
+
+				at += step;
+				line.add ( L"\n" );
+
+				int32_t length = base::utf8_from_wide ( line.text ( ), line.size ( ), utf8, 599 );
+
+				for ( int32_t i = 0; i < length; i++ )
+					out.push ( utf8 [ i ] );
+
+				continue;
+
+			}
 
 			if ( file.arch == loader::machine::RISCV || file.arch == loader::machine::MIPS || file.arch == loader::machine::PPC ) {
 
@@ -393,18 +436,26 @@ bool host::disasm_mode ( ) {
 			}
 
 			x86::instruction ins;
-			bool ok = x86::decode ( code + at, static_cast < size_t > ( size - at ), address, long_mode, ins );
+			bool ok = sixteen ? x86::decode ( code + at, static_cast < size_t > ( size - at ), address, x86::mode::M16, ins ) : x86::decode ( code + at, static_cast < size_t > ( size - at ), address, long_mode, ins );
 
 			if ( ok ) {
 
-				x86::format_text ( ins, text, 300, nullptr, x86::ALWAYS_SIZE | x86::PLAIN_RIP | x86::SIGNED_IMM );
-				line.add ( text );
+				if ( sixteen )
+					real.text ( ins, line );
+				else {
+
+					x86::format_text ( ins, text, 300, nullptr, x86::ALWAYS_SIZE | x86::PLAIN_RIP | x86::SIGNED_IMM );
+					line.add ( text );
+
+				}
+
 				at += ins.length;
 				decoded++;
 
 			} else {
 
 				line.add ( L"(bad)" );
+				real.clear ( );
 				at++;
 				bad++;
 
@@ -486,6 +537,8 @@ bool host::analyze_mode ( ) {
 
 	if ( !file.open ( source, problem ) )
 		return true;
+
+	loader::raw_arguments ( file, argument ( L"--arch" ), argument ( L"--base" ), problem );
 
 	double loaded = base::seconds ( ) - opened;
 	analysis::database* db = new analysis::database ( );
@@ -1131,6 +1184,9 @@ bool host::debug_main ( ) {
 		return true;
 
 	if ( psc_mode ( ) )
+		return true;
+
+	if ( idb_mode ( ) )
 		return true;
 
 	if ( disasm_mode ( ) )

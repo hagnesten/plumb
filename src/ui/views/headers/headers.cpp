@@ -73,6 +73,27 @@ void ui::app::draw_headers ( math::rect area ) {
 
 	c.fill ( area, 0.0f, ink ( tone::BASE ) );
 
+	if ( file.crash ) {
+
+		float y = area.y + 28.0f;
+
+		c.text ( file.type == loader::format::MINIDUMP ? L"Minidump" : L"Core dump", render::font::UI_STRONG, math::vec2 ( area.x + 24.0f, y ), ink ( tone::INK ) );
+		y += 26.0f;
+
+		for ( const base::text& item : file.notes ) {
+
+			if ( y > area.bottom ( ) - 8.0f )
+				break;
+
+			c.text ( item.get ( ), render::font::MONO_SMALL, math::vec2 ( area.x + 24.0f, y ), ink ( tone::INK_SOFT ), render::align::LEFT, area.w - 48.0f );
+			y += 18.0f;
+
+		}
+
+		return;
+
+	}
+
 	if ( file.type == loader::format::RAW ) {
 
 		c.text ( L"This file didn't parse as a PE image, so there are no headers to show.", render::font::UI, math::vec2 ( area.x + 24.0f, area.y + 28.0f ), ink ( tone::INK_SOFT ) );

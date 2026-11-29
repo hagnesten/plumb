@@ -7,6 +7,8 @@
 #include "loader/clr/image/image.h"
 #include "loader/jvm/image/image.h"
 #include "loader/hex/hex.h"
+#include "loader/dos/detect/detect.h"
+#include "loader/minidump/dump/dump.h"
 #include "platform/files/files.h"
 
 const wchar_t* loader::directory_names [ 16 ] = { L"Export", L"Import", L"Resource", L"Exception", L"Security", L"Base relocation", L"Debug", L"Architecture", L"Global pointer", L"TLS", L"Load config", L"Bound import", L"IAT", L"Delay import", L"CLR runtime", L"Reserved" };
@@ -88,7 +90,13 @@ bool loader::binary::loaded ( ) const {
 
 bool loader::binary::wide ( ) const {
 
-	return type == format::PE64 || type == format::ELF64 || type == format::MACHO64 || ( type == format::RAW && size > 0xFFFFFFFFull );
+	return type == format::PE64 || type == format::ELF64 || type == format::MACHO64 || ( type == format::RAW && size > 0xFFFFFFFFull ) || wide_layout;
+
+}
+
+bool loader::binary::freestanding ( ) const {
+
+	return type == format::RAW || type == format::INTEL_HEX || type == format::SREC || type == format::MINIDUMP;
 
 }
 
@@ -103,7 +111,7 @@ const wchar_t* loader::binary::machine_name ( ) const {
 	switch ( arch ) {
 
 		case machine::X86:
-			return L"x86";
+			return code_bits == 16 ? L"x86 (16-bit)" : L"x86";
 
 		case machine::X64:
 			return L"x86-64";
@@ -134,6 +142,36 @@ const wchar_t* loader::binary::machine_name ( ) const {
 
 		case machine::PPC:
 			return wide ( ) ? L"PowerPC 64" : L"PowerPC";
+
+		case machine::I8051:
+			return L"Intel 8051";
+
+		case machine::AVR:
+			return L"AVR";
+
+		case machine::M6502:
+			return L"MOS 6502";
+
+		case machine::M65C02:
+			return L"WDC 65C02";
+
+		case machine::M65816:
+			return L"WDC 65816";
+
+		case machine::Z80:
+			return L"Zilog Z80";
+
+		case machine::SM83:
+			return L"Sharp SM83";
+
+		case machine::MSP430:
+			return L"MSP430";
+
+		case machine::EBPF:
+			return L"eBPF";
+
+		case machine::CBPF:
+			return L"Classic BPF";
 
 		default:
 
@@ -189,6 +227,27 @@ const wchar_t* loader::binary::format_name ( ) const {
 		case format::SREC:
 			return L"Motorola S-record";
 
+		case format::MZ:
+			return L"DOS MZ";
+
+		case format::COM:
+			return L"DOS COM";
+
+		case format::BOOT:
+			return L"Boot sector";
+
+		case format::NE:
+			return L"NE";
+
+		case format::LE:
+			return L"LE";
+
+		case format::LX:
+			return L"LX";
+
+		case format::MINIDUMP:
+			return L"Windows minidump";
+
 		default:
 			return L"None";
 
@@ -209,8 +268,36 @@ void loader::binary::close ( ) {
 	dex_release ( *this );
 	clr::release ( *this );
 	jvm::release ( *this );
+	crash_release ( *this );
 
 	*this = binary ( );
+
+}
+
+bool loader::binary::open_memory ( const uint8_t* bytes, uint64_t length, const wchar_t* label, base::writer& problem ) {
+
+	close ( );
+
+	if ( !bytes || !length ) {
+
+		problem.add ( L"The file is empty." );
+
+		return false;
+
+	}
+
+	owned.resize ( static_cast < size_t > ( length ) );
+
+	for ( uint64_t i = 0; i < length; i++ )
+		owned [ static_cast < size_t > ( i ) ] = bytes [ i ];
+
+	data = owned.data ( );
+	size = length;
+	path.set ( label );
+	name.set ( label );
+	identify ( );
+
+	return true;
 
 }
 
@@ -262,8 +349,15 @@ bool loader::binary::open ( const wchar_t* file_path, base::writer& problem ) {
 	}
 
 	name.set ( tail );
+	identify ( );
 
-	if ( !parse_pe ( ) && !parse_elf ( ) && !jvm::parse ( *this ) && !macho_parse ( *this ) && !wasm_parse ( *this ) && !dex_parse ( *this ) && !hex_parse ( *this ) ) {
+	return true;
+
+}
+
+void loader::binary::identify ( ) {
+
+	if ( !parse_pe ( ) && !parse_elf ( ) && !jvm::parse ( *this ) && !macho_parse ( *this ) && !wasm_parse ( *this ) && !dex_parse ( *this ) && !minidump_parse ( *this ) && !hex_parse ( *this ) && !dos_parse ( *this ) ) {
 
 		sections.clear ( );
 		labels.clear ( );
@@ -298,8 +392,6 @@ bool loader::binary::open ( const wchar_t* file_path, base::writer& problem ) {
 
 	clr::add_strings ( *this );
 	jvm::add_strings ( *this );
-
-	return true;
 
 }
 
@@ -343,7 +435,15 @@ bool loader::binary::rva_offset ( uint32_t rva, uint64_t& result ) const {
 
 bool loader::binary::offset_of ( uint64_t address, uint64_t& result ) const {
 
-	if ( type == format::RAW || type == format::DEX || type == format::WASM ) {
+	if ( type == format::RAW ) {
+
+		result = address - base;
+
+		return address >= base && result < size;
+
+	}
+
+	if ( type == format::DEX || type == format::WASM ) {
 
 		result = address;
 
@@ -359,7 +459,7 @@ bool loader::binary::offset_of ( uint64_t address, uint64_t& result ) const {
 
 	}
 
-	if ( type == format::ELF32 || type == format::ELF64 || type == format::MACHO32 || type == format::MACHO64 || type == format::INTEL_HEX || type == format::SREC ) {
+	if ( type == format::ELF32 || type == format::ELF64 || type == format::MACHO32 || type == format::MACHO64 || type == format::INTEL_HEX || type == format::SREC || type == format::MINIDUMP || dos_format ( type ) ) {
 
 		for ( const section& item : sections ) {
 

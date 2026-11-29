@@ -108,7 +108,8 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Export names for IDA (.idc)", L"" },
 	{ L"Export names for Ghidra (.py)", L"" },
 	{ L"Import names from a map file, IDA or Ghidra", L"" },
-	{ L"Export structures as a C header", L"" }
+	{ L"Export structures as a C header", L"" },
+	{ L"Load as raw\x2026", L"" }
 };
 
 const wchar_t* ui::command_label ( command action ) {
@@ -934,6 +935,7 @@ void ui::app::run ( command action ) {
 		case command::DEBUG_ATTACH:
 		case command::DEBUG_HARDWARE:
 		case command::DEBUG_COMMAND_LINE:
+		case command::LOAD_RAW:
 			open_prompt ( action, now->cursor_address );
 			break;
 
@@ -1583,6 +1585,14 @@ void ui::app::run_command_line ( ) {
 	}
 	else if ( base::same_text ( word, L"open" ) )
 		run ( command::OPEN );
+	else if ( base::same_text ( word, L"raw" ) && file.loaded ( ) ) {
+
+		if ( rest [ 0 ] )
+			load_raw ( rest );
+		else
+			run ( command::LOAD_RAW );
+
+	}
 	else if ( base::same_text ( word, L"close" ) )
 		run ( command::CLOSE );
 	else if ( base::same_text ( word, L"entry" ) )

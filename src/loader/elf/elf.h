@@ -58,6 +58,8 @@ namespace loader {
 
 	machine elf_machine_of ( uint16_t code );
 
+	bool elf_zero_based ( uint16_t code );
+
 	const wchar_t* elf_machine_name ( uint16_t code );
 
 	bool elf_jump_slot ( uint16_t code, uint32_t type );

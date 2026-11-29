@@ -60,6 +60,7 @@ namespace analysis {
 		CIL,
 		JVM,
 		PPC,
+		DESCRIBED,
 
 	};
 
@@ -238,6 +239,7 @@ namespace analysis {
 
 		const loader::binary* file = nullptr;
 		bool long_mode = true;
+		bool sixteen = false;
 		bool arm = false;
 		isa cpu = isa::X86;
 		bool big = false;

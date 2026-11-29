@@ -1,4 +1,5 @@
 #include "loader/elf/elf.h"
+#include "loader/core/notes/notes.h"
 #include "base/strings/strings.h"
 #include "base/sort/sort.h"
 
@@ -73,10 +74,34 @@ loader::machine loader::elf_machine_of ( uint16_t code ) {
 		case 21:
 			return machine::PPC;
 
+		case 83:
+			return machine::AVR;
+
+		case 105:
+			return machine::MSP430;
+
+		case 165:
+			return machine::I8051;
+
+		case 220:
+			return machine::Z80;
+
+		case 247:
+			return machine::EBPF;
+
+		case 6502:
+			return machine::M6502;
+
 		default:
 			return machine::UNKNOWN;
 
 	}
+
+}
+
+bool loader::elf_zero_based ( uint16_t code ) {
+
+	return code == 83 || code == 105 || code == 165 || code == 220 || code == 6502;
 
 }
 
@@ -101,10 +126,13 @@ const wchar_t* loader::elf_machine_name ( uint16_t code ) {
 		case 94: return L"Xtensa";
 		case 105: return L"MSP430";
 		case 164: return L"Hexagon";
+		case 165: return L"Intel 8051";
 		case 183: return L"ARM64";
+		case 220: return L"Zilog Z80";
 		case 243: return L"RISC-V";
 		case 247: return L"eBPF";
 		case 258: return L"LoongArch";
+		case 6502: return L"MOS 6502";
 		default: return L"Unknown";
 
 	}
@@ -354,7 +382,7 @@ bool loader::binary::parse_elf ( ) {
 
 		const elf_section_header& h = shdrs [ static_cast < size_t > ( i ) ];
 
-		if ( !( h.flags & 2 ) || !h.address || h.type == 0 )
+		if ( !( h.flags & 2 ) || ( !h.address && !elf_zero_based ( elf_machine ) ) || h.type == 0 )
 			continue;
 
 		any_alloc = true;
@@ -1200,7 +1228,7 @@ bool loader::binary::parse_elf ( ) {
 	if ( !mappings.empty ( ) )
 		base::sort ( mappings.data ( ), mappings.count ( ), [ ] ( const mapping& a, const mapping& b ) { return a.address < b.address; } );
 
-	if ( entry && !named_entry ) {
+	if ( ( entry || ( elf_zero_based ( elf_machine ) && elf_type == 2 ) ) && !named_entry ) {
 
 		symbol& start = functions.emplace ( );
 
@@ -1214,8 +1242,11 @@ bool loader::binary::parse_elf ( ) {
 
 	base::writer summary;
 
-	summary.add ( L"ELF " ).add ( r.wide ? L"64" : L"32" ).add ( L"-bit " ).add ( r.big ? L"big" : L"little" ).add ( L"-endian " ).add ( elf_machine_name ( elf_machine ) ).add ( elf_type == 1 ? L" relocatable object" : ( elf_type == 2 ? L" executable" : ( elf_type == 3 ? ( interpreted ? L" position-independent executable" : L" shared object" ) : L" image" ) ) ).add ( L"." );
+	summary.add ( L"ELF " ).add ( r.wide ? L"64" : L"32" ).add ( L"-bit " ).add ( r.big ? L"big" : L"little" ).add ( L"-endian " ).add ( elf_machine_name ( elf_machine ) ).add ( elf_type == 1 ? L" relocatable object" : ( elf_type == 2 ? L" executable" : ( elf_type == 3 ? ( interpreted ? L" position-independent executable" : L" shared object" ) : ( elf_type == 4 ? L" core file" : L" image" ) ) ) ).add ( L"." );
 	note ( summary.text ( ) );
+
+	if ( elf_type == 4 )
+		elf_core_parse ( *this, r, program_offset, program_entry, program_count, elf_machine );
 
 	if ( arch == machine::UNKNOWN )
 		note ( L"Plumb can't disassemble this processor yet, so code shows as data." );

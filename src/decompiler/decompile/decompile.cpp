@@ -3,6 +3,8 @@
 #include "decompiler/abi/abi.h"
 #include "decompiler/emit/program/program.h"
 #include "decompiler/emit/layout/layout.h"
+#include "decompiler/managed/entry/entry.h"
+#include "analysis/described/described.h"
 #include "base/clock/clock.h"
 
 bool decompiler::decompile ( const analysis::database& db, uint64_t function, namer& names, result& out ) {
@@ -16,14 +18,24 @@ bool decompiler::decompile ( const analysis::database& db, uint64_t function, na
 	out.aliases.clear ( );
 	out.function = function;
 
+	if ( db.managed ( ) && db.cpu == analysis::isa::CIL )
+		return managed::decompile ( db, function, out );
+
 	bool arm64 = db.arm && db.cpu == analysis::isa::ARM64;
 
-	if ( ( db.arm || db.risc ( ) || db.managed ( ) ) && !arm64 ) {
+	if ( ( ( db.arm || db.risc ( ) || db.managed ( ) ) && !arm64 ) || db.sixteen ) {
 
 		const wchar_t* message = db.cpu == analysis::isa::ARM32 ? L"// The decompiler doesn't handle 32-bit ARM yet." : ( db.cpu == analysis::isa::RISCV ? L"// The decompiler doesn't handle RISC-V yet." : L"// The decompiler doesn't handle MIPS yet." );
 		message = db.cpu == analysis::isa::PPC ? L"// The decompiler doesn't handle PowerPC yet." : message;
 		message = db.bytecode ( ) ? ( db.cpu == analysis::isa::WASM ? L"// The decompiler doesn't handle WebAssembly yet." : L"// The decompiler doesn't handle Dalvik bytecode yet." ) : message;
 		message = db.managed ( ) ? ( db.cpu == analysis::isa::CIL ? L"// The decompiler doesn't handle .NET CIL yet." : L"// The decompiler doesn't handle JVM bytecode yet." ) : message;
+		message = db.sixteen ? L"// The decompiler doesn't handle 16-bit x86 yet." : message;
+
+		wchar_t described [ 96 ];
+
+		if ( db.cpu == analysis::isa::DESCRIBED && analysis::described_message ( db, described, 96 ) )
+			message = described;
+
 		span note;
 		line row;
 

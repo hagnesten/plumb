@@ -1,8 +1,11 @@
 #include "analysis/discovery/discovery.h"
 #include "analysis/arm64/arm64.h"
 #include "analysis/machine/machine.h"
+#include "analysis/described/described.h"
 #include "analysis/bytecode/bytecode.h"
 #include "analysis/managed/managed.h"
+#include "analysis/interrupts/interrupts.h"
+#include "loader/dos/detect/detect.h"
 #include "base/sort/sort.h"
 #include "base/clock/clock.h"
 #include "x86/decoder/decoder.h"
@@ -551,7 +554,7 @@ void analysis::walk ( worker& w, uint64_t seed ) {
 
 			x86::instruction ins;
 
-			if ( !x86::decode ( e.file->data + map.offset + offset, static_cast < size_t > ( map.decodable - offset ), at, e.long_mode, ins ) )
+			if ( !( e.sixteen ? x86::decode ( e.file->data + map.offset + offset, static_cast < size_t > ( map.decodable - offset ), at, x86::mode::M16, ins ) : x86::decode ( e.file->data + map.offset + offset, static_cast < size_t > ( map.decodable - offset ), at, e.long_mode, ins ) ) )
 				break;
 
 			if ( any_covered ( map.covered, offset + 1, static_cast < uint64_t > ( ins.length - 1 ) ) )
@@ -676,6 +679,11 @@ void analysis::walk ( worker& w, uint64_t seed ) {
 					break;
 
 			}
+
+			uint8_t vector = 0;
+
+			if ( e.sixteen && interrupt_vector ( ins, vector ) && !interrupt_returns ( vector, interrupt_function ( w.ring, w.ring_count - 1, vector ) ) )
+				stop = true;
 
 			if ( stop )
 				break;
@@ -903,6 +911,9 @@ void analysis::scan_pointers ( engine& e, base::list < uint64_t >& seeds, bool r
 	const loader::binary& file = *e.file;
 	database& db = *e.db;
 	uint32_t step = e.long_mode ? 8 : 4;
+
+	if ( e.sixteen )
+		return;
 
 	for ( int32_t s = 1; s < file.sections.count ( ); s++ ) {
 
@@ -1148,11 +1159,13 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 	if ( source.arch == loader::machine::CIL || source.arch == loader::machine::JVM )
 		return managed_build ( *this, source, started );
 
-	bool arm_file = source.arch == loader::machine::ARM64 && ( source.type == loader::format::PE64 || source.type == loader::format::ELF64 || source.type == loader::format::MACHO64 );
+	bool loose = source.freestanding ( );
+	bool arm_file = source.arch == loader::machine::ARM64 && ( source.type == loader::format::PE64 || source.type == loader::format::ELF64 || source.type == loader::format::MACHO64 || loose );
 	bool elf_file = source.type == loader::format::ELF32 || source.type == loader::format::ELF64;
-	bool risc_file = ( source.arch == loader::machine::ARM && ( source.type == loader::format::ELF32 || source.type == loader::format::PE32 ) ) || ( ( source.arch == loader::machine::RISCV || source.arch == loader::machine::MIPS || source.arch == loader::machine::PPC ) && elf_file );
+	bool described_file = described_machine ( source.arch ) && ( elf_file || source.type == loader::format::RAW );
+	bool risc_file = ( source.arch == loader::machine::ARM && ( source.type == loader::format::ELF32 || source.type == loader::format::PE32 || loose ) ) || ( ( source.arch == loader::machine::RISCV || source.arch == loader::machine::MIPS || source.arch == loader::machine::PPC ) && ( elf_file || loose ) ) || described_file;
 
-	if ( ( source.type != loader::format::PE32 && source.type != loader::format::PE64 && source.type != loader::format::ELF32 && source.type != loader::format::ELF64 && source.type != loader::format::MACHO32 && source.type != loader::format::MACHO64 ) || ( source.arch != loader::machine::X86 && source.arch != loader::machine::X64 && !arm_file && !risc_file ) ) {
+	if ( ( source.type != loader::format::PE32 && source.type != loader::format::PE64 && source.type != loader::format::ELF32 && source.type != loader::format::ELF64 && source.type != loader::format::MACHO32 && source.type != loader::format::MACHO64 && !loader::dos_format ( source.type ) && !described_file && !loose ) ||( source.arch != loader::machine::X86 && source.arch != loader::machine::X64 && !arm_file && !risc_file ) ) {
 
 		ready = true;
 
@@ -1161,8 +1174,12 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 	}
 
 	long_mode = source.arch == loader::machine::X64 || arm_file || ( risc_file && source.wide ( ) );
+	sixteen = source.arch == loader::machine::X86 && source.code_bits == 16;
 	arm = arm_file;
 	cpu = arm_file ? isa::ARM64 : ( !risc_file ? isa::X86 : ( source.arch == loader::machine::ARM ? isa::ARM32 : ( source.arch == loader::machine::RISCV ? isa::RISCV : ( source.arch == loader::machine::PPC ? isa::PPC : isa::MIPS ) ) ) );
+
+	if ( described_file )
+		cpu = isa::DESCRIBED;
 
 	for ( int32_t i = 1; i < source.sections.count ( ); i++ ) {
 
@@ -1195,6 +1212,7 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 	e.db = this;
 	e.report = report;
 	e.long_mode = long_mode;
+	e.sixteen = sixteen;
 	e.arm = arm;
 	e.image_low = source.low ( );
 	e.image_high = source.high ( );

@@ -8,6 +8,8 @@
 #include "analysis/arm64/arm64.h"
 #include "analysis/machine/machine.h"
 #include "ui/listing/managed/managed.h"
+#include "analysis/interrupts/interrupts.h"
+#include "loader/dos/segments/segments.h"
 #include "debugger/core/log/log.h"
 #include "debugger/traps/breakpoints/breakpoints.h"
 #include "debugger/traps/conditions/conditions.h"
@@ -17,7 +19,7 @@ ui::row_columns ui::app::listing_columns ( float width, float adv ) const {
 	row_columns cols;
 	int32_t available = static_cast < int32_t > ( width / base::max ( adv, 1.0f ) );
 
-	cols.digits = file.wide ( ) ? 16 : 8;
+	cols.digits = file.wide ( ) ? 16 : ( file.code_bits == 16 ? 9 : 8 );
 	cols.bytes = show_bytes;
 	cols.code = cols.digits + 2 + ( show_bytes ? 22 : 0 );
 	cols.mnemonic = cols.code + 4;
@@ -56,7 +58,12 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 
 		base::writer where;
 
-		where.hex ( address, cols.digits );
+		wchar_t split [ 16 ];
+
+		if ( file.code_bits == 16 && loader::real_text ( file, address, split, 16 ) > 0 )
+			where.add ( split );
+		else
+			where.hex ( address, cols.digits );
 		out.put ( where.text ( ), !patches.empty ( ) && is_patched ( address, item.kind == line_kind::CODE || item.address + item.size <= address ? 1 : static_cast < int32_t > ( base::min < uint64_t > ( item.stride, item.address + item.size - address ) ) ) ? tone::WARNING : tone::ADDRESS );
 
 	};
@@ -618,6 +625,12 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 					annotation.add ( found.length > 80 ? L"...\"" : L"\"" );
 					note_tone = tone::STRING;
 					note_target = target;
+
+				} else if ( db->sixteen && ins.name == x86::mnemonic::int_ && ins.count && analysis::interrupt_owner ( static_cast < uint8_t > ( ins.operands [ 0 ].value ) ) ) {
+
+					annotation.add ( L"; " );
+					analysis::interrupt_note ( *db, ins, annotation );
+					note_tone = tone::FUNCTION;
 
 				} else if ( ins.control == x86::flow::JUMP && !ins.direct ( ) && db->table_for_jump ( address ) >= 0 ) {
 

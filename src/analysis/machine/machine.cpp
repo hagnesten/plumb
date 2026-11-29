@@ -4,6 +4,7 @@
 #include "analysis/mips/mips.h"
 #include "analysis/ppc/ppc.h"
 #include "analysis/bytecode/bytecode.h"
+#include "analysis/described/described.h"
 #include "arm32/decoder/decoder.h"
 #include "riscv/decoder/decoder.h"
 #include "mips/decoder/decoder.h"
@@ -44,6 +45,9 @@ const char* analysis::machine_ins::name ( ) const {
 
 		case isa::PPC:
 			return body.as_ppc.name;
+
+		case isa::DESCRIBED:
+			return body.as_table.name;
 
 		case isa::DALVIK:
 			return body.as_dalvik.name ? body.as_dalvik.name : "";
@@ -89,6 +93,15 @@ bool analysis::machine_mode ( const database& db, uint64_t address ) {
 		return true;
 
 	return db.file->thumb_at ( address );
+
+}
+
+uint64_t analysis::machine_unit ( const database& db, bool thumb ) {
+
+	if ( db.cpu == isa::DESCRIBED )
+		return described_unit ( db );
+
+	return db.cpu == isa::MIPS || db.cpu == isa::PPC || ( db.cpu == isa::ARM32 && !thumb ) ? 4 : 2;
 
 }
 
@@ -180,6 +193,9 @@ bool analysis::machine_read ( const database& db, const uint8_t* bytes, size_t s
 
 		}
 
+		case isa::DESCRIBED:
+			return described_read ( db, bytes, size, address, out );
+
 		default:
 			return false;
 
@@ -270,7 +286,7 @@ bool analysis::machine_decode ( const database& db, uint64_t address, machine_in
 
 	}
 
-	uint64_t unit = db.cpu == isa::MIPS || db.cpu == isa::PPC || ( db.cpu == isa::ARM32 && !thumb ) ? 4 : 2;
+	uint64_t unit = machine_unit ( db, thumb );
 
 	if ( address & ( unit - 1 ) )
 		return false;
@@ -332,7 +348,7 @@ bool analysis::machine_code ( const database& db, uint64_t address, bool thumb )
 
 	const code_map& map = db.maps [ static_cast < size_t > ( index ) ];
 	uint64_t offset = address - map.start;
-	uint64_t unit = db.cpu == isa::MIPS || db.cpu == isa::PPC || ( db.cpu == isa::ARM32 && !thumb ) ? 4 : 2;
+	uint64_t unit = machine_unit ( db, thumb );
 
 	if ( offset >= map.decodable || ( address & ( unit - 1 ) ) )
 		return false;
@@ -746,6 +762,10 @@ void analysis::machine_apply ( const database& db, machine_regs& regs, const mac
 			ppc_apply ( db, regs, ins, out );
 			break;
 
+		case isa::DESCRIBED:
+			described_apply ( db, regs, ins, out );
+			break;
+
 		default:
 			break;
 
@@ -856,7 +876,7 @@ bool analysis::machine_claim ( worker& w, uint64_t at, bool thumb, uint8_t it, m
 
 	code_map& map = db.maps [ static_cast < size_t > ( index ) ];
 	uint64_t offset = at - map.start;
-	uint64_t unit = db.cpu == isa::MIPS || db.cpu == isa::PPC || ( db.cpu == isa::ARM32 && !thumb ) ? 4 : 2;
+	uint64_t unit = machine_unit ( db, thumb );
 
 	if ( ( at & ( unit - 1 ) ) || offset >= map.decodable || atomic_test ( map.covered, offset ) )
 		return false;
@@ -1346,6 +1366,9 @@ analysis::word_kind analysis::machine_classify ( const database& db, const uint8
 		case isa::PPC:
 			return ppc_classify ( db, bytes, room );
 
+		case isa::DESCRIBED:
+			return described_classify ( db, bytes, room );
+
 		default:
 			return word_kind::OTHER;
 
@@ -1406,7 +1429,7 @@ void analysis::machine_prologues ( engine& e, base::list < uint64_t >& out ) {
 
 			uint64_t gap_end = db.uncovered_end ( map.start + offset, map.start + map.decodable ) - map.start;
 			bool thumb = machine_mode ( db, map.start + offset );
-			uint64_t unit = db.cpu == isa::MIPS || db.cpu == isa::PPC || ( db.cpu == isa::ARM32 && !thumb ) ? 4 : 2;
+			uint64_t unit = machine_unit ( db, thumb );
 			bool fresh = true;
 			bool later = false;
 

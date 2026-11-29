@@ -154,6 +154,8 @@ void ui::app::draw_prompt ( ) {
 		title = L"Patch bytes";
 	else if ( prompt_action == command::XOR_DECODE )
 		title = L"Decode XOR bytes";
+	else if ( prompt_action == command::LOAD_RAW )
+		title = L"Load as raw";
 	else if ( prompt_action == command::DEBUG_ATTACH )
 		title = L"Attach to a process name or ID, or a GDB server as host:port";
 	else if ( prompt_action == command::DEBUG_HARDWARE )
@@ -197,6 +199,8 @@ void ui::app::draw_prompt ( ) {
 		detail.add ( L"Text in every instruction.  #0x40 finds immediates and offsets.  c:text searches the C." );
 	else if ( prompt_action == command::XOR_DECODE )
 		detail.add ( L"Key bytes in hex like 5A or DE AD BE EF, then an optional decimal length, or auto." );
+	else if ( prompt_action == command::LOAD_RAW )
+		detail.add ( L"Processor, hex base, optional entry, and le or be." );
 	else if ( prompt_action == command::DEBUG_ATTACH )
 		detail.add ( L"A process ID or name. Empty attaches to the running " ).add ( file.name.get ( ) ).add ( file.dll ? L" host." : L"." );
 	else if ( prompt_action == command::DEBUG_HARDWARE )
@@ -253,7 +257,7 @@ void ui::app::draw_prompt ( ) {
 	uint64_t field_id = make_id ( "prompt" );
 
 	const wchar_t* hint = prompt_action == command::FIND_SIGNATURE ? L"Pattern" : ( prompt_action == command::COMMENT ? L"Comment, empty to remove" : ( prompt_action == command::NOTE ? L"What this function does, empty to remove" : L"New name, empty to reset" ) );
-	bool code_font = prompt_action == command::EMULATE || prompt_action == command::DEBUG_WATCH || prompt_action == command::DEBUG_CONDITION || prompt_action == command::DEBUG_HARDWARE || prompt_action == command::DEBUG_COMMAND_LINE || prompt_action == command::FIND_SIGNATURE || prompt_action == command::SEARCH_ALL || prompt_action == command::ASSEMBLE || prompt_action == command::PATCH_BYTES || prompt_action == command::XOR_DECODE || prompt_mode >= 2;
+	bool code_font = prompt_action == command::EMULATE || prompt_action == command::DEBUG_WATCH || prompt_action == command::DEBUG_CONDITION || prompt_action == command::DEBUG_HARDWARE || prompt_action == command::DEBUG_COMMAND_LINE || prompt_action == command::FIND_SIGNATURE || prompt_action == command::SEARCH_ALL || prompt_action == command::ASSEMBLE || prompt_action == command::PATCH_BYTES || prompt_action == command::XOR_DECODE || prompt_action == command::LOAD_RAW || prompt_mode >= 2;
 
 	if ( prompt_action == command::SEARCH_ALL )
 		hint = L"call rax,  #0x40,  c:GetProcAddress";
@@ -263,6 +267,8 @@ void ui::app::draw_prompt ( ) {
 		hint = L"90 90 EB 05";
 	else if ( prompt_action == command::XOR_DECODE )
 		hint = L"auto";
+	else if ( prompt_action == command::LOAD_RAW )
+		hint = L"arm64 0x80000,  thumb 0x08000000 le,  mips 0xBFC00000";
 	else if ( prompt_action == command::DEBUG_WATCH )
 		hint = L"rcx,  [rsp+0x28],  g_name+8,  empty clears all";
 	else if ( prompt_action == command::EMULATE )
@@ -290,7 +296,7 @@ void ui::app::draw_prompt ( ) {
 	if ( field_submit && focus_id == field_id )
 		apply = true;
 
-	if ( button ( make_id ( "prompt_ok" ), math::rect ( box.right ( ) - 196.0f, box.bottom ( ) - 42.0f, 86.0f, 30.0f ), prompt_action == command::FIND_SIGNATURE || prompt_action == command::SEARCH_ALL ? L"Find" : ( prompt_action == command::ASSEMBLE || prompt_action == command::PATCH_BYTES ? L"Patch" : L"Apply" ), 0, true ) )
+	if ( button ( make_id ( "prompt_ok" ), math::rect ( box.right ( ) - 196.0f, box.bottom ( ) - 42.0f, 86.0f, 30.0f ), prompt_action == command::FIND_SIGNATURE || prompt_action == command::SEARCH_ALL ? L"Find" : ( prompt_action == command::ASSEMBLE || prompt_action == command::PATCH_BYTES ? L"Patch" : ( prompt_action == command::LOAD_RAW ? L"Reload" : L"Apply" ) ), 0, true ) )
 		apply = true;
 
 	if ( button ( make_id ( "prompt_cancel" ), math::rect ( box.right ( ) - 102.0f, box.bottom ( ) - 42.0f, 84.0f, 30.0f ), L"Cancel", 0, false ) ) {

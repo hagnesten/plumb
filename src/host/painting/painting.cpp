@@ -38,14 +38,14 @@ void host::render_main ( ) {
 
 			if ( SUCCEEDED ( CoCreateInstance ( CLSID_FileOpenDialog, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS ( &dialog ) ) ) ) {
 
-				COMDLG_FILTERSPEC kinds [ 4 ] = { { L"Executables and libraries", L"*.exe;*.dll;*.sys;*.ocx;*.cpl;*.scr;*.efi" }, { L"Plumb projects", L"*.plumb" }, { L"Object and data files", L"*.obj;*.bin;*.dat;*.rom" }, { L"All files", L"*.*" } };
-				COMDLG_FILTERSPEC scripts [ 2 ] = { { L"Plumb and Python scripts", L"*.psc;*.py" }, { L"All files", L"*.*" } };
+				COMDLG_FILTERSPEC kinds [ 5 ] = { { L"Executables and libraries", L"*.exe;*.dll;*.sys;*.ocx;*.cpl;*.scr;*.efi" }, { L"Plumb projects", L"*.plumb" }, { L"IDA databases", L"*.i64;*.idb;*.i32" }, { L"Object and data files", L"*.obj;*.bin;*.dat;*.rom" }, { L"All files", L"*.*" } };
+				COMDLG_FILTERSPEC scripts [ 2 ] = { { L"Plumb, Python and IDC scripts", L"*.psc;*.py;*.idc" }, { L"All files", L"*.*" } };
 				IShellItem* picked = nullptr;
 
 				if ( asked == ui::request::SCRIPT )
 					dialog->SetFileTypes ( 2, scripts );
 				else
-					dialog->SetFileTypes ( 4, kinds );
+					dialog->SetFileTypes ( 5, kinds );
 
 				dialog->SetTitle ( asked == ui::request::COMPARE ? L"Compare with another build" : ( asked == ui::request::SCRIPT ? L"Run a Plumb script" : L"Open a binary" ) );
 

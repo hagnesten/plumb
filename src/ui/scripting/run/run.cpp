@@ -393,6 +393,9 @@ bool ui::app::run_script_file ( const wchar_t* path, base::list < wchar_t >* cap
 	if ( base::ends_with_folded ( path, L".py" ) )
 		return run_python_text ( source.data ( ), path, capture );
 
+	if ( base::ends_with_folded ( path, L".idc" ) )
+		return run_idc_text ( source.data ( ), path, capture );
+
 	return run_script_text ( source.data ( ), path, capture );
 
 }

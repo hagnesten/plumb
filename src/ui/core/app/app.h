@@ -3,7 +3,9 @@
 #include "render/gpu/gpu.h"
 #include "render/canvas/canvas.h"
 #include "loader/binary/binary.h"
+#include "loader/firmware/options/options.h"
 #include "loader/dwarf/model/model.h"
+#include "loader/idb/model/model.h"
 #include "analysis/database/database.h"
 #include "analysis/signatures/signatures.h"
 #include "decompiler/output/output.h"
@@ -15,6 +17,7 @@
 #include "decompiler/literals/literals.h"
 #include "script/engine/engine.h"
 #include "ui/style/metrics/metrics.h"
+#include "ui/panels/manifold/manifold.h"
 #include "debugger/control/session/session.h"
 #include "debugger/target/modules/modules.h"
 #include "debugger/traps/hardware/hardware.h"
@@ -254,6 +257,7 @@ namespace ui {
 		EXPORT_GHIDRA,
 		IMPORT_NAMES,
 		EXPORT_STRUCTS,
+		LOAD_RAW,
 		COUNT,
 
 	};
@@ -735,6 +739,8 @@ namespace ui {
 
 		bool run_python_text ( const wchar_t* source, const wchar_t* label, base::list < wchar_t >* capture );
 
+		bool run_idc_text ( const wchar_t* source, const wchar_t* label, base::list < wchar_t >* capture );
+
 		void open_path_prompt ( request kind );
 
 		bool script_call ( script::engine& owner, const wchar_t* name, const script::value* args, int32_t count, script::value& result );
@@ -879,6 +885,10 @@ namespace ui {
 
 		void xor_decode ( uint64_t address, const wchar_t* spec );
 
+		void load_raw ( const wchar_t* text );
+
+		void raw_prompt_text ( wchar_t* out, int32_t room ) const;
+
 		void search_everything ( const wchar_t* query );
 
 		bool run_query ( const wchar_t* text );
@@ -949,6 +959,14 @@ namespace ui {
 
 		bool import_note ( base::list < user_name >& list, uint64_t address, const wchar_t* text );
 
+		bool open_ida_database ( const wchar_t* path, loader::idb::database& data, base::writer& binary );
+
+		int32_t apply_ida_database ( const loader::idb::database& data, const wchar_t* path );
+
+		int32_t import_ida_database ( const wchar_t* path );
+
+		void list_ida_database ( const loader::idb::database& data );
+
 		void load_debug_info ( );
 
 		const wchar_t* debug_prototype ( uint64_t function ) const;
@@ -980,6 +998,9 @@ namespace ui {
 		void* window = nullptr;
 		render::canvas canvas;
 		loader::binary file;
+		loader::raw_options raw_request;
+		base::text raw_request_path;
+		bool raw_requested = false;
 		analysis::database* db = nullptr;
 		analysis::progress analysis_state;
 		void* analysis_thread = nullptr;
@@ -1206,6 +1227,7 @@ namespace ui {
 		base::text prompt_shown;
 		base::text prompt_matches;
 		int32_t expanded_class = -1;
+		manifold_state manifold;
 		uint64_t references_for = ~0ull;
 		uint32_t references_revision = 0;
 		base::list < analysis::xref > reference_list;
@@ -1526,6 +1548,26 @@ namespace ui {
 		void draw_calls ( math::rect area );
 
 		void draw_inspector ( math::rect area, float inner );
+
+		bool manifold_active ( ) const;
+
+		void index_manifold ( );
+
+		void refresh_manifold ( const wchar_t* needle );
+
+		bool manifold_type_matches ( int32_t type, const wchar_t* needle, int32_t depth );
+
+		bool manifold_member_matches ( int32_t member, const wchar_t* needle );
+
+		void push_manifold_type ( int32_t type, int32_t depth, const wchar_t* needle );
+
+		void manifold_label ( const manifold_row& row, base::writer& text, base::writer& side );
+
+		void draw_manifold ( math::rect area, float inner );
+
+		void click_manifold ( const manifold_row& row );
+
+		void open_type_code ( int32_t type );
 
 		void draw_output ( );
 		void draw_log_line ( const log_line& line, int32_t index, math::rect list, int32_t row, int32_t columns, float advance );

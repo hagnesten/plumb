@@ -13,6 +13,7 @@ SOURCES = \
 	src/analysis/discovery/discovery.cpp \
 	src/analysis/emulation/emulation.cpp \
 	src/analysis/graph/graph.cpp \
+	src/analysis/interrupts/interrupts.cpp \
 	src/analysis/jvm/jvm.cpp \
 	src/analysis/machine/machine.cpp \
 	src/analysis/bytecode/bytecode.cpp \
@@ -30,6 +31,7 @@ SOURCES = \
 	src/loader/dex/dex.cpp \
 	src/loader/wasm/wasm.cpp \
 	src/host/bytecode/bytecode.cpp \
+	src/host/segmented/segmented.cpp \
 	src/ui/listing/bytecode/bytecode.cpp \
 	src/analysis/managed/managed.cpp \
 	src/analysis/mips/mips.cpp \
@@ -58,6 +60,33 @@ SOURCES = \
 	src/ppc/printer/printer.cpp \
 	src/ppc/tests/tests.cpp \
 	src/ppc/vector/vector.cpp \
+	src/isa/description/description.cpp \
+	src/isa/flow/flow.cpp \
+	src/isa/instruction/instruction.cpp \
+	src/isa/matcher/matcher.cpp \
+	src/isa/operands/operands.cpp \
+	src/isa/printer/printer.cpp \
+	src/isa/testing/testing.cpp \
+	src/cpus/registry/registry.cpp \
+	src/cpus/i8051/hooks/hooks.cpp \
+	src/cpus/i8051/table/table.cpp \
+	src/cpus/i8051/tests/tests.cpp \
+	src/cpus/avr/hooks/hooks.cpp \
+	src/cpus/avr/table/table.cpp \
+	src/cpus/avr/tests/tests.cpp \
+	src/cpus/m6502/table/table.cpp \
+	src/cpus/m6502/tests/tests.cpp \
+	src/cpus/z80/table/table.cpp \
+	src/cpus/z80/tests/tests.cpp \
+	src/cpus/sm83/table/table.cpp \
+	src/cpus/sm83/tests/tests.cpp \
+	src/cpus/msp430/hooks/hooks.cpp \
+	src/cpus/msp430/table/table.cpp \
+	src/cpus/msp430/tests/tests.cpp \
+	src/cpus/ebpf/hooks/hooks.cpp \
+	src/cpus/ebpf/table/table.cpp \
+	src/cpus/ebpf/tests/tests.cpp \
+	src/analysis/described/described.cpp \
 	src/riscv/decoder/decoder.cpp \
 	src/riscv/instruction/instruction.cpp \
 	src/riscv/printer/printer.cpp \
@@ -108,6 +137,24 @@ SOURCES = \
 	src/decompiler/builder/builder.cpp \
 	src/decompiler/cache/cache.cpp \
 	src/decompiler/decompile/decompile.cpp \
+	src/decompiler/managed/body/body.cpp \
+	src/decompiler/managed/calls/calls.cpp \
+	src/decompiler/managed/classes/classes.cpp \
+	src/decompiler/managed/entry/entry.cpp \
+	src/decompiler/managed/expressions/expressions.cpp \
+	src/decompiler/managed/flow/flow.cpp \
+	src/decompiler/managed/headers/headers.cpp \
+	src/decompiler/managed/members/members.cpp \
+	src/decompiler/managed/model/model.cpp \
+	src/decompiler/managed/printer/printer.cpp \
+	src/decompiler/managed/refine/refine.cpp \
+	src/decompiler/managed/sample/sample.cpp \
+	src/decompiler/managed/slots/slots.cpp \
+	src/decompiler/managed/stack/stack.cpp \
+	src/decompiler/managed/statements/statements.cpp \
+	src/decompiler/managed/structure/structure.cpp \
+	src/decompiler/managed/tests/tests.cpp \
+	src/decompiler/managed/types/types.cpp \
 	src/decompiler/emit/access/access.cpp \
 	src/decompiler/emit/arrays/arrays.cpp \
 	src/decompiler/emit/booleans/booleans.cpp \
@@ -173,6 +220,7 @@ SOURCES = \
 	src/decompiler/prototypes/prototypes.cpp \
 	src/decompiler/winstructs/winstructs.cpp \
 	src/host/headless/capture.cpp \
+	src/host/idadump/idadump.cpp \
 	src/host/listings/listings.cpp \
 	src/host/self_test/self_test.cpp \
 	src/host/remote_test/remote_test.cpp \
@@ -190,6 +238,46 @@ SOURCES = \
 	src/loader/elf/elf.cpp \
 	src/loader/golang/golang.cpp \
 	src/loader/hex/hex.cpp \
+	src/loader/idb/btree/btree.cpp \
+	src/loader/idb/database/database.cpp \
+	src/loader/idb/dump/dump.cpp \
+	src/loader/idb/flags/flags.cpp \
+	src/loader/idb/functions/functions.cpp \
+	src/loader/idb/header/header.cpp \
+	src/loader/idb/library/library.cpp \
+	src/loader/idb/locate/locate.cpp \
+	src/loader/idb/names/names.cpp \
+	src/loader/idb/netnode/netnode.cpp \
+	src/loader/idb/packed/packed.cpp \
+	src/loader/idb/segments/segments.cpp \
+	src/loader/idb/structs/structs.cpp \
+	src/loader/idb/tests/tests.cpp \
+	src/loader/idb/types/types.cpp \
+	src/loader/crash/image/image.cpp \
+	src/loader/crash/testing/testing.cpp \
+	src/loader/minidump/reader/reader.cpp \
+	src/loader/minidump/threads/threads.cpp \
+	src/loader/minidump/modules/modules.cpp \
+	src/loader/minidump/memory/memory.cpp \
+	src/loader/minidump/exception/exception.cpp \
+	src/loader/minidump/system/system.cpp \
+	src/loader/minidump/images/images.cpp \
+	src/loader/minidump/dump/dump.cpp \
+	src/loader/minidump/tests/tests.cpp \
+	src/loader/core/notes/notes.cpp \
+	src/loader/core/tests/tests.cpp \
+	src/loader/firmware/options/options.cpp \
+	src/loader/firmware/reload/reload.cpp \
+	src/loader/firmware/tests/tests.cpp \
+	src/ui/tools/raw/raw.cpp \
+	src/loader/dos/segments/segments.cpp \
+	src/loader/dos/mz/mz.cpp \
+	src/loader/dos/com/com.cpp \
+	src/loader/dos/boot/boot.cpp \
+	src/loader/dos/ne/ne.cpp \
+	src/loader/dos/le/le.cpp \
+	src/loader/dos/detect/detect.cpp \
+	src/loader/dos/tests/tests.cpp \
 	src/loader/dwarf/abbrev/abbrev.cpp \
 	src/loader/dwarf/context/context.cpp \
 	src/loader/dwarf/expressions/expressions.cpp \
@@ -242,6 +330,23 @@ SOURCES = \
 	src/python/tree/tree.cpp \
 	src/python/values/values.cpp \
 	src/python/words/words.cpp \
+	src/idc/values/values.cpp \
+	src/idc/convert/convert.cpp \
+	src/idc/engine/engine.cpp \
+	src/idc/lexer/lexer.cpp \
+	src/idc/parser/parser.cpp \
+	src/idc/resolver/resolver.cpp \
+	src/idc/execute/execute.cpp \
+	src/idc/evaluate/evaluate.cpp \
+	src/idc/objects/objects.cpp \
+	src/idc/builtins/table/table.cpp \
+	src/idc/builtins/language/language.cpp \
+	src/idc/builtins/output/output.cpp \
+	src/idc/builtins/strings/strings.cpp \
+	src/idc/builtins/plumb/plumb.cpp \
+	src/idc/builtins/database/database.cpp \
+	src/idc/builtins/code/code.cpp \
+	src/idc/tests/tests.cpp \
 	src/render/raster/raster.cpp \
 	src/render/software/software.cpp \
 	src/render/symbols/symbols.cpp \
@@ -268,12 +373,14 @@ SOURCES = \
 	src/ui/listing/widgets/widgets.cpp \
 	src/ui/panels/browser/browser.cpp \
 	src/ui/panels/inspector/inspector.cpp \
+	src/ui/panels/manifold/manifold.cpp \
 	src/ui/panels/output/output.cpp \
 	src/ui/scripting/code/code.cpp \
 	src/ui/scripting/control/control.cpp \
 	src/ui/scripting/core/core.cpp \
 	src/ui/scripting/data/data.cpp \
 	src/ui/scripting/python/python.cpp \
+	src/ui/scripting/idc/idc.cpp \
 	src/ui/scripting/run/run.cpp \
 	src/ui/scripting/structs/structs.cpp \
 	src/ui/scripting/tools/tools.cpp \
@@ -291,6 +398,7 @@ SOURCES = \
 	src/ui/tools/analysis/coverage/coverage.cpp \
 	src/ui/tools/analysis/debuginfo/debuginfo.cpp \
 	src/ui/tools/analysis/interop/interop.cpp \
+	src/ui/tools/analysis/idadb/idadb.cpp \
 	src/ui/tools/analysis/report/report.cpp \
 	src/ui/tools/analysis/structs/structs.cpp \
 	src/ui/tools/editing/emulator/emulator.cpp \
@@ -316,6 +424,7 @@ SOURCES = \
 	src/x86/mnemonics/mnemonics.cpp \
 	src/x86/opcodes/opcodes.cpp \
 	src/x86/printer/printer.cpp \
+	src/x86/tests/tests.cpp \
 	src/x86/registers/registers.cpp
 
 OBJECTS = $(SOURCES:%.cpp=$(OUT)/%.o)

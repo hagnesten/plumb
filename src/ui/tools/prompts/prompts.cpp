@@ -309,6 +309,12 @@ void ui::app::open_prompt ( command action, uint64_t address ) {
 		fill = search_query.get ( );
 	else if ( action == command::XOR_DECODE )
 		fill = L"auto";
+	else if ( action == command::LOAD_RAW ) {
+
+		raw_prompt_text ( name, 200 );
+		fill = name;
+
+	}
 	else if ( action == command::ASSEMBLE && db ) {
 
 		x86::instruction ins;
@@ -642,7 +648,7 @@ void ui::app::apply_prompt ( ) {
 
 	}
 
-	if ( prompt_action != command::FIND_SIGNATURE && prompt_action != command::SEARCH_ALL )
+	if ( prompt_action != command::FIND_SIGNATURE && prompt_action != command::SEARCH_ALL && prompt_action != command::LOAD_RAW )
 		remember_undo ( );
 
 	switch ( prompt_action ) {
@@ -767,6 +773,10 @@ void ui::app::apply_prompt ( ) {
 
 		case command::XOR_DECODE:
 			xor_decode ( prompt_address, text );
+			break;
+
+		case command::LOAD_RAW:
+			load_raw ( text );
 			break;
 
 		case command::SET_TYPE: {

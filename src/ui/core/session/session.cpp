@@ -6,6 +6,7 @@
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
 #include "loader/symbols/symbols.h"
+#include "loader/idb/header/header.h"
 #include "base/utf8/utf8.h"
 #include "platform/files/files.h"
 #include "platform/threads/threads.h"
@@ -134,6 +135,17 @@ void ui::app::refresh_filter ( panel which ) {
 			break;
 
 		case panel::CLASSES:
+
+			if ( manifold_active ( ) ) {
+
+				refresh_manifold ( needle );
+
+				for ( int32_t i = 0; i < manifold.rows.count ( ); i++ )
+					list.push ( i );
+
+				break;
+
+			}
 
 			if ( !db || !analysis_applied )
 				break;
@@ -1084,6 +1096,20 @@ bool ui::app::open_file ( const wchar_t* path ) {
 
 	}
 
+	loader::idb::database ida;
+	base::writer ida_binary;
+	base::text from_ida;
+
+	if ( from_project.empty ( ) && loader::idb::is_database_file ( path ) ) {
+
+		if ( !open_ida_database ( path, ida, ida_binary ) )
+			return false;
+
+		from_ida.set ( path );
+		path = ida_binary.text ( );
+
+	}
+
 	if ( !confirm_discard ( 2, from_project.empty ( ) ? path : from_project.get ( ) ) )
 		return false;
 
@@ -1098,6 +1124,11 @@ bool ui::app::open_file ( const wchar_t* path ) {
 		return false;
 
 	}
+
+	if ( raw_requested && base::same_text ( raw_request_path.get ( ), path ) )
+		file.reload_raw ( raw_request );
+
+	raw_requested = false;
 
 	base::writer symbols;
 	bool symbolized = load_pdb && loader::load_symbols ( file, symbols );
@@ -1152,11 +1183,14 @@ bool ui::app::open_file ( const wchar_t* path ) {
 	else if ( file.arch == loader::machine::ARM64 )
 		log ( log_kind::INFO, L"ARM64 code is disassembled and analyzed. The decompiler doesn't handle ARM64 yet." );
 	else if ( file.arch == loader::machine::CIL || file.arch == loader::machine::JVM )
-		log ( log_kind::INFO, file.arch == loader::machine::CIL ? L"CIL method bodies are disassembled from the .NET metadata. The decompiler doesn't handle CIL yet." : L"JVM bytecode is disassembled from the class files. The decompiler doesn't handle JVM bytecode yet." );
+		log ( log_kind::INFO, file.arch == loader::machine::CIL ? L"CIL method bodies are disassembled from the .NET metadata. The C view decompiles them to C#, and Manifold browses the types." : L"JVM bytecode is disassembled from the class files. The decompiler doesn't handle JVM bytecode yet." );
 	else if ( file.arch == loader::machine::DALVIK || file.arch == loader::machine::WASM )
 		log ( log_kind::INFO, file.arch == loader::machine::WASM ? L"WebAssembly function bodies are disassembled in the text format. The decompiler doesn't handle WebAssembly yet." : L"Dalvik methods are disassembled from the dex tables. The decompiler doesn't handle Dalvik bytecode yet." );
 
 	load_debug_info ( );
+
+	if ( !from_ida.empty ( ) )
+		apply_ida_database ( ida, from_ida.get ( ) );
 
 	if ( file.entry )
 		go ( file.entry, false );
@@ -1193,6 +1227,7 @@ void ui::app::close_file ( ) {
 	stack_texts.clear ( );
 	call_nodes.clear ( );
 	calls_for = ~0ull;
+	manifold = manifold_state ( );
 
 	if ( autosave )
 		save_project ( );

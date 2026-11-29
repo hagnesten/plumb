@@ -69,6 +69,7 @@ void analysis::database::clear ( ) {
 	stops.clear ( );
 	bytecode_release ( *this );
 	file = nullptr;
+	sixteen = false;
 	arm = false;
 	cpu = isa::X86;
 	big = false;
@@ -471,6 +472,9 @@ bool analysis::database::decode ( uint64_t address, x86::instruction& out ) cons
 	if ( offset >= map.decodable )
 		return false;
 
+	if ( sixteen )
+		return x86::decode ( file->data + map.offset + offset, static_cast < size_t > ( map.decodable - offset ), address, x86::mode::M16, out );
+
 	return x86::decode ( file->data + map.offset + offset, static_cast < size_t > ( map.decodable - offset ), address, long_mode, out );
 
 }
@@ -494,7 +498,7 @@ bool analysis::database::decode_arm ( uint64_t address, arm64::instruction& out 
 
 bool analysis::database::risc ( ) const {
 
-	return cpu == isa::ARM32 || cpu == isa::RISCV || cpu == isa::MIPS || cpu == isa::PPC || bytecode ( );
+	return cpu == isa::ARM32 || cpu == isa::RISCV || cpu == isa::MIPS || cpu == isa::PPC || cpu == isa::DESCRIBED || bytecode ( );
 
 }
 

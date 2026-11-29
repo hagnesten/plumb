@@ -270,7 +270,7 @@ LRESULT __stdcall host::procedure ( HWND window, UINT message, WPARAM wide, LPAR
 				while ( path [ length ] )
 					length++;
 
-				bool script_file = length > 4 && path [ length - 4 ] == L'.' && ( path [ length - 3 ] | 32 ) == L'p' && ( path [ length - 2 ] | 32 ) == L's' && ( path [ length - 1 ] | 32 ) == L'c';
+				bool script_file = length > 4 && path [ length - 4 ] == L'.' && ( ( path [ length - 3 ] | 32 ) == L'p' || ( path [ length - 3 ] | 32 ) == L'i' ) && ( ( path [ length - 2 ] | 32 ) == L's' || ( path [ length - 2 ] | 32 ) == L'd' ) && ( path [ length - 1 ] | 32 ) == L'c' && ( ( path [ length - 3 ] | 32 ) == L'p' ) == ( ( path [ length - 2 ] | 32 ) == L's' );
 
 				if ( script_file )
 					program->run_script_file ( path, nullptr );

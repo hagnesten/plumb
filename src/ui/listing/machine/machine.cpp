@@ -5,6 +5,7 @@
 #include "riscv/printer/printer.h"
 #include "mips/printer/printer.h"
 #include "ppc/printer/printer.h"
+#include "isa/printer/printer.h"
 #include "base/strings/strings.h"
 
 bool ui::machine_punctuation ( wchar_t value ) {
@@ -91,6 +92,9 @@ int32_t ui::machine_count ( const analysis::machine_ins& ins ) {
 		case analysis::isa::PPC:
 			return ins.body.as_ppc.count;
 
+		case analysis::isa::DESCRIBED:
+			return ::isa::operand_count ( ins.body.as_table );
+
 		case analysis::isa::DALVIK:
 		case analysis::isa::WASM:
 			return bytecode_count ( ins );
@@ -166,6 +170,9 @@ int32_t ui::machine_operand ( const analysis::machine_ins& ins, int32_t index, w
 			return piece.length;
 
 		}
+
+		case analysis::isa::DESCRIBED:
+			return ::isa::operand_text ( ins.body.as_table, index, out, room, label, target );
 
 		case analysis::isa::DALVIK:
 		case analysis::isa::WASM:

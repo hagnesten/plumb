@@ -347,6 +347,19 @@ bool ui::app::script_tools ( script_context& call ) {
 
 	}
 
+	if ( call.is ( L"import_ida_database" ) ) {
+
+		const wchar_t* path = nullptr;
+
+		if ( !call.takes ( 1, 1 ) || !( path = call.text ( 0 ) ) )
+			return true;
+
+		call.give_number ( import_ida_database ( path ) );
+
+		return true;
+
+	}
+
 	return false;
 
 }

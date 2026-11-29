@@ -7,6 +7,7 @@
 #include "ppc/instruction/instruction.h"
 #include "dalvik/instruction/instruction.h"
 #include "wasm/instruction/instruction.h"
+#include "isa/instruction/instruction.h"
 
 namespace analysis {
 
@@ -18,6 +19,7 @@ namespace analysis {
 		ppc::instruction as_ppc;
 		dalvik::instruction as_dalvik;
 		wasm::instruction as_wasm;
+		::isa::instruction as_table;
 
 		machine_body ( ) : as_arm ( ) { }
 
@@ -165,6 +167,8 @@ namespace analysis {
 	bool machine_word ( const database& db, uint64_t address, uint32_t size, uint64_t& value );
 
 	bool machine_mode ( const database& db, uint64_t address );
+
+	uint64_t machine_unit ( const database& db, bool thumb );
 
 	bool machine_read ( const database& db, const uint8_t* bytes, size_t size, uint64_t address, bool thumb, uint8_t it, machine_ins& out );
 

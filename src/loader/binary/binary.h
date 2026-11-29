@@ -23,6 +23,13 @@ namespace loader {
 		JAVA_ARCHIVE,
 		INTEL_HEX,
 		SREC,
+		MZ,
+		COM,
+		BOOT,
+		NE,
+		LE,
+		LX,
+		MINIDUMP,
 
 	};
 
@@ -40,12 +47,26 @@ namespace loader {
 		CIL,
 		JVM,
 		PPC,
+		I8051,
+		AVR,
+		M6502,
+		M65C02,
+		M65816,
+		Z80,
+		SM83,
+		MSP430,
+		EBPF,
+		CBPF,
 
 	};
 
 	struct dex_image;
 
 	struct wasm_image;
+
+	struct crash_image;
+
+	struct raw_options;
 
 	namespace clr {
 
@@ -156,6 +177,12 @@ namespace loader {
 
 		bool open ( const wchar_t* file_path, base::writer& problem );
 
+		bool open_memory ( const uint8_t* bytes, uint64_t length, const wchar_t* label, base::writer& problem );
+
+		bool reload_raw ( const raw_options& options );
+
+		bool freestanding ( ) const;
+
 		void close ( );
 
 		bool loaded ( ) const;
@@ -235,14 +262,20 @@ namespace loader {
 		uint64_t global_pointer = 0;
 		uint32_t machine_flags = 0;
 		bool thumb_entry = false;
+		uint8_t code_bits = 0;
+		base::list < uint32_t > paragraphs;
 		dex_image* dex = nullptr;
 		wasm_image* wasm = nullptr;
 		base::list < uint8_t > owned;
 		clr::model* dotnet = nullptr;
 		jvm::model* java = nullptr;
 		base::list < uint8_t > java_image;
+		crash_image* crash = nullptr;
+		bool wide_layout = false;
 
 	private:
+
+		void identify ( );
 
 		bool parse_pe ( );
 
