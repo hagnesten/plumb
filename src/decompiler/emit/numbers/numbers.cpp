@@ -377,6 +377,29 @@ void decompiler::emitter::pointer_constant ( uint64_t address ) {
 
 	if ( address != b.file->base && b.names->literal ( address, text, 290 ) ) {
 
+		static const wchar_t head [ ] = L"(__int16 *)\"";
+		int32_t matched = 0;
+
+		while ( head [ matched ] && text [ matched ] == head [ matched ] )
+			matched++;
+
+		if ( wide_literal && !head [ matched ] ) {
+
+			wchar_t widened [ 300 ];
+			int32_t n = 0;
+
+			widened [ n++ ] = L'L';
+
+			for ( int32_t k = matched - 1; text [ k ] && n < 296; k++ )
+				widened [ n++ ] = text [ k ];
+
+			widened [ n ] = 0;
+			out.put ( widened, syntax::STRING, address );
+
+			return;
+
+		}
+
 		out.put ( text, syntax::STRING, address );
 
 		return;

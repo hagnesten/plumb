@@ -414,4 +414,6 @@ namespace decompiler {
 
 	extern bool widened_truncations;
 
+	extern bool typed_wide_literals;
+
 }

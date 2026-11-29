@@ -336,3 +336,5 @@ bool decompiler::unsigned_call_truncations = true;
 bool decompiler::unsigned_expr_truncations = true;
 
 bool decompiler::widened_truncations = true;
+
+bool decompiler::typed_wide_literals = true;

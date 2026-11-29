@@ -794,6 +794,30 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 				if ( i )
 					out.put ( L", " );
 
+				if ( typed_wide_literals && passed.kind == op::CONST && ( passed.bits & POINTER ) && target ) {
+
+					bool derived_pointer = false;
+					const wchar_t* wanted = nullptr;
+
+					callee_unsigned ( target, i );
+
+					if ( shape_ok && i < shape->count )
+						wanted = shape->types [ i ];
+					else
+						wanted = derived_param ( target, i, derived_pointer );
+
+					if ( wanted && ( base::same_text ( wanted, L"const WCHAR *" ) || base::same_text ( wanted, L"WCHAR *" ) || base::same_text ( wanted, L"LPCWSTR" ) || base::same_text ( wanted, L"LPWSTR" ) || base::same_text ( wanted, L"const wchar_t *" ) || base::same_text ( wanted, L"wchar_t *" ) ) ) {
+
+						wide_literal = true;
+						value ( argument, 14 );
+						wide_literal = false;
+
+						continue;
+
+					}
+
+				}
+
 				if ( i == 2 && item.arg_count == 3 && passed.kind == op::CONST ) {
 
 					const expr& first = b.exprs [ static_cast < size_t > ( b.args [ static_cast < size_t > ( item.first_arg ) ] ) ];
