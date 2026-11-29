@@ -1,6 +1,7 @@
 #include "loader/dwarf/image/image.h"
 #include "loader/dwarf/sections/sections.h"
 #include "loader/dwarf/reader/reader.h"
+#include "loader/elf/elf.h"
 
 namespace {
 
@@ -274,8 +275,28 @@ bool loader::dwarf::gather_elf ( const uint8_t* data, uint64_t size, image_secti
 		h.size = view.wide ? c.u64 ( ) : c.u32 ( );
 		h.link = c.u32 ( );
 		h.info = c.u32 ( );
-		c.skip ( view.wide ? 8 : 4 );
+
+		uint64_t alignment = view.wide ? c.u64 ( ) : c.u32 ( );
+
 		h.entry_size = view.wide ? c.u64 ( ) : c.u32 ( );
+		h.alignment = alignment;
+
+	}
+
+	if ( view.type == 1 ) {
+
+		uint64_t cursor = relocatable_first;
+
+		for ( elf_header_entry& h : headers ) {
+
+			if ( !( h.flags & 2 ) || h.type == 0 || !h.size )
+				continue;
+
+			cursor = relocatable_place ( cursor, h.alignment );
+			h.address = cursor;
+			cursor += h.size;
+
+		}
 
 	}
 

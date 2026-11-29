@@ -252,7 +252,7 @@ bool loader::binary::parse_elf ( ) {
 	base = lowest == ~0ull ? 0 : lowest;
 
 	if ( elf_type == 1 )
-		base = 0x10000;
+		base = relocatable_base;
 
 	section& head = sections.emplace ( );
 
@@ -291,16 +291,14 @@ bool loader::binary::parse_elf ( ) {
 
 	if ( elf_type == 1 ) {
 
-		uint64_t cursor = base + 0x1000;
+		uint64_t cursor = relocatable_first;
 
 		for ( elf_section_header& h : shdrs ) {
 
 			if ( !( h.flags & 2 ) || h.type == 0 || !h.size )
 				continue;
 
-			uint64_t align = h.alignment > 1 && h.alignment <= 0x10000 ? h.alignment : 1;
-
-			cursor = ( cursor + align - 1 ) & ~( align - 1 );
+			cursor = relocatable_place ( cursor, h.alignment );
 			h.address = cursor;
 			cursor += h.size;
 

@@ -4,6 +4,18 @@
 
 namespace loader {
 
+	constexpr uint64_t relocatable_base = 0x10000;
+
+	constexpr uint64_t relocatable_first = 0x11000;
+
+	inline uint64_t relocatable_place ( uint64_t cursor, uint64_t alignment ) {
+
+		uint64_t align = alignment > 1 && alignment <= 0x10000 ? alignment : 1;
+
+		return ( cursor + align - 1 ) & ~( align - 1 );
+
+	}
+
 	struct elf_reader {
 
 		const uint8_t* data = nullptr;
