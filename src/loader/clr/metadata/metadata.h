@@ -225,6 +225,10 @@ namespace loader::clr {
 
 	};
 
+	struct reference_cache;
+
+	struct debug_names;
+
 	class model {
 
 	public:
@@ -279,6 +283,9 @@ namespace loader::clr {
 		base::list < field_data > field_rvas;
 		int32_t bodies = 0;
 		int32_t bad_bodies = 0;
+		mutable reference_cache* references = nullptr;
+		mutable debug_names* debug = nullptr;
+		mutable bool debug_tried = false;
 
 	private:
 

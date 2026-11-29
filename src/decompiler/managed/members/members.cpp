@@ -1,5 +1,6 @@
 #include "decompiler/managed/members/members.h"
 #include "decompiler/managed/types/types.h"
+#include "loader/clr/references/references.h"
 
 bool decompiler::managed::resolve_member ( method_state& state, uint32_t token, member_ref& out ) {
 
@@ -124,6 +125,19 @@ bool decompiler::managed::resolve_member ( method_state& state, uint32_t token, 
 
 	} else if ( ( parent >> 24 ) != 0x1A )
 		out.owner = parent;
+
+	if ( !out.is_field && out.method < 0 ) {
+
+		int32_t local = loader::clr::local_method ( source, token );
+
+		if ( local >= 0 ) {
+
+			out.method = local;
+			out.flags = source.methods [ static_cast < size_t > ( local ) ].flags;
+
+		}
+
+	}
 
 	return true;
 

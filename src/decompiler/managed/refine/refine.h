@@ -8,6 +8,14 @@ namespace decompiler::managed {
 
 	void strip_return ( method_state& state );
 
+	void trim_goto ( method_state& state, int32_t list, int32_t block, int32_t depth );
+
+	void drop_leave_gotos ( method_state& state, int32_t list, int32_t depth );
+
+	void mark_gotos ( method_state& state, int32_t list, int32_t depth );
+
+	void relabel ( method_state& state );
+
 	void refine_loop ( method_state& state, int32_t list, int32_t index );
 
 	bool refine_for ( method_state& state, int32_t list, int32_t index );

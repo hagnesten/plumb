@@ -4,6 +4,7 @@
 #include "cil/decoder/decoder.h"
 #include "jvm/decoder/decoder.h"
 #include "loader/clr/metadata/metadata.h"
+#include "loader/clr/names/names.h"
 #include "loader/jvm/classfile/classfile.h"
 #include "base/clock/clock.h"
 #include "base/sort/sort.h"
@@ -347,6 +348,75 @@ bool analysis::managed_build ( database& db, const loader::binary& source, doubl
 		db.names.push ( item.name );
 
 	}
+
+	return managed_scan ( db, source, started );
+
+}
+
+void analysis::managed_maps ( database& db, const loader::binary& source ) {
+
+	for ( int32_t i = 0; i < source.sections.count ( ); i++ ) {
+
+		const loader::section& item = source.sections [ static_cast < size_t > ( i ) ];
+
+		if ( item.type != loader::kind::CODE || !item.raw )
+			continue;
+
+		code_map& map = db.maps.emplace ( );
+
+		map.start = item.address;
+		map.size = base::max ( item.size, item.raw );
+		map.decodable = base::min ( item.size ? item.size : item.raw, item.raw );
+		map.offset = item.offset;
+		map.section = i;
+		map.words = ( map.size + 63 ) / 64 + 1;
+		map.starts = static_cast < uint64_t* > ( runtime_allocate_zero ( sizeof ( uint64_t ) * map.words ) );
+		map.covered = static_cast < uint64_t* > ( runtime_allocate_zero ( sizeof ( uint64_t ) * map.words ) );
+		map.labels = static_cast < uint64_t* > ( runtime_allocate_zero ( sizeof ( uint64_t ) * map.words ) );
+		db.code_bytes += map.decodable;
+
+	}
+
+}
+
+bool analysis::managed_mixed ( database& db, const loader::binary& source, double started ) {
+
+	if ( !source.dotnet )
+		return false;
+
+	const loader::clr::model& model = *source.dotnet;
+
+	db.file = &source;
+	db.cpu = isa::CIL;
+	db.arm = false;
+	db.long_mode = source.wide ( );
+	db.threads = 1;
+	managed_maps ( db, source );
+
+	for ( int32_t index : model.by_code ) {
+
+		const loader::clr::method_info& item = model.methods [ static_cast < size_t > ( index ) ];
+
+		if ( !item.code_size || db.map_of ( item.code ) < 0 || ( !db.functions.empty ( ) && db.functions.back ( ).start == item.code ) )
+			continue;
+
+		base::writer name;
+		function_info& made = db.functions.emplace ( );
+
+		loader::clr::method_title ( model, index, name );
+		made.start = item.code;
+		made.end = item.code + item.code_size;
+		made.flags = NAMED | FROM_SYMBOLS;
+		made.name = db.names.count ( );
+		db.names.push ( base::text ( name.text ( ) ) );
+
+	}
+
+	return managed_scan ( db, source, started );
+
+}
+
+bool analysis::managed_scan ( database& db, const loader::binary& source, double started ) {
 
 	base::sort ( db.functions.data ( ), db.functions.count ( ), [ ] ( const function_info& a, const function_info& b ) { return a.start < b.start; } );
 

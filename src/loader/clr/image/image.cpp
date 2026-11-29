@@ -1,6 +1,8 @@
 #include "loader/clr/image/image.h"
 #include "loader/clr/metadata/metadata.h"
 #include "loader/clr/names/names.h"
+#include "loader/clr/references/references.h"
+#include "loader/clr/debug/debug.h"
 #include "base/sort/sort.h"
 
 bool loader::clr::attach ( binary& file ) {
@@ -136,7 +138,20 @@ void loader::clr::add_strings ( binary& file ) {
 
 }
 
+bool loader::clr::method_bodies ( const binary& file ) {
+
+	return file.dotnet && !file.dotnet->by_code.empty ( );
+
+}
+
 void loader::clr::release ( binary& file ) {
+
+	if ( file.dotnet ) {
+
+		release_references ( *file.dotnet );
+		release_debug ( *file.dotnet );
+
+	}
 
 	delete file.dotnet;
 	file.dotnet = nullptr;

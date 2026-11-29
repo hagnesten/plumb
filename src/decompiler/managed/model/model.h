@@ -3,6 +3,7 @@
 #include "base/list/list.h"
 #include "loader/clr/metadata/metadata.h"
 #include "cil/instruction/instruction.h"
+#include "decompiler/namer/namer.h"
 
 namespace loader {
 
@@ -139,6 +140,9 @@ namespace decompiler::managed {
 		ARG_LIST,
 		CALL_INDIRECT,
 		INTRINSIC,
+		AWAIT,
+		CAPTURED,
+		LAMBDA,
 
 	};
 
@@ -182,6 +186,7 @@ namespace decompiler::managed {
 		BASE_CTOR,
 		THIS_CTOR,
 		DELEGATE,
+		INVOKE,
 
 	};
 
@@ -222,6 +227,8 @@ namespace decompiler::managed {
 		THROW,
 		RETHROW,
 		COMMENT,
+		YIELD_RETURN,
+		YIELD_BREAK,
 
 	};
 
@@ -264,6 +271,8 @@ namespace decompiler::managed {
 		int32_t taken = -1;
 		int32_t fall = -1;
 		base::list < int32_t > cases;
+		base::list < uint32_t > strings;
+		bool string_switch = false;
 		base::list < il_step > steps;
 		int32_t scope = 0;
 		int32_t entry_depth = -1;
@@ -334,6 +343,9 @@ namespace decompiler::managed {
 		SWITCH,
 		TRY,
 		DECLARE,
+		FOREACH,
+		USING,
+		LOCK,
 
 	};
 
@@ -365,6 +377,7 @@ namespace decompiler::managed {
 	struct cs_section {
 
 		base::list < int64_t > labels;
+		base::list < uint32_t > strings;
 		bool fallback = false;
 		int32_t body = -1;
 
@@ -397,12 +410,41 @@ namespace decompiler::managed {
 
 	};
 
+	enum class machine_kind : uint8_t {
+
+		NONE,
+		ASYNC,
+		ITERATOR,
+
+	};
+
+	struct captured_var {
+
+		int32_t field = -1;
+		const char* name = "";
+		sig_type type;
+		int32_t mapped = -1;
+		bool parameter = false;
+		bool self = false;
+		bool declare = false;
+
+	};
+
 	struct method_state {
 
 		const loader::clr::model* source = nullptr;
 		const loader::binary* file = nullptr;
+		decompiler::namer* names = nullptr;
+		uint64_t rename_key = 0;
 		int32_t method = -1;
 		int32_t owner = -1;
+		int32_t shown_method = -1;
+		int32_t depth = 0;
+		machine_kind machine = machine_kind::NONE;
+		bool display_self = false;
+		base::list < captured_var > captured;
+		base::list < int32_t > field_inits;
+		int32_t chained = -1;
 		uint64_t code = 0;
 		uint32_t code_size = 0;
 		const uint8_t* bytes = nullptr;
@@ -439,6 +481,8 @@ namespace decompiler::managed {
 		base::list < cs_section > sections;
 		base::list < cs_catch > catches;
 		int32_t body = -1;
+		int32_t emit_scope = 0;
+		int32_t leave_list = -1;
 		int32_t exception_name = 0;
 		bool failed = false;
 

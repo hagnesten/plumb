@@ -124,6 +124,7 @@ bool decompiler::managed::same_node ( const method_state& state, int32_t a, int3
 		case node_kind::LOCAL:
 		case node_kind::SLOT:
 		case node_kind::TEMP:
+		case node_kind::CAPTURED:
 		case node_kind::INT:
 		case node_kind::LONG:
 		case node_kind::BOOL:

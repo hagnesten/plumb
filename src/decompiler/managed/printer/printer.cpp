@@ -2,7 +2,14 @@
 #include "decompiler/managed/types/types.h"
 #include "decompiler/managed/members/members.h"
 #include "decompiler/managed/expressions/expressions.h"
+#include "decompiler/managed/statements/statements.h"
+#include "decompiler/managed/body/body.h"
+#include "decompiler/managed/entry/entry.h"
+#include "decompiler/managed/refine/refine.h"
+#include "decompiler/managed/closures/closures.h"
 #include "loader/clr/names/names.h"
+#include "loader/clr/debug/debug.h"
+#include "loader/clr/references/references.h"
 #include "base/reals/reals.h"
 #include "base/strings/strings.h"
 
@@ -238,10 +245,16 @@ int32_t decompiler::managed::precedence ( const method_state& state, int32_t nod
 
 		case node_kind::CONVERT:
 
-			if ( implicit_widening ( node_value ( state, item.a ), item.type.kind ) && !( item.flags & node_checked ) )
+			if ( implicit_widening ( convert_source ( state, item ), item.type.kind ) && convert_source ( state, item ) == node_value ( state, item.a ) )
 				return precedence ( state, item.a );
 
-			return ( item.flags & node_checked ) ? 14 : 13;
+			return 13;
+
+		case node_kind::AWAIT:
+			return 13;
+
+		case node_kind::LAMBDA:
+			return 1;
 
 		case node_kind::BOX:
 			return precedence ( state, item.a );
@@ -411,35 +424,119 @@ void decompiler::managed::print_number ( const method_state& state, text_sink& s
 
 }
 
+void decompiler::managed::renamed_label ( const method_state& state, base::writer& out ) {
+
+	if ( !state.names )
+		return;
+
+	const wchar_t* user = state.names->local_name ( state.rename_key ? state.rename_key : state.code, out.text ( ) );
+
+	if ( !user || !user [ 0 ] )
+		return;
+
+	out.clear ( );
+	out.add ( user );
+
+}
+
+void decompiler::managed::param_label ( const method_state& state, int64_t index, base::writer& out ) {
+
+	int64_t sequence = index - ( state.has_this ? 1 : 0 ) + 1;
+
+	if ( !param_name ( *state.source, state.method, static_cast < int32_t > ( sequence ), out ) )
+		out.add ( L"A_" ).number ( index );
+
+	renamed_label ( state, out );
+
+}
+
+void decompiler::managed::local_label ( const method_state& state, int64_t index, base::writer& out ) {
+
+	const char* name = loader::clr::local_debug_name ( *state.source, state.method, static_cast < int32_t > ( index ) );
+	bool usable = name && ( ( name [ 0 ] >= 'a' && name [ 0 ] <= 'z' ) || ( name [ 0 ] >= 'A' && name [ 0 ] <= 'Z' ) || name [ 0 ] == '_' || static_cast < uint8_t > ( name [ 0 ] ) >= 0x80 );
+
+	for ( int32_t i = 0; usable && name [ i ]; i++ )
+		usable = name [ i ] != '<' && name [ i ] != '>' && name [ i ] != '$' && name [ i ] != '.' && name [ i ] != ' ';
+
+	if ( !usable ) {
+
+		out.add ( L"V_" ).number ( index );
+		renamed_label ( state, out );
+
+		return;
+
+	}
+
+	loader::clr::put_utf8 ( out, name );
+
+	bool repeated = false;
+
+	for ( int32_t other = 0; other < index && !repeated; other++ )
+		repeated = loader::clr::same_utf8 ( loader::clr::local_debug_name ( *state.source, state.method, other ), name );
+
+	if ( repeated )
+		out.number ( index );
+
+	renamed_label ( state, out );
+
+}
+
+void decompiler::managed::captured_label ( const method_state& state, int32_t index, base::writer& out ) {
+
+	const char* name = index >= 0 && index < state.captured.count ( ) ? state.captured [ static_cast < size_t > ( index ) ].name : "";
+
+	if ( name [ 0 ] == '<' && name [ 1 ] != '>' ) {
+
+		int32_t end = 1;
+
+		while ( name [ end ] && name [ end ] != '>' && end < 200 )
+			end++;
+
+		char cut [ 256 ];
+		int32_t length = 0;
+
+		for ( int32_t i = 1; i < end && length < 255; i++ )
+			cut [ length++ ] = name [ i ];
+
+		cut [ length ] = 0;
+		loader::clr::put_utf8 ( out, cut );
+
+	} else if ( name [ 0 ] )
+		loader::clr::put_utf8 ( out, name );
+	else
+		out.add ( L"C_" ).number ( index );
+
+	renamed_label ( state, out );
+
+}
+
 void decompiler::managed::print_variable ( const method_state& state, text_sink& sink, const il_node& item ) {
 
 	base::writer text;
 
 	switch ( item.kind ) {
 
-		case node_kind::ARG: {
-
-			int64_t sequence = item.value - ( state.has_this ? 1 : 0 ) + 1;
-
-			if ( !param_name ( *state.source, state.method, static_cast < int32_t > ( sequence ), text ) )
-				text.add ( L"A_" ).number ( item.value );
-
+		case node_kind::ARG:
+			param_label ( state, item.value, text );
 			sink_put ( sink, text.text ( ), syntax::PARAMETER );
-
 			return;
 
-		}
+		case node_kind::CAPTURED:
+			captured_label ( state, static_cast < int32_t > ( item.value ), text );
+			break;
 
 		case node_kind::LOCAL:
-			text.add ( L"V_" ).number ( item.value );
+			local_label ( state, item.value, text );
 			break;
 
 		case node_kind::SLOT:
 			text.add ( L"S_" ).number ( item.value );
+			renamed_label ( state, text );
 			break;
 
 		case node_kind::TEMP:
 			text.add ( L"T_" ).number ( item.value );
+			renamed_label ( state, text );
 			break;
 
 		default:
@@ -478,6 +575,15 @@ void decompiler::managed::print_member_name ( const method_state& state, text_si
 
 	base::writer text;
 	const char* name = item.name ? item.name : "";
+	wchar_t user [ 200 ];
+
+	if ( item.target && state.names && state.names->user_label ( item.target, user, 200 ) ) {
+
+		sink_put ( sink, user, kind, item.target );
+
+		return;
+
+	}
 
 	if ( static_cast < int32_t > ( base::text_length ( name ) ) > item.skip )
 		loader::clr::put_utf8 ( text, name + item.skip );
@@ -530,8 +636,9 @@ void decompiler::managed::print_arguments ( const method_state& state, text_sink
 		if ( value.kind == node_kind::ADDRESS ) {
 
 			uint32_t flags = item.member.method >= 0 ? param_flags ( *state.source, item.member.method, first + i + 1 ) : 0;
+			bool out = ( value.flags & node_out ) || ( ( flags & 2 ) && !( flags & 1 ) );
 
-			sink_put ( sink, ( flags & 2 ) && !( flags & 1 ) ? L"out " : L"ref ", syntax::KEYWORD );
+			sink_put ( sink, out ? L"out " : L"ref ", syntax::KEYWORD );
 			print_node ( state, sink, value.a, 1 );
 
 			continue;
@@ -626,6 +733,16 @@ void decompiler::managed::print_initializer ( const method_state& state, text_si
 void decompiler::managed::print_new ( const method_state& state, text_sink& sink, int32_t node ) {
 
 	const il_node& item = state.nodes [ static_cast < size_t > ( node ) ];
+
+	if ( item.kind == node_kind::NEW_OBJECT && item.shape == call_shape::DELEGATE && item.count == 2 ) {
+
+		int32_t owner = state.arguments [ static_cast < size_t > ( item.first ) ];
+		int32_t function = state.arguments [ static_cast < size_t > ( item.first + 1 ) ];
+
+		if ( lambda_function ( state, state.nodes [ static_cast < size_t > ( function ) ] ) && print_lambda ( state, sink, function, owner ) )
+			return;
+
+	}
 
 	sink_put ( sink, L"new ", syntax::KEYWORD );
 
@@ -822,8 +939,14 @@ void decompiler::managed::print_call ( const method_state& state, text_sink& sin
 
 		case call_shape::BASE_CTOR:
 		case call_shape::THIS_CTOR:
-			sink_put ( sink, item.shape == call_shape::BASE_CTOR ? L"base" : L"this", syntax::KEYWORD );
-			sink_put ( sink, L"..ctor" , syntax::FUNCTION, item.target );
+			sink_put ( sink, item.shape == call_shape::BASE_CTOR ? L"base" : L"this", syntax::KEYWORD, item.target );
+			sink_put ( sink, L"(" );
+			print_arguments ( state, sink, item, 0, item.count );
+			sink_put ( sink, L")" );
+			return;
+
+		case call_shape::INVOKE:
+			print_node ( state, sink, item.a, 14 );
 			sink_put ( sink, L"(" );
 			print_arguments ( state, sink, item, 0, item.count );
 			sink_put ( sink, L")" );
@@ -854,8 +977,25 @@ void decompiler::managed::print_node ( const method_state& state, text_sink& sin
 	}
 
 	const il_node& item = state.nodes [ static_cast < size_t > ( node ) ];
+	bool overflow = overflow_operator ( item );
+
+	if ( overflow != ( sink.checked_depth > 0 ) && ( item.kind == node_kind::BINARY || item.kind == node_kind::CONVERT ) ) {
+
+		bool arithmetic = item.kind == node_kind::BINARY && ( item.op == op_kind::ADD || item.op == op_kind::SUB || item.op == op_kind::MUL ) && is_integer ( item.type.kind );
+		bool narrowing = item.kind == node_kind::CONVERT && !implicit_widening ( convert_source ( state, item ), item.type.kind ) && is_integer ( item.type.kind );
+
+		if ( arithmetic || narrowing ) {
+
+			print_checked ( state, sink, node, overflow );
+
+			return;
+
+		}
+
+	}
+
 	int32_t own = precedence ( state, node );
-	bool passthrough = item.kind == node_kind::BOX || ( item.kind == node_kind::CONVERT && implicit_widening ( node_value ( state, item.a ), item.type.kind ) && !( item.flags & node_checked ) );
+	bool passthrough = item.kind == node_kind::BOX || ( item.kind == node_kind::CONVERT && implicit_widening ( convert_source ( state, item ), item.type.kind ) );
 
 	if ( item.kind == node_kind::DEREF && item.a >= 0 )
 		passthrough = state.nodes [ static_cast < size_t > ( item.a ) ].kind == node_kind::ADDRESS || node_value ( state, item.a ) == value_kind::BYREF;
@@ -939,6 +1079,14 @@ void decompiler::managed::print_node ( const method_state& state, text_sink& sin
 
 		case node_kind::TERNARY:
 
+			if ( is_null_test ( state, item.a, item.b ) && item.b >= 0 && cache_field ( state, state.nodes [ static_cast < size_t > ( item.b ) ] ) ) {
+
+				print_node ( state, sink, item.c, parent );
+
+				break;
+
+			}
+
 			if ( is_null_test ( state, item.a, item.b ) ) {
 
 				print_node ( state, sink, item.b, 3 );
@@ -1016,31 +1164,66 @@ void decompiler::managed::print_node ( const method_state& state, text_sink& sin
 			print_token_type ( state, sink, item.token );
 			break;
 
-		case node_kind::CONVERT:
+		case node_kind::CONVERT: {
 
-			if ( implicit_widening ( node_value ( state, item.a ), item.type.kind ) && !( item.flags & node_checked ) ) {
+			value_kind source = convert_source ( state, item );
 
-				print_node ( state, sink, item.a, parent );
+			if ( implicit_widening ( source, item.type.kind ) ) {
+
+				if ( source != node_value ( state, item.a ) ) {
+
+					sink_put ( sink, L"(" );
+					sink_put ( sink, keyword_name ( source ), syntax::TYPE );
+					sink_put ( sink, L")" );
+					print_node ( state, sink, item.a, 13 );
+
+				} else
+					print_node ( state, sink, item.a, parent );
 
 				break;
 
 			}
 
-			if ( item.flags & node_checked )
-				sink_put ( sink, L"checked", syntax::KEYWORD );
-
 			sink_put ( sink, L"(" );
-
-			if ( item.flags & node_checked )
-				sink_put ( sink, L"(" );
-
 			sink_put ( sink, keyword_name ( item.type.kind ), syntax::TYPE );
 			sink_put ( sink, L")" );
-			print_node ( state, sink, item.a, 13 );
 
-			if ( item.flags & node_checked )
+			if ( source != node_value ( state, item.a ) ) {
+
+				sink_put ( sink, L"(" );
+				sink_put ( sink, keyword_name ( source ), syntax::TYPE );
 				sink_put ( sink, L")" );
 
+			}
+
+			print_node ( state, sink, item.a, 13 );
+
+			break;
+
+		}
+
+		case node_kind::CAPTURED: {
+
+			const captured_var* entry = item.value >= 0 && item.value < state.captured.count ( ) ? &state.captured [ static_cast < size_t > ( item.value ) ] : nullptr;
+
+			if ( entry && entry->self )
+				sink_put ( sink, L"this", syntax::KEYWORD );
+			else if ( entry && entry->mapped >= 0 )
+				print_node ( state, sink, entry->mapped, parent );
+			else
+				print_variable ( state, sink, item );
+
+			break;
+
+		}
+
+		case node_kind::AWAIT:
+			sink_put ( sink, L"await ", syntax::KEYWORD );
+			print_node ( state, sink, item.a, 13 );
+			break;
+
+		case node_kind::LAMBDA:
+			print_node ( state, sink, item.a, parent );
 			break;
 
 		case node_kind::BOX:
@@ -1154,5 +1337,157 @@ void decompiler::managed::print_node ( const method_state& state, text_sink& sin
 
 	if ( wrap )
 		sink_put ( sink, L")" );
+
+}
+
+bool decompiler::managed::overflow_operator ( const il_node& item ) {
+
+	return ( item.kind == node_kind::BINARY || item.kind == node_kind::CONVERT ) && ( item.flags & node_checked );
+
+}
+
+void decompiler::managed::print_checked ( const method_state& state, text_sink& sink, int32_t node, bool checked ) {
+
+	int32_t saved = sink.checked_depth;
+
+	sink_put ( sink, checked ? L"checked" : L"unchecked", syntax::KEYWORD );
+	sink_put ( sink, L"(" );
+	sink.checked_depth = checked ? 1 : 0;
+	print_node ( state, sink, node, 1 );
+	sink.checked_depth = saved;
+	sink_put ( sink, L")" );
+
+}
+
+bool decompiler::managed::cache_field ( const method_state& state, const il_node& item ) {
+
+	if ( item.kind != node_kind::STATIC_FIELD || !item.name )
+		return false;
+
+	return starts_utf8 ( item.name, "<>9__" ) || starts_utf8 ( item.name, "CS$<>9__CachedAnonymousMethodDelegate" );
+
+}
+
+bool decompiler::managed::lambda_function ( const method_state& state, const il_node& function ) {
+
+	if ( function.kind != node_kind::FUNCTION || function.member.method < 0 || !function.name || function.name [ 0 ] != '<' )
+		return false;
+
+	for ( int32_t i = 1; function.name [ i ] && i < 400; i++ ) {
+
+		if ( function.name [ i ] == '>' )
+			return function.name [ i + 1 ] == 'b' && function.name [ i + 2 ] == '_' && function.name [ i + 3 ] == '_';
+
+	}
+
+	return false;
+
+}
+
+bool decompiler::managed::print_lambda ( const method_state& state, text_sink& sink, int32_t function, int32_t owner ) {
+
+	const il_node& item = state.nodes [ static_cast < size_t > ( function ) ];
+
+	if ( state.depth > 6 || !state.file )
+		return false;
+
+	method_state* lambda = new method_state ( );
+
+	prepare_method ( *lambda, *state.source, *state.file, item.member.method );
+	lambda->names = state.names;
+	lambda->rename_key = state.rename_key ? state.rename_key : state.code;
+	lambda->depth = state.depth + 1;
+	lambda->display_self = display_type ( *state.source, lambda->owner );
+
+	if ( !run_method ( *lambda ) ) {
+
+		delete lambda;
+
+		return false;
+
+	}
+
+	int32_t saved = sink.checked_depth;
+	int32_t count = lambda->params.count ( );
+
+	sink.checked_depth = 0;
+
+	if ( count != 1 )
+		sink_put ( sink, L"(" );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		base::writer name;
+
+		if ( i )
+			sink_put ( sink, L", " );
+
+		param_label ( *lambda, i + ( lambda->has_this ? 1 : 0 ), name );
+		sink_put ( sink, name.text ( ), syntax::PARAMETER );
+
+	}
+
+	if ( count != 1 )
+		sink_put ( sink, L")" );
+
+	sink_put ( sink, L" => " );
+
+	base::list < int32_t > items;
+
+	real_items ( *lambda, lambda->body, items );
+
+	const cs_statement* only = items.count ( ) == 1 ? &lambda->statements [ static_cast < size_t > ( items [ 0 ] ) ] : nullptr;
+	bool simple = only && only->kind == statement_kind::STEP && ( ( only->step.kind == step_kind::RETURN && only->step.value >= 0 ) || ( only->step.kind == step_kind::EXPRESSION && lambda->result.kind == value_kind::NOTHING ) );
+
+	if ( simple )
+		print_node ( *lambda, sink, only->step.value, 1 );
+	else if ( items.empty ( ) )
+		sink_put ( sink, L"{ }" );
+	else {
+
+		uint64_t address = lambda->code;
+
+		sink_end ( sink );
+		sink_line ( sink, L"{", syntax::PLAIN, address );
+		sink.indent++;
+		print_body ( *lambda, sink );
+		sink.indent--;
+		sink_begin ( sink, address );
+		sink_put ( sink, L"}" );
+
+	}
+
+	sink.checked_depth = saved;
+
+	if ( sink.out ) {
+
+		sink.out->instructions += lambda->code_items.count ( );
+		sink.out->blocks += lambda->blocks.count ( );
+
+		for ( uint8_t flag : lambda->labeled )
+			sink.out->gotos += flag ? 1 : 0;
+
+	}
+
+	delete lambda;
+
+	return true;
+
+}
+
+void decompiler::managed::print_string_label ( const method_state& state, text_sink& sink, uint32_t token ) {
+
+	if ( !token ) {
+
+		sink_put ( sink, L"null", syntax::KEYWORD );
+
+		return;
+
+	}
+
+	base::writer text;
+
+	loader::clr::string_text ( *state.source, token, text, 1700 );
+	sink_put ( sink, text.text ( ), syntax::STRING );
 
 }

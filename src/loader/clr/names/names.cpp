@@ -1,4 +1,5 @@
 #include "loader/clr/names/names.h"
+#include "loader/clr/references/references.h"
 
 const wchar_t* const loader::clr::primitive_names [ 0x1D ] = {
 	nullptr, L"void", L"bool", L"char", L"int8", L"uint8", L"int16", L"uint16", L"int32", L"uint32", L"int64", L"uint64", L"float32", L"float64", L"string",
@@ -191,7 +192,127 @@ void loader::clr::type_ref_name ( const model& source, uint32_t row, base::write
 
 }
 
-void loader::clr::type_token_name ( const model& source, uint32_t token, base::writer& out, int32_t depth ) {
+loader::clr::generic_scope loader::clr::method_scope ( const model& source, int32_t method ) {
+
+	generic_scope made;
+
+	if ( method < 0 || method >= source.methods.count ( ) )
+		return made;
+
+	made.method_model = &source;
+	made.method_owner = 0x06000000u | static_cast < uint32_t > ( method + 1 );
+
+	int32_t owner = source.methods [ static_cast < size_t > ( method ) ].owner;
+
+	if ( owner >= 0 ) {
+
+		made.type_model = &source;
+		made.type_owner = 0x02000000u | static_cast < uint32_t > ( owner + 1 );
+
+	}
+
+	return made;
+
+}
+
+loader::clr::generic_scope loader::clr::type_scope ( const model& source, int32_t type ) {
+
+	generic_scope made;
+
+	if ( type >= 0 && type < source.types.count ( ) ) {
+
+		made.type_model = &source;
+		made.type_owner = 0x02000000u | static_cast < uint32_t > ( type + 1 );
+
+	}
+
+	return made;
+
+}
+
+loader::clr::generic_scope loader::clr::member_scope ( const model& source, uint32_t token ) {
+
+	generic_scope made;
+
+	if ( table_of ( token ) == 0x2B )
+		token = source.decode_coded ( coded::METHOD_DEF_OR_REF, source.cell ( table::METHOD_SPEC, row_of ( token ), 0 ) );
+
+	if ( table_of ( token ) == 0x06 )
+		return method_scope ( source, source.method_row ( row_of ( token ) ) );
+
+	if ( table_of ( token ) == 0x04 )
+		return type_scope ( source, field_owner ( source, row_of ( token ) ) );
+
+	if ( table_of ( token ) != 0x0A )
+		return made;
+
+	uint32_t parent = source.decode_coded ( coded::MEMBER_REF_PARENT, source.cell ( table::MEMBER_REF, row_of ( token ), 0 ) );
+
+	if ( table_of ( parent ) == 0x06 )
+		return method_scope ( source, source.method_row ( row_of ( parent ) ) );
+
+	const uint8_t* at = nullptr;
+	uint32_t length = 0;
+	bool type_vars = false;
+	bool method_vars = false;
+
+	if ( source.blob ( source.cell ( table::MEMBER_REF, row_of ( token ), 2 ), at, length ) ) {
+
+		for ( uint32_t i = 0; i < length; i++ ) {
+
+			type_vars = type_vars || at [ i ] == 0x13;
+			method_vars = method_vars || at [ i ] == 0x1E;
+
+		}
+
+	}
+
+	type_handle handle = type_vars ? resolve_type ( source, parent, 0 ) : type_handle ( );
+
+	if ( handle.owner ) {
+
+		made.type_model = handle.owner;
+		made.type_owner = 0x02000000u | static_cast < uint32_t > ( handle.type + 1 );
+
+	}
+
+	const model* owner = nullptr;
+	int32_t method = method_vars ? resolve_method ( source, token, owner ) : -1;
+
+	if ( method >= 0 && owner ) {
+
+		made.method_model = owner;
+		made.method_owner = 0x06000000u | static_cast < uint32_t > ( method + 1 );
+
+	}
+
+	return made;
+
+}
+
+bool loader::clr::generic_param_name ( const model& source, uint32_t owner, uint32_t number, base::writer& out ) {
+
+	for ( uint32_t r = 1; owner && r <= source.rows ( table::GENERIC_PARAM ); r++ ) {
+
+		if ( source.cell ( table::GENERIC_PARAM, r, 0 ) != number || source.decode_coded ( coded::TYPE_OR_METHOD_DEF, source.cell ( table::GENERIC_PARAM, r, 2 ) ) != owner )
+			continue;
+
+		const char* name = source.string ( source.cell ( table::GENERIC_PARAM, r, 3 ) );
+
+		if ( !name [ 0 ] )
+			return false;
+
+		put_utf8 ( out, name );
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
+void loader::clr::type_token_name ( const model& source, uint32_t token, base::writer& out, int32_t depth, const generic_scope* scope ) {
 
 	switch ( table_of ( token ) ) {
 
@@ -208,7 +329,7 @@ void loader::clr::type_token_name ( const model& source, uint32_t token, base::w
 			const uint8_t* at = nullptr;
 			uint32_t length = 0;
 
-			if ( depth < 24 && source.blob ( source.cell ( table::TYPE_SPEC, row_of ( token ), 0 ), at, length ) && type_signature ( source, at, at + length, out, depth + 1 ) )
+			if ( depth < 24 && source.blob ( source.cell ( table::TYPE_SPEC, row_of ( token ), 0 ), at, length ) && type_signature ( source, at, at + length, out, depth + 1, scope ) )
 				break;
 
 			out.add ( L"typespec" );
@@ -225,7 +346,7 @@ void loader::clr::type_token_name ( const model& source, uint32_t token, base::w
 
 }
 
-bool loader::clr::type_signature ( const model& source, const uint8_t*& at, const uint8_t* end, base::writer& out, int32_t depth ) {
+bool loader::clr::type_signature ( const model& source, const uint8_t*& at, const uint8_t* end, base::writer& out, int32_t depth, const generic_scope* scope ) {
 
 	bool ok = true;
 
@@ -246,7 +367,7 @@ bool loader::clr::type_signature ( const model& source, const uint8_t*& at, cons
 
 		case 0x0F:
 
-			if ( !type_signature ( source, at, end, out, depth + 1 ) )
+			if ( !type_signature ( source, at, end, out, depth + 1, scope ) )
 				return false;
 
 			out.add ( L'*' );
@@ -255,7 +376,7 @@ bool loader::clr::type_signature ( const model& source, const uint8_t*& at, cons
 
 		case 0x10:
 
-			if ( !type_signature ( source, at, end, out, depth + 1 ) )
+			if ( !type_signature ( source, at, end, out, depth + 1, scope ) )
 				return false;
 
 			out.add ( L'&' );
@@ -271,7 +392,7 @@ bool loader::clr::type_signature ( const model& source, const uint8_t*& at, cons
 				return false;
 
 			out.add ( kind == 0x11 ? L"valuetype " : L"class " );
-			type_token_name ( source, token, out, depth + 1 );
+			type_token_name ( source, token, out, depth + 1, scope );
 
 			return true;
 
@@ -281,6 +402,11 @@ bool loader::clr::type_signature ( const model& source, const uint8_t*& at, cons
 		case 0x1E: {
 
 			uint32_t number = compressed ( at, end, ok );
+			const model* owner_model = scope ? ( kind == 0x13 ? scope->type_model : scope->method_model ) : nullptr;
+			uint32_t owner = scope ? ( kind == 0x13 ? scope->type_owner : scope->method_owner ) : 0;
+
+			if ( owner_model && generic_param_name ( *owner_model, owner, number, out ) )
+				return ok;
 
 			out.add ( kind == 0x13 ? L"!" : L"!!" ).number ( number );
 
@@ -290,7 +416,7 @@ bool loader::clr::type_signature ( const model& source, const uint8_t*& at, cons
 
 		case 0x14: {
 
-			if ( !type_signature ( source, at, end, out, depth + 1 ) )
+			if ( !type_signature ( source, at, end, out, depth + 1, scope ) )
 				return false;
 
 			uint32_t rank = compressed ( at, end, ok );
@@ -317,7 +443,7 @@ bool loader::clr::type_signature ( const model& source, const uint8_t*& at, cons
 
 		case 0x15: {
 
-			if ( !type_signature ( source, at, end, out, depth + 1 ) )
+			if ( !type_signature ( source, at, end, out, depth + 1, scope ) )
 				return false;
 
 			uint32_t count = compressed ( at, end, ok );
@@ -329,7 +455,7 @@ bool loader::clr::type_signature ( const model& source, const uint8_t*& at, cons
 				if ( i )
 					out.add ( L"," );
 
-				ok = type_signature ( source, at, end, out, depth + 1 );
+				ok = type_signature ( source, at, end, out, depth + 1, scope );
 
 			}
 
@@ -341,11 +467,11 @@ bool loader::clr::type_signature ( const model& source, const uint8_t*& at, cons
 
 		case 0x1B:
 			out.add ( L"method " );
-			return method_signature ( source, at, end, L"*", out, depth + 1 );
+			return method_signature ( source, at, end, L"*", out, depth + 1, scope );
 
 		case 0x1D:
 
-			if ( !type_signature ( source, at, end, out, depth + 1 ) )
+			if ( !type_signature ( source, at, end, out, depth + 1, scope ) )
 				return false;
 
 			out.add ( L"[]" );
@@ -357,11 +483,11 @@ bool loader::clr::type_signature ( const model& source, const uint8_t*& at, cons
 
 			uint32_t token = encoded_token ( compressed ( at, end, ok ) );
 
-			if ( !ok || !type_signature ( source, at, end, out, depth + 1 ) )
+			if ( !ok || !type_signature ( source, at, end, out, depth + 1, scope ) )
 				return false;
 
 			out.add ( kind == 0x1F ? L" modreq(" : L" modopt(" );
-			type_token_name ( source, token, out, depth + 1 );
+			type_token_name ( source, token, out, depth + 1, scope );
 			out.add ( L')' );
 
 			return true;
@@ -374,7 +500,7 @@ bool loader::clr::type_signature ( const model& source, const uint8_t*& at, cons
 
 		case 0x45:
 
-			if ( !type_signature ( source, at, end, out, depth + 1 ) )
+			if ( !type_signature ( source, at, end, out, depth + 1, scope ) )
 				return false;
 
 			out.add ( L" pinned" );
@@ -388,7 +514,7 @@ bool loader::clr::type_signature ( const model& source, const uint8_t*& at, cons
 
 }
 
-bool loader::clr::method_signature ( const model& source, const uint8_t*& at, const uint8_t* end, const wchar_t* name, base::writer& out, int32_t depth ) {
+bool loader::clr::method_signature ( const model& source, const uint8_t*& at, const uint8_t* end, const wchar_t* name, base::writer& out, int32_t depth, const generic_scope* scope ) {
 
 	bool ok = true;
 
@@ -438,7 +564,7 @@ bool loader::clr::method_signature ( const model& source, const uint8_t*& at, co
 
 	}
 
-	if ( !type_signature ( source, at, end, out, depth + 1 ) )
+	if ( !type_signature ( source, at, end, out, depth + 1, scope ) )
 		return false;
 
 	if ( name ) {
@@ -462,7 +588,7 @@ bool loader::clr::method_signature ( const model& source, const uint8_t*& at, co
 
 		}
 
-		if ( !type_signature ( source, at, end, out, depth + 1 ) )
+		if ( !type_signature ( source, at, end, out, depth + 1, scope ) )
 			return false;
 
 	}
@@ -473,7 +599,7 @@ bool loader::clr::method_signature ( const model& source, const uint8_t*& at, co
 
 }
 
-bool loader::clr::blob_type ( const model& source, uint32_t index, base::writer& out ) {
+bool loader::clr::blob_type ( const model& source, uint32_t index, base::writer& out, const generic_scope* scope ) {
 
 	const uint8_t* at = nullptr;
 	uint32_t length = 0;
@@ -487,7 +613,7 @@ bool loader::clr::blob_type ( const model& source, uint32_t index, base::writer&
 
 		at++;
 
-		return type_signature ( source, at, end, out, 0 );
+		return type_signature ( source, at, end, out, 0, scope );
 
 	}
 
@@ -495,11 +621,12 @@ bool loader::clr::blob_type ( const model& source, uint32_t index, base::writer&
 
 }
 
-void loader::clr::member_name ( const model& source, uint32_t token, base::writer& out ) {
+void loader::clr::member_name ( const model& source, uint32_t token, base::writer& out, const generic_scope* caller ) {
 
 	base::writer name;
 	uint32_t signature = 0;
 	uint32_t row = row_of ( token );
+	generic_scope own = member_scope ( source, token );
 
 	switch ( table_of ( token ) ) {
 
@@ -553,7 +680,7 @@ void loader::clr::member_name ( const model& source, uint32_t token, base::write
 				name.add ( L']' );
 
 			} else if ( parent )
-				type_token_name ( source, parent, name, 0 );
+				type_token_name ( source, parent, name, 0, caller );
 
 			name.add ( L"::" );
 			put_utf8 ( name, source.string ( source.cell ( table::MEMBER_REF, row, 1 ) ) );
@@ -590,7 +717,7 @@ void loader::clr::member_name ( const model& source, uint32_t token, base::write
 					if ( i )
 						arguments.add ( L"," );
 
-					ok = type_signature ( source, at, end, arguments, 0 );
+					ok = type_signature ( source, at, end, arguments, 0, caller );
 
 				}
 
@@ -613,7 +740,7 @@ void loader::clr::member_name ( const model& source, uint32_t token, base::write
 				uint32_t parent = source.decode_coded ( coded::MEMBER_REF_PARENT, source.cell ( table::MEMBER_REF, row_of ( method ), 0 ) );
 
 				if ( parent && table_of ( parent ) != 0x06 && table_of ( parent ) != 0x1A )
-					type_token_name ( source, parent, name, 0 );
+					type_token_name ( source, parent, name, 0, caller );
 
 				name.add ( L"::" );
 				put_utf8 ( name, source.string ( source.cell ( table::MEMBER_REF, row_of ( method ), 1 ) ) );
@@ -651,37 +778,37 @@ void loader::clr::member_name ( const model& source, uint32_t token, base::write
 	if ( *at == 0x06 ) {
 
 		at++;
-		ok = type_signature ( source, at, end, text, 0 );
+		ok = type_signature ( source, at, end, text, 0, &own );
 
 		if ( ok )
 			text.add ( L' ' ).add ( name.text ( ) );
 
 	} else
-		ok = method_signature ( source, at, end, name.text ( ), text, 0 );
+		ok = method_signature ( source, at, end, name.text ( ), text, 0, &own );
 
 	out.add ( ok ? text.text ( ) : name.text ( ) );
 
 }
 
-void loader::clr::token_text ( const model& source, uint32_t token, base::writer& out ) {
+void loader::clr::token_text ( const model& source, uint32_t token, base::writer& out, const generic_scope* caller ) {
 
 	switch ( table_of ( token ) ) {
 
 		case 0x01:
 		case 0x02:
 		case 0x1B:
-			type_token_name ( source, token, out, 0 );
+			type_token_name ( source, token, out, 0, caller );
 			break;
 
 		case 0x04:
 			out.add ( L"field " );
-			member_name ( source, token, out );
+			member_name ( source, token, out, caller );
 			break;
 
 		case 0x06:
 		case 0x2B:
 			out.add ( L"method " );
-			member_name ( source, token, out );
+			member_name ( source, token, out, caller );
 			break;
 
 		case 0x0A: {
@@ -691,7 +818,7 @@ void loader::clr::token_text ( const model& source, uint32_t token, base::writer
 			bool field = source.blob ( source.cell ( table::MEMBER_REF, row_of ( token ), 2 ), at, length ) && length && *at == 0x06;
 
 			out.add ( field ? L"field " : L"method " );
-			member_name ( source, token, out );
+			member_name ( source, token, out, caller );
 
 			break;
 
@@ -702,7 +829,7 @@ void loader::clr::token_text ( const model& source, uint32_t token, base::writer
 			const uint8_t* at = nullptr;
 			uint32_t length = 0;
 
-			if ( source.blob ( source.cell ( table::STANDALONE_SIG, row_of ( token ), 0 ), at, length ) && length && method_signature ( source, at, at + length, nullptr, out, 0 ) )
+			if ( source.blob ( source.cell ( table::STANDALONE_SIG, row_of ( token ), 0 ), at, length ) && length && method_signature ( source, at, at + length, nullptr, out, 0, caller ) )
 				break;
 
 			out.add ( L"0x" ).hex ( token, 8 );
@@ -843,11 +970,13 @@ void loader::clr::method_header ( const model& source, int32_t index, base::writ
 	uint32_t length = 0;
 	base::writer shape;
 
+	generic_scope scope = method_scope ( source, index );
+
 	method_title ( source, index, title );
 	flags_text ( item.flags, out );
 	out.add ( L' ' );
 
-	if ( source.blob ( item.signature, at, length ) && length && method_signature ( source, at, at + length, title.text ( ), shape, 0 ) )
+	if ( source.blob ( item.signature, at, length ) && length && method_signature ( source, at, at + length, title.text ( ), shape, 0, &scope ) )
 		out.add ( shape.text ( ) );
 	else
 		out.add ( title.text ( ) );
@@ -861,10 +990,12 @@ void loader::clr::field_text ( const model& source, int32_t index, base::writer&
 
 	const field_info& item = source.fields [ static_cast < size_t > ( index ) ];
 
+	generic_scope scope = type_scope ( source, item.owner );
+
 	if ( item.flags & 0x10 )
 		out.add ( L"static " );
 
-	if ( blob_type ( source, item.signature, out ) )
+	if ( blob_type ( source, item.signature, out, &scope ) )
 		out.add ( L' ' );
 
 	put_utf8 ( out, source.string ( item.name ) );
@@ -899,10 +1030,12 @@ void loader::clr::property_text ( const model& source, int32_t index, base::writ
 
 	uint32_t count = compressed ( at, end, ok );
 
+	generic_scope scope = type_scope ( source, item.owner );
+
 	if ( instance )
 		out.add ( L"instance " );
 
-	if ( !ok || !type_signature ( source, at, end, out, 0 ) ) {
+	if ( !ok || !type_signature ( source, at, end, out, 0, &scope ) ) {
 
 		out.add ( name.text ( ) );
 
@@ -922,7 +1055,7 @@ void loader::clr::property_text ( const model& source, int32_t index, base::writ
 		if ( i )
 			out.add ( L", " );
 
-		if ( !type_signature ( source, at, end, out, 0 ) )
+		if ( !type_signature ( source, at, end, out, 0, &scope ) )
 			break;
 
 	}
@@ -949,7 +1082,7 @@ void loader::clr::event_text ( const model& source, int32_t index, base::writer&
 
 }
 
-void loader::clr::locals_text ( const model& source, uint32_t token, base::writer& out ) {
+void loader::clr::locals_text ( const model& source, uint32_t token, base::writer& out, const generic_scope* scope ) {
 
 	const uint8_t* at = nullptr;
 	uint32_t length = 0;
@@ -969,7 +1102,7 @@ void loader::clr::locals_text ( const model& source, uint32_t token, base::write
 		if ( i )
 			out.add ( L", " );
 
-		ok = type_signature ( source, at, end, out, 0 );
+		ok = type_signature ( source, at, end, out, 0, scope );
 
 	}
 

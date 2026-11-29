@@ -15,6 +15,22 @@ namespace decompiler::managed {
 
 	extern const sample_case sample_cases [ 25 ];
 
+	struct real_case {
+
+		uint64_t bits;
+		bool single;
+		const wchar_t* text;
+
+	};
+
+	extern const real_case real_cases [ 12 ];
+
+	extern const sample_case corpus_cases [ ];
+
+	extern const int32_t corpus_case_count;
+
+	bool write_bytes ( wchar_t* path, int32_t room, const wchar_t* name, const uint8_t* bytes, uint64_t size );
+
 	bool write_sample ( wchar_t* path, int32_t room );
 
 	int32_t find_method ( const loader::clr::model& source, const char* type, const char* method );

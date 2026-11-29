@@ -65,6 +65,14 @@ bool decompiler::managed::has_continue ( const method_state& state, int32_t list
 
 				break;
 
+			case statement_kind::USING:
+			case statement_kind::LOCK:
+
+				if ( has_continue ( state, item.body ) )
+					return true;
+
+				break;
+
 			case statement_kind::TRY:
 
 				if ( has_continue ( state, item.body ) )
@@ -122,6 +130,14 @@ bool decompiler::managed::local_store ( const method_state& state, int32_t state
 
 	const il_node& target = state.nodes [ static_cast < size_t > ( item.step.target ) ];
 
+	if ( target.kind == node_kind::CAPTURED ) {
+
+		local = -2 - target.value;
+
+		return true;
+
+	}
+
 	if ( target.kind != node_kind::LOCAL )
 		return false;
 
@@ -139,6 +155,9 @@ bool decompiler::managed::uses_local ( const method_state& state, int32_t tree, 
 	const il_node& item = state.nodes [ static_cast < size_t > ( tree ) ];
 
 	if ( item.kind == node_kind::LOCAL && item.value == local )
+		return true;
+
+	if ( item.kind == node_kind::CAPTURED && -2 - item.value == local )
 		return true;
 
 	if ( uses_local ( state, item.a, local ) || uses_local ( state, item.b, local ) || uses_local ( state, item.c, local ) )
@@ -421,6 +440,142 @@ void decompiler::managed::refine_try ( method_state& state, int32_t statement ) 
 	fixed.body = inner_body;
 	fixed.first_catch = first;
 	fixed.catch_count = inner_count + 1;
+
+}
+
+void decompiler::managed::trim_goto ( method_state& state, int32_t list, int32_t block, int32_t depth ) {
+
+	if ( list < 0 || depth > 64 )
+		return;
+
+	base::list < int32_t >& items = state.lists [ static_cast < size_t > ( list ) ].items;
+
+	for ( int32_t i = items.count ( ) - 1; i >= 0; i-- ) {
+
+		int32_t index = items [ static_cast < size_t > ( i ) ];
+
+		if ( hidden_label ( state, index ) )
+			continue;
+
+		const cs_statement& item = state.statements [ static_cast < size_t > ( index ) ];
+
+		if ( item.kind == statement_kind::GOTO && item.block == block )
+			items.remove_at ( static_cast < size_t > ( i ) );
+		else if ( item.kind == statement_kind::IF ) {
+
+			int32_t body = item.body;
+			int32_t other = item.other;
+
+			trim_goto ( state, body, block, depth + 1 );
+			trim_goto ( state, other, block, depth + 1 );
+
+		} else if ( item.kind == statement_kind::TRY ) {
+
+			int32_t body = item.body;
+			int32_t first = item.first_catch;
+			int32_t count = item.catch_count;
+
+			trim_goto ( state, body, block, depth + 1 );
+
+			for ( int32_t c = 0; c < count; c++ ) {
+
+				if ( state.catches [ static_cast < size_t > ( first + c ) ].kind != scope_kind::FINALLY && state.catches [ static_cast < size_t > ( first + c ) ].kind != scope_kind::FAULT )
+					trim_goto ( state, state.catches [ static_cast < size_t > ( first + c ) ].body, block, depth + 1 );
+
+			}
+
+		}
+
+		return;
+
+	}
+
+}
+
+void decompiler::managed::drop_leave_gotos ( method_state& state, int32_t list, int32_t depth ) {
+
+	if ( list < 0 || depth > 100 )
+		return;
+
+	for ( int32_t i = 0; i < state.lists [ static_cast < size_t > ( list ) ].items.count ( ); i++ ) {
+
+		int32_t index = state.lists [ static_cast < size_t > ( list ) ].items [ static_cast < size_t > ( i ) ];
+		const cs_statement item = state.statements [ static_cast < size_t > ( index ) ];
+
+		drop_leave_gotos ( state, item.body, depth + 1 );
+		drop_leave_gotos ( state, item.other, depth + 1 );
+
+		for ( int32_t s = 0; s < item.section_count; s++ )
+			drop_leave_gotos ( state, state.sections [ static_cast < size_t > ( item.first_section + s ) ].body, depth + 1 );
+
+		for ( int32_t c = 0; c < item.catch_count; c++ )
+			drop_leave_gotos ( state, state.catches [ static_cast < size_t > ( item.first_catch + c ) ].body, depth + 1 );
+
+		if ( item.kind != statement_kind::TRY )
+			continue;
+
+		int32_t follow = -1;
+
+		for ( int32_t k = i + 1; k < state.lists [ static_cast < size_t > ( list ) ].items.count ( ) && follow < 0; k++ ) {
+
+			const cs_statement& next = state.statements [ static_cast < size_t > ( state.lists [ static_cast < size_t > ( list ) ].items [ static_cast < size_t > ( k ) ] ) ];
+
+			if ( next.kind != statement_kind::LABEL )
+				break;
+
+			follow = next.block;
+
+		}
+
+		if ( follow < 0 )
+			continue;
+
+		trim_goto ( state, item.body, follow, 0 );
+
+		for ( int32_t c = 0; c < item.catch_count; c++ ) {
+
+			const cs_catch& part = state.catches [ static_cast < size_t > ( item.first_catch + c ) ];
+
+			if ( part.kind != scope_kind::FINALLY && part.kind != scope_kind::FAULT )
+				trim_goto ( state, part.body, follow, 0 );
+
+		}
+
+	}
+
+}
+
+void decompiler::managed::mark_gotos ( method_state& state, int32_t list, int32_t depth ) {
+
+	if ( list < 0 || depth > 100 )
+		return;
+
+	for ( int32_t index : state.lists [ static_cast < size_t > ( list ) ].items ) {
+
+		const cs_statement& item = state.statements [ static_cast < size_t > ( index ) ];
+
+		if ( item.kind == statement_kind::GOTO && item.block >= 0 )
+			state.labeled [ static_cast < size_t > ( item.block ) ] = 1;
+
+		mark_gotos ( state, item.body, depth + 1 );
+		mark_gotos ( state, item.other, depth + 1 );
+
+		for ( int32_t s = 0; s < item.section_count; s++ )
+			mark_gotos ( state, state.sections [ static_cast < size_t > ( item.first_section + s ) ].body, depth + 1 );
+
+		for ( int32_t c = 0; c < item.catch_count; c++ )
+			mark_gotos ( state, state.catches [ static_cast < size_t > ( item.first_catch + c ) ].body, depth + 1 );
+
+	}
+
+}
+
+void decompiler::managed::relabel ( method_state& state ) {
+
+	for ( uint8_t& flag : state.labeled )
+		flag = 0;
+
+	mark_gotos ( state, state.body, 0 );
 
 }
 

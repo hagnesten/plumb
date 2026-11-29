@@ -102,14 +102,16 @@ void ui::managed_cil_operand ( const analysis::managed_ins& ins, token_line& lin
 
 			}
 
+			loader::clr::generic_scope caller = loader::clr::method_scope ( *source, source->method_at ( ins.origin ) );
+
 			if ( il.kind == cil::operand::METHOD || il.kind == cil::operand::FIELD )
-				loader::clr::member_name ( *source, il.token, text );
+				loader::clr::member_name ( *source, il.token, text, &caller );
 			else if ( il.kind == cil::operand::TYPE )
-				loader::clr::type_token_name ( *source, il.token, text, 0 );
+				loader::clr::type_token_name ( *source, il.token, text, 0, &caller );
 			else if ( il.kind == cil::operand::STRING )
 				loader::clr::string_text ( *source, il.token, text, 300 );
 			else
-				loader::clr::token_text ( *source, il.token, text );
+				loader::clr::token_text ( *source, il.token, text, &caller );
 
 			if ( il.kind == cil::operand::METHOD )
 				target = ins.direct ? ins.target : 0;
@@ -412,8 +414,10 @@ void ui::managed_summary ( const app& owner, uint64_t function, base::writer& ou
 
 		if ( item.locals ) {
 
+			loader::clr::generic_scope scope = loader::clr::method_scope ( *file.dotnet, method );
+
 			out.add ( L", locals (" );
-			loader::clr::locals_text ( *file.dotnet, item.locals, out );
+			loader::clr::locals_text ( *file.dotnet, item.locals, out, &scope );
 			out.add ( L")" );
 
 		}

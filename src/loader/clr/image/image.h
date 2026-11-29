@@ -10,4 +10,6 @@ namespace loader::clr {
 
 	void release ( binary& file );
 
+	bool method_bodies ( const binary& file );
+
 }

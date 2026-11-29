@@ -6,7 +6,7 @@ namespace decompiler::managed {
 
 	struct declaration_plan {
 
-		base::list < uint8_t > seen [ 3 ];
+		base::list < uint8_t > seen [ 4 ];
 		base::list < int32_t > top;
 		base::list < uint8_t > inline_at;
 
@@ -25,6 +25,8 @@ namespace decompiler::managed {
 	uint8_t* seen_flag ( declaration_plan& plan, const il_node& item );
 
 	sig_type variable_type ( const method_state& state, const il_node& item );
+
+	bool declared_capture ( const method_state& state, const il_node& item );
 
 	void print_body ( method_state& state, text_sink& sink );
 

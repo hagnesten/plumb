@@ -34,7 +34,7 @@ namespace decompiler::managed {
 
 	void print_params ( const method_state& state, text_sink& sink, int32_t method );
 
-	void print_method_header ( const method_state& state, text_sink& sink, int32_t method );
+	void print_method_header ( const method_state& state, text_sink& sink, int32_t method, const method_state* body );
 
 	void print_type_header ( const method_state& state, text_sink& sink, int32_t type );
 

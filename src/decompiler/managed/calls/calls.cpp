@@ -3,6 +3,7 @@
 #include "decompiler/managed/members/members.h"
 #include "decompiler/managed/types/types.h"
 #include "loader/binary/binary.h"
+#include "loader/clr/references/references.h"
 
 const decompiler::managed::operator_entry decompiler::managed::operators [ 17 ] = {
 	{ "op_Addition", op_kind::ADD, false },
@@ -23,6 +24,44 @@ const decompiler::managed::operator_entry decompiler::managed::operators [ 17 ] 
 	{ "op_GreaterThanOrEqual", op_kind::GE, false },
 	{ "op_UnaryNegation", op_kind::NEG, true },
 };
+
+bool decompiler::managed::delegate_owner ( const method_state& state, uint32_t owner ) {
+
+	if ( !owner )
+		return false;
+
+	if ( loader::clr::is_delegate ( *state.source, owner ) )
+		return true;
+
+	uint32_t token = owner;
+
+	if ( ( owner >> 24 ) == 0x1B ) {
+
+		const uint8_t* at = nullptr;
+		uint32_t length = 0;
+		bool ok = true;
+
+		if ( !state.source->blob ( state.source->cell ( loader::clr::table::TYPE_SPEC, owner & 0xFFFFFF, 0 ), at, length ) || length < 3 || at [ 0 ] != 0x15 )
+			return false;
+
+		const uint8_t* end = at + length;
+
+		at += 2;
+		token = coded_type ( loader::clr::compressed ( at, end, ok ) );
+
+		if ( !ok )
+			return false;
+
+	}
+
+	if ( ( token >> 24 ) != 0x01 || !same_text_utf8 ( type_space ( *state.source, token ), "System" ) )
+		return false;
+
+	const char* name = type_simple ( *state.source, token );
+
+	return starts_utf8 ( name, "Func`" ) || starts_utf8 ( name, "Action" ) || starts_utf8 ( name, "Predicate`" ) || starts_utf8 ( name, "Comparison`" ) || starts_utf8 ( name, "Converter`" ) || starts_utf8 ( name, "EventHandler" ) || same_text_utf8 ( name, "AsyncCallback" );
+
+}
 
 bool decompiler::managed::shared_on_top ( const stack_frame& frame, const method_state& state, int32_t value ) {
 
@@ -357,6 +396,9 @@ void decompiler::managed::lower_call ( method_state& state, const cil::instructi
 		fixed.shape = same_owner ( state, member.owner ) ? call_shape::THIS_CTOR : call_shape::BASE_CTOR;
 	else
 		pick_shape ( state, fixed, shape, receiver < 0 );
+
+	if ( receiver >= 0 && shape.has_this && same_text_utf8 ( member.name, "Invoke" ) && delegate_owner ( state, member.owner ) )
+		state.nodes [ static_cast < size_t > ( made ) ].shape = call_shape::INVOKE;
 
 	if ( receiver < 0 && same_text_utf8 ( member.name, "Concat" ) && type_is ( *state.source, member.owner, "System", "String" ) && args.count ( ) >= 2 && args.count ( ) <= 4 ) {
 

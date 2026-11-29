@@ -30,4 +30,6 @@ namespace decompiler::managed {
 
 	bool shared_on_top ( const stack_frame& frame, const method_state& state, int32_t value );
 
+	bool delegate_owner ( const method_state& state, uint32_t owner );
+
 }

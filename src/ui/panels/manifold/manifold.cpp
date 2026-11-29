@@ -6,6 +6,7 @@
 #include "decompiler/managed/body/body.h"
 #include "decompiler/managed/entry/entry.h"
 #include "loader/clr/names/names.h"
+#include "platform/keys/keys.h"
 #include "base/strings/strings.h"
 #include "base/sort/sort.h"
 
@@ -13,7 +14,202 @@ const wchar_t* const ui::manifold_shapes [ 5 ] = { L"class", L"struct", L"interf
 
 bool ui::app::manifold_active ( ) const {
 
-	return file.loaded ( ) && file.dotnet && file.arch == loader::machine::CIL;
+	return file.loaded ( ) && ( ( file.dotnet && !file.dotnet->types.empty ( ) ) || classtree_active ( ) );
+
+}
+
+bool ui::app::manifold_hidden_type ( int32_t type ) const {
+
+	if ( manifold_generated || !file.dotnet || type < 0 || type >= file.dotnet->types.count ( ) )
+		return false;
+
+	const char* name = file.dotnet->string ( file.dotnet->types [ static_cast < size_t > ( type ) ].name );
+
+	return name [ 0 ] == '<' && !decompiler::managed::same_text_utf8 ( name, "<Module>" );
+
+}
+
+bool ui::app::manifold_hidden_member ( int32_t member ) const {
+
+	if ( manifold_generated || !file.dotnet )
+		return false;
+
+	const loader::clr::model& source = *file.dotnet;
+	manifold_kind kind = static_cast < manifold_kind > ( member >> 28 );
+	int32_t index = member & 0x0FFFFFFF;
+	const char* name = "";
+
+	if ( kind == manifold_kind::FIELD )
+		name = source.string ( source.fields [ static_cast < size_t > ( index ) ].name );
+	else if ( kind == manifold_kind::METHOD )
+		name = source.string ( source.methods [ static_cast < size_t > ( index ) ].name );
+
+	return name [ 0 ] == '<';
+
+}
+
+bool ui::app::manifold_expandable ( const manifold_row& row ) const {
+
+	if ( row.kind == manifold_kind::ASSEMBLY || row.kind == manifold_kind::SPACE )
+		return true;
+
+	if ( row.kind != manifold_kind::TYPE )
+		return false;
+
+	return manifold.member_start [ static_cast < size_t > ( row.index + 1 ) ] > manifold.member_start [ static_cast < size_t > ( row.index ) ] || manifold.child_start [ static_cast < size_t > ( row.index + 1 ) ] > manifold.child_start [ static_cast < size_t > ( row.index ) ];
+
+}
+
+bool ui::app::manifold_open ( const manifold_row& row ) const {
+
+	if ( row.kind == manifold_kind::ASSEMBLY )
+		return manifold.root_open;
+
+	if ( row.kind == manifold_kind::SPACE )
+		return manifold.open_spaces [ static_cast < size_t > ( row.index ) ] != 0;
+
+	return row.kind == manifold_kind::TYPE && manifold.open_types [ static_cast < size_t > ( row.index ) ] != 0;
+
+}
+
+void ui::app::manifold_set_open ( const manifold_row& row, bool open ) {
+
+	if ( row.kind == manifold_kind::ASSEMBLY )
+		manifold.root_open = open;
+	else if ( row.kind == manifold_kind::SPACE )
+		manifold.open_spaces [ static_cast < size_t > ( row.index ) ] = open ? 1 : 0;
+	else if ( row.kind == manifold_kind::TYPE )
+		manifold.open_types [ static_cast < size_t > ( row.index ) ] = open ? 1 : 0;
+
+	refresh_filter ( panel::CLASSES );
+
+}
+
+void ui::app::manifold_reveal ( int32_t pick ) {
+
+	int32_t slot = static_cast < int32_t > ( panel::CLASSES );
+	scroller& scroll = browser_scroll [ slot ];
+	float row_h = metric::list_row;
+	float top = static_cast < float > ( pick ) * row_h;
+
+	if ( manifold_view_h <= row_h )
+		return;
+
+	if ( top < scroll.target )
+		scroll.target = top;
+	else if ( top + row_h + 4.0f > scroll.target + manifold_view_h )
+		scroll.target = top + row_h + 4.0f - manifold_view_h;
+
+}
+
+bool ui::app::manifold_key ( uint32_t code ) {
+
+	int32_t slot = static_cast < int32_t > ( panel::CLASSES );
+	base::list < int32_t >& order = shown [ slot ];
+	int32_t count = order.count ( );
+	int32_t pick = browser_pick [ slot ];
+	int32_t page = base::max ( static_cast < int32_t > ( manifold_view_h / metric::list_row ) - 1, 1 );
+
+	if ( !count )
+		return false;
+
+	if ( pick < 0 || pick >= count )
+		pick = -1;
+
+	switch ( code ) {
+
+		case keys::DOWN:
+			pick = base::min ( pick + 1, count - 1 );
+			break;
+
+		case keys::UP:
+			pick = base::max ( pick - 1, 0 );
+			break;
+
+		case keys::HOME:
+			pick = 0;
+			break;
+
+		case keys::END:
+			pick = count - 1;
+			break;
+
+		case keys::NEXT:
+			pick = base::min ( base::max ( pick, 0 ) + page, count - 1 );
+			break;
+
+		case keys::PRIOR:
+			pick = base::max ( pick - page, 0 );
+			break;
+
+		case keys::RIGHT:
+		case keys::LEFT:
+		case keys::RETURN: {
+
+			if ( pick < 0 )
+				return true;
+
+			int32_t value = order [ static_cast < size_t > ( pick ) ];
+
+			if ( value < 0 || value >= manifold.rows.count ( ) )
+				return true;
+
+			manifold_row row = manifold.rows [ static_cast < size_t > ( value ) ];
+
+			if ( code == keys::RETURN || !file.dotnet ) {
+
+				click_manifold ( row );
+				browser_pick [ slot ] = pick;
+				manifold_reveal ( pick );
+
+				return true;
+
+			}
+
+			if ( code == keys::RIGHT ) {
+
+				if ( manifold_expandable ( row ) && !manifold_open ( row ) && !filters [ slot ].length )
+					manifold_set_open ( row, true );
+				else if ( pick + 1 < shown [ slot ].count ( ) )
+					pick++;
+
+			} else {
+
+				if ( manifold_expandable ( row ) && manifold_open ( row ) && !filters [ slot ].length )
+					manifold_set_open ( row, false );
+				else {
+
+					for ( int32_t k = pick - 1; k >= 0; k-- ) {
+
+						int32_t other = shown [ slot ] [ static_cast < size_t > ( k ) ];
+
+						if ( other >= 0 && other < manifold.rows.count ( ) && manifold.rows [ static_cast < size_t > ( other ) ].depth < row.depth ) {
+
+							pick = k;
+
+							break;
+
+						}
+
+					}
+
+				}
+
+			}
+
+			break;
+
+		}
+
+		default:
+			return false;
+
+	}
+
+	browser_pick [ slot ] = pick;
+	manifold_reveal ( pick );
+
+	return true;
 
 }
 
@@ -262,7 +458,7 @@ void ui::app::push_manifold_type ( int32_t type, int32_t depth, const wchar_t* n
 	base::writer text;
 	manifold_row row;
 
-	if ( depth > 24 || ( filtered && !manifold_type_matches ( type, needle, 0 ) ) )
+	if ( depth > 24 || manifold_hidden_type ( type ) || ( filtered && !manifold_type_matches ( type, needle, 0 ) ) )
 		return;
 
 	loader::clr::put_utf8 ( text, source.string ( source.types [ static_cast < size_t > ( type ) ].name ) );
@@ -287,7 +483,7 @@ void ui::app::push_manifold_type ( int32_t type, int32_t depth, const wchar_t* n
 
 		int32_t member = manifold.members [ static_cast < size_t > ( k ) ];
 
-		if ( inner [ 0 ] && !manifold_member_matches ( member, inner ) )
+		if ( manifold_hidden_member ( member ) || ( inner [ 0 ] && !manifold_member_matches ( member, inner ) ) )
 			continue;
 
 		manifold_row item;
@@ -305,6 +501,14 @@ void ui::app::refresh_manifold ( const wchar_t* needle ) {
 
 	if ( !manifold_active ( ) )
 		return;
+
+	if ( !file.dotnet ) {
+
+		refresh_classtree ( needle );
+
+		return;
+
+	}
 
 	if ( manifold.source != file.dotnet )
 		index_manifold ( );
@@ -326,7 +530,15 @@ void ui::app::refresh_manifold ( const wchar_t* needle ) {
 			bool any = !filtered;
 
 			for ( int32_t k = first; k < end && !any; k++ )
-				any = manifold_type_matches ( tree.space_types [ static_cast < size_t > ( k ) ], needle, 0 );
+				any = manifold_type_matches ( tree.space_types [ static_cast < size_t > ( k ) ], needle, 0 ) && !manifold_hidden_type ( tree.space_types [ static_cast < size_t > ( k ) ] );
+
+			bool visible = false;
+
+			for ( int32_t k = first; k < end && !visible; k++ )
+				visible = !manifold_hidden_type ( tree.space_types [ static_cast < size_t > ( k ) ] );
+
+			if ( !visible )
+				continue;
 
 			if ( !any )
 				continue;
@@ -357,6 +569,14 @@ void ui::app::refresh_manifold ( const wchar_t* needle ) {
 }
 
 void ui::app::manifold_label ( const manifold_row& row, base::writer& text, base::writer& side ) {
+
+	if ( !file.dotnet ) {
+
+		classtree_label ( row, text, side );
+
+		return;
+
+	}
 
 	const loader::clr::model& source = *file.dotnet;
 	decompiler::managed::method_state view;
@@ -514,10 +734,16 @@ void ui::app::manifold_label ( const manifold_row& row, base::writer& text, base
 
 void ui::app::open_type_code ( int32_t type ) {
 
-	if ( !db || !analysis_applied || type < 0 )
+	if ( type >= 0 )
+		open_managed_code ( decompiler::managed::type_key ( type ) );
+
+}
+
+void ui::app::open_managed_code ( uint64_t key ) {
+
+	if ( !db || !analysis_applied )
 		return;
 
-	uint64_t key = decompiler::managed::type_key ( type );
 	pane& item = panes [ focused_pane ];
 
 	for ( int32_t i = 0; i < item.count; i++ ) {
@@ -555,6 +781,14 @@ void ui::app::open_type_code ( int32_t type ) {
 }
 
 void ui::app::click_manifold ( const manifold_row& row ) {
+
+	if ( !file.dotnet ) {
+
+		click_classtree ( row );
+
+		return;
+
+	}
 
 	const loader::clr::model& source = *file.dotnet;
 
@@ -597,7 +831,9 @@ void ui::app::click_manifold ( const manifold_row& row ) {
 
 		default:
 
-			if ( source.methods [ static_cast < size_t > ( row.index ) ].body )
+			if ( source.methods [ static_cast < size_t > ( row.index ) ].body && file.arch != loader::machine::CIL )
+				open_managed_code ( source.methods [ static_cast < size_t > ( row.index ) ].code );
+			else if ( source.methods [ static_cast < size_t > ( row.index ) ].body )
 				go ( source.methods [ static_cast < size_t > ( row.index ) ].code, true );
 			else
 				open_type_code ( source.methods [ static_cast < size_t > ( row.index ) ].owner );
@@ -615,15 +851,36 @@ void ui::app::draw_manifold ( math::rect area, float inner_w ) {
 	float x = area.right ( ) - inner_w;
 	base::writer count;
 
-	if ( filters [ slot ].revision != filter_seen [ slot ] || manifold.source != file.dotnet )
+	if ( filters [ slot ].revision != filter_seen [ slot ] || manifold.source != file.dotnet || manifold.bytecode.source != classtree_source ( ) )
 		refresh_filter ( panel::CLASSES );
 
-	count.grouped ( static_cast < uint64_t > ( file.dotnet->types.count ( ) ) ).add ( file.dotnet->types.count ( ) == 1 ? L" type" : L" types" );
+	int32_t types = file.dotnet ? file.dotnet->types.count ( ) : manifold.bytecode.types.count ( );
+	float side_room = file.dotnet ? 90.0f : base::min ( 150.0f, inner_w * 0.4f );
+
+	count.grouped ( static_cast < uint64_t > ( types ) ).add ( types == 1 ? L" type" : L" types" );
 
 	math::rect header ( x + 10.0f, area.y, inner_w - 20.0f, metric::header );
 
+	float count_right = header.right ( );
+
+	if ( file.dotnet ) {
+
+		if ( icon_button ( make_id ( "manifold_generated" ), math::vec2 ( header.right ( ) - 9.0f, header.center ( ).y ), 20.0f, icons::FILTER, 11.0f, manifold_generated ? L"Hide compiler-generated members" : L"Show compiler-generated members" ) ) {
+
+			manifold_generated = !manifold_generated;
+			refresh_filter ( panel::CLASSES );
+
+		}
+
+		if ( manifold_generated )
+			c.fill ( math::rect ( header.right ( ) - 15.0f, header.center ( ).y + 8.0f, 12.0f, 2.0f ), 1.0f, ink ( tone::ACCENT ) );
+
+		count_right -= 24.0f;
+
+	}
+
 	c.text ( L"MANIFOLD", render::font::TINY, math::vec2 ( header.x, header.center ( ).y ), ink ( tone::INK_SOFT ) );
-	c.text ( count.text ( ), render::font::SMALL, math::vec2 ( header.right ( ), header.center ( ).y ), ink ( tone::INK_FAINT ), render::align::RIGHT );
+	c.text ( count.text ( ), render::font::SMALL, math::vec2 ( count_right, header.center ( ).y ), ink ( tone::INK_FAINT ), render::align::RIGHT );
 	text_field ( make_id ( "filter", slot ), filters [ slot ], math::rect ( x + 6.0f, area.y + metric::header, inner_w - 12.0f, metric::field ), L"Filter types or members", icons::SEARCH, render::font::UI );
 
 	float columns_top = metric::header + metric::field + 6.0f;
@@ -645,6 +902,10 @@ void ui::app::draw_manifold ( math::rect area, float inner_w ) {
 	scroll_region ( list_id, list );
 	scroll.target -= take_wheel ( list_id ) * row_h * 3.0f;
 	glide ( scroll, content - list.h );
+	manifold_view_h = list.h;
+
+	if ( press_event && !area.contains ( mouse ) )
+		manifold_focused = false;
 
 	if ( order.empty ( ) ) {
 
@@ -674,8 +935,8 @@ void ui::app::draw_manifold ( math::rect area, float inner_w ) {
 		widget& item = state ( id );
 		float cy = line.center ( ).y;
 		float indent = line.x + 8.0f + static_cast < float > ( row.depth ) * 12.0f;
-		bool expandable = row.kind == manifold_kind::ASSEMBLY || row.kind == manifold_kind::SPACE || ( row.kind == manifold_kind::TYPE && ( manifold.member_start [ static_cast < size_t > ( row.index + 1 ) ] > manifold.member_start [ static_cast < size_t > ( row.index ) ] || manifold.child_start [ static_cast < size_t > ( row.index + 1 ) ] > manifold.child_start [ static_cast < size_t > ( row.index ) ] ) );
-		bool open = row.kind == manifold_kind::ASSEMBLY ? manifold.root_open : ( row.kind == manifold_kind::SPACE ? manifold.open_spaces [ static_cast < size_t > ( row.index ) ] != 0 : ( row.kind == manifold_kind::TYPE && manifold.open_types [ static_cast < size_t > ( row.index ) ] != 0 ) );
+		bool expandable = manifold_expandable ( row );
+		bool open = manifold_open ( row );
 
 		if ( filters [ slot ].length && row.kind != manifold_kind::TYPE )
 			open = true;
@@ -687,8 +948,14 @@ void ui::app::draw_manifold ( math::rect area, float inner_w ) {
 
 		}
 
-		if ( browser_pick [ slot ] == i )
+		if ( browser_pick [ slot ] == i ) {
+
 			c.fill ( line, 0.0f, ink ( tone::SELECT ) );
+
+			if ( manifold_focused )
+				c.fill ( math::rect ( line.x, line.y, 2.0f, line.h ), 0.0f, ink ( tone::ACCENT ) );
+
+		}
 
 		c.fill ( line, 0.0f, ink ( tone::HOVER ).fade ( item.hover ) );
 
@@ -709,7 +976,7 @@ void ui::app::draw_manifold ( math::rect area, float inner_w ) {
 
 		float label_x = indent + 14.0f;
 		const wchar_t* side_text = manifold.sides [ static_cast < size_t > ( value ) ].get ( );
-		float side_w = side_text [ 0 ] ? base::min ( c.measure ( side_text, row.kind == manifold_kind::METHOD ? render::font::MONO_SMALL : render::font::SMALL ), 90.0f ) + 12.0f : 0.0f;
+		float side_w = side_text [ 0 ] ? base::min ( c.measure ( side_text, row.kind == manifold_kind::METHOD ? render::font::MONO_SMALL : render::font::SMALL ), side_room ) + 12.0f : 0.0f;
 		float room = line.right ( ) - label_x - side_w - 8.0f;
 		tone color = tone::INK;
 		render::font font = render::font::MONO_SMALL;
@@ -752,7 +1019,7 @@ void ui::app::draw_manifold ( math::rect area, float inner_w ) {
 		c.text ( manifold.labels [ static_cast < size_t > ( value ) ].get ( ), font, math::vec2 ( label_x, cy ), ink ( color ), render::align::LEFT, room );
 
 		if ( side_text [ 0 ] )
-			c.text ( side_text, row.kind == manifold_kind::METHOD ? render::font::MONO_SMALL : render::font::SMALL, math::vec2 ( line.right ( ) - 8.0f, cy ), ink ( row.kind == manifold_kind::METHOD ? tone::ADDRESS : tone::INK_FAINT ), render::align::RIGHT, 90.0f );
+			c.text ( side_text, row.kind == manifold_kind::METHOD ? render::font::MONO_SMALL : render::font::SMALL, math::vec2 ( line.right ( ) - 8.0f, cy ), ink ( row.kind == manifold_kind::METHOD ? tone::ADDRESS : tone::INK_FAINT ), render::align::RIGHT, side_room );
 
 	}
 
@@ -765,6 +1032,7 @@ void ui::app::draw_manifold ( math::rect area, float inner_w ) {
 
 		click_manifold ( picked );
 		browser_pick [ slot ] = clicked_at;
+		manifold_focused = true;
 
 	}
 

@@ -2,6 +2,7 @@
 #include "decompiler/managed/expressions/expressions.h"
 #include "decompiler/managed/flow/flow.h"
 #include "decompiler/managed/body/body.h"
+#include "decompiler/managed/filters/filters.h"
 
 bool decompiler::managed::tree_has ( const method_state& state, int32_t tree, node_kind kind ) {
 
@@ -36,7 +37,95 @@ void decompiler::managed::emit_simple ( method_state& state, int32_t list, state
 
 }
 
+bool decompiler::managed::tail_copyable ( const method_state& state, int32_t block, int32_t steps, int32_t depth ) {
+
+	if ( block < 0 || depth > 3 )
+		return false;
+
+	const il_block& item = state.blocks [ static_cast < size_t > ( block ) ];
+	const il_scope& here = state.scopes [ static_cast < size_t > ( state.emit_scope ) ];
+
+	if ( item.absorbed || !item.simulated || item.entry_depth > 0 || item.entry_value >= 0 || is_scope_entry ( state, block ) )
+		return false;
+
+	if ( here.kind == scope_kind::FINALLY || here.kind == scope_kind::FAULT || here.kind == scope_kind::FILTER )
+		return false;
+
+	steps += item.steps.count ( );
+
+	if ( steps > 3 )
+		return false;
+
+	if ( item.exit == exit_kind::RETURN ) {
+
+		if ( item.scope != state.emit_scope )
+			return steps == 0 && pure_node ( state, item.value ) && scope_within ( state, state.emit_scope, item.scope );
+
+		return true;
+
+	}
+
+	if ( item.exit == exit_kind::THROW || item.exit == exit_kind::RETHROW )
+		return item.scope == state.emit_scope && item.exit == exit_kind::THROW;
+
+	if ( ( item.exit == exit_kind::JUMP || item.exit == exit_kind::FALL ) && item.taken >= 0 && state.blocks [ static_cast < size_t > ( item.taken ) ].scope == item.scope )
+		return tail_copyable ( state, item.taken, steps, depth + 1 );
+
+	return false;
+
+}
+
+void decompiler::managed::copy_tail ( method_state& state, int32_t list, int32_t block, int32_t depth ) {
+
+	for ( int32_t guard = 0; block >= 0 && guard < 4; guard++ ) {
+
+		const il_block& item = state.blocks [ static_cast < size_t > ( block ) ];
+
+		for ( int32_t i = 0; i < item.steps.count ( ); i++ ) {
+
+			int32_t made = add_statement ( state, statement_kind::STEP );
+			cs_statement& entry = state.statements [ static_cast < size_t > ( made ) ];
+
+			entry.step = state.blocks [ static_cast < size_t > ( block ) ].steps [ static_cast < size_t > ( i ) ];
+			entry.address = entry.step.address;
+			append ( state, list, made );
+
+		}
+
+		const il_block& done = state.blocks [ static_cast < size_t > ( block ) ];
+
+		if ( done.exit == exit_kind::RETURN || done.exit == exit_kind::THROW || done.exit == exit_kind::RETHROW ) {
+
+			int32_t made = add_statement ( state, statement_kind::STEP );
+			cs_statement& entry = state.statements [ static_cast < size_t > ( made ) ];
+
+			entry.step.kind = done.exit == exit_kind::RETURN ? ( state.machine == machine_kind::ITERATOR ? step_kind::YIELD_BREAK : step_kind::RETURN ) : ( done.exit == exit_kind::THROW ? step_kind::THROW : step_kind::RETHROW );
+			entry.step.value = state.machine == machine_kind::ITERATOR ? -1 : done.value;
+			entry.step.address = done.last_address;
+			entry.address = done.last_address;
+			append ( state, list, made );
+
+			return;
+
+		}
+
+		state.emitted [ static_cast < size_t > ( block ) ] = 1;
+		block = done.taken;
+
+	}
+
+}
+
 void decompiler::managed::emit_goto ( method_state& state, int32_t list, int32_t target, uint64_t address ) {
+
+	if ( tail_copyable ( state, target, 0, 0 ) ) {
+
+		state.emitted [ static_cast < size_t > ( target ) ] = 1;
+		copy_tail ( state, list, target, 0 );
+
+		return;
+
+	}
 
 	int32_t made = add_statement ( state, statement_kind::GOTO );
 
@@ -164,8 +253,9 @@ int32_t decompiler::managed::valid_merge ( const method_state& state, int32_t bl
 
 		int32_t header = state.contexts_open [ static_cast < size_t > ( loop ) ].header;
 		int32_t index = state.loop_of [ static_cast < size_t > ( header ) ];
+		scope_kind kind = state.scopes [ static_cast < size_t > ( state.blocks [ static_cast < size_t > ( merge ) ].scope ) ].kind;
 
-		if ( index >= 0 && merge != header && !state.loops [ static_cast < size_t > ( index ) ].body [ static_cast < size_t > ( merge ) ] )
+		if ( index >= 0 && merge != header && !state.loops [ static_cast < size_t > ( index ) ].body [ static_cast < size_t > ( merge ) ] && kind != scope_kind::FINALLY && kind != scope_kind::FAULT && !exit_region ( state, merge, loop ) )
 			return -1;
 
 	}
@@ -174,6 +264,117 @@ int32_t decompiler::managed::valid_merge ( const method_state& state, int32_t bl
 		return -1;
 
 	return merge;
+
+}
+
+bool decompiler::managed::exit_region ( const method_state& state, int32_t block, int32_t loop ) {
+
+	const flow_context& context = state.contexts_open [ static_cast < size_t > ( loop ) ];
+
+	if ( block == context.follow || block == context.header || !dominates ( state, context.header, block ) )
+		return false;
+
+	base::list < uint8_t > seen;
+	base::list < int32_t > work;
+
+	seen.fill ( static_cast < size_t > ( state.blocks.count ( ) ), 0 );
+	seen [ static_cast < size_t > ( block ) ] = 1;
+	work.push ( block );
+
+	while ( !work.empty ( ) ) {
+
+		int32_t node = work.back ( );
+
+		work.pop ( );
+
+		for ( int32_t succ : state.succs [ static_cast < size_t > ( node ) ] ) {
+
+			if ( succ == context.header )
+				return false;
+
+			if ( !seen [ static_cast < size_t > ( succ ) ] ) {
+
+				seen [ static_cast < size_t > ( succ ) ] = 1;
+				work.push ( succ );
+
+			}
+
+		}
+
+	}
+
+	return true;
+
+}
+
+void decompiler::managed::reach_set ( const method_state& state, int32_t from, int32_t scope, int32_t avoid, base::list < uint8_t >& seen ) {
+
+	base::list < int32_t > work;
+
+	seen.fill ( static_cast < size_t > ( state.blocks.count ( ) ), 0 );
+
+	if ( from < 0 || from == avoid || !scope_within ( state, state.blocks [ static_cast < size_t > ( from ) ].scope, scope ) )
+		return;
+
+	seen [ static_cast < size_t > ( from ) ] = 1;
+	work.push ( from );
+
+	while ( !work.empty ( ) ) {
+
+		int32_t node = work.back ( );
+
+		work.pop ( );
+
+		for ( int32_t succ : state.succs [ static_cast < size_t > ( node ) ] ) {
+
+			if ( seen [ static_cast < size_t > ( succ ) ] || succ == avoid || state.emitted [ static_cast < size_t > ( succ ) ] || !scope_within ( state, state.blocks [ static_cast < size_t > ( succ ) ].scope, scope ) )
+				continue;
+
+			seen [ static_cast < size_t > ( succ ) ] = 1;
+			work.push ( succ );
+
+		}
+
+	}
+
+}
+
+int32_t decompiler::managed::common_join ( const method_state& state, int32_t block, int32_t scope ) {
+
+	const il_block& item = state.blocks [ static_cast < size_t > ( block ) ];
+	int32_t loop = innermost_loop ( state );
+	int32_t avoid = loop >= 0 ? state.contexts_open [ static_cast < size_t > ( loop ) ].header : -1;
+	base::list < uint8_t > left;
+	base::list < uint8_t > right;
+
+	if ( item.exit != exit_kind::BRANCH || item.taken < 0 || item.fall < 0 )
+		return -1;
+
+	reach_set ( state, item.taken, scope, avoid, left );
+	reach_set ( state, item.fall, scope, avoid, right );
+
+	int32_t best = -1;
+
+	for ( int32_t b = 0; b < state.blocks.count ( ); b++ ) {
+
+		if ( !left [ static_cast < size_t > ( b ) ] || !right [ static_cast < size_t > ( b ) ] || b == block || state.rank [ static_cast < size_t > ( b ) ] < 0 || !dominates ( state, block, b ) || state.blocks [ static_cast < size_t > ( b ) ].scope != scope )
+			continue;
+
+		if ( loop >= 0 ) {
+
+			int32_t index = state.loop_of [ static_cast < size_t > ( avoid ) ];
+
+			if ( index >= 0 && !state.loops [ static_cast < size_t > ( index ) ].body [ static_cast < size_t > ( b ) ] && !exit_region ( state, b, loop ) )
+				continue;
+
+		}
+
+		if ( best < 0 || state.rank [ static_cast < size_t > ( b ) ] < state.rank [ static_cast < size_t > ( best ) ] )
+			best = b;
+
+	}
+
+	return best;
 
 }
 
@@ -202,7 +403,7 @@ bool decompiler::managed::ends_flow ( const method_state& state, int32_t list ) 
 				return true;
 
 			case statement_kind::STEP:
-				return item.step.kind == step_kind::RETURN || item.step.kind == step_kind::THROW || item.step.kind == step_kind::RETHROW;
+				return item.step.kind == step_kind::RETURN || item.step.kind == step_kind::THROW || item.step.kind == step_kind::RETHROW || item.step.kind == step_kind::YIELD_BREAK;
 
 			case statement_kind::IF:
 				return item.other >= 0 && ends_flow ( state, item.body ) && ends_flow ( state, item.other );
@@ -230,6 +431,24 @@ int32_t decompiler::managed::emit_if ( method_state& state, int32_t block, int32
 		return flow_to ( state, taken, follow, list, address );
 
 	int32_t merge = valid_merge ( state, block, scope );
+
+	if ( merge < 0 )
+		merge = common_join ( state, block, scope );
+
+	if ( merge < 0 && follow >= 0 && !state.emitted [ static_cast < size_t > ( follow ) ] ) {
+
+		base::list < uint8_t > left;
+		base::list < uint8_t > right;
+		int32_t loop_at = innermost_loop ( state );
+		int32_t header = loop_at >= 0 ? state.contexts_open [ static_cast < size_t > ( loop_at ) ].header : -1;
+
+		reach_set ( state, taken, scope, header, left );
+		reach_set ( state, fall, scope, header, right );
+
+		if ( taken == follow || fall == follow || left [ static_cast < size_t > ( follow ) ] || right [ static_cast < size_t > ( follow ) ] )
+			merge = follow;
+
+	}
 
 	auto arm = [ & ] ( int32_t start, int32_t stop ) {
 
@@ -340,7 +559,7 @@ int32_t decompiler::managed::emit_switch ( method_state& state, int32_t block, i
 	uint64_t address = head.last_address;
 	base::list < int32_t > targets;
 
-	if ( value >= 0 ) {
+	if ( value >= 0 && !head.string_switch ) {
 
 		const il_node& item = state.nodes [ static_cast < size_t > ( value ) ];
 
@@ -407,7 +626,12 @@ int32_t decompiler::managed::emit_switch ( method_state& state, int32_t block, i
 
 		for ( int32_t k = 0; k < head.cases.count ( ); k++ ) {
 
-			if ( head.cases [ static_cast < size_t > ( k ) ] == target )
+			if ( head.cases [ static_cast < size_t > ( k ) ] != target )
+				continue;
+
+			if ( head.string_switch && k < head.strings.count ( ) )
+				section.strings.push ( head.strings [ static_cast < size_t > ( k ) ] );
+			else
 				section.labels.push ( k + shift );
 
 		}
@@ -570,8 +794,12 @@ int32_t decompiler::managed::emit_try ( method_state& state, int32_t region, int
 		state.scopes [ static_cast < size_t > ( handler ) ].continuation = continuation;
 
 	state.statements [ static_cast < size_t > ( made ) ].address = state.blocks [ static_cast < size_t > ( entry ) ].address;
+	int32_t saved_leave = state.leave_list;
+
+	state.leave_list = body;
 	emit_range ( state, entry, try_scope, -1, entry, body, depth + 1 );
 	emit_leftovers ( state, try_scope, body, depth + 1 );
+	state.leave_list = saved_leave;
 	state.statements [ static_cast < size_t > ( made ) ].body = body;
 	state.statements [ static_cast < size_t > ( made ) ].first_catch = state.catches.count ( );
 
@@ -607,7 +835,21 @@ int32_t decompiler::managed::emit_try ( method_state& state, int32_t region, int
 
 			}
 
-			if ( filter_entry >= 0 && state.blocks [ static_cast < size_t > ( filter_entry ) ].exit == exit_kind::END_FILTER ) {
+			int32_t variable = -1;
+			uint32_t tested = 0;
+			int32_t built = filter_entry >= 0 ? build_filter ( state, scope.filter, variable, tested ) : -1;
+
+			if ( built >= 0 ) {
+
+				part.filter = built;
+				part.variable = variable;
+
+				if ( tested )
+					part.type = tested;
+
+				part.named = variable < 0 && tree_has ( state, built, node_kind::CATCH_VALUE );
+
+			} else if ( filter_entry >= 0 && state.blocks [ static_cast < size_t > ( filter_entry ) ].exit == exit_kind::END_FILTER ) {
 
 				il_block& filter = state.blocks [ static_cast < size_t > ( filter_entry ) ];
 
@@ -653,8 +895,10 @@ int32_t decompiler::managed::emit_try ( method_state& state, int32_t region, int
 
 		}
 
+		state.leave_list = part.body;
 		emit_range ( state, start, handler, -1, start, part.body, depth + 1 );
 		emit_leftovers ( state, handler, part.body, depth + 1 );
+		state.leave_list = saved_leave;
 		state.catches.push ( part );
 
 	}
@@ -668,7 +912,11 @@ int32_t decompiler::managed::emit_try ( method_state& state, int32_t region, int
 
 void decompiler::managed::emit_leftovers ( method_state& state, int32_t scope, int32_t list, int32_t depth ) {
 
+	int32_t saved = state.emit_scope;
+
 	for ( int32_t round = 0; round < 64; round++ ) {
+
+		state.emit_scope = scope;
 
 		int32_t found = -1;
 
@@ -693,7 +941,7 @@ void decompiler::managed::emit_leftovers ( method_state& state, int32_t scope, i
 		}
 
 		if ( found < 0 )
-			return;
+			break;
 
 		if ( !ends_flow ( state, list ) ) {
 
@@ -718,9 +966,21 @@ void decompiler::managed::emit_leftovers ( method_state& state, int32_t scope, i
 
 	}
 
+	state.emit_scope = saved;
+
 }
 
 void decompiler::managed::emit_range ( method_state& state, int32_t start, int32_t scope, int32_t follow, int32_t root, int32_t list, int32_t depth ) {
+
+	int32_t saved = state.emit_scope;
+
+	state.emit_scope = scope;
+	emit_range_body ( state, start, scope, follow, root, list, depth );
+	state.emit_scope = saved;
+
+}
+
+void decompiler::managed::emit_range_body ( method_state& state, int32_t start, int32_t scope, int32_t follow, int32_t root, int32_t list, int32_t depth ) {
 
 	int32_t at = start;
 
@@ -805,8 +1065,23 @@ void decompiler::managed::emit_range ( method_state& state, int32_t start, int32
 
 				int32_t target = block.taken;
 
-				if ( target < 0 || target == state.scopes [ static_cast < size_t > ( scope ) ].continuation )
+				if ( target < 0 )
 					return;
+
+				if ( target == state.scopes [ static_cast < size_t > ( scope ) ].continuation ) {
+
+					if ( list != state.leave_list ) {
+
+						int32_t next = flow_to ( state, target, -1, list, address );
+
+						if ( next >= 0 )
+							emit_goto ( state, list, next, address );
+
+					}
+
+					return;
+
+				}
 
 				int32_t next = flow_to ( state, target, follow, list, address );
 
@@ -842,6 +1117,13 @@ void decompiler::managed::emit_range ( method_state& state, int32_t start, int32
 
 				entry.step.kind = block.exit == exit_kind::RETURN ? step_kind::RETURN : ( block.exit == exit_kind::THROW ? step_kind::THROW : step_kind::RETHROW );
 				entry.step.value = block.value;
+
+				if ( block.exit == exit_kind::RETURN && state.machine == machine_kind::ITERATOR ) {
+
+					entry.step.kind = step_kind::YIELD_BREAK;
+					entry.step.value = -1;
+
+				}
 				entry.step.address = address;
 				entry.address = address;
 				append ( state, list, made );

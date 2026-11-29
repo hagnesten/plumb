@@ -79,7 +79,75 @@ int32_t decompiler::managed::make_unary ( method_state& state, op_kind op, int32
 
 }
 
+decompiler::managed::value_kind decompiler::managed::unsigned_twin ( value_kind kind ) {
+
+	switch ( kind ) {
+
+		case value_kind::INT8:
+			return value_kind::UINT8;
+
+		case value_kind::INT16:
+			return value_kind::UINT16;
+
+		case value_kind::INT32:
+			return value_kind::UINT32;
+
+		case value_kind::INT64:
+			return value_kind::UINT64;
+
+		case value_kind::NATIVE:
+			return value_kind::UNATIVE;
+
+		default:
+			return kind;
+
+	}
+
+}
+
+decompiler::managed::value_kind decompiler::managed::convert_source ( const method_state& state, const il_node& item ) {
+
+	value_kind kind = node_value ( state, item.a );
+
+	return ( item.flags & node_unsigned ) ? unsigned_twin ( kind ) : kind;
+
+}
+
+int32_t decompiler::managed::as_unsigned ( method_state& state, int32_t value ) {
+
+	value_kind kind = node_value ( state, value );
+	value_kind twin = unsigned_twin ( kind );
+
+	if ( twin == kind )
+		return value;
+
+	const il_node& item = state.nodes [ static_cast < size_t > ( value ) ];
+
+	if ( item.kind == node_kind::INT && item.value >= 0 )
+		return add_constant ( state, item.value, twin );
+
+	if ( item.kind == node_kind::LONG && item.value >= 0 )
+		return add_constant ( state, item.value, twin );
+
+	int32_t made = add_node ( state, node_kind::CONVERT );
+
+	state.nodes [ static_cast < size_t > ( made ) ].a = value;
+	state.nodes [ static_cast < size_t > ( made ) ].type = kind_type ( twin );
+
+	return made;
+
+}
+
 int32_t decompiler::managed::make_binary ( method_state& state, op_kind op, int32_t a, int32_t b, bool unsigned_op ) {
+
+	if ( unsigned_op && ( op == op_kind::DIV || op == op_kind::REM || op == op_kind::SHR ) ) {
+
+		a = as_unsigned ( state, a );
+
+		if ( op != op_kind::SHR )
+			b = as_unsigned ( state, b );
+
+	}
 
 	value_kind left = node_value ( state, a );
 	value_kind right = node_value ( state, b );
@@ -218,6 +286,15 @@ int32_t decompiler::managed::make_compare ( method_state& state, op_kind op, int
 	value_kind lk = left.type.kind;
 	value_kind rk = right.type.kind;
 
+	if ( unsigned_op && op != op_kind::EQ && op != op_kind::NE && ( is_integer ( lk ) || lk == value_kind::NATIVE ) && ( is_integer ( rk ) || rk == value_kind::NATIVE ) && ( unsigned_twin ( lk ) != lk || unsigned_twin ( rk ) != rk ) && !enum_type ( state, left.type ) && !enum_type ( state, right.type ) ) {
+
+		a = as_unsigned ( state, a );
+		b = as_unsigned ( state, b );
+
+		return make_compare ( state, op, a, b, false );
+
+	}
+
 	if ( lk == value_kind::BOOL && right.kind == node_kind::INT )
 		b = coerce ( state, b, kind_type ( value_kind::BOOL ) );
 	else if ( rk == value_kind::BOOL && left.kind == node_kind::INT )
@@ -231,6 +308,9 @@ int32_t decompiler::managed::make_compare ( method_state& state, op_kind op, int
 
 	const il_node& fixed_left = state.nodes [ static_cast < size_t > ( a ) ];
 	const il_node& fixed_right = state.nodes [ static_cast < size_t > ( b ) ];
+
+	if ( fixed_left.type.kind == value_kind::BOOL && fixed_right.kind == node_kind::BOOL && !fixed_right.value && ( op == op_kind::GT || op == op_kind::LE ) )
+		return op == op_kind::GT ? a : negate ( state, a );
 
 	if ( fixed_left.type.kind == value_kind::BOOL && fixed_right.kind == node_kind::BOOL && ( op == op_kind::EQ || op == op_kind::NE ) ) {
 

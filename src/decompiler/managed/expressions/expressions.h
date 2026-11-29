@@ -34,6 +34,12 @@ namespace decompiler::managed {
 
 	bool enum_type ( const method_state& state, const sig_type& type );
 
+	value_kind unsigned_twin ( value_kind kind );
+
+	value_kind convert_source ( const method_state& state, const il_node& item );
+
+	int32_t as_unsigned ( method_state& state, int32_t value );
+
 	op_kind flipped ( op_kind op );
 
 	op_kind swapped ( op_kind op );

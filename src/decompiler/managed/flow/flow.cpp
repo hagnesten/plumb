@@ -381,6 +381,8 @@ void decompiler::managed::compute_post_dominators ( method_state& state ) {
 	forward.resize ( static_cast < size_t > ( count + 1 ) );
 	backward.resize ( static_cast < size_t > ( count + 1 ) );
 
+	base::list < int32_t > targets;
+
 	for ( int32_t b = 0; b < count; b++ ) {
 
 		const il_block& item = state.blocks [ static_cast < size_t > ( b ) ];
@@ -388,13 +390,19 @@ void decompiler::managed::compute_post_dominators ( method_state& state ) {
 		if ( item.absorbed || !item.simulated )
 			continue;
 
-		for ( int32_t pred : state.preds [ static_cast < size_t > ( b ) ] )
-			forward [ static_cast < size_t > ( b ) ].push ( pred );
+		block_targets ( item, targets );
 
-		for ( int32_t succ : state.succs [ static_cast < size_t > ( b ) ] )
+		for ( int32_t succ : targets ) {
+
+			if ( state.blocks [ static_cast < size_t > ( succ ) ].absorbed || !state.blocks [ static_cast < size_t > ( succ ) ].simulated )
+				continue;
+
 			backward [ static_cast < size_t > ( b ) ].push ( succ );
+			forward [ static_cast < size_t > ( succ ) ].push ( b );
 
-		if ( item.exit == exit_kind::RETURN || item.exit == exit_kind::THROW || item.exit == exit_kind::RETHROW || item.exit == exit_kind::END_FINALLY || item.exit == exit_kind::END_FILTER || state.succs [ static_cast < size_t > ( b ) ].empty ( ) ) {
+		}
+
+		if ( item.exit == exit_kind::RETURN || item.exit == exit_kind::THROW || item.exit == exit_kind::RETHROW || item.exit == exit_kind::END_FINALLY || item.exit == exit_kind::END_FILTER || backward [ static_cast < size_t > ( b ) ].empty ( ) ) {
 
 			forward [ static_cast < size_t > ( count ) ].push ( b );
 			backward [ static_cast < size_t > ( b ) ].push ( count );

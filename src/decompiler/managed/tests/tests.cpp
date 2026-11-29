@@ -1,5 +1,7 @@
 #include "decompiler/managed/tests/tests.h"
 #include "decompiler/managed/sample/sample.h"
+#include "decompiler/managed/corpus/corpus.h"
+#include "base/reals/reals.h"
 #include "decompiler/managed/entry/entry.h"
 #include "decompiler/managed/types/types.h"
 #include "loader/binary/binary.h"
@@ -16,7 +18,7 @@ const decompiler::managed::sample_case decompiler::managed::sample_cases [ 25 ] 
 	{ "Shape", "Both", L"{\n\treturn a > 0 && b > 0;\n}\n" },
 	{ "Shape", "Pick", L"{\n\treturn flag ? a : b;\n}\n" },
 	{ "Shape", "Kind", L"{\n\tstring V_0 = item as string;\n\tif (V_0 != null)\n\t{\n\t\treturn V_0;\n\t}\n\tif (item is int)\n\t{\n\t\treturn \"int\";\n\t}\n\treturn ((Shape)item).label;\n}\n" },
-	{ "Shape", "Touch", L"{\n\tif (this.Moved != null)\n\t{\n\t\tthis.Moved.Invoke(this, EventArgs.Empty);\n\t}\n}\n" },
+	{ "Shape", "Touch", L"{\n\tif (this.Moved != null)\n\t{\n\t\tthis.Moved(this, EventArgs.Empty);\n\t}\n}\n" },
 	{ "Shape", "Digits", L"{\n\tint V_0 = 0;\n\tdo\n\t{\n\t\tn /= 10;\n\t\tV_0++;\n\t}\n\twhile (n != 0);\n\treturn V_0;\n}\n" },
 	{ "Shape", "Make", L"{\n\tList<int> V_0 = new List<int>();\n\tV_0.Add(1);\n\tV_0.Add(2);\n\treturn V_0;\n}\n" },
 	{ "Shape", "Either", L"{\n\treturn a ?? b;\n}\n" },
@@ -33,6 +35,88 @@ const decompiler::managed::sample_case decompiler::managed::sample_cases [ 25 ] 
 	{ "Point", nullptr, L"namespace Cases\n{\n\tpublic struct Point\n\t{\n\t\tpublic int X;\n\t\tpublic int Y;\n\t}\n}\n" },
 	{ "IShape", nullptr, L"namespace Cases\n{\n\tpublic interface IShape\n\t{\n\t\tint Area();\n\t}\n}\n" },
 };
+
+const decompiler::managed::sample_case decompiler::managed::corpus_cases [ ] = {
+	{ "Derived", "SumArray", L"" },
+	{ "Derived", "SumList", L"" },
+	{ "Derived", "SumEnum", L"" },
+	{ "Derived", "SumPlain", L"" },
+	{ "Derived", "ReadAll", L"" },
+	{ "Derived", "Twice", L"" },
+	{ "Derived", "Locked", L"" },
+	{ "Derived", "Adder", L"" },
+	{ "Derived", "Count", L"" },
+	{ "Derived", "Static", L"" },
+	{ "Derived", "CallBack", L"" },
+	{ "Derived", "Fetch", L"" },
+	{ "Derived", "Pause", L"" },
+	{ "Derived", "Range", L"" },
+	{ "Derived", "Words", L"" },
+	{ "Derived", "Lookup", L"" },
+	{ "Derived", "Small", L"" },
+	{ "Derived", "TryGet", L"" },
+	{ "Derived", "UseSwap", L"" },
+	{ "Derived", "Checked", L"" },
+	{ "Derived", "Unsigned", L"" },
+	{ "Derived", "Filtered", L"" },
+	{ "Derived", "Pick", L"" },
+	{ "Derived", nullptr, L"" },
+	{ "Box`1", nullptr, L"" },
+	{ "NoteAttribute", nullptr, L"" },
+};
+
+const int32_t decompiler::managed::corpus_case_count = sizeof ( corpus_cases ) / sizeof ( corpus_cases [ 0 ] );
+
+const decompiler::managed::real_case decompiler::managed::real_cases [ 12 ] = {
+	{ 0x3FB999999999999Aull, false, L"0.1" },
+	{ 0x44B52D02C7E14AF6ull, false, L"1.0E23" },
+	{ 0x0000000000000001ull, false, L"5.0E-324" },
+	{ 0x7FEFFFFFFFFFFFFFull, false, L"1.7976931348623157E308" },
+	{ 0x0010000000000000ull, false, L"2.2250738585072014E-308" },
+	{ 0x3FD5555555555555ull, false, L"0.3333333333333333" },
+	{ 0x4340000000000000ull, false, L"9.007199254740992E15" },
+	{ 0x4059000000000000ull, false, L"100.0" },
+	{ 0x3EE4F8B588E368F1ull, false, L"1.0E-5" },
+	{ 0x3FD3333340000000ull, true, L"0.3" },
+	{ 0x47EFFFFFE0000000ull, true, L"3.4028235E38" },
+	{ 0x405EDD2F1A9FBE77ull, false, L"123.456" },
+};
+
+bool decompiler::managed::write_bytes ( wchar_t* path, int32_t room, const wchar_t* name, const uint8_t* bytes, uint64_t size ) {
+
+	int32_t length = platform::environment ( L"TEMP", path, room - 40 );
+
+	if ( length <= 0 )
+		length = platform::environment ( L"TMPDIR", path, room - 40 );
+
+	if ( length <= 0 ) {
+
+		const wchar_t* fallback = L"/tmp";
+
+		for ( length = 0; fallback [ length ]; length++ )
+			path [ length ] = fallback [ length ];
+
+	}
+
+	path [ length++ ] = platform::path_separator ( );
+
+	for ( int32_t i = 0; name [ i ] && length < room - 1; i++ )
+		path [ length++ ] = name [ i ];
+
+	path [ length ] = 0;
+
+	int64_t handle = platform::open_write ( path );
+
+	if ( handle == platform::no_file )
+		return false;
+
+	int64_t written = platform::write ( handle, bytes, size );
+
+	platform::close ( handle );
+
+	return written == static_cast < int64_t > ( size );
+
+}
 
 bool decompiler::managed::write_sample ( wchar_t* path, int32_t room ) {
 
@@ -164,9 +248,9 @@ int32_t decompiler::managed::self_test ( wchar_t* report, int32_t room ) {
 
 	}
 
-	for ( const sample_case& item : sample_cases ) {
+	auto run_case = [ & ] ( loader::binary& image, const sample_case& item ) {
 
-		int32_t method = item.method ? find_method ( *file.dotnet, item.type, item.method ) : find_type ( *file.dotnet, item.type );
+		int32_t method = item.method ? find_method ( *image.dotnet, item.type, item.method ) : find_type ( *image.dotnet, item.type );
 		result code;
 		text_sink sink;
 		base::list < wchar_t > text;
@@ -178,16 +262,16 @@ int32_t decompiler::managed::self_test ( wchar_t* report, int32_t room ) {
 			put_utf8 ( item.method ? item.method : item.type );
 			put ( L"\n" );
 
-			continue;
+			return;
 
 		}
 
 		sink.out = &code;
 
 		if ( item.method )
-			print_method_body ( *file.dotnet, file, method, sink );
+			print_method_body ( *image.dotnet, image, method, sink, nullptr );
 		else
-			decompile_type ( *file.dotnet, file, method, code );
+			decompile_type ( *image.dotnet, image, method, nullptr, code );
 
 		flatten ( code, text );
 
@@ -195,7 +279,7 @@ int32_t decompiler::managed::self_test ( wchar_t* report, int32_t room ) {
 
 			passed++;
 
-			continue;
+			return;
 
 		}
 
@@ -207,10 +291,54 @@ int32_t decompiler::managed::self_test ( wchar_t* report, int32_t room ) {
 		put ( L"\n" );
 		put ( text.data ( ) );
 
-	}
+	};
+
+	for ( const sample_case& item : sample_cases )
+		run_case ( file, item );
 
 	file.close ( );
 	platform::remove_file ( path );
+
+	loader::binary corpus;
+
+	if ( !write_bytes ( path, 600, L"plumb_manifold_corpus.dll", corpus_assembly, sizeof ( corpus_assembly ) ) || !corpus.open ( path, problem ) || !corpus.dotnet ) {
+
+		failures++;
+		put ( L"managed fail: couldn't load the corpus assembly\n" );
+
+	} else {
+
+		for ( int32_t i = 0; i < corpus_case_count; i++ )
+			run_case ( corpus, corpus_cases [ i ] );
+
+		corpus.close ( );
+
+	}
+
+	platform::remove_file ( path );
+
+	for ( const real_case& item : real_cases ) {
+
+		wchar_t digits [ 64 ];
+
+		base::real_text ( __builtin_bit_cast ( double, item.bits ), item.single, digits, 64 );
+
+		if ( base::same_text ( digits, item.text ) ) {
+
+			passed++;
+
+			continue;
+
+		}
+
+		failures++;
+		put ( L"managed fail: real " );
+		put ( item.text );
+		put ( L" printed as " );
+		put ( digits );
+		put ( L"\n" );
+
+	}
 
 	base::writer summary;
 

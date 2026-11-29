@@ -11,6 +11,7 @@ namespace decompiler::managed {
 		int32_t indent = 0;
 		bool open = false;
 		uint64_t address = 0;
+		int32_t checked_depth = 0;
 		line current;
 
 	};
@@ -62,5 +63,25 @@ namespace decompiler::managed {
 	void print_function ( const method_state& state, text_sink& sink, const il_node& item, int32_t owner );
 
 	bool is_null_test ( const method_state& state, int32_t condition, int32_t value );
+
+	void local_label ( const method_state& state, int64_t index, base::writer& out );
+
+	void param_label ( const method_state& state, int64_t index, base::writer& out );
+
+	void renamed_label ( const method_state& state, base::writer& out );
+
+	void captured_label ( const method_state& state, int32_t index, base::writer& out );
+
+	bool overflow_operator ( const il_node& item );
+
+	void print_checked ( const method_state& state, text_sink& sink, int32_t node, bool checked );
+
+	bool cache_field ( const method_state& state, const il_node& item );
+
+	bool lambda_function ( const method_state& state, const il_node& function );
+
+	bool print_lambda ( const method_state& state, text_sink& sink, int32_t function, int32_t owner );
+
+	void print_string_label ( const method_state& state, text_sink& sink, uint32_t token );
 
 }

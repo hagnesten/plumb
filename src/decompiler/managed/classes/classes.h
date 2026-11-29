@@ -12,7 +12,9 @@ namespace decompiler::managed {
 
 	bool has_field_named ( const loader::clr::model& source, int32_t type, const char* name, const char* suffix, const char* prefix );
 
-	void print_field ( const method_state& view, text_sink& sink, int32_t field );
+	void print_field ( const method_state& view, text_sink& sink, int32_t field, const method_state* values, int32_t value );
+
+	bool generated_name ( const char* name );
 
 	void print_enum_body ( const method_state& view, text_sink& sink, int32_t type );
 
@@ -24,6 +26,6 @@ namespace decompiler::managed {
 
 	void print_delegate ( const method_state& view, text_sink& sink, int32_t type );
 
-	void print_whole_type ( const loader::clr::model& source, const loader::binary& file, int32_t type, text_sink& sink, int32_t depth );
+	void print_whole_type ( const loader::clr::model& source, const loader::binary& file, int32_t type, text_sink& sink, int32_t depth, decompiler::namer* names );
 
 }

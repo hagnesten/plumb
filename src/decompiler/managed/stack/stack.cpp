@@ -4,6 +4,7 @@
 #include "decompiler/managed/members/members.h"
 #include "decompiler/managed/types/types.h"
 #include "decompiler/managed/body/body.h"
+#include "decompiler/managed/printer/printer.h"
 
 int32_t decompiler::managed::pop_value ( method_state& state, stack_frame& frame ) {
 
@@ -469,8 +470,12 @@ void decompiler::managed::run_instruction ( method_state& state, const cil::inst
 
 		int32_t b = pop_value ( state, frame );
 		int32_t a = pop_value ( state, frame );
+		int32_t made = make_binary ( state, op, a, b, unsigned_op );
 
-		push_value ( frame, make_binary ( state, op, a, b, unsigned_op ) );
+		if ( code >= 0xD6 && code <= 0xDB && state.nodes [ static_cast < size_t > ( made ) ].kind == node_kind::BINARY )
+			state.nodes [ static_cast < size_t > ( made ) ].flags |= node_checked;
+
+		push_value ( frame, made );
 
 	};
 
@@ -760,7 +765,7 @@ void decompiler::managed::run_instruction ( method_state& state, const cil::inst
 			int32_t value = pop_value ( state, frame );
 			node_kind kind = state.nodes [ static_cast < size_t > ( value ) ].kind;
 
-			if ( pure_node ( state, value ) ) {
+			if ( pure_node ( state, value ) || cache_field ( state, state.nodes [ static_cast < size_t > ( value ) ] ) ) {
 
 				push_value ( frame, value );
 				push_value ( frame, value );
@@ -797,7 +802,7 @@ void decompiler::managed::run_instruction ( method_state& state, const cil::inst
 
 			}
 
-			if ( !kept && !pure_node ( state, value ) )
+			if ( !kept && !pure_node ( state, value ) && !cache_field ( state, state.nodes [ static_cast < size_t > ( value ) ] ) )
 				emit_step ( state, frame, step_kind::EXPRESSION, -1, value, address );
 
 			break;
@@ -1308,6 +1313,15 @@ void decompiler::managed::run_instruction ( method_state& state, const cil::inst
 			int32_t target = field_node ( true, -1 );
 
 			value = coerce ( state, value, state.nodes [ static_cast < size_t > ( target ) ].type );
+
+			if ( cache_field ( state, state.nodes [ static_cast < size_t > ( target ) ] ) && state.nodes [ static_cast < size_t > ( value ) ].kind == node_kind::NEW_OBJECT && state.nodes [ static_cast < size_t > ( value ) ].shape == call_shape::DELEGATE ) {
+
+				state.nodes [ static_cast < size_t > ( value ) ].flags &= static_cast < uint8_t > ( ~node_shared );
+
+				break;
+
+			}
+
 			emit_step ( state, frame, step_kind::STORE, target, value, address );
 
 			break;

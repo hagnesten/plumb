@@ -1,10 +1,12 @@
 #include "decompiler/managed/statements/statements.h"
 #include "decompiler/managed/types/types.h"
 #include "decompiler/managed/refine/refine.h"
+#include "decompiler/managed/structure/structure.h"
+#include "decompiler/managed/closures/closures.h"
 
 uint8_t* decompiler::managed::seen_flag ( declaration_plan& plan, const il_node& item ) {
 
-	int32_t family = item.kind == node_kind::LOCAL ? 0 : ( item.kind == node_kind::TEMP ? 1 : ( item.kind == node_kind::SLOT ? 2 : -1 ) );
+	int32_t family = item.kind == node_kind::LOCAL ? 0 : ( item.kind == node_kind::TEMP ? 1 : ( item.kind == node_kind::SLOT ? 2 : ( item.kind == node_kind::CAPTURED ? 3 : -1 ) ) );
 
 	if ( family < 0 || item.value < 0 || item.value > 1000000 )
 		return nullptr;
@@ -22,7 +24,22 @@ uint8_t* decompiler::managed::seen_flag ( declaration_plan& plan, const il_node&
 
 }
 
+bool decompiler::managed::declared_capture ( const method_state& state, const il_node& item ) {
+
+	if ( item.value < 0 || item.value >= state.captured.count ( ) )
+		return false;
+
+	const captured_var& entry = state.captured [ static_cast < size_t > ( item.value ) ];
+
+	return entry.declare && entry.mapped < 0 && !entry.self && !entry.parameter;
+
+}
+
 decompiler::managed::sig_type decompiler::managed::variable_type ( const method_state& state, const il_node& item ) {
+
+	if ( item.kind == node_kind::CAPTURED && item.value >= 0 && item.value < state.captured.count ( ) )
+		return state.captured [ static_cast < size_t > ( item.value ) ].type;
+
 
 	if ( item.kind == node_kind::LOCAL && item.value >= 0 && item.value < state.locals.count ( ) )
 		return state.locals [ static_cast < size_t > ( item.value ) ];
@@ -43,6 +60,13 @@ void decompiler::managed::plan_node ( const method_state& state, declaration_pla
 		return;
 
 	const il_node& item = state.nodes [ static_cast < size_t > ( node ) ];
+
+	if ( item.kind == node_kind::CAPTURED && !declared_capture ( state, item ) )
+		return;
+
+	if ( item.kind == node_kind::LOCAL && display_local ( state, item.value ) )
+		return;
+
 	uint8_t* flag = seen_flag ( plan, item );
 
 	if ( flag ) {
@@ -80,6 +104,10 @@ bool decompiler::managed::plan_target ( const method_state& state, declaration_p
 		return false;
 
 	const il_node& item = state.nodes [ static_cast < size_t > ( node ) ];
+
+	if ( item.kind == node_kind::CAPTURED && !declared_capture ( state, item ) )
+		return false;
+
 	uint8_t* flag = seen_flag ( plan, item );
 
 	if ( !flag ) {
@@ -170,6 +198,25 @@ void decompiler::managed::plan_statement ( const method_state& state, declaratio
 
 			break;
 
+		case statement_kind::FOREACH:
+		case statement_kind::USING:
+		case statement_kind::LOCK:
+
+			plan_node ( state, plan, item.condition );
+
+			if ( item.kind != statement_kind::LOCK && item.step.target >= 0 ) {
+
+				uint8_t* flag = seen_flag ( plan, state.nodes [ static_cast < size_t > ( item.step.target ) ] );
+
+				if ( flag )
+					*flag = 1;
+
+			}
+
+			plan_list ( state, plan, item.body, false );
+
+			break;
+
 		case statement_kind::TRY:
 
 			plan_list ( state, plan, item.body, false );
@@ -251,7 +298,7 @@ void decompiler::managed::print_store ( const method_state& state, text_sink& si
 
 	}
 
-	if ( stored.kind == node_kind::BINARY && same_node ( state, stored.a, target ) && stored.op != op_kind::NONE ) {
+	if ( stored.kind == node_kind::BINARY && same_node ( state, stored.a, target ) && stored.op != op_kind::NONE && !( stored.flags & node_checked ) ) {
 
 		const il_node& right = state.nodes [ static_cast < size_t > ( stored.b ) ];
 
@@ -336,6 +383,20 @@ void decompiler::managed::print_step ( const method_state& state, text_sink& sin
 			sink_put ( sink, L"throw", syntax::CONTROL );
 			break;
 
+		case step_kind::YIELD_RETURN:
+			sink_put ( sink, L"yield", syntax::CONTROL );
+			sink_put ( sink, L" " );
+			sink_put ( sink, L"return", syntax::CONTROL );
+			sink_put ( sink, L" " );
+			print_node ( state, sink, item.step.value, 1 );
+			break;
+
+		case step_kind::YIELD_BREAK:
+			sink_put ( sink, L"yield", syntax::CONTROL );
+			sink_put ( sink, L" " );
+			sink_put ( sink, L"break", syntax::CONTROL );
+			break;
+
 		default:
 			print_node ( state, sink, item.step.value, 1 );
 			break;
@@ -399,15 +460,35 @@ void decompiler::managed::print_catch ( const method_state& state, text_sink& si
 
 	sink_begin ( sink, part.address );
 
-	if ( part.kind == scope_kind::FINALLY || part.kind == scope_kind::FAULT ) {
+	if ( part.kind == scope_kind::FINALLY ) {
 
 		sink_put ( sink, L"finally", syntax::CONTROL );
-
-		if ( part.kind == scope_kind::FAULT )
-			sink_put ( sink, L" // fault", syntax::COMMENT );
-
 		sink_end ( sink );
 		print_block ( state, sink, plan, part.body, part.address );
+
+		return;
+
+	}
+
+	if ( part.kind == scope_kind::FAULT ) {
+
+		sink_put ( sink, L"catch", syntax::CONTROL );
+		sink_end ( sink );
+		sink_line ( sink, L"{", syntax::PLAIN, part.address );
+		sink.indent++;
+		print_list ( state, sink, plan, part.body );
+
+		if ( !ends_flow ( state, part.body ) ) {
+
+			sink_begin ( sink, part.address );
+			sink_put ( sink, L"throw", syntax::CONTROL );
+			sink_put ( sink, L";" );
+			sink_end ( sink );
+
+		}
+
+		sink.indent--;
+		sink_line ( sink, L"}", syntax::PLAIN, part.address );
 
 		return;
 
@@ -567,13 +648,38 @@ void decompiler::managed::print_statement ( const method_state& state, text_sink
 				for ( int64_t label : section.labels ) {
 
 					base::writer text;
+					base::writer member;
+					const sig_type& switched = state.nodes [ static_cast < size_t > ( item.condition ) ].type;
 
-					text.add ( L" " );
-					put_integer ( text, label );
-					text.add ( L":" );
 					sink_begin ( sink, item.address );
 					sink_put ( sink, L"case", syntax::CONTROL );
-					sink_put ( sink, text.text ( ) );
+					sink_put ( sink, L" " );
+
+					if ( enum_member ( state, switched, label, member ) )
+						sink_put ( sink, member.text ( ), syntax::GLOBAL );
+					else if ( switched.kind == value_kind::CHAR ) {
+
+						print_char ( sink, label );
+
+					} else {
+
+						put_integer ( text, label );
+						sink_put ( sink, text.text ( ), syntax::NUMBER );
+
+					}
+
+					sink_put ( sink, L":" );
+					sink_end ( sink );
+
+				}
+
+				for ( uint32_t label : section.strings ) {
+
+					sink_begin ( sink, item.address );
+					sink_put ( sink, L"case", syntax::CONTROL );
+					sink_put ( sink, L" " );
+					print_string_label ( state, sink, label );
+					sink_put ( sink, L":" );
 					sink_end ( sink );
 
 				}
@@ -608,6 +714,67 @@ void decompiler::managed::print_statement ( const method_state& state, text_sink
 				print_catch ( state, sink, plan, state.catches [ static_cast < size_t > ( item.first_catch + c ) ] );
 
 			return;
+
+		case statement_kind::FOREACH:
+			sink_begin ( sink, item.address );
+			sink_put ( sink, L"foreach", syntax::CONTROL );
+			sink_put ( sink, L" (" );
+			print_type ( state, sink, variable_type ( state, state.nodes [ static_cast < size_t > ( item.step.target ) ] ) );
+			sink_put ( sink, L" " );
+			print_node ( state, sink, item.step.target, 1 );
+			sink_put ( sink, L" " );
+			sink_put ( sink, L"in", syntax::KEYWORD );
+			sink_put ( sink, L" " );
+			print_node ( state, sink, item.condition, 1 );
+			sink_put ( sink, L")" );
+			sink_end ( sink );
+			print_block ( state, sink, plan, item.body, item.address );
+			return;
+
+		case statement_kind::USING:
+		case statement_kind::LOCK: {
+
+			int32_t at = statement;
+
+			for ( int32_t guard = 0; guard < 32; guard++ ) {
+
+				const cs_statement& part = state.statements [ static_cast < size_t > ( at ) ];
+				int32_t inner = -1;
+
+				sink_begin ( sink, part.address );
+				sink_put ( sink, part.kind == statement_kind::LOCK ? L"lock" : L"using", syntax::CONTROL );
+				sink_put ( sink, L" (" );
+
+				if ( part.kind == statement_kind::USING && part.step.target >= 0 ) {
+
+					print_type ( state, sink, variable_type ( state, state.nodes [ static_cast < size_t > ( part.step.target ) ] ) );
+					sink_put ( sink, L" " );
+					print_node ( state, sink, part.step.target, 1 );
+					sink_put ( sink, L" = " );
+
+				}
+
+				print_node ( state, sink, part.condition, 1 );
+				sink_put ( sink, L")" );
+				sink_end ( sink );
+
+				if ( part.kind == statement_kind::USING && only_statement ( state, part.body, statement_kind::USING, inner ) ) {
+
+					at = inner;
+
+					continue;
+
+				}
+
+				print_block ( state, sink, plan, part.body, part.address );
+
+				break;
+
+			}
+
+			return;
+
+		}
 
 		default:
 			return;

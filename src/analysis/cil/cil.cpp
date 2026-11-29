@@ -1,5 +1,6 @@
 #include "analysis/cil/cil.h"
 #include "loader/clr/metadata/metadata.h"
+#include "loader/clr/references/references.h"
 
 uint64_t analysis::cil_call_target ( const loader::binary& file, uint32_t token ) {
 
@@ -7,6 +8,9 @@ uint64_t analysis::cil_call_target ( const loader::binary& file, uint32_t token 
 		return 0;
 
 	int32_t index = file.dotnet->method_token ( token );
+
+	if ( index < 0 )
+		index = loader::clr::local_method ( *file.dotnet, token );
 
 	if ( index < 0 || !file.dotnet->methods [ static_cast < size_t > ( index ) ].body )
 		return 0;

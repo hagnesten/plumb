@@ -2,6 +2,7 @@
 
 #include "base/list/list.h"
 #include "base/text/text.h"
+#include "ui/panels/classtree/classtree.h"
 
 namespace loader::clr {
 
@@ -22,6 +23,7 @@ namespace ui {
 		METHOD,
 		PROPERTY,
 		EVENT,
+		ROUTINE,
 
 	};
 
@@ -50,6 +52,7 @@ namespace ui {
 		base::list < uint8_t > accessors;
 		base::list < uint8_t > open_types;
 		base::list < uint8_t > open_spaces;
+		classtree_state bytecode;
 		bool root_open = true;
 
 	};

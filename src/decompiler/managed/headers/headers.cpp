@@ -1,5 +1,8 @@
 #include "decompiler/managed/headers/headers.h"
 #include "decompiler/managed/types/types.h"
+#include "decompiler/managed/attributes/attributes.h"
+#include "decompiler/managed/classes/classes.h"
+#include "decompiler/managed/expressions/expressions.h"
 #include "loader/clr/names/names.h"
 
 decompiler::managed::type_shape decompiler::managed::shape_of_type ( const loader::clr::model& source, int32_t type ) {
@@ -282,15 +285,37 @@ void decompiler::managed::print_type_name ( const method_state& state, text_sink
 
 void decompiler::managed::print_params ( const method_state& state, text_sink& sink, int32_t method ) {
 
+	const loader::clr::model& source = *state.source;
+	bool extension = method >= 0 && has_attribute ( source, 0x06000000u | static_cast < uint32_t > ( method + 1 ), "System.Runtime.CompilerServices", "ExtensionAttribute" );
+
 	sink_put ( sink, L"(" );
 
 	for ( int32_t i = 0; i < state.params.count ( ); i++ ) {
 
 		const sig_type& type = state.params [ static_cast < size_t > ( i ) ];
 		base::writer name;
+		uint32_t row = param_row ( source, method, i + 1 );
+		uint32_t token = row ? 0x08000000u | row : 0;
 
 		if ( i )
 			sink_put ( sink, L", " );
+
+		if ( token )
+			inline_attributes ( state, sink, token );
+
+		if ( i == 0 && extension ) {
+
+			sink_put ( sink, L"this", syntax::KEYWORD );
+			sink_put ( sink, L" " );
+
+		}
+
+		if ( token && has_attribute ( source, token, "System", "ParamArrayAttribute" ) ) {
+
+			sink_put ( sink, L"params", syntax::KEYWORD );
+			sink_put ( sink, L" " );
+
+		}
 
 		if ( type.at && type.at < type.end && *type.at == 0x10 ) {
 
@@ -306,8 +331,34 @@ void decompiler::managed::print_params ( const method_state& state, text_sink& s
 		if ( !param_name ( *state.source, method, i + 1, name ) )
 			name.add ( L"A_" ).number ( i + ( state.has_this ? 1 : 0 ) );
 
+		renamed_label ( state, name );
 		sink_put ( sink, L" " );
 		sink_put ( sink, name.text ( ), syntax::PARAMETER );
+
+		uint32_t flags = row ? source.cell ( loader::clr::table::PARAM, row, 0 ) : 0;
+		base::writer value;
+		syntax kind = syntax::NUMBER;
+
+		if ( ( flags & 0x1000 ) && constant_text ( source, token, value, kind ) ) {
+
+			base::writer member;
+			int64_t number = 0;
+
+			sink_put ( sink, L" = " );
+
+			if ( enum_type ( state, type ) && constant_integer ( source, token, number ) && enum_member ( state, type, number, member ) )
+				sink_put ( sink, member.text ( ), syntax::GLOBAL );
+			else if ( type.kind == value_kind::VALUE && kind == syntax::KEYWORD && value.size ( ) == 4 && value.text ( ) [ 0 ] == L'n' ) {
+
+				sink_put ( sink, L"default", syntax::KEYWORD );
+				sink_put ( sink, L"(" );
+				print_type ( state, sink, type );
+				sink_put ( sink, L")" );
+
+			} else
+				sink_put ( sink, value.text ( ), kind );
+
+		}
 
 	}
 
@@ -315,15 +366,20 @@ void decompiler::managed::print_params ( const method_state& state, text_sink& s
 
 }
 
-void decompiler::managed::print_method_header ( const method_state& state, text_sink& sink, int32_t method ) {
+void decompiler::managed::print_method_header ( const method_state& state, text_sink& sink, int32_t method, const method_state* body ) {
 
 	const loader::clr::model& source = *state.source;
 	const loader::clr::method_info& item = source.methods [ static_cast < size_t > ( method ) ];
 	const char* name = source.string ( item.name );
 	base::writer modifiers;
 	uint64_t address = item.body ? item.code : 0;
+	wchar_t user [ 200 ];
 
 	method_modifiers ( source, method, modifiers );
+
+	if ( body && body->machine == machine_kind::ASYNC )
+		modifiers.add ( L"async " );
+
 	put_keyword_list ( sink, modifiers.text ( ) );
 
 	if ( same_text_utf8 ( name, ".ctor" ) || same_text_utf8 ( name, ".cctor" ) ) {
@@ -336,6 +392,22 @@ void decompiler::managed::print_method_header ( const method_state& state, text_
 		sink_put ( sink, text.text ( ), syntax::FUNCTION, address );
 		print_params ( state, sink, method );
 
+		if ( body && body->chained >= 0 ) {
+
+			const il_node& call = body->nodes [ static_cast < size_t > ( body->chained ) ];
+
+			if ( call.shape == call_shape::THIS_CTOR || call.count ) {
+
+				sink_put ( sink, L" : " );
+				sink_put ( sink, call.shape == call_shape::THIS_CTOR ? L"this" : L"base", syntax::KEYWORD, call.target );
+				sink_put ( sink, L"(" );
+				print_arguments ( *body, sink, call, 0, call.count );
+				sink_put ( sink, L")" );
+
+			}
+
+		}
+
 		return;
 
 	}
@@ -344,7 +416,12 @@ void decompiler::managed::print_method_header ( const method_state& state, text_
 
 	print_type ( state, sink, state.result );
 	sink_put ( sink, L" " );
-	loader::clr::put_utf8 ( text, name );
+
+	if ( address && state.names && state.names->user_label ( address, user, 200 ) )
+		text.add ( user );
+	else
+		loader::clr::put_utf8 ( text, name );
+
 	sink_put ( sink, text.text ( ), syntax::FUNCTION, address );
 	text.clear ( );
 	declared_generics ( source, 0x06000000u | static_cast < uint32_t > ( method + 1 ), 0, text );
@@ -353,6 +430,7 @@ void decompiler::managed::print_method_header ( const method_state& state, text_
 		sink_put ( sink, text.text ( ), syntax::TYPE );
 
 	print_params ( state, sink, method );
+	print_constraints ( state, sink, 0x06000000u | static_cast < uint32_t > ( method + 1 ) );
 
 }
 
@@ -399,6 +477,8 @@ void decompiler::managed::print_type_header ( const method_state& state, text_si
 		listed++;
 
 	}
+
+	print_constraints ( state, sink, 0x02000000u | row );
 
 }
 

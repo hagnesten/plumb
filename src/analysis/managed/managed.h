@@ -59,4 +59,10 @@ namespace analysis {
 
 	bool managed_build ( database& db, const loader::binary& source, double started );
 
+	void managed_maps ( database& db, const loader::binary& source );
+
+	bool managed_mixed ( database& db, const loader::binary& source, double started );
+
+	bool managed_scan ( database& db, const loader::binary& source, double started );
+
 }
