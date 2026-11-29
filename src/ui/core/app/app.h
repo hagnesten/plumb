@@ -3,6 +3,7 @@
 #include "render/gpu/gpu.h"
 #include "render/canvas/canvas.h"
 #include "loader/binary/binary.h"
+#include "loader/dwarf/model/model.h"
 #include "analysis/database/database.h"
 #include "analysis/signatures/signatures.h"
 #include "decompiler/output/output.h"
@@ -939,6 +940,12 @@ namespace ui {
 
 		int32_t import_names ( const wchar_t* path );
 
+		void load_debug_info ( );
+
+		const wchar_t* debug_prototype ( uint64_t function ) const;
+
+		bool source_line ( uint64_t address, base::writer& out ) const;
+
 		bool write_beside ( const wchar_t* suffix, const base::list < wchar_t >& text, base::writer& target );
 
 		void build_calls ( uint64_t function );
@@ -1254,6 +1261,8 @@ namespace ui {
 		base::list < user_name > number_forms;
 		base::list < user_name > code_numbers;
 		base::list < user_name > prototypes;
+		base::list < user_name > debug_prototypes;
+		loader::dwarf::result debug_info;
 		base::list < local_entry > locals;
 		base::list < user_struct > structs;
 		base::list < base::list < char > > undo_stack;

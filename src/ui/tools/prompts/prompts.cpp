@@ -193,6 +193,9 @@ const wchar_t* ui::app::prototype_for ( uint64_t function ) const {
 	if ( declared && declared [ 0 ] )
 		return declared;
 
+	if ( const wchar_t* debug = debug_prototypes.empty ( ) ? nullptr : debug_prototype ( function ) )
+		return debug;
+
 	int32_t import = -1;
 
 	for ( int32_t i = 0; i < file.imports.count ( ) && import < 0; i++ ) {

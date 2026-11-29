@@ -1150,6 +1150,8 @@ bool ui::app::open_file ( const wchar_t* path ) {
 	else if ( file.arch == loader::machine::ARM64 )
 		log ( log_kind::INFO, L"ARM64 code is disassembled and analyzed. The decompiler doesn't handle ARM64 yet." );
 
+	load_debug_info ( );
+
 	if ( file.entry )
 		go ( file.entry, false );
 	else
@@ -1199,6 +1201,8 @@ void ui::app::close_file ( ) {
 	analysis_applied = false;
 	analysis_done = 0;
 	file.close ( );
+	debug_info.clear ( );
+	debug_prototypes.clear ( );
 	items.clear ( );
 	names.clear ( );
 	string_addresses.clear ( );

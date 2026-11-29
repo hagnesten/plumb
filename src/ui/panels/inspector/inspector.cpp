@@ -322,6 +322,11 @@ void ui::app::draw_inspector ( math::rect area, float inner ) {
 
 	}
 
+	text.clear ( );
+
+	if ( source_line ( now->cursor_address, text ) )
+		pair ( L"Source", text.text ( ), render::font::MONO, ink ( tone::STRING ) );
+
 	int32_t index = showing == view::LISTING ? item_at ( now->cursor_row ) : -1;
 
 	if ( index >= 0 ) {
