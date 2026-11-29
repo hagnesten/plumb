@@ -29,6 +29,7 @@ namespace loader {
 		uint64_t size = 0;
 		uint32_t link = 0;
 		uint32_t info = 0;
+		uint64_t alignment = 0;
 		uint64_t entry_size = 0;
 
 	};

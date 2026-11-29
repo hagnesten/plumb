@@ -222,6 +222,9 @@ bool loader::binary::parse_elf ( ) {
 
 	base = lowest == ~0ull ? 0 : lowest;
 
+	if ( elf_type == 1 )
+		base = 0x10000;
+
 	section& head = sections.emplace ( );
 
 	head.name [ 0 ] = L'E';
@@ -250,7 +253,31 @@ bool loader::binary::parse_elf ( ) {
 		h.size = r.wide ? r.u64 ( at + 32 ) : r.u32 ( at + 20 );
 		h.link = r.u32 ( at + ( r.wide ? 40 : 24 ) );
 		h.info = r.u32 ( at + ( r.wide ? 44 : 28 ) );
+		h.alignment = r.wide ? r.u64 ( at + 48 ) : r.u32 ( at + 32 );
 		h.entry_size = r.wide ? r.u64 ( at + 56 ) : r.u32 ( at + 36 );
+
+	}
+
+	uint64_t relocatable_end = 0;
+
+	if ( elf_type == 1 ) {
+
+		uint64_t cursor = base + 0x1000;
+
+		for ( elf_section_header& h : shdrs ) {
+
+			if ( !( h.flags & 2 ) || h.type == 0 || !h.size )
+				continue;
+
+			uint64_t align = h.alignment > 1 && h.alignment <= 0x10000 ? h.alignment : 1;
+
+			cursor = ( cursor + align - 1 ) & ~( align - 1 );
+			h.address = cursor;
+			cursor += h.size;
+
+		}
+
+		relocatable_end = ( cursor + 15 ) & ~15ull;
 
 	}
 
@@ -495,6 +522,179 @@ bool loader::binary::parse_elf ( ) {
 
 	};
 
+	base::list < base::text > extern_names;
+	base::list < uint64_t > extern_slots;
+
+	if ( elf_type == 1 && !r.big ) {
+
+		uint8_t* bytes = const_cast < uint8_t* > ( data );
+
+		auto extern_slot = [ & ] ( const wchar_t* name ) {
+
+			for ( int32_t i = 0; i < extern_names.count ( ); i++ ) {
+
+				if ( base::same_text ( extern_names [ static_cast < size_t > ( i ) ].get ( ), name ) )
+					return extern_slots [ static_cast < size_t > ( i ) ];
+
+			}
+
+			uint64_t slot = relocatable_end + static_cast < uint64_t > ( extern_names.count ( ) ) * 8;
+
+			extern_names.push ( base::text ( name ) );
+			extern_slots.push ( slot );
+
+			return slot;
+
+		};
+
+		auto put32 = [ & ] ( uint64_t at, uint64_t value ) {
+
+			if ( at + 4 <= size )
+				for ( int32_t i = 0; i < 4; i++ )
+					bytes [ at + static_cast < uint64_t > ( i ) ] = static_cast < uint8_t > ( value >> ( i * 8 ) );
+
+		};
+
+		auto put64 = [ & ] ( uint64_t at, uint64_t value ) {
+
+			if ( at + 8 <= size )
+				for ( int32_t i = 0; i < 8; i++ )
+					bytes [ at + static_cast < uint64_t > ( i ) ] = static_cast < uint8_t > ( value >> ( i * 8 ) );
+
+		};
+
+		for ( const elf_section_header& relocations : shdrs ) {
+
+			if ( ( relocations.type != 4 && relocations.type != 9 ) || relocations.info >= static_cast < uint32_t > ( shdrs.count ( ) ) || relocations.link >= static_cast < uint32_t > ( shdrs.count ( ) ) )
+				continue;
+
+			const elf_section_header& target = shdrs [ relocations.info ];
+			const elf_section_header& symbols = shdrs [ relocations.link ];
+
+			if ( !( target.flags & 2 ) || !target.address || target.type == 8 )
+				continue;
+
+			uint64_t strings = symbols.link < static_cast < uint32_t > ( shdrs.count ( ) ) ? shdrs [ symbols.link ].offset : 0;
+			uint64_t strings_size = symbols.link < static_cast < uint32_t > ( shdrs.count ( ) ) ? shdrs [ symbols.link ].size : 0;
+			bool with_addend = relocations.type == 4;
+			uint64_t step = relocations.entry_size ? relocations.entry_size : ( r.wide ? ( with_addend ? 24 : 16 ) : ( with_addend ? 12 : 8 ) );
+
+			for ( uint64_t at = relocations.offset; at + step <= relocations.offset + relocations.size && at + step <= size; at += step ) {
+
+				uint64_t where = r.word ( at );
+				uint64_t info = r.word ( at + ( r.wide ? 8 : 4 ) );
+				uint64_t symbol_index = r.wide ? info >> 32 : info >> 8;
+				uint32_t relocation = static_cast < uint32_t > ( r.wide ? info & 0xFFFFFFFFull : info & 0xFF );
+
+				if ( where >= target.size )
+					continue;
+
+				uint64_t file_at = target.offset + where;
+				uint64_t place = target.address + where;
+				int64_t addend = 0;
+
+				if ( with_addend )
+					addend = r.wide ? static_cast < int64_t > ( r.u64 ( at + 16 ) ) : static_cast < int32_t > ( r.u32 ( at + 8 ) );
+				else if ( file_at + 4 <= size )
+					addend = static_cast < int32_t > ( r.u32 ( file_at ) );
+
+				uint64_t value = 0;
+
+				if ( symbol_index ) {
+
+					elf_symbol sym;
+
+					if ( !read_symbol ( symbols, symbol_index, sym ) )
+						continue;
+
+					if ( sym.index == 0 ) {
+
+						wchar_t text [ 256 ];
+
+						if ( !copy_name ( strings, strings_size, sym.name, text, 256 ) )
+							continue;
+
+						value = extern_slot ( text );
+
+					} else if ( sym.index < shdrs.count ( ) )
+						value = shdrs [ sym.index ].address + sym.value;
+					else if ( sym.index == 0xFFF1 )
+						value = sym.value;
+
+				}
+
+				uint64_t absolute = value + static_cast < uint64_t > ( addend );
+				uint64_t relative = absolute - place;
+
+				if ( elf_machine == 62 ) {
+
+					if ( relocation == 1 )
+						put64 ( file_at, absolute );
+					else if ( relocation == 2 || relocation == 4 || relocation == 9 || relocation == 41 || relocation == 42 )
+						put32 ( file_at, relative );
+					else if ( relocation == 10 || relocation == 11 )
+						put32 ( file_at, absolute );
+					else if ( relocation == 24 )
+						put64 ( file_at, relative );
+
+				} else if ( elf_machine == 3 ) {
+
+					if ( relocation == 1 )
+						put32 ( file_at, absolute );
+					else if ( relocation == 2 || relocation == 4 )
+						put32 ( file_at, relative );
+
+				} else if ( elf_machine == 183 && file_at + 4 <= size ) {
+
+					uint32_t word = r.u32 ( file_at );
+					uint64_t low = absolute & 0xFFF;
+
+					if ( relocation == 257 )
+						put64 ( file_at, absolute );
+					else if ( relocation == 258 )
+						put32 ( file_at, absolute );
+					else if ( relocation == 261 )
+						put32 ( file_at, relative );
+					else if ( relocation == 282 || relocation == 283 )
+						put32 ( file_at, ( word & 0xFC000000u ) | static_cast < uint32_t > ( ( relative >> 2 ) & 0x3FFFFFF ) );
+					else if ( relocation == 275 ) {
+
+						uint64_t pages = ( ( absolute & ~0xFFFull ) - ( place & ~0xFFFull ) ) >> 12;
+
+						put32 ( file_at, ( word & 0x9F00001Fu ) | static_cast < uint32_t > ( ( pages & 3 ) << 29 ) | static_cast < uint32_t > ( ( ( pages >> 2 ) & 0x7FFFF ) << 5 ) );
+
+					} else if ( relocation == 277 || relocation == 278 || relocation == 284 || relocation == 285 || relocation == 286 || relocation == 299 ) {
+
+						int32_t shift = relocation == 284 ? 1 : ( relocation == 285 ? 2 : ( relocation == 286 ? 3 : ( relocation == 299 ? 4 : 0 ) ) );
+
+						put32 ( file_at, ( word & 0xFFC003FFu ) | static_cast < uint32_t > ( ( ( low >> shift ) & 0xFFF ) << 10 ) );
+
+					}
+
+				}
+
+			}
+
+		}
+
+		if ( !extern_names.empty ( ) ) {
+
+			section& item = sections.emplace ( );
+			const wchar_t* label = L"extern";
+
+			for ( int32_t k = 0; label [ k ]; k++ )
+				item.name [ k ] = label [ k ];
+
+			item.address = relocatable_end;
+			item.size = static_cast < uint64_t > ( extern_names.count ( ) ) * 8;
+			item.raw = 0;
+			item.read = true;
+			item.type = kind::EMPTY;
+
+		}
+
+	}
+
 	base::list < base::list < import > > by_module;
 	base::list < base::text > module_names;
 
@@ -516,6 +716,16 @@ bool loader::binary::parse_elf ( ) {
 
 	for ( const base::text& item : needed )
 		module_index ( item.get ( ) );
+
+	for ( int32_t i = 0; i < extern_names.count ( ); i++ ) {
+
+		int32_t owner = module_index ( L"(external)" );
+		import& made = by_module [ static_cast < size_t > ( owner ) ].emplace ( );
+
+		made.name.set ( extern_names [ static_cast < size_t > ( i ) ].get ( ) );
+		made.slot = extern_slots [ static_cast < size_t > ( i ) ];
+
+	}
 
 	for ( int32_t i = 0; i < shdrs.count ( ); i++ ) {
 
@@ -693,7 +903,17 @@ bool loader::binary::parse_elf ( ) {
 
 			elf_symbol sym;
 
-			if ( !read_symbol ( table, k, sym ) || !sym.index || sym.index >= 0xFF00 || !sym.value )
+			if ( !read_symbol ( table, k, sym ) || !sym.index || sym.index >= 0xFF00 )
+				continue;
+
+			if ( elf_type == 1 ) {
+
+				if ( sym.index >= shdrs.count ( ) || !shdrs [ sym.index ].address || !( shdrs [ sym.index ].flags & 2 ) )
+					continue;
+
+				sym.value += shdrs [ sym.index ].address;
+
+			} else if ( !sym.value )
 				continue;
 
 			uint8_t symbol_type = sym.info & 15;
