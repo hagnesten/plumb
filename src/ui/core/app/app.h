@@ -350,7 +350,7 @@ namespace ui {
 		int32_t ref = -1;
 		line_kind kind = line_kind::BLANK;
 		uint8_t stride = 8;
-		uint8_t section = 0;
+		uint16_t section = 0;
 		bool function = false;
 
 	};

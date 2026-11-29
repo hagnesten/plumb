@@ -2,6 +2,11 @@
 #include "loader/golang/golang.h"
 #include "loader/elf/elf.h"
 #include "loader/macho/macho.h"
+#include "loader/wasm/wasm.h"
+#include "loader/dex/dex.h"
+#include "loader/clr/image/image.h"
+#include "loader/jvm/image/image.h"
+#include "loader/hex/hex.h"
 #include "platform/files/files.h"
 
 const wchar_t* loader::directory_names [ 16 ] = { L"Export", L"Import", L"Resource", L"Exception", L"Security", L"Base relocation", L"Debug", L"Architecture", L"Global pointer", L"TLS", L"Load config", L"Bound import", L"IAT", L"Delay import", L"CLR runtime", L"Reserved" };
@@ -115,6 +120,21 @@ const wchar_t* loader::binary::machine_name ( ) const {
 		case machine::MIPS:
 			return wide ( ) ? L"MIPS64" : L"MIPS32";
 
+		case machine::DALVIK:
+			return L"Dalvik";
+
+		case machine::WASM:
+			return L"WebAssembly";
+
+		case machine::CIL:
+			return L"CIL";
+
+		case machine::JVM:
+			return L"JVM";
+
+		case machine::PPC:
+			return wide ( ) ? L"PowerPC 64" : L"PowerPC";
+
 		default:
 
 			if ( type == format::MACHO32 || type == format::MACHO64 )
@@ -151,6 +171,24 @@ const wchar_t* loader::binary::format_name ( ) const {
 		case format::MACHO64:
 			return L"Mach-O 64";
 
+		case format::DEX:
+			return L"DEX";
+
+		case format::WASM:
+			return L"WebAssembly";
+
+		case format::JAVA_CLASS:
+			return L"Java class";
+
+		case format::JAVA_ARCHIVE:
+			return L"Java archive";
+
+		case format::INTEL_HEX:
+			return L"Intel HEX";
+
+		case format::SREC:
+			return L"Motorola S-record";
+
 		default:
 			return L"None";
 
@@ -167,6 +205,10 @@ void loader::binary::note ( const wchar_t* text ) {
 void loader::binary::close ( ) {
 
 	platform::unmap_file ( region );
+	wasm_release ( *this );
+	dex_release ( *this );
+	clr::release ( *this );
+	jvm::release ( *this );
 
 	*this = binary ( );
 
@@ -221,7 +263,7 @@ bool loader::binary::open ( const wchar_t* file_path, base::writer& problem ) {
 
 	name.set ( tail );
 
-	if ( !parse_pe ( ) && !parse_elf ( ) && !macho_parse ( *this ) ) {
+	if ( !parse_pe ( ) && !parse_elf ( ) && !jvm::parse ( *this ) && !macho_parse ( *this ) && !wasm_parse ( *this ) && !dex_parse ( *this ) && !hex_parse ( *this ) ) {
 
 		sections.clear ( );
 		labels.clear ( );
@@ -251,7 +293,11 @@ bool loader::binary::open ( const wchar_t* file_path, base::writer& problem ) {
 	} else
 		read_go_symbols ( *this );
 
-	scan_strings ( );
+	if ( type != format::DEX )
+		scan_strings ( );
+
+	clr::add_strings ( *this );
+	jvm::add_strings ( *this );
 
 	return true;
 
@@ -297,7 +343,7 @@ bool loader::binary::rva_offset ( uint32_t rva, uint64_t& result ) const {
 
 bool loader::binary::offset_of ( uint64_t address, uint64_t& result ) const {
 
-	if ( type == format::RAW ) {
+	if ( type == format::RAW || type == format::DEX || type == format::WASM ) {
 
 		result = address;
 
@@ -305,7 +351,15 @@ bool loader::binary::offset_of ( uint64_t address, uint64_t& result ) const {
 
 	}
 
-	if ( type == format::ELF32 || type == format::ELF64 || type == format::MACHO32 || type == format::MACHO64 ) {
+	if ( type == format::JAVA_CLASS || type == format::JAVA_ARCHIVE ) {
+
+		result = address - base;
+
+		return address >= base && result < size;
+
+	}
+
+	if ( type == format::ELF32 || type == format::ELF64 || type == format::MACHO32 || type == format::MACHO64 || type == format::INTEL_HEX || type == format::SREC ) {
 
 		for ( const section& item : sections ) {
 
@@ -332,6 +386,14 @@ bool loader::binary::offset_of ( uint64_t address, uint64_t& result ) const {
 
 bool loader::binary::address_of ( uint64_t offset, uint64_t& result ) const {
 
+	if ( type == format::JAVA_CLASS || type == format::JAVA_ARCHIVE ) {
+
+		result = base + offset;
+
+		return offset < size;
+
+	}
+
 	for ( const section& item : sections ) {
 
 		if ( offset >= item.offset && offset < item.offset + item.raw ) {
@@ -349,6 +411,29 @@ bool loader::binary::address_of ( uint64_t offset, uint64_t& result ) const {
 }
 
 int32_t loader::binary::section_at ( uint64_t address ) const {
+
+	if ( type == format::JAVA_CLASS || type == format::JAVA_ARCHIVE ) {
+
+		int32_t low = 0;
+		int32_t high = sections.count ( ) - 1;
+
+		while ( low <= high ) {
+
+			int32_t middle = ( low + high ) / 2;
+			const section& item = sections [ static_cast < size_t > ( middle ) ];
+
+			if ( address < item.address )
+				high = middle - 1;
+			else if ( address >= item.address + base::max ( item.size, item.raw ) )
+				low = middle + 1;
+			else
+				return middle;
+
+		}
+
+		return -1;
+
+	}
 
 	for ( int32_t i = 0; i < sections.count ( ); i++ ) {
 
@@ -569,6 +654,7 @@ bool loader::binary::parse_pe ( ) {
 	read_exports ( );
 	read_tls ( );
 	read_debug ( );
+	clr::attach ( *this );
 
 	for ( const exported& item : exports ) {
 

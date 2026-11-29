@@ -1,5 +1,7 @@
 #include "analysis/database/database.h"
 #include "analysis/machine/machine.h"
+#include "analysis/bytecode/bytecode.h"
+#include "analysis/managed/managed.h"
 #include "base/strings/strings.h"
 #include "x86/decoder/decoder.h"
 #include "arm64/decoder/decoder.h"
@@ -65,6 +67,7 @@ void analysis::database::clear ( ) {
 	tables.clear ( );
 	names.clear ( );
 	stops.clear ( );
+	bytecode_release ( *this );
 	file = nullptr;
 	arm = false;
 	cpu = isa::X86;
@@ -82,6 +85,29 @@ void analysis::database::clear ( ) {
 }
 
 int32_t analysis::database::map_of ( uint64_t address ) const {
+
+	if ( cpu == isa::JVM ) {
+
+		int32_t low = 0;
+		int32_t high = maps.count ( ) - 1;
+
+		while ( low <= high ) {
+
+			int32_t middle = ( low + high ) / 2;
+			const code_map& map = maps [ static_cast < size_t > ( middle ) ];
+
+			if ( address < map.start )
+				high = middle - 1;
+			else if ( address >= map.start + map.size )
+				low = middle + 1;
+			else
+				return middle;
+
+		}
+
+		return -1;
+
+	}
 
 	for ( int32_t i = 0; i < maps.count ( ); i++ ) {
 
@@ -468,7 +494,19 @@ bool analysis::database::decode_arm ( uint64_t address, arm64::instruction& out 
 
 bool analysis::database::risc ( ) const {
 
-	return cpu == isa::ARM32 || cpu == isa::RISCV || cpu == isa::MIPS;
+	return cpu == isa::ARM32 || cpu == isa::RISCV || cpu == isa::MIPS || cpu == isa::PPC || bytecode ( );
+
+}
+
+bool analysis::database::bytecode ( ) const {
+
+	return cpu == isa::DALVIK || cpu == isa::WASM;
+
+}
+
+bool analysis::database::managed ( ) const {
+
+	return cpu == isa::CIL || cpu == isa::JVM;
 
 }
 
@@ -476,6 +514,9 @@ bool analysis::database::flow_at ( uint64_t address, flow_step& out ) const {
 
 	out = flow_step ( );
 	out.site = address;
+
+	if ( managed ( ) )
+		return managed_flow ( *this, address, out );
 
 	if ( risc ( ) )
 		return machine_flow ( *this, address, out );

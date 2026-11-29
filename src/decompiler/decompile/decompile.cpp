@@ -16,9 +16,14 @@ bool decompiler::decompile ( const analysis::database& db, uint64_t function, na
 	out.aliases.clear ( );
 	out.function = function;
 
-	if ( db.arm || db.risc ( ) ) {
+	bool arm64 = db.arm && db.cpu == analysis::isa::ARM64;
 
-		const wchar_t* message = db.cpu == analysis::isa::ARM32 ? L"// The decompiler doesn't handle 32-bit ARM yet." : ( db.cpu == analysis::isa::RISCV ? L"// The decompiler doesn't handle RISC-V yet." : ( db.cpu == analysis::isa::MIPS ? L"// The decompiler doesn't handle MIPS yet." : L"// The decompiler doesn't handle ARM64 yet." ) );
+	if ( ( db.arm || db.risc ( ) || db.managed ( ) ) && !arm64 ) {
+
+		const wchar_t* message = db.cpu == analysis::isa::ARM32 ? L"// The decompiler doesn't handle 32-bit ARM yet." : ( db.cpu == analysis::isa::RISCV ? L"// The decompiler doesn't handle RISC-V yet." : L"// The decompiler doesn't handle MIPS yet." );
+		message = db.cpu == analysis::isa::PPC ? L"// The decompiler doesn't handle PowerPC yet." : message;
+		message = db.bytecode ( ) ? ( db.cpu == analysis::isa::WASM ? L"// The decompiler doesn't handle WebAssembly yet." : L"// The decompiler doesn't handle Dalvik bytecode yet." ) : message;
+		message = db.managed ( ) ? ( db.cpu == analysis::isa::CIL ? L"// The decompiler doesn't handle .NET CIL yet." : L"// The decompiler doesn't handle JVM bytecode yet." ) : message;
 		span note;
 		line row;
 
@@ -47,13 +52,14 @@ bool decompiler::decompile ( const analysis::database& db, uint64_t function, na
 	b->file = db.file;
 	b->names = &names;
 	b->out = &out;
-	b->long_mode = db.long_mode;
-	b->system_v = db.long_mode && db.file && db.file->system_v ( );
+	b->long_mode = db.long_mode || arm64;
+	b->system_v = b->long_mode && db.file && db.file->system_v ( );
+	b->arm64 = arm64;
 	b->function = function;
 
 	use_abi ( b->system_v );
 
-	bool ok = b->lift ( );
+	bool ok = arm64 ? b->lift_arm64 ( ) : b->lift ( );
 
 	if ( ok ) {
 

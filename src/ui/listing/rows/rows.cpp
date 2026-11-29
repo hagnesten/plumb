@@ -7,6 +7,7 @@
 #include "ui/listing/machine/machine.h"
 #include "analysis/arm64/arm64.h"
 #include "analysis/machine/machine.h"
+#include "ui/listing/managed/managed.h"
 #include "debugger/core/log/log.h"
 #include "debugger/traps/breakpoints/breakpoints.h"
 #include "debugger/traps/conditions/conditions.h"
@@ -127,6 +128,9 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 			else if ( info.flags & analysis::FROM_TLS )
 				meta.add ( L", TLS callback" );
 
+			if ( db->managed ( ) )
+				managed_summary ( *this, info.start, meta );
+
 			out.put_at ( base::max ( cols.operands, out.length + 3 ), meta.text ( ), tone::INK_FAINT );
 
 			break;
@@ -239,6 +243,13 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 
 							}
 
+						} else if ( db->managed ( ) ) {
+
+							analysis::managed_ins from_managed;
+
+							if ( analysis::managed_decode ( *db, source, from_managed ) )
+								refs.add ( from_managed.name ( ) ).add ( L" " );
+
 						}
 
 						refs.add ( L"at +" ).hex ( source - db->functions [ static_cast < size_t > ( from_function ) ].start );
@@ -338,6 +349,86 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 
 			}
 
+			if ( db->managed ( ) ) {
+
+				analysis::managed_ins ins;
+
+				if ( !analysis::managed_decode ( *db, address, ins ) )
+					break;
+
+				out.instruction = true;
+
+				if ( !patches.empty ( ) && out.count && is_patched ( address, static_cast < int32_t > ( ins.length ) ) )
+					out.runs [ 0 ].color = tone::WARNING;
+
+				if ( cols.bytes && mapped ) {
+
+					base::writer bytes;
+					uint32_t shown = base::min ( ins.length, 7u );
+
+					for ( uint32_t b = 0; b < shown; b++ ) {
+
+						if ( b )
+							bytes.add ( L' ' );
+
+						bytes.hex ( file.byte ( offset_at + b ), 2 );
+
+					}
+
+					if ( shown < ins.length )
+						bytes.add ( L'+' );
+
+					out.put_at ( cols.digits + 2, bytes.text ( ), tone::BYTES );
+
+				}
+
+				token_line line;
+
+				line.owner = this;
+				line.db = db;
+				format_managed ( ins, line, this );
+
+				int32_t split = line.operand_start < 0 ? line.length : line.operand_start;
+				int32_t operand_column = cols.operands;
+
+				for ( int32_t r = 0; r < line.count; r++ ) {
+
+					const token_run& run = line.runs [ r ];
+					wchar_t piece [ 400 ];
+					int32_t length = base::min ( run.length, 399 );
+
+					for ( int32_t i = 0; i < length; i++ )
+						piece [ i ] = line.text [ run.start + i ];
+
+					piece [ length ] = 0;
+
+					if ( run.start < split ) {
+
+						out.put_at ( cols.mnemonic + run.start, piece, run.color == tone::MNEMONIC ? managed_tone ( ins ) : run.color, run.target );
+						operand_column = base::max ( cols.operands + 4, out.length + 1 );
+
+					} else
+						out.put_at ( operand_column + run.start - split, piece, run.color, run.target );
+
+				}
+
+				const wchar_t* note = user_text ( comments, address );
+				base::writer annotation;
+				tone note_tone = tone::COMMENT;
+				uint64_t note_target = 0;
+
+				if ( note )
+					annotation.add ( L"; " ).add ( note );
+				else
+					managed_note ( *this, ins, annotation, note_tone, note_target );
+
+				if ( annotation.size ( ) )
+					put_note ( annotation.text ( ), note_tone, note_target );
+
+				break;
+
+			}
+
 			if ( db->risc ( ) ) {
 
 				analysis::machine_ins ins;
@@ -354,7 +445,7 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 
 					base::writer bytes;
 
-					for ( int32_t b = 0; b < ins.length; b++ ) {
+					for ( int32_t b = 0; b < static_cast < int32_t > ( ins.length ) && b < 7; b++ ) {
 
 						if ( b )
 							bytes.add ( L' ' );
@@ -1140,6 +1231,11 @@ uint64_t ui::app::reference_subject ( ) const {
 			return target;
 
 	}
+
+	analysis::managed_ins managed_ins;
+
+	if ( db->managed ( ) && db->is_start ( address ) && analysis::managed_decode ( *db, address, managed_ins ) && managed_ins.direct )
+		return managed_ins.target;
 
 	analysis::machine_ins machine_ins;
 	analysis::machine_effect machine_fx;

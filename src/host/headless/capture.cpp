@@ -12,7 +12,12 @@
 #include "riscv/printer/printer.h"
 #include "mips/decoder/decoder.h"
 #include "mips/printer/printer.h"
+#include "ppc/decoder/decoder.h"
+#include "ppc/printer/printer.h"
 #include "host/self_test/self_test.h"
+#include "host/remote_test/remote_test.h"
+#include "host/listings/listings.h"
+#include "host/bytecode/bytecode.h"
 #include "analysis/database/database.h"
 #include "base/files/files.h"
 #include "base/clock/clock.h"
@@ -233,10 +238,11 @@ bool host::disasm_mode ( ) {
 	char utf8 [ 600 ];
 	wchar_t text [ 300 ];
 	uint8_t arm_it = 0;
+	bool managed = managed_listing ( file, out, decoded, bad, bytes ) || bytecode_listing ( file, out, decoded, bad, bytes );
 
 	for ( const loader::section& item : file.sections ) {
 
-		if ( item.type != loader::kind::CODE || !item.raw )
+		if ( item.type != loader::kind::CODE || !item.raw || managed )
 			continue;
 
 		const uint8_t* code = file.data + item.offset;
@@ -252,7 +258,7 @@ bool host::disasm_mode ( ) {
 
 			line.hex ( address ).add ( L"|" );
 
-			if ( file.arch == loader::machine::RISCV || file.arch == loader::machine::MIPS ) {
+			if ( file.arch == loader::machine::RISCV || file.arch == loader::machine::MIPS || file.arch == loader::machine::PPC ) {
 
 				bool ok = false;
 				uint32_t step = 4;
@@ -270,6 +276,18 @@ bool host::disasm_mode ( ) {
 
 					} else
 						step = 2;
+
+				} else if ( file.arch == loader::machine::PPC ) {
+
+					ppc::instruction word;
+					ppc::variant mode;
+
+					mode.wide = file.wide ( );
+					mode.big = file.big_endian ( );
+					ok = ppc::decode ( code + at, static_cast < size_t > ( size - at ), address, word, mode );
+
+					if ( ok )
+						ppc::format_text ( word, text, 300 );
 
 				} else {
 
@@ -909,8 +927,31 @@ bool host::runtime_keys_mode ( ) {
 		while ( path [ length ] )
 			length++;
 
-		if ( length < 5 || path [ length - 4 ] != L'.' || ( base::fold_case ( path [ length - 3 ] ) != L'e' && base::fold_case ( path [ length - 3 ] ) != L'd' ) )
+		bool elf = length > 4 && base::same_text ( path + length - 4, L".elf" );
+
+		if ( !elf && ( length < 5 || path [ length - 4 ] != L'.' || ( base::fold_case ( path [ length - 3 ] ) != L'e' && base::fold_case ( path [ length - 3 ] ) != L'd' ) ) )
 			continue;
+
+		base::writer keyed;
+
+		keyed.add ( path );
+
+		if ( elf ) {
+
+			base::writer stripped;
+
+			for ( int32_t k = 0; k < length - 4; k++ )
+				stripped.add ( path [ k ] );
+
+			stripped.add ( L".stripped" );
+
+			if ( !platform::exists ( stripped.text ( ) ) )
+				continue;
+
+			keyed.clear ( );
+			keyed.add ( stripped.text ( ) );
+
+		}
 
 		ui::app* named = new ui::app ( );
 
@@ -952,7 +993,7 @@ bool host::runtime_keys_mode ( ) {
 		app->analysis_sync = true;
 		app->load_pdb = false;
 
-		if ( !app->open_file ( path ) || !app->db ) {
+		if ( !app->open_file ( keyed.text ( ) ) || !app->db ) {
 
 			delete app;
 
@@ -1057,6 +1098,9 @@ bool host::debug_main ( ) {
 		return true;
 
 	if ( self_test_mode ( ) )
+		return true;
+
+	if ( remote_test_mode ( ) )
 		return true;
 
 	if ( psc_mode ( ) )

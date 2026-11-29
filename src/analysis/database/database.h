@@ -55,8 +55,15 @@ namespace analysis {
 		ARM32,
 		RISCV,
 		MIPS,
+		DALVIK,
+		WASM,
+		CIL,
+		JVM,
+		PPC,
 
 	};
+
+	struct bytecode_state;
 
 	struct function_info {
 
@@ -225,6 +232,10 @@ namespace analysis {
 
 		bool risc ( ) const;
 
+		bool bytecode ( ) const;
+
+		bool managed ( ) const;
+
 		const loader::binary* file = nullptr;
 		bool long_mode = true;
 		bool arm = false;
@@ -250,6 +261,7 @@ namespace analysis {
 		base::list < base::text > class_bases;
 		base::list < virtual_slot > virtuals;
 		base::list < uint64_t > stops;
+		bytecode_state* code_state = nullptr;
 
 	};
 

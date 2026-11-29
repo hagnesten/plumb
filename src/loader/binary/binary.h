@@ -17,6 +17,12 @@ namespace loader {
 		ELF64,
 		MACHO32,
 		MACHO64,
+		DEX,
+		WASM,
+		JAVA_CLASS,
+		JAVA_ARCHIVE,
+		INTEL_HEX,
+		SREC,
 
 	};
 
@@ -29,8 +35,29 @@ namespace loader {
 		ARM64,
 		RISCV,
 		MIPS,
+		DALVIK,
+		WASM,
+		CIL,
+		JVM,
+		PPC,
 
 	};
+
+	struct dex_image;
+
+	struct wasm_image;
+
+	namespace clr {
+
+		class model;
+
+	}
+
+	namespace jvm {
+
+		class model;
+
+	}
 
 	enum class kind : int32_t {
 
@@ -208,6 +235,12 @@ namespace loader {
 		uint64_t global_pointer = 0;
 		uint32_t machine_flags = 0;
 		bool thumb_entry = false;
+		dex_image* dex = nullptr;
+		wasm_image* wasm = nullptr;
+		base::list < uint8_t > owned;
+		clr::model* dotnet = nullptr;
+		jvm::model* java = nullptr;
+		base::list < uint8_t > java_image;
 
 	private:
 

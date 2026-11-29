@@ -3,6 +3,7 @@
 #include "ui/style/icons/icons.h"
 #include "analysis/arm64/arm64.h"
 #include "analysis/machine/machine.h"
+#include "analysis/managed/managed.h"
 
 void ui::app::build_calls ( uint64_t function ) {
 
@@ -79,6 +80,33 @@ void ui::app::build_calls ( uint64_t function ) {
 
 		uint64_t end = db->functions [ static_cast < size_t > ( owner ) ].end;
 		uint64_t at = start;
+
+		while ( at < end && out.count ( ) < limit && db->managed ( ) ) {
+
+			analysis::managed_ins ins;
+
+			if ( !db->is_start ( at ) || !analysis::managed_decode ( *db, at, ins ) ) {
+
+				at++;
+
+				continue;
+
+			}
+
+			at = ins.next ( );
+
+			if ( ins.control != x86::flow::CALL || !ins.direct || ins.target == start || db->function_starting ( ins.target ) < 0 )
+				continue;
+
+			bool seen = false;
+
+			for ( uint64_t item : out )
+				seen = seen || item == ins.target;
+
+			if ( !seen )
+				out.push ( ins.target );
+
+		}
 
 		while ( at < end && out.count ( ) < limit && db->risc ( ) ) {
 

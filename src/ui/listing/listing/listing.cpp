@@ -35,7 +35,7 @@ void ui::app::push_item ( line_kind kind, int32_t section, uint64_t address, uin
 	line_item& item = items.emplace ( );
 
 	item.kind = kind;
-	item.section = static_cast < uint8_t > ( section );
+	item.section = static_cast < uint16_t > ( section );
 	item.address = address;
 	item.size = size;
 	item.stride = stride;
@@ -563,7 +563,7 @@ void ui::app::build_listing ( ) {
 					line_item& label = items.emplace ( );
 
 					label.kind = line_kind::LABEL;
-					label.section = static_cast < uint8_t > ( index );
+					label.section = static_cast < uint16_t > ( index );
 					label.address = at;
 					label.ref = item.ref;
 					label.function = item.kind == 0;
@@ -1858,7 +1858,7 @@ bool ui::app::symbol_name ( uint64_t address, bool code, wchar_t* out, int32_t r
 
 	}
 
-	if ( address == file.base && file.type != loader::format::RAW ) {
+	if ( address == file.base && file.type != loader::format::RAW && file.type != loader::format::JAVA_CLASS && file.type != loader::format::JAVA_ARCHIVE ) {
 
 		base::copy_text ( L"__ImageBase", out, room );
 
@@ -1873,6 +1873,23 @@ bool ui::app::symbol_name ( uint64_t address, bool code, wchar_t* out, int32_t r
 		if ( owner >= 0 ) {
 
 			function_name ( owner, out, room );
+
+			return true;
+
+		}
+
+		if ( db->is_start ( address ) && db->managed ( ) ) {
+
+			int32_t function = db->function_at ( address );
+			uint64_t origin = function >= 0 ? db->functions [ static_cast < size_t > ( function ) ].start : address;
+			base::writer text;
+
+			if ( db->cpu == analysis::isa::CIL )
+				text.add ( L"IL_" ).hex ( address - origin, 4 );
+			else
+				text.add ( L"L" ).number ( static_cast < int64_t > ( address - origin ) );
+
+			base::copy_text ( text.text ( ), out, room );
 
 			return true;
 

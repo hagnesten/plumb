@@ -1,8 +1,10 @@
 #include "ui/listing/machine/machine.h"
 #include "ui/listing/arm64/arm64.h"
+#include "ui/listing/bytecode/bytecode.h"
 #include "arm32/printer/printer.h"
 #include "riscv/printer/printer.h"
 #include "mips/printer/printer.h"
+#include "ppc/printer/printer.h"
 #include "base/strings/strings.h"
 
 bool ui::machine_punctuation ( wchar_t value ) {
@@ -86,6 +88,13 @@ int32_t ui::machine_count ( const analysis::machine_ins& ins ) {
 		case analysis::isa::MIPS:
 			return ins.body.as_mips.count;
 
+		case analysis::isa::PPC:
+			return ins.body.as_ppc.count;
+
+		case analysis::isa::DALVIK:
+		case analysis::isa::WASM:
+			return bytecode_count ( ins );
+
 		default:
 			return 0;
 
@@ -144,6 +153,24 @@ int32_t ui::machine_operand ( const analysis::machine_ins& ins, int32_t index, w
 
 		}
 
+		case analysis::isa::PPC: {
+
+			const ppc::operand& item = ins.body.as_ppc.operands [ index ];
+			ppc::text_line piece = { out, room, 0 };
+
+			label = item.type == ppc::kind::LABEL;
+			target = static_cast < uint64_t > ( item.value );
+			word = item.type == ppc::kind::NAME;
+			ppc::put_operand ( piece, ins.body.as_ppc, item, nullptr, nullptr );
+
+			return piece.length;
+
+		}
+
+		case analysis::isa::DALVIK:
+		case analysis::isa::WASM:
+			return bytecode_operand ( ins, index, out, room, label, word, target );
+
 		default:
 			return 0;
 
@@ -158,7 +185,7 @@ void ui::format_machine ( const analysis::machine_ins& ins, token_line& line, co
 	int32_t length = 0;
 	int32_t count = machine_count ( ins );
 
-	while ( name [ length ] && length < 23 ) {
+	while ( name [ length ] && length < 47 ) {
 
 		text [ length ] = static_cast < wchar_t > ( name [ length ] );
 		length++;
@@ -181,15 +208,37 @@ void ui::format_machine ( const analysis::machine_ins& ins, token_line& line, co
 			line.put ( L", ", 2, x86::token::PUNCT, 0 );
 
 		int32_t size = machine_operand ( ins, i, text, 200, label, word, target );
+		bool bytecode = ins.cpu == analysis::isa::DALVIK || ins.cpu == analysis::isa::WASM;
 
 		if ( label ) {
 
 			wchar_t symbol [ 200 ];
 
+			if ( bytecode && word ) {
+
+				symbol [ 0 ] = L'$';
+
+				if ( owner && owner->symbol_name ( target, true, symbol + 1, 199 ) )
+					line.put ( symbol, base::text_length ( symbol ), x86::token::SYMBOL, target );
+				else
+					line.put ( text, size, x86::token::SYMBOL, target );
+
+				continue;
+
+			}
+
 			if ( owner && owner->symbol_name ( target, ins.control != x86::flow::NONE, symbol, 200 ) )
 				line.put ( symbol, base::text_length ( symbol ), x86::token::SYMBOL, target );
 			else
 				line.put ( text, size, x86::token::ADDRESS, target );
+
+			continue;
+
+		}
+
+		if ( bytecode && target ) {
+
+			line.put ( text, size, x86::token::SYMBOL, target );
 
 			continue;
 
@@ -234,6 +283,9 @@ bool ui::machine_note ( const app& owner, uint64_t address, const analysis::mach
 	analysis::machine_ins replayed;
 	analysis::machine_effect fx;
 	wchar_t name [ 200 ];
+
+	if ( db && db->bytecode ( ) )
+		return bytecode_note ( owner, address, ins, out, color, target );
 
 	if ( !db || !analysis::machine_effect_at ( *db, address, replayed, fx ) )
 		return false;

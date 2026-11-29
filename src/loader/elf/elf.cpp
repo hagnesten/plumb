@@ -69,6 +69,10 @@ loader::machine loader::elf_machine_of ( uint16_t code ) {
 		case 10:
 			return machine::MIPS;
 
+		case 20:
+		case 21:
+			return machine::PPC;
+
 		default:
 			return machine::UNKNOWN;
 
@@ -128,6 +132,10 @@ bool loader::elf_jump_slot ( uint16_t code, uint32_t type ) {
 		case 10:
 			return type == 127;
 
+		case 20:
+		case 21:
+			return type == 21;
+
 		default:
 			return false;
 
@@ -157,6 +165,10 @@ bool loader::elf_data_slot ( uint16_t code, uint32_t type ) {
 		case 8:
 		case 10:
 			return type == 51;
+
+		case 20:
+		case 21:
+			return type == 20;
 
 		default:
 			return false;
@@ -988,6 +1000,45 @@ bool loader::binary::parse_elf ( ) {
 
 	}
 
+	uint64_t descriptors = 0;
+	uint64_t descriptors_end = 0;
+	uint64_t descriptors_offset = 0;
+
+	for ( const section& item : sections ) {
+
+		if ( elf_machine == 21 && item.raw && base::same_text ( item.name, L".opd" ) ) {
+
+			descriptors = item.address;
+			descriptors_end = item.address + item.raw;
+			descriptors_offset = item.offset;
+
+		}
+
+	}
+
+	auto descriptor = [ & ] ( uint64_t address, uint64_t& code, uint64_t& toc ) {
+
+		if ( !descriptors || address < descriptors || address + 16 > descriptors_end )
+			return false;
+
+		uint64_t at = descriptors_offset + ( address - descriptors );
+		uint64_t target = r.u64 ( at );
+
+		if ( !target )
+			return false;
+
+		code = target;
+		toc = r.u64 ( at + 8 );
+
+		return true;
+
+	};
+
+	uint64_t entry_toc = 0;
+
+	if ( descriptor ( entry, entry, entry_toc ) )
+		global_pointer = entry_toc;
+
 	bool named_entry = false;
 
 	for ( int32_t i = 0; i < shdrs.count ( ); i++ ) {
@@ -1002,7 +1053,7 @@ bool loader::binary::parse_elf ( ) {
 		uint64_t step = table.entry_size ? table.entry_size : ( r.wide ? 24 : 16 );
 		uint64_t total = step ? table.size / step : 0;
 		bool dynamic = table.type == 11;
-		bool pointer_named = mips || elf_machine == 243;
+		bool pointer_named = mips || elf_machine == 243 || elf_machine == 20 || elf_machine == 21;
 
 		for ( uint64_t k = 1; k < total; k++ ) {
 
@@ -1015,7 +1066,7 @@ bool loader::binary::parse_elf ( ) {
 
 				wchar_t probe [ 24 ];
 
-				if ( copy_name ( strings, strings_size, sym.name, probe, 24 ) && ( base::same_text ( probe, L"_gp" ) || base::same_text ( probe, L"__global_pointer$" ) ) )
+				if ( copy_name ( strings, strings_size, sym.name, probe, 24 ) && ( base::same_text ( probe, L"_gp" ) || base::same_text ( probe, L"__global_pointer$" ) || base::same_text ( probe, L".TOC." ) || base::same_text ( probe, L"_SDA_BASE_" ) ) )
 					global_pointer = sym.value;
 
 			}
@@ -1062,6 +1113,10 @@ bool loader::binary::parse_elf ( ) {
 				continue;
 
 			uint64_t address = sym.value;
+			uint64_t descriptor_toc = 0;
+
+			if ( symbol_type == 2 )
+				descriptor ( sym.value, address, descriptor_toc );
 
 			if ( elf_machine == 40 && symbol_type == 2 ) {
 
@@ -1109,6 +1164,17 @@ bool loader::binary::parse_elf ( ) {
 				item.address = address;
 
 			}
+
+		}
+
+	}
+
+	if ( elf_machine == 21 && !global_pointer ) {
+
+		for ( const section& item : sections ) {
+
+			if ( base::same_text ( item.name, L".got" ) )
+				global_pointer = item.address + 0x8000;
 
 		}
 

@@ -1,4 +1,6 @@
 #include "analysis/graph/graph.h"
+#include "analysis/bytecode/bytecode.h"
+#include "analysis/managed/managed.h"
 #include "base/sort/sort.h"
 
 int32_t analysis::function_graph::block_at ( uint64_t address ) const {
@@ -68,8 +70,36 @@ bool analysis::build_graph ( const database& db, uint64_t function, function_gra
 	base::list < pending_edge > links;
 	base::list < block > found;
 
+	base::list < uint64_t > cases_found;
+
 	leaders.push ( function );
 	work.push ( function );
+
+	if ( db.bytecode ( ) ) {
+
+		bytecode_entries ( db, function, cases_found );
+
+		for ( uint64_t entry : cases_found ) {
+
+			if ( base::insert_sorted ( leaders, entry ) )
+				work.push ( entry );
+
+		}
+
+	}
+
+	if ( db.managed ( ) ) {
+
+		managed_roots ( db, function, cases_found );
+
+		for ( uint64_t entry : cases_found ) {
+
+			if ( inside ( entry ) && db.is_start ( entry ) && base::insert_sorted ( leaders, entry ) )
+				work.push ( entry );
+
+		}
+
+	}
 
 	auto reach = [ & ] ( uint64_t from, uint64_t target, edge_kind kind, int32_t value ) {
 
@@ -116,6 +146,17 @@ bool analysis::build_graph ( const database& db, uint64_t function, function_gra
 
 					if ( ins.direct && inside ( ins.target ) )
 						reach ( at, ins.target, edge_kind::TAKEN, 0 );
+
+					if ( !ins.direct && db.bytecode ( ) && bytecode_targets ( db, ins.site, cases_found ) ) {
+
+						for ( int32_t k = 0; k < cases_found.count ( ); k++ ) {
+
+							if ( inside ( cases_found [ static_cast < size_t > ( k ) ] ) )
+								reach ( at, cases_found [ static_cast < size_t > ( k ) ], edge_kind::CASE, k );
+
+						}
+
+					}
 
 					if ( inside ( next ) )
 						reach ( at, next, edge_kind::NOT_TAKEN, 0 );
@@ -165,6 +206,24 @@ bool analysis::build_graph ( const database& db, uint64_t function, function_gra
 
 								if ( inside ( target ) )
 									reach ( at, target, edge_kind::CASE, static_cast < int32_t > ( k ) );
+
+							}
+
+						} else if ( db.bytecode ( ) && bytecode_targets ( db, ins.site, cases_found ) ) {
+
+							for ( int32_t k = 0; k < cases_found.count ( ); k++ ) {
+
+								if ( inside ( cases_found [ static_cast < size_t > ( k ) ] ) )
+									reach ( at, cases_found [ static_cast < size_t > ( k ) ], edge_kind::CASE, k );
+
+							}
+
+						} else if ( db.managed ( ) && managed_switch ( db, ins.site, cases_found ) ) {
+
+							for ( int32_t k = 0; k < cases_found.count ( ); k++ ) {
+
+								if ( inside ( cases_found [ static_cast < size_t > ( k ) ] ) )
+									reach ( at, cases_found [ static_cast < size_t > ( k ) ], edge_kind::CASE, k );
 
 							}
 

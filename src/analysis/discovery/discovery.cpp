@@ -1,6 +1,8 @@
 #include "analysis/discovery/discovery.h"
 #include "analysis/arm64/arm64.h"
 #include "analysis/machine/machine.h"
+#include "analysis/bytecode/bytecode.h"
+#include "analysis/managed/managed.h"
 #include "base/sort/sort.h"
 #include "base/clock/clock.h"
 #include "x86/decoder/decoder.h"
@@ -1140,9 +1142,15 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 	file = &source;
 	x86::prepare ( );
 
+	if ( source.arch == loader::machine::DALVIK || source.arch == loader::machine::WASM )
+		return bytecode_build ( *this, source, started );
+
+	if ( source.arch == loader::machine::CIL || source.arch == loader::machine::JVM )
+		return managed_build ( *this, source, started );
+
 	bool arm_file = source.arch == loader::machine::ARM64 && ( source.type == loader::format::PE64 || source.type == loader::format::ELF64 || source.type == loader::format::MACHO64 );
 	bool elf_file = source.type == loader::format::ELF32 || source.type == loader::format::ELF64;
-	bool risc_file = ( source.arch == loader::machine::ARM && ( source.type == loader::format::ELF32 || source.type == loader::format::PE32 ) ) || ( ( source.arch == loader::machine::RISCV || source.arch == loader::machine::MIPS ) && elf_file );
+	bool risc_file = ( source.arch == loader::machine::ARM && ( source.type == loader::format::ELF32 || source.type == loader::format::PE32 ) ) || ( ( source.arch == loader::machine::RISCV || source.arch == loader::machine::MIPS || source.arch == loader::machine::PPC ) && elf_file );
 
 	if ( ( source.type != loader::format::PE32 && source.type != loader::format::PE64 && source.type != loader::format::ELF32 && source.type != loader::format::ELF64 && source.type != loader::format::MACHO32 && source.type != loader::format::MACHO64 ) || ( source.arch != loader::machine::X86 && source.arch != loader::machine::X64 && !arm_file && !risc_file ) ) {
 
@@ -1154,7 +1162,7 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 	long_mode = source.arch == loader::machine::X64 || arm_file || ( risc_file && source.wide ( ) );
 	arm = arm_file;
-	cpu = arm_file ? isa::ARM64 : ( !risc_file ? isa::X86 : ( source.arch == loader::machine::ARM ? isa::ARM32 : ( source.arch == loader::machine::RISCV ? isa::RISCV : isa::MIPS ) ) );
+	cpu = arm_file ? isa::ARM64 : ( !risc_file ? isa::X86 : ( source.arch == loader::machine::ARM ? isa::ARM32 : ( source.arch == loader::machine::RISCV ? isa::RISCV : ( source.arch == loader::machine::PPC ? isa::PPC : isa::MIPS ) ) ) );
 
 	for ( int32_t i = 1; i < source.sections.count ( ); i++ ) {
 
