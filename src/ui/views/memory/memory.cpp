@@ -288,6 +288,69 @@ bool ui::app::memory_key ( uint32_t code ) {
 			set_memory_kind ( memory_kind::TEXT );
 			return true;
 
+		case 'C': {
+
+			if ( memory_struct >= 0 )
+				return true;
+
+			user_struct& made = structs.emplace ( );
+			base::writer label;
+
+			label.add ( L"memory_" ).hex ( memory_base );
+			made.name.set ( label.text ( ) );
+
+			for ( int32_t row = 0; row <= memory_cursor && row < 512; row++ ) {
+
+				uint64_t address = memory_base + static_cast < uint64_t > ( row ) * 8;
+				memory_kind kind = kind_at ( address );
+				int32_t offset = row * 8;
+
+				auto field = [ & ] ( int32_t at, int32_t size, const wchar_t* type ) {
+
+					user_field& item = made.fields.emplace ( );
+					base::writer name;
+
+					name.add ( L"field_" ).hex ( static_cast < uint64_t > ( at ) );
+					item.offset = at;
+					item.size = size;
+					item.name.set ( name.text ( ) );
+					item.type.set ( type );
+
+				};
+
+				if ( kind == memory_kind::INT32 ) {
+
+					field ( offset, 4, L"int" );
+					field ( offset + 4, 4, L"int" );
+
+				} else if ( kind == memory_kind::FLOAT ) {
+
+					field ( offset, 4, L"float" );
+					field ( offset + 4, 4, L"float" );
+
+				} else if ( kind == memory_kind::DOUBLE )
+					field ( offset, 8, L"double" );
+				else if ( kind == memory_kind::POINTER )
+					field ( offset, 8, L"void *" );
+				else if ( kind == memory_kind::TEXT )
+					field ( offset, 8, L"char[8]" );
+				else
+					field ( offset, 8, L"__int64" );
+
+			}
+
+			memory_struct = structs.count ( ) - 1;
+			memory_cursor = 0;
+			memory_scroll = scroller ( );
+			script_touch ( );
+			refresh_filter ( panel::STRUCTS );
+			log ( log_kind::GOOD, base::writer ( ).add ( L"Made the structure " ).add ( made.name.get ( ) ).add ( L" from memory. Rename it and its fields in Structures." ).text ( ) );
+			pending = base::max ( pending, 2 );
+
+			return true;
+
+		}
+
 		case 'O': {
 
 			int32_t count = structs.count ( );
@@ -338,7 +401,7 @@ void ui::app::draw_memory ( math::rect area ) {
 
 		c.text ( L"Memory", render::font::SMALL_STRONG, math::vec2 ( area.x + 14.0f, header.center ( ).y ), ink ( tone::INK_SOFT ) );
 		c.text ( L"Start the program (F9) or attach to a process to read its memory here.", render::font::UI, math::vec2 ( area.center ( ).x, area.y + 90.0f ), ink ( tone::INK_SOFT ), render::align::CENTER );
-		c.text ( L"Rows follow pointers with Enter, Q D F E P T set how a row reads, O lays a structure over the memory, and the scanner below finds values.", render::font::SMALL, math::vec2 ( area.center ( ).x, area.y + 114.0f ), ink ( tone::INK_FAINT ), render::align::CENTER );
+		c.text ( L"Enter follows a pointer, Q D F E P T set how a row reads, C makes a structure from the rows above the cursor, O lays a structure over the memory, and the scanner finds values.", render::font::SMALL, math::vec2 ( area.center ( ).x, area.y + 114.0f ), ink ( tone::INK_FAINT ), render::align::CENTER );
 
 		return;
 
@@ -408,7 +471,7 @@ void ui::app::draw_memory ( math::rect area ) {
 		uint64_t address = memory_row_address ( row, size, field );
 		uint8_t bytes [ 8 ] = { };
 		bool known = debugger::peek ( address, bytes, 8 );
-		memory_kind kind = kind_at ( address );
+		memory_kind kind = field ? memory_kind::HEX : kind_at ( address );
 
 		if ( row == memory_cursor )
 			c.fill ( math::rect ( area.x, y, area.w, row_h ), 0.0f, ink ( tone::SELECT ) );
