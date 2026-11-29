@@ -67,6 +67,30 @@
     <Filter Include="src\platform\keys">
       <UniqueIdentifier>{0D7C3B9E-5A46-4E18-B3F7-9C1E6A4D8B3A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\debugger\ptrace">
+      <UniqueIdentifier>{A3C7E19B-4F2D-4B86-9D15-7E2B8C4A6F01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\x11">
+      <UniqueIdentifier>{C2E84D17-9B3A-4F65-A2D8-5B1E7F3C9D12}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\x11\launch">
+      <UniqueIdentifier>{E5F19A38-2C6D-4E74-B1A9-8D3C6E2F4A23}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\x11\display">
+      <UniqueIdentifier>{F7A2B649-3D8E-4C15-9E6B-1A4D9F5C2B34}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\software">
+      <UniqueIdentifier>{1B4C8D5A-6E9F-4D26-A7C3-2B5E8A1F6C45}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\typeface">
+      <UniqueIdentifier>{3D6E9F1B-7A2C-4E37-B8D4-3C6F9B2A7D56}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\raster">
+      <UniqueIdentifier>{5F8A1C2D-8B3E-4F48-C9E5-4D7A1C3B8E67}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\png">
+      <UniqueIdentifier>{7A1B3E4F-9C5A-4A59-DAF6-5E8B2D4C9F78}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\colors">
       <UniqueIdentifier>{213CA6BF-FBE1-41C2-6BF5-EF3C59759C08}</UniqueIdentifier>
     </Filter>
@@ -768,6 +792,27 @@
     <ClCompile Include="src\platform\desktop\desktop.cpp">
       <Filter>src\platform\desktop</Filter>
     </ClCompile>
+    <ClCompile Include="src\debugger\ptrace\ptrace.cpp">
+      <Filter>src\debugger\ptrace</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\x11\launch\launch.cpp">
+      <Filter>src\host\x11\launch</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\x11\display\display.cpp">
+      <Filter>src\host\x11\display</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\software\software.cpp">
+      <Filter>src\render\software</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\typeface\typeface.cpp">
+      <Filter>src\render\typeface</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\raster\raster.cpp">
+      <Filter>src\render\raster</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\png\png.cpp">
+      <Filter>src\render\png</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\files\files.cpp">
       <Filter>src\base\files</Filter>
     </ClCompile>
@@ -1315,6 +1360,27 @@
     </ClInclude>
     <ClInclude Include="src\platform\keys\keys.h">
       <Filter>src\platform\keys</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\ptrace\ptrace.h">
+      <Filter>src\debugger\ptrace</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\x11\launch\launch.h">
+      <Filter>src\host\x11\launch</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\x11\display\display.h">
+      <Filter>src\host\x11\display</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\software\software.h">
+      <Filter>src\render\software</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\typeface\typeface.h">
+      <Filter>src\render\typeface</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\raster\raster.h">
+      <Filter>src\render\raster</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\png\png.h">
+      <Filter>src\render\png</Filter>
     </ClInclude>
     <ClInclude Include="src\base\colors\colors.h">
       <Filter>src\base\colors</Filter>

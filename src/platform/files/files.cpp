@@ -224,6 +224,46 @@ wchar_t platform::path_separator ( ) {
 
 }
 
+bool platform::list_folder ( const wchar_t* path, base::list < folder_entry >& out ) {
+
+	out.clear ( );
+
+	wchar_t pattern [ 1100 ];
+	int32_t length = 0;
+
+	for ( ; path [ length ] && length < 1090; length++ )
+		pattern [ length ] = path [ length ];
+
+	if ( length && pattern [ length - 1 ] != L'\\' && pattern [ length - 1 ] != L'/' )
+		pattern [ length++ ] = L'\\';
+
+	pattern [ length++ ] = L'*';
+	pattern [ length ] = 0;
+
+	WIN32_FIND_DATAW found = { };
+	HANDLE search = FindFirstFileW ( pattern, &found );
+
+	if ( search == INVALID_HANDLE_VALUE )
+		return false;
+
+	do {
+
+		if ( found.cFileName [ 0 ] == L'.' && ( !found.cFileName [ 1 ] || ( found.cFileName [ 1 ] == L'.' && !found.cFileName [ 2 ] ) ) )
+			continue;
+
+		folder_entry& item = out.emplace ( );
+
+		item.name.set ( found.cFileName );
+		item.folder = ( found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ) != 0;
+
+	} while ( FindNextFileW ( search, &found ) );
+
+	FindClose ( search );
+
+	return true;
+
+}
+
 #elif defined ( __linux__ )
 
 #include "platform/syscalls/syscalls.h"
@@ -517,6 +557,60 @@ int32_t platform::settings_folder ( wchar_t* out, int32_t room ) {
 wchar_t platform::path_separator ( ) {
 
 	return L'/';
+
+}
+
+bool platform::list_folder ( const wchar_t* path, base::list < folder_entry >& out ) {
+
+	out.clear ( );
+
+	char bytes [ 2048 ];
+
+	if ( !path_bytes ( path, bytes, sizeof ( bytes ) ) )
+		return false;
+
+	long handle = call ( OPENAT, HERE, reinterpret_cast < long > ( bytes ), READ_ONLY | 0x10000 | CLOSE_ON_EXEC );
+
+	if ( failed ( handle ) )
+		return false;
+
+	alignas ( 8 ) char entries [ 8192 ];
+
+	while ( true ) {
+
+		long got = call ( LIST, handle, reinterpret_cast < long > ( entries ), sizeof ( entries ) );
+
+		if ( got <= 0 )
+			break;
+
+		for ( long at = 0; at < got; ) {
+
+			uint16_t record = *reinterpret_cast < const uint16_t* > ( entries + at + 16 );
+			uint8_t kind = static_cast < uint8_t > ( entries [ at + 18 ] );
+			const char* name = entries + at + 19;
+
+			at += record;
+
+			if ( name [ 0 ] == '.' && ( !name [ 1 ] || ( name [ 1 ] == '.' && !name [ 2 ] ) ) )
+				continue;
+
+			wchar_t wide [ 512 ];
+
+			if ( base::wide_from_utf8 ( name, -1, wide, 512 ) <= 0 )
+				continue;
+
+			folder_entry& item = out.emplace ( );
+
+			item.name.set ( wide );
+			item.folder = kind == 4;
+
+		}
+
+	}
+
+	call ( CLOSE, handle );
+
+	return true;
 
 }
 

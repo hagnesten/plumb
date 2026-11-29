@@ -180,6 +180,24 @@ namespace base {
 
 		}
 
+		void remove_range ( size_t index, size_t count ) {
+
+			if ( index >= length || !count )
+				return;
+
+			if ( count > length - index )
+				count = length - index;
+
+			for ( size_t i = index + count; i < length; i++ )
+				items [ i - count ] = move ( items [ i ] );
+
+			for ( size_t i = length - count; i < length; i++ )
+				items [ i ].~type ( );
+
+			length -= count;
+
+		}
+
 		void pop ( ) {
 
 			if ( length )

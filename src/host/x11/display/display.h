@@ -1,0 +1,87 @@
+#pragma once
+
+#include "base/list/list.h"
+
+namespace host::x11 {
+
+	enum class event_kind : int32_t {
+
+		NONE,
+		KEY_DOWN,
+		KEY_UP,
+		BUTTON_DOWN,
+		BUTTON_UP,
+		MOTION,
+		ENTER,
+		LEAVE,
+		FOCUS_IN,
+		FOCUS_OUT,
+		EXPOSE,
+		RESIZE,
+		CLOSE,
+
+	};
+
+	struct event {
+
+		event_kind kind = event_kind::NONE;
+		int32_t x = 0;
+		int32_t y = 0;
+		int32_t width = 0;
+		int32_t height = 0;
+		uint32_t detail = 0;
+		uint32_t state = 0;
+		uint32_t keysym = 0;
+
+	};
+
+	struct display {
+
+		int64_t socket = -1;
+		uint32_t id_base = 0;
+		uint32_t id_mask = 0;
+		uint32_t next_id = 1;
+		uint32_t root = 0;
+		uint32_t root_visual = 0;
+		uint8_t root_depth = 24;
+		uint32_t window = 0;
+		uint32_t gc = 0;
+		uint32_t max_request = 65535;
+		uint16_t sequence = 0;
+		uint8_t min_keycode = 8;
+		uint8_t max_keycode = 255;
+		uint8_t syms_per_code = 0;
+		base::list < uint32_t > keysyms;
+		uint32_t wm_protocols = 0;
+		uint32_t wm_delete = 0;
+		uint32_t utf8 = 0;
+		int32_t screen_width = 0;
+		int32_t screen_height = 0;
+		base::list < uint8_t > incoming;
+		base::list < uint8_t > outgoing;
+
+	};
+
+	bool connect ( display& target );
+
+	void disconnect ( display& target );
+
+	uint32_t make_id ( display& target );
+
+	bool create_window ( display& target, int32_t width, int32_t height, const wchar_t* title );
+
+	void set_title ( display& target, const wchar_t* title );
+
+	uint32_t intern ( display& target, const char* name );
+
+	void put_image ( display& target, const uint8_t* bgra, int32_t stride, int32_t x, int32_t y, int32_t width, int32_t height );
+
+	bool flush ( display& target );
+
+	bool wait ( display& target, int32_t milliseconds );
+
+	bool next_event ( display& target, event& out );
+
+	uint32_t keysym_of ( const display& target, uint8_t keycode, bool shifted );
+
+}

@@ -86,6 +86,7 @@ SOURCES = \
 	src/decompiler/winstructs/winstructs.cpp \
 	src/host/headless/capture.cpp \
 	src/host/screenshots/screenshots.cpp \
+	src/host/x11/display/display.cpp \
 	src/host/x11/launch/launch.cpp \
 	src/loader/binary/binary.cpp \
 	src/loader/elf/elf.cpp \
@@ -99,7 +100,10 @@ SOURCES = \
 	src/platform/syscalls/syscalls.cpp \
 	src/platform/threads/threads.cpp \
 	src/render/canvas/canvas.cpp \
+	src/render/png/png.cpp \
+	src/render/raster/raster.cpp \
 	src/render/software/software.cpp \
+	src/render/typeface/typeface.cpp \
 	src/runtime/memory/memory.cpp \
 	src/runtime/rounding/rounding.cpp \
 	src/runtime/startup/startup.cpp \

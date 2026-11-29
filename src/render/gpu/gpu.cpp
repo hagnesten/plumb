@@ -10,6 +10,16 @@
 #include <dcomp.h>
 #include <wincodec.h>
 
+namespace {
+
+	IDWriteTextLayout*& written ( render::text_layout*& layout ) {
+
+		return reinterpret_cast < IDWriteTextLayout*& > ( layout );
+
+	}
+
+}
+
 bool render::resource ( int32_t id, const void*& data, uint32_t& size ) {
 
 	HMODULE module = GetModuleHandleW ( nullptr );
@@ -425,7 +435,7 @@ bool render::gpu::set_fonts ( ) {
 
 	for ( int32_t i = 0; i < entry_room && entries; i++ ) {
 
-		drop ( entries [ i ].layout );
+		drop ( written ( entries [ i ].layout ) );
 		entries [ i ] = text_entry ( );
 
 	}
@@ -448,7 +458,7 @@ bool render::gpu::set_fonts ( ) {
 void render::gpu::shutdown ( ) {
 
 	for ( int32_t i = 0; i < entry_room && entries; i++ )
-		drop ( entries [ i ].layout );
+		drop ( written ( entries [ i ].layout ) );
 
 	delete [ ] entries;
 	entries = nullptr;
@@ -973,7 +983,7 @@ void render::gpu::words ( canvas& source, const command& item, bool& clipped, fl
 
 		d2d_context->SetTransform ( &place );
 		brush->SetColor ( &tint );
-		d2d_context->DrawTextLayout ( origin, text.layout, brush, D2D1_DRAW_TEXT_OPTIONS_NO_SNAP );
+		d2d_context->DrawTextLayout ( origin, reinterpret_cast < IDWriteTextLayout* > ( text.layout ), brush, D2D1_DRAW_TEXT_OPTIONS_NO_SNAP );
 
 		return;
 
@@ -1356,7 +1366,7 @@ render::text_entry* render::gpu::layout ( const wchar_t* text, font role, float 
 	text_entry& entry = entries [ slot ];
 
 	entry.key = key;
-	entry.layout = created;
+	entry.layout = reinterpret_cast < text_layout* > ( created );
 	entry.width = metrics.widthIncludingTrailingWhitespace;
 	entry.height = metrics.height;
 	entry.baseline = line.baseline;
@@ -1387,7 +1397,7 @@ void render::gpu::next_frame ( ) {
 
 		if ( entry.used + 20 < frame ) {
 
-			drop ( entry.layout );
+			drop ( written ( entry.layout ) );
 
 			continue;
 

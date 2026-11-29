@@ -55,6 +55,7 @@ namespace render {
 		ID3D11RenderTargetView* target = nullptr;
 		ID3D11ShaderResourceView* view = nullptr;
 		ID2D1Bitmap1* bitmap = nullptr;
+		float* pixels = nullptr;
 		int32_t width = 0;
 		int32_t height = 0;
 

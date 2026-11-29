@@ -4,9 +4,9 @@
 #include "base/math/math.h"
 #include "render/colors/colors.h"
 
-struct IDWriteTextLayout;
-
 namespace render {
+
+	struct text_layout;
 
 	enum class font : int32_t {
 
@@ -36,7 +36,7 @@ namespace render {
 	struct text_entry {
 
 		uint64_t key = 0;
-		IDWriteTextLayout* layout = nullptr;
+		text_layout* layout = nullptr;
 		float width = 0.0f;
 		float height = 0.0f;
 		float baseline = 0.0f;
@@ -54,7 +54,7 @@ namespace render {
 	};
 	struct text_item {
 
-		IDWriteTextLayout* layout;
+		text_layout* layout;
 		float x;
 		float y;
 		float scale;

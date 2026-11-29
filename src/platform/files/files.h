@@ -1,8 +1,19 @@
 #pragma once
 
 #include "base/types/types.h"
+#include "base/list/list.h"
+#include "base/text/text.h"
 
 namespace platform {
+
+	struct folder_entry {
+
+		base::text name;
+		bool folder = false;
+
+	};
+
+	bool list_folder ( const wchar_t* path, base::list < folder_entry >& out );
 
 	struct mapping {
 

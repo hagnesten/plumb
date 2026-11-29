@@ -61,6 +61,13 @@
     <ClCompile Include="src\platform\files\files.cpp" />
     <ClCompile Include="src\platform\process\process.cpp" />
     <ClCompile Include="src\platform\desktop\desktop.cpp" />
+    <ClCompile Include="src\debugger\ptrace\ptrace.cpp" />
+    <ClCompile Include="src\host\x11\launch\launch.cpp" />
+    <ClCompile Include="src\host\x11\display\display.cpp" />
+    <ClCompile Include="src\render\software\software.cpp" />
+    <ClCompile Include="src\render\typeface\typeface.cpp" />
+    <ClCompile Include="src\render\raster\raster.cpp" />
+    <ClCompile Include="src\render\png\png.cpp" />
     <ClCompile Include="src\base\files\files.cpp" />
     <ClCompile Include="src\base\json\json.cpp" />
     <ClCompile Include="src\base\math\math.cpp" />
@@ -300,6 +307,13 @@
     <ClInclude Include="src\platform\process\process.h" />
     <ClInclude Include="src\platform\desktop\desktop.h" />
     <ClInclude Include="src\platform\keys\keys.h" />
+    <ClInclude Include="src\debugger\ptrace\ptrace.h" />
+    <ClInclude Include="src\host\x11\launch\launch.h" />
+    <ClInclude Include="src\host\x11\display\display.h" />
+    <ClInclude Include="src\render\software\software.h" />
+    <ClInclude Include="src\render\typeface\typeface.h" />
+    <ClInclude Include="src\render\raster\raster.h" />
+    <ClInclude Include="src\render\png\png.h" />
     <ClInclude Include="src\base\colors\colors.h" />
     <ClInclude Include="src\base\files\files.h" />
     <ClInclude Include="src\base\json\json.h" />
