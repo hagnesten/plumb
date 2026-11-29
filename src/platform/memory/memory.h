@@ -45,7 +45,7 @@ namespace platform {
 
 	};
 
-	constexpr int32_t heap_classes = 40;
+	constexpr int32_t heap_classes = 44;
 
 	constexpr uint32_t heap_large = 0xFFFFu;
 
