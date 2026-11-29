@@ -148,6 +148,23 @@ void decompiler::builder::zero_edges ( ) {
 			const expr& source = exprs [ static_cast < size_t > ( line.right ) ];
 			bool copy = source.kind == op::VAR && source.size == exprs [ static_cast < size_t > ( line.left ) ].size && w >= 0 && w < vars.count ( ) && vars [ static_cast < size_t > ( w ) ].size == item.size && vars [ static_cast < size_t > ( w ) ].kind != var_kind::STACK && !( vars [ static_cast < size_t > ( w ) ].bits & FLOATING );
 
+			if ( w == v )
+				same_count = 1;
+
+			for ( int32_t i = 1; i < same_count; i++ ) {
+
+				if ( same_vars [ i ] != w )
+					continue;
+
+				for ( int32_t j = i; j + 1 < same_count; j++ )
+					same_vars [ j ] = same_vars [ j + 1 ];
+
+				same_count--;
+
+				break;
+
+			}
+
 			for ( int32_t i = 0; i < same_count; i++ ) {
 
 				if ( same_vars [ i ] == w )
