@@ -29,7 +29,7 @@ const ui::mcp_tool ui::mcp_tools [ ] = {
 	{ "compare_with", "Compare the open file with another build of it. Lists functions that changed, exist only here, or exist only in the other file.", "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"Full path to the other build\"},\"show_same\":{\"type\":\"boolean\"}},\"required\":[\"path\"]}" },
 	{ "emulate", "Run a function in Plumb's x86 emulator without starting the program. Reports the result, the imports it calls and any readable strings it writes, which recovers decrypted strings. Decoded strings become comments.", "{\"type\":\"object\",\"properties\":{\"function\":{\"type\":\"string\"},\"registers\":{\"type\":\"string\",\"description\":\"Optional starting registers like rcx=0x40 rdx=5\"}},\"required\":[\"function\"]}" },
 	{ "save_project", "Save names, comments, notes, types and patches to the .plumb project beside the binary.", "{\"type\":\"object\",\"properties\":{}}" },
-	{ "run_script", "Run Plumb Script (.psc), a C-like scripting language with Plumb's API: functions(), name(a), set_name(a, n), refs_to(a), instruction(a), decompile(f), bytes(a, n), find_bytes(p) and more. Returns everything the script prints, or the error with its line.", "{\"type\":\"object\",\"properties\":{\"source\":{\"type\":\"string\",\"description\":\"Script text\"},\"path\":{\"type\":\"string\",\"description\":\"Or the full path of a .psc file\"}}}" }
+	{ "run_script", "Run Plumb Script (.psc), a C-like scripting language with Plumb's API: functions(), name(a), set_name(a, n), refs_to(a), instruction(a), decompile(f), bytes(a, n), find_bytes(p) and more. With language \"python\" the source is Python 3 run by Plumb's own Python, where every API function is plumb.name(...) after import plumb. Returns everything the script prints, or the error with its line.", "{\"type\":\"object\",\"properties\":{\"source\":{\"type\":\"string\",\"description\":\"Script text\"},\"language\":{\"type\":\"string\",\"enum\":[\"psc\",\"python\"],\"description\":\"psc (default) or python\"},\"path\":{\"type\":\"string\",\"description\":\"Or the full path of a .psc or .py file\"}}}" }
 };
 
 const ui::mcp_bridge ui::mcp_bridges [ ] = {
@@ -510,7 +510,11 @@ bool ui::app::mcp_call ( const char* name, const json::value* args, base::list <
 				base::wide_from_utf8 ( utf8, length, source.data ( ), made );
 
 			source [ static_cast < size_t > ( made ) ] = 0;
-			ok = run_script_text ( source.data ( ), L"mcp", &captured );
+
+			const json::value* language = args->get ( "language" );
+			bool python = language && language->kind == json::type::STRING && base::same_text ( language->string ( ), "python" );
+
+			ok = python ? run_python_text ( source.data ( ), L"mcp.py", &captured ) : run_script_text ( source.data ( ), L"mcp", &captured );
 
 		} else {
 
@@ -1240,7 +1244,7 @@ void ui::app::mcp_message ( const json::value& message, json::writer& reply ) {
 		reply.key ( "protocolVersion" ).string ( version && version->kind == json::type::STRING ? version->string ( ) : "2025-06-18" );
 		reply.key ( "capabilities" ).open_object ( ).key ( "tools" ).open_object ( ).key ( "listChanged" ).boolean ( false ).close_object ( ).close_object ( );
 		reply.key ( "serverInfo" ).open_object ( ).key ( "name" ).string ( "plumb" ).key ( "version" ).string ( "0.4" ).close_object ( );
-		reply.key ( "instructions" ).string ( "Plumb is a disassembler and decompiler for Windows executables. Open a file with open_binary (unless one was given on the command line), then explore with list_functions, query_functions, decompile, disassemble, xrefs_to and calls_from. Record findings with rename, set_note, set_comment and set_prototype, and call save_project to keep them in the .plumb project that the Plumb app opens." );
+		reply.key ( "instructions" ).string ( "Plumb is a disassembler, decompiler and debugger for Windows, Linux and macOS binaries (PE, ELF and Mach-O; x86, x64 and ARM64). Open a file with open_binary (unless one was given on the command line), then explore with list_functions, query_functions, decompile, disassemble, xrefs_to and calls_from. Record findings with rename, set_note, set_comment and set_prototype, and call save_project to keep them in the .plumb project that the Plumb app opens." );
 		reply.close_object ( );
 
 	} else if ( base::same_text ( name, "ping" ) ) {
