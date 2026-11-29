@@ -1531,6 +1531,59 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 			}
 
+			if ( call_elements && item.kind == op::ADD && item.a >= 0 && item.b >= 0 && b.long_mode ) {
+
+				int32_t call = -1;
+				int32_t scaled = -1;
+
+				for ( int32_t side = 0; side < 2 && call < 0; side++ ) {
+
+					int32_t here = side ? item.b : item.a;
+					int32_t there = side ? item.a : item.b;
+
+					if ( b.exprs [ static_cast < size_t > ( here ) ].kind == op::CALL && call_element ( here ) > 1 ) {
+
+						call = here;
+						scaled = there;
+
+					}
+
+				}
+
+				if ( call >= 0 ) {
+
+					int32_t unit = call_element ( call );
+					const expr& product = b.exprs [ static_cast < size_t > ( scaled ) ];
+
+					if ( product.kind == op::MUL && product.a >= 0 && product.b >= 0 && b.exprs [ static_cast < size_t > ( product.b ) ].kind == op::CONST && b.exprs [ static_cast < size_t > ( product.b ) ].value == unit ) {
+
+						if ( parent > 14 )
+							out.put ( L"(" );
+
+						int32_t index_expr = product.a;
+
+						while ( b.exprs [ static_cast < size_t > ( index_expr ) ].kind == op::CAST && b.exprs [ static_cast < size_t > ( index_expr ) ].a >= 0 && b.exprs [ static_cast < size_t > ( index_expr ) ].size >= 4 && b.exprs [ static_cast < size_t > ( b.exprs [ static_cast < size_t > ( index_expr ) ].a ) ].size >= 4 && !( b.exprs [ static_cast < size_t > ( index_expr ) ].bits & FLOATING ) && !( b.exprs [ static_cast < size_t > ( b.exprs [ static_cast < size_t > ( index_expr ) ].a ) ].bits & FLOATING ) )
+							index_expr = b.exprs [ static_cast < size_t > ( index_expr ) ].a;
+
+						out.put ( L"&", syntax::OPERATOR );
+						value ( call, 15 );
+						out.put ( L"[" );
+						holder_kind = op::CONST;
+						holder_size = 0;
+						value ( index_expr, 0 );
+						out.put ( L"]" );
+
+						if ( parent > 14 )
+							out.put ( L")" );
+
+						break;
+
+					}
+
+				}
+
+			}
+
 			if ( item.kind == op::ADD && item.b >= 0 && b.exprs [ static_cast < size_t > ( item.b ) ].kind == op::CONST && !( b.exprs [ static_cast < size_t > ( item.b ) ].bits & POINTER ) ) {
 
 				int32_t step = pointer_step ( item.a );

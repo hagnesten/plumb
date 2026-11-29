@@ -654,6 +654,31 @@ bool decompiler::emitter::indexed_element ( const expr& item ) {
 	return false;
 
 }
+int32_t decompiler::emitter::call_element ( int32_t e ) {
+
+	if ( e < 0 || b.exprs [ static_cast < size_t > ( e ) ].kind != op::CALL || !b.exprs [ static_cast < size_t > ( e ) ].value )
+		return 0;
+
+	callee_unsigned ( static_cast < uint64_t > ( b.exprs [ static_cast < size_t > ( e ) ].value ), -1 );
+
+	wchar_t inner [ 64 ];
+
+	if ( !shape_ok || !shape->result_type.pointer || shape->result_type.stars != 1 || !pointee_of ( shape->result, inner, 64 ) )
+		return 0;
+
+	if ( base::same_text ( inner, L"FILE" ) )
+		return b.long_mode ? 48 : 32;
+
+	c_type pointee;
+	wchar_t clean [ 64 ];
+
+	if ( !parse_type ( inner, b.long_mode, pointee, clean, 64 ) || pointee.custom || pointee.pointer || pointee.empty )
+		return 0;
+
+	return pointee.size;
+
+}
+
 bool decompiler::emitter::callee_only ( int32_t v ) const {
 
 	if ( v < 0 || v >= b.vars.count ( ) || b.vars [ static_cast < size_t > ( v ) ].kind != var_kind::REGISTER || b.vars [ static_cast < size_t > ( v ) ].size != 8 || ( b.vars [ static_cast < size_t > ( v ) ].bits & FLOATING ) )

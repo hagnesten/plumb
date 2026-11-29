@@ -214,6 +214,8 @@ namespace decompiler {
 
 		bool callee_only ( int32_t v ) const;
 
+		int32_t call_element ( int32_t e );
+
 		void index_number ( int64_t amount );
 
 		int32_t pointer_step ( int32_t e ) const;

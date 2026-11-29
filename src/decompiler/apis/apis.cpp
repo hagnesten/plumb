@@ -872,6 +872,7 @@ const wchar_t* const decompiler::api_table [ ] = {
 	L"int __cdecl fgetc(FILE *Stream)",
 	L"int __cdecl fputc(int Character, FILE *Stream)",
 	L"FILE * __cdecl __acrt_iob_func(unsigned int Index)",
+	L"FILE * __cdecl __iob_func()",
 	L"int __cdecl _open(const char *FileName, int OpenFlag, ...)",
 	L"int __cdecl _close(int FileHandle)",
 	L"int __cdecl _read(int FileHandle, void *DstBuf, unsigned int MaxCharCount)",

@@ -396,4 +396,6 @@ namespace decompiler {
 
 	extern bool role_params;
 
+	extern bool call_elements;
+
 }

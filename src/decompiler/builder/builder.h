@@ -320,6 +320,8 @@ namespace decompiler {
 
 		void sign_extended ( base::list < uint8_t >& marks ) const;
 
+		bool indexed_once ( int32_t v ) const;
+
 		void narrow_byte_params ( uint8_t width );
 
 		void narrow_floats ( );

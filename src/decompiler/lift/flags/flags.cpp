@@ -194,3 +194,4 @@ bool decompiler::narrow_reloads = true;
 bool decompiler::slot_rax_jumps = true;
 bool decompiler::register_addresses = true;
 bool decompiler::role_arguments = true;
+bool decompiler::truncated_param_copies = true;

@@ -440,6 +440,37 @@ const wchar_t* decompiler::returned_pointer ( const builder& b ) {
 
 		const expr& back = b.exprs [ static_cast < size_t > ( item.returned ) ];
 
+		if ( call_elements && back.kind == op::ADD && back.a >= 0 && back.b >= 0 && b.names ) {
+
+			const wchar_t* typed = nullptr;
+
+			for ( int32_t side = 0; side < 2 && !typed; side++ ) {
+
+				const expr& call = b.exprs [ static_cast < size_t > ( side ? back.b : back.a ) ];
+				wchar_t callee [ 200 ];
+
+				if ( call.kind != op::CALL || !call.value || !b.names->name ( static_cast < uint64_t > ( call.value ), true, callee, 200 ) )
+					continue;
+
+				const wchar_t* api = api_prototype ( callee );
+				c_prototype shape;
+				base::writer problem;
+				wchar_t inner [ 64 ];
+
+				if ( api && parse_prototype ( api, b.long_mode, shape, problem ) && shape.result_type.pointer && shape.result_type.stars == 1 && pointee_of ( shape.result, inner, 64 ) && base::same_text ( inner, L"FILE" ) )
+					typed = L"FILE *";
+
+			}
+
+			if ( !typed || ( found && !base::same_text ( found, typed ) ) )
+				return nullptr;
+
+			found = typed;
+
+			continue;
+
+		}
+
 		if ( back.kind != op::VAR || back.value < 0 || back.value >= b.var_types.count ( ) || b.var_types [ static_cast < size_t > ( back.value ) ].empty ( ) )
 			return nullptr;
 

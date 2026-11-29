@@ -232,4 +232,6 @@ namespace decompiler {
 	extern bool register_addresses;
 
 	extern bool role_arguments;
+
+	extern bool truncated_param_copies;
 }

@@ -1042,6 +1042,64 @@ void decompiler::builder::narrow_byte_params ( uint8_t width ) {
 
 }
 
+bool decompiler::builder::indexed_once ( int32_t v ) const {
+
+	int32_t found = 0;
+	int32_t scaled = 0;
+
+	auto walk = [ & ] ( auto& self, int32_t e, bool under_scale, int32_t depth ) -> void {
+
+		if ( e < 0 || depth > 64 )
+			return;
+
+		const expr& node = exprs [ static_cast < size_t > ( e ) ];
+
+		if ( node.kind == op::VAR && node.value == v ) {
+
+			found++;
+
+			if ( under_scale )
+				scaled++;
+
+			return;
+
+		}
+
+		bool scale = node.kind == op::MUL && node.b >= 0 && exprs [ static_cast < size_t > ( node.b ) ].kind == op::CONST && exprs [ static_cast < size_t > ( node.b ) ].value > 1;
+
+		self ( self, node.a, scale, depth + 1 );
+		self ( self, node.b, false, depth + 1 );
+		self ( self, node.c, false, depth + 1 );
+
+		for ( int32_t i = 0; i < node.arg_count; i++ )
+			self ( self, args [ static_cast < size_t > ( node.first_arg + i ) ], false, depth + 1 );
+
+	};
+
+	for ( const statement& line : statements ) {
+
+		if ( line.kind == stmt::NOP || line.kind == stmt::ASM )
+			continue;
+
+		if ( !( line.kind == stmt::ASSIGN && line.left >= 0 && exprs [ static_cast < size_t > ( line.left ) ].kind == op::VAR ) )
+			walk ( walk, line.left, false, 0 );
+
+		walk ( walk, line.right, false, 0 );
+
+	}
+
+	for ( const block_code& block : code ) {
+
+		walk ( walk, block.condition, false, 0 );
+		walk ( walk, block.selector, false, 0 );
+		walk ( walk, block.returned, false, 0 );
+
+	}
+
+	return found == 1 && scaled == 1;
+
+}
+
 void decompiler::builder::sign_extended ( base::list < uint8_t >& marks ) const {
 
 	marks.fill ( static_cast < size_t > ( exprs.count ( ) ), 0 );
@@ -1962,6 +2020,15 @@ void decompiler::builder::coalesce_copies ( ) {
 			widening.size = 8;
 			widening.bits = 0;
 			widening.a = line.right;
+			widened = true;
+
+		} else if ( truncated_param_copies && right.kind == op::CAST && right.size == 4 && left.size == 8 && right.a >= 0 && exprs [ static_cast < size_t > ( right.a ) ].kind == op::VAR && exprs [ static_cast < size_t > ( right.a ) ].size == 8 && !( right.bits & ( FLOATING | POINTER ) ) && !( exprs [ static_cast < size_t > ( right.a ) ].bits & FLOATING ) && indexed_once ( static_cast < int32_t > ( left.value ) ) ) {
+
+			widening.kind = op::CAST;
+			widening.size = 8;
+			widening.bits = 0;
+			widening.a = line.right;
+			right = exprs [ static_cast < size_t > ( right.a ) ];
 			widened = true;
 
 		}

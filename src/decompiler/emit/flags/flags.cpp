@@ -318,3 +318,5 @@ bool decompiler::raw_selectors = true;
 bool decompiler::returned_tests = true;
 
 bool decompiler::role_params = true;
+
+bool decompiler::call_elements = true;
