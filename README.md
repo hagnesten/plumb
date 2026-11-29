@@ -17,6 +17,36 @@ A disassembler, decompiler and debugger written from scratch in C++, with no C r
 | **Scripts** | Plumb Script (with a JIT), Python (interpreter, JIT or AOT) and IDA's IDC |
 | **Talks to** | IDA (opens its databases, runs IDC, imports and exports names), Ghidra (imports XML, exports scripts) and MCP clients |
 
+## Screenshots
+
+**C# from a .NET assembly.** Manifold lists the namespaces and types on the left, and the C view shows the method as C# with its `try`, `catch` and `finally`.
+
+![A .NET method decompiled to C# next to the Manifold type tree](docs/media/manifold.png)
+
+**Java from a jar.** The same tree for Java packages and classes, with the method decompiled to Java: `switch` statements, `try` and `catch`, and calls into other classes.
+
+![A Java method decompiled from a jar, with the class tree on the left](docs/media/java.png)
+
+**ARM64 to C.** A Linux ARM64 program decompiled like x64, with the real `strlen`, `printf` and `puts` calls resolved through the PLT.
+
+![An ARM64 function decompiled to C](docs/media/arm64.png)
+
+**A Windows crash dump.** The dump opens on the faulting instruction. The inspector shows every thread, the full call stack down to `RtlUserThreadStart`, and the registers, including x87 and SSE.
+
+![A Windows minidump with the call stack and registers in the inspector](docs/media/dump.png)
+
+**An IDA database.** Opening `notepad.exe.i64` brings over IDA's function names, comments and prototypes, and the decompiler uses them.
+
+![An IDA database opened in Plumb, with IDA's names and comment in the C](docs/media/ida.png)
+
+**WebAssembly to C.** A WebAssembly module decompiled to C over linear memory, with its `switch`, loops and indirect calls through the function table.
+
+![A WebAssembly function decompiled to C](docs/media/wasm.png)
+
+**A 16-bit boot sector.** Real-mode code at `0000:7C00` with `seg:off` addresses, and BIOS calls named, like `int 0x13 ; Disk: read sectors`.
+
+![A boot sector disassembled as 16-bit code with BIOS calls named](docs/media/dos.png)
+
 ## Disassembly
 
 - Table-driven x86 and x86-64 decoder for the legacy, VEX and EVEX encodings. That covers all of AVX-512 (including FP16, BF16, VNNI, VBMI and IFMA), AMX, AVX-VNNI and AVX-IFMA, SHA and SHA512, SM3 and SM4, GFNI, VAES, Key Locker, CET, TSX, SGX, VMX, SVM, SEV-SNP, TDX and FRED, plus AMD's 3DNow!, FMA4 and SSE4a. 16-bit real-mode code is decoded too, with segment overrides, far pointers and 64K wrap-around.
