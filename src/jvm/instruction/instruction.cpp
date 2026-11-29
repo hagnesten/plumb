@@ -261,13 +261,9 @@ const jvm::opcode jvm::opcodes [ 256 ] = {
 
 const char* const jvm::array_types [ 12 ] = { nullptr, nullptr, nullptr, nullptr, "boolean", "char", "float", "double", "byte", "short", "int", "long" };
 
-namespace {
+int32_t jvm::big32 ( const uint8_t* at ) {
 
-	int32_t big32 ( const uint8_t* at ) {
-
-		return static_cast < int32_t > ( ( static_cast < uint32_t > ( at [ 0 ] ) << 24 ) | ( static_cast < uint32_t > ( at [ 1 ] ) << 16 ) | ( static_cast < uint32_t > ( at [ 2 ] ) << 8 ) | at [ 3 ] );
-
-	}
+	return static_cast < int32_t > ( ( static_cast < uint32_t > ( at [ 0 ] ) << 24 ) | ( static_cast < uint32_t > ( at [ 1 ] ) << 16 ) | ( static_cast < uint32_t > ( at [ 2 ] ) << 8 ) | at [ 3 ] );
 
 }
 

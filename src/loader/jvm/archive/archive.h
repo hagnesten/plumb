@@ -17,6 +17,10 @@ namespace loader::jvm {
 
 	};
 
+	uint32_t zip_le16 ( const uint8_t* at );
+
+	uint32_t zip_le32 ( const uint8_t* at );
+
 	bool zip_entries ( const uint8_t* data, uint64_t size, base::list < zip_entry >& out );
 
 	bool zip_extract ( const uint8_t* data, uint64_t size, const zip_entry& item, base::list < uint8_t >& out );

@@ -65,88 +65,84 @@ const uint8_t jvm::sample_class [ ] = {
 
 const int32_t jvm::sample_class_size = sizeof ( sample_class );
 
-namespace {
+void jvm::test_put16 ( base::list < uint8_t >& out, uint32_t value ) {
 
-	void put16 ( base::list < uint8_t >& out, uint32_t value ) {
+	out.push ( static_cast < uint8_t > ( value ) );
+	out.push ( static_cast < uint8_t > ( value >> 8 ) );
 
-		out.push ( static_cast < uint8_t > ( value ) );
-		out.push ( static_cast < uint8_t > ( value >> 8 ) );
+}
 
-	}
+void jvm::test_put32 ( base::list < uint8_t >& out, uint32_t value ) {
 
-	void put32 ( base::list < uint8_t >& out, uint32_t value ) {
+	test_put16 ( out, value & 0xFFFF );
+	test_put16 ( out, value >> 16 );
 
-		put16 ( out, value & 0xFFFF );
-		put16 ( out, value >> 16 );
+}
 
-	}
+void jvm::test_make_zip ( base::list < uint8_t >& out, const uint8_t* content, uint32_t size, bool deflated ) {
 
-	void make_zip ( base::list < uint8_t >& out, const uint8_t* content, uint32_t size, bool deflated ) {
+	const char* name = "T.class";
+	uint32_t crc = base::crc32 ( content, size );
+	uint32_t packed = deflated ? size + 5 : size;
 
-		const char* name = "T.class";
-		uint32_t crc = base::crc32 ( content, size );
-		uint32_t packed = deflated ? size + 5 : size;
+	out.clear ( );
+	test_put32 ( out, 0x04034B50u );
+	test_put16 ( out, 20 );
+	test_put16 ( out, 0 );
+	test_put16 ( out, deflated ? 8 : 0 );
+	test_put32 ( out, 0 );
+	test_put32 ( out, crc );
+	test_put32 ( out, packed );
+	test_put32 ( out, size );
+	test_put16 ( out, 7 );
+	test_put16 ( out, 0 );
 
-		out.clear ( );
-		put32 ( out, 0x04034B50u );
-		put16 ( out, 20 );
-		put16 ( out, 0 );
-		put16 ( out, deflated ? 8 : 0 );
-		put32 ( out, 0 );
-		put32 ( out, crc );
-		put32 ( out, packed );
-		put32 ( out, size );
-		put16 ( out, 7 );
-		put16 ( out, 0 );
+	for ( int32_t i = 0; i < 7; i++ )
+		out.push ( static_cast < uint8_t > ( name [ i ] ) );
 
-		for ( int32_t i = 0; i < 7; i++ )
-			out.push ( static_cast < uint8_t > ( name [ i ] ) );
+	if ( deflated ) {
 
-		if ( deflated ) {
-
-			out.push ( 1 );
-			put16 ( out, size );
-			put16 ( out, ~size & 0xFFFF );
-
-		}
-
-		for ( uint32_t i = 0; i < size; i++ )
-			out.push ( content [ i ] );
-
-		uint32_t directory = static_cast < uint32_t > ( out.size ( ) );
-
-		put32 ( out, 0x02014B50u );
-		put16 ( out, 20 );
-		put16 ( out, 20 );
-		put16 ( out, 0 );
-		put16 ( out, deflated ? 8 : 0 );
-		put32 ( out, 0 );
-		put32 ( out, crc );
-		put32 ( out, packed );
-		put32 ( out, size );
-		put16 ( out, 7 );
-		put16 ( out, 0 );
-		put16 ( out, 0 );
-		put16 ( out, 0 );
-		put16 ( out, 0 );
-		put32 ( out, 0 );
-		put32 ( out, 0 );
-
-		for ( int32_t i = 0; i < 7; i++ )
-			out.push ( static_cast < uint8_t > ( name [ i ] ) );
-
-		uint32_t length = static_cast < uint32_t > ( out.size ( ) ) - directory;
-
-		put32 ( out, 0x06054B50u );
-		put16 ( out, 0 );
-		put16 ( out, 0 );
-		put16 ( out, 1 );
-		put16 ( out, 1 );
-		put32 ( out, length );
-		put32 ( out, directory );
-		put16 ( out, 0 );
+		out.push ( 1 );
+		test_put16 ( out, size );
+		test_put16 ( out, ~size & 0xFFFF );
 
 	}
+
+	for ( uint32_t i = 0; i < size; i++ )
+		out.push ( content [ i ] );
+
+	uint32_t directory = static_cast < uint32_t > ( out.size ( ) );
+
+	test_put32 ( out, 0x02014B50u );
+	test_put16 ( out, 20 );
+	test_put16 ( out, 20 );
+	test_put16 ( out, 0 );
+	test_put16 ( out, deflated ? 8 : 0 );
+	test_put32 ( out, 0 );
+	test_put32 ( out, crc );
+	test_put32 ( out, packed );
+	test_put32 ( out, size );
+	test_put16 ( out, 7 );
+	test_put16 ( out, 0 );
+	test_put16 ( out, 0 );
+	test_put16 ( out, 0 );
+	test_put16 ( out, 0 );
+	test_put32 ( out, 0 );
+	test_put32 ( out, 0 );
+
+	for ( int32_t i = 0; i < 7; i++ )
+		out.push ( static_cast < uint8_t > ( name [ i ] ) );
+
+	uint32_t length = static_cast < uint32_t > ( out.size ( ) ) - directory;
+
+	test_put32 ( out, 0x06054B50u );
+	test_put16 ( out, 0 );
+	test_put16 ( out, 0 );
+	test_put16 ( out, 1 );
+	test_put16 ( out, 1 );
+	test_put32 ( out, length );
+	test_put32 ( out, directory );
+	test_put16 ( out, 0 );
 
 }
 
@@ -254,7 +250,7 @@ int32_t jvm::self_test ( wchar_t* report, int32_t room ) {
 
 	for ( int32_t round = 0; round < 2; round++ ) {
 
-		make_zip ( zip, sample_class, static_cast < uint32_t > ( sample_class_size ), round == 1 );
+		test_make_zip ( zip, sample_class, static_cast < uint32_t > ( sample_class_size ), round == 1 );
 
 		bool listed = loader::jvm::zip_entries ( zip.data ( ), zip.size ( ), entries ) && entries.count ( ) == 1 && loader::jvm::zip_name_ends ( zip.data ( ), entries [ 0 ], ".class" );
 		bool extracted = listed && loader::jvm::zip_extract ( zip.data ( ), zip.size ( ), entries [ 0 ], unpacked ) && unpacked.count ( ) == sample_class_size;

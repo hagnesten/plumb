@@ -1,61 +1,57 @@
 #include "loader/jvm/names/names.h"
 #include "base/reals/reals.h"
 
-namespace {
+const wchar_t* const loader::jvm::handle_kinds [ 10 ] = { L"REF_none", L"REF_getField", L"REF_getStatic", L"REF_putField", L"REF_putStatic", L"REF_invokeVirtual", L"REF_invokeStatic", L"REF_invokeSpecial", L"REF_newInvokeSpecial", L"REF_invokeInterface" };
 
-	const wchar_t* const handle_kinds [ 10 ] = { L"REF_none", L"REF_getField", L"REF_getStatic", L"REF_putField", L"REF_putStatic", L"REF_invokeVirtual", L"REF_invokeStatic", L"REF_invokeSpecial", L"REF_newInvokeSpecial", L"REF_invokeInterface" };
+bool loader::jvm::names_same_bytes ( const uint8_t* a, uint32_t a_length, const uint8_t* b, uint32_t b_length ) {
 
-	bool same_bytes ( const uint8_t* a, uint32_t a_length, const uint8_t* b, uint32_t b_length ) {
+	if ( a_length != b_length )
+		return false;
 
-		if ( a_length != b_length )
+	for ( uint32_t i = 0; i < a_length; i++ ) {
+
+		if ( a [ i ] != b [ i ] )
 			return false;
 
-		for ( uint32_t i = 0; i < a_length; i++ ) {
+	}
 
-			if ( a [ i ] != b [ i ] )
-				return false;
+	return true;
 
-		}
+}
 
-		return true;
+void loader::jvm::member_comment ( const loader::jvm::model& source, int32_t owner, const loader::jvm::pool_entry& item, base::writer& out ) {
+
+	const loader::jvm::pool_entry* pair = source.entry ( owner, item.b );
+	const uint8_t* type = nullptr;
+	const uint8_t* self = nullptr;
+	uint32_t type_length = 0;
+	uint32_t self_length = 0;
+
+	source.class_name ( owner, item.a, type, type_length );
+	source.class_name ( owner, source.classes [ static_cast < size_t > ( owner ) ].this_class, self, self_length );
+
+	if ( type && !names_same_bytes ( type, type_length, self, self_length ) ) {
+
+		loader::jvm::put_modified ( out, type, type_length, false );
+		out.add ( L'.' );
 
 	}
 
-	void member_comment ( const loader::jvm::model& source, int32_t owner, const loader::jvm::pool_entry& item, base::writer& out ) {
+	if ( !pair || pair->tag != loader::jvm::POOL_NAME_TYPE )
+		return;
 
-		const loader::jvm::pool_entry* pair = source.entry ( owner, item.b );
-		const uint8_t* type = nullptr;
-		const uint8_t* self = nullptr;
-		uint32_t type_length = 0;
-		uint32_t self_length = 0;
+	bool special = source.same ( owner, pair->a, "<init>" ) || source.same ( owner, pair->a, "<clinit>" );
 
-		source.class_name ( owner, item.a, type, type_length );
-		source.class_name ( owner, source.classes [ static_cast < size_t > ( owner ) ].this_class, self, self_length );
+	if ( special )
+		out.add ( L'"' );
 
-		if ( type && !same_bytes ( type, type_length, self, self_length ) ) {
+	loader::jvm::put_utf8 ( source, owner, pair->a, out, false );
 
-			loader::jvm::put_modified ( out, type, type_length, false );
-			out.add ( L'.' );
+	if ( special )
+		out.add ( L'"' );
 
-		}
-
-		if ( !pair || pair->tag != loader::jvm::POOL_NAME_TYPE )
-			return;
-
-		bool special = source.same ( owner, pair->a, "<init>" ) || source.same ( owner, pair->a, "<clinit>" );
-
-		if ( special )
-			out.add ( L'"' );
-
-		loader::jvm::put_utf8 ( source, owner, pair->a, out, false );
-
-		if ( special )
-			out.add ( L'"' );
-
-		out.add ( L':' );
-		loader::jvm::put_utf8 ( source, owner, pair->b, out, false );
-
-	}
+	out.add ( L':' );
+	loader::jvm::put_utf8 ( source, owner, pair->b, out, false );
 
 }
 

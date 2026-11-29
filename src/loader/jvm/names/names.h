@@ -5,6 +5,12 @@
 
 namespace loader::jvm {
 
+	extern const wchar_t* const handle_kinds [ 10 ];
+
+	bool names_same_bytes ( const uint8_t* a, uint32_t a_length, const uint8_t* b, uint32_t b_length );
+
+	void member_comment ( const model& source, int32_t owner, const pool_entry& item, base::writer& out );
+
 	void put_modified ( base::writer& out, const uint8_t* at, uint32_t length, bool dotted );
 
 	void put_utf8 ( const model& source, int32_t owner, uint32_t index, base::writer& out, bool dotted );

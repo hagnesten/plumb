@@ -2,19 +2,15 @@
 #include "base/inflate/inflate.h"
 #include "base/strings/strings.h"
 
-namespace {
+uint32_t loader::jvm::zip_le16 ( const uint8_t* at ) {
 
-	uint32_t le16 ( const uint8_t* at ) {
+	return static_cast < uint32_t > ( at [ 0 ] ) | ( static_cast < uint32_t > ( at [ 1 ] ) << 8 );
 
-		return static_cast < uint32_t > ( at [ 0 ] ) | ( static_cast < uint32_t > ( at [ 1 ] ) << 8 );
+}
 
-	}
+uint32_t loader::jvm::zip_le32 ( const uint8_t* at ) {
 
-	uint32_t le32 ( const uint8_t* at ) {
-
-		return le16 ( at ) | ( le16 ( at + 2 ) << 16 );
-
-	}
+	return zip_le16 ( at ) | ( zip_le16 ( at + 2 ) << 16 );
 
 }
 
@@ -31,7 +27,7 @@ bool loader::jvm::zip_entries ( const uint8_t* data, uint64_t size, base::list <
 
 	for ( uint64_t at = size - 22; ; at-- ) {
 
-		if ( le32 ( data + at ) == 0x06054B50u ) {
+		if ( zip_le32 ( data + at ) == 0x06054B50u ) {
 
 			end = at;
 			found = true;
@@ -48,26 +44,26 @@ bool loader::jvm::zip_entries ( const uint8_t* data, uint64_t size, base::list <
 	if ( !found )
 		return false;
 
-	uint32_t count = le16 ( data + end + 10 );
-	uint64_t directory = le32 ( data + end + 16 );
+	uint32_t count = zip_le16 ( data + end + 10 );
+	uint64_t directory = zip_le32 ( data + end + 16 );
 	uint64_t at = directory;
 
 	for ( uint32_t i = 0; i < count; i++ ) {
 
-		if ( at + 46 > size || le32 ( data + at ) != 0x02014B50u )
+		if ( at + 46 > size || zip_le32 ( data + at ) != 0x02014B50u )
 			return !out.empty ( );
 
 		zip_entry& item = out.emplace ( );
-		uint32_t name_length = le16 ( data + at + 28 );
-		uint32_t extra = le16 ( data + at + 30 );
-		uint32_t comment = le16 ( data + at + 32 );
+		uint32_t name_length = zip_le16 ( data + at + 28 );
+		uint32_t extra = zip_le16 ( data + at + 30 );
+		uint32_t comment = zip_le16 ( data + at + 32 );
 
-		item.flags = static_cast < uint16_t > ( le16 ( data + at + 8 ) );
-		item.method = static_cast < uint16_t > ( le16 ( data + at + 10 ) );
-		item.crc = le32 ( data + at + 16 );
-		item.packed = le32 ( data + at + 20 );
-		item.size = le32 ( data + at + 24 );
-		item.local = le32 ( data + at + 42 );
+		item.flags = static_cast < uint16_t > ( zip_le16 ( data + at + 8 ) );
+		item.method = static_cast < uint16_t > ( zip_le16 ( data + at + 10 ) );
+		item.crc = zip_le32 ( data + at + 16 );
+		item.packed = zip_le32 ( data + at + 20 );
+		item.size = zip_le32 ( data + at + 24 );
+		item.local = zip_le32 ( data + at + 42 );
 		item.name = at + 46;
 		item.name_length = name_length;
 
@@ -91,10 +87,10 @@ bool loader::jvm::zip_extract ( const uint8_t* data, uint64_t size, const zip_en
 
 	out.clear ( );
 
-	if ( ( item.flags & 1 ) || item.local + 30 > size || le32 ( data + item.local ) != 0x04034B50u )
+	if ( ( item.flags & 1 ) || item.local + 30 > size || zip_le32 ( data + item.local ) != 0x04034B50u )
 		return false;
 
-	uint64_t start = item.local + 30 + le16 ( data + item.local + 26 ) + le16 ( data + item.local + 28 );
+	uint64_t start = item.local + 30 + zip_le16 ( data + item.local + 26 ) + zip_le16 ( data + item.local + 28 );
 
 	if ( start > size || item.packed > size - start )
 		return false;

@@ -2,6 +2,7 @@
 
 #include "base/types/types.h"
 #include "jvm/instruction/instruction.h"
+#include "base/list/list.h"
 
 namespace jvm {
 
@@ -25,5 +26,11 @@ namespace jvm {
 	extern const int32_t sample_class_size;
 
 	constexpr uint64_t test_base = 0x10000;
+
+	void test_put16 ( base::list < uint8_t >& out, uint32_t value );
+
+	void test_put32 ( base::list < uint8_t >& out, uint32_t value );
+
+	void test_make_zip ( base::list < uint8_t >& out, const uint8_t* content, uint32_t size, bool deflated );
 
 }

@@ -5,6 +5,17 @@
 
 namespace base {
 
+	extern const uint16_t inflate_length_base [ 29 ];
+	extern const uint8_t inflate_length_extra [ 29 ];
+	extern const uint16_t inflate_distance_base [ 30 ];
+	extern const uint8_t inflate_distance_extra [ 30 ];
+	extern const uint8_t inflate_length_order [ 19 ];
+
+	extern uint32_t inflate_crc_table [ 256 ];
+	extern bool inflate_crc_ready;
+
+	uint32_t inflate_reverse_bits ( uint32_t code, uint32_t length );
+
 	struct huffman {
 
 		uint16_t counts [ 16 ] = { };

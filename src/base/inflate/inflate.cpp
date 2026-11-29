@@ -1,31 +1,27 @@
 #include "base/inflate/inflate.h"
 #include "base/utility/utility.h"
 
-namespace {
+const uint16_t base::inflate_length_base [ 29 ] = { 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258 };
+const uint8_t base::inflate_length_extra [ 29 ] = { 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0 };
+const uint16_t base::inflate_distance_base [ 30 ] = { 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577 };
+const uint8_t base::inflate_distance_extra [ 30 ] = { 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13 };
+const uint8_t base::inflate_length_order [ 19 ] = { 16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15 };
 
-	const uint16_t length_base [ 29 ] = { 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258 };
-	const uint8_t length_extra [ 29 ] = { 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0 };
-	const uint16_t distance_base [ 30 ] = { 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577 };
-	const uint8_t distance_extra [ 30 ] = { 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13 };
-	const uint8_t length_order [ 19 ] = { 16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15 };
+uint32_t base::inflate_crc_table [ 256 ];
+bool base::inflate_crc_ready = false;
 
-	uint32_t crc_table [ 256 ];
-	bool crc_ready = false;
+uint32_t base::inflate_reverse_bits ( uint32_t code, uint32_t length ) {
 
-	uint32_t reverse_bits ( uint32_t code, uint32_t length ) {
+	uint32_t result = 0;
 
-		uint32_t result = 0;
+	for ( uint32_t i = 0; i < length; i++ ) {
 
-		for ( uint32_t i = 0; i < length; i++ ) {
-
-			result = ( result << 1 ) | ( code & 1 );
-			code >>= 1;
-
-		}
-
-		return result;
+		result = ( result << 1 ) | ( code & 1 );
+		code >>= 1;
 
 	}
+
+	return result;
 
 }
 
@@ -86,7 +82,7 @@ bool base::huffman::build ( const uint8_t* lengths, int32_t count ) {
 		if ( length > 9 )
 			continue;
 
-		uint32_t slot = reverse_bits ( code, length );
+		uint32_t slot = inflate_reverse_bits ( code, length );
 
 		for ( ; slot < 512; slot += 1u << length )
 			fast [ slot ] = static_cast < uint16_t > ( symbol | ( length << 9 ) );
@@ -277,7 +273,7 @@ bool base::inflate ( const uint8_t* data, uint64_t size, list < uint8_t >& out, 
 			uint8_t code_lengths [ 19 ] = { };
 
 			for ( uint32_t i = 0; i < length_count; i++ )
-				code_lengths [ length_order [ i ] ] = static_cast < uint8_t > ( in.take ( 3 ) );
+				code_lengths [ inflate_length_order [ i ] ] = static_cast < uint8_t > ( in.take ( 3 ) );
 
 			huffman lengths_table;
 
@@ -362,13 +358,13 @@ bool base::inflate ( const uint8_t* data, uint64_t size, list < uint8_t >& out, 
 			if ( symbol >= 29 )
 				return false;
 
-			uint32_t length = length_base [ symbol ] + in.take ( length_extra [ symbol ] );
+			uint32_t length = inflate_length_base [ symbol ] + in.take ( inflate_length_extra [ symbol ] );
 			int32_t code = in.decode ( distances );
 
 			if ( code < 0 || code >= 30 )
 				return false;
 
-			uint64_t distance = distance_base [ code ] + in.take ( distance_extra [ code ] );
+			uint64_t distance = inflate_distance_base [ code ] + in.take ( inflate_distance_extra [ code ] );
 
 			if ( in.overrun ( ) || distance > made || !grow ( made + length ) )
 				return false;
@@ -426,7 +422,7 @@ uint32_t base::adler32 ( const uint8_t* data, uint64_t size ) {
 
 uint32_t base::crc32 ( const uint8_t* data, uint64_t size ) {
 
-	if ( !crc_ready ) {
+	if ( !inflate_crc_ready ) {
 
 		for ( uint32_t i = 0; i < 256; i++ ) {
 
@@ -435,18 +431,18 @@ uint32_t base::crc32 ( const uint8_t* data, uint64_t size ) {
 			for ( int32_t k = 0; k < 8; k++ )
 				value = ( value & 1 ) ? ( value >> 1 ) ^ 0xEDB88320u : value >> 1;
 
-			crc_table [ i ] = value;
+			inflate_crc_table [ i ] = value;
 
 		}
 
-		crc_ready = true;
+		inflate_crc_ready = true;
 
 	}
 
 	uint32_t value = 0xFFFFFFFFu;
 
 	for ( uint64_t i = 0; i < size; i++ )
-		value = crc_table [ ( value ^ data [ i ] ) & 0xFF ] ^ ( value >> 8 );
+		value = inflate_crc_table [ ( value ^ data [ i ] ) & 0xFF ] ^ ( value >> 8 );
 
 	return value ^ 0xFFFFFFFFu;
 

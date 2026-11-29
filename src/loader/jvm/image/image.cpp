@@ -4,39 +4,35 @@
 #include "loader/jvm/names/names.h"
 #include "base/sort/sort.h"
 
-namespace {
+bool loader::jvm::main_method ( const loader::jvm::model& source, int32_t index ) {
 
-	bool main_method ( const loader::jvm::model& source, int32_t index ) {
+	const loader::jvm::method_info& item = source.methods [ static_cast < size_t > ( index ) ];
 
-		const loader::jvm::method_info& item = source.methods [ static_cast < size_t > ( index ) ];
+	return ( item.access & 0x0009 ) == 0x0009 && source.same ( item.owner, item.name, "main" ) && source.same ( item.owner, item.descriptor, "([Ljava/lang/String;)V" );
 
-		return ( item.access & 0x0009 ) == 0x0009 && source.same ( item.owner, item.name, "main" ) && source.same ( item.owner, item.descriptor, "([Ljava/lang/String;)V" );
+}
 
-	}
+void loader::jvm::image_section_name ( const loader::jvm::model& source, int32_t owner, wchar_t* out ) {
 
-	void section_name ( const loader::jvm::model& source, int32_t owner, wchar_t* out ) {
+	base::writer title;
+	const wchar_t* text = nullptr;
 
-		base::writer title;
-		const wchar_t* text = nullptr;
+	loader::jvm::class_title ( source, owner, title );
+	text = title.text ( );
 
-		loader::jvm::class_title ( source, owner, title );
-		text = title.text ( );
+	for ( const wchar_t* at = title.text ( ); *at; at++ ) {
 
-		for ( const wchar_t* at = title.text ( ); *at; at++ ) {
-
-			if ( *at == L'.' )
-				text = at + 1;
-
-		}
-
-		int32_t i = 0;
-
-		for ( ; text [ i ] && i < 31; i++ )
-			out [ i ] = text [ i ];
-
-		out [ i ] = 0;
+		if ( *at == L'.' )
+			text = at + 1;
 
 	}
+
+	int32_t i = 0;
+
+	for ( ; text [ i ] && i < 31; i++ )
+		out [ i ] = text [ i ];
+
+	out [ i ] = 0;
 
 }
 
@@ -154,7 +150,7 @@ bool loader::jvm::parse ( binary& file ) {
 		const class_info& item = source->classes [ static_cast < size_t > ( c ) ];
 		section& made = file.sections.emplace ( );
 
-		section_name ( *source, c, made.name );
+		image_section_name ( *source, c, made.name );
 		made.address = image_base + item.offset;
 		made.size = item.size;
 		made.raw = item.size;

@@ -108,4 +108,6 @@ namespace jvm {
 
 	extern const char* const array_types [ 12 ];
 
+	int32_t big32 ( const uint8_t* at );
+
 }
