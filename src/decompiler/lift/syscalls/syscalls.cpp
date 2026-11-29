@@ -204,6 +204,85 @@ const decompiler::syscall_row decompiler::syscalls32 [ ] = {
 
 const int32_t decompiler::syscalls32_count = static_cast < int32_t > ( sizeof ( syscalls32 ) / sizeof ( syscalls32 [ 0 ] ) );
 
+const decompiler::syscall_row decompiler::syscalls_arm64 [ ] = {
+
+	{ 0, { L"sys_io_setup", 2 } }, { 1, { L"sys_io_destroy", 1 } }, { 2, { L"sys_io_submit", 3 } }, { 3, { L"sys_io_cancel", 3 } },
+	{ 4, { L"sys_io_getevents", 5 } }, { 5, { L"sys_setxattr", 5 } }, { 6, { L"sys_lsetxattr", 5 } }, { 7, { L"sys_fsetxattr", 5 } },
+	{ 8, { L"sys_getxattr", 4 } }, { 9, { L"sys_lgetxattr", 4 } }, { 10, { L"sys_fgetxattr", 4 } }, { 11, { L"sys_listxattr", 3 } },
+	{ 12, { L"sys_llistxattr", 3 } }, { 13, { L"sys_flistxattr", 3 } }, { 14, { L"sys_removexattr", 2 } }, { 15, { L"sys_lremovexattr", 2 } },
+	{ 16, { L"sys_fremovexattr", 2 } }, { 17, { L"sys_getcwd", 2 } }, { 18, { L"sys_lookup_dcookie", 3 } }, { 19, { L"sys_eventfd2", 2 } },
+	{ 20, { L"sys_epoll_create1", 1 } }, { 21, { L"sys_epoll_ctl", 4 } }, { 22, { L"sys_epoll_pwait", 6 } }, { 23, { L"sys_dup", 1 } },
+	{ 24, { L"sys_dup3", 3 } }, { 25, { L"sys_fcntl", 3 } }, { 26, { L"sys_inotify_init1", 1 } }, { 27, { L"sys_inotify_add_watch", 3 } },
+	{ 28, { L"sys_inotify_rm_watch", 2 } }, { 29, { L"sys_ioctl", 3 } }, { 30, { L"sys_ioprio_set", 3 } }, { 31, { L"sys_ioprio_get", 2 } },
+	{ 32, { L"sys_flock", 2 } }, { 33, { L"sys_mknodat", 4 } }, { 34, { L"sys_mkdirat", 3 } }, { 35, { L"sys_unlinkat", 3 } },
+	{ 36, { L"sys_symlinkat", 3 } }, { 37, { L"sys_linkat", 5 } }, { 38, { L"sys_renameat", 4 } }, { 39, { L"sys_umount2", 2 } },
+	{ 40, { L"sys_mount", 5 } }, { 41, { L"sys_pivot_root", 2 } }, { 42, { L"sys_nfsservctl", 3 } }, { 43, { L"sys_statfs", 2 } },
+	{ 44, { L"sys_fstatfs", 2 } }, { 45, { L"sys_truncate", 2 } }, { 46, { L"sys_ftruncate", 2 } }, { 47, { L"sys_fallocate", 4 } },
+	{ 48, { L"sys_faccessat", 3 } }, { 49, { L"sys_chdir", 1 } }, { 50, { L"sys_fchdir", 1 } }, { 51, { L"sys_chroot", 1 } },
+	{ 52, { L"sys_fchmod", 2 } }, { 53, { L"sys_fchmodat", 3 } }, { 54, { L"sys_fchownat", 5 } }, { 55, { L"sys_fchown", 3 } },
+	{ 56, { L"sys_openat", 4 } }, { 57, { L"sys_close", 1 } }, { 58, { L"sys_vhangup", 0 } }, { 59, { L"sys_pipe2", 2 } },
+	{ 60, { L"sys_quotactl", 4 } }, { 61, { L"sys_getdents64", 3 } }, { 62, { L"sys_lseek", 3 } }, { 63, { L"sys_read", 3 } },
+	{ 64, { L"sys_write", 3 } }, { 65, { L"sys_readv", 3 } }, { 66, { L"sys_writev", 3 } }, { 67, { L"sys_pread64", 4 } },
+	{ 68, { L"sys_pwrite64", 4 } }, { 69, { L"sys_preadv", 5 } }, { 70, { L"sys_pwritev", 5 } }, { 71, { L"sys_sendfile", 4 } },
+	{ 72, { L"sys_pselect6", 6 } }, { 73, { L"sys_ppoll", 5 } }, { 74, { L"sys_signalfd4", 4 } }, { 75, { L"sys_vmsplice", 4 } },
+	{ 76, { L"sys_splice", 6 } }, { 77, { L"sys_tee", 4 } }, { 78, { L"sys_readlinkat", 4 } }, { 79, { L"sys_newfstatat", 4 } },
+	{ 80, { L"sys_fstat", 2 } }, { 81, { L"sys_sync", 0 } }, { 82, { L"sys_fsync", 1 } }, { 83, { L"sys_fdatasync", 1 } },
+	{ 84, { L"sys_sync_file_range", 4 } }, { 85, { L"sys_timerfd_create", 2 } }, { 86, { L"sys_timerfd_settime", 4 } }, { 87, { L"sys_timerfd_gettime", 2 } },
+	{ 88, { L"sys_utimensat", 4 } }, { 89, { L"sys_acct", 1 } }, { 90, { L"sys_capget", 2 } }, { 91, { L"sys_capset", 2 } },
+	{ 92, { L"sys_personality", 1 } }, { 93, { L"sys_exit", 1 } }, { 94, { L"sys_exit_group", 1 } }, { 95, { L"sys_waitid", 5 } },
+	{ 96, { L"sys_set_tid_address", 1 } }, { 97, { L"sys_unshare", 1 } }, { 98, { L"sys_futex", 6 } }, { 99, { L"sys_set_robust_list", 2 } },
+	{ 100, { L"sys_get_robust_list", 3 } }, { 101, { L"sys_nanosleep", 2 } }, { 102, { L"sys_getitimer", 2 } }, { 103, { L"sys_setitimer", 3 } },
+	{ 104, { L"sys_kexec_load", 4 } }, { 105, { L"sys_init_module", 3 } }, { 106, { L"sys_delete_module", 2 } }, { 107, { L"sys_timer_create", 3 } },
+	{ 108, { L"sys_timer_gettime", 2 } }, { 109, { L"sys_timer_getoverrun", 1 } }, { 110, { L"sys_timer_settime", 4 } }, { 111, { L"sys_timer_delete", 1 } },
+	{ 112, { L"sys_clock_settime", 2 } }, { 113, { L"sys_clock_gettime", 2 } }, { 114, { L"sys_clock_getres", 2 } }, { 115, { L"sys_clock_nanosleep", 4 } },
+	{ 116, { L"sys_syslog", 3 } }, { 117, { L"sys_ptrace", 4 } }, { 118, { L"sys_sched_setparam", 2 } }, { 119, { L"sys_sched_setscheduler", 3 } },
+	{ 120, { L"sys_sched_getscheduler", 1 } }, { 121, { L"sys_sched_getparam", 2 } }, { 122, { L"sys_sched_setaffinity", 3 } }, { 123, { L"sys_sched_getaffinity", 3 } },
+	{ 124, { L"sys_sched_yield", 0 } }, { 125, { L"sys_sched_get_priority_max", 1 } }, { 126, { L"sys_sched_get_priority_min", 1 } }, { 127, { L"sys_sched_rr_get_interval", 2 } },
+	{ 128, { L"sys_restart_syscall", 0 } }, { 129, { L"sys_kill", 2 } }, { 130, { L"sys_tkill", 2 } }, { 131, { L"sys_tgkill", 3 } },
+	{ 132, { L"sys_sigaltstack", 2 } }, { 133, { L"sys_rt_sigsuspend", 2 } }, { 134, { L"sys_rt_sigaction", 4 } }, { 135, { L"sys_rt_sigprocmask", 4 } },
+	{ 136, { L"sys_rt_sigpending", 2 } }, { 137, { L"sys_rt_sigtimedwait", 4 } }, { 138, { L"sys_rt_sigqueueinfo", 3 } }, { 139, { L"sys_rt_sigreturn", 0 } },
+	{ 140, { L"sys_setpriority", 3 } }, { 141, { L"sys_getpriority", 2 } }, { 142, { L"sys_reboot", 4 } }, { 143, { L"sys_setregid", 2 } },
+	{ 144, { L"sys_setgid", 1 } }, { 145, { L"sys_setreuid", 2 } }, { 146, { L"sys_setuid", 1 } }, { 147, { L"sys_setresuid", 3 } },
+	{ 148, { L"sys_getresuid", 3 } }, { 149, { L"sys_setresgid", 3 } }, { 150, { L"sys_getresgid", 3 } }, { 151, { L"sys_setfsuid", 1 } },
+	{ 152, { L"sys_setfsgid", 1 } }, { 153, { L"sys_times", 1 } }, { 154, { L"sys_setpgid", 2 } }, { 155, { L"sys_getpgid", 1 } },
+	{ 156, { L"sys_getsid", 1 } }, { 157, { L"sys_setsid", 0 } }, { 158, { L"sys_getgroups", 2 } }, { 159, { L"sys_setgroups", 2 } },
+	{ 160, { L"sys_uname", 1 } }, { 161, { L"sys_sethostname", 2 } }, { 162, { L"sys_setdomainname", 2 } }, { 163, { L"sys_getrlimit", 2 } },
+	{ 164, { L"sys_setrlimit", 2 } }, { 165, { L"sys_getrusage", 2 } }, { 166, { L"sys_umask", 1 } }, { 167, { L"sys_prctl", 5 } },
+	{ 168, { L"sys_getcpu", 3 } }, { 169, { L"sys_gettimeofday", 2 } }, { 170, { L"sys_settimeofday", 2 } }, { 171, { L"sys_adjtimex", 1 } },
+	{ 172, { L"sys_getpid", 0 } }, { 173, { L"sys_getppid", 0 } }, { 174, { L"sys_getuid", 0 } }, { 175, { L"sys_geteuid", 0 } },
+	{ 176, { L"sys_getgid", 0 } }, { 177, { L"sys_getegid", 0 } }, { 178, { L"sys_gettid", 0 } }, { 179, { L"sys_sysinfo", 1 } },
+	{ 180, { L"sys_mq_open", 4 } }, { 181, { L"sys_mq_unlink", 1 } }, { 182, { L"sys_mq_timedsend", 5 } }, { 183, { L"sys_mq_timedreceive", 5 } },
+	{ 184, { L"sys_mq_notify", 2 } }, { 185, { L"sys_mq_getsetattr", 3 } }, { 186, { L"sys_msgget", 2 } }, { 187, { L"sys_msgctl", 3 } },
+	{ 188, { L"sys_msgrcv", 5 } }, { 189, { L"sys_msgsnd", 4 } }, { 190, { L"sys_semget", 3 } }, { 191, { L"sys_semctl", 4 } },
+	{ 192, { L"sys_semtimedop", 4 } }, { 193, { L"sys_semop", 3 } }, { 194, { L"sys_shmget", 3 } }, { 195, { L"sys_shmctl", 3 } },
+	{ 196, { L"sys_shmat", 3 } }, { 197, { L"sys_shmdt", 1 } }, { 198, { L"sys_socket", 3 } }, { 199, { L"sys_socketpair", 4 } },
+	{ 200, { L"sys_bind", 3 } }, { 201, { L"sys_listen", 2 } }, { 202, { L"sys_accept", 3 } }, { 203, { L"sys_connect", 3 } },
+	{ 204, { L"sys_getsockname", 3 } }, { 205, { L"sys_getpeername", 3 } }, { 206, { L"sys_sendto", 6 } }, { 207, { L"sys_recvfrom", 6 } },
+	{ 208, { L"sys_setsockopt", 5 } }, { 209, { L"sys_getsockopt", 5 } }, { 210, { L"sys_shutdown", 2 } }, { 211, { L"sys_sendmsg", 3 } },
+	{ 212, { L"sys_recvmsg", 3 } }, { 213, { L"sys_readahead", 3 } }, { 214, { L"sys_brk", 1 } }, { 215, { L"sys_munmap", 2 } },
+	{ 216, { L"sys_mremap", 5 } }, { 217, { L"sys_add_key", 5 } }, { 218, { L"sys_request_key", 4 } }, { 219, { L"sys_keyctl", 5 } },
+	{ 220, { L"sys_clone", 5 } }, { 221, { L"sys_execve", 3 } }, { 222, { L"sys_mmap", 6 } }, { 223, { L"sys_fadvise64", 4 } },
+	{ 224, { L"sys_swapon", 2 } }, { 225, { L"sys_swapoff", 1 } }, { 226, { L"sys_mprotect", 3 } }, { 227, { L"sys_msync", 3 } },
+	{ 228, { L"sys_mlock", 2 } }, { 229, { L"sys_munlock", 2 } }, { 230, { L"sys_mlockall", 1 } }, { 231, { L"sys_munlockall", 0 } },
+	{ 232, { L"sys_mincore", 3 } }, { 233, { L"sys_madvise", 3 } }, { 234, { L"sys_remap_file_pages", 5 } }, { 235, { L"sys_mbind", 6 } },
+	{ 236, { L"sys_get_mempolicy", 5 } }, { 237, { L"sys_set_mempolicy", 3 } }, { 238, { L"sys_migrate_pages", 4 } }, { 239, { L"sys_move_pages", 6 } },
+	{ 240, { L"sys_rt_tgsigqueueinfo", 4 } }, { 241, { L"sys_perf_event_open", 5 } }, { 242, { L"sys_accept4", 4 } }, { 243, { L"sys_recvmmsg", 5 } },
+	{ 260, { L"sys_wait4", 4 } }, { 261, { L"sys_prlimit64", 4 } }, { 262, { L"sys_fanotify_init", 2 } }, { 263, { L"sys_fanotify_mark", 5 } },
+	{ 264, { L"sys_name_to_handle_at", 5 } }, { 265, { L"sys_open_by_handle_at", 3 } }, { 266, { L"sys_clock_adjtime", 2 } }, { 267, { L"sys_syncfs", 1 } },
+	{ 268, { L"sys_setns", 2 } }, { 269, { L"sys_sendmmsg", 4 } }, { 270, { L"sys_process_vm_readv", 6 } }, { 271, { L"sys_process_vm_writev", 6 } },
+	{ 272, { L"sys_kcmp", 5 } }, { 273, { L"sys_finit_module", 3 } }, { 274, { L"sys_sched_setattr", 3 } }, { 275, { L"sys_sched_getattr", 4 } },
+	{ 276, { L"sys_renameat2", 5 } }, { 277, { L"sys_seccomp", 3 } }, { 278, { L"sys_getrandom", 3 } }, { 279, { L"sys_memfd_create", 2 } },
+	{ 280, { L"sys_bpf", 3 } }, { 281, { L"sys_execveat", 5 } }, { 282, { L"sys_userfaultfd", 1 } }, { 283, { L"sys_membarrier", 2 } },
+	{ 284, { L"sys_mlock2", 3 } }, { 285, { L"sys_copy_file_range", 6 } }, { 286, { L"sys_preadv2", 6 } }, { 287, { L"sys_pwritev2", 6 } },
+	{ 288, { L"sys_pkey_mprotect", 4 } }, { 289, { L"sys_pkey_alloc", 2 } }, { 290, { L"sys_pkey_free", 1 } }, { 291, { L"sys_statx", 5 } },
+	{ 292, { L"sys_io_pgetevents", 6 } }, { 293, { L"sys_rseq", 4 } }, { 294, { L"sys_kexec_file_load", 5 } }, { 424, { L"sys_pidfd_send_signal", 4 } },
+	{ 425, { L"sys_io_uring_setup", 2 } }, { 426, { L"sys_io_uring_enter", 6 } }, { 427, { L"sys_io_uring_register", 4 } }, { 434, { L"sys_pidfd_open", 2 } },
+	{ 435, { L"sys_clone3", 2 } }, { 436, { L"sys_close_range", 3 } }, { 437, { L"sys_openat2", 4 } }, { 439, { L"sys_faccessat2", 4 } },
+
+};
+
+const int32_t decompiler::syscalls_arm64_count = static_cast < int32_t > ( sizeof ( syscalls_arm64 ) / sizeof ( syscalls_arm64 [ 0 ] ) );
+
 const decompiler::syscall_entry* decompiler::linux_syscall ( int64_t number, bool wide ) {
 
 	const syscall_row* rows = wide ? syscalls64 : syscalls32;
@@ -225,6 +304,37 @@ const decompiler::syscall_entry* decompiler::linux_syscall ( int64_t number, boo
 	}
 
 	return nullptr;
+
+}
+
+const decompiler::syscall_entry* decompiler::arm64_syscall ( int64_t number ) {
+
+	int32_t low = 0;
+	int32_t high = syscalls_arm64_count - 1;
+
+	while ( low <= high ) {
+
+		int32_t middle = ( low + high ) / 2;
+
+		if ( syscalls_arm64 [ middle ].number == number )
+			return &syscalls_arm64 [ middle ].entry;
+
+		if ( syscalls_arm64 [ middle ].number < number )
+			low = middle + 1;
+		else
+			high = middle - 1;
+
+	}
+
+	return nullptr;
+
+}
+
+const wchar_t* decompiler::arm64_syscall_name ( int32_t id ) {
+
+	const syscall_entry* found = arm64_syscall ( id - arm64_syscall_base );
+
+	return found ? found->name : L"syscall";
 
 }
 
