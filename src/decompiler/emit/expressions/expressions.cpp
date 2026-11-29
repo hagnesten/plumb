@@ -1383,6 +1383,21 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 			}
 
+			if ( shown && unsigned_expr_truncations && !float_change && ( item.size == 1 || item.size == 2 ) && inner.size > item.size && inner.kind != op::VAR && inner.kind != op::GLOBAL && inner.kind != op::CONST && inner.kind != op::LOAD && !( item.bits & ( SIGNED | UNSIGNED | FLOATING | POINTER ) ) && !( inner.bits & FLOATING ) ) {
+
+				if ( parent > 14 )
+					out.put ( L"(" );
+
+				out.put ( item.size == 1 ? L"(unsigned __int8)" : L"(unsigned __int16)", syntax::TYPE );
+				value ( item.a, 14 );
+
+				if ( parent > 14 )
+					out.put ( L")" );
+
+				break;
+
+			}
+
 			if ( shown && ordered_truncations && ( outer_kind == op::LT || outer_kind == op::LE || outer_kind == op::GT || outer_kind == op::GE ) && !float_change && item.size == 4 && inner.size == 8 && !( item.bits & ( SIGNED | UNSIGNED | FLOATING | POINTER ) ) && !( inner.bits & FLOATING ) ) {
 
 				if ( parent > 14 )
