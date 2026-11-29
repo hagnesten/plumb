@@ -7,6 +7,7 @@
 #include "debugger/traps/conditions/conditions.h"
 #include "debugger/core/log/log.h"
 #include "debugger/remote/session/session.h"
+#include "debugger/target/slots/slots.h"
 #include "platform/clock/clock.h"
 #include "x86/decoder/decoder.h"
 
@@ -87,6 +88,8 @@ bool host::remote_test_mode ( ) {
 	uint64_t base = now.image_base;
 
 	remote_report ( out, L"entry", now, failures, now.state == debugger::status::PAUSED && base && now.pc == base + entry_rva && remote_same ( now.note, L"Stopped at the entry point" ) );
+
+	remote_report ( out, L"stack register slot", now, failures, now.registers [ debugger::stack_slot ( true ) ] == 0x7FFFFFFFE000ull && now.registers [ debugger::program_slot ( true ) ] == now.pc );
 
 	now = remote_order ( debugger::order::STEP_INTO );
 	remote_report ( out, L"step into", now, failures, now.pc == base + entry_rva + 1 );

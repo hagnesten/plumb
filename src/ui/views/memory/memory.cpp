@@ -4,6 +4,7 @@
 #include "debugger/control/session/session.h"
 #include "debugger/target/memory/memory.h"
 #include "debugger/target/modules/modules.h"
+#include "debugger/target/slots/slots.h"
 #include "platform/keys/keys.h"
 #include "base/strings/strings.h"
 
@@ -420,7 +421,7 @@ void ui::app::draw_memory ( math::rect area ) {
 	}
 
 	if ( !memory_base )
-		memory_base = debug_state.image_base ? debug_state.image_base : debug_state.registers [ 7 ];
+		memory_base = debug_state.image_base ? debug_state.image_base : debug_state.registers [ debugger::stack_slot ( debug_state.wide ) ];
 
 	debugger::modules ( memory_modules );
 

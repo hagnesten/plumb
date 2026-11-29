@@ -1,5 +1,6 @@
 #include "debugger/remote/target/target.h"
 #include "debugger/remote/session/session.h"
+#include "debugger/target/slots/slots.h"
 #include "base/strings/strings.h"
 
 void debugger::remote::terminate ( base::list < char >& text ) {
@@ -125,11 +126,12 @@ void debugger::remote::forget_pages ( ) {
 
 }
 
-int32_t debugger::remote::gpr_slot32 ( int32_t gdb ) {
+int32_t debugger::remote::gpr_slot ( int32_t gdb, bool wide ) {
 
-	static const int32_t slots [ 10 ] = { 0, 2, 3, 1, 7, 6, 4, 5, 16, 17 };
+	if ( gdb < 0 || gdb >= ( wide ? 18 : 10 ) )
+		return -1;
 
-	return gdb >= 0 && gdb < 10 ? slots [ gdb ] : -1;
+	return register_slot ( wide ? gdb_names64 [ gdb ] : gdb_names32 [ gdb ], wide );
 
 }
 
@@ -158,11 +160,17 @@ bool debugger::remote::read_registers ( uint64_t* values ) {
 			for ( int32_t b = 7; b >= 0; b-- )
 				value = ( value << 8 ) | bytes [ r * 8 + b ];
 
-			values [ r ] = value;
+			int32_t slot = gpr_slot ( r, true );
+
+			if ( slot >= 0 )
+				values [ slot ] = value;
 
 		}
 
-		values [ 17 ] = static_cast < uint64_t > ( bytes [ 136 ] ) | ( static_cast < uint64_t > ( bytes [ 137 ] ) << 8 ) | ( static_cast < uint64_t > ( bytes [ 138 ] ) << 16 ) | ( static_cast < uint64_t > ( bytes [ 139 ] ) << 24 );
+		int32_t flags = gpr_slot ( 17, true );
+
+		if ( flags >= 0 )
+			values [ flags ] = static_cast < uint64_t > ( bytes [ 136 ] ) | ( static_cast < uint64_t > ( bytes [ 137 ] ) << 8 ) | ( static_cast < uint64_t > ( bytes [ 138 ] ) << 16 ) | ( static_cast < uint64_t > ( bytes [ 139 ] ) << 24 );
 
 		return true;
 
@@ -175,7 +183,10 @@ bool debugger::remote::read_registers ( uint64_t* values ) {
 
 		uint64_t value = static_cast < uint64_t > ( bytes [ r * 4 ] ) | ( static_cast < uint64_t > ( bytes [ r * 4 + 1 ] ) << 8 ) | ( static_cast < uint64_t > ( bytes [ r * 4 + 2 ] ) << 16 ) | ( static_cast < uint64_t > ( bytes [ r * 4 + 3 ] ) << 24 );
 
-		values [ gpr_slot32 ( r ) ] = value;
+		int32_t slot = gpr_slot ( r, false );
+
+		if ( slot >= 0 )
+			values [ slot ] = value;
 
 	}
 
@@ -195,7 +206,7 @@ void debugger::remote::publish ( status value, const wchar_t* note ) {
 		int32_t width = state.wide ? 8 : 4;
 		uint8_t raw [ 512 ];
 
-		if ( read_raw ( registers [ 7 ], raw, static_cast < size_t > ( 64 * width ) ) ) {
+		if ( read_raw ( registers [ stack_slot ( state.wide ) ], raw, static_cast < size_t > ( 64 * width ) ) ) {
 
 			for ( int32_t i = 0; i < 64; i++ ) {
 

@@ -21,7 +21,7 @@ namespace debugger::remote {
 
 	void forget_pages ( );
 
-	int32_t gpr_slot32 ( int32_t gdb );
+	int32_t gpr_slot ( int32_t gdb, bool wide );
 
 	bool read_registers ( uint64_t* values );
 
