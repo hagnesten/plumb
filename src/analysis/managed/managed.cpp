@@ -8,67 +8,63 @@
 #include "base/clock/clock.h"
 #include "base/sort/sort.h"
 
-namespace {
+x86::flow analysis::cil_control ( cil::flow value ) {
 
-	x86::flow cil_control ( cil::flow value ) {
+	switch ( value ) {
 
-		switch ( value ) {
+		case cil::flow::CALL:
+			return x86::flow::CALL;
 
-			case cil::flow::CALL:
-				return x86::flow::CALL;
+		case cil::flow::JUMP:
+		case cil::flow::SWITCH:
+			return x86::flow::JUMP;
 
-			case cil::flow::JUMP:
-			case cil::flow::SWITCH:
-				return x86::flow::JUMP;
+		case cil::flow::BRANCH:
+			return x86::flow::BRANCH;
 
-			case cil::flow::BRANCH:
-				return x86::flow::BRANCH;
+		case cil::flow::RETURN:
+			return x86::flow::RETURN;
 
-			case cil::flow::RETURN:
-				return x86::flow::RETURN;
+		case cil::flow::STOP:
+			return x86::flow::STOP;
 
-			case cil::flow::STOP:
-				return x86::flow::STOP;
-
-			default:
-				return x86::flow::NONE;
-
-		}
+		default:
+			return x86::flow::NONE;
 
 	}
 
-	x86::flow jvm_control ( jvm::flow value ) {
+}
 
-		switch ( value ) {
+x86::flow analysis::jvm_control ( jvm::flow value ) {
 
-			case jvm::flow::CALL:
-				return x86::flow::CALL;
+	switch ( value ) {
 
-			case jvm::flow::JUMP:
-			case jvm::flow::SWITCH:
-				return x86::flow::JUMP;
+		case jvm::flow::CALL:
+			return x86::flow::CALL;
 
-			case jvm::flow::BRANCH:
-				return x86::flow::BRANCH;
+		case jvm::flow::JUMP:
+		case jvm::flow::SWITCH:
+			return x86::flow::JUMP;
 
-			case jvm::flow::RETURN:
-				return x86::flow::RETURN;
+		case jvm::flow::BRANCH:
+			return x86::flow::BRANCH;
 
-			case jvm::flow::STOP:
-				return x86::flow::STOP;
+		case jvm::flow::RETURN:
+			return x86::flow::RETURN;
 
-			default:
-				return x86::flow::NONE;
+		case jvm::flow::STOP:
+			return x86::flow::STOP;
 
-		}
-
-	}
-
-	void set_bit ( uint64_t* words, uint64_t index ) {
-
-		words [ index >> 6 ] |= 1ull << ( index & 63 );
+		default:
+			return x86::flow::NONE;
 
 	}
+
+}
+
+void analysis::managed_set_bit ( uint64_t* words, uint64_t index ) {
+
+	words [ index >> 6 ] |= 1ull << ( index & 63 );
 
 }
 
@@ -363,7 +359,7 @@ bool analysis::managed_build ( database& db, const loader::binary& source, doubl
 		int32_t index = db.map_of ( target );
 
 		if ( index >= 0 )
-			set_bit ( db.maps [ static_cast < size_t > ( index ) ].labels, target - db.maps [ static_cast < size_t > ( index ) ].start );
+			managed_set_bit ( db.maps [ static_cast < size_t > ( index ) ].labels, target - db.maps [ static_cast < size_t > ( index ) ].start );
 
 	};
 
@@ -381,15 +377,15 @@ bool analysis::managed_build ( database& db, const loader::binary& source, doubl
 
 			if ( !managed_read ( source, db.cpu, source.data + map.offset + offset, static_cast < size_t > ( limit - at ), at, item.start, ins ) ) {
 
-				set_bit ( map.starts, offset );
-				set_bit ( map.covered, offset );
+				managed_set_bit ( map.starts, offset );
+				managed_set_bit ( map.covered, offset );
 				at++;
 
 				continue;
 
 			}
 
-			set_bit ( map.starts, offset );
+			managed_set_bit ( map.starts, offset );
 			atomic_cover ( map.covered, offset, base::min ( static_cast < uint64_t > ( ins.length ), limit - at ) );
 			db.decoded++;
 			managed_refs ( source, ins, found );

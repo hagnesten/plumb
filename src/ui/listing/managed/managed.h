@@ -6,6 +6,16 @@
 
 namespace ui {
 
+	void managed_put_text ( token_line& line, const wchar_t* text, x86::token type, uint64_t target );
+
+	void managed_put_label ( token_line& line, const app* owner, uint64_t target );
+
+	void managed_cil_operand ( const analysis::managed_ins& ins, token_line& line, const app* owner );
+
+	void managed_jvm_operand ( const analysis::managed_ins& ins, token_line& line, const app* owner );
+
+	void managed_label_text ( base::writer& out, uint64_t offset, bool cil );
+
 	void format_managed ( const analysis::managed_ins& ins, token_line& line, const app* owner );
 
 	tone managed_tone ( const analysis::managed_ins& ins );

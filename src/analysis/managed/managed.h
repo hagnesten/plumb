@@ -35,6 +35,12 @@ namespace analysis {
 
 	};
 
+	x86::flow cil_control ( cil::flow value );
+
+	x86::flow jvm_control ( jvm::flow value );
+
+	void managed_set_bit ( uint64_t* words, uint64_t index );
+
 	bool managed_read ( const loader::binary& file, isa cpu, const uint8_t* bytes, size_t room, uint64_t address, uint64_t origin, managed_ins& out );
 
 	bool managed_decode ( const database& db, uint64_t address, managed_ins& out );

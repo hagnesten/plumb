@@ -8,216 +8,212 @@
 #include "analysis/jvm/jvm.h"
 #include "base/strings/strings.h"
 
-namespace {
+void ui::managed_put_text ( token_line& line, const wchar_t* text, x86::token type, uint64_t target ) {
 
-	void put_text ( ui::token_line& line, const wchar_t* text, x86::token type, uint64_t target ) {
+	int32_t length = base::text_length ( text );
+	int32_t room = 396 - line.length;
 
-		int32_t length = base::text_length ( text );
-		int32_t room = 396 - line.length;
+	if ( room <= 0 )
+		return;
 
-		if ( room <= 0 )
-			return;
+	if ( length > room ) {
 
-		if ( length > room ) {
+		wchar_t cut [ 400 ];
 
-			wchar_t cut [ 400 ];
+		for ( int32_t i = 0; i < room - 3; i++ )
+			cut [ i ] = text [ i ];
 
-			for ( int32_t i = 0; i < room - 3; i++ )
-				cut [ i ] = text [ i ];
+		cut [ room - 3 ] = L'.';
+		cut [ room - 2 ] = L'.';
+		cut [ room - 1 ] = L'.';
+		cut [ room ] = 0;
+		line.put ( cut, room, type, target );
 
-			cut [ room - 3 ] = L'.';
-			cut [ room - 2 ] = L'.';
-			cut [ room - 1 ] = L'.';
-			cut [ room ] = 0;
-			line.put ( cut, room, type, target );
-
-			return;
-
-		}
-
-		line.put ( text, length, type, target );
+		return;
 
 	}
 
-	void put_label ( ui::token_line& line, const ui::app* owner, uint64_t target ) {
+	line.put ( text, length, type, target );
 
-		wchar_t name [ 200 ];
+}
 
-		if ( owner && owner->symbol_name ( target, true, name, 200 ) )
-			put_text ( line, name, x86::token::SYMBOL, target );
-		else {
+void ui::managed_put_label ( token_line& line, const app* owner, uint64_t target ) {
 
-			base::writer text;
+	wchar_t name [ 200 ];
 
-			text.hex ( target );
-			put_text ( line, text.text ( ), x86::token::ADDRESS, target );
+	if ( owner && owner->symbol_name ( target, true, name, 200 ) )
+		managed_put_text ( line, name, x86::token::SYMBOL, target );
+	else {
 
-		}
-
-	}
-
-	void cil_operand ( const analysis::managed_ins& ins, ui::token_line& line, const ui::app* owner ) {
-
-		const cil::instruction& il = ins.il;
-		const loader::clr::model* source = owner ? owner->file.dotnet : nullptr;
 		base::writer text;
 
-		switch ( il.kind ) {
+		text.hex ( target );
+		managed_put_text ( line, text.text ( ), x86::token::ADDRESS, target );
 
-			case cil::operand::BRANCH8:
-			case cil::operand::BRANCH32:
-				put_label ( line, owner, il.target ( ) );
+	}
+
+}
+
+void ui::managed_cil_operand ( const analysis::managed_ins& ins, token_line& line, const app* owner ) {
+
+	const cil::instruction& il = ins.il;
+	const loader::clr::model* source = owner ? owner->file.dotnet : nullptr;
+	base::writer text;
+
+	switch ( il.kind ) {
+
+		case cil::operand::BRANCH8:
+		case cil::operand::BRANCH32:
+			managed_put_label ( line, owner, il.target ( ) );
+			return;
+
+		case cil::operand::SWITCH:
+
+			managed_put_text ( line, L"(", x86::token::PUNCT, 0 );
+
+			for ( uint32_t i = 0; i < il.cases; i++ ) {
+
+				if ( i )
+					managed_put_text ( line, L", ", x86::token::PUNCT, 0 );
+
+				managed_put_label ( line, owner, il.case_target ( i ) );
+
+			}
+
+			managed_put_text ( line, L")", x86::token::PUNCT, 0 );
+
+			return;
+
+		case cil::operand::METHOD:
+		case cil::operand::FIELD:
+		case cil::operand::TYPE:
+		case cil::operand::TOKEN:
+		case cil::operand::SIGNATURE:
+		case cil::operand::STRING: {
+
+			uint64_t target = 0;
+
+			if ( !source ) {
+
+				text.add ( L"0x" ).hex ( il.token, 8 );
+				managed_put_text ( line, text.text ( ), x86::token::NUMBER, 0 );
+
 				return;
 
-			case cil::operand::SWITCH:
+			}
 
-				put_text ( line, L"(", x86::token::PUNCT, 0 );
+			if ( il.kind == cil::operand::METHOD || il.kind == cil::operand::FIELD )
+				loader::clr::member_name ( *source, il.token, text );
+			else if ( il.kind == cil::operand::TYPE )
+				loader::clr::type_token_name ( *source, il.token, text, 0 );
+			else if ( il.kind == cil::operand::STRING )
+				loader::clr::string_text ( *source, il.token, text, 300 );
+			else
+				loader::clr::token_text ( *source, il.token, text );
 
-				for ( uint32_t i = 0; i < il.cases; i++ ) {
+			if ( il.kind == cil::operand::METHOD )
+				target = ins.direct ? ins.target : 0;
+			else if ( il.kind == cil::operand::STRING )
+				target = source->user_string_address ( il.token & 0xFFFFFF );
+			else if ( ( il.token >> 24 ) == 0x04 )
+				target = source->field_address ( il.token & 0xFFFFFF );
 
-					if ( i )
-						put_text ( line, L", ", x86::token::PUNCT, 0 );
+			managed_put_text ( line, text.text ( ), x86::token::SYMBOL, target );
 
-					put_label ( line, owner, il.case_target ( i ) );
+			return;
 
-				}
+		}
 
-				put_text ( line, L")", x86::token::PUNCT, 0 );
+		default: {
 
-				return;
+			wchar_t value [ 64 ];
+			cil::text_line piece = { value, 64, 0 };
 
-			case cil::operand::METHOD:
-			case cil::operand::FIELD:
-			case cil::operand::TYPE:
-			case cil::operand::TOKEN:
-			case cil::operand::SIGNATURE:
-			case cil::operand::STRING: {
+			value [ 0 ] = 0;
+			cil::put_operand ( piece, il, ins.origin, nullptr );
+			managed_put_text ( line, value, x86::token::NUMBER, 0 );
 
-				uint64_t target = 0;
+			return;
 
-				if ( !source ) {
+		}
 
-					text.add ( L"0x" ).hex ( il.token, 8 );
-					put_text ( line, text.text ( ), x86::token::NUMBER, 0 );
+	}
 
-					return;
+}
 
-				}
+void ui::managed_jvm_operand ( const analysis::managed_ins& ins, token_line& line, const app* owner ) {
 
-				if ( il.kind == cil::operand::METHOD || il.kind == cil::operand::FIELD )
-					loader::clr::member_name ( *source, il.token, text );
-				else if ( il.kind == cil::operand::TYPE )
-					loader::clr::type_token_name ( *source, il.token, text, 0 );
-				else if ( il.kind == cil::operand::STRING )
-					loader::clr::string_text ( *source, il.token, text, 300 );
+	const jvm::instruction& java = ins.java;
+
+	switch ( java.kind ) {
+
+		case jvm::operand::BRANCH16:
+		case jvm::operand::BRANCH32:
+			managed_put_label ( line, owner, java.target ( ) );
+			return;
+
+		case jvm::operand::TABLE:
+		case jvm::operand::LOOKUP:
+
+			managed_put_text ( line, L"{ ", x86::token::PUNCT, 0 );
+
+			for ( uint32_t i = 0; i <= java.cases; i++ ) {
+
+				base::writer key;
+
+				if ( i < java.cases )
+					key.number ( java.case_key ( i ) );
 				else
-					loader::clr::token_text ( *source, il.token, text );
+					key.add ( L"default" );
 
-				if ( il.kind == cil::operand::METHOD )
-					target = ins.direct ? ins.target : 0;
-				else if ( il.kind == cil::operand::STRING )
-					target = source->user_string_address ( il.token & 0xFFFFFF );
-				else if ( ( il.token >> 24 ) == 0x04 )
-					target = source->field_address ( il.token & 0xFFFFFF );
+				managed_put_text ( line, key.text ( ), i < java.cases ? x86::token::NUMBER : x86::token::PREFIX, 0 );
+				managed_put_text ( line, L": ", x86::token::PUNCT, 0 );
+				managed_put_label ( line, owner, i < java.cases ? java.case_target ( i ) : java.fallback_target ( ) );
+				managed_put_text ( line, i < java.cases ? L", " : L" }", x86::token::PUNCT, 0 );
 
-				put_text ( line, text.text ( ), x86::token::SYMBOL, target );
+			}
+
+			return;
+
+		case jvm::operand::ARRAY:
+
+			if ( java.value >= 4 && java.value < 12 ) {
+
+				wchar_t name [ 16 ];
+				int32_t i = 0;
+
+				for ( ; jvm::array_types [ java.value ] [ i ]; i++ )
+					name [ i ] = static_cast < wchar_t > ( jvm::array_types [ java.value ] [ i ] );
+
+				name [ i ] = 0;
+				managed_put_text ( line, name, x86::token::PREFIX, 0 );
 
 				return;
 
 			}
 
-			default: {
+			break;
 
-				wchar_t value [ 64 ];
-				cil::text_line piece = { value, 64, 0 };
-
-				value [ 0 ] = 0;
-				cil::put_operand ( piece, il, ins.origin, nullptr );
-				put_text ( line, value, x86::token::NUMBER, 0 );
-
-				return;
-
-			}
-
-		}
+		default:
+			break;
 
 	}
 
-	void jvm_operand ( const analysis::managed_ins& ins, ui::token_line& line, const ui::app* owner ) {
+	wchar_t value [ 64 ];
+	jvm::text_line piece = { value, 64, 0 };
 
-		const jvm::instruction& java = ins.java;
+	value [ 0 ] = 0;
+	jvm::put_operand ( piece, java, nullptr );
+	managed_put_text ( line, value, x86::token::NUMBER, 0 );
 
-		switch ( java.kind ) {
+}
 
-			case jvm::operand::BRANCH16:
-			case jvm::operand::BRANCH32:
-				put_label ( line, owner, java.target ( ) );
-				return;
+void ui::managed_label_text ( base::writer& out, uint64_t offset, bool cil ) {
 
-			case jvm::operand::TABLE:
-			case jvm::operand::LOOKUP:
-
-				put_text ( line, L"{ ", x86::token::PUNCT, 0 );
-
-				for ( uint32_t i = 0; i <= java.cases; i++ ) {
-
-					base::writer key;
-
-					if ( i < java.cases )
-						key.number ( java.case_key ( i ) );
-					else
-						key.add ( L"default" );
-
-					put_text ( line, key.text ( ), i < java.cases ? x86::token::NUMBER : x86::token::PREFIX, 0 );
-					put_text ( line, L": ", x86::token::PUNCT, 0 );
-					put_label ( line, owner, i < java.cases ? java.case_target ( i ) : java.fallback_target ( ) );
-					put_text ( line, i < java.cases ? L", " : L" }", x86::token::PUNCT, 0 );
-
-				}
-
-				return;
-
-			case jvm::operand::ARRAY:
-
-				if ( java.value >= 4 && java.value < 12 ) {
-
-					wchar_t name [ 16 ];
-					int32_t i = 0;
-
-					for ( ; jvm::array_types [ java.value ] [ i ]; i++ )
-						name [ i ] = static_cast < wchar_t > ( jvm::array_types [ java.value ] [ i ] );
-
-					name [ i ] = 0;
-					put_text ( line, name, x86::token::PREFIX, 0 );
-
-					return;
-
-				}
-
-				break;
-
-			default:
-				break;
-
-		}
-
-		wchar_t value [ 64 ];
-		jvm::text_line piece = { value, 64, 0 };
-
-		value [ 0 ] = 0;
-		jvm::put_operand ( piece, java, nullptr );
-		put_text ( line, value, x86::token::NUMBER, 0 );
-
-	}
-
-	void label_text ( base::writer& out, uint64_t offset, bool cil ) {
-
-		if ( cil )
-			out.add ( L"IL_" ).hex ( offset, 4 );
-		else
-			out.add ( L"L" ).number ( static_cast < int64_t > ( offset ) );
-
-	}
+	if ( cil )
+		out.add ( L"IL_" ).hex ( offset, 4 );
+	else
+		out.add ( L"L" ).number ( static_cast < int64_t > ( offset ) );
 
 }
 
@@ -245,9 +241,9 @@ void ui::format_managed ( const analysis::managed_ins& ins, token_line& line, co
 	line.put ( L" ", 1, x86::token::TEXT, 0 );
 
 	if ( ins.cpu == analysis::isa::CIL )
-		cil_operand ( ins, line, owner );
+		managed_cil_operand ( ins, line, owner );
 	else
-		jvm_operand ( ins, line, owner );
+		managed_jvm_operand ( ins, line, owner );
 
 }
 
@@ -298,9 +294,9 @@ bool ui::managed_note ( const app& owner, const analysis::managed_ins& ins, base
 				if ( part.try_offset == offset ) {
 
 					handlers.add ( handlers.size ( ) ? L", " : L"; " ).add ( L".try to " );
-					label_text ( handlers, part.try_offset + part.try_length, true );
+					managed_label_text ( handlers, part.try_offset + part.try_length, true );
 					handlers.add ( L", handler " );
-					label_text ( handlers, part.handler_offset, true );
+					managed_label_text ( handlers, part.handler_offset, true );
 
 				}
 
@@ -314,9 +310,9 @@ bool ui::managed_note ( const app& owner, const analysis::managed_ins& ins, base
 						handlers.add ( L"filter" );
 
 					handlers.add ( L" for try " );
-					label_text ( handlers, part.try_offset, true );
+					managed_label_text ( handlers, part.try_offset, true );
 					handlers.add ( L"-" );
-					label_text ( handlers, part.try_offset + part.try_length, true );
+					managed_label_text ( handlers, part.try_offset + part.try_length, true );
 
 				}
 
@@ -342,9 +338,9 @@ bool ui::managed_note ( const app& owner, const analysis::managed_ins& ins, base
 				if ( part.start == offset ) {
 
 					handlers.add ( handlers.size ( ) ? L", " : L"; " ).add ( L"try to " );
-					label_text ( handlers, part.end, false );
+					managed_label_text ( handlers, part.end, false );
 					handlers.add ( L", handler " );
-					label_text ( handlers, part.target, false );
+					managed_label_text ( handlers, part.target, false );
 
 				}
 
@@ -353,9 +349,9 @@ bool ui::managed_note ( const app& owner, const analysis::managed_ins& ins, base
 					handlers.add ( handlers.size ( ) ? L", " : L"; " ).add ( L"catch " );
 					loader::jvm::handler_text ( source, item.owner, part, handlers );
 					handlers.add ( L" for try " );
-					label_text ( handlers, part.start, false );
+					managed_label_text ( handlers, part.start, false );
 					handlers.add ( L"-" );
-					label_text ( handlers, part.end, false );
+					managed_label_text ( handlers, part.end, false );
 
 				}
 

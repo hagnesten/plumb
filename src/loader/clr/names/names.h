@@ -5,6 +5,20 @@
 
 namespace loader::clr {
 
+	extern const wchar_t* const primitive_names [ 0x1D ];
+
+	extern const uint32_t coded_kinds [ 4 ];
+
+	extern const wchar_t* const access_names [ 8 ];
+
+	uint32_t table_of ( uint32_t token );
+
+	uint32_t row_of ( uint32_t token );
+
+	uint32_t encoded_token ( uint32_t value );
+
+	int32_t field_owner ( const model& source, uint32_t row );
+
 	void put_utf8 ( base::writer& out, const char* text );
 
 	void type_def_name ( const model& source, uint32_t row, base::writer& out );

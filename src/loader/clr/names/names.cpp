@@ -1,59 +1,58 @@
 #include "loader/clr/names/names.h"
 
-namespace {
+const wchar_t* const loader::clr::primitive_names [ 0x1D ] = {
+	nullptr, L"void", L"bool", L"char", L"int8", L"uint8", L"int16", L"uint16", L"int32", L"uint32", L"int64", L"uint64", L"float32", L"float64", L"string",
+	nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, L"typedref", nullptr, L"native int", L"native uint", nullptr, nullptr, L"object"
+};
 
-	const wchar_t* const primitive_names [ 0x1D ] = {
-		nullptr, L"void", L"bool", L"char", L"int8", L"uint8", L"int16", L"uint16", L"int32", L"uint32", L"int64", L"uint64", L"float32", L"float64", L"string",
-		nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, L"typedref", nullptr, L"native int", L"native uint", nullptr, nullptr, L"object"
-	};
+const uint32_t loader::clr::coded_kinds [ 4 ] = { 0x02, 0x01, 0x1B, 0x00 };
 
-	uint32_t table_of ( uint32_t token ) {
+const wchar_t* const loader::clr::access_names [ 8 ] = { L"privatescope", L"private", L"famandassem", L"assembly", L"family", L"famorassem", L"public", L"" };
 
-		return token >> 24;
+uint32_t loader::clr::table_of ( uint32_t token ) {
 
-	}
+	return token >> 24;
 
-	uint32_t row_of ( uint32_t token ) {
+}
 
-		return token & 0xFFFFFF;
+uint32_t loader::clr::row_of ( uint32_t token ) {
 
-	}
+	return token & 0xFFFFFF;
 
-	uint32_t encoded_token ( uint32_t value ) {
+}
 
-		static const uint32_t kinds [ 4 ] = { 0x02, 0x01, 0x1B, 0x00 };
-		uint32_t tag = value & 3;
+uint32_t loader::clr::encoded_token ( uint32_t value ) {
 
-		return tag < 3 ? ( kinds [ tag ] << 24 ) | ( value >> 2 ) : 0;
+	uint32_t tag = value & 3;
 
-	}
+	return tag < 3 ? ( coded_kinds [ tag ] << 24 ) | ( value >> 2 ) : 0;
 
-	int32_t field_owner ( const loader::clr::model& source, uint32_t row ) {
+}
 
-		int32_t low = 0;
-		int32_t high = source.types.count ( ) - 1;
-		int32_t found = -1;
+int32_t loader::clr::field_owner ( const model& source, uint32_t row ) {
 
-		while ( low <= high ) {
+	int32_t low = 0;
+	int32_t high = source.types.count ( ) - 1;
+	int32_t found = -1;
 
-			int32_t middle = ( low + high ) / 2;
+	while ( low <= high ) {
 
-			if ( source.types [ static_cast < size_t > ( middle ) ].first_field <= row ) {
+		int32_t middle = ( low + high ) / 2;
 
-				found = middle;
-				low = middle + 1;
+		if ( source.types [ static_cast < size_t > ( middle ) ].first_field <= row ) {
 
-			} else
-				high = middle - 1;
+			found = middle;
+			low = middle + 1;
 
-		}
-
-		while ( found >= 0 && found + 1 < source.types.count ( ) && source.types [ static_cast < size_t > ( found + 1 ) ].first_field == source.types [ static_cast < size_t > ( found ) ].first_field && source.types [ static_cast < size_t > ( found ) ].field_end <= row )
-			found++;
-
-		return found >= 0 && row < source.types [ static_cast < size_t > ( found ) ].field_end ? found : -1;
+		} else
+			high = middle - 1;
 
 	}
+
+	while ( found >= 0 && found + 1 < source.types.count ( ) && source.types [ static_cast < size_t > ( found + 1 ) ].first_field == source.types [ static_cast < size_t > ( found ) ].first_field && source.types [ static_cast < size_t > ( found ) ].field_end <= row )
+		found++;
+
+	return found >= 0 && row < source.types [ static_cast < size_t > ( found ) ].field_end ? found : -1;
 
 }
 
@@ -814,9 +813,7 @@ void loader::clr::method_title ( const model& source, int32_t index, base::write
 
 void loader::clr::flags_text ( uint32_t flags, base::writer& out ) {
 
-	static const wchar_t* const access [ 8 ] = { L"privatescope", L"private", L"famandassem", L"assembly", L"family", L"famorassem", L"public", L"" };
-
-	out.add ( access [ flags & 7 ] );
+	out.add ( access_names [ flags & 7 ] );
 
 	if ( flags & 0x10 )
 		out.add ( L" static" );
