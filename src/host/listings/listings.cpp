@@ -1,0 +1,387 @@
+#include "host/listings/listings.h"
+#include "cil/decoder/decoder.h"
+#include "jvm/decoder/decoder.h"
+#include "jvm/printer/printer.h"
+#include "loader/clr/metadata/metadata.h"
+#include "loader/clr/names/names.h"
+#include "loader/jvm/classfile/classfile.h"
+#include "loader/jvm/names/names.h"
+#include "base/utf8/utf8.h"
+
+namespace {
+
+	void emit ( base::list < char >& out, const base::writer& line ) {
+
+		char utf8 [ 8200 ];
+		int32_t length = base::utf8_from_wide ( line.text ( ), line.size ( ), utf8, 8199 );
+
+		for ( int32_t i = 0; i < length; i++ )
+			out.push ( utf8 [ i ] );
+
+		out.push ( '\n' );
+
+	}
+
+	void pad ( base::writer& line, int32_t column ) {
+
+		while ( line.size ( ) < column )
+			line.add ( L' ' );
+
+	}
+
+	void il_label ( base::writer& line, uint32_t offset ) {
+
+		wchar_t text [ 16 ];
+		cil::text_line piece = { text, 16, 0 };
+
+		piece.put ( L"IL_" );
+		cil::put_hex ( piece, offset, 4 );
+		line.add ( text );
+
+	}
+
+	void cil_method ( const loader::binary& file, int32_t index, base::list < char >& out, uint64_t& decoded, uint64_t& bad, uint64_t& bytes ) {
+
+		const loader::clr::model& source = *file.dotnet;
+		const loader::clr::method_info& item = source.methods [ static_cast < size_t > ( index ) ];
+		host::metadata_names names;
+		base::writer line;
+		uint64_t offset = 0;
+
+		names.file = &file;
+		line.add ( L".method " );
+		loader::clr::method_header ( source, index, line );
+		emit ( out, line );
+		line.clear ( );
+		line.add ( L"  // rva 0x" ).hex ( item.rva ).add ( L", code " ).hex ( item.code ).add ( L", " ).number ( item.code_size ).add ( L" bytes, maxstack " ).number ( item.max_stack );
+
+		if ( item.locals ) {
+
+			line.add ( L", locals (" );
+			loader::clr::locals_text ( source, item.locals, line );
+			line.add ( L")" );
+
+		}
+
+		emit ( out, line );
+
+		if ( !file.offset_of ( item.code, offset ) )
+			return;
+
+		bytes += item.code_size;
+
+		for ( uint32_t at = 0; at < item.code_size; ) {
+
+			cil::instruction ins;
+			wchar_t text [ 1200 ];
+
+			line.clear ( );
+			line.hex ( item.code + at ).add ( L"|" );
+			il_label ( line, at );
+			line.add ( L": " );
+
+			if ( cil::decode ( file.data + offset + at, item.code_size - at, item.code + at, ins ) ) {
+
+				cil::format_text ( ins, text, 1200, item.code, &names );
+				line.add ( text );
+				at += ins.length;
+				decoded++;
+
+			} else {
+
+				line.add ( L"(bad)" );
+				at++;
+				bad++;
+
+			}
+
+			emit ( out, line );
+
+		}
+
+		for ( int32_t i = 0; i < item.clause_count; i++ ) {
+
+			const loader::clr::clause& part = source.clauses [ static_cast < size_t > ( item.first_clause + i ) ];
+
+			line.clear ( );
+			line.add ( L"  .try " );
+			il_label ( line, part.try_offset );
+			line.add ( L" to " );
+			il_label ( line, part.try_offset + part.try_length );
+			line.add ( L' ' );
+
+			if ( ( part.flags & 7 ) == loader::clr::CLAUSE_FILTER ) {
+
+				line.add ( L"filter " );
+				il_label ( line, part.extra );
+
+			} else
+				loader::clr::clause_text ( source, part, line );
+
+			line.add ( L" handler " );
+			il_label ( line, part.handler_offset );
+			line.add ( L" to " );
+			il_label ( line, part.handler_offset + part.handler_length );
+			emit ( out, line );
+
+		}
+
+	}
+
+	void jvm_method ( const loader::binary& file, int32_t index, base::list < char >& out, uint64_t& decoded, uint64_t& bad, uint64_t& bytes ) {
+
+		const loader::jvm::model& source = *file.java;
+		const loader::jvm::method_info& item = source.methods [ static_cast < size_t > ( index ) ];
+		base::writer line;
+		uint64_t code = file.base + item.code;
+
+		loader::jvm::method_header ( source, index, line );
+		line.add ( L';' );
+		emit ( out, line );
+		line.clear ( );
+		line.add ( L"  Code: stack=" ).number ( item.max_stack ).add ( L", locals=" ).number ( item.max_locals ).add ( L", at " ).hex ( code );
+		emit ( out, line );
+		bytes += item.code_size;
+
+		for ( uint32_t at = 0; at < item.code_size; ) {
+
+			jvm::instruction ins;
+			jvm::text_line piece;
+			wchar_t text [ 1200 ];
+
+			line.clear ( );
+			line.hex ( code + at ).add ( L"|" );
+
+			base::writer number;
+
+			number.number ( at );
+			pad ( line, line.size ( ) + 8 - number.size ( ) );
+			line.add ( number.text ( ) ).add ( L": " );
+
+			if ( !jvm::decode ( file.data + item.code + at, item.code_size - at, code + at, code, ins ) ) {
+
+				line.add ( L"(bad)" );
+				emit ( out, line );
+				at++;
+				bad++;
+
+				continue;
+
+			}
+
+			int32_t start = line.size ( );
+
+			line.add ( ins.name );
+			decoded++;
+
+			if ( ins.kind == jvm::operand::TABLE || ins.kind == jvm::operand::LOOKUP ) {
+
+				int32_t indent = start;
+
+				pad ( line, start + 14 );
+				line.add ( L"{ // " );
+
+				if ( ins.kind == jvm::operand::TABLE )
+					line.number ( ins.low ).add ( L" to " ).number ( ins.high );
+				else
+					line.number ( ins.cases );
+
+				emit ( out, line );
+
+				for ( uint32_t c = 0; c <= ins.cases; c++ ) {
+
+					base::writer key;
+
+					line.clear ( );
+
+					if ( c < ins.cases )
+						key.number ( ins.case_key ( c ) );
+					else
+						key.add ( L"default" );
+
+					pad ( line, indent + 20 - key.size ( ) );
+					line.add ( key.text ( ) ).add ( L": " ).number ( static_cast < int64_t > ( ( c < ins.cases ? ins.case_target ( c ) : ins.fallback_target ( ) ) - code ) );
+					emit ( out, line );
+
+				}
+
+				line.clear ( );
+				pad ( line, indent );
+				line.add ( L"}" );
+				emit ( out, line );
+				at += ins.length;
+
+				continue;
+
+			}
+
+			if ( ins.kind != jvm::operand::NONE ) {
+
+				piece = { text, 1200, 0 };
+				text [ 0 ] = 0;
+				jvm::put_operand ( piece, ins, nullptr );
+				pad ( line, start + 13 );
+				line.add ( L' ' ).add ( text );
+
+				if ( ins.pooled ( ) ) {
+
+					base::writer comment;
+					int32_t owner = item.owner;
+
+					if ( loader::jvm::pool_comment ( source, owner, ins.index, comment ) ) {
+
+						pad ( line, start + 33 );
+						line.add ( L" // " ).add ( comment.text ( ) );
+
+					}
+
+				}
+
+			}
+
+			emit ( out, line );
+			at += ins.length;
+
+		}
+
+		if ( item.handler_count ) {
+
+			line.clear ( );
+			line.add ( L"  Exception table:" );
+			emit ( out, line );
+			line.clear ( );
+			line.add ( L"     from    to  target type" );
+			emit ( out, line );
+
+			for ( uint32_t i = 0; i < item.handler_count; i++ ) {
+
+				loader::jvm::handler part = source.handler_at ( index, i );
+				base::writer cell;
+
+				line.clear ( );
+				cell.number ( part.start );
+				pad ( line, 9 - cell.size ( ) );
+				line.add ( cell.text ( ) );
+				cell.clear ( );
+				cell.number ( part.end );
+				pad ( line, 15 - cell.size ( ) );
+				line.add ( cell.text ( ) );
+				cell.clear ( );
+				cell.number ( part.target );
+				pad ( line, 21 - cell.size ( ) );
+				line.add ( cell.text ( ) ).add ( L"   " );
+
+				if ( part.type )
+					line.add ( L"Class " );
+
+				loader::jvm::handler_text ( source, item.owner, part, line );
+				emit ( out, line );
+
+			}
+
+		}
+
+	}
+
+}
+
+bool host::metadata_names::token ( const cil::instruction& ins, wchar_t* out, int32_t room ) {
+
+	if ( !file || !file->dotnet )
+		return false;
+
+	const loader::clr::model& source = *file->dotnet;
+	base::writer text;
+
+	switch ( ins.kind ) {
+
+		case cil::operand::METHOD:
+		case cil::operand::FIELD:
+			loader::clr::member_name ( source, ins.token, text );
+			break;
+
+		case cil::operand::TYPE:
+			loader::clr::type_token_name ( source, ins.token, text, 0 );
+			break;
+
+		case cil::operand::STRING:
+			loader::clr::string_text ( source, ins.token, text, 300 );
+			break;
+
+		default:
+			loader::clr::token_text ( source, ins.token, text );
+			break;
+
+	}
+
+	int32_t i = 0;
+
+	for ( ; i < text.size ( ) && i < room - 1; i++ )
+		out [ i ] = text.text ( ) [ i ];
+
+	out [ i ] = 0;
+
+	return true;
+
+}
+
+bool host::managed_listing ( const loader::binary& file, base::list < char >& out, uint64_t& decoded, uint64_t& bad, uint64_t& bytes ) {
+
+	if ( file.arch == loader::machine::CIL && file.dotnet ) {
+
+		for ( int32_t index : file.dotnet->by_code )
+			cil_method ( file, index, out, decoded, bad, bytes );
+
+		return true;
+
+	}
+
+	if ( file.arch == loader::machine::JVM && file.java ) {
+
+		const loader::jvm::model& source = *file.java;
+
+		for ( int32_t c = 0; c < source.classes.count ( ); c++ ) {
+
+			const loader::jvm::class_info& item = source.classes [ static_cast < size_t > ( c ) ];
+			base::writer line;
+
+			line.add ( L"class " );
+			loader::jvm::class_title ( source, c, line );
+			emit ( out, line );
+
+			for ( int32_t f = 0; f < item.field_count; f++ ) {
+
+				line.clear ( );
+				line.add ( L"  " );
+				loader::jvm::field_header ( source, item.first_field + f, line );
+				line.add ( L';' );
+				emit ( out, line );
+
+			}
+
+			for ( int32_t m = 0; m < item.method_count; m++ ) {
+
+				int32_t index = item.first_method + m;
+
+				if ( source.methods [ static_cast < size_t > ( index ) ].body )
+					jvm_method ( file, index, out, decoded, bad, bytes );
+				else {
+
+					line.clear ( );
+					loader::jvm::method_header ( source, index, line );
+					line.add ( L';' );
+					emit ( out, line );
+
+				}
+
+			}
+
+		}
+
+		return true;
+
+	}
+
+	return false;
+
+}
