@@ -711,9 +711,37 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 					for ( int32_t i = 0; i < item.arg_count; i++ ) {
 
 						const expr& passed = b.exprs [ static_cast < size_t > ( b.args [ static_cast < size_t > ( item.first_arg + i ) ] ) ];
+						wchar_t typed [ 96 ];
 
 						if ( i )
 							out.put ( L", " );
+
+						if ( typed_slot_args && passed.kind == op::CONST && !( passed.bits & ( FLOATING | POINTER ) ) ) {
+
+							out.put ( L"__int64", syntax::TYPE );
+
+							continue;
+
+						}
+
+						if ( typed_slot_args && passed.kind == op::VAR && passed.value >= 0 && passed.size == b.vars [ static_cast < size_t > ( passed.value ) ].size && var_type_text ( static_cast < int32_t > ( passed.value ), typed, 90 ) && typed [ 0 ] ) {
+
+							out.put ( typed, syntax::TYPE );
+
+							continue;
+
+						}
+
+						if ( typed_slot_args && passed.kind == op::ADDRESS && passed.a < 0 && passed.value >= 0 && passed.value < b.vars.count ( ) && b.vars [ static_cast < size_t > ( passed.value ) ].kind != var_kind::REGISTER && var_type_text ( static_cast < int32_t > ( passed.value ), typed, 90 ) && typed [ 0 ] ) {
+
+							int32_t length = static_cast < int32_t > ( base::text_length ( typed ) );
+
+							out.put ( typed, syntax::TYPE );
+							out.put ( length && typed [ length - 1 ] == L'*' ? L"*" : L" *" );
+
+							continue;
+
+						}
 
 						if ( passed.bits & FLOATING )
 							out.put ( passed.size == 4 ? L"float" : L"double", syntax::TYPE );
@@ -728,10 +756,14 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 					if ( slot.kind == op::ADD && slot.b >= 0 && b.exprs [ static_cast < size_t > ( slot.b ) ].kind == op::CONST ) {
 
+						bool held_operand = operand;
+
 						out.put ( L"(" );
 						value ( slot.a, 12 );
 						out.put ( L" + ", syntax::OPERATOR );
+						operand = false;
 						number ( b.exprs [ static_cast < size_t > ( slot.b ) ].value, 8, false, false );
+						operand = held_operand;
 						out.put ( L")" );
 
 					} else

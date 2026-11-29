@@ -388,4 +388,6 @@ namespace decompiler {
 
 	extern bool typed_slot_calls;
 
+	extern bool typed_slot_args;
+
 }

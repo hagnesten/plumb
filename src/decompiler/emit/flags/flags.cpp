@@ -310,3 +310,5 @@ bool decompiler::callee_pointers = true;
 bool decompiler::register_fastcalls = true;
 
 bool decompiler::typed_slot_calls = true;
+
+bool decompiler::typed_slot_args = true;
