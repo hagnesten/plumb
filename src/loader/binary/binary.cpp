@@ -1,5 +1,6 @@
 #include "loader/binary/binary.h"
 #include "loader/elf/elf.h"
+#include "loader/macho/macho.h"
 #include "platform/files/files.h"
 
 const wchar_t* loader::directory_names [ 16 ] = { L"Export", L"Import", L"Resource", L"Exception", L"Security", L"Base relocation", L"Debug", L"Architecture", L"Global pointer", L"TLS", L"Load config", L"Bound import", L"IAT", L"Delay import", L"CLR runtime", L"Reserved" };
@@ -81,13 +82,13 @@ bool loader::binary::loaded ( ) const {
 
 bool loader::binary::wide ( ) const {
 
-	return type == format::PE64 || type == format::ELF64 || ( type == format::RAW && size > 0xFFFFFFFFull );
+	return type == format::PE64 || type == format::ELF64 || type == format::MACHO64 || ( type == format::RAW && size > 0xFFFFFFFFull );
 
 }
 
 bool loader::binary::system_v ( ) const {
 
-	return type == format::ELF32 || type == format::ELF64;
+	return type == format::ELF32 || type == format::ELF64 || type == format::MACHO32 || type == format::MACHO64;
 
 }
 
@@ -108,6 +109,10 @@ const wchar_t* loader::binary::machine_name ( ) const {
 			return L"ARM64";
 
 		default:
+
+			if ( type == format::MACHO32 || type == format::MACHO64 )
+				return macho_cpu_name ( macho_cpu, macho_subtype );
+
 			return type == format::ELF32 || type == format::ELF64 ? elf_machine_name ( elf_machine ) : L"Unknown";
 
 	}
@@ -132,6 +137,12 @@ const wchar_t* loader::binary::format_name ( ) const {
 
 		case format::ELF64:
 			return L"ELF64";
+
+		case format::MACHO32:
+			return L"Mach-O";
+
+		case format::MACHO64:
+			return L"Mach-O 64";
 
 		default:
 			return L"None";
@@ -203,9 +214,11 @@ bool loader::binary::open ( const wchar_t* file_path, base::writer& problem ) {
 
 	name.set ( tail );
 
-	if ( !parse_pe ( ) && !parse_elf ( ) ) {
+	if ( !parse_pe ( ) && !parse_elf ( ) && !macho_parse ( *this ) ) {
 
 		sections.clear ( );
+		labels.clear ( );
+		notes.clear ( );
 		modules.clear ( );
 		imports.clear ( );
 		exports.clear ( );
@@ -226,10 +239,7 @@ bool loader::binary::open ( const wchar_t* file_path, base::writer& problem ) {
 		whole.type = kind::DATA;
 		whole.read = true;
 
-		if ( size >= 4 && ( read32 ( 0 ) == 0xFEEDFACEu || read32 ( 0 ) == 0xFEEDFACFu || read32 ( 0 ) == 0xBEBAFECAu ) )
-			note ( L"Mach-O image detected. Mach-O parsing isn't in yet, so it opens as raw bytes." );
-		else
-			note ( L"No executable header recognized. Showing the file as raw bytes." );
+		note ( L"No executable header recognized. Showing the file as raw bytes." );
 
 	}
 
@@ -287,7 +297,7 @@ bool loader::binary::offset_of ( uint64_t address, uint64_t& result ) const {
 
 	}
 
-	if ( type == format::ELF32 || type == format::ELF64 ) {
+	if ( type == format::ELF32 || type == format::ELF64 || type == format::MACHO32 || type == format::MACHO64 ) {
 
 		for ( const section& item : sections ) {
 

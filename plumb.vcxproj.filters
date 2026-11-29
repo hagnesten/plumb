@@ -91,6 +91,9 @@
     <Filter Include="src\render\png">
       <UniqueIdentifier>{7A1B3E4F-9C5A-4A59-DAF6-5E8B2D4C9F78}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\macho">
+      <UniqueIdentifier>{2D9E6B4A-8C1F-4E3B-A5D7-9B2C6E8F1A04}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\colors">
       <UniqueIdentifier>{213CA6BF-FBE1-41C2-6BF5-EF3C59759C08}</UniqueIdentifier>
     </Filter>
@@ -813,6 +816,9 @@
     <ClCompile Include="src\render\png\png.cpp">
       <Filter>src\render\png</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\macho\macho.cpp">
+      <Filter>src\loader\macho</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\files\files.cpp">
       <Filter>src\base\files</Filter>
     </ClCompile>
@@ -1381,6 +1387,9 @@
     </ClInclude>
     <ClInclude Include="src\render\png\png.h">
       <Filter>src\render\png</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\macho\macho.h">
+      <Filter>src\loader\macho</Filter>
     </ClInclude>
     <ClInclude Include="src\base\colors\colors.h">
       <Filter>src\base\colors</Filter>

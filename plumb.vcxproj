@@ -68,6 +68,7 @@
     <ClCompile Include="src\render\typeface\typeface.cpp" />
     <ClCompile Include="src\render\raster\raster.cpp" />
     <ClCompile Include="src\render\png\png.cpp" />
+    <ClCompile Include="src\loader\macho\macho.cpp" />
     <ClCompile Include="src\base\files\files.cpp" />
     <ClCompile Include="src\base\json\json.cpp" />
     <ClCompile Include="src\base\math\math.cpp" />
@@ -314,6 +315,7 @@
     <ClInclude Include="src\render\typeface\typeface.h" />
     <ClInclude Include="src\render\raster\raster.h" />
     <ClInclude Include="src\render\png\png.h" />
+    <ClInclude Include="src\loader\macho\macho.h" />
     <ClInclude Include="src\base\colors\colors.h" />
     <ClInclude Include="src\base\files\files.h" />
     <ClInclude Include="src\base\json\json.h" />

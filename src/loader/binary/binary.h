@@ -15,6 +15,8 @@ namespace loader {
 		PE64,
 		ELF32,
 		ELF64,
+		MACHO32,
+		MACHO64,
 
 	};
 
@@ -185,6 +187,8 @@ namespace loader {
 		bool debug_known = false;
 		base::list < symbol > labels;
 		base::text symbol_file;
+		uint32_t macho_cpu = 0;
+		uint32_t macho_subtype = 0;
 
 	private:
 

@@ -90,6 +90,7 @@ SOURCES = \
 	src/host/x11/launch/launch.cpp \
 	src/loader/binary/binary.cpp \
 	src/loader/elf/elf.cpp \
+	src/loader/macho/macho.cpp \
 	src/loader/symbols/symbols.cpp \
 	src/main.cpp \
 	src/platform/clock/clock.cpp \

@@ -1063,7 +1063,7 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 	file = &source;
 	x86::prepare ( );
 
-	if ( ( source.type != loader::format::PE32 && source.type != loader::format::PE64 && source.type != loader::format::ELF32 && source.type != loader::format::ELF64 ) || ( source.arch != loader::machine::X86 && source.arch != loader::machine::X64 ) ) {
+	if ( ( source.type != loader::format::PE32 && source.type != loader::format::PE64 && source.type != loader::format::ELF32 && source.type != loader::format::ELF64 && source.type != loader::format::MACHO32 && source.type != loader::format::MACHO64 ) || ( source.arch != loader::machine::X86 && source.arch != loader::machine::X64 ) ) {
 
 		ready = true;
 
@@ -1617,7 +1617,7 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 		int32_t index = function_starting ( item.address );
 
-		if ( index < 0 || functions [ static_cast < size_t > ( index ) ].name >= 0 )
+		if ( index < 0 || item.name.empty ( ) || functions [ static_cast < size_t > ( index ) ].name >= 0 )
 			continue;
 
 		functions [ static_cast < size_t > ( index ) ].name = names.count ( );
