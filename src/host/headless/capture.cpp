@@ -19,6 +19,8 @@
 #include "host/listings/listings.h"
 #include "host/bytecode/bytecode.h"
 #include "analysis/database/database.h"
+#include "analysis/signatures/signatures.h"
+#include "analysis/runtime_names/runtime_names.h"
 #include "base/files/files.h"
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
@@ -555,6 +557,31 @@ bool host::analyze_mode ( ) {
 			append ( out, line );
 
 		}
+
+	}
+
+	if ( argument ( L"--runtime" ) ) {
+
+		int32_t named = 0;
+
+		for ( int32_t i = 0; i < db->functions.count ( ); i++ ) {
+
+			uint64_t key = 0;
+			const wchar_t* name = analysis::function_key ( *db, i, key ) ? analysis::runtime_name ( key ) : nullptr;
+
+			if ( !name )
+				continue;
+
+			line.clear ( );
+			line.add ( L"runtime " ).hex ( db->functions [ static_cast < size_t > ( i ) ].start ).add ( L" " ).add ( name );
+			append ( out, line );
+			named++;
+
+		}
+
+		line.clear ( );
+		line.add ( L"runtime names " ).number ( named );
+		append ( out, line );
 
 	}
 
