@@ -13,6 +13,22 @@ namespace render {
 
 	};
 
+	float raster_clampf ( float value, float low, float high );
+
+	float raster_rounded_box ( float px, float py, float hx, float hy, float radius );
+
+	float raster_gaussian ( float x, float sigma );
+
+	float raster_erf_approx ( float x );
+
+	float raster_shadow_x ( float x, float y, float sigma, float corner, float hx, float hy );
+
+	float raster_rounded_box_shadow ( float px, float py, float hx, float hy, float sigma, float corner );
+
+	float raster_polygon_distance ( float px, float py, const float* vx, const float* vy );
+
+	void raster_blend ( float* p, float r, float g, float b, float a );
+
 	void raster_clear ( pixel_target& target, color fill );
 
 	void raster_quad ( pixel_target& target, const quad& shape );

@@ -1,124 +1,120 @@
 #include "render/raster/raster.h"
 #include "base/math/math.h"
 
-namespace {
+float render::raster_clampf ( float value, float low, float high ) {
 
-	float clampf ( float value, float low, float high ) {
+	return value < low ? low : ( value > high ? high : value );
 
-		return value < low ? low : ( value > high ? high : value );
+}
 
-	}
+float render::raster_rounded_box ( float px, float py, float hx, float hy, float radius ) {
 
-	float rounded_box ( float px, float py, float hx, float hy, float radius ) {
+	float qx = math::abs ( px ) - hx + radius;
+	float qy = math::abs ( py ) - hy + radius;
+	float ox = qx > 0.0f ? qx : 0.0f;
+	float oy = qy > 0.0f ? qy : 0.0f;
+	float outside = math::sqrt ( ox * ox + oy * oy );
+	float inside = qx > qy ? qx : qy;
 
-		float qx = math::abs ( px ) - hx + radius;
-		float qy = math::abs ( py ) - hy + radius;
-		float ox = qx > 0.0f ? qx : 0.0f;
-		float oy = qy > 0.0f ? qy : 0.0f;
-		float outside = math::sqrt ( ox * ox + oy * oy );
-		float inside = qx > qy ? qx : qy;
+	return outside + ( inside < 0.0f ? inside : 0.0f ) - radius;
 
-		return outside + ( inside < 0.0f ? inside : 0.0f ) - radius;
+}
 
-	}
+float render::raster_gaussian ( float x, float sigma ) {
 
-	float gaussian ( float x, float sigma ) {
+	return math::exp ( -( x * x ) / ( 2.0f * sigma * sigma ) ) / ( 2.5066282746f * sigma );
 
-		return math::exp ( -( x * x ) / ( 2.0f * sigma * sigma ) ) / ( 2.5066282746f * sigma );
+}
 
-	}
+float render::raster_erf_approx ( float x ) {
 
-	float erf_approx ( float x ) {
+	float s = x < 0.0f ? -1.0f : 1.0f;
+	float a = math::abs ( x );
+	float t = 1.0f + ( 0.278393f + ( 0.230389f + 0.078108f * ( a * a ) ) * a ) * a;
 
-		float s = x < 0.0f ? -1.0f : 1.0f;
-		float a = math::abs ( x );
-		float t = 1.0f + ( 0.278393f + ( 0.230389f + 0.078108f * ( a * a ) ) * a ) * a;
+	t *= t;
 
-		t *= t;
+	return s - s / ( t * t );
 
-		return s - s / ( t * t );
+}
 
-	}
+float render::raster_shadow_x ( float x, float y, float sigma, float corner, float hx, float hy ) {
 
-	float shadow_x ( float x, float y, float sigma, float corner, float hx, float hy ) {
+	float delta = hy - corner - math::abs ( y );
 
-		float delta = hy - corner - math::abs ( y );
+	delta = delta < 0.0f ? delta : 0.0f;
 
-		delta = delta < 0.0f ? delta : 0.0f;
+	float under = corner * corner - delta * delta;
+	float curved = hx - corner + math::sqrt ( under > 0.0f ? under : 0.0f );
+	float low = 0.5f + 0.5f * raster_erf_approx ( ( x - curved ) * ( 0.7071067f / sigma ) );
+	float high = 0.5f + 0.5f * raster_erf_approx ( ( x + curved ) * ( 0.7071067f / sigma ) );
 
-		float under = corner * corner - delta * delta;
-		float curved = hx - corner + math::sqrt ( under > 0.0f ? under : 0.0f );
-		float low = 0.5f + 0.5f * erf_approx ( ( x - curved ) * ( 0.7071067f / sigma ) );
-		float high = 0.5f + 0.5f * erf_approx ( ( x + curved ) * ( 0.7071067f / sigma ) );
+	return high - low;
 
-		return high - low;
+}
 
-	}
+float render::raster_rounded_box_shadow ( float px, float py, float hx, float hy, float sigma, float corner ) {
 
-	float rounded_box_shadow ( float px, float py, float hx, float hy, float sigma, float corner ) {
+	float low = py - hy;
+	float high = py + hy;
+	float start = raster_clampf ( -3.0f * sigma, low, high );
+	float end = raster_clampf ( 3.0f * sigma, low, high );
+	float step = ( end - start ) / 6.0f;
+	float y = start + step * 0.5f;
+	float value = 0.0f;
 
-		float low = py - hy;
-		float high = py + hy;
-		float start = clampf ( -3.0f * sigma, low, high );
-		float end = clampf ( 3.0f * sigma, low, high );
-		float step = ( end - start ) / 6.0f;
-		float y = start + step * 0.5f;
-		float value = 0.0f;
+	for ( int32_t i = 0; i < 6; i++ ) {
 
-		for ( int32_t i = 0; i < 6; i++ ) {
-
-			value += shadow_x ( px, py - y, sigma, corner, hx, hy ) * gaussian ( y, sigma ) * step;
-			y += step;
-
-		}
-
-		return value;
+		value += raster_shadow_x ( px, py - y, sigma, corner, hx, hy ) * raster_gaussian ( y, sigma ) * step;
+		y += step;
 
 	}
 
-	float polygon_distance ( float px, float py, const float* vx, const float* vy ) {
+	return value;
 
-		float d = ( px - vx [ 0 ] ) * ( px - vx [ 0 ] ) + ( py - vy [ 0 ] ) * ( py - vy [ 0 ] );
-		float s = 1.0f;
+}
 
-		for ( int32_t i = 0; i < 4; i++ ) {
+float render::raster_polygon_distance ( float px, float py, const float* vx, const float* vy ) {
 
-			int32_t j = ( i + 3 ) % 4;
-			float ex = vx [ j ] - vx [ i ];
-			float ey = vy [ j ] - vy [ i ];
-			float wx = px - vx [ i ];
-			float wy = py - vy [ i ];
-			float ee = ex * ex + ey * ey;
-			float t = clampf ( ( wx * ex + wy * ey ) / ( ee > 1e-6f ? ee : 1e-6f ), 0.0f, 1.0f );
-			float bx = wx - ex * t;
-			float by = wy - ey * t;
-			float dd = bx * bx + by * by;
+	float d = ( px - vx [ 0 ] ) * ( px - vx [ 0 ] ) + ( py - vy [ 0 ] ) * ( py - vy [ 0 ] );
+	float s = 1.0f;
 
-			d = dd < d ? dd : d;
+	for ( int32_t i = 0; i < 4; i++ ) {
 
-			bool c0 = py >= vy [ i ];
-			bool c1 = py < vy [ j ];
-			bool c2 = ex * wy > ey * wx;
+		int32_t j = ( i + 3 ) % 4;
+		float ex = vx [ j ] - vx [ i ];
+		float ey = vy [ j ] - vy [ i ];
+		float wx = px - vx [ i ];
+		float wy = py - vy [ i ];
+		float ee = ex * ex + ey * ey;
+		float t = raster_clampf ( ( wx * ex + wy * ey ) / ( ee > 1e-6f ? ee : 1e-6f ), 0.0f, 1.0f );
+		float bx = wx - ex * t;
+		float by = wy - ey * t;
+		float dd = bx * bx + by * by;
 
-			if ( ( c0 && c1 && c2 ) || ( !c0 && !c1 && !c2 ) )
-				s = -s;
+		d = dd < d ? dd : d;
 
-		}
+		bool c0 = py >= vy [ i ];
+		bool c1 = py < vy [ j ];
+		bool c2 = ex * wy > ey * wx;
 
-		return s * math::sqrt ( d );
-
-	}
-
-	void blend ( float* p, float r, float g, float b, float a ) {
-
-		float keep = 1.0f - a;
-
-		p [ 0 ] = r + p [ 0 ] * keep;
-		p [ 1 ] = g + p [ 1 ] * keep;
-		p [ 2 ] = b + p [ 2 ] * keep;
-		p [ 3 ] = a + p [ 3 ] * keep;
+		if ( ( c0 && c1 && c2 ) || ( !c0 && !c1 && !c2 ) )
+			s = -s;
 
 	}
+
+	return s * math::sqrt ( d );
+
+}
+
+void render::raster_blend ( float* p, float r, float g, float b, float a ) {
+
+	float keep = 1.0f - a;
+
+	p [ 0 ] = r + p [ 0 ] * keep;
+	p [ 1 ] = g + p [ 1 ] * keep;
+	p [ 2 ] = b + p [ 2 ] * keep;
+	p [ 3 ] = a + p [ 3 ] * keep;
 
 }
 
@@ -191,12 +187,12 @@ void render::raster_quad ( pixel_target& target, const quad& shape ) {
 
 			if ( plain ) {
 
-				float coverage = math::saturate ( 0.5f - rounded_box ( lx, ly, hx, hy, 0.0f ) ) * mask;
+				float coverage = math::saturate ( 0.5f - raster_rounded_box ( lx, ly, hx, hy, 0.0f ) ) * mask;
 
 				if ( coverage <= 0.0f )
 					continue;
 
-				blend ( row + x * 4, fill [ 0 ] * coverage, fill [ 1 ] * coverage, fill [ 2 ] * coverage, fill [ 3 ] * coverage );
+				raster_blend ( row + x * 4, fill [ 0 ] * coverage, fill [ 1 ] * coverage, fill [ 2 ] * coverage, fill [ 3 ] * coverage );
 
 				continue;
 
@@ -204,7 +200,7 @@ void render::raster_quad ( pixel_target& target, const quad& shape ) {
 
 			if ( type == static_cast < int32_t > ( kind::FILL ) ) {
 
-				float d = rounded_box ( lx, ly, hx, hy, radius );
+				float d = raster_rounded_box ( lx, ly, hx, hy, radius );
 				float coverage = math::saturate ( 0.5f - d / soft );
 
 				for ( int32_t c = 0; c < 4; c++ )
@@ -223,14 +219,14 @@ void render::raster_quad ( pixel_target& target, const quad& shape ) {
 			} else if ( type == static_cast < int32_t > ( kind::SHADOW ) ) {
 
 				float sigma = base::max ( shape.shape [ 1 ], 0.5f );
-				float value = math::saturate ( rounded_box_shadow ( lx, ly, hx, hy, sigma, radius ) );
+				float value = math::saturate ( raster_rounded_box_shadow ( lx, ly, hx, hy, sigma, radius ) );
 
 				for ( int32_t c = 0; c < 4; c++ )
 					out [ c ] = fill [ c ] * value;
 
 			} else if ( type == static_cast < int32_t > ( kind::GRADIENT ) ) {
 
-				float coverage = math::saturate ( 0.5f - rounded_box ( lx, ly, hx, hy, radius ) );
+				float coverage = math::saturate ( 0.5f - raster_rounded_box ( lx, ly, hx, hy, radius ) );
 				float abx = shape.data [ 2 ] - shape.data [ 0 ];
 				float aby = shape.data [ 3 ] - shape.data [ 1 ];
 				float ab = abx * abx + aby * aby;
@@ -243,7 +239,7 @@ void render::raster_quad ( pixel_target& target, const quad& shape ) {
 
 			} else if ( type == static_cast < int32_t > ( kind::POLYGON ) ) {
 
-				float coverage = math::saturate ( 0.5f - ( polygon_distance ( px, py, vx, vy ) - shape.shape [ 0 ] ) );
+				float coverage = math::saturate ( 0.5f - ( raster_polygon_distance ( px, py, vx, vy ) - shape.shape [ 0 ] ) );
 
 				for ( int32_t c = 0; c < 4; c++ )
 					out [ c ] = fill [ c ] * coverage;
@@ -278,7 +274,7 @@ void render::raster_quad ( pixel_target& target, const quad& shape ) {
 
 			} else if ( type != static_cast < int32_t > ( kind::TEXTURE ) ) {
 
-				float coverage = math::saturate ( 0.5f - rounded_box ( lx, ly, hx, hy, radius ) );
+				float coverage = math::saturate ( 0.5f - raster_rounded_box ( lx, ly, hx, hy, radius ) );
 
 				for ( int32_t c = 0; c < 4; c++ )
 					out [ c ] = fill [ c ] * coverage;
@@ -288,7 +284,7 @@ void render::raster_quad ( pixel_target& target, const quad& shape ) {
 			if ( out [ 3 ] <= 0.0f && out [ 0 ] <= 0.0f && out [ 1 ] <= 0.0f && out [ 2 ] <= 0.0f )
 				continue;
 
-			blend ( row + x * 4, out [ 0 ] * mask, out [ 1 ] * mask, out [ 2 ] * mask, out [ 3 ] * mask );
+			raster_blend ( row + x * 4, out [ 0 ] * mask, out [ 1 ] * mask, out [ 2 ] * mask, out [ 3 ] * mask );
 
 		}
 
@@ -325,7 +321,7 @@ void render::raster_mask ( pixel_target& target, const glyph_bitmap& mask, int32
 
 			float coverage = static_cast < float > ( source [ column ] ) * ( 1.0f / 255.0f );
 
-			blend ( line + tx * 4, r * coverage, g * coverage, b * coverage, tint.a * coverage );
+			raster_blend ( line + tx * 4, r * coverage, g * coverage, b * coverage, tint.a * coverage );
 
 		}
 

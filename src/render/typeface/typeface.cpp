@@ -504,151 +504,139 @@ bool render::typeface::glyph_outline ( uint16_t glyph, outline& out ) const {
 
 }
 
-namespace {
+void render::typeface_accumulator::line ( float x0, float y0, float x1, float y1 ) {
 
-	struct accumulator {
+	if ( y0 == y1 )
+		return;
 
-		base::list < float > cells;
-		int32_t width = 0;
-		int32_t height = 0;
+	float direction = 1.0f;
 
-		void line ( float x0, float y0, float x1, float y1 ) {
+	if ( y0 > y1 ) {
 
-			if ( y0 == y1 )
-				return;
+		float t = x0;
 
-			float direction = 1.0f;
+		x0 = x1;
+		x1 = t;
+		t = y0;
+		y0 = y1;
+		y1 = t;
+		direction = -1.0f;
 
-			if ( y0 > y1 ) {
+	}
 
-				float t = x0;
+	float slope = ( x1 - x0 ) / ( y1 - y0 );
+	float x = x0;
 
-				x0 = x1;
-				x1 = t;
-				t = y0;
-				y0 = y1;
-				y1 = t;
-				direction = -1.0f;
+	if ( y0 < 0.0f ) {
 
-			}
+		x -= y0 * slope;
+		y0 = 0.0f;
 
-			float slope = ( x1 - x0 ) / ( y1 - y0 );
-			float x = x0;
+	}
 
-			if ( y0 < 0.0f ) {
+	int32_t first = static_cast < int32_t > ( y0 );
+	int32_t last = static_cast < int32_t > ( math::ceil ( y1 ) );
 
-				x -= y0 * slope;
-				y0 = 0.0f;
+	if ( last > height )
+		last = height;
 
-			}
+	for ( int32_t y = first; y < last; y++ ) {
 
-			int32_t first = static_cast < int32_t > ( y0 );
-			int32_t last = static_cast < int32_t > ( math::ceil ( y1 ) );
+		float* row = cells.data ( ) + static_cast < size_t > ( y ) * static_cast < size_t > ( width );
+		float top = static_cast < float > ( y ) > y0 ? static_cast < float > ( y ) : y0;
+		float bottom = static_cast < float > ( y + 1 ) < y1 ? static_cast < float > ( y + 1 ) : y1;
+		float dy = bottom - top;
+		float next = x + slope * dy;
+		float d = dy * direction;
+		float left = x < next ? x : next;
+		float right = x < next ? next : x;
 
-			if ( last > height )
-				last = height;
+		if ( left < 0.0f )
+			left = 0.0f;
 
-			for ( int32_t y = first; y < last; y++ ) {
+		if ( right < 0.0f )
+			right = 0.0f;
 
-				float* row = cells.data ( ) + static_cast < size_t > ( y ) * static_cast < size_t > ( width );
-				float top = static_cast < float > ( y ) > y0 ? static_cast < float > ( y ) : y0;
-				float bottom = static_cast < float > ( y + 1 ) < y1 ? static_cast < float > ( y + 1 ) : y1;
-				float dy = bottom - top;
-				float next = x + slope * dy;
-				float d = dy * direction;
-				float left = x < next ? x : next;
-				float right = x < next ? next : x;
+		float left_floor = math::floor ( left );
+		int32_t left_index = static_cast < int32_t > ( left_floor );
+		float right_ceil = math::ceil ( right );
+		int32_t right_index = static_cast < int32_t > ( right_ceil );
 
-				if ( left < 0.0f )
-					left = 0.0f;
+		if ( right_index > width - 2 )
+			right_index = width - 2;
 
-				if ( right < 0.0f )
-					right = 0.0f;
+		if ( left_index > width - 2 )
+			left_index = width - 2;
 
-				float left_floor = math::floor ( left );
-				int32_t left_index = static_cast < int32_t > ( left_floor );
-				float right_ceil = math::ceil ( right );
-				int32_t right_index = static_cast < int32_t > ( right_ceil );
+		if ( right_index <= left_index + 1 ) {
 
-				if ( right_index > width - 2 )
-					right_index = width - 2;
+			float middle = 0.5f * ( x + next ) - left_floor;
 
-				if ( left_index > width - 2 )
-					left_index = width - 2;
+			row [ left_index ] += d - d * middle;
+			row [ left_index + 1 ] += d * middle;
 
-				if ( right_index <= left_index + 1 ) {
+		} else {
 
-					float middle = 0.5f * ( x + next ) - left_floor;
+			float s = 1.0f / ( right - left );
+			float left_frac = left - left_floor;
+			float a0 = 0.5f * s * ( 1.0f - left_frac ) * ( 1.0f - left_frac );
+			float right_frac = right - right_ceil + 1.0f;
+			float am = 0.5f * s * right_frac * right_frac;
 
-					row [ left_index ] += d - d * middle;
-					row [ left_index + 1 ] += d * middle;
+			row [ left_index ] += d * a0;
 
-				} else {
+			if ( right_index == left_index + 2 )
+				row [ left_index + 1 ] += d * ( 1.0f - a0 - am );
+			else {
 
-					float s = 1.0f / ( right - left );
-					float left_frac = left - left_floor;
-					float a0 = 0.5f * s * ( 1.0f - left_frac ) * ( 1.0f - left_frac );
-					float right_frac = right - right_ceil + 1.0f;
-					float am = 0.5f * s * right_frac * right_frac;
+				float a1 = s * ( 1.5f - left_frac );
 
-					row [ left_index ] += d * a0;
+				row [ left_index + 1 ] += d * ( a1 - a0 );
 
-					if ( right_index == left_index + 2 )
-						row [ left_index + 1 ] += d * ( 1.0f - a0 - am );
-					else {
+				for ( int32_t xi = left_index + 2; xi < right_index - 1; xi++ )
+					row [ xi ] += d * s;
 
-						float a1 = s * ( 1.5f - left_frac );
+				float a2 = a1 + static_cast < float > ( right_index - left_index - 3 ) * s;
 
-						row [ left_index + 1 ] += d * ( a1 - a0 );
-
-						for ( int32_t xi = left_index + 2; xi < right_index - 1; xi++ )
-							row [ xi ] += d * s;
-
-						float a2 = a1 + static_cast < float > ( right_index - left_index - 3 ) * s;
-
-						row [ right_index - 1 ] += d * ( 1.0f - a2 - am );
-
-					}
-
-					row [ right_index ] += d * am;
-
-				}
-
-				x = next;
+				row [ right_index - 1 ] += d * ( 1.0f - a2 - am );
 
 			}
+
+			row [ right_index ] += d * am;
 
 		}
 
-		void curve ( float x0, float y0, float cx, float cy, float x1, float y1 ) {
+		x = next;
 
-			float ddx = x0 - 2.0f * cx + x1;
-			float ddy = y0 - 2.0f * cy + y1;
-			float deviation = math::sqrt ( ddx * ddx + ddy * ddy );
-			int32_t steps = 1 + static_cast < int32_t > ( math::sqrt ( deviation * 3.0f ) );
+	}
 
-			if ( steps > 16 )
-				steps = 16;
+}
 
-			float px = x0;
-			float py = y0;
+void render::typeface_accumulator::curve ( float x0, float y0, float cx, float cy, float x1, float y1 ) {
 
-			for ( int32_t i = 1; i <= steps; i++ ) {
+	float ddx = x0 - 2.0f * cx + x1;
+	float ddy = y0 - 2.0f * cy + y1;
+	float deviation = math::sqrt ( ddx * ddx + ddy * ddy );
+	int32_t steps = 1 + static_cast < int32_t > ( math::sqrt ( deviation * 3.0f ) );
 
-				float t = static_cast < float > ( i ) / static_cast < float > ( steps );
-				float u = 1.0f - t;
-				float nx = u * u * x0 + 2.0f * u * t * cx + t * t * x1;
-				float ny = u * u * y0 + 2.0f * u * t * cy + t * t * y1;
+	if ( steps > 16 )
+		steps = 16;
 
-				line ( px, py, nx, ny );
-				px = nx;
-				py = ny;
+	float px = x0;
+	float py = y0;
 
-			}
+	for ( int32_t i = 1; i <= steps; i++ ) {
 
-		}
+		float t = static_cast < float > ( i ) / static_cast < float > ( steps );
+		float u = 1.0f - t;
+		float nx = u * u * x0 + 2.0f * u * t * cx + t * t * x1;
+		float ny = u * u * y0 + 2.0f * u * t * cy + t * t * y1;
 
-	};
+		line ( px, py, nx, ny );
+		px = nx;
+		py = ny;
+
+	}
 
 }
 
@@ -686,7 +674,7 @@ void render::rasterize ( const outline& shape, float scale, float shift_x, glyph
 	if ( width <= 0 || height <= 0 || width > 2048 || height > 2048 )
 		return;
 
-	accumulator acc;
+	typeface_accumulator acc;
 
 	acc.width = width + 2;
 	acc.height = height;

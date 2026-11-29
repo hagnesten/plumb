@@ -8,93 +8,78 @@
 #include "base/writer/writer.h"
 #include "base/math/math.h"
 
-namespace {
+const render::software_role_spec render::software_role_specs [ static_cast < int32_t > ( render::font::COUNT ) ] = {
+	{ 0, false, 12.0f, 0.0f },
+	{ 0, true, 12.0f, 0.0f },
+	{ 0, false, 11.0f, 0.0f },
+	{ 0, true, 11.0f, 0.0f },
+	{ 0, true, 10.0f, 0.05f },
+	{ 0, true, 12.5f, 0.0f },
+	{ 1, true, 20.0f, -0.01f },
+	{ 1, true, 28.0f, -0.015f },
+	{ 2, false, 13.0f, 0.0f },
+	{ 2, true, 13.0f, 0.0f },
+	{ 2, false, 12.0f, 0.0f },
+	{ 0, true, 12.0f, 0.0f },
+	{ 3, false, 13.0f, 0.0f }
+};
 
-	constexpr int32_t cache_room = 8192;
+const wchar_t* const render::software_regular_names [ 8 ] = { L"Ubuntu-R.ttf", L"UbuntuSans-Regular.ttf", L"NotoSans-Regular.ttf", L"DejaVuSans.ttf", L"LiberationSans-Regular.ttf", L"Cantarell-Regular.ttf", L"segoeui.ttf", L"arial.ttf" };
+const wchar_t* const render::software_bold_names [ 10 ] = { L"Ubuntu-M.ttf", L"Ubuntu-B.ttf", L"UbuntuSans-Medium.ttf", L"NotoSans-SemiBold.ttf", L"NotoSans-Bold.ttf", L"DejaVuSans-Bold.ttf", L"LiberationSans-Bold.ttf", L"seguisb.ttf", L"segoeuib.ttf", L"arialbd.ttf" };
+const wchar_t* const render::software_mono_names [ 7 ] = { L"UbuntuMono-R.ttf", L"UbuntuSansMono-Regular.ttf", L"NotoSansMono-Regular.ttf", L"DejaVuSansMono.ttf", L"LiberationMono-Regular.ttf", L"consola.ttf", L"cour.ttf" };
+const wchar_t* const render::software_mono_bold_names [ 7 ] = { L"UbuntuMono-B.ttf", L"UbuntuSansMono-Bold.ttf", L"NotoSansMono-Bold.ttf", L"DejaVuSansMono-Bold.ttf", L"LiberationMono-Bold.ttf", L"consolab.ttf", L"courbd.ttf" };
+const wchar_t* const render::software_icon_names [ 3 ] = { L"SegoeIcons.ttf", L"segmdl2.ttf", L"PlumbIcons.ttf" };
 
-	struct role_spec {
+bool render::software_search ( const wchar_t* folder, const wchar_t* name, wchar_t* out, int32_t room, int32_t depth ) {
 
-		int32_t family;
-		bool bold;
-		float size;
-		float tracking;
+	base::list < platform::folder_entry > entries;
 
-	};
+	if ( depth > 5 || !platform::list_folder ( folder, entries ) )
+		return false;
 
-	const role_spec role_specs [ static_cast < int32_t > ( render::font::COUNT ) ] = {
-		{ 0, false, 12.0f, 0.0f },
-		{ 0, true, 12.0f, 0.0f },
-		{ 0, false, 11.0f, 0.0f },
-		{ 0, true, 11.0f, 0.0f },
-		{ 0, true, 10.0f, 0.05f },
-		{ 0, true, 12.5f, 0.0f },
-		{ 1, true, 20.0f, -0.01f },
-		{ 1, true, 28.0f, -0.015f },
-		{ 2, false, 13.0f, 0.0f },
-		{ 2, true, 13.0f, 0.0f },
-		{ 2, false, 12.0f, 0.0f },
-		{ 0, true, 12.0f, 0.0f },
-		{ 3, false, 13.0f, 0.0f }
-	};
+	for ( const platform::folder_entry& item : entries ) {
 
-	const wchar_t* const regular_names [ ] = { L"Ubuntu-R.ttf", L"UbuntuSans-Regular.ttf", L"NotoSans-Regular.ttf", L"DejaVuSans.ttf", L"LiberationSans-Regular.ttf", L"Cantarell-Regular.ttf", L"segoeui.ttf", L"arial.ttf" };
-	const wchar_t* const bold_names [ ] = { L"Ubuntu-M.ttf", L"Ubuntu-B.ttf", L"UbuntuSans-Medium.ttf", L"NotoSans-SemiBold.ttf", L"NotoSans-Bold.ttf", L"DejaVuSans-Bold.ttf", L"LiberationSans-Bold.ttf", L"seguisb.ttf", L"segoeuib.ttf", L"arialbd.ttf" };
-	const wchar_t* const mono_names [ ] = { L"UbuntuMono-R.ttf", L"UbuntuSansMono-Regular.ttf", L"NotoSansMono-Regular.ttf", L"DejaVuSansMono.ttf", L"LiberationMono-Regular.ttf", L"consola.ttf", L"cour.ttf" };
-	const wchar_t* const mono_bold_names [ ] = { L"UbuntuMono-B.ttf", L"UbuntuSansMono-Bold.ttf", L"NotoSansMono-Bold.ttf", L"DejaVuSansMono-Bold.ttf", L"LiberationMono-Bold.ttf", L"consolab.ttf", L"courbd.ttf" };
-	const wchar_t* const icon_names [ ] = { L"SegoeIcons.ttf", L"segmdl2.ttf", L"PlumbIcons.ttf" };
-
-	bool search ( const wchar_t* folder, const wchar_t* name, wchar_t* out, int32_t room, int32_t depth ) {
-
-		base::list < platform::folder_entry > entries;
-
-		if ( depth > 5 || !platform::list_folder ( folder, entries ) )
-			return false;
-
-		for ( const platform::folder_entry& item : entries ) {
-
-			if ( !item.folder && base::compare_folded ( item.name.get ( ), name ) == 0 ) {
-
-				base::writer path;
-
-				path.add ( folder ).add ( L"/" ).add ( item.name.get ( ) );
-				base::copy_text ( path.text ( ), out, room );
-
-				return true;
-
-			}
-
-		}
-
-		for ( const platform::folder_entry& item : entries ) {
-
-			if ( !item.folder )
-				continue;
+		if ( !item.folder && base::compare_folded ( item.name.get ( ), name ) == 0 ) {
 
 			base::writer path;
 
 			path.add ( folder ).add ( L"/" ).add ( item.name.get ( ) );
+			base::copy_text ( path.text ( ), out, room );
 
-			if ( search ( path.text ( ), name, out, room, depth + 1 ) )
-				return true;
+			return true;
 
 		}
 
-		return false;
+	}
+
+	for ( const platform::folder_entry& item : entries ) {
+
+		if ( !item.folder )
+			continue;
+
+		base::writer path;
+
+		path.add ( folder ).add ( L"/" ).add ( item.name.get ( ) );
+
+		if ( software_search ( path.text ( ), name, out, room, depth + 1 ) )
+			return true;
 
 	}
 
-	render::raster_store& store_of ( void* state ) {
+	return false;
 
-		return *static_cast < render::raster_store* > ( state );
+}
 
-	}
+render::raster_store& render::software_store_of ( void* state ) {
 
-	void release_layout ( render::text_layout*& layout ) {
+	return *static_cast < render::raster_store* > ( state );
 
-		delete layout;
-		layout = nullptr;
+}
 
-	}
+void render::software_release_layout ( render::text_layout*& layout ) {
+
+	delete layout;
+	layout = nullptr;
 
 }
 
@@ -118,7 +103,7 @@ bool render::find_font ( const wchar_t* const* names, int32_t count, wchar_t* ou
 
 		for ( const wchar_t* folder : folders ) {
 
-			if ( folder [ 0 ] && search ( folder, names [ n ], out, room, 0 ) )
+			if ( folder [ 0 ] && software_search ( folder, names [ n ], out, room, 0 ) )
 				return true;
 
 		}
@@ -283,12 +268,12 @@ const render::glyph_bitmap* render::cached_bitmap ( raster_store& store, int32_t
 	uint64_t fraction_key = static_cast < uint64_t > ( fraction * 4.0f + 0.5f ) & 3;
 	uint64_t key = ( ( static_cast < uint64_t > ( face ) + 1 ) << 56 ) ^ ( static_cast < uint64_t > ( glyph ) << 32 ) ^ ( size_key << 4 ) ^ fraction_key;
 	uint64_t mixed = key * 0x9E3779B97F4A7C15ull;
-	int32_t slot = static_cast < int32_t > ( mixed >> 51 ) & ( cache_room - 1 );
+	int32_t slot = static_cast < int32_t > ( mixed >> 51 ) & ( software_cache_room - 1 );
 
 	if ( store.cache.empty ( ) )
-		store.cache.resize ( cache_room );
+		store.cache.resize ( software_cache_room );
 
-	for ( int32_t probe = 0; probe < cache_room; probe++ ) {
+	for ( int32_t probe = 0; probe < software_cache_room; probe++ ) {
 
 		cached_glyph& item = store.cache [ static_cast < size_t > ( slot ) ];
 
@@ -298,16 +283,16 @@ const render::glyph_bitmap* render::cached_bitmap ( raster_store& store, int32_t
 		if ( !item.key )
 			break;
 
-		slot = ( slot + 1 ) & ( cache_room - 1 );
+		slot = ( slot + 1 ) & ( software_cache_room - 1 );
 
 	}
 
-	if ( store.cached > cache_room * 3 / 4 ) {
+	if ( store.cached > software_cache_room * 3 / 4 ) {
 
 		store.cache.clear ( );
-		store.cache.resize ( cache_room );
+		store.cache.resize ( software_cache_room );
 		store.cached = 0;
-		slot = static_cast < int32_t > ( mixed >> 51 ) & ( cache_room - 1 );
+		slot = static_cast < int32_t > ( mixed >> 51 ) & ( software_cache_room - 1 );
 
 	}
 
@@ -393,7 +378,7 @@ bool render::gpu::healthy ( ) const {
 void render::gpu::shutdown ( ) {
 
 	for ( int32_t i = 0; i < entry_room && entries; i++ )
-		release_layout ( entries [ i ].layout );
+		software_release_layout ( entries [ i ].layout );
 
 	delete [ ] entries;
 	entries = nullptr;
@@ -404,11 +389,11 @@ void render::gpu::shutdown ( ) {
 
 bool render::gpu::set_fonts ( ) {
 
-	raster_store& store = store_of ( raster_state );
+	raster_store& store = software_store_of ( raster_state );
 
 	for ( int32_t i = 0; i < entry_room && entries; i++ ) {
 
-		release_layout ( entries [ i ].layout );
+		software_release_layout ( entries [ i ].layout );
 		entries [ i ] = text_entry ( );
 
 	}
@@ -417,7 +402,7 @@ bool render::gpu::set_fonts ( ) {
 	store.cache.clear ( );
 	store.cached = 0;
 
-	const wchar_t* const* lists [ 5 ] = { regular_names, bold_names, mono_names, mono_bold_names, icon_names };
+	const wchar_t* const* lists [ 5 ] = { software_regular_names, software_bold_names, software_mono_names, software_mono_bold_names, software_icon_names };
 	const int32_t counts [ 5 ] = { 8, 10, 7, 7, 3 };
 
 	for ( int32_t f = 0; f < 5; f++ ) {
@@ -476,7 +461,7 @@ bool render::gpu::set_fonts ( ) {
 
 	for ( int32_t i = 0; i < static_cast < int32_t > ( font::COUNT ); i++ ) {
 
-		const role_spec& spec = role_specs [ i ];
+		const software_role_spec& spec = software_role_specs [ i ];
 		role_font& role = store.roles [ i ];
 		int32_t group = group_of [ spec.family ];
 
@@ -516,7 +501,7 @@ bool render::gpu::has_family ( const wchar_t* name ) {
 
 bool render::gpu::prepare ( int32_t target_width, int32_t target_height ) {
 
-	raster_store& store = store_of ( raster_state );
+	raster_store& store = software_store_of ( raster_state );
 
 	width = target_width;
 	height = target_height;
@@ -539,7 +524,7 @@ void render::gpu::draw ( canvas& source, surface& target, const surface*, bool c
 	if ( !target.pixels )
 		return;
 
-	raster_store& store = store_of ( raster_state );
+	raster_store& store = software_store_of ( raster_state );
 	pixel_target pixels;
 
 	pixels.pixels = target.pixels;
@@ -594,7 +579,7 @@ void render::gpu::next_frame ( ) {
 
 		if ( entry.used + 20 < frame ) {
 
-			release_layout ( entry.layout );
+			software_release_layout ( entry.layout );
 
 			continue;
 
@@ -640,7 +625,7 @@ render::text_entry* render::gpu::layout ( const wchar_t* text, font role, float 
 
 	static text_entry blank;
 
-	if ( !text || !text [ 0 ] || !raster_state || !store_of ( raster_state ).present [ 0 ] )
+	if ( !text || !text [ 0 ] || !raster_state || !software_store_of ( raster_state ).present [ 0 ] )
 		return &blank;
 
 	max_width = max_width > 0.0f ? math::floor ( max_width * 2.0f ) * 0.5f : 0.0f;
@@ -672,7 +657,7 @@ render::text_entry* render::gpu::layout ( const wchar_t* text, font role, float 
 
 	text_entry& entry = entries [ slot ];
 
-	build_layout ( store_of ( raster_state ), text, static_cast < int32_t > ( role ), max_width, wrap, entry );
+	build_layout ( software_store_of ( raster_state ), text, static_cast < int32_t > ( role ), max_width, wrap, entry );
 	entry.key = key;
 	entry.used = frame;
 	entry_count++;
@@ -693,7 +678,7 @@ const render::glyph_entry* render::gpu::glyph ( uint32_t code ) {
 	if ( !raster_state || glyph_count >= 64 )
 		return nullptr;
 
-	raster_store& store = store_of ( raster_state );
+	raster_store& store = software_store_of ( raster_state );
 
 	if ( !store.present [ 4 ] ) {
 

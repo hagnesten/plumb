@@ -85,6 +85,18 @@ namespace render {
 
 	};
 
+	struct typeface_accumulator {
+
+		base::list < float > cells;
+		int32_t width = 0;
+		int32_t height = 0;
+
+		void line ( float x0, float y0, float x1, float y1 );
+
+		void curve ( float x0, float y0, float cx, float cy, float x1, float y1 );
+
+	};
+
 	void rasterize ( const outline& shape, float scale, float shift_x, glyph_bitmap& out );
 
 }

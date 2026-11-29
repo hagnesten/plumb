@@ -10,13 +10,9 @@
 #include <dcomp.h>
 #include <wincodec.h>
 
-namespace {
+IDWriteTextLayout*& render::gpu_written ( render::text_layout*& layout ) {
 
-	IDWriteTextLayout*& written ( render::text_layout*& layout ) {
-
-		return reinterpret_cast < IDWriteTextLayout*& > ( layout );
-
-	}
+	return reinterpret_cast < IDWriteTextLayout*& > ( layout );
 
 }
 
@@ -435,7 +431,7 @@ bool render::gpu::set_fonts ( ) {
 
 	for ( int32_t i = 0; i < entry_room && entries; i++ ) {
 
-		drop ( written ( entries [ i ].layout ) );
+		drop ( gpu_written ( entries [ i ].layout ) );
 		entries [ i ] = text_entry ( );
 
 	}
@@ -458,7 +454,7 @@ bool render::gpu::set_fonts ( ) {
 void render::gpu::shutdown ( ) {
 
 	for ( int32_t i = 0; i < entry_room && entries; i++ )
-		drop ( written ( entries [ i ].layout ) );
+		drop ( gpu_written ( entries [ i ].layout ) );
 
 	delete [ ] entries;
 	entries = nullptr;
@@ -1397,7 +1393,7 @@ void render::gpu::next_frame ( ) {
 
 		if ( entry.used + 20 < frame ) {
 
-			drop ( written ( entry.layout ) );
+			drop ( gpu_written ( entry.layout ) );
 
 			continue;
 

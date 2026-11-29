@@ -8,6 +8,25 @@
 
 namespace render {
 
+	constexpr int32_t software_cache_room = 8192;
+
+	struct software_role_spec {
+
+		int32_t family;
+		bool bold;
+		float size;
+		float tracking;
+
+	};
+
+	extern const software_role_spec software_role_specs [ static_cast < int32_t > ( font::COUNT ) ];
+
+	extern const wchar_t* const software_regular_names [ 8 ];
+	extern const wchar_t* const software_bold_names [ 10 ];
+	extern const wchar_t* const software_mono_names [ 7 ];
+	extern const wchar_t* const software_mono_bold_names [ 7 ];
+	extern const wchar_t* const software_icon_names [ 3 ];
+
 	struct layout_glyph {
 
 		uint16_t index = 0;
@@ -50,6 +69,12 @@ namespace render {
 		base::list < float > scene_pixels;
 
 	};
+
+	bool software_search ( const wchar_t* folder, const wchar_t* name, wchar_t* out, int32_t room, int32_t depth );
+
+	raster_store& software_store_of ( void* state );
+
+	void software_release_layout ( text_layout*& layout );
 
 	bool find_font ( const wchar_t* const* names, int32_t count, wchar_t* out, int32_t room );
 

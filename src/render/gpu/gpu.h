@@ -227,4 +227,6 @@ namespace render {
 
 	uint64_t text_key ( const wchar_t* text, font role, float max_width );
 
+	IDWriteTextLayout*& gpu_written ( text_layout*& layout );
+
 }
