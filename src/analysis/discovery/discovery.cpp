@@ -2,7 +2,7 @@
 #include "base/sort/sort.h"
 #include "base/clock/clock.h"
 #include "x86/decoder/decoder.h"
-#include <windows.h>
+#include "platform/threads/threads.h"
 
 void analysis::atomic_set ( uint64_t* words, uint64_t index ) {
 
@@ -668,7 +668,7 @@ void analysis::walk ( worker& w, uint64_t seed ) {
 
 }
 
-unsigned long __stdcall analysis::thread_entry ( void* parameter ) {
+uint32_t analysis::thread_entry ( void* parameter ) {
 
 	worker& w = *static_cast < worker* > ( parameter );
 	engine& e = *w.owner;
@@ -706,13 +706,13 @@ void analysis::run_round ( engine& e, base::list < worker >& workers ) {
 
 	}
 
-	HANDLE handles [ 64 ];
+	void* handles [ 64 ];
 	int32_t count = 0;
 	int32_t wanted = e.queue.count ( ) < 64 ? 1 : workers.count ( );
 
 	for ( int32_t i = 1; i < wanted; i++ ) {
 
-		HANDLE handle = CreateThread ( nullptr, 0, thread_entry, &workers [ static_cast < size_t > ( i ) ], 0, nullptr );
+		void* handle = platform::start_thread ( thread_entry, &workers [ static_cast < size_t > ( i ) ] );
 
 		if ( handle )
 			handles [ count++ ] = handle;
@@ -720,12 +720,7 @@ void analysis::run_round ( engine& e, base::list < worker >& workers ) {
 	}
 
 	thread_entry ( &workers [ 0 ] );
-
-	if ( count )
-		WaitForMultipleObjects ( static_cast < DWORD > ( count ), handles, TRUE, INFINITE );
-
-	for ( int32_t i = 0; i < count; i++ )
-		CloseHandle ( handles [ i ] );
+	platform::join_threads ( handles, count );
 
 }
 
@@ -1119,10 +1114,7 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 	base::sort ( e.slots.data ( ), e.slots.count ( ), [ ] ( const slot_entry& a, const slot_entry& b ) { return a.address < b.address; } );
 
-	SYSTEM_INFO system = { };
-
-	GetSystemInfo ( &system );
-	threads = base::clamp ( static_cast < int32_t > ( system.dwNumberOfProcessors ), 1, 32 );
+	threads = base::clamp ( platform::processors ( ), 1, 32 );
 
 	base::list < worker > workers;
 

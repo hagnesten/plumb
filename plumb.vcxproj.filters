@@ -37,6 +37,30 @@
     <Filter Include="src\base\clock">
       <UniqueIdentifier>{1A95C124-7450-A729-CA4F-97B81450AB1B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\utf8">
+      <UniqueIdentifier>{2C7B4E91-5A03-4F6D-8B21-7E9D0C4A1F35}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform">
+      <UniqueIdentifier>{9F14D2A7-3B6C-4E58-A90D-1C2E7B5F8A46}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\syscalls">
+      <UniqueIdentifier>{4D8E1F3A-6C27-4B90-9E5A-2F7C1D8B3E61}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\threads">
+      <UniqueIdentifier>{7A2C5E8F-1D49-4F36-B7C0-5E8A2D1F9C74}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\clock">
+      <UniqueIdentifier>{3E9B7D1C-8F52-4A6E-9C13-6D4F8B2E7A85}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\memory">
+      <UniqueIdentifier>{8C1F4A6D-2E73-4D95-A8B6-7F3C9E1D4B96}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\files">
+      <UniqueIdentifier>{5B3D8E2A-9C14-4F67-B2E9-8A4D1C7F5E07}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\process">
+      <UniqueIdentifier>{1F6A9C3E-4D85-4B27-9F3A-6C8E2D5B1A18}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\colors">
       <UniqueIdentifier>{213CA6BF-FBE1-41C2-6BF5-EF3C59759C08}</UniqueIdentifier>
     </Filter>
@@ -711,6 +735,27 @@
     <ClCompile Include="src\base\clock\clock.cpp">
       <Filter>src\base\clock</Filter>
     </ClCompile>
+    <ClCompile Include="src\base\utf8\utf8.cpp">
+      <Filter>src\base\utf8</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\syscalls\syscalls.cpp">
+      <Filter>src\platform\syscalls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\threads\threads.cpp">
+      <Filter>src\platform\threads</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\clock\clock.cpp">
+      <Filter>src\platform\clock</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\memory\memory.cpp">
+      <Filter>src\platform\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\files\files.cpp">
+      <Filter>src\platform\files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\process\process.cpp">
+      <Filter>src\platform\process</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\files\files.cpp">
       <Filter>src\base\files</Filter>
     </ClCompile>
@@ -1228,6 +1273,27 @@
     </ClInclude>
     <ClInclude Include="src\base\clock\clock.h">
       <Filter>src\base\clock</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\utf8\utf8.h">
+      <Filter>src\base\utf8</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\syscalls\syscalls.h">
+      <Filter>src\platform\syscalls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\threads\threads.h">
+      <Filter>src\platform\threads</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\clock\clock.h">
+      <Filter>src\platform\clock</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\memory\memory.h">
+      <Filter>src\platform\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\files\files.h">
+      <Filter>src\platform\files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\process\process.h">
+      <Filter>src\platform\process</Filter>
     </ClInclude>
     <ClInclude Include="src\base\colors\colors.h">
       <Filter>src\base\colors</Filter>

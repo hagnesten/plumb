@@ -75,7 +75,7 @@ namespace analysis {
 
 	};
 
-	unsigned long __stdcall scan_entry ( void* parameter );
+	uint32_t scan_entry ( void* parameter );
 
 	int32_t scan_offsets ( const loader::binary& file, const pattern& find, bool code_only, base::list < uint64_t >& hits, int32_t limit );
 

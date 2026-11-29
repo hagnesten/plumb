@@ -3,6 +3,7 @@
 #include "base/list/list.h"
 #include "base/text/text.h"
 #include "base/writer/writer.h"
+#include "platform/files/files.h"
 
 namespace loader {
 
@@ -211,8 +212,7 @@ namespace loader {
 
 		void note ( const wchar_t* text );
 
-		void* file = nullptr;
-		void* mapping = nullptr;
+		platform::mapping region;
 
 	};
 

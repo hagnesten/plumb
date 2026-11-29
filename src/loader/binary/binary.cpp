@@ -1,6 +1,6 @@
 #include "loader/binary/binary.h"
 #include "loader/elf/elf.h"
-#include <windows.h>
+#include "platform/files/files.h"
 
 const wchar_t* loader::directory_names [ 16 ] = { L"Export", L"Import", L"Resource", L"Exception", L"Security", L"Base relocation", L"Debug", L"Architecture", L"Global pointer", L"TLS", L"Load config", L"Bound import", L"IAT", L"Delay import", L"CLR runtime", L"Reserved" };
 
@@ -148,14 +148,7 @@ void loader::binary::note ( const wchar_t* text ) {
 
 void loader::binary::close ( ) {
 
-	if ( data )
-		UnmapViewOfFile ( data );
-
-	if ( mapping )
-		CloseHandle ( mapping );
-
-	if ( file )
-		CloseHandle ( file );
+	platform::unmap_file ( region );
 
 	*this = binary ( );
 
@@ -165,9 +158,9 @@ bool loader::binary::open ( const wchar_t* file_path, base::writer& problem ) {
 
 	close ( );
 
-	HANDLE handle = CreateFileW ( file_path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr );
+	int64_t probe = platform::open_read ( file_path );
 
-	if ( handle == INVALID_HANDLE_VALUE ) {
+	if ( probe == platform::no_file ) {
 
 		problem.add ( L"Couldn't open the file. It may be in use or you may not have access to it." );
 
@@ -175,38 +168,28 @@ bool loader::binary::open ( const wchar_t* file_path, base::writer& problem ) {
 
 	}
 
-	LARGE_INTEGER length = { };
+	int64_t length = platform::file_size ( probe );
 
-	GetFileSizeEx ( handle, &length );
+	platform::close ( probe );
 
-	if ( length.QuadPart <= 0 ) {
+	if ( length <= 0 ) {
 
-		CloseHandle ( handle );
 		problem.add ( L"The file is empty." );
 
 		return false;
 
 	}
 
-	HANDLE map = CreateFileMappingW ( handle, nullptr, PAGE_WRITECOPY, 0, 0, nullptr );
-	void* view = map ? MapViewOfFile ( map, FILE_MAP_COPY, 0, 0, 0 ) : nullptr;
+	if ( !platform::map_file ( file_path, true, region ) ) {
 
-	if ( !view ) {
-
-		if ( map )
-			CloseHandle ( map );
-
-		CloseHandle ( handle );
 		problem.add ( L"Couldn't map the file into memory." );
 
 		return false;
 
 	}
 
-	file = handle;
-	mapping = map;
-	data = static_cast < const uint8_t* > ( view );
-	size = static_cast < uint64_t > ( length.QuadPart );
+	data = region.data;
+	size = region.size;
 	path.set ( file_path );
 
 	const wchar_t* tail = file_path;
@@ -828,7 +811,7 @@ void loader::binary::scan_strings ( ) {
 
 	base::list < found_string > narrow;
 	base::list < found_string > wide_list;
-	uint64_t limit = base::min ( size, 0x10000000ull );
+	uint64_t limit = base::min ( size, static_cast < uint64_t > ( 0x10000000ull ) );
 	uint64_t start = 0;
 	uint32_t run = 0;
 

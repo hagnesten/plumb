@@ -1,21 +1,21 @@
 #include "base/files/files.h"
 #include "base/text/text.h"
 #include "base/strings/strings.h"
-#include <windows.h>
+#include "platform/files/files.h"
 
-SRWLOCK files::queue_lock = SRWLOCK_INIT;
+platform::lock files::queue_lock;
 
-SRWLOCK files::disk_lock = SRWLOCK_INIT;
+platform::lock files::disk_lock;
 
-HANDLE files::writer = nullptr;
+void* files::writer = nullptr;
 
-HANDLE files::writer_wake = nullptr;
+platform::signal files::writer_wake;
 
-DWORD __stdcall files::writer_loop ( void* ) {
+uint32_t files::writer_loop ( void* ) {
 
 	while ( true ) {
 
-		WaitForSingleObject ( writer_wake, INFINITE );
+		writer_wake.wait ( );
 		flush_pending ( );
 
 	}
@@ -26,14 +26,12 @@ DWORD __stdcall files::writer_loop ( void* ) {
 
 const wchar_t* files::folder ( ) {
 
-	static wchar_t path [ MAX_PATH ] = { };
+	static wchar_t path [ 600 ] = { };
 
 	if ( path [ 0 ] )
 		return path;
 
-	DWORD length = GetEnvironmentVariableW ( L"APPDATA", path, MAX_PATH - 16 );
-
-	if ( !length || length >= MAX_PATH - 16 ) {
+	if ( !platform::settings_folder ( path, 600 ) ) {
 
 		path [ 0 ] = L'.';
 		path [ 1 ] = 0;
@@ -42,13 +40,7 @@ const wchar_t* files::folder ( ) {
 
 	}
 
-	const wchar_t* tail = L"\\Plumb";
-
-	for ( int32_t i = 0; tail [ i ]; i++ )
-		path [ length++ ] = tail [ i ];
-
-	path [ length ] = 0;
-	CreateDirectoryW ( path, nullptr );
+	platform::make_folder ( path );
 
 	return path;
 
@@ -58,33 +50,34 @@ bool files::read ( const wchar_t* path, base::list < char >& result ) {
 
 	result.clear ( );
 
-	HANDLE file = CreateFileW ( path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr );
+	int64_t file = platform::open_read ( path );
 
-	if ( file == INVALID_HANDLE_VALUE )
+	if ( file == platform::no_file )
 		return false;
 
-	LARGE_INTEGER size = { };
+	int64_t size = platform::file_size ( file );
 
-	GetFileSizeEx ( file, &size );
+	if ( size < 0 || size > 16 * 1024 * 1024 ) {
 
-	if ( size.QuadPart > 16 * 1024 * 1024 ) {
-
-		CloseHandle ( file );
+		platform::close ( file );
 
 		return false;
 
 	}
 
-	result.resize ( static_cast < size_t > ( size.QuadPart ) + 1 );
+	result.resize ( static_cast < size_t > ( size ) + 1 );
 
-	DWORD done = 0;
-	BOOL ok = ReadFile ( file, result.data ( ), static_cast < DWORD > ( size.QuadPart ), &done, nullptr );
+	int64_t done = platform::read ( file, result.data ( ), static_cast < uint64_t > ( size ) );
 
-	CloseHandle ( file );
+	platform::close ( file );
+
+	if ( done < 0 )
+		done = 0;
+
 	result [ static_cast < size_t > ( done ) ] = 0;
 	result.resize ( static_cast < size_t > ( done ) + 1 );
 
-	return ok != FALSE;
+	return done == size;
 
 }
 
@@ -103,25 +96,25 @@ bool files::write ( const wchar_t* path, const char* data, int32_t size ) {
 
 	temporary [ length ] = 0;
 
-	HANDLE file = CreateFileW ( temporary, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr );
+	int64_t file = platform::open_write ( temporary );
 
-	if ( file == INVALID_HANDLE_VALUE )
+	if ( file == platform::no_file )
 		return false;
 
-	DWORD done = 0;
-	BOOL ok = WriteFile ( file, data, static_cast < DWORD > ( size ), &done, nullptr ) && FlushFileBuffers ( file );
+	int64_t done = platform::write ( file, data, static_cast < uint64_t > ( size ) );
+	bool ok = done == size && platform::flush ( file );
 
-	CloseHandle ( file );
+	platform::close ( file );
 
-	if ( !ok || done != static_cast < DWORD > ( size ) ) {
+	if ( !ok ) {
 
-		DeleteFileW ( temporary );
+		platform::remove_file ( temporary );
 
 		return false;
 
 	}
 
-	return MoveFileExW ( temporary, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH ) != FALSE;
+	return platform::replace_file ( temporary, path );
 
 }
 
@@ -137,8 +130,8 @@ void files::flush_pending ( ) {
 	base::list < char > data;
 	bool have = false;
 
-	AcquireSRWLockExclusive ( &disk_lock );
-	AcquireSRWLockExclusive ( &queue_lock );
+	disk_lock.enter ( );
+	queue_lock.enter ( );
 
 	if ( pending ) {
 
@@ -149,24 +142,24 @@ void files::flush_pending ( ) {
 
 	}
 
-	ReleaseSRWLockExclusive ( &queue_lock );
+	queue_lock.leave ( );
 
 	if ( have )
 		write ( path.get ( ), data.data ( ), data.count ( ) );
 
-	ReleaseSRWLockExclusive ( &disk_lock );
+	disk_lock.leave ( );
 
 }
 
 void files::write_later ( const wchar_t* path, const char* data, int32_t size ) {
 
-	AcquireSRWLockExclusive ( &queue_lock );
+	queue_lock.enter ( );
 
 	if ( pending && !base::same_text ( pending_path.get ( ), path ) ) {
 
-		ReleaseSRWLockExclusive ( &queue_lock );
+		queue_lock.leave ( );
 		flush_pending ( );
-		AcquireSRWLockExclusive ( &queue_lock );
+		queue_lock.enter ( );
 
 	}
 
@@ -180,15 +173,15 @@ void files::write_later ( const wchar_t* path, const char* data, int32_t size ) 
 
 	if ( !writer ) {
 
-		writer_wake = CreateEventW ( nullptr, FALSE, FALSE, nullptr );
-		writer = CreateThread ( nullptr, 0, &writer_loop, nullptr, 0, nullptr );
+		writer_wake.prepare ( );
+		writer = platform::start_thread ( &writer_loop, nullptr );
 
 	}
 
-	ReleaseSRWLockExclusive ( &queue_lock );
+	queue_lock.leave ( );
 
-	if ( writer_wake && writer )
-		SetEvent ( writer_wake );
+	if ( writer )
+		writer_wake.raise ( );
 	else
 		flush_pending ( );
 

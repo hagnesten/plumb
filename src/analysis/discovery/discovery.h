@@ -161,7 +161,7 @@ namespace analysis {
 
 	void walk ( worker& w, uint64_t seed );
 
-	unsigned long __stdcall thread_entry ( void* parameter );
+	uint32_t thread_entry ( void* parameter );
 
 	void run_round ( engine& e, base::list < worker >& workers );
 

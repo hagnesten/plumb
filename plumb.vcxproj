@@ -53,6 +53,13 @@
     <ClCompile Include="src\analysis\runtime_names\runtime_names.cpp" />
     <ClCompile Include="src\analysis\signatures\signatures.cpp" />
     <ClCompile Include="src\base\clock\clock.cpp" />
+    <ClCompile Include="src\base\utf8\utf8.cpp" />
+    <ClCompile Include="src\platform\syscalls\syscalls.cpp" />
+    <ClCompile Include="src\platform\threads\threads.cpp" />
+    <ClCompile Include="src\platform\clock\clock.cpp" />
+    <ClCompile Include="src\platform\memory\memory.cpp" />
+    <ClCompile Include="src\platform\files\files.cpp" />
+    <ClCompile Include="src\platform\process\process.cpp" />
     <ClCompile Include="src\base\files\files.cpp" />
     <ClCompile Include="src\base\json\json.cpp" />
     <ClCompile Include="src\base\math\math.cpp" />
@@ -280,6 +287,13 @@
     <ClInclude Include="src\analysis\runtime_names\runtime_names.h" />
     <ClInclude Include="src\analysis\signatures\signatures.h" />
     <ClInclude Include="src\base\clock\clock.h" />
+    <ClInclude Include="src\base\utf8\utf8.h" />
+    <ClInclude Include="src\platform\syscalls\syscalls.h" />
+    <ClInclude Include="src\platform\threads\threads.h" />
+    <ClInclude Include="src\platform\clock\clock.h" />
+    <ClInclude Include="src\platform\memory\memory.h" />
+    <ClInclude Include="src\platform\files\files.h" />
+    <ClInclude Include="src\platform\process\process.h" />
     <ClInclude Include="src\base\colors\colors.h" />
     <ClInclude Include="src\base\files\files.h" />
     <ClInclude Include="src\base\json\json.h" />

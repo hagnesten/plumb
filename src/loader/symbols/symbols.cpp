@@ -1,7 +1,7 @@
 #include "loader/symbols/symbols.h"
 #include "base/sort/sort.h"
 #include "base/strings/strings.h"
-#include <windows.h>
+#include "platform/files/files.h"
 
 uint32_t loader::msf::read32 ( uint64_t at ) const {
 
@@ -311,26 +311,17 @@ void loader::undecorate ( const char* name, bool x86, wchar_t* out, int32_t room
 
 bool loader::read_pdb ( binary& file, const wchar_t* path, base::writer& report ) {
 
-	HANDLE handle = CreateFileW ( path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr );
-
-	if ( handle == INVALID_HANDLE_VALUE )
-		return false;
-
-	LARGE_INTEGER length = { };
-	HANDLE mapping = nullptr;
-	const uint8_t* view = nullptr;
+	platform::mapping region;
 	bool loaded = false;
 
-	if ( GetFileSizeEx ( handle, &length ) && length.QuadPart >= 64 )
-		mapping = CreateFileMappingW ( handle, nullptr, PAGE_READONLY, 0, 0, nullptr );
+	if ( !platform::map_file ( path, false, region ) )
+		return false;
 
-	if ( mapping )
-		view = static_cast < const uint8_t* > ( MapViewOfFile ( mapping, FILE_MAP_READ, 0, 0, 0 ) );
-
+	const uint8_t* view = region.size >= 64 ? region.data : nullptr;
 	msf container;
 
 	container.data = view;
-	container.size = static_cast < uint64_t > ( length.QuadPart );
+	container.size = region.size;
 
 	base::list < uint8_t > info;
 	base::list < uint8_t > dbi;
@@ -556,13 +547,7 @@ bool loader::read_pdb ( binary& file, const wchar_t* path, base::writer& report 
 
 	}
 
-	if ( view )
-		UnmapViewOfFile ( view );
-
-	if ( mapping )
-		CloseHandle ( mapping );
-
-	CloseHandle ( handle );
+	platform::unmap_file ( region );
 
 	return loaded;
 
@@ -585,9 +570,7 @@ const wchar_t* loader::base_name ( const wchar_t* path ) {
 
 bool loader::exists ( const wchar_t* path ) {
 
-	DWORD attributes = GetFileAttributesW ( path );
-
-	return attributes != INVALID_FILE_ATTRIBUTES && !( attributes & FILE_ATTRIBUTE_DIRECTORY );
+	return platform::exists ( path ) && !platform::is_folder ( path );
 
 }
 
@@ -635,9 +618,9 @@ bool loader::load_symbols ( binary& file, base::writer& report ) {
 	if ( file.debug_known ) {
 
 		wchar_t variable [ 2048 ];
-		DWORD got = GetEnvironmentVariableW ( L"_NT_SYMBOL_PATH", variable, 2048 );
+		int32_t got = platform::environment ( L"_NT_SYMBOL_PATH", variable, 2048 );
 
-		if ( got && got < 2048 ) {
+		if ( got ) {
 
 			wchar_t* at = variable;
 
@@ -685,10 +668,10 @@ bool loader::load_symbols ( binary& file, base::writer& report ) {
 
 		}
 
-		wchar_t local [ MAX_PATH ];
-		DWORD local_length = GetEnvironmentVariableW ( L"LOCALAPPDATA", local, MAX_PATH );
+		wchar_t local [ 260 ];
+		int32_t local_length = platform::environment ( L"LOCALAPPDATA", local, 260 );
 
-		if ( local_length && local_length < MAX_PATH - 40 ) {
+		if ( local_length && local_length < 260 - 40 ) {
 
 			base::writer folder;
 

@@ -1,12 +1,12 @@
 #pragma once
 
-typedef void ( __cdecl* runtime_callback ) ( );
+typedef void ( *runtime_callback ) ( );
 
 extern "C" {
 
 	void runtime_exit ( int code );
 
-	int __cdecl atexit ( runtime_callback callback );
+	int atexit ( runtime_callback callback );
 
 }
 

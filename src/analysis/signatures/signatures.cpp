@@ -1,6 +1,6 @@
 #include "analysis/signatures/signatures.h"
 #include "base/strings/strings.h"
-#include <windows.h>
+#include "platform/threads/threads.h"
 
 void analysis::add_byte ( pattern& out, uint8_t value, bool fixed ) {
 
@@ -168,7 +168,7 @@ bool analysis::parse_pattern ( const wchar_t* text, pattern& out ) {
 
 }
 
-unsigned long __stdcall analysis::scan_entry ( void* parameter ) {
+uint32_t analysis::scan_entry ( void* parameter ) {
 
 	scan_worker& worker = *static_cast < scan_worker* > ( parameter );
 	scan_job& job = *worker.job;
@@ -288,16 +288,12 @@ int32_t analysis::scan_offsets ( const loader::binary& file, const pattern& find
 
 	}
 
-	SYSTEM_INFO system = { };
-
-	GetSystemInfo ( &system );
-
-	int32_t count = base::clamp ( static_cast < int32_t > ( system.dwNumberOfProcessors ), 1, 32 );
+	int32_t count = base::clamp ( platform::processors ( ), 1, 32 );
 
 	count = base::min ( count, base::max ( job.tasks.count ( ), 1 ) );
 
 	base::list < scan_worker > workers;
-	HANDLE handles [ 32 ];
+	void* handles [ 32 ];
 	int32_t started = 0;
 
 	workers.resize ( static_cast < size_t > ( count ) );
@@ -307,7 +303,7 @@ int32_t analysis::scan_offsets ( const loader::binary& file, const pattern& find
 
 	for ( int32_t i = 1; i < count; i++ ) {
 
-		HANDLE handle = CreateThread ( nullptr, 0, scan_entry, &workers [ static_cast < size_t > ( i ) ], 0, nullptr );
+		void* handle = platform::start_thread ( scan_entry, &workers [ static_cast < size_t > ( i ) ] );
 
 		if ( handle )
 			handles [ started++ ] = handle;
@@ -315,12 +311,7 @@ int32_t analysis::scan_offsets ( const loader::binary& file, const pattern& find
 	}
 
 	scan_entry ( &workers [ 0 ] );
-
-	if ( started )
-		WaitForMultipleObjects ( static_cast < DWORD > ( started ), handles, TRUE, INFINITE );
-
-	for ( int32_t i = 0; i < started; i++ )
-		CloseHandle ( handles [ i ] );
+	platform::join_threads ( handles, started );
 
 	for ( scan_worker& worker : workers ) {
 

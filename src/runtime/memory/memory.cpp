@@ -1,14 +1,5 @@
 #include "runtime/memory/memory.h"
-
-extern "C" {
-
-	__declspec ( dllimport ) void* __stdcall GetProcessHeap ( );
-
-	__declspec ( dllimport ) void* __stdcall HeapAlloc ( void* heap, unsigned long flags, runtime_size bytes );
-
-	__declspec ( dllimport ) int __stdcall HeapFree ( void* heap, unsigned long flags, void* block );
-
-}
+#include "platform/memory/memory.h"
 
 #if defined ( __x86_64__ )
 
@@ -123,20 +114,19 @@ extern "C" runtime_size wcslen ( const wchar_t* text ) {
 
 extern "C" void* runtime_allocate ( runtime_size size ) {
 
-	return HeapAlloc ( GetProcessHeap ( ), 0, size ? size : 1 );
+	return platform::heap_allocate ( size ? size : 1, false );
 
 }
 
 extern "C" void* runtime_allocate_zero ( runtime_size size ) {
 
-	return HeapAlloc ( GetProcessHeap ( ), 8, size ? size : 1 );
+	return platform::heap_allocate ( size ? size : 1, true );
 
 }
 
 extern "C" void runtime_release ( void* block ) {
 
-	if ( block )
-		HeapFree ( GetProcessHeap ( ), 0, block );
+	platform::heap_release ( block );
 
 }
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <stdint.h>
+#include "base/types/types.h"
 
 namespace decompiler {
 

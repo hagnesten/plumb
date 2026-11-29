@@ -1,4 +1,5 @@
 #include "script/engine/engine.h"
+#include "script/jit/jit.h"
 #include "base/strings/strings.h"
 
 const wchar_t* script::kind_name ( kind type ) {
@@ -428,7 +429,7 @@ bool script::engine::run ( host& with ) {
 
 	if ( jit_used ) {
 
-		reinterpret_cast < int32_t ( * ) ( engine* ) > ( jit_top ) ( this );
+		reinterpret_cast < jit_entry > ( jit_top ) ( this );
 
 		if ( error.set )
 			return false;
@@ -1440,7 +1441,7 @@ script::value script::engine::call_user ( const node& at, int32_t index, const v
 	depth++;
 	returned = value ( );
 
-	flow outcome = jit_used && jit_entries [ static_cast < size_t > ( index ) ] ? static_cast < flow > ( reinterpret_cast < int32_t ( * ) ( engine* ) > ( jit_entries [ static_cast < size_t > ( index ) ] ) ( this ) ) : execute ( item.body );
+	flow outcome = jit_used && jit_entries [ static_cast < size_t > ( index ) ] ? static_cast < flow > ( reinterpret_cast < jit_entry > ( jit_entries [ static_cast < size_t > ( index ) ] ) ( this ) ) : execute ( item.body );
 
 	depth--;
 	result = outcome == flow::RETURN && !error.set ? returned : value ( );

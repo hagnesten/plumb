@@ -1,6 +1,6 @@
 #include "script/jit/jit.h"
 #include "script/engine/engine.h"
-#include <windows.h>
+#include "platform/memory/memory.h"
 
 script::value script::from_temp ( const jit_temp& item ) {
 
@@ -1121,8 +1121,7 @@ int32_t script::compiler::function ( const int32_t* statements, int32_t count, b
 
 void script::engine::release_jit ( ) {
 
-	if ( jit_memory )
-		VirtualFree ( jit_memory, 0, MEM_RELEASE );
+	platform::pages_release ( jit_memory, jit_size );
 
 	jit_memory = nullptr;
 	jit_size = 0;
@@ -1152,7 +1151,7 @@ bool script::engine::compile ( ) {
 
 	int32_t top_start = builder->function ( top_level.data ( ), top_level.count ( ), true );
 	size_t bytes = static_cast < size_t > ( builder->code.count ( ) );
-	void* block = VirtualAlloc ( nullptr, bytes, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE );
+	void* block = platform::pages_allocate ( bytes );
 
 	if ( !block ) {
 
@@ -1167,18 +1166,16 @@ bool script::engine::compile ( ) {
 	for ( size_t i = 0; i < bytes; i++ )
 		target [ i ] = builder->code [ i ];
 
-	DWORD previous = 0;
+	if ( !platform::pages_protect ( block, bytes, platform::access::READ_EXECUTE ) ) {
 
-	if ( !VirtualProtect ( block, bytes, PAGE_EXECUTE_READ, &previous ) ) {
-
-		VirtualFree ( block, 0, MEM_RELEASE );
+		platform::pages_release ( block, bytes );
 		delete builder;
 
 		return false;
 
 	}
 
-	FlushInstructionCache ( GetCurrentProcess ( ), block, bytes );
+	platform::flush_code ( block, bytes );
 	jit_memory = block;
 	jit_size = bytes;
 	jit_top = reinterpret_cast < uint64_t > ( target + top_start );

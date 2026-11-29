@@ -5,9 +5,18 @@
 #include "script/tokens/tokens.h"
 #include "script/tree/tree.h"
 
+#if defined ( __x86_64__ ) && !defined ( _WIN32 )
+#define PLUMB_JIT_ABI __attribute__ ( ( ms_abi ) )
+#else
+#define PLUMB_JIT_ABI
+#endif
+
 namespace script {
 
 	class engine;
+
+	typedef int32_t ( PLUMB_JIT_ABI* jit_entry ) ( engine* owner );
+
 	struct jit_temp {
 
 		int64_t payload = 0;
@@ -31,21 +40,21 @@ namespace script {
 
 	struct jit_bridge {
 
-		static void evaluate ( engine* owner, int32_t index, jit_temp* out );
+		static void PLUMB_JIT_ABI evaluate ( engine* owner, int32_t index, jit_temp* out );
 
-		static int32_t execute ( engine* owner, int32_t index );
+		static int32_t PLUMB_JIT_ABI execute ( engine* owner, int32_t index );
 
-		static void binary ( engine* owner, int32_t index, jit_temp* left, jit_temp* right );
+		static void PLUMB_JIT_ABI binary ( engine* owner, int32_t index, jit_temp* left, jit_temp* right );
 
-		static void compound ( engine* owner, int32_t index, value* slot, jit_temp* right );
+		static void PLUMB_JIT_ABI compound ( engine* owner, int32_t index, value* slot, jit_temp* right );
 
-		static int32_t truthy ( engine* owner, int64_t payload, int64_t type );
+		static int32_t PLUMB_JIT_ABI truthy ( engine* owner, int64_t payload, int64_t type );
 
-		static void call ( engine* owner, int32_t index, jit_temp* args, jit_temp* out );
+		static void PLUMB_JIT_ABI call ( engine* owner, int32_t index, jit_temp* args, jit_temp* out );
 
-		static void overrun ( engine* owner, int32_t index );
+		static void PLUMB_JIT_ABI overrun ( engine* owner, int32_t index );
 
-		static void need_number ( engine* owner, int32_t index );
+		static void PLUMB_JIT_ABI need_number ( engine* owner, int32_t index );
 
 	};
 
