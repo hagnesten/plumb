@@ -6,7 +6,7 @@ namespace isa {
 
 	constexpr int32_t name_room = 24;
 
-	constexpr int32_t syntax_room = 56;
+	constexpr int32_t syntax_room = 80;
 
 	constexpr int32_t unit_room = 6;
 
@@ -14,6 +14,7 @@ namespace isa {
 
 		uint64_t address = 0;
 		uint64_t target = 0;
+		uint64_t fallback = 0;
 		const description* cpu = nullptr;
 		int64_t values [ entry_fields ] = { };
 		uint32_t units [ unit_room ] = { };
@@ -31,6 +32,8 @@ namespace isa {
 		bool conditional = false;
 		bool aimed = false;
 		bool writes = false;
+		bool forked = false;
+		bool annulled = false;
 
 		bool valid ( ) const {
 

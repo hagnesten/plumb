@@ -1,4 +1,5 @@
 #include "cpus/sm83/table/table.h"
+#include "cpus/z80/hooks/hooks.h"
 
 const isa::entry cpus::sm83::entries [ ] = {
 	{ "00000000", "nop", "" },
@@ -106,4 +107,7 @@ const isa::description cpus::sm83::cpu = {
 	.table_count = sizeof ( tables ) / sizeof ( tables [ 0 ] ),
 	.cache = &cache,
 	.address_bits = 16,
+	.track = z80::track,
+	.opens = z80::opens,
+	.clobbered = 0xE01,
 };

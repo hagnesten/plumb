@@ -1,4 +1,5 @@
 #include "cpus/m6502/table/table.h"
+#include "cpus/m6502/hooks/hooks.h"
 
 const isa::entry cpus::m6502::entries [ ] = {
 	{ "00000000", "brk", "", isa::flow::STOP, 0, 0, NATIVE },
@@ -185,6 +186,9 @@ const isa::description cpus::m6502::cpu = {
 	.cache = &cache,
 	.mode = 0,
 	.address_bits = 16,
+	.track = track,
+	.opens = opens,
+	.clobbered = 7,
 };
 
 const isa::description cpus::m6502::cmos = {
@@ -197,6 +201,9 @@ const isa::description cpus::m6502::cmos = {
 	.cache = &cache,
 	.mode = CMOS | ROCKWELL,
 	.address_bits = 16,
+	.track = track,
+	.opens = opens,
+	.clobbered = 7,
 };
 
 const isa::description cpus::m6502::wide = {
@@ -209,6 +216,45 @@ const isa::description cpus::m6502::wide = {
 	.cache = &cache,
 	.mode = CMOS | NATIVE,
 	.address_bits = 16,
+	.track = track,
+	.opens = opens,
+	.variant = variant,
+	.advance = advance,
+	.clobbered = 7,
+};
+
+const isa::description cpus::m6502::wide_a = {
+	.name = "65816-m16",
+	.title = "WDC 65816",
+	.entries = entries,
+	.count = sizeof ( entries ) / sizeof ( entries [ 0 ] ),
+	.tables = tables,
+	.table_count = sizeof ( tables ) / sizeof ( tables [ 0 ] ),
+	.cache = &cache,
+	.mode = CMOS | NATIVE | WIDE_A,
+	.address_bits = 16,
+	.track = track,
+	.opens = opens,
+	.variant = variant,
+	.advance = advance,
+	.clobbered = 7,
+};
+
+const isa::description cpus::m6502::wide_x = {
+	.name = "65816-x16",
+	.title = "WDC 65816",
+	.entries = entries,
+	.count = sizeof ( entries ) / sizeof ( entries [ 0 ] ),
+	.tables = tables,
+	.table_count = sizeof ( tables ) / sizeof ( tables [ 0 ] ),
+	.cache = &cache,
+	.mode = CMOS | NATIVE | WIDE_INDEX,
+	.address_bits = 16,
+	.track = track,
+	.opens = opens,
+	.variant = variant,
+	.advance = advance,
+	.clobbered = 7,
 };
 
 const isa::description cpus::m6502::native = {
@@ -221,4 +267,9 @@ const isa::description cpus::m6502::native = {
 	.cache = &cache,
 	.mode = CMOS | NATIVE | WIDE_A | WIDE_INDEX,
 	.address_bits = 16,
+	.track = track,
+	.opens = opens,
+	.variant = variant,
+	.advance = advance,
+	.clobbered = 7,
 };

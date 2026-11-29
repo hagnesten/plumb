@@ -1,4 +1,5 @@
 #include "cpus/msp430/hooks/hooks.h"
+#include "cpus/msp430/table/table.h"
 
 bool cpus::msp430::word_at ( const uint8_t* bytes, size_t size, int32_t index, uint32_t& value ) {
 
@@ -242,6 +243,42 @@ bool cpus::msp430::size_suffix ( uint32_t ext, uint32_t byte_flag, bool extended
 
 }
 
+void cpus::msp430::repeat_prefix ( uint32_t ext, char* name, int32_t room ) {
+
+	uint32_t low = ext & 15;
+	bool counted = ( ( ext >> 7 ) & 1 ) != 0;
+
+	if ( !counted && !low )
+		return;
+
+	char prefix [ isa::name_room ] = { };
+	char number [ 4 ] = { };
+
+	isa::set_text ( prefix, isa::name_room, "rpt " );
+
+	if ( counted ) {
+
+		isa::add_text ( prefix, isa::name_room, "r" );
+		number [ 0 ] = static_cast < char > ( low >= 10 ? '1' : '0' + low );
+		number [ 1 ] = static_cast < char > ( low >= 10 ? '0' + low - 10 : 0 );
+
+	} else {
+
+		uint32_t count = low + 1;
+
+		isa::add_text ( prefix, isa::name_room, "#" );
+		number [ 0 ] = static_cast < char > ( count >= 10 ? '1' : '0' + count );
+		number [ 1 ] = static_cast < char > ( count >= 10 ? '0' + count - 10 : 0 );
+
+	}
+
+	isa::add_text ( prefix, isa::name_room, number );
+	isa::add_text ( prefix, isa::name_room, " { " );
+	isa::add_text ( prefix, isa::name_room, name );
+	isa::set_text ( name, room, prefix );
+
+}
+
 bool cpus::msp430::double_operand ( const isa::description& cpu, isa::instruction& out, const uint8_t* bytes, size_t size, int32_t start, uint32_t ext, bool extended ) {
 
 	uint32_t word = 0;
@@ -336,6 +373,9 @@ bool cpus::msp430::double_operand ( const isa::description& cpu, isa::instructio
 
 	}
 
+	if ( extended && registers )
+		repeat_prefix ( ext, name, isa::name_room );
+
 	isa::set_text ( out.name, isa::name_room, name );
 	isa::set_text ( out.syntax, isa::syntax_room, text );
 	out.writes = to.memory && !from.memory && changes;
@@ -395,6 +435,9 @@ bool cpus::msp430::single_operand ( const isa::description& cpu, isa::instructio
 
 	}
 
+	if ( extended && registers )
+		repeat_prefix ( ext, name, isa::name_room );
+
 	isa::set_text ( out.name, isa::name_room, name );
 	isa::set_text ( out.syntax, isa::syntax_room, text );
 	out.writes = from.memory && op <= 3;
@@ -439,6 +482,163 @@ bool cpus::msp430::address_word ( isa::instruction& out ) {
 	out.aimed = true;
 
 	return true;
+
+}
+
+int32_t cpus::msp430::register_of ( const char* text ) {
+
+	return isa::register_number ( text, registers, 16 );
+
+}
+
+bool cpus::msp430::indexed ( const char* text, uint64_t& offset, int32_t& reg ) {
+
+	int32_t open = -1;
+	int32_t length = 0;
+
+	while ( text [ length ] ) {
+
+		if ( text [ length ] == '(' && open < 0 )
+			open = length;
+
+		length++;
+
+	}
+
+	if ( open <= 0 || text [ length - 1 ] != ')' || length - open > 8 )
+		return false;
+
+	char inner [ 8 ] = { };
+
+	for ( int32_t i = open + 1; i < length - 1; i++ )
+		inner [ i - open - 1 ] = text [ i ];
+
+	reg = register_of ( inner );
+	offset = 0;
+
+	return reg >= 0;
+
+}
+
+void cpus::msp430::base_name ( const char* name, char* out, int32_t room ) {
+
+	const char* at = name;
+
+	for ( int32_t i = 0; name [ i ]; i++ ) {
+
+		if ( name [ i ] == '{' && name [ i + 1 ] == ' ' )
+			at = name + i + 2;
+
+	}
+
+	int32_t k = 0;
+
+	for ( ; at [ k ] && at [ k ] != '.' && k < room - 1; k++ )
+		out [ k ] = at [ k ];
+
+	out [ k ] = 0;
+
+}
+
+void cpus::msp430::track ( const isa::description& cpu, const isa::instruction& ins, isa::tracked& state, isa::insight& out ) {
+
+	char name [ isa::name_room ] = { };
+	char first [ 40 ] = { };
+	char second [ 40 ] = { };
+	int32_t count = isa::operand_count ( ins );
+	uint64_t value = 0;
+	uint64_t offset = 0;
+	int32_t index = -1;
+
+	base_name ( ins.name, name, isa::name_room );
+
+	if ( count > 0 )
+		isa::operand_narrow ( ins, 0, first, 40 );
+
+	if ( count > 1 )
+		isa::operand_narrow ( ins, 1, second, 40 );
+
+	int32_t source = register_of ( first );
+	int32_t target = register_of ( second );
+
+	if ( isa::same_name ( name, "br" ) || isa::same_name ( name, "call" ) || isa::same_name ( name, "calla" ) || ( ( isa::same_name ( name, "mov" ) || isa::same_name ( name, "mova" ) ) && target == 0 ) ) {
+
+		if ( source >= 0 && isa::holding ( state, source, value ) )
+			isa::land ( out, value & 0xFFFFF );
+		else if ( indexed ( first, offset, index ) && !isa::holding ( state, index, value ) && isa::operand_value ( ins, 0, offset ) && !isa::same_name ( name, "call" ) && !isa::same_name ( name, "calla" ) )
+			isa::table_at ( out, offset & 0xFFFFF, 2, 0, isa::POINTER_TABLE );
+
+		return;
+
+	}
+
+	if ( isa::same_name ( name, "add" ) && target == 0 && source > 0 ) {
+
+		isa::table_at ( out, ins.next ( ), 2, 0, isa::STUB_TABLE );
+
+		return;
+
+	}
+
+	if ( count < 2 ) {
+
+		if ( count == 1 && source >= 0 && !isa::same_name ( name, "push" ) && !isa::same_name ( name, "pushm" ) )
+			isa::forget ( state, source );
+
+		return;
+
+	}
+
+	if ( target < 0 ) {
+
+		if ( isa::same_name ( name, "popm" ) )
+			for ( int32_t r = 4; r < 16; r++ )
+				isa::forget ( state, r );
+
+		return;
+
+	}
+
+	if ( isa::same_name ( name, "mov" ) || isa::same_name ( name, "mova" ) || isa::same_name ( name, "movx" ) ) {
+
+		if ( first [ 0 ] == '#' && isa::operand_value ( ins, 0, value ) )
+			isa::hold ( state, target, value & 0xFFFFF );
+		else if ( source >= 0 )
+			isa::copy_reg ( state, target, source );
+		else
+			isa::forget ( state, target );
+
+		return;
+
+	}
+
+	if ( ( isa::same_name ( name, "add" ) || isa::same_name ( name, "adda" ) || isa::same_name ( name, "sub" ) || isa::same_name ( name, "suba" ) ) && first [ 0 ] == '#' && isa::operand_value ( ins, 0, offset ) && isa::holding ( state, target, value ) ) {
+
+		bool up = name [ 0 ] == 'a';
+
+		isa::hold ( state, target, ( up ? value + offset : value - offset ) & 0xFFFFF );
+
+		return;
+
+	}
+
+	if ( isa::same_name ( name, "cmp" ) || isa::same_name ( name, "cmpa" ) || isa::same_name ( name, "bit" ) )
+		return;
+
+	isa::forget ( state, target );
+
+}
+
+bool cpus::msp430::opens ( const isa::description& cpu, const uint8_t* bytes, size_t size ) {
+
+	if ( size < 4 )
+		return false;
+
+	bool push_one = bytes [ 1 ] == 0x12 && bytes [ 0 ] >= 0x04 && bytes [ 0 ] <= 0x0B;
+	bool push_two = bytes [ 3 ] == 0x12 && bytes [ 2 ] >= 0x04 && bytes [ 2 ] <= 0x0B;
+	bool pushm = ( bytes [ 1 ] == 0x15 || bytes [ 1 ] == 0x14 ) && ( bytes [ 0 ] & 15 ) >= 4 && ( bytes [ 0 ] & 15 ) <= 11;
+
+	return ( push_one && push_two ) || pushm || ( bytes [ 0 ] == 0x31 && bytes [ 1 ] == 0x80 );
 
 }
 

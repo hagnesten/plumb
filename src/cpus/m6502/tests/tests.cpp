@@ -1,5 +1,8 @@
 #include "cpus/m6502/tests/tests.h"
 #include "cpus/m6502/table/table.h"
+#include "cpus/m6502/hooks/hooks.h"
+#include "isa/matcher/matcher.h"
+#include "base/strings/strings.h"
 
 const isa::text_case cpus::m6502::base_cases [ ] = {
 	{ "01 12", L"ora (0x12,x)" },
@@ -385,6 +388,46 @@ const isa::flow_case cpus::m6502::native_flows [ ] = {
 
 const int32_t cpus::m6502::native_flow_count = sizeof ( native_flows ) / sizeof ( native_flows [ 0 ] );
 
+void cpus::m6502::mode_stream ( isa::test_report& report ) {
+
+	const uint8_t stream [ ] = { 0x18, 0xFB, 0xC2, 0x30, 0xA9, 0x34, 0x12, 0xA2, 0x78, 0x56, 0xE2, 0x20, 0xA9, 0x12, 0xA0, 0x34, 0x12, 0x08, 0xE2, 0x10, 0xA2, 0x05, 0x28, 0xA2, 0x34, 0x12, 0xC2, 0x20, 0x29, 0xFF, 0x00, 0x38, 0xFB, 0xA9, 0x01, 0xA2, 0x02 };
+	const wchar_t* const want [ ] = { L"clc", L"xce", L"rep #0x30", L"lda #0x1234", L"ldx #0x5678", L"sep #0x20", L"lda #0x12", L"ldy #0x1234", L"php", L"sep #0x10", L"ldx #0x5", L"plp", L"ldx #0x1234", L"rep #0x20", L"and #0xff", L"sec", L"xce", L"lda #0x1", L"ldx #0x2" };
+	int32_t count = static_cast < int32_t > ( sizeof ( want ) / sizeof ( want [ 0 ] ) );
+	size_t at = 0;
+	uint8_t state = 0;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		const isa::description* chosen = variant ( wide, state );
+		isa::instruction ins;
+		wchar_t text [ 80 ];
+
+		if ( !isa::decode ( *chosen, stream + at, sizeof ( stream ) - at, 0x8000 + at, ins ) ) {
+
+			isa::report_failure ( report, "65816 stream", L"(bad)", want [ i ] );
+
+			return;
+
+		}
+
+		isa::format_text ( ins, text, 80 );
+		state = advance ( *chosen, ins, state );
+		at += ins.length;
+
+		if ( base::same_text ( text, want [ i ] ) )
+			report.passed++;
+		else
+			isa::report_failure ( report, "65816 stream", text, want [ i ] );
+
+	}
+
+	if ( at == sizeof ( stream ) )
+		report.passed++;
+	else
+		isa::report_failure ( report, "65816 stream length", L"short", L"whole" );
+
+}
+
 int32_t cpus::m6502::self_test ( wchar_t* report, int32_t room ) {
 
 	isa::test_report result = { { report, room, 0 } };
@@ -411,6 +454,7 @@ int32_t cpus::m6502::self_test ( wchar_t* report, int32_t room ) {
 	isa::run_text_cases ( wide, native_cases, native_case_count, 0x1000, result );
 	isa::run_flow_cases ( wide, native_flows, native_flow_count, 0x1000, result );
 	isa::run_text_cases ( native, wide_cases, wide_case_count, 0x1000, result );
+	mode_stream ( result );
 
 	isa::case_list nmos_lists [ ] = { { base_cases, base_case_count }, { short_cases, short_case_count } };
 	isa::case_list cmos_lists [ ] = { { base_cases, base_case_count }, { short_cases, short_case_count }, { cmos_cases, cmos_case_count }, { rockwell_cases, rockwell_case_count } };

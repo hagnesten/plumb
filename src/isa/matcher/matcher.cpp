@@ -304,6 +304,15 @@ bool isa::decode ( const description& cpu, const uint8_t* bytes, size_t size, ui
 	if ( !bytes || !prepare ( cpu ) )
 		return false;
 
+	uint8_t normal [ 32 ];
+
+	if ( cpu.normalize ) {
+
+		size = cpu.normalize ( cpu, bytes, size, normal, sizeof ( normal ) );
+		bytes = normal;
+
+	}
+
 	int32_t step = unit_bytes ( cpu );
 	size_t whole = size / static_cast < size_t > ( step );
 	int32_t available = whole > static_cast < size_t > ( entry_units ) ? entry_units : static_cast < int32_t > ( whole );

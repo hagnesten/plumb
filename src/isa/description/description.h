@@ -51,9 +51,23 @@ namespace isa {
 
 	struct text_line;
 
+	struct tracked;
+
+	struct insight;
+
 	typedef bool ( *decode_hook ) ( const description& cpu, instruction& out, const uint8_t* bytes, size_t size );
 
 	typedef bool ( *print_hook ) ( const description& cpu, const instruction& ins, int32_t variant, int64_t value, text_line& out );
+
+	typedef size_t ( *normalize_hook ) ( const description& cpu, const uint8_t* bytes, size_t size, uint8_t* out, size_t room );
+
+	typedef void ( *track_hook ) ( const description& cpu, const instruction& ins, tracked& state, insight& out );
+
+	typedef bool ( *open_hook ) ( const description& cpu, const uint8_t* bytes, size_t size );
+
+	typedef const description* ( *variant_hook ) ( const description& cpu, uint8_t state );
+
+	typedef uint8_t ( *state_hook ) ( const description& cpu, const instruction& ins, uint8_t state );
 
 	constexpr int32_t entry_units = 4;
 
@@ -101,6 +115,13 @@ namespace isa {
 		uint8_t align = 1;
 		bool big = false;
 		bool high_first = false;
+		normalize_hook normalize = nullptr;
+		track_hook track = nullptr;
+		open_hook opens = nullptr;
+		variant_hook variant = nullptr;
+		state_hook advance = nullptr;
+		uint32_t clobbered = 0;
+		bool delayed = false;
 
 	};
 

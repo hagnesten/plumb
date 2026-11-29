@@ -147,4 +147,7 @@ const isa::description cpus::i8051::cpu = {
 	.print = print,
 	.address_bits = 16,
 	.high_first = true,
+	.track = track,
+	.opens = opens,
+	.clobbered = 15,
 };

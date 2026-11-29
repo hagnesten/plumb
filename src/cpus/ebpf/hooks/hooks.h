@@ -1,6 +1,6 @@
 #pragma once
 
-#include "isa/instruction/instruction.h"
+#include "isa/tracking/tracking.h"
 
 namespace cpus::ebpf {
 
@@ -8,4 +8,5 @@ namespace cpus::ebpf {
 
 	bool classic_hook ( const isa::description& cpu, isa::instruction& out, const uint8_t* bytes, size_t size );
 
+	size_t big_normalize ( const isa::description& cpu, const uint8_t* bytes, size_t size, uint8_t* out, size_t room );
 }

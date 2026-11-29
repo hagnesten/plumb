@@ -148,4 +148,7 @@ const isa::description cpus::avr::cpu = {
 	.address_bits = 23,
 	.align = 2,
 	.high_first = true,
+	.track = track,
+	.opens = opens,
+	.clobbered = 0xCFFC0001u,
 };

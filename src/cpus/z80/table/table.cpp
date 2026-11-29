@@ -1,4 +1,5 @@
 #include "cpus/z80/table/table.h"
+#include "cpus/z80/hooks/hooks.h"
 
 const isa::entry cpus::z80::entries [ ] = {
 	{ "00000000", "nop", "" },
@@ -210,6 +211,9 @@ const isa::entry cpus::z80::entries [ ] = {
 	{ "11111101 11001011 dddddddd 10bbbrrr", "res", "%ub, (iy%od), %Fr" },
 	{ "11111101 11001011 dddddddd 11bbb110", "set", "%ub, (iy%od)" },
 	{ "11111101 11001011 dddddddd 11bbbrrr", "set", "%ub, (iy%od), %Fr" },
+	{ "11101101 ........", "nop", "" },
+	{ "11011101", "nop", "" },
+	{ "11111101", "nop", "" },
 };
 
 const int32_t cpus::z80::entry_count = sizeof ( entries ) / sizeof ( entries [ 0 ] );
@@ -258,4 +262,7 @@ const isa::description cpus::z80::cpu = {
 	.table_count = sizeof ( tables ) / sizeof ( tables [ 0 ] ),
 	.cache = &cache,
 	.address_bits = 16,
+	.track = track,
+	.opens = opens,
+	.clobbered = 0xE01,
 };

@@ -30,6 +30,41 @@ bool cpus::ebpf::classic_hook ( const isa::description& cpu, isa::instruction& o
 	isa::set_field ( out, 'b', static_cast < int64_t > ( no ), 64 );
 	isa::aim ( out, !taken && fallen ? no : yes );
 
+	if ( taken && fallen ) {
+
+		out.forked = true;
+		out.fallback = no;
+
+	}
+
 	return true;
+
+}
+
+size_t cpus::ebpf::big_normalize ( const isa::description& cpu, const uint8_t* bytes, size_t size, uint8_t* out, size_t room ) {
+
+	size_t whole = size < room ? size : room;
+	size_t done = 0;
+
+	whole -= whole % 8;
+
+	for ( size_t at = 0; at < whole; at += 8 ) {
+
+		const uint8_t* in = bytes + at;
+		uint8_t* to = out + at;
+
+		to [ 0 ] = in [ 0 ];
+		to [ 1 ] = static_cast < uint8_t > ( ( in [ 1 ] >> 4 ) | ( in [ 1 ] << 4 ) );
+		to [ 2 ] = in [ 3 ];
+		to [ 3 ] = in [ 2 ];
+		to [ 4 ] = in [ 7 ];
+		to [ 5 ] = in [ 6 ];
+		to [ 6 ] = in [ 5 ];
+		to [ 7 ] = in [ 4 ];
+		done = at + 8;
+
+	}
+
+	return done;
 
 }

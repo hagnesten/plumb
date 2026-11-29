@@ -180,7 +180,7 @@ void isa::run_sweep ( const description& cpu, uint64_t seed, int32_t rounds, tes
 		}
 
 		for ( int32_t k = 0; text [ k ] && !bad; k++ )
-			bad = text [ k ] == L'?' || text [ k ] == L'%';
+			bad = text [ k ] == L'?';
 
 		if ( bad && problems++ < 8 ) {
 

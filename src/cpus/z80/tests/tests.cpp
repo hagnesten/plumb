@@ -1,5 +1,7 @@
 #include "cpus/z80/tests/tests.h"
 #include "cpus/z80/table/table.h"
+#include "isa/matcher/matcher.h"
+#include "base/strings/strings.h"
 
 const isa::text_case cpus::z80::text_cases [ ] = {
 	{ "00", L"nop" },
@@ -167,9 +169,15 @@ const isa::text_case cpus::z80::text_cases [ ] = {
 	{ "ED B9", L"cpdr" },
 	{ "ED BA", L"indr" },
 	{ "ED BB", L"otdr" },
-	{ "ED 77", nullptr },
-	{ "ED 00", nullptr },
-	{ "ED C0", nullptr },
+	{ "ED 77", L"nop" },
+	{ "ED 7F", L"nop" },
+	{ "ED 00", L"nop" },
+	{ "ED 3F", L"nop" },
+	{ "ED 80", L"nop" },
+	{ "ED A4", L"nop" },
+	{ "ED BF", L"nop" },
+	{ "ED C0", L"nop" },
+	{ "ED FF", L"nop" },
 	{ "DD 09", L"add ix, bc" },
 	{ "DD 29", L"add ix, ix" },
 	{ "FD 39", L"add iy, sp" },
@@ -248,10 +256,8 @@ const isa::text_case cpus::z80::text_cases [ ] = {
 	{ "FD CB 10 5E", L"bit 3, (iy+0x10)" },
 	{ "FD CB 10 AE", L"res 5, (iy+0x10)" },
 	{ "FD CB 10 EE", L"set 5, (iy+0x10)" },
-	{ "DD 00", nullptr },
-	{ "DD 76", nullptr },
-	{ "FD 40", nullptr },
-	{ "DD", nullptr },
+	{ "DD", L"nop" },
+	{ "FD", L"nop" },
 	{ "CB", nullptr },
 	{ "C3 34", nullptr },
 };
@@ -279,6 +285,46 @@ const isa::flow_case cpus::z80::flow_cases [ ] = {
 
 const int32_t cpus::z80::flow_case_count = sizeof ( flow_cases ) / sizeof ( flow_cases [ 0 ] );
 
+bool cpus::z80::prefix_rows ( isa::test_report& report ) {
+
+	const uint8_t stream [ ] = { 0xDD, 0x00, 0xFD, 0xDD, 0x21, 0x34, 0x12, 0xDD, 0x76, 0xED, 0x77, 0xFD, 0xED, 0x4D };
+	const wchar_t* const want [ ] = { L"nop", L"nop", L"nop", L"ld ix, 0x1234", L"nop", L"halt", L"nop", L"nop", L"reti" };
+	const uint8_t lengths [ ] = { 1, 1, 1, 4, 1, 1, 2, 1, 2 };
+	size_t at = 0;
+	bool good = true;
+
+	for ( int32_t i = 0; i < 9; i++ ) {
+
+		isa::instruction ins;
+		wchar_t text [ 80 ];
+
+		if ( !isa::decode ( cpu, stream + at, sizeof ( stream ) - at, 0x1000 + at, ins ) ) {
+
+			report.line.put ( L"z80 prefix row failed to decode\n" );
+
+			return false;
+
+		}
+
+		isa::format_text ( ins, text, 80 );
+
+		if ( ins.length != lengths [ i ] || !base::same_text ( text, want [ i ] ) ) {
+
+			report.line.put ( L"z80 prefix row got " );
+			report.line.put ( text );
+			report.line.put ( L"\n" );
+			good = false;
+
+		}
+
+		at += ins.length;
+
+	}
+
+	return good;
+
+}
+
 int32_t cpus::z80::self_test ( wchar_t* report, int32_t room ) {
 
 	isa::test_report result = { { report, room, 0 } };
@@ -294,7 +340,7 @@ int32_t cpus::z80::self_test ( wchar_t* report, int32_t room ) {
 	int32_t bits = isa::count_opcodes ( cpu, "CB" );
 	int32_t extended = isa::count_opcodes ( cpu, "ED" );
 
-	if ( plain == 253 && bits == 256 && extended == 78 )
+	if ( plain == 256 && bits == 256 && extended == 256 && prefix_rows ( result ) )
 		result.passed++;
 	else {
 

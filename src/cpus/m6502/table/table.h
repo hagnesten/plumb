@@ -36,6 +36,10 @@ namespace cpus::m6502 {
 
 	extern const isa::description wide;
 
+	extern const isa::description wide_a;
+
+	extern const isa::description wide_x;
+
 	extern const isa::description native;
 
 }

@@ -24,6 +24,8 @@ namespace cpus::ebpf {
 
 	extern const isa::description cpu;
 
+	extern const isa::description big;
+
 	extern const isa::entry classic_entries [ ];
 
 	extern const int32_t classic_entry_count;

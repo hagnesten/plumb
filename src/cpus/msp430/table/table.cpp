@@ -76,4 +76,7 @@ const isa::description cpus::msp430::cpu = {
 	.address_bits = 20,
 	.align = 2,
 	.high_first = true,
+	.track = track,
+	.opens = opens,
+	.clobbered = 0xF800,
 };

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "isa/printer/printer.h"
+#include "isa/tracking/tracking.h"
 
 namespace cpus::i8051 {
 
@@ -9,5 +9,9 @@ namespace cpus::i8051 {
 	void put_direct ( isa::text_line& out, uint32_t address );
 
 	void put_bit ( isa::text_line& out, uint32_t address );
+
+	void track ( const isa::description& cpu, const isa::instruction& ins, isa::tracked& state, isa::insight& out );
+
+	bool opens ( const isa::description& cpu, const uint8_t* bytes, size_t size );
 
 }

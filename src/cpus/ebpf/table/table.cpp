@@ -137,6 +137,22 @@ const isa::description cpus::ebpf::cpu = {
 	.align = 8,
 };
 
+const isa::description cpus::ebpf::big = {
+	.name = "ebpf-be",
+	.title = "eBPF",
+	.entries = entries,
+	.count = sizeof ( entries ) / sizeof ( entries [ 0 ] ),
+	.tables = tables,
+	.table_count = sizeof ( tables ) / sizeof ( tables [ 0 ] ),
+	.cache = &cache,
+	.hook = function_hook,
+	.unit_bits = 32,
+	.index_shift = 0,
+	.address_bits = 64,
+	.align = 8,
+	.normalize = big_normalize,
+};
+
 const isa::entry cpus::ebpf::classic_entries [ ] = {
 	{ "00000000 00000000 0000000000100000 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "ld", "[%xk]" },
 	{ "00000000 00000000 0000000000101000 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "ldh", "[%xk]" },

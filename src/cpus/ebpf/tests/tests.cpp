@@ -1,5 +1,6 @@
 #include "cpus/ebpf/tests/tests.h"
 #include "cpus/ebpf/table/table.h"
+#include "isa/matcher/matcher.h"
 
 const isa::text_case cpus::ebpf::text_cases [ ] = {
 	{ "07 01 00 00 05 00 00 00", L"add r1, 0x5" },
@@ -146,6 +147,44 @@ const isa::flow_case cpus::ebpf::classic_flows [ ] = {
 
 const int32_t cpus::ebpf::classic_flow_count = sizeof ( classic_flows ) / sizeof ( classic_flows [ 0 ] );
 
+const isa::text_case cpus::ebpf::big_cases [ ] = {
+	{ "07 10 00 00 00 00 00 05", L"add r1, 0x5" },
+	{ "0F 12 00 00 00 00 00 00", L"add r1, r2" },
+	{ "61 12 00 04 00 00 00 00", L"ldxw r1, [r2+0x4]" },
+	{ "79 1A FF F8 00 00 00 00", L"ldxdw r1, [r10-0x8]" },
+	{ "15 10 00 03 00 00 00 05", L"jeq r1, 0x5, 0x1020" },
+	{ "05 00 00 02 00 00 00 00", L"ja 0x1018" },
+	{ "85 01 00 00 00 00 00 02", L"call 0x1018" },
+	{ "18 10 00 00 12 34 56 78 00 00 00 00 89 AB CD EF", L"lddw r1, 0x89abcdef12345678" },
+	{ "DC 10 00 00 00 00 00 40", L"be64 r1" },
+	{ "95 00 00 00 00 00 00 00", L"exit" },
+};
+
+const int32_t cpus::ebpf::big_case_count = sizeof ( big_cases ) / sizeof ( big_cases [ 0 ] );
+
+void cpus::ebpf::fork_cases ( isa::test_report& report ) {
+
+	const char* const hex [ ] = { "15 00 02 03 06 00 00 00", "15 00 00 01 00 08 00 00", "15 00 02 00 06 00 00 00" };
+	const bool forks [ ] = { true, false, false };
+	const uint64_t targets [ ] = { 0x1018, 0x1010, 0x1018 };
+	const uint64_t others [ ] = { 0x1020, 0, 0 };
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		uint8_t bytes [ 16 ];
+		int32_t size = isa::parse_bytes ( hex [ i ], bytes, 16 );
+		isa::instruction ins;
+		bool ok = isa::decode ( classic, bytes, static_cast < size_t > ( size ), 0x1000, ins );
+
+		if ( ok && ins.forked == forks [ i ] && ins.target == targets [ i ] && ( !forks [ i ] || ins.fallback == others [ i ] ) )
+			report.passed++;
+		else
+			isa::report_failure ( report, hex [ i ], L"fork mismatch", L"both targets" );
+
+	}
+
+}
+
 int32_t cpus::ebpf::self_test ( wchar_t* report, int32_t room ) {
 
 	isa::test_report result = { { report, room, 0 } };
@@ -159,6 +198,8 @@ int32_t cpus::ebpf::self_test ( wchar_t* report, int32_t room ) {
 	isa::run_flow_cases ( cpu, flow_cases, flow_case_count, 0x1000, result );
 	isa::run_text_cases ( classic, classic_cases, classic_case_count, 0x1000, result );
 	isa::run_flow_cases ( classic, classic_flows, classic_flow_count, 0x1000, result );
+	isa::run_text_cases ( big, big_cases, big_case_count, 0x1000, result );
+	fork_cases ( result );
 	isa::run_sweep ( cpu, 0xEBF, 200000, result );
 	isa::run_sweep ( classic, 0xCBF, 200000, result );
 	isa::finish ( result, L"bpf" );

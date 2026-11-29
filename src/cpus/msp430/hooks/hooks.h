@@ -1,6 +1,6 @@
 #pragma once
 
-#include "isa/instruction/instruction.h"
+#include "isa/tracking/tracking.h"
 
 namespace cpus::msp430 {
 
@@ -23,6 +23,8 @@ namespace cpus::msp430 {
 
 	void settle_length ( isa::instruction& out, const uint8_t* bytes, size_t size, int32_t words );
 
+	void repeat_prefix ( uint32_t ext, char* name, int32_t room );
+
 	bool size_suffix ( uint32_t ext, uint32_t byte_flag, bool extended, char* name, int32_t room );
 
 	bool double_operand ( const isa::description& cpu, isa::instruction& out, const uint8_t* bytes, size_t size, int32_t start, uint32_t ext, bool extended );
@@ -32,5 +34,15 @@ namespace cpus::msp430 {
 	bool address_word ( isa::instruction& out );
 
 	bool hook ( const isa::description& cpu, isa::instruction& out, const uint8_t* bytes, size_t size );
+
+	int32_t register_of ( const char* text );
+
+	bool indexed ( const char* text, uint64_t& offset, int32_t& reg );
+
+	void base_name ( const char* name, char* out, int32_t room );
+
+	void track ( const isa::description& cpu, const isa::instruction& ins, isa::tracked& state, isa::insight& out );
+
+	bool opens ( const isa::description& cpu, const uint8_t* bytes, size_t size );
 
 }

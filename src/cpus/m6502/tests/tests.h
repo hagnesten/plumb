@@ -44,6 +44,8 @@ namespace cpus::m6502 {
 
 	extern const int32_t native_flow_count;
 
+	void mode_stream ( isa::test_report& report );
+
 	int32_t self_test ( wchar_t* report, int32_t room );
 
 }
