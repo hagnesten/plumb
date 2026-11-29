@@ -104,7 +104,10 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Hardware breakpoint", L"Alt+F2" },
 	{ L"Process command line", L"" },
 	{ L"Undo history", L"Ctrl+H" },
-	{ L"Memory view and scanner", L"Ctrl+5" }
+	{ L"Memory view and scanner", L"Ctrl+5" },
+	{ L"Export names for IDA (.idc)", L"" },
+	{ L"Export names for Ghidra (.py)", L"" },
+	{ L"Import names from a map file", L"" }
 };
 
 const wchar_t* ui::command_label ( command action ) {
@@ -206,6 +209,9 @@ bool ui::app::enabled ( command action ) const {
 			return has && !debugger::active ( ) && debuggable ( );
 
 		case command::VIEW_MEMORY:
+		case command::EXPORT_IDC:
+		case command::EXPORT_GHIDRA:
+		case command::IMPORT_NAMES:
 			return has;
 
 		case command::DEBUG_DETACH:
@@ -682,6 +688,40 @@ void ui::app::run ( command action ) {
 		case command::EXPORT_REPORT:
 			export_report ( );
 			break;
+
+		case command::EXPORT_IDC:
+			export_idc ( );
+			break;
+
+		case command::EXPORT_GHIDRA:
+			export_ghidra ( );
+			break;
+
+		case command::IMPORT_NAMES: {
+
+			const wchar_t* path = file.path.get ( );
+			int32_t dot = -1;
+			base::writer guess;
+
+			for ( int32_t i = 0; path [ i ]; i++ ) {
+
+				if ( path [ i ] == L'.' )
+					dot = i;
+				else if ( path [ i ] == L'\\' || path [ i ] == L'/' )
+					dot = -1;
+
+			}
+
+			for ( int32_t i = 0; path [ i ] && ( dot < 0 || i < dot ); i++ )
+				guess.add ( path [ i ] );
+
+			guess.add ( L".map" );
+			open_prompt ( command::IMPORT_NAMES, 0 );
+			set_prompt_text ( guess.text ( ) );
+			prompt_matches.set ( L"" );
+			break;
+
+		}
 
 		case command::LEARN_LIBRARY:
 			learn_library ( );

@@ -799,6 +799,9 @@
     <Filter Include="src\ui\tools\analysis\report">
       <UniqueIdentifier>{4505973E-C198-E3AD-51EA-2B36A22B05E4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\tools\analysis\interop">
+      <UniqueIdentifier>{1D8F3B62-7A4C-4E95-B2D1-8C6A0F3E5B17}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\tools\analysis\structs">
       <UniqueIdentifier>{7B1B0869-E27E-48C9-80D8-A1690D7550CC}</UniqueIdentifier>
     </Filter>
@@ -1502,6 +1505,9 @@
     </ClCompile>
     <ClCompile Include="src\ui\tools\analysis\report\report.cpp">
       <Filter>src\ui\tools\analysis\report</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\analysis\interop\interop.cpp">
+      <Filter>src\ui\tools\analysis\interop</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\tools\analysis\structs\structs.cpp">
       <Filter>src\ui\tools\analysis\structs</Filter>
@@ -2260,6 +2266,9 @@
     </ClInclude>
     <ClInclude Include="src\ui\tools\analysis\report\report.h">
       <Filter>src\ui\tools\analysis\report</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\analysis\interop\interop.h">
+      <Filter>src\ui\tools\analysis\interop</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\tools\analysis\structs\structs.h">
       <Filter>src\ui\tools\analysis\structs</Filter>

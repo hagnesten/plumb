@@ -182,6 +182,7 @@ SOURCES = \
 	src/ui/shell/overlays/peek/peek.cpp \
 	src/ui/tools/analysis/classes/classes.cpp \
 	src/ui/tools/analysis/coverage/coverage.cpp \
+	src/ui/tools/analysis/interop/interop.cpp \
 	src/ui/tools/analysis/report/report.cpp \
 	src/ui/tools/analysis/structs/structs.cpp \
 	src/ui/tools/editing/emulator/emulator.cpp \

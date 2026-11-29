@@ -50,9 +50,9 @@ bool ui::app::write_beside ( const wchar_t* suffix, const base::list < wchar_t >
 	}
 
 	target.clear ( );
-	target.add ( files::folder ( ) ).add ( L"\\exports" );
+	target.add ( files::folder ( ) ).add ( platform::path_separator ( ) ).add ( L"exports" );
 	platform::make_folder ( target.text ( ) );
-	target.add ( L"\\" );
+	target.add ( platform::path_separator ( ) );
 
 	for ( int32_t i = 0; short_name [ i ] && ( name_dot < 0 || i < name_dot ); i++ )
 		target.add ( short_name [ i ] );

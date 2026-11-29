@@ -269,6 +269,7 @@
     <ClCompile Include="src\ui\shell\overlays\peek\peek.cpp" />
     <ClCompile Include="src\ui\tools\analysis\classes\classes.cpp" />
     <ClCompile Include="src\ui\tools\analysis\coverage\coverage.cpp" />
+    <ClCompile Include="src\ui\tools\analysis\interop\interop.cpp" />
     <ClCompile Include="src\ui\tools\analysis\report\report.cpp" />
     <ClCompile Include="src\ui\tools\analysis\structs\structs.cpp" />
     <ClCompile Include="src\ui\tools\editing\emulator\emulator.cpp" />
@@ -314,6 +315,7 @@
     <ClInclude Include="src\ui\tools\editing\patching\patching.h" />
     <ClInclude Include="src\ui\tools\editing\emulator\emulator.h" />
     <ClInclude Include="src\ui\tools\analysis\structs\structs.h" />
+    <ClInclude Include="src\ui\tools\analysis\interop\interop.h" />
     <ClInclude Include="src\ui\tools\analysis\report\report.h" />
     <ClInclude Include="src\ui\tools\analysis\coverage\coverage.h" />
     <ClInclude Include="src\ui\tools\analysis\classes\classes.h" />

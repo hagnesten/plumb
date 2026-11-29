@@ -316,6 +316,35 @@ bool ui::app::script_tools ( script_context& call ) {
 
 	}
 
+	if ( call.is ( L"export_idc" ) || call.is ( L"export_ghidra" ) ) {
+
+		if ( !call.takes ( 0, 0 ) )
+			return true;
+
+		if ( call.is ( L"export_idc" ) )
+			export_idc ( );
+		else
+			export_ghidra ( );
+
+		call.give_number ( 1 );
+
+		return true;
+
+	}
+
+	if ( call.is ( L"import_names" ) ) {
+
+		const wchar_t* path = nullptr;
+
+		if ( !call.takes ( 1, 1 ) || !( path = call.text ( 0 ) ) )
+			return true;
+
+		call.give_number ( import_names ( path ) );
+
+		return true;
+
+	}
+
 	return false;
 
 }

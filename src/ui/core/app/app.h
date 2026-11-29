@@ -249,6 +249,9 @@ namespace ui {
 		DEBUG_COMMAND_LINE,
 		UNDO_HISTORY,
 		VIEW_MEMORY,
+		EXPORT_IDC,
+		EXPORT_GHIDRA,
+		IMPORT_NAMES,
 		COUNT,
 
 	};
@@ -929,6 +932,12 @@ namespace ui {
 		void export_classes ( );
 
 		void export_report ( );
+
+		void export_idc ( );
+
+		void export_ghidra ( );
+
+		int32_t import_names ( const wchar_t* path );
 
 		bool write_beside ( const wchar_t* suffix, const base::list < wchar_t >& text, base::writer& target );
 

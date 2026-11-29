@@ -164,6 +164,8 @@ void ui::app::draw_prompt ( ) {
 		title = L"Open a binary";
 	else if ( prompt_action == command::VIEW_MEMORY )
 		title = L"Go to memory address";
+	else if ( prompt_action == command::IMPORT_NAMES )
+		title = L"Import names from a .map file or nm output";
 	else if ( prompt_action == command::COMPARE_FILE )
 		title = L"Compare with another build";
 	else if ( prompt_action == command::RUN_SCRIPT )
