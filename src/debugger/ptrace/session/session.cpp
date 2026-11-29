@@ -212,6 +212,79 @@ bool debugger::take_log ( wchar_t* out, int32_t room ) {
 
 }
 
+int32_t debugger::regions ( base::list < memory_region >& out ) {
+
+	out.clear ( );
+
+	int32_t process = trace::inferior.process;
+
+	if ( !process )
+		return 0;
+
+	base::list < char > text;
+
+	text.resize ( 1 << 20 );
+
+	if ( trace::read_proc ( process, "maps", text.data ( ), text.count ( ) ) <= 0 )
+		return 0;
+
+	const char* at = text.data ( );
+
+	while ( *at ) {
+
+		uint64_t start = 0;
+		uint64_t end = 0;
+
+		while ( ( *at >= '0' && *at <= '9' ) || ( *at >= 'a' && *at <= 'f' ) )
+			start = start * 16 + static_cast < uint64_t > ( *at <= '9' ? *at - '0' : *at - 'a' + 10 ), at++;
+
+		if ( *at == '-' )
+			at++;
+
+		while ( ( *at >= '0' && *at <= '9' ) || ( *at >= 'a' && *at <= 'f' ) )
+			end = end * 16 + static_cast < uint64_t > ( *at <= '9' ? *at - '0' : *at - 'a' + 10 ), at++;
+
+		while ( *at == ' ' )
+			at++;
+
+		bool readable = at [ 0 ] == 'r';
+		bool writable = at [ 0 ] && at [ 1 ] == 'w';
+		bool executable = at [ 0 ] && at [ 1 ] && at [ 2 ] == 'x';
+		bool image = false;
+		int32_t spaces = 0;
+
+		while ( *at && *at != '\n' ) {
+
+			if ( *at == ' ' && at [ 1 ] != ' ' )
+				spaces++;
+
+			if ( spaces >= 5 && *at == '/' )
+				image = true;
+
+			at++;
+
+		}
+
+		if ( *at == '\n' )
+			at++;
+
+		if ( !readable || end <= start )
+			continue;
+
+		memory_region& item = out.emplace ( );
+
+		item.base = start;
+		item.size = end - start;
+		item.writable = writable;
+		item.executable = executable;
+		item.image = image;
+
+	}
+
+	return out.count ( );
+
+}
+
 int32_t debugger::modules ( base::list < module_info >& out ) {
 
 	out.clear ( );
