@@ -165,40 +165,36 @@ void debugger::trace::finish ( const wchar_t* note ) {
 
 }
 
-namespace {
+uint64_t debugger::trace::hex_field ( const char*& at ) {
 
-	uint64_t hex_field ( const char*& at ) {
+	uint64_t value = 0;
 
-		uint64_t value = 0;
+	while ( true ) {
 
-		while ( true ) {
+		char c = *at;
 
-			char c = *at;
+		if ( c >= '0' && c <= '9' )
+			value = value * 16 + static_cast < uint64_t > ( c - '0' );
+		else if ( c >= 'a' && c <= 'f' )
+			value = value * 16 + static_cast < uint64_t > ( c - 'a' + 10 );
+		else
+			break;
 
-			if ( c >= '0' && c <= '9' )
-				value = value * 16 + static_cast < uint64_t > ( c - '0' );
-			else if ( c >= 'a' && c <= 'f' )
-				value = value * 16 + static_cast < uint64_t > ( c - 'a' + 10 );
-			else
-				break;
-
-			at++;
-
-		}
-
-		return value;
+		at++;
 
 	}
 
-	void skip_field ( const char*& at ) {
+	return value;
 
-		while ( *at && *at != ' ' && *at != '\n' )
-			at++;
+}
 
-		while ( *at == ' ' )
-			at++;
+void debugger::trace::skip_field ( const char*& at ) {
 
-	}
+	while ( *at && *at != ' ' && *at != '\n' )
+		at++;
+
+	while ( *at == ' ' )
+		at++;
 
 }
 

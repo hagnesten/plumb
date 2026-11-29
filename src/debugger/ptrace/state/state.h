@@ -103,6 +103,10 @@ namespace debugger::trace {
 
 	void finish ( const wchar_t* note );
 
+	uint64_t hex_field ( const char*& at );
+
+	void skip_field ( const char*& at );
+
 	void refresh_modules ( );
 
 	uint64_t runtime_base ( );

@@ -247,34 +247,30 @@ bool debugger::trace::write_debug ( int32_t, int32_t, uint64_t ) {
 
 #endif
 
-namespace {
+int32_t debugger::trace::proc_path ( int32_t process, const char* leaf, char* out ) {
 
-	int32_t proc_path ( int32_t process, const char* leaf, char* out ) {
+	const char* head = "/proc/";
+	int32_t at = 0;
+	char digits [ 12 ];
+	int32_t count = 0;
 
-		const char* head = "/proc/";
-		int32_t at = 0;
-		char digits [ 12 ];
-		int32_t count = 0;
+	for ( int32_t i = 0; head [ i ]; i++ )
+		out [ at++ ] = head [ i ];
 
-		for ( int32_t i = 0; head [ i ]; i++ )
-			out [ at++ ] = head [ i ];
+	for ( uint32_t value = static_cast < uint32_t > ( process ); value || !count; value /= 10 )
+		digits [ count++ ] = static_cast < char > ( '0' + value % 10 );
 
-		for ( uint32_t value = static_cast < uint32_t > ( process ); value || !count; value /= 10 )
-			digits [ count++ ] = static_cast < char > ( '0' + value % 10 );
+	while ( count )
+		out [ at++ ] = digits [ --count ];
 
-		while ( count )
-			out [ at++ ] = digits [ --count ];
+	out [ at++ ] = '/';
 
-		out [ at++ ] = '/';
+	for ( int32_t i = 0; leaf [ i ] && at < 120; i++ )
+		out [ at++ ] = leaf [ i ];
 
-		for ( int32_t i = 0; leaf [ i ] && at < 120; i++ )
-			out [ at++ ] = leaf [ i ];
+	out [ at ] = 0;
 
-		out [ at ] = 0;
-
-		return at;
-
-	}
+	return at;
 
 }
 

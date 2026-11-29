@@ -15,658 +15,654 @@
 #include "base/utf8/utf8.h"
 #include "base/writer/writer.h"
 
-namespace {
+bool debugger::trace::fatal ( int32_t number ) {
 
-	bool fatal ( int32_t number ) {
+	return number == debugger::trace::SIGNAL_ILLEGAL || number == debugger::trace::SIGNAL_ABORT || number == debugger::trace::SIGNAL_BUS || number == debugger::trace::SIGNAL_FLOAT || number == debugger::trace::SIGNAL_SEGMENT || number == 31;
 
-		return number == debugger::trace::SIGNAL_ILLEGAL || number == debugger::trace::SIGNAL_ABORT || number == debugger::trace::SIGNAL_BUS || number == debugger::trace::SIGNAL_FLOAT || number == debugger::trace::SIGNAL_SEGMENT || number == 31;
+}
+
+void debugger::trace::signal_note ( int32_t number, wchar_t* out ) {
+
+	base::writer line;
+
+	line.add ( L"Program received " ).add ( debugger::trace::signal_name ( number ) );
+	base::copy_text ( line.text ( ), out, 200 );
+
+}
+
+uint64_t debugger::trace::pc_of ( int32_t id ) {
+
+	debugger::trace::user_registers registers;
+
+	return debugger::trace::read_registers ( id, registers ) ? debugger::trace::program_counter ( registers ) : 0;
+
+}
+
+void debugger::trace::set_pc ( int32_t id, uint64_t value ) {
+
+	debugger::trace::user_registers registers;
+
+	if ( !debugger::trace::read_registers ( id, registers ) )
+		return;
+
+	debugger::trace::set_program_counter ( registers, value );
+	debugger::trace::write_registers ( id, registers );
+
+}
+
+int32_t debugger::trace::take_order ( ) {
+
+	return __atomic_exchange_n ( &debugger::trace::bridge.pending, 0, __ATOMIC_ACQ_REL );
+
+}
+
+int32_t debugger::trace::peek_order ( ) {
+
+	return __atomic_load_n ( &debugger::trace::bridge.pending, __ATOMIC_ACQUIRE );
+
+}
+
+void debugger::trace::note_child ( int32_t id, bool shared_memory ) {
+
+	debugger::trace::fork_child* child = debugger::trace::find_child ( id );
+
+	if ( !child ) {
+
+		child = &debugger::trace::inferior.children.emplace ( );
+		child->id = id;
 
 	}
 
-	void signal_note ( int32_t number, wchar_t* out ) {
+	child->known = true;
+	child->shared_memory = shared_memory;
 
-		base::writer line;
+	if ( !child->stopped )
+		return;
 
-		line.add ( L"Program received " ).add ( debugger::trace::signal_name ( number ) );
-		base::copy_text ( line.text ( ), out, 200 );
+	if ( !shared_memory )
+		debugger::trace::strip_traps ( id );
 
-	}
+	debugger::trace::request ( debugger::trace::DETACH, id, 0, 0 );
+	debugger::trace::remove_child ( id );
 
-	uint64_t pc_of ( int32_t id ) {
+}
 
-		debugger::trace::user_registers registers;
+void debugger::trace::child_stopped ( int32_t id ) {
 
-		return debugger::trace::read_registers ( id, registers ) ? debugger::trace::program_counter ( registers ) : 0;
+	debugger::trace::fork_child* child = debugger::trace::find_child ( id );
 
-	}
+	if ( !child ) {
 
-	void set_pc ( int32_t id, uint64_t value ) {
-
-		debugger::trace::user_registers registers;
-
-		if ( !debugger::trace::read_registers ( id, registers ) )
-			return;
-
-		debugger::trace::set_program_counter ( registers, value );
-		debugger::trace::write_registers ( id, registers );
+		child = &debugger::trace::inferior.children.emplace ( );
+		child->id = id;
 
 	}
 
-	int32_t take_order ( ) {
+	child->stopped = true;
 
-		return __atomic_exchange_n ( &debugger::trace::bridge.pending, 0, __ATOMIC_ACQ_REL );
+	if ( child->known )
+		note_child ( id, child->shared_memory );
 
-	}
+}
 
-	int32_t peek_order ( ) {
+void debugger::trace::thread_gone ( int32_t id, int32_t status ) {
 
-		return __atomic_load_n ( &debugger::trace::bridge.pending, __ATOMIC_ACQUIRE );
+	if ( id != debugger::trace::inferior.process ) {
 
-	}
-
-	void note_child ( int32_t id, bool shared_memory ) {
-
-		debugger::trace::fork_child* child = debugger::trace::find_child ( id );
-
-		if ( !child ) {
-
-			child = &debugger::trace::inferior.children.emplace ( );
-			child->id = id;
-
-		}
-
-		child->known = true;
-		child->shared_memory = shared_memory;
-
-		if ( !child->stopped )
-			return;
-
-		if ( !shared_memory )
-			debugger::trace::strip_traps ( id );
-
-		debugger::trace::request ( debugger::trace::DETACH, id, 0, 0 );
+		debugger::trace::remove_thread ( id );
 		debugger::trace::remove_child ( id );
 
-	}
-
-	void child_stopped ( int32_t id ) {
-
-		debugger::trace::fork_child* child = debugger::trace::find_child ( id );
-
-		if ( !child ) {
-
-			child = &debugger::trace::inferior.children.emplace ( );
-			child->id = id;
-
-		}
-
-		child->stopped = true;
-
-		if ( child->known )
-			note_child ( id, child->shared_memory );
+		return;
 
 	}
 
-	void thread_gone ( int32_t id, int32_t status ) {
+	base::writer line;
 
-		if ( id != debugger::trace::inferior.process ) {
+	if ( debugger::trace::exited ( status ) )
+		line.add ( L"Process exited with code " ).number ( debugger::trace::exit_code ( status ) );
+	else if ( debugger::trace::inferior.killing && debugger::trace::kill_signal ( status ) == debugger::trace::SIGNAL_KILL )
+		line.add ( L"Process stopped" );
+	else
+		line.add ( L"Process was killed by " ).add ( debugger::trace::signal_name ( debugger::trace::kill_signal ( status ) ) );
 
-			debugger::trace::remove_thread ( id );
-			debugger::trace::remove_child ( id );
+	debugger::trace::finish ( line.text ( ) );
 
+}
+
+void debugger::trace::event_stop ( int32_t id, int32_t event ) {
+
+	uint64_t other = 0;
+
+	if ( event != debugger::trace::EVENT_CLONE && event != debugger::trace::EVENT_FORK && event != debugger::trace::EVENT_VFORK )
+		return;
+
+	if ( platform::kernel::failed ( debugger::trace::request ( debugger::trace::GET_EVENT, id, 0, reinterpret_cast < uint64_t > ( &other ) ) ) || !other )
+		return;
+
+	int32_t created = static_cast < int32_t > ( other );
+
+	if ( event == debugger::trace::EVENT_CLONE ) {
+
+		if ( debugger::trace::find_thread ( created ) )
 			return;
 
-		}
+		debugger::trace::thread_state& item = debugger::trace::add_thread ( created, false );
+
+		item.expected_stops = 1;
+		item.fresh = true;
+
+		return;
+
+	}
+
+	note_child ( created, event == debugger::trace::EVENT_VFORK );
+
+}
+
+void debugger::trace::rewind_trap ( int32_t id ) {
+
+	uint64_t pc = pc_of ( id );
+
+	if ( pc && debugger::trace::armed_at ( pc - 1 ) )
+		set_pc ( id, pc - 1 );
+
+	debugger::trace::hardware_hit ( id );
+
+}
+
+bool debugger::trace::decode_here ( int32_t id, uint64_t& pc, x86::instruction& out ) {
+
+	uint8_t bytes [ 16 ] = { };
+
+	pc = pc_of ( id );
+
+	return pc && debugger::peek ( pc, bytes, 16 ) && x86::decode ( bytes, 16, pc, debugger::trace::inferior.wide, out );
+
+}
+
+int32_t debugger::trace::focus_thread ( ) {
+
+	if ( debugger::trace::find_thread ( debugger::trace::inferior.focus ) )
+		return debugger::trace::inferior.focus;
+
+	if ( debugger::trace::find_thread ( debugger::trace::inferior.process ) )
+		return debugger::trace::inferior.process;
+
+	return debugger::trace::inferior.threads.empty ( ) ? 0 : debugger::trace::inferior.threads [ 0 ].id;
+
+}
+
+void debugger::trace::finish_step ( int32_t id, debugger::trace::step_result result, const wchar_t* note ) {
+
+	if ( !debugger::trace::inferior.alive )
+		return;
+
+	if ( !debugger::trace::find_thread ( id ) ) {
+
+		debugger::trace::pause_at ( focus_thread ( ), L"The stepped thread exited" );
+
+		return;
+
+	}
+
+	if ( result == debugger::trace::step_result::FAULTED ) {
+
+		wchar_t text [ 200 ];
+		debugger::trace::thread_state* item = debugger::trace::find_thread ( id );
+
+		signal_note ( item ? item->pending_signal : 0, text );
+		debugger::trace::pause_at ( id, text );
+
+		return;
+
+	}
+
+	int32_t watched = debugger::trace::hardware_hit ( id );
+
+	if ( watched >= 0 ) {
 
 		base::writer line;
 
-		if ( debugger::trace::exited ( status ) )
-			line.add ( L"Process exited with code " ).number ( debugger::trace::exit_code ( status ) );
-		else if ( debugger::trace::inferior.killing && debugger::trace::kill_signal ( status ) == debugger::trace::SIGNAL_KILL )
-			line.add ( L"Process stopped" );
-		else
-			line.add ( L"Process was killed by " ).add ( debugger::trace::signal_name ( debugger::trace::kill_signal ( status ) ) );
+		line.add ( L"Hardware breakpoint " ).number ( watched + 1 ).add ( L" (" ).add ( debugger::watch_names [ static_cast < int32_t > ( debugger::trace::inferior.hardware [ watched ].kind ) ] ).add ( L")" );
+		debugger::trace::pause_at ( id, line.text ( ) );
 
-		debugger::trace::finish ( line.text ( ) );
+		return;
 
 	}
 
-	void event_stop ( int32_t id, int32_t event ) {
+	debugger::trace::pause_at ( id, result == debugger::trace::step_result::INTERRUPTED ? L"Paused" : note );
 
-		uint64_t other = 0;
+}
 
-		if ( event != debugger::trace::EVENT_CLONE && event != debugger::trace::EVENT_FORK && event != debugger::trace::EVENT_VFORK )
-			return;
+bool debugger::trace::landed_on_point ( int32_t id ) {
 
-		if ( platform::kernel::failed ( debugger::trace::request ( debugger::trace::GET_EVENT, id, 0, reinterpret_cast < uint64_t > ( &other ) ) ) || !other )
-			return;
+	uint64_t pc = pc_of ( id );
+	int32_t hit = debugger::find_point ( pc );
 
-		int32_t created = static_cast < int32_t > ( other );
+	if ( hit < 0 || !debugger::trace::inferior.points [ static_cast < size_t > ( hit ) ].armed )
+		return false;
 
-		if ( event == debugger::trace::EVENT_CLONE ) {
+	debugger::breakpoint& item = debugger::trace::inferior.points [ static_cast < size_t > ( hit ) ];
 
-			if ( debugger::trace::find_thread ( created ) )
-				return;
+	if ( !item.temporary ) {
 
-			debugger::trace::thread_state& item = debugger::trace::add_thread ( created, false );
+		debugger::trace::pause_at ( id, L"Breakpoint hit" );
 
-			item.expected_stops = 1;
-			item.fresh = true;
-
-			return;
-
-		}
-
-		note_child ( created, event == debugger::trace::EVENT_VFORK );
+		return true;
 
 	}
 
-	void rewind_trap ( int32_t id ) {
+	if ( item.use == debugger::purpose::STEP_OUT )
+		return false;
 
-		uint64_t pc = pc_of ( id );
+	debugger::trace::pause_at ( id, item.use == debugger::purpose::RUN_TO ? L"Reached the cursor" : L"Stepped over the call" );
 
-		if ( pc && debugger::trace::armed_at ( pc - 1 ) )
-			set_pc ( id, pc - 1 );
+	return true;
 
-		debugger::trace::hardware_hit ( id );
+}
 
-	}
+void debugger::trace::continue_like ( int32_t id ) {
 
-	bool decode_here ( int32_t id, uint64_t& pc, x86::instruction& out ) {
+	uint64_t pc = pc_of ( id );
 
-		uint8_t bytes [ 16 ] = { };
+	if ( pc && ( debugger::trace::armed_at ( pc ) || debugger::trace::executes_hardware_at ( pc ) ) ) {
 
-		pc = pc_of ( id );
-
-		return pc && debugger::peek ( pc, bytes, 16 ) && x86::decode ( bytes, 16, pc, debugger::trace::inferior.wide, out );
-
-	}
-
-	int32_t focus_thread ( ) {
-
-		if ( debugger::trace::find_thread ( debugger::trace::inferior.focus ) )
-			return debugger::trace::inferior.focus;
-
-		if ( debugger::trace::find_thread ( debugger::trace::inferior.process ) )
-			return debugger::trace::inferior.process;
-
-		return debugger::trace::inferior.threads.empty ( ) ? 0 : debugger::trace::inferior.threads [ 0 ].id;
-
-	}
-
-	void finish_step ( int32_t id, debugger::trace::step_result result, const wchar_t* note ) {
+		debugger::trace::step_result result = debugger::trace::step_once ( id );
 
 		if ( !debugger::trace::inferior.alive )
 			return;
 
-		if ( !debugger::trace::find_thread ( id ) ) {
+		if ( result != debugger::trace::step_result::STEPPED ) {
 
-			debugger::trace::pause_at ( focus_thread ( ), L"The stepped thread exited" );
-
-			return;
-
-		}
-
-		if ( result == debugger::trace::step_result::FAULTED ) {
-
-			wchar_t text [ 200 ];
-			debugger::trace::thread_state* item = debugger::trace::find_thread ( id );
-
-			signal_note ( item ? item->pending_signal : 0, text );
-			debugger::trace::pause_at ( id, text );
+			finish_step ( id, result, L"Paused" );
 
 			return;
 
 		}
 
-		int32_t watched = debugger::trace::hardware_hit ( id );
-
-		if ( watched >= 0 ) {
-
-			base::writer line;
-
-			line.add ( L"Hardware breakpoint " ).number ( watched + 1 ).add ( L" (" ).add ( debugger::watch_names [ static_cast < int32_t > ( debugger::trace::inferior.hardware [ watched ].kind ) ] ).add ( L")" );
-			debugger::trace::pause_at ( id, line.text ( ) );
-
+		if ( landed_on_point ( id ) )
 			return;
-
-		}
-
-		debugger::trace::pause_at ( id, result == debugger::trace::step_result::INTERRUPTED ? L"Paused" : note );
 
 	}
 
-	bool landed_on_point ( int32_t id ) {
+	debugger::trace::resume_all ( );
 
-		uint64_t pc = pc_of ( id );
-		int32_t hit = debugger::find_point ( pc );
+}
 
-		if ( hit < 0 || !debugger::trace::inferior.points [ static_cast < size_t > ( hit ) ].armed )
-			return false;
+void debugger::trace::continue_step_out ( int32_t id ) {
+
+	for ( int64_t count = 0; count < 2000000; count++ ) {
+
+		if ( !debugger::trace::inferior.alive )
+			return;
+
+		if ( ( count & 511 ) == 0 && ( peek_order ( ) == static_cast < int32_t > ( debugger::order::PAUSE ) || peek_order ( ) == static_cast < int32_t > ( debugger::order::STOP ) ) )
+			break;
+
+		uint64_t pc = 0;
+		x86::instruction ins;
+
+		if ( !decode_here ( id, pc, ins ) )
+			break;
+
+		if ( ins.control == x86::flow::CALL ) {
+
+			debugger::arm_temporary ( pc + ins.length, debugger::purpose::STEP_OUT );
+			continue_like ( id );
+
+			return;
+
+		}
+
+		debugger::trace::step_result result = debugger::trace::step_once ( id );
+
+		if ( ins.control == x86::flow::RETURN || result != debugger::trace::step_result::STEPPED ) {
+
+			debugger::trace::inferior.stepping_out = false;
+			finish_step ( id, result, ins.control == x86::flow::RETURN ? L"Stepped out" : L"Stopped stepping out" );
+
+			return;
+
+		}
+
+	}
+
+	debugger::trace::inferior.stepping_out = false;
+
+	if ( debugger::trace::inferior.alive )
+		debugger::trace::pause_at ( id, L"Stopped stepping out" );
+
+}
+
+void debugger::trace::on_trap ( int32_t id ) {
+
+	uint64_t pc = pc_of ( id );
+	int32_t watched = debugger::trace::hardware_hit ( id );
+
+	if ( watched >= 0 ) {
+
+		base::writer line;
+
+		line.add ( L"Hardware breakpoint " ).number ( watched + 1 ).add ( L" (" ).add ( debugger::watch_names [ static_cast < int32_t > ( debugger::trace::inferior.hardware [ watched ].kind ) ] ).add ( L")" );
+		debugger::trace::inferior.stepping_out = false;
+		debugger::trace::pause_at ( id, line.text ( ) );
+
+		return;
+
+	}
+
+	uint64_t at = pc - 1;
+	int32_t covered = debugger::find_cover ( at );
+
+	if ( covered >= 0 && debugger::trace::inferior.cover [ static_cast < size_t > ( covered ) ].armed ) {
+
+		debugger::record_cover ( debugger::trace::inferior.cover [ static_cast < size_t > ( covered ) ] );
+		set_pc ( id, at );
+		debugger::trace::continue_thread ( id );
+
+		return;
+
+	}
+
+	int32_t hit = debugger::find_point ( at );
+
+	if ( hit >= 0 && debugger::trace::inferior.points [ static_cast < size_t > ( hit ) ].armed ) {
+
+		set_pc ( id, at );
 
 		debugger::breakpoint& item = debugger::trace::inferior.points [ static_cast < size_t > ( hit ) ];
 
 		if ( !item.temporary ) {
 
-			debugger::trace::pause_at ( id, L"Breakpoint hit" );
+			if ( !debugger::trace::condition_passes ( at, id ) ) {
 
-			return true;
+				debugger::trace::stop_all ( );
 
-		}
+				if ( !debugger::trace::inferior.alive )
+					return;
 
-		if ( item.use == debugger::purpose::STEP_OUT )
-			return false;
+				debugger::trace::step_result result = debugger::trace::step_once ( id );
 
-		debugger::trace::pause_at ( id, item.use == debugger::purpose::RUN_TO ? L"Reached the cursor" : L"Stepped over the call" );
+				if ( !debugger::trace::inferior.alive )
+					return;
 
-		return true;
+				if ( result != debugger::trace::step_result::STEPPED ) {
 
-	}
-
-	void continue_like ( int32_t id ) {
-
-		uint64_t pc = pc_of ( id );
-
-		if ( pc && ( debugger::trace::armed_at ( pc ) || debugger::trace::executes_hardware_at ( pc ) ) ) {
-
-			debugger::trace::step_result result = debugger::trace::step_once ( id );
-
-			if ( !debugger::trace::inferior.alive )
-				return;
-
-			if ( result != debugger::trace::step_result::STEPPED ) {
-
-				finish_step ( id, result, L"Paused" );
-
-				return;
-
-			}
-
-			if ( landed_on_point ( id ) )
-				return;
-
-		}
-
-		debugger::trace::resume_all ( );
-
-	}
-
-	void continue_step_out ( int32_t id ) {
-
-		for ( int64_t count = 0; count < 2000000; count++ ) {
-
-			if ( !debugger::trace::inferior.alive )
-				return;
-
-			if ( ( count & 511 ) == 0 && ( peek_order ( ) == static_cast < int32_t > ( debugger::order::PAUSE ) || peek_order ( ) == static_cast < int32_t > ( debugger::order::STOP ) ) )
-				break;
-
-			uint64_t pc = 0;
-			x86::instruction ins;
-
-			if ( !decode_here ( id, pc, ins ) )
-				break;
-
-			if ( ins.control == x86::flow::CALL ) {
-
-				debugger::arm_temporary ( pc + ins.length, debugger::purpose::STEP_OUT );
-				continue_like ( id );
-
-				return;
-
-			}
-
-			debugger::trace::step_result result = debugger::trace::step_once ( id );
-
-			if ( ins.control == x86::flow::RETURN || result != debugger::trace::step_result::STEPPED ) {
-
-				debugger::trace::inferior.stepping_out = false;
-				finish_step ( id, result, ins.control == x86::flow::RETURN ? L"Stepped out" : L"Stopped stepping out" );
-
-				return;
-
-			}
-
-		}
-
-		debugger::trace::inferior.stepping_out = false;
-
-		if ( debugger::trace::inferior.alive )
-			debugger::trace::pause_at ( id, L"Stopped stepping out" );
-
-	}
-
-	void on_trap ( int32_t id ) {
-
-		uint64_t pc = pc_of ( id );
-		int32_t watched = debugger::trace::hardware_hit ( id );
-
-		if ( watched >= 0 ) {
-
-			base::writer line;
-
-			line.add ( L"Hardware breakpoint " ).number ( watched + 1 ).add ( L" (" ).add ( debugger::watch_names [ static_cast < int32_t > ( debugger::trace::inferior.hardware [ watched ].kind ) ] ).add ( L")" );
-			debugger::trace::inferior.stepping_out = false;
-			debugger::trace::pause_at ( id, line.text ( ) );
-
-			return;
-
-		}
-
-		uint64_t at = pc - 1;
-		int32_t covered = debugger::find_cover ( at );
-
-		if ( covered >= 0 && debugger::trace::inferior.cover [ static_cast < size_t > ( covered ) ].armed ) {
-
-			debugger::record_cover ( debugger::trace::inferior.cover [ static_cast < size_t > ( covered ) ] );
-			set_pc ( id, at );
-			debugger::trace::continue_thread ( id );
-
-			return;
-
-		}
-
-		int32_t hit = debugger::find_point ( at );
-
-		if ( hit >= 0 && debugger::trace::inferior.points [ static_cast < size_t > ( hit ) ].armed ) {
-
-			set_pc ( id, at );
-
-			debugger::breakpoint& item = debugger::trace::inferior.points [ static_cast < size_t > ( hit ) ];
-
-			if ( !item.temporary ) {
-
-				if ( !debugger::trace::condition_passes ( at, id ) ) {
-
-					debugger::trace::stop_all ( );
-
-					if ( !debugger::trace::inferior.alive )
-						return;
-
-					debugger::trace::step_result result = debugger::trace::step_once ( id );
-
-					if ( !debugger::trace::inferior.alive )
-						return;
-
-					if ( result != debugger::trace::step_result::STEPPED ) {
-
-						finish_step ( id, result, L"Paused" );
-
-						return;
-
-					}
-
-					debugger::trace::resume_all ( );
+					finish_step ( id, result, L"Paused" );
 
 					return;
 
 				}
 
-				debugger::trace::inferior.stepping_out = false;
-				debugger::trace::pause_at ( id, L"Breakpoint hit" );
+				debugger::trace::resume_all ( );
 
 				return;
 
 			}
 
-			debugger::purpose use = item.use;
-
-			debugger::disarm ( item );
-			debugger::trace::bridge.guard.enter ( );
-			debugger::trace::inferior.points.remove_at ( static_cast < size_t > ( hit ) );
-			debugger::trace::bridge.guard.leave ( );
-			debugger::trace::rearm_at ( at );
-
-			if ( use == debugger::purpose::STEP_OUT && debugger::trace::inferior.stepping_out ) {
-
-				debugger::trace::stop_all ( );
-				debugger::trace::remove_temporaries ( );
-
-				if ( debugger::trace::inferior.alive )
-					continue_step_out ( id );
-
-				return;
-
-			}
-
-			if ( use == debugger::purpose::ENTRY && !debugger::trace::inferior.entry_reached ) {
-
-				debugger::trace::inferior.entry_reached = true;
-				debugger::trace::pause_at ( id, L"Stopped at the entry point" );
-
-			} else if ( use == debugger::purpose::RUN_TO )
-				debugger::trace::pause_at ( id, L"Reached the cursor" );
-			else
-				debugger::trace::pause_at ( id, L"Stepped over the call" );
+			debugger::trace::inferior.stepping_out = false;
+			debugger::trace::pause_at ( id, L"Breakpoint hit" );
 
 			return;
 
 		}
 
-		if ( !debugger::trace::inferior.entry_reached ) {
+		debugger::purpose use = item.use;
 
-			debugger::trace::continue_thread ( id );
+		debugger::disarm ( item );
+		debugger::trace::bridge.guard.enter ( );
+		debugger::trace::inferior.points.remove_at ( static_cast < size_t > ( hit ) );
+		debugger::trace::bridge.guard.leave ( );
+		debugger::trace::rearm_at ( at );
+
+		if ( use == debugger::purpose::STEP_OUT && debugger::trace::inferior.stepping_out ) {
+
+			debugger::trace::stop_all ( );
+			debugger::trace::remove_temporaries ( );
+
+			if ( debugger::trace::inferior.alive )
+				continue_step_out ( id );
 
 			return;
 
 		}
 
-		debugger::trace::inferior.stepping_out = false;
-		debugger::trace::pause_at ( id, L"Paused" );
+		if ( use == debugger::purpose::ENTRY && !debugger::trace::inferior.entry_reached ) {
+
+			debugger::trace::inferior.entry_reached = true;
+			debugger::trace::pause_at ( id, L"Stopped at the entry point" );
+
+		} else if ( use == debugger::purpose::RUN_TO )
+			debugger::trace::pause_at ( id, L"Reached the cursor" );
+		else
+			debugger::trace::pause_at ( id, L"Stepped over the call" );
+
+		return;
 
 	}
 
-	void split_arguments ( const char* text, base::list < char >& storage, base::list < int32_t >& starts ) {
+	if ( !debugger::trace::inferior.entry_reached ) {
 
-		const char* at = text;
-
-		while ( *at ) {
-
-			while ( *at == ' ' || *at == '\t' )
-				at++;
-
-			if ( !*at )
-				break;
-
-			starts.push ( storage.count ( ) );
-
-			bool quoted = false;
-
-			while ( *at && ( quoted || ( *at != ' ' && *at != '\t' ) ) ) {
-
-				if ( *at == '"' )
-					quoted = !quoted;
-				else if ( *at == '\\' && at [ 1 ] == '"' )
-					storage.push ( *++at );
-				else
-					storage.push ( *at );
-
-				at++;
-
-			}
-
-			storage.push ( 0 );
-
-		}
-
-	}
-
-	bool begin_launch ( ) {
-
-		base::list < char > path;
-		base::list < char > tail;
-		base::list < char > storage;
-		base::list < int32_t > starts;
-		base::list < char* > arguments;
-		char folder [ 1800 ] = { };
-
-		path.resize ( 1800 );
-		tail.resize ( 3000 );
-		base::utf8_from_wide ( debugger::trace::inferior.path, -1, path.data ( ), path.count ( ) );
-		base::utf8_from_wide ( debugger::trace::inferior.arguments, -1, tail.data ( ), tail.count ( ) );
-
-		int32_t slash = 0;
-
-		for ( int32_t i = 0; path [ i ] && i < 1799; i++ ) {
-
-			folder [ i ] = path [ i ];
-
-			if ( path [ i ] == '/' )
-				slash = i;
-
-		}
-
-		folder [ slash ] = 0;
-
-		for ( const char* p = path.data ( ); *p; p++ )
-			storage.push ( *p );
-
-		storage.push ( 0 );
-		starts.push ( 0 );
-		split_arguments ( tail.data ( ), storage, starts );
-
-		for ( int32_t start : starts )
-			arguments.push ( storage.data ( ) + start );
-
-		arguments.push ( nullptr );
-
-		int32_t id = debugger::trace::spawn ( path.data ( ), arguments.data ( ), platform::environment_block ( ), slash ? folder : nullptr );
-
-		if ( id <= 0 ) {
-
-			debugger::trace::publish ( debugger::status::FAILED, 0, L"Couldn't start the process" );
-
-			return false;
-
-		}
-
-		debugger::trace::wait_result first = debugger::trace::wait_for ( id, true );
-
-		if ( first.id != id || !debugger::trace::stopped ( first.status ) ) {
-
-			base::writer line;
-
-			line.add ( L"Couldn't start the process" );
-
-			if ( first.id == id && debugger::trace::exited ( first.status ) && debugger::trace::exit_code ( first.status ) == 127 )
-				line.add ( L" (it isn't an executable this system can run)" );
-
-			debugger::trace::publish ( debugger::status::FAILED, 0, line.text ( ) );
-
-			return false;
-
-		}
-
-		debugger::trace::inferior.process = id;
-		debugger::trace::inferior.alive = true;
-		debugger::trace::add_thread ( id, true );
-		debugger::trace::request ( debugger::trace::SET_OPTIONS, id, 0, debugger::trace::OPTION_CLONE | debugger::trace::OPTION_FORK | debugger::trace::OPTION_VFORK | debugger::trace::OPTION_EXIT_KILL );
-		debugger::trace::bridge.memory = debugger::trace::open_memory ( id );
-		debugger::trace::refresh_modules ( );
-		debugger::trace::inferior.image_base = debugger::trace::runtime_base ( );
-		debugger::trace::inferior.entry_reached = !debugger::trace::inferior.entry || !debugger::trace::inferior.image_base;
-
-		if ( !debugger::trace::inferior.entry_reached )
-			debugger::arm_temporary ( debugger::trace::inferior.image_base + debugger::trace::inferior.entry, debugger::purpose::ENTRY );
-
-		debugger::trace::sync_traps ( );
-		debugger::sync_hardware ( );
-		debugger::trace::publish ( debugger::status::RUNNING, 0, L"Process started" );
 		debugger::trace::continue_thread ( id );
 
-		return true;
+		return;
 
 	}
 
-	int32_t attach_threads ( ) {
+	debugger::trace::inferior.stepping_out = false;
+	debugger::trace::pause_at ( id, L"Paused" );
 
-		base::writer folder;
-		base::list < platform::folder_entry > entries;
-		int32_t added = 0;
+}
 
-		folder.add ( L"/proc/" ).number ( debugger::trace::inferior.process ).add ( L"/task" );
+void debugger::trace::split_arguments ( const char* text, base::list < char >& storage, base::list < int32_t >& starts ) {
 
-		if ( !platform::list_folder ( folder.text ( ), entries ) )
-			return -1;
+	const char* at = text;
 
-		for ( const platform::folder_entry& entry : entries ) {
+	while ( *at ) {
 
-			int32_t id = 0;
+		while ( *at == ' ' || *at == '\t' )
+			at++;
 
-			for ( const wchar_t* p = entry.name.get ( ); *p >= L'0' && *p <= L'9'; p++ )
-				id = id * 10 + static_cast < int32_t > ( *p - L'0' );
+		if ( !*at )
+			break;
 
-			if ( !id || debugger::trace::find_thread ( id ) )
-				continue;
+		starts.push ( storage.count ( ) );
 
-			if ( platform::kernel::failed ( debugger::trace::request ( debugger::trace::ATTACH, id, 0, 0 ) ) )
-				continue;
+		bool quoted = false;
 
-			debugger::trace::thread_state& item = debugger::trace::add_thread ( id, false );
+		while ( *at && ( quoted || ( *at != ' ' && *at != '\t' ) ) ) {
 
-			item.expected_stops = 1;
-			item.stop_sent = true;
-			added++;
+			if ( *at == '"' )
+				quoted = !quoted;
+			else if ( *at == '\\' && at [ 1 ] == '"' )
+				storage.push ( *++at );
+			else
+				storage.push ( *at );
+
+			at++;
 
 		}
 
-		return added;
+		storage.push ( 0 );
 
 	}
 
-	bool begin_attach ( ) {
+}
 
-		debugger::trace::inferior.process = debugger::trace::inferior.attach_id;
+bool debugger::trace::begin_launch ( ) {
 
-		long first = debugger::trace::request ( debugger::trace::ATTACH, debugger::trace::inferior.process, 0, 0 );
+	base::list < char > path;
+	base::list < char > tail;
+	base::list < char > storage;
+	base::list < int32_t > starts;
+	base::list < char* > arguments;
+	char folder [ 1800 ] = { };
 
-		if ( platform::kernel::failed ( first ) ) {
+	path.resize ( 1800 );
+	tail.resize ( 3000 );
+	base::utf8_from_wide ( debugger::trace::inferior.path, -1, path.data ( ), path.count ( ) );
+	base::utf8_from_wide ( debugger::trace::inferior.arguments, -1, tail.data ( ), tail.count ( ) );
 
-			base::writer line;
+	int32_t slash = 0;
 
-			line.add ( L"Couldn't attach to process " ).number ( debugger::trace::inferior.process );
+	for ( int32_t i = 0; path [ i ] && i < 1799; i++ ) {
 
-			if ( first == -1 || first == -13 )
-				line.add ( L" (permission denied; run Plumb as root or set kernel.yama.ptrace_scope to 0)" );
-			else if ( first == -3 )
-				line.add ( L" (no such process)" );
+		folder [ i ] = path [ i ];
 
-			debugger::trace::publish ( debugger::status::FAILED, 0, line.text ( ) );
-			debugger::trace::inferior.process = 0;
-
-			return false;
-
-		}
-
-		debugger::trace::thread_state& main = debugger::trace::add_thread ( debugger::trace::inferior.process, false );
-
-		main.expected_stops = 1;
-		main.stop_sent = true;
-		debugger::trace::inferior.alive = true;
-
-		for ( int32_t round = 0; round < 16 && attach_threads ( ) > 0; round++ ) {
-
-		}
-
-		debugger::trace::stop_all ( );
-
-		if ( !debugger::trace::inferior.alive )
-			return false;
-
-		for ( const debugger::trace::thread_state& item : debugger::trace::inferior.threads )
-			debugger::trace::request ( debugger::trace::SET_OPTIONS, item.id, 0, debugger::trace::OPTION_CLONE | debugger::trace::OPTION_FORK | debugger::trace::OPTION_VFORK );
-
-		debugger::trace::bridge.memory = debugger::trace::open_memory ( debugger::trace::inferior.process );
-		debugger::trace::refresh_modules ( );
-		debugger::trace::inferior.image_base = debugger::trace::runtime_base ( );
-		debugger::trace::inferior.entry_reached = true;
-		debugger::trace::sync_traps ( );
-		debugger::sync_hardware ( );
-		debugger::trace::pause_at ( debugger::trace::inferior.process, L"Attached" );
-
-		return true;
+		if ( path [ i ] == '/' )
+			slash = i;
 
 	}
+
+	folder [ slash ] = 0;
+
+	for ( const char* p = path.data ( ); *p; p++ )
+		storage.push ( *p );
+
+	storage.push ( 0 );
+	starts.push ( 0 );
+	split_arguments ( tail.data ( ), storage, starts );
+
+	for ( int32_t start : starts )
+		arguments.push ( storage.data ( ) + start );
+
+	arguments.push ( nullptr );
+
+	int32_t id = debugger::trace::spawn ( path.data ( ), arguments.data ( ), platform::environment_block ( ), slash ? folder : nullptr );
+
+	if ( id <= 0 ) {
+
+		debugger::trace::publish ( debugger::status::FAILED, 0, L"Couldn't start the process" );
+
+		return false;
+
+	}
+
+	debugger::trace::wait_result first = debugger::trace::wait_for ( id, true );
+
+	if ( first.id != id || !debugger::trace::stopped ( first.status ) ) {
+
+		base::writer line;
+
+		line.add ( L"Couldn't start the process" );
+
+		if ( first.id == id && debugger::trace::exited ( first.status ) && debugger::trace::exit_code ( first.status ) == 127 )
+			line.add ( L" (it isn't an executable this system can run)" );
+
+		debugger::trace::publish ( debugger::status::FAILED, 0, line.text ( ) );
+
+		return false;
+
+	}
+
+	debugger::trace::inferior.process = id;
+	debugger::trace::inferior.alive = true;
+	debugger::trace::add_thread ( id, true );
+	debugger::trace::request ( debugger::trace::SET_OPTIONS, id, 0, debugger::trace::OPTION_CLONE | debugger::trace::OPTION_FORK | debugger::trace::OPTION_VFORK | debugger::trace::OPTION_EXIT_KILL );
+	debugger::trace::bridge.memory = debugger::trace::open_memory ( id );
+	debugger::trace::refresh_modules ( );
+	debugger::trace::inferior.image_base = debugger::trace::runtime_base ( );
+	debugger::trace::inferior.entry_reached = !debugger::trace::inferior.entry || !debugger::trace::inferior.image_base;
+
+	if ( !debugger::trace::inferior.entry_reached )
+		debugger::arm_temporary ( debugger::trace::inferior.image_base + debugger::trace::inferior.entry, debugger::purpose::ENTRY );
+
+	debugger::trace::sync_traps ( );
+	debugger::sync_hardware ( );
+	debugger::trace::publish ( debugger::status::RUNNING, 0, L"Process started" );
+	debugger::trace::continue_thread ( id );
+
+	return true;
+
+}
+
+int32_t debugger::trace::attach_threads ( ) {
+
+	base::writer folder;
+	base::list < platform::folder_entry > entries;
+	int32_t added = 0;
+
+	folder.add ( L"/proc/" ).number ( debugger::trace::inferior.process ).add ( L"/task" );
+
+	if ( !platform::list_folder ( folder.text ( ), entries ) )
+		return -1;
+
+	for ( const platform::folder_entry& entry : entries ) {
+
+		int32_t id = 0;
+
+		for ( const wchar_t* p = entry.name.get ( ); *p >= L'0' && *p <= L'9'; p++ )
+			id = id * 10 + static_cast < int32_t > ( *p - L'0' );
+
+		if ( !id || debugger::trace::find_thread ( id ) )
+			continue;
+
+		if ( platform::kernel::failed ( debugger::trace::request ( debugger::trace::ATTACH, id, 0, 0 ) ) )
+			continue;
+
+		debugger::trace::thread_state& item = debugger::trace::add_thread ( id, false );
+
+		item.expected_stops = 1;
+		item.stop_sent = true;
+		added++;
+
+	}
+
+	return added;
+
+}
+
+bool debugger::trace::begin_attach ( ) {
+
+	debugger::trace::inferior.process = debugger::trace::inferior.attach_id;
+
+	long first = debugger::trace::request ( debugger::trace::ATTACH, debugger::trace::inferior.process, 0, 0 );
+
+	if ( platform::kernel::failed ( first ) ) {
+
+		base::writer line;
+
+		line.add ( L"Couldn't attach to process " ).number ( debugger::trace::inferior.process );
+
+		if ( first == -1 || first == -13 )
+			line.add ( L" (permission denied; run Plumb as root or set kernel.yama.ptrace_scope to 0)" );
+		else if ( first == -3 )
+			line.add ( L" (no such process)" );
+
+		debugger::trace::publish ( debugger::status::FAILED, 0, line.text ( ) );
+		debugger::trace::inferior.process = 0;
+
+		return false;
+
+	}
+
+	debugger::trace::thread_state& main = debugger::trace::add_thread ( debugger::trace::inferior.process, false );
+
+	main.expected_stops = 1;
+	main.stop_sent = true;
+	debugger::trace::inferior.alive = true;
+
+	for ( int32_t round = 0; round < 16 && attach_threads ( ) > 0; round++ ) {
+
+	}
+
+	debugger::trace::stop_all ( );
+
+	if ( !debugger::trace::inferior.alive )
+		return false;
+
+	for ( const debugger::trace::thread_state& item : debugger::trace::inferior.threads )
+		debugger::trace::request ( debugger::trace::SET_OPTIONS, item.id, 0, debugger::trace::OPTION_CLONE | debugger::trace::OPTION_FORK | debugger::trace::OPTION_VFORK );
+
+	debugger::trace::bridge.memory = debugger::trace::open_memory ( debugger::trace::inferior.process );
+	debugger::trace::refresh_modules ( );
+	debugger::trace::inferior.image_base = debugger::trace::runtime_base ( );
+	debugger::trace::inferior.entry_reached = true;
+	debugger::trace::sync_traps ( );
+	debugger::sync_hardware ( );
+	debugger::trace::pause_at ( debugger::trace::inferior.process, L"Attached" );
+
+	return true;
 
 }
 

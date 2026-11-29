@@ -130,6 +130,8 @@ namespace debugger::trace {
 
 	bool write_debug ( int32_t thread, int32_t index, uint64_t value );
 
+	int32_t proc_path ( int32_t process, const char* leaf, char* out );
+
 	int32_t read_proc ( int32_t process, const char* leaf, char* out, int32_t room );
 
 	int32_t link_target ( int32_t process, const char* leaf, char* out, int32_t room );
