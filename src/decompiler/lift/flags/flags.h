@@ -226,4 +226,6 @@ namespace decompiler {
 	extern bool pure_reloads;
 
 	extern bool narrow_reloads;
+
+	extern bool slot_rax_jumps;
 }

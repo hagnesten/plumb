@@ -1652,6 +1652,19 @@ int32_t decompiler::machine::call_expr ( const x86::instruction& ins, uint32_t l
 
 	}
 
+	if ( !opaque && direct && k.long_mode && slot_rax_jumps && ins.operands [ 0 ].type == x86::kind::MEM ) {
+
+		uint64_t offset = 0;
+
+		if ( k.file->offset_of ( direct, offset ) && offset + 8 <= k.file->size && jumps_through_rax ( k.file->read64 ( offset ) ) ) {
+
+			target = family_value ( 0 );
+			direct = 0;
+
+		}
+
+	}
+
 	bool through_vtable = false;
 
 	if ( target >= 0 && k.long_mode ) {

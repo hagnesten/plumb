@@ -304,3 +304,7 @@ bool decompiler::wide_masks = true;
 bool decompiler::typed_call_loads = true;
 
 bool decompiler::nested_structs = true;
+
+bool decompiler::callee_pointers = true;
+
+bool decompiler::register_fastcalls = true;

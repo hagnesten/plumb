@@ -211,6 +211,8 @@ namespace decompiler {
 
 		const wchar_t* expr_struct ( int32_t e, int32_t depth ) const;
 
+		bool callee_only ( int32_t v ) const;
+
 		void index_number ( int64_t amount );
 
 		int32_t pointer_step ( int32_t e ) const;

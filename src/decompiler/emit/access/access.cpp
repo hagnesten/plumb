@@ -654,6 +654,74 @@ bool decompiler::emitter::indexed_element ( const expr& item ) {
 	return false;
 
 }
+bool decompiler::emitter::callee_only ( int32_t v ) const {
+
+	if ( v < 0 || v >= b.vars.count ( ) || b.vars [ static_cast < size_t > ( v ) ].kind != var_kind::REGISTER || b.vars [ static_cast < size_t > ( v ) ].size != 8 || ( b.vars [ static_cast < size_t > ( v ) ].bits & FLOATING ) )
+		return false;
+
+	if ( v < b.var_types.count ( ) && !b.var_types [ static_cast < size_t > ( v ) ].empty ( ) )
+		return false;
+
+	int32_t calls = 0;
+	bool other = false;
+
+	auto walk = [ & ] ( auto& self, int32_t e, bool callee, int32_t depth ) -> void {
+
+		if ( e < 0 || depth > 64 || other )
+			return;
+
+		const expr& node = b.exprs [ static_cast < size_t > ( e ) ];
+
+		if ( node.kind == op::VAR && node.value == v ) {
+
+			if ( callee )
+				calls++;
+			else
+				other = true;
+
+			return;
+
+		}
+
+		bool bare = node.kind == op::CALL && !node.value && node.arg_count == 0;
+
+		self ( self, node.a, bare, depth + 1 );
+		self ( self, node.b, false, depth + 1 );
+		self ( self, node.c, false, depth + 1 );
+
+		for ( int32_t i = 0; i < node.arg_count; i++ )
+			self ( self, b.args [ static_cast < size_t > ( node.first_arg + i ) ], false, depth + 1 );
+
+	};
+
+	for ( const statement& line : b.statements ) {
+
+		if ( line.kind == stmt::NOP || line.kind == stmt::ASM )
+			continue;
+
+		if ( line.kind == stmt::ASSIGN && line.left >= 0 && b.exprs [ static_cast < size_t > ( line.left ) ].kind == op::VAR && b.exprs [ static_cast < size_t > ( line.left ) ].value == v )
+			return false;
+
+		walk ( walk, line.left, false, 0 );
+		walk ( walk, line.right, false, 0 );
+
+	}
+
+	for ( const block_code& block : b.code ) {
+
+		if ( !block.reachable )
+			continue;
+
+		walk ( walk, block.condition, false, 0 );
+		walk ( walk, block.selector, false, 0 );
+		walk ( walk, block.returned, false, 0 );
+
+	}
+
+	return calls > 0 && !other;
+
+}
+
 const wchar_t* decompiler::emitter::expr_struct ( int32_t e, int32_t depth ) const {
 
 	if ( e < 0 || depth > 8 )

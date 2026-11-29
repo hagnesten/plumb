@@ -382,4 +382,8 @@ namespace decompiler {
 
 	extern bool nested_structs;
 
+	extern bool callee_pointers;
+
+	extern bool register_fastcalls;
+
 }

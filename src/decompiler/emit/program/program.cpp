@@ -393,7 +393,12 @@ bool decompiler::emit ( builder& b ) {
 
 	short_symbol ( name );
 
-	if ( b.long_mode && b.params > 0 && !( b.has_prototype && b.prototype.variadic ) && b.variadic_from < 0 )
+	bool register_input = false;
+
+	for ( int32_t v = 0; v < b.vars.count ( ) && register_fastcalls && b.params == 0 && !b.has_prototype && !register_input; v++ )
+		register_input = b.vars [ static_cast < size_t > ( v ) ].family == 0 && head.callee_only ( v );
+
+	if ( b.long_mode && ( b.params > 0 || register_input ) && !( b.has_prototype && b.prototype.variadic ) && b.variadic_from < 0 )
 		head.out.put ( L"__fastcall ", syntax::KEYWORD );
 
 	bool exits = false;
@@ -558,6 +563,16 @@ bool decompiler::emit ( builder& b ) {
 				head.out.put ( step == 8 ? L"__int64" : ( step == 4 ? L"int" : ( step == 2 ? L"__int16" : ( step == 16 ? L"__int128" : L"char" ) ) ), syntax::TYPE );
 			head.out.put ( L" " );
 
+		} else if ( callee_pointers && head.callee_only ( v ) ) {
+
+			head.var_name ( v, var );
+			head.out.put ( L"__int64", syntax::TYPE );
+			head.out.put ( L" (*" );
+			head.out.put ( var, syntax::LOCAL );
+			head.out.put ( L")(" );
+			head.out.put ( L"void", syntax::KEYWORD );
+			head.out.put ( L")" );
+
 		} else {
 
 			head.var_type ( v );
@@ -565,8 +580,12 @@ bool decompiler::emit ( builder& b ) {
 
 		}
 
-		head.var_name ( v, var );
-		head.out.put ( var, syntax::LOCAL );
+		if ( !( callee_pointers && !is_array && head.callee_only ( v ) ) ) {
+
+			head.var_name ( v, var );
+			head.out.put ( var, syntax::LOCAL );
+
+		}
 
 		if ( is_array )
 			head.out.put ( base::writer ( ).add ( L"[" ).number ( head.array_count [ static_cast < size_t > ( v ) ] ).add ( L"]" ).text ( ) );
