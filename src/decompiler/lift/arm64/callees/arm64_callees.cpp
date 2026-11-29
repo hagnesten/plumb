@@ -144,6 +144,8 @@ int32_t decompiler::arm64_result ( const analysis::database& db, uint64_t functi
 		const analysis::block& item = graph.blocks [ static_cast < size_t > ( at ) ];
 		uint64_t address = item.last;
 		uint64_t later = 0;
+		uint64_t stored_later = 0;
+		uint64_t read_later = 0;
 		bool decided = false;
 		bool weak_float = false;
 
@@ -188,12 +190,27 @@ int32_t decompiler::arm64_result ( const analysis::database& db, uint64_t functi
 
 				}
 
-				if ( ( def & ( 1ull << 32 ) ) && !weak_float ) {
+				bool copied = kind == a64::LOAD && ( stored_later & ( 1ull << 32 ) ) && !( read_later & ( 1ull << 32 ) );
+
+				if ( ( def & ( 1ull << 32 ) ) && !weak_float && !copied ) {
 
 					const arm64::operand& target = ins.operands [ 0 ];
 					bool scalar = target.type == arm64::kind::REG && target.reg == 0 && ( target.size == arm64::bank::S || target.size == arm64::bank::D );
 
 					if ( scalar && !( later & ( 1ull << 32 ) ) ) {
+
+						if ( !found )
+							found = 2;
+
+						decided = true;
+
+						break;
+
+					}
+
+					bool vector = ( target.type == arm64::kind::VECTOR || target.type == arm64::kind::LIST || ( target.type == arm64::kind::REG && target.size == arm64::bank::Q ) ) && target.reg == 0;
+
+					if ( vector && !( later & ( 1ull << 32 ) ) ) {
 
 						if ( !found )
 							found = 2;
@@ -215,6 +232,18 @@ int32_t decompiler::arm64_result ( const analysis::database& db, uint64_t functi
 					weak_float = true;
 
 				}
+
+				if ( copied ) {
+
+					stored_later &= ~( 1ull << 32 );
+					read_later &= ~( 1ull << 32 );
+
+				}
+
+				if ( kind == a64::STORE )
+					stored_later |= use;
+				else
+					read_later |= use;
 
 				later |= use;
 
@@ -386,6 +415,6 @@ uint64_t decompiler::arm64_entry ( const analysis::database& db, uint64_t functi
 
 	}
 
-	return count ? live [ 0 ] & a64_arguments : 0;
+	return count ? live [ 0 ] & ( a64_arguments | ( 1ull << 8 ) ) : 0;
 
 }

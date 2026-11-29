@@ -63,6 +63,32 @@ const int32_t decompiler::a64_store_base_count = static_cast < int32_t > ( sizeo
 
 const char* const decompiler::a64_suffixes [ 6 ] = { "", "b", "h", "sb", "sh", "sw" };
 
+const char* const decompiler::a64_merging_names [ ] = {
+	"mla", "mls", "bsl", "bit", "bif", "usra", "ssra", "ursra", "srsra", "umlal", "smlal", "umlal2", "smlal2", "umlsl", "smlsl",
+	"umlsl2", "smlsl2", "uadalp", "sadalp", "fmla", "fmls", "sli", "sri", "tbx", "xtn2", "shrn2", "rshrn2", "sqxtn2", "uqxtn2",
+	"sqxtun2", "sqshrn2", "uqshrn2", "sqrshrn2", "uqrshrn2", "sqshrun2", "sqrshrun2", "fcvtn2", "fcvtxn2", "sqdmlal", "sqdmlal2",
+	"sqdmlsl", "sqdmlsl2", "sqrdmlah", "sqrdmlsh", "sdot", "udot", "usdot", "sudot", "fmlal", "fmlsl", "fmlal2", "fmlsl2", "fcmla",
+	"bfmlalb", "bfmlalt", "bfdot", "smmla", "ummla", "usmmla", "bfmmla", "addhn2", "subhn2", "raddhn2", "rsubhn2", "saba", "uaba",
+	"sabal", "uabal", "sabal2", "uabal2", "aese", "aesd", "sha1c", "sha1p", "sha1m", "sha1su0", "sha1su1", "sha256h", "sha256h2",
+	"sha256su0", "sha256su1", "sha512h", "sha512h2", "sha512su0", "sha512su1", "sm3partw1", "sm3partw2", "sm4e", "eor3", "bcax",
+	"movk", "ins"
+};
+
+const int32_t decompiler::a64_merging_count = static_cast < int32_t > ( sizeof ( a64_merging_names ) / sizeof ( a64_merging_names [ 0 ] ) );
+
+bool decompiler::a64_merging ( const char* name ) {
+
+	for ( int32_t i = 0; i < a64_merging_count; i++ ) {
+
+		if ( a64_same_name ( a64_merging_names [ i ], name ) )
+			return true;
+
+	}
+
+	return false;
+
+}
+
 bool decompiler::a64_same_name ( const char* a, const char* b ) {
 
 	while ( *a && *a == *b ) {
@@ -388,6 +414,32 @@ void decompiler::a64_effects ( const arm64::instruction& ins, a64 kind, uint64_t
 		return;
 
 	const char* text = ins.name;
+
+	if ( kind == a64::OTHER && ins.count == 2 && ins.operands [ 0 ].type == arm64::kind::LIST && ins.operands [ 1 ].type == arm64::kind::MEM && ( text [ 0 ] == 'l' || text [ 0 ] == 's' ) ) {
+
+		const arm64::operand& m = ins.operands [ 1 ];
+		uint64_t listed = 0;
+
+		a64_operand_regs ( m, use );
+		a64_operand_regs ( ins.operands [ 0 ], listed );
+
+		if ( text [ 0 ] == 'l' ) {
+
+			def |= listed;
+
+			if ( ins.operands [ 0 ].indexed )
+				use |= listed;
+
+		} else
+			use |= listed;
+
+		if ( ( m.mode == arm64::addressing::PRE || m.mode == arm64::addressing::POST || m.mode == arm64::addressing::POST_REGISTER ) && m.reg != 31 )
+			def |= 1ull << m.reg;
+
+		return;
+
+	}
+
 	bool swaps = ( text [ 0 ] == 'l' && text [ 1 ] == 'd' && ( text [ 2 ] == 'a' || text [ 2 ] == 'c' || text [ 2 ] == 'e' || text [ 2 ] == 's' || text [ 2 ] == 'u' ) && ins.count == 3 ) || ( text [ 0 ] == 's' && text [ 1 ] == 'w' && text [ 2 ] == 'p' );
 
 	if ( kind == a64::OTHER && swaps && ins.operands [ 2 ].type == arm64::kind::MEM ) {
@@ -412,6 +464,8 @@ void decompiler::a64_effects ( const arm64::instruction& ins, a64 kind, uint64_t
 
 	if ( kind == a64::OTHER && target.type == arm64::kind::REG && ( target.size == arm64::bank::X || target.size == arm64::bank::W ) )
 		merges = text [ 0 ] == 'c' && text [ 1 ] == 'a' && text [ 2 ] == 's';
+	else if ( kind == a64::OTHER && ( target.type == arm64::kind::VECTOR || target.type == arm64::kind::REG ) )
+		merges = a64_merging ( text );
 
 	if ( merges )
 		use |= written;

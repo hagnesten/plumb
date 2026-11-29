@@ -1,6 +1,8 @@
 #include "decompiler/lift/arm64/machine/arm64_machine.h"
 #include "decompiler/lift/arm64/callees/arm64_callees.h"
 #include "decompiler/lift/arm64/vectors/arm64_vectors.h"
+#include "decompiler/lift/arm64/neon/arm64_neon.h"
+#include "decompiler/lift/arm64/abi/arm64_abi.h"
 #include "decompiler/lift/flags/flags.h"
 #include "decompiler/lift/intrinsics/intrinsics.h"
 #include "decompiler/lift/divisions/divisions.h"
@@ -636,6 +638,9 @@ bool decompiler::arm64_machine::guard_slot ( uint64_t address ) const {
 
 	wchar_t name [ 200 ];
 
+	if ( cookie_global && address == cookie_global )
+		return true;
+
 	if ( !b->names || !b->names->name ( address, false, name, 200 ) )
 		return false;
 
@@ -799,7 +804,7 @@ void decompiler::arm64_machine::deposit ( const arm64::instruction& ins, const a
 
 			const expr& where_read = k.exprs [ static_cast < size_t > ( stored.a ) ];
 
-			if ( where_read.kind == op::ADD && where_read.a >= 0 && where_read.b >= 0 && k.exprs [ static_cast < size_t > ( where_read.a ) ].kind == op::INTRINSIC && k.exprs [ static_cast < size_t > ( where_read.a ) ].value == I_READ_STATUS && k.exprs [ static_cast < size_t > ( where_read.b ) ].kind == op::CONST && k.exprs [ static_cast < size_t > ( where_read.b ) ].value == 0x28 )
+			if ( where_read.kind == op::ADD && where_read.a >= 0 && where_read.b >= 0 && k.exprs [ static_cast < size_t > ( where_read.b ) ].kind == op::CONST && k.exprs [ static_cast < size_t > ( where_read.b ) ].value == 0x28 && tls_value ( where_read.a ) )
 				guarded = true;
 
 		}
@@ -820,6 +825,14 @@ void decompiler::arm64_machine::deposit ( const arm64::instruction& ins, const a
 			item.bits |= FLOATING;
 
 		int32_t made = emit ( stmt::ASSIGN, k.make ( op::VAR, item.size, -1, -1, index ), value, at );
+
+		if ( size == 8 && ( stored.kind == op::GLOBAL || ( stored.kind == op::LOAD && stored.a >= 0 && ( k.exprs [ static_cast < size_t > ( stored.a ) ].kind == op::GLOBAL || k.exprs [ static_cast < size_t > ( stored.a ) ].kind == op::CONST ) ) ) ) {
+
+			guard_vars.push ( index );
+			guard_stmts.push ( made );
+			guard_values.push ( value );
+
+		}
 		int64_t relative = where.slot - delta;
 
 		if ( relative >= 0 && relative < 8 * 16 && ( relative & 7 ) == 0 ) {
@@ -1032,14 +1045,107 @@ int32_t decompiler::arm64_machine::cookie_test ( int32_t cond ) {
 		if ( node.kind == op::GLOBAL )
 			return guard_slot ( static_cast < uint64_t > ( node.value ) );
 
-		return node.kind == op::LOAD && node.a >= 0 && k.exprs [ static_cast < size_t > ( node.a ) ].kind == op::ADD && k.exprs [ static_cast < size_t > ( node.a ) ].a >= 0 && k.exprs [ static_cast < size_t > ( k.exprs [ static_cast < size_t > ( node.a ) ].a ) ].kind == op::INTRINSIC;
+		return node.kind == op::LOAD && node.a >= 0 && k.exprs [ static_cast < size_t > ( node.a ) ].kind == op::ADD && k.exprs [ static_cast < size_t > ( node.a ) ].a >= 0 && k.exprs [ static_cast < size_t > ( node.a ) ].b >= 0 && k.exprs [ static_cast < size_t > ( k.exprs [ static_cast < size_t > ( node.a ) ].b ) ].kind == op::CONST && k.exprs [ static_cast < size_t > ( k.exprs [ static_cast < size_t > ( node.a ) ].b ) ].value == 0x28 && tls_value ( k.exprs [ static_cast < size_t > ( node.a ) ].a );
 
 	};
 
 	if ( ( cookie ( flag_a ) && guard ( flag_b ) ) || ( cookie ( flag_b ) && guard ( flag_a ) ) )
 		return k.constant ( cond == 0 ? 1 : 0, 1 );
 
+	for ( int32_t side = 0; side < 2 && fail_dies; side++ ) {
+
+		int32_t mine = a64_bare ( k, side ? flag_b : flag_a );
+		int32_t other = a64_bare ( k, side ? flag_a : flag_b );
+
+		if ( mine < 0 || other < 0 || k.exprs [ static_cast < size_t > ( mine ) ].kind != op::VAR )
+			continue;
+
+		int32_t v = static_cast < int32_t > ( k.exprs [ static_cast < size_t > ( mine ) ].value );
+
+		for ( int32_t i = 0; i < guard_vars.count ( ); i++ ) {
+
+			if ( guard_vars [ static_cast < size_t > ( i ) ] != v || k.vars [ static_cast < size_t > ( v ) ].kind != var_kind::STACK || !same_tree ( k, other, a64_bare ( k, guard_values [ static_cast < size_t > ( i ) ] ), 0 ) )
+				continue;
+
+			k.vars [ static_cast < size_t > ( v ) ].cookie = true;
+			k.statements [ static_cast < size_t > ( guard_stmts [ static_cast < size_t > ( i ) ] ) ].kind = stmt::NOP;
+
+			return k.constant ( cond == 0 ? 1 : 0, 1 );
+
+		}
+
+	}
+
 	return -1;
+
+}
+
+bool decompiler::arm64_machine::tls_value ( int32_t e ) const {
+
+	const builder& k = *b;
+
+	e = a64_bare ( k, e );
+
+	if ( e < 0 )
+		return false;
+
+	auto thread_base = [ & ] ( int32_t x ) {
+
+		const expr& node = k.exprs [ static_cast < size_t > ( x ) ];
+
+		return node.kind == op::INTRINSIC && node.value == I_READ_STATUS && node.arg_count == 1 && k.exprs [ static_cast < size_t > ( k.args [ static_cast < size_t > ( node.first_arg ) ] ) ].value == 0xDE82;
+
+	};
+
+	if ( thread_base ( e ) )
+		return true;
+
+	const expr& node = k.exprs [ static_cast < size_t > ( e ) ];
+
+	if ( node.kind != op::VAR )
+		return false;
+
+	for ( int32_t s = k.statements.count ( ) - 1; s >= 0; s-- ) {
+
+		const statement& line = k.statements [ static_cast < size_t > ( s ) ];
+
+		if ( line.kind != stmt::ASSIGN || line.left < 0 || line.right < 0 || k.exprs [ static_cast < size_t > ( line.left ) ].kind != op::VAR || k.exprs [ static_cast < size_t > ( line.left ) ].value != node.value )
+			continue;
+
+		return thread_base ( line.right );
+
+	}
+
+	return false;
+
+}
+
+bool decompiler::arm64_machine::guard_call ( int32_t made, uint64_t direct ) {
+
+	builder& k = *b;
+	const expr& item = k.exprs [ static_cast < size_t > ( made ) ];
+	wchar_t name [ 200 ];
+	bool checker = direct && ( direct == cookie_check || ( k.names && k.names->name ( direct, true, name, 200 ) && base::same_text ( name, L"__security_check_cookie" ) ) );
+
+	if ( !checker || item.arg_count < 1 )
+		return false;
+
+	auto marked = [ & ] ( int32_t e ) {
+
+		e = a64_bare ( k, e );
+
+		return e >= 0 && k.exprs [ static_cast < size_t > ( e ) ].kind == op::VAR && k.vars [ static_cast < size_t > ( k.exprs [ static_cast < size_t > ( e ) ].value ) ].cookie;
+
+	};
+
+	int32_t passed = a64_bare ( k, k.args [ static_cast < size_t > ( item.first_arg ) ] );
+
+	if ( marked ( passed ) )
+		return true;
+
+	const expr& mixed = k.exprs [ static_cast < size_t > ( passed ) ];
+
+	return mixed.kind == op::XOR && ( marked ( mixed.a ) || marked ( mixed.b ) );
 
 }
 
@@ -1265,7 +1371,42 @@ int32_t decompiler::arm64_machine::call ( const arm64::instruction& ins, uint64_
 
 		}
 
-		if ( shape->variadic ) {
+		uint8_t kinds [ 32 ];
+		int32_t listed = -1;
+
+		if ( shape->variadic && shape->count > 0 && !list.empty ( ) ) {
+
+			const expr& text = k.exprs [ static_cast < size_t > ( list.back ( ) ) ];
+
+			if ( ( text.kind == op::CONST && ( text.bits & POINTER ) ) || text.kind == op::TEXT )
+				listed = arm64_format_kinds ( *k.file, static_cast < uint64_t > ( text.value ), kinds, 32 );
+
+		}
+
+		if ( shape->variadic && k.file && ( k.file->type == loader::format::MACHO64 || k.file->type == loader::format::MACHO32 ) )
+			stacked ( spilled, listed >= 0 ? spilled + listed : 16 );
+		else if ( shape->variadic && listed >= 0 ) {
+
+			for ( int32_t i = 0; i < listed; i++ ) {
+
+				if ( kinds [ i ] && next_float < 8 )
+					list.push ( float_arg ( next_float++ ) );
+				else if ( !kinds [ i ] && next_integer < 8 )
+					list.push ( integer_arg ( next_integer++ ) );
+				else if ( spilled < 16 && stack_args [ spilled ] >= 0 ) {
+
+					list.push ( stack_args [ spilled ] );
+
+					if ( stack_stmt [ spilled ] >= 0 )
+						k.statements [ static_cast < size_t > ( stack_stmt [ spilled ] ) ].kind = stmt::NOP;
+
+					spilled++;
+
+				}
+
+			}
+
+		} else if ( shape->variadic ) {
 
 			for ( int32_t p = next_integer; p <= integers; p++ )
 				list.push ( integer_arg ( p ) );
@@ -1280,13 +1421,16 @@ int32_t decompiler::arm64_machine::call ( const arm64::instruction& ins, uint64_
 
 	} else {
 
+		if ( call_mask & ( 1ull << 8 ) )
+			list.push ( integer_arg ( 8 ) );
+
 		for ( int32_t p = 0; p <= integers; p++ )
 			list.push ( integer_arg ( p ) );
 
 		for ( int32_t p = 0; p <= floats; p++ )
 			list.push ( float_arg ( p ) );
 
-		if ( integers == 7 && ( count < 0 || count > 8 ) )
+		if ( ( integers == 7 || floats == 7 ) && ( count < 0 || count > 8 ) )
 			stacked ( 0, count < 0 ? 16 : count - 8 );
 
 	}
@@ -1323,6 +1467,70 @@ void decompiler::arm64_machine::finish_call ( const arm64::instruction& ins, int
 
 	bool integer = ( wide_live & 1ull ) != 0;
 	bool real = ( wide_live & ( 1ull << 32 ) ) != 0;
+	uint64_t direct = static_cast < uint64_t > ( k.exprs [ static_cast < size_t > ( made ) ].value );
+	int32_t width = 0;
+	int32_t parts = 1;
+	bool floating = real && ( call_float || !integer );
+
+	if ( direct && k.db->function_starting ( direct ) >= 0 && ( floating ? ( wide_live & ( 1ull << 33 ) ) : ( integer && ( wide_live & 2ull ) ) ) )
+		parts = arm64_result_registers ( *k.db, direct, floating, width );
+
+	if ( parts > 1 ) {
+
+		variable& holder = k.vars.emplace ( );
+		int32_t tuple = k.vars.count ( ) - 1;
+		wchar_t text [ 48 ];
+		bool lanes = ( width & 0x100 ) != 0;
+
+		width &= 0xFF;
+
+		int32_t shape = lanes ? ( width == 16 ? 5 : 4 ) : ( width == 8 ? 6 : ( width == 2 ? 2 : 4 ) );
+
+		holder.kind = var_kind::REGISTER;
+		holder.size = 16;
+		holder.bits = static_cast < uint8_t > ( floating ? FLOATING : 0 );
+
+		if ( k.var_types.count ( ) < k.vars.count ( ) )
+			k.var_types.resize ( k.vars.size ( ) );
+
+		if ( !floating )
+			k.var_types [ static_cast < size_t > ( tuple ) ].set ( L"__int128" );
+		else if ( lanes ) {
+
+			a64_code_text ( a64_code ( 2, shape, parts ), text, 48 );
+			k.var_types [ static_cast < size_t > ( tuple ) ].set ( text );
+
+		} else {
+
+			a64_hfa_name ( width, parts, text, 48 );
+			k.var_types [ static_cast < size_t > ( tuple ) ].set ( text );
+
+		}
+
+		k.exprs [ static_cast < size_t > ( made ) ].size = 16;
+		k.exprs [ static_cast < size_t > ( made ) ].bits = static_cast < uint8_t > ( floating ? FLOATING : 0 );
+		emit ( stmt::ASSIGN, k.var_expr ( tuple, 16 ), made, ins.address );
+
+		for ( int32_t i = 0; i < parts; i++ ) {
+
+			int32_t slot = floating ? 32 + i : i;
+			int32_t list [ 2 ] = { k.var_expr ( tuple, 16 ), k.constant ( i, 4 ) };
+
+			if ( !floating )
+				regs [ slot ] = i ? a64_intrinsic ( k, a64_memory_id ( a64_op_high, 1, 0, 0 ), 8, list, 1 ) : k.cast ( list [ 0 ], 8, 0 );
+			else
+				regs [ slot ] = a64_intrinsic ( k, a64_memory_id ( lanes ? a64_op_member : a64_op_field, parts, 2, shape ), static_cast < uint8_t > ( width ), list, 2 );
+
+			if ( !floating && i )
+				k.exprs [ static_cast < size_t > ( regs [ slot ] ) ].bits = 0;
+
+			reg_at [ slot ] = now;
+
+		}
+
+		return;
+
+	}
 
 	if ( real && ( call_float || !integer ) ) {
 
@@ -1356,11 +1564,177 @@ int32_t decompiler::arm64_machine::place_address ( const a64_place& where ) {
 
 }
 
+int32_t decompiler::arm64_machine::lane_shape ( const arm64::operand& list ) {
+
+	builder& k = *b;
+	int32_t bytes = list.size == arm64::bank::B ? 1 : ( list.size == arm64::bank::H ? 2 : ( list.size == arm64::bank::S ? 4 : 8 ) );
+	int32_t slot = 32 + ( list.reg & 31 );
+	bool q = ( list.lane + 1 ) * bytes > 8;
+
+	if ( !q ) {
+
+		int32_t held = regs [ slot ];
+
+		q = !( held >= 0 && k.exprs [ static_cast < size_t > ( held ) ].size == 8 );
+
+	}
+
+	return a64_element_shape ( list.size, q );
+
+}
+
+int32_t decompiler::arm64_machine::lane_pack ( const arm64::operand& list, int32_t count, int32_t shape ) {
+
+	builder& k = *b;
+	int32_t parts [ 4 ] = { -1, -1, -1, -1 };
+	int32_t tuple = -1;
+	bool whole = true;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		parts [ i ] = family_value ( 32 + ( ( list.reg + i ) & 31 ) );
+
+		const expr& part = k.exprs [ static_cast < size_t > ( parts [ i ] ) ];
+		int32_t op = 0;
+		int32_t n = 0;
+		int32_t flavor = 0;
+		int32_t form = 0;
+
+		if ( !whole || part.kind != op::INTRINSIC || part.arg_count != 2 || !a64_memory_parts ( static_cast < int32_t > ( part.value ), op, n, flavor, form ) || op != a64_op_member || n != count || form != shape ) {
+
+			whole = false;
+
+			continue;
+
+		}
+
+		int32_t from = k.args [ static_cast < size_t > ( part.first_arg ) ];
+
+		if ( k.exprs [ static_cast < size_t > ( k.args [ static_cast < size_t > ( part.first_arg + 1 ) ] ) ].value != i || ( tuple >= 0 && !k.same ( tuple, from ) ) )
+			whole = false;
+
+		tuple = from;
+
+	}
+
+	if ( count == 1 )
+		return parts [ 0 ];
+
+	if ( whole && tuple >= 0 )
+		return tuple;
+
+	return a64_intrinsic ( k, a64_memory_id ( a64_op_pack, count, 1, shape ), 16, parts, count );
+
+}
+
+void decompiler::arm64_machine::lane_members ( const arm64::operand& list, int32_t count, int32_t shape, int32_t made, uint64_t at ) {
+
+	builder& k = *b;
+	uint8_t width = ( shape & 1 ) ? 16 : 8;
+
+	if ( count == 1 ) {
+
+		arm64::operand item;
+
+		item.type = arm64::kind::REG;
+		item.size = width == 16 ? arm64::bank::Q : arm64::bank::D;
+		item.reg = list.reg;
+		put ( item, made );
+
+		return;
+
+	}
+
+	variable& holder = k.vars.emplace ( );
+	wchar_t text [ 32 ];
+
+	holder.kind = var_kind::REGISTER;
+	holder.size = 16;
+	holder.bits = FLOATING;
+
+	int32_t tuple = k.vars.count ( ) - 1;
+
+	if ( k.var_types.count ( ) < k.vars.count ( ) )
+		k.var_types.resize ( k.vars.size ( ) );
+
+	a64_code_text ( a64_code ( 1, shape, count ), text, 32 );
+	k.var_types [ static_cast < size_t > ( tuple ) ].set ( text );
+	emit ( stmt::ASSIGN, k.var_expr ( tuple, 16 ), made, at );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		int32_t parts [ 2 ] = { k.var_expr ( tuple, 16 ), k.constant ( i, 4 ) };
+		arm64::operand item;
+
+		item.type = arm64::kind::REG;
+		item.size = width == 16 ? arm64::bank::Q : arm64::bank::D;
+		item.reg = static_cast < uint8_t > ( ( list.reg + i ) & 31 );
+		put ( item, a64_intrinsic ( k, a64_memory_id ( a64_op_member, count, 1, shape ), width, parts, 2 ) );
+
+	}
+
+}
+
 bool decompiler::arm64_machine::structure_op ( const arm64::instruction& ins ) {
 
-	bool load = a64_same_name ( ins.name, "ld1" );
+	const char* text = ins.name;
 
-	if ( ( !load && !a64_same_name ( ins.name, "st1" ) ) || ins.count != 2 || ins.operands [ 0 ].type != arm64::kind::LIST || ins.operands [ 1 ].type != arm64::kind::MEM || ins.operands [ 0 ].indexed || ins.operands [ 0 ].form == arm64::layout::NONE )
+	if ( ins.count != 2 || ins.operands [ 0 ].type != arm64::kind::LIST || ins.operands [ 1 ].type != arm64::kind::MEM )
+		return false;
+
+	if ( !( ( text [ 0 ] == 'l' && text [ 1 ] == 'd' ) || ( text [ 0 ] == 's' && text [ 1 ] == 't' ) ) || text [ 2 ] < '1' || text [ 2 ] > '4' || ( text [ 3 ] && !( text [ 3 ] == 'r' && !text [ 4 ] ) ) )
+		return false;
+
+	bool loading = text [ 0 ] == 'l';
+	bool replicate = text [ 3 ] == 'r';
+	int32_t count = text [ 2 ] - '0';
+	const arm64::operand& elements = ins.operands [ 0 ];
+
+	if ( count > 1 || replicate || elements.indexed ) {
+
+		builder& k = *b;
+		const arm64::operand& where = ins.operands [ 1 ];
+		int32_t shape = elements.indexed ? lane_shape ( elements ) : a64_shape_of ( elements.form );
+
+		if ( shape < 0 || ( !elements.indexed && elements.count != count ) )
+			return false;
+
+		if ( !loading )
+			flush ( wide_live );
+
+		int32_t address = place_address ( place ( ins, where, 0 ) );
+		int32_t width = ( shape & 1 ) ? 16 : 8;
+
+		if ( loading && !elements.indexed ) {
+
+			int32_t list [ 1 ] = { address };
+
+			lane_members ( elements, count, shape, a64_intrinsic ( k, a64_memory_id ( replicate ? a64_op_load_dup : a64_op_load, count, 1, shape ), count == 1 ? static_cast < uint8_t > ( width ) : 16, list, 1 ), ins.address );
+
+		} else if ( loading ) {
+
+			int32_t list [ 3 ] = { address, lane_pack ( elements, count, shape ), k.constant ( elements.lane, 4 ) };
+
+			lane_members ( elements, count, shape, a64_intrinsic ( k, a64_memory_id ( a64_op_load_lane, count, 1, shape ), count == 1 ? static_cast < uint8_t > ( width ) : 16, list, 3 ), ins.address );
+
+		} else {
+
+			int32_t list [ 3 ] = { address, lane_pack ( elements, count, shape ), k.constant ( elements.lane, 4 ) };
+			int32_t made = a64_intrinsic ( k, a64_memory_id ( elements.indexed ? a64_op_store_lane : a64_op_store, count, 1, shape ), 4, list, elements.indexed ? 3 : 2 );
+
+			emit ( stmt::EXPR, -1, made, ins.address );
+
+		}
+
+		writeback ( where );
+
+		return true;
+
+	}
+
+	bool load = loading;
+
+	if ( elements.form == arm64::layout::NONE )
 		return false;
 
 	const arm64::operand& list = ins.operands [ 0 ];
@@ -2386,7 +2760,7 @@ void decompiler::arm64_machine::step ( const arm64::instruction& ins, a64 kind, 
 
 			int32_t made = call ( ins, direct );
 
-			if ( cookie_call ( made ) ) {
+			if ( cookie_call ( made ) || guard_call ( made, direct ) ) {
 
 				forget_calls ( );
 

@@ -1,6 +1,10 @@
 #include "decompiler/lift/arm64/lifter/arm64_lifter.h"
 #include "decompiler/lift/arm64/machine/arm64_machine.h"
 #include "decompiler/lift/arm64/callees/arm64_callees.h"
+#include "decompiler/lift/arm64/neon/arm64_neon.h"
+#include "decompiler/lift/arm64/joins/arm64_joins.h"
+#include "decompiler/lift/arm64/canary/arm64_canary.h"
+#include "decompiler/lift/arm64/abi/arm64_abi.h"
 #include "decompiler/lift/constants/constants.h"
 #include "decompiler/lift/flags/flags.h"
 #include "decompiler/lift/intrinsics/intrinsics.h"
@@ -204,7 +208,35 @@ uint64_t decompiler::arm64_call_uses ( builder& b, const base::list < arm64::ins
 
 			mask = arm64_argument_mask ( integers, floats );
 
-			if ( shape->variadic )
+			bool apple = b.file && ( b.file->type == loader::format::MACHO64 || b.file->type == loader::format::MACHO32 );
+			int32_t listed = -1;
+
+			if ( shape->variadic && integers > 0 && integers <= 8 && !apple ) {
+
+				bool slot = false;
+				uint8_t kinds [ 32 ];
+				uint64_t text = arm64_register_target ( list, at, static_cast < uint8_t > ( integers - 1 ), slot );
+
+				listed = !slot && text ? arm64_format_kinds ( *b.file, text, kinds, 32 ) : -1;
+
+				int32_t more_integers = integers;
+				int32_t more_floats = floats;
+
+				for ( int32_t i = 0; i < listed; i++ ) {
+
+					if ( kinds [ i ] )
+						more_floats++;
+					else
+						more_integers++;
+
+				}
+
+				if ( listed >= 0 )
+					mask = arm64_argument_mask ( more_integers, more_floats );
+
+			}
+
+			if ( shape->variadic && listed < 0 && !apple )
 				mask |= written & a64_arguments;
 
 		}
@@ -258,7 +290,7 @@ uint64_t decompiler::arm64_call_uses ( builder& b, const base::list < arm64::ins
 
 			}
 
-			return arm64_argument_mask ( integers, floats );
+			return arm64_argument_mask ( integers, floats ) | ( entry & ( 1ull << 8 ) );
 
 		}
 
@@ -275,6 +307,9 @@ bool decompiler::builder::lift_arm64 ( ) {
 
 	if ( !analysis::build_graph ( *db, function, graph ) )
 		return false;
+
+	if ( exprs.empty ( ) )
+		constant ( 0, 8 );
 
 	int32_t count = graph.blocks.count ( );
 	base::list < base::list < arm64::instruction > > listings;
@@ -316,6 +351,24 @@ bool decompiler::builder::lift_arm64 ( ) {
 
 	int32_t produced = arm64_result ( *db, function, 0 );
 	uint64_t returned = produced == 2 ? ( 1ull << 32 ) : ( produced == 0 ? 0 : 1ull );
+	int32_t extra_width = 0;
+	int32_t result_parts = produced == 1 || produced == 2 ? arm64_result_registers ( *db, function, produced == 2, extra_width ) : 1;
+
+	if ( produced == 0 && !has_prototype ) {
+
+		result_parts = arm64_result_registers ( *db, function, true, extra_width );
+
+		if ( result_parts > 1 ) {
+
+			produced = 2;
+			returned = 1ull << 32;
+
+		}
+
+	}
+
+	for ( int32_t i = 1; i < result_parts; i++ )
+		returned |= 1ull << ( produced == 2 ? 32 + i : i );
 
 	float_return = produced == 2;
 
@@ -399,10 +452,22 @@ bool decompiler::builder::lift_arm64 ( ) {
 
 	}
 
-	entry_live = count ? live_in [ 0 ] & a64_arguments : 0;
+	entry_live = count ? live_in [ 0 ] & ( a64_arguments | ( 1ull << 8 ) ) : 0;
 
 	int32_t integers = 0;
 	int32_t floats = 0;
+	int32_t hidden = ( entry_live & ( 1ull << 8 ) ) ? 1 : 0;
+
+	if ( hidden ) {
+
+		int32_t var = register_var ( 8 );
+
+		vars [ static_cast < size_t > ( var ) ].kind = var_kind::PARAMETER;
+		vars [ static_cast < size_t > ( var ) ].position = 0;
+		vars [ static_cast < size_t > ( var ) ].bits |= POINTER;
+		params = 1;
+
+	}
 
 	for ( int32_t i = 0; i < 8; i++ ) {
 
@@ -419,8 +484,8 @@ bool decompiler::builder::lift_arm64 ( ) {
 		int32_t var = register_var ( i );
 
 		vars [ static_cast < size_t > ( var ) ].kind = var_kind::PARAMETER;
-		vars [ static_cast < size_t > ( var ) ].position = i;
-		params = base::max ( params, i + 1 );
+		vars [ static_cast < size_t > ( var ) ].position = hidden + i;
+		params = base::max ( params, hidden + i + 1 );
 
 	}
 
@@ -450,13 +515,13 @@ bool decompiler::builder::lift_arm64 ( ) {
 		}
 
 		vars [ static_cast < size_t > ( var ) ].kind = var_kind::PARAMETER;
-		vars [ static_cast < size_t > ( var ) ].position = integers + i;
+		vars [ static_cast < size_t > ( var ) ].position = hidden + integers + i;
 		vars [ static_cast < size_t > ( var ) ].bits |= FLOATING;
 
 		if ( single && !wide )
 			vars [ static_cast < size_t > ( var ) ].size = 4;
 
-		params = base::max ( params, integers + i + 1 );
+		params = base::max ( params, hidden + integers + i + 1 );
 
 	}
 
@@ -490,6 +555,12 @@ bool decompiler::builder::lift_arm64 ( ) {
 	for ( const analysis::edge& link : graph.edges )
 		code [ static_cast < size_t > ( link.to ) ].preds++;
 
+	base::list < int32_t > joined;
+	base::list < int32_t > set_joined;
+	base::list < int32_t > set_cond;
+
+	arm64_flag_joins ( *this, listings, kinds, joined, set_joined, set_cond );
+
 	write_at.clear ( );
 	write_regs.clear ( );
 
@@ -520,6 +591,29 @@ bool decompiler::builder::lift_arm64 ( ) {
 
 	state.b = this;
 
+	for ( int32_t i = 0; i < count && !state.cookie_check; i++ ) {
+
+		const base::list < arm64::instruction >& list = listings [ static_cast < size_t > ( i ) ];
+
+		for ( int32_t k = 0; k < list.count ( ) && !state.cookie_check; k++ ) {
+
+			if ( kinds [ static_cast < size_t > ( i ) ] [ static_cast < size_t > ( k ) ] != a64::BL )
+				continue;
+
+			uint64_t target = list [ static_cast < size_t > ( k ) ].target ( );
+			uint64_t cookie = arm64_check_cookie ( *db, target );
+
+			if ( cookie ) {
+
+				state.cookie_global = cookie;
+				state.cookie_check = target;
+
+			}
+
+		}
+
+	}
+
 	for ( int32_t index : order ) {
 
 		const analysis::block& item = graph.blocks [ static_cast < size_t > ( index ) ];
@@ -549,6 +643,13 @@ bool decompiler::builder::lift_arm64 ( ) {
 			state.flag_c = out_block.flag_c;
 			state.flag_size = out_block.flag_size;
 			state.flag_nzcv = out_block.flag_nzcv;
+
+		}
+
+		if ( set_joined [ static_cast < size_t > ( index ) ] >= 0 ) {
+
+			state.entry_flag_var = set_joined [ static_cast < size_t > ( index ) ];
+			state.entry_flag_code = static_cast < uint8_t > ( a64_x86_codes [ set_cond [ static_cast < size_t > ( index ) ] ] );
 
 		}
 
@@ -594,6 +695,44 @@ bool decompiler::builder::lift_arm64 ( ) {
 
 		}
 
+		for ( int32_t e = 0; e < item.out_count; e++ ) {
+
+			int32_t to = graph.edges [ static_cast < size_t > ( item.first_out + e ) ].to;
+
+			if ( to != index && set_joined [ static_cast < size_t > ( to ) ] >= 0 )
+				state.emit ( stmt::ASSIGN, var_expr ( set_joined [ static_cast < size_t > ( to ) ], 1 ), state.test ( set_cond [ static_cast < size_t > ( to ) ] ), item.last );
+
+		}
+
+		if ( joined [ static_cast < size_t > ( index ) ] < 0 ) {
+
+			base::list < int32_t > pending;
+			base::list < uint8_t > done;
+
+			done.fill ( static_cast < size_t > ( count ), 0 );
+
+			for ( int32_t e = 0; e < item.out_count; e++ )
+				pending.push ( graph.edges [ static_cast < size_t > ( item.first_out + e ) ].to );
+
+			for ( int32_t q = 0; q < pending.count ( ); q++ ) {
+
+				int32_t to = pending [ static_cast < size_t > ( q ) ];
+
+				if ( to == index || done [ static_cast < size_t > ( to ) ] || joined [ static_cast < size_t > ( to ) ] < 0 )
+					continue;
+
+				done [ static_cast < size_t > ( to ) ] = 1;
+				state.emit ( stmt::ASSIGN, var_expr ( joined [ static_cast < size_t > ( to ) ], 1 ), state.test ( listings [ static_cast < size_t > ( to ) ].back ( ).condition ), item.last );
+
+				const analysis::block& next = graph.blocks [ static_cast < size_t > ( to ) ];
+
+				for ( int32_t e = 0; e < next.out_count; e++ )
+					pending.push ( graph.edges [ static_cast < size_t > ( next.first_out + e ) ].to );
+
+			}
+
+		}
+
 		const arm64::instruction* last = list.empty ( ) ? nullptr : &list.back ( );
 		bool conditional = final_kind == a64::BCOND || final_kind == a64::CBZ || final_kind == a64::CBNZ || final_kind == a64::TBZ || final_kind == a64::TBNZ;
 
@@ -602,7 +741,20 @@ bool decompiler::builder::lift_arm64 ( ) {
 		if ( last && conditional && !( final_kind == a64::BCOND && last->control != arm64::flow::BRANCH ) ) {
 
 			int32_t cond = last->condition;
-			int32_t cookie = final_kind == a64::BCOND ? state.cookie_test ( cond ) : -1;
+			bool fused = final_kind == a64::BCOND && joined [ static_cast < size_t > ( index ) ] >= 0;
+
+			state.fail_dies = false;
+
+			for ( int32_t e = 0; e < item.out_count && final_kind == a64::BCOND && ( cond == 0 || cond == 1 ); e++ ) {
+
+				const analysis::edge& link = graph.edges [ static_cast < size_t > ( item.first_out + e ) ];
+				bool taken = link.kind == analysis::edge_kind::TAKEN;
+
+				if ( taken == ( cond == 1 ) && link.to >= 0 && link.to < count )
+					state.fail_dies = arm64_block_dies ( *db, listings [ static_cast < size_t > ( link.to ) ] );
+
+			}
+			int32_t cookie = final_kind == a64::BCOND ? ( fused ? var_expr ( joined [ static_cast < size_t > ( index ) ], 1 ) : state.cookie_test ( cond ) ) : -1;
 
 			if ( cookie < 0 && final_kind == a64::BCOND && state.flag_kind == 1 && state.flag_a >= 0 && state.flag_b >= 0 && state.flag_result >= 0 && ( cond == 0 || cond == 1 ) ) {
 
@@ -703,8 +855,40 @@ bool decompiler::builder::lift_arm64 ( ) {
 				out_block.returned = state.regs [ 32 ] >= 0 ? state.regs [ 32 ] : var_expr ( register_var ( 32 ), 0 );
 				returns_float = true;
 
-			} else if ( produced != 0 )
+				if ( result_parts > 1 ) {
+
+					int32_t parts [ 4 ] = { };
+					bool lanes = ( extra_width & 0x100 ) != 0;
+					int32_t bytes = extra_width & 0xFF;
+					int32_t shape = lanes ? ( bytes == 16 ? 5 : 4 ) : ( bytes == 8 ? 6 : ( bytes == 2 ? 2 : 4 ) );
+
+					for ( int32_t i = 0; i < result_parts; i++ ) {
+
+						parts [ i ] = state.regs [ 32 + i ] >= 0 ? state.regs [ 32 + i ] : var_expr ( register_var ( 32 + i ), 0 );
+
+						if ( exprs [ static_cast < size_t > ( parts [ i ] ) ].size != bytes )
+							parts [ i ] = cast ( parts [ i ], static_cast < uint8_t > ( bytes ), FLOATING );
+
+					}
+
+					out_block.returned = a64_intrinsic ( *this, a64_memory_id ( lanes ? a64_op_pack : a64_op_hfa, result_parts, 2, shape ), 16, parts, result_parts );
+
+				}
+
+			} else if ( produced != 0 ) {
+
 				out_block.returned = state.regs [ 0 ] >= 0 ? state.regs [ 0 ] : var_expr ( register_var ( 0 ), 0 );
+
+				if ( result_parts == 2 ) {
+
+					int32_t parts [ 2 ] = { state.regs [ 1 ] >= 0 ? state.regs [ 1 ] : var_expr ( register_var ( 1 ), 0 ), out_block.returned };
+
+					out_block.returned = a64_intrinsic ( *this, a64_memory_id ( a64_op_pair, 1, 0, 0 ), 16, parts, 2 );
+					exprs [ static_cast < size_t > ( out_block.returned ) ].bits = 0;
+
+				}
+
+			}
 
 		} else if ( last && final_kind == a64::BR && graph.table >= 0 && item.out_count > 1 ) {
 
@@ -717,6 +901,13 @@ bool decompiler::builder::lift_arm64 ( ) {
 			state.flush ( ~a64_clobbered );
 			state.call_mask = ins_uses [ static_cast < size_t > ( index ) ].back ( );
 			out_block.returned = state.call ( *last, final_kind == a64::BR ? 0 : last->target ( ) );
+
+			if ( produced == 2 && out_block.returned >= 0 ) {
+
+				exprs [ static_cast < size_t > ( out_block.returned ) ].bits |= FLOATING;
+				returns_float = true;
+
+			}
 
 		} else if ( !last || last->control == arm64::flow::STOP || item.out_count == 0 )
 			out_block.end = term::STOP;
@@ -839,6 +1030,24 @@ bool decompiler::builder::lift_arm64 ( ) {
 			next.flag_c = state.flag_c;
 			next.flag_size = state.flag_size;
 			next.flag_nzcv = state.flag_nzcv;
+
+		}
+
+	}
+
+	if ( hidden + integers + floats != 8 ) {
+
+		params = 0;
+
+		for ( variable& item : vars ) {
+
+			if ( item.kind != var_kind::PARAMETER )
+				continue;
+
+			if ( item.family < 0 && item.offset >= 0 )
+				item.position = hidden + integers + floats + static_cast < int32_t > ( item.offset / 8 );
+
+			params = base::max ( params, item.position + 1 );
 
 		}
 
@@ -1102,6 +1311,25 @@ bool decompiler::builder::lift_arm64 ( ) {
 			result_width = 2;
 
 	}
+
+	if ( returns_value && result_parts > 1 && !has_prototype ) {
+
+		wchar_t text [ 48 ];
+
+		result_width = 0;
+
+		if ( !returns_float )
+			result_text.set ( L"__int128" );
+		else if ( !( extra_width & 0x100 ) ) {
+
+			a64_hfa_name ( extra_width & 0xFF, result_parts, text, 48 );
+			result_text.set ( text );
+
+		}
+
+	}
+
+	arm64_vector_types ( *this );
 
 	return true;
 

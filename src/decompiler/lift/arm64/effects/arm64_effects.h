@@ -191,6 +191,12 @@ namespace decompiler {
 
 	extern const char* const a64_suffixes [ 6 ];
 
+	extern const char* const a64_merging_names [ ];
+
+	extern const int32_t a64_merging_count;
+
+	bool a64_merging ( const char* name );
+
 	bool a64_same_name ( const char* a, const char* b );
 
 	bool a64_joined_name ( const char* text, const char* head, const char* tail );

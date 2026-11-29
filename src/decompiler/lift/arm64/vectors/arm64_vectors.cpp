@@ -113,6 +113,26 @@ int32_t decompiler::arm64_vector_intrinsic ( const arm64::instruction& ins, cons
 		if ( *a || *b )
 			continue;
 
+		bool narrow_last = ( mnemonic [ 0 ] == 'u' || mnemonic [ 0 ] == 's' ) && mnemonic [ 1 ] == 'a' && mnemonic [ 2 ] == 'd' && mnemonic [ 3 ] == 'd' && mnemonic [ 4 ] == 'w' && !mnemonic [ 5 ];
+
+		if ( narrow_last && ins.count >= 3 && ins.operands [ ins.count - 1 ].type == arm64::kind::VECTOR ) {
+
+			int32_t shape = -1;
+
+			switch ( ins.operands [ ins.count - 1 ].form ) {
+
+				case arm64::layout::B8: shape = 0; break;
+				case arm64::layout::H4: shape = 2; break;
+				case arm64::layout::S2: shape = 4; break;
+				default: break;
+
+			}
+
+			if ( shape >= 0 )
+				return arm64_vector_base + i * arm64_vector_slots + shape;
+
+		}
+
 		return arm64_vector_base + i * arm64_vector_slots + a64_vector_layout ( ins, a64_vector_ops [ i ].widens );
 
 	}

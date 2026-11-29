@@ -42,6 +42,12 @@ namespace decompiler {
 		bool call_float = false;
 		uint8_t flag_nzcv = 0;
 		bool frame_free = false;
+		uint64_t cookie_global = 0;
+		uint64_t cookie_check = 0;
+		bool fail_dies = false;
+		base::list < int32_t > guard_vars;
+		base::list < int32_t > guard_stmts;
+		base::list < int32_t > guard_values;
 
 		int32_t reg_read ( const arm64::operand& item, uint8_t width );
 
@@ -73,6 +79,12 @@ namespace decompiler {
 
 		int32_t place_address ( const a64_place& where );
 
+		int32_t lane_shape ( const arm64::operand& list );
+
+		int32_t lane_pack ( const arm64::operand& list, int32_t count, int32_t shape );
+
+		void lane_members ( const arm64::operand& list, int32_t count, int32_t shape, int32_t made, uint64_t at );
+
 		bool structure_op ( const arm64::instruction& ins );
 
 		bool atomic_op ( const arm64::instruction& ins );
@@ -82,6 +94,10 @@ namespace decompiler {
 		bool guard_slot ( uint64_t address ) const;
 
 		int32_t cookie_test ( int32_t cond );
+
+		bool guard_call ( int32_t made, uint64_t direct );
+
+		bool tls_value ( int32_t e ) const;
 
 		int32_t test ( int32_t cond );
 
