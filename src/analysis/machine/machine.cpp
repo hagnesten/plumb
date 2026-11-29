@@ -2,58 +2,30 @@
 #include "analysis/arm32/arm32.h"
 #include "analysis/riscv/riscv.h"
 #include "analysis/mips/mips.h"
+#include "analysis/ppc/ppc.h"
+#include "analysis/bytecode/bytecode.h"
 #include "arm32/decoder/decoder.h"
 #include "riscv/decoder/decoder.h"
 #include "mips/decoder/decoder.h"
+#include "ppc/decoder/decoder.h"
 #include "base/strings/strings.h"
 
-namespace {
+void analysis::machine_shaped ( machine_regs& regs, uint32_t to, reg_shape form, uint64_t table, uint8_t shift, uint8_t width, bool sign, uint64_t anchor, uint16_t limit ) {
 
-	template < typename kind >
-	x86::flow converted ( kind value ) {
+	machine_clear ( regs, to );
 
-		switch ( value ) {
+	if ( to >= 32 || ( ( regs.pinned >> to ) & 1 ) )
+		return;
 
-			case kind::JUMP:
-				return x86::flow::JUMP;
+	regs.form [ to ] = form;
+	regs.table [ to ] = table;
+	regs.shift [ to ] = shift;
+	regs.width [ to ] = width;
+	regs.anchor [ to ] = anchor;
+	regs.limit [ to ] = limit;
 
-			case kind::BRANCH:
-				return x86::flow::BRANCH;
-
-			case kind::CALL:
-				return x86::flow::CALL;
-
-			case kind::RETURN:
-				return x86::flow::RETURN;
-
-			case kind::STOP:
-				return x86::flow::STOP;
-
-			default:
-				return x86::flow::NONE;
-
-		}
-
-	}
-
-	void shaped ( analysis::machine_regs& regs, uint32_t to, analysis::reg_shape form, uint64_t table, uint8_t shift, uint8_t width, bool sign, uint64_t anchor, uint16_t limit ) {
-
-		analysis::machine_clear ( regs, to );
-
-		if ( to >= 32 || ( ( regs.pinned >> to ) & 1 ) )
-			return;
-
-		regs.form [ to ] = form;
-		regs.table [ to ] = table;
-		regs.shift [ to ] = shift;
-		regs.width [ to ] = width;
-		regs.anchor [ to ] = anchor;
-		regs.limit [ to ] = limit;
-
-		if ( sign )
-			regs.signs |= 1u << to;
-
-	}
+	if ( sign )
+		regs.signs |= 1u << to;
 
 }
 
@@ -69,6 +41,15 @@ const char* analysis::machine_ins::name ( ) const {
 
 		case isa::MIPS:
 			return body.as_mips.name;
+
+		case isa::PPC:
+			return body.as_ppc.name;
+
+		case isa::DALVIK:
+			return body.as_dalvik.name ? body.as_dalvik.name : "";
+
+		case isa::WASM:
+			return body.as_wasm.name ? body.as_wasm.name : "";
 
 		default:
 			return "";
@@ -129,7 +110,7 @@ bool analysis::machine_read ( const database& db, const uint8_t* bytes, size_t s
 
 			out.length = a.length;
 			out.it = a.it;
-			out.control = converted ( a.control );
+			out.control = machine_converted ( a.control );
 			out.direct = a.direct ( );
 			out.target = out.direct ? a.target ( ) : 0;
 			out.conditional = a.condition < 14;
@@ -146,7 +127,7 @@ bool analysis::machine_read ( const database& db, const uint8_t* bytes, size_t s
 				return false;
 
 			out.length = r.length;
-			out.control = converted ( r.control );
+			out.control = machine_converted ( r.control );
 			out.direct = r.direct ( );
 			out.target = out.direct ? machine_mask ( db, r.target ( ) ) : 0;
 			out.conditional = out.control == x86::flow::BRANCH;
@@ -168,11 +149,32 @@ bool analysis::machine_read ( const database& db, const uint8_t* bytes, size_t s
 				return false;
 
 			out.length = 4;
-			out.control = converted ( m.control );
+			out.control = machine_converted ( m.control );
 			out.direct = m.direct ( );
 			out.target = out.direct ? m.target ( ) : 0;
 			out.delay = m.delay;
 			out.conditional = out.control == x86::flow::BRANCH;
+
+			return true;
+
+		}
+
+		case isa::PPC: {
+
+			ppc::instruction& p = out.body.as_ppc;
+			ppc::variant mode;
+
+			mode.wide = db.xlen == 64;
+			mode.big = db.big;
+
+			if ( !ppc::decode ( bytes, size, address, p, mode ) )
+				return false;
+
+			out.length = 4;
+			out.control = machine_converted ( p.control );
+			out.direct = p.direct ( );
+			out.target = out.direct ? ( p.control == ppc::flow::CALL ? ppc_entry ( db, p.target ( ) ) : p.target ( ) ) : 0;
+			out.conditional = p.conditional;
 
 			return true;
 
@@ -240,6 +242,9 @@ uint8_t analysis::machine_it ( const database& db, const code_map& map, uint64_t
 
 bool analysis::machine_decode ( const database& db, uint64_t address, machine_ins& out ) {
 
+	if ( db.bytecode ( ) )
+		return bytecode_decode ( db, address, out );
+
 	int32_t index = db.map_of ( address );
 
 	if ( index < 0 || !db.file )
@@ -265,7 +270,7 @@ bool analysis::machine_decode ( const database& db, uint64_t address, machine_in
 
 	}
 
-	uint64_t unit = db.cpu == isa::MIPS || ( db.cpu == isa::ARM32 && !thumb ) ? 4 : 2;
+	uint64_t unit = db.cpu == isa::MIPS || db.cpu == isa::PPC || ( db.cpu == isa::ARM32 && !thumb ) ? 4 : 2;
 
 	if ( address & ( unit - 1 ) )
 		return false;
@@ -327,7 +332,7 @@ bool analysis::machine_code ( const database& db, uint64_t address, bool thumb )
 
 	const code_map& map = db.maps [ static_cast < size_t > ( index ) ];
 	uint64_t offset = address - map.start;
-	uint64_t unit = db.cpu == isa::MIPS || ( db.cpu == isa::ARM32 && !thumb ) ? 4 : 2;
+	uint64_t unit = db.cpu == isa::MIPS || db.cpu == isa::PPC || ( db.cpu == isa::ARM32 && !thumb ) ? 4 : 2;
 
 	if ( offset >= map.decodable || ( address & ( unit - 1 ) ) )
 		return false;
@@ -487,7 +492,7 @@ void analysis::machine_shifted ( const database& db, machine_regs& regs, uint32_
 
 	}
 
-	shaped ( regs, to, reg_shape::INDEX, 0, static_cast < uint8_t > ( prior + amount ), 0, false, 0, from < 32 ? regs.limit [ from ] : 0 );
+	machine_shaped ( regs, to, reg_shape::INDEX, 0, static_cast < uint8_t > ( prior + amount ), 0, false, 0, from < 32 ? regs.limit [ from ] : 0 );
 
 }
 
@@ -516,7 +521,7 @@ void analysis::machine_add ( const database& db, machine_regs& regs, uint32_t to
 
 		uint32_t total = shift + ( right_form == reg_shape::INDEX ? regs.shift [ right ] : 0 );
 
-		shaped ( regs, to, reg_shape::ELEMENT, one, static_cast < uint8_t > ( total ), 0, false, 0, right < 32 ? regs.limit [ right ] : 0 );
+		machine_shaped ( regs, to, reg_shape::ELEMENT, one, static_cast < uint8_t > ( total ), 0, false, 0, right < 32 ? regs.limit [ right ] : 0 );
 
 		return;
 
@@ -524,7 +529,7 @@ void analysis::machine_add ( const database& db, machine_regs& regs, uint32_t to
 
 	if ( first && right_form == reg_shape::ENTRY && !shift ) {
 
-		shaped ( regs, to, reg_shape::OFFSET, regs.table [ right ], regs.shift [ right ], regs.width [ right ], ( regs.signs >> right ) & 1, one, regs.limit [ right ] );
+		machine_shaped ( regs, to, reg_shape::OFFSET, regs.table [ right ], regs.shift [ right ], regs.width [ right ], ( regs.signs >> right ) & 1, one, regs.limit [ right ] );
 
 		return;
 
@@ -534,7 +539,7 @@ void analysis::machine_add ( const database& db, machine_regs& regs, uint32_t to
 
 		uint32_t total = left_form == reg_shape::INDEX ? regs.shift [ left ] : 0;
 
-		shaped ( regs, to, reg_shape::ELEMENT, machine_mask ( db, two << shift ), static_cast < uint8_t > ( total ), 0, false, 0, left < 32 ? regs.limit [ left ] : 0 );
+		machine_shaped ( regs, to, reg_shape::ELEMENT, machine_mask ( db, two << shift ), static_cast < uint8_t > ( total ), 0, false, 0, left < 32 ? regs.limit [ left ] : 0 );
 
 		return;
 
@@ -542,7 +547,7 @@ void analysis::machine_add ( const database& db, machine_regs& regs, uint32_t to
 
 	if ( second && left_form == reg_shape::ENTRY ) {
 
-		shaped ( regs, to, reg_shape::OFFSET, regs.table [ left ], regs.shift [ left ], regs.width [ left ], ( regs.signs >> left ) & 1, machine_mask ( db, two << shift ), regs.limit [ left ] );
+		machine_shaped ( regs, to, reg_shape::OFFSET, regs.table [ left ], regs.shift [ left ], regs.width [ left ], ( regs.signs >> left ) & 1, machine_mask ( db, two << shift ), regs.limit [ left ] );
 
 		return;
 
@@ -567,7 +572,7 @@ void analysis::machine_load ( const database& db, machine_regs& regs, uint32_t t
 			out.target = table;
 			out.type = ref::READ;
 			out.referenced = true;
-			shaped ( regs, to, reg_shape::ENTRY, table, 0, static_cast < uint8_t > ( width ), sign, 0, regs.limit [ base ] );
+			machine_shaped ( regs, to, reg_shape::ENTRY, table, 0, static_cast < uint8_t > ( width ), sign, 0, regs.limit [ base ] );
 
 		} else
 			machine_clear ( regs, to );
@@ -702,7 +707,7 @@ void analysis::machine_entry ( const database& db, machine_regs& regs, uint64_t 
 
 	}
 
-	uint32_t pointer = db.cpu == isa::RISCV ? 3 : ( db.cpu == isa::MIPS ? 28 : 32 );
+	uint32_t pointer = db.cpu == isa::RISCV ? 3 : ( db.cpu == isa::MIPS ? 28 : ( db.cpu == isa::PPC ? ( db.xlen == 64 ? 2 : 13 ) : 32 ) );
 
 	if ( db.gp && pointer < 32 ) {
 
@@ -713,6 +718,9 @@ void analysis::machine_entry ( const database& db, machine_regs& regs, uint64_t 
 
 	if ( function && db.cpu == isa::MIPS )
 		machine_set ( regs, 25, start, true );
+
+	if ( function && db.cpu == isa::PPC && db.xlen == 64 )
+		machine_set ( regs, 12, start, true );
 
 }
 
@@ -732,6 +740,10 @@ void analysis::machine_apply ( const database& db, machine_regs& regs, const mac
 
 		case isa::MIPS:
 			mips_apply ( db, regs, ins, out );
+			break;
+
+		case isa::PPC:
+			ppc_apply ( db, regs, ins, out );
 			break;
 
 		default:
@@ -754,6 +766,9 @@ uint32_t analysis::machine_passed ( const database& db ) {
 		case isa::MIPS:
 			return 0xF0u;
 
+		case isa::PPC:
+			return 0x7F8u;
+
 		default:
 			return 0;
 
@@ -773,6 +788,9 @@ uint32_t analysis::machine_clobbered ( const database& db ) {
 
 		case isa::MIPS:
 			return 0x8300FFFEu;
+
+		case isa::PPC:
+			return 0x1FF9u;
 
 		default:
 			return 0;
@@ -838,7 +856,7 @@ bool analysis::machine_claim ( worker& w, uint64_t at, bool thumb, uint8_t it, m
 
 	code_map& map = db.maps [ static_cast < size_t > ( index ) ];
 	uint64_t offset = at - map.start;
-	uint64_t unit = db.cpu == isa::MIPS || ( db.cpu == isa::ARM32 && !thumb ) ? 4 : 2;
+	uint64_t unit = db.cpu == isa::MIPS || db.cpu == isa::PPC || ( db.cpu == isa::ARM32 && !thumb ) ? 4 : 2;
 
 	if ( ( at & ( unit - 1 ) ) || offset >= map.decodable || atomic_test ( map.covered, offset ) )
 		return false;
@@ -1325,6 +1343,9 @@ analysis::word_kind analysis::machine_classify ( const database& db, const uint8
 		case isa::MIPS:
 			return mips_classify ( db, bytes, room );
 
+		case isa::PPC:
+			return ppc_classify ( db, bytes, room );
+
 		default:
 			return word_kind::OTHER;
 
@@ -1346,7 +1367,7 @@ bool analysis::machine_boundary ( const engine& e, const code_map& map, uint64_t
 
 	for ( uint64_t back = 2; back <= 8; back *= 2 ) {
 
-		if ( offset < back || ( db.cpu == isa::MIPS && back == 2 ) )
+		if ( offset < back || ( ( db.cpu == isa::MIPS || db.cpu == isa::PPC ) && back == 2 ) )
 			continue;
 
 		word_kind kind = machine_classify ( db, bytes - back, static_cast < size_t > ( back ), back == 2 );
@@ -1385,7 +1406,7 @@ void analysis::machine_prologues ( engine& e, base::list < uint64_t >& out ) {
 
 			uint64_t gap_end = db.uncovered_end ( map.start + offset, map.start + map.decodable ) - map.start;
 			bool thumb = machine_mode ( db, map.start + offset );
-			uint64_t unit = db.cpu == isa::MIPS || ( db.cpu == isa::ARM32 && !thumb ) ? 4 : 2;
+			uint64_t unit = db.cpu == isa::MIPS || db.cpu == isa::PPC || ( db.cpu == isa::ARM32 && !thumb ) ? 4 : 2;
 			bool fresh = true;
 			bool later = false;
 
@@ -1656,6 +1677,9 @@ bool analysis::machine_replay ( const database& db, uint64_t address, machine_re
 }
 
 bool analysis::machine_effect_at ( const database& db, uint64_t address, machine_ins& ins, machine_effect& fx ) {
+
+	if ( db.bytecode ( ) )
+		return bytecode_effect ( db, address, ins, fx );
 
 	machine_regs regs;
 

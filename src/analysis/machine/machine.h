@@ -4,6 +4,9 @@
 #include "arm32/instruction/instruction.h"
 #include "riscv/instruction/instruction.h"
 #include "mips/instruction/instruction.h"
+#include "ppc/instruction/instruction.h"
+#include "dalvik/instruction/instruction.h"
+#include "wasm/instruction/instruction.h"
 
 namespace analysis {
 
@@ -12,6 +15,9 @@ namespace analysis {
 		arm32::instruction as_arm;
 		riscv::instruction as_risc;
 		mips::instruction as_mips;
+		ppc::instruction as_ppc;
+		dalvik::instruction as_dalvik;
+		wasm::instruction as_wasm;
 
 		machine_body ( ) : as_arm ( ) { }
 
@@ -22,7 +28,7 @@ namespace analysis {
 		isa cpu = isa::X86;
 		uint64_t address = 0;
 		uint64_t target = 0;
-		uint8_t length = 0;
+		uint32_t length = 0;
 		uint8_t it = 0;
 		x86::flow control = x86::flow::NONE;
 		bool direct = false;
@@ -124,6 +130,35 @@ namespace analysis {
 		bool thumb = false;
 
 	};
+
+	template < typename kind >
+	x86::flow machine_converted ( kind value ) {
+
+		switch ( value ) {
+
+			case kind::JUMP:
+				return x86::flow::JUMP;
+
+			case kind::BRANCH:
+				return x86::flow::BRANCH;
+
+			case kind::CALL:
+				return x86::flow::CALL;
+
+			case kind::RETURN:
+				return x86::flow::RETURN;
+
+			case kind::STOP:
+				return x86::flow::STOP;
+
+			default:
+				return x86::flow::NONE;
+
+		}
+
+	}
+
+	void machine_shaped ( machine_regs& regs, uint32_t to, reg_shape form, uint64_t table, uint8_t shift, uint8_t width, bool sign, uint64_t anchor, uint16_t limit );
 
 	uint64_t machine_mask ( const database& db, uint64_t value );
 
