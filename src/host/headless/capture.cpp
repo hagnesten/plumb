@@ -427,6 +427,7 @@ bool host::decompile_mode ( ) {
 
 	platform::report_crashes ( argument ( L"--crash" ) );
 	app->persist = false;
+	app->settings_frozen = true;
 	app->analysis_sync = true;
 	x86::prepare ( );
 

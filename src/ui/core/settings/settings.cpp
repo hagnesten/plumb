@@ -646,6 +646,7 @@ void ui::app::save_settings ( ) {
 	}
 	put_line ( out, "autosave", autosave ? L"1" : L"0" );
 	put_line ( out, "opcode_bytes", show_bytes ? L"1" : L"0" );
+	value.clear ( );
 	value.number ( static_cast < int64_t > ( dock_size [ 0 ] ) ).add ( L',' ).number ( static_cast < int64_t > ( dock_size [ 1 ] ) ).add ( L',' ).number ( static_cast < int64_t > ( dock_size [ 2 ] ) );
 	put_line ( out, "dock_sizes", value.text ( ) );
 	value.clear ( );

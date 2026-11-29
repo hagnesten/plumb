@@ -110,6 +110,7 @@ bool host::capture_mode ( ) {
 
 	app->fixed_step = true;
 	app->persist = false;
+	app->settings_frozen = true;
 
 	if ( !app->setup ( gpu, nullptr ) )
 		return true;
