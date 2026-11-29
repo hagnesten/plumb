@@ -1,4 +1,5 @@
 #include "analysis/runtime_names/runtime_names.h"
+#include "analysis/linux_runtime/linux_runtime.h"
 
 const analysis::runtime_entry analysis::runtime_table [ ] = {
 	{ 0x00037BD641C601A0ull, L"std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> >::_Tidy_deallocate" },
@@ -6044,6 +6045,6 @@ const wchar_t* analysis::runtime_name ( uint64_t key ) {
 
 	}
 
-	return nullptr;
+	return linux_runtime_name ( key );
 
 }
