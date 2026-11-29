@@ -392,4 +392,6 @@ namespace decompiler {
 
 	extern bool raw_selectors;
 
+	extern bool returned_tests;
+
 }

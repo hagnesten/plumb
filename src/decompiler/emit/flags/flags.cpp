@@ -314,3 +314,5 @@ bool decompiler::typed_slot_calls = true;
 bool decompiler::typed_slot_args = true;
 
 bool decompiler::raw_selectors = true;
+
+bool decompiler::returned_tests = true;
