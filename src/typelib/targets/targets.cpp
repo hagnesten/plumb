@@ -1,0 +1,308 @@
+#include "typelib/targets/targets.h"
+
+const char* const typelib::target_names [ static_cast < int32_t > ( target_kind::COUNT ) ] = {
+	"windows-x86", "windows-x64", "linux-x64", "linux-arm64"
+};
+
+const char typelib::windows_common_defines [ ] =
+	"#define _WIN32 1\n"
+	"#define _MSC_VER 1944\n"
+	"#define _MSC_FULL_VER 194435207\n"
+	"#define _MSC_BUILD 0\n"
+	"#define _MSC_EXTENSIONS 1\n"
+	"#define _MSVC_TRADITIONAL 0\n"
+	"#define _INTEGRAL_MAX_BITS 64\n"
+	"#define _MT 1\n"
+	"#define __STDC_HOSTED__ 1\n";
+
+const char typelib::windows_x64_defines [ ] =
+	"#define _WIN64 1\n"
+	"#define _M_AMD64 100\n"
+	"#define _M_X64 100\n";
+
+const char typelib::windows_x86_defines [ ] =
+	"#define _M_IX86 600\n"
+	"#define _M_IX86_FP 2\n";
+
+const char typelib::linux_common_defines [ ] =
+	"#define __linux__ 1\n"
+	"#define __linux 1\n"
+	"#define __gnu_linux__ 1\n"
+	"#define __unix__ 1\n"
+	"#define __unix 1\n"
+	"#define __ELF__ 1\n"
+	"#define __GNUC__ 15\n"
+	"#define __GNUC_MINOR__ 2\n"
+	"#define __GNUC_PATCHLEVEL__ 0\n"
+	"#define __GNUC_STDC_INLINE__ 1\n"
+	"#define __NO_INLINE__ 1\n"
+	"#define __VERSION__ \"15.2.0\"\n"
+	"#define __STDC__ 1\n"
+	"#define __STDC_VERSION__ 201710L\n"
+	"#define __STDC_HOSTED__ 1\n"
+	"#define __STDC_UTF_16__ 1\n"
+	"#define __STDC_UTF_32__ 1\n"
+	"#define __STDC_IEC_559__ 1\n"
+	"#define __STDC_IEC_559_COMPLEX__ 1\n"
+	"#define __STDC_ISO_10646__ 201706L\n"
+	"#define _STDC_PREDEF_H 1\n"
+	"#define __LP64__ 1\n"
+	"#define _LP64 1\n"
+	"#define __CHAR_BIT__ 8\n"
+	"#define __BIGGEST_ALIGNMENT__ 16\n"
+	"#define __ORDER_LITTLE_ENDIAN__ 1234\n"
+	"#define __ORDER_BIG_ENDIAN__ 4321\n"
+	"#define __ORDER_PDP_ENDIAN__ 3412\n"
+	"#define __BYTE_ORDER__ __ORDER_LITTLE_ENDIAN__\n"
+	"#define __FLOAT_WORD_ORDER__ __ORDER_LITTLE_ENDIAN__\n"
+	"#define __SIZEOF_INT__ 4\n"
+	"#define __SIZEOF_LONG__ 8\n"
+	"#define __SIZEOF_LONG_LONG__ 8\n"
+	"#define __SIZEOF_SHORT__ 2\n"
+	"#define __SIZEOF_POINTER__ 8\n"
+	"#define __SIZEOF_FLOAT__ 4\n"
+	"#define __SIZEOF_DOUBLE__ 8\n"
+	"#define __SIZEOF_LONG_DOUBLE__ 16\n"
+	"#define __SIZEOF_SIZE_T__ 8\n"
+	"#define __SIZEOF_WCHAR_T__ 4\n"
+	"#define __SIZEOF_WINT_T__ 4\n"
+	"#define __SIZEOF_PTRDIFF_T__ 8\n"
+	"#define __SIZEOF_INT128__ 16\n"
+	"#define __SIZE_TYPE__ long unsigned int\n"
+	"#define __PTRDIFF_TYPE__ long int\n"
+	"#define __WINT_TYPE__ unsigned int\n"
+	"#define __INTMAX_TYPE__ long int\n"
+	"#define __UINTMAX_TYPE__ long unsigned int\n"
+	"#define __CHAR8_TYPE__ unsigned char\n"
+	"#define __CHAR16_TYPE__ short unsigned int\n"
+	"#define __CHAR32_TYPE__ unsigned int\n"
+	"#define __INT8_TYPE__ signed char\n"
+	"#define __INT16_TYPE__ short int\n"
+	"#define __INT32_TYPE__ int\n"
+	"#define __INT64_TYPE__ long int\n"
+	"#define __UINT8_TYPE__ unsigned char\n"
+	"#define __UINT16_TYPE__ short unsigned int\n"
+	"#define __UINT32_TYPE__ unsigned int\n"
+	"#define __UINT64_TYPE__ long unsigned int\n"
+	"#define __INTPTR_TYPE__ long int\n"
+	"#define __UINTPTR_TYPE__ long unsigned int\n"
+	"#define __SCHAR_MAX__ 0x7f\n"
+	"#define __SHRT_MAX__ 0x7fff\n"
+	"#define __INT_MAX__ 0x7fffffff\n"
+	"#define __LONG_MAX__ 0x7fffffffffffffffL\n"
+	"#define __LONG_LONG_MAX__ 0x7fffffffffffffffLL\n"
+	"#define __INTMAX_MAX__ 0x7fffffffffffffffL\n"
+	"#define __UINTMAX_MAX__ 0xffffffffffffffffUL\n"
+	"#define __SIZE_MAX__ 0xffffffffffffffffUL\n"
+	"#define __PTRDIFF_MAX__ 0x7fffffffffffffffL\n"
+	"#define __INTPTR_MAX__ 0x7fffffffffffffffL\n"
+	"#define __UINTPTR_MAX__ 0xffffffffffffffffUL\n"
+	"#define __WINT_MAX__ 0xffffffffU\n"
+	"#define __WINT_MIN__ 0U\n"
+	"#define __INT8_MAX__ 0x7f\n"
+	"#define __INT16_MAX__ 0x7fff\n"
+	"#define __INT32_MAX__ 0x7fffffff\n"
+	"#define __INT64_MAX__ 0x7fffffffffffffffL\n"
+	"#define __UINT8_MAX__ 0xff\n"
+	"#define __UINT16_MAX__ 0xffff\n"
+	"#define __UINT32_MAX__ 0xffffffffU\n"
+	"#define __UINT64_MAX__ 0xffffffffffffffffUL\n"
+	"#define __INT8_C(c) c\n"
+	"#define __INT16_C(c) c\n"
+	"#define __INT32_C(c) c\n"
+	"#define __INT64_C(c) c ## L\n"
+	"#define __UINT8_C(c) c\n"
+	"#define __UINT16_C(c) c\n"
+	"#define __UINT32_C(c) c ## U\n"
+	"#define __UINT64_C(c) c ## UL\n"
+	"#define __INTMAX_C(c) c ## L\n"
+	"#define __UINTMAX_C(c) c ## UL\n"
+	"#define __INT_WIDTH__ 32\n"
+	"#define __LONG_WIDTH__ 64\n"
+	"#define __SCHAR_WIDTH__ 8\n"
+	"#define __SHRT_WIDTH__ 16\n"
+	"#define __PTRDIFF_WIDTH__ 64\n"
+	"#define __SIZE_WIDTH__ 64\n"
+	"#define __WCHAR_WIDTH__ 32\n"
+	"#define __WINT_WIDTH__ 32\n"
+	"#define __INTMAX_WIDTH__ 64\n"
+	"#define __INTPTR_WIDTH__ 64\n"
+	"#define __REGISTER_PREFIX__\n"
+	"#define __USER_LABEL_PREFIX__\n"
+	"#define __GCC_IEC_559 2\n"
+	"#define __GCC_IEC_559_COMPLEX 2\n"
+	"#define __GCC_HAVE_DWARF2_CFI_ASM 1\n"
+	"#define __PRAGMA_REDEFINE_EXTNAME 1\n"
+	"#define __FINITE_MATH_ONLY__ 0\n"
+	"#define __GXX_ABI_VERSION 1020\n"
+	"#define __DECIMAL_DIG__ 21\n"
+	"#define __FLT_EVAL_METHOD__ 0\n"
+	"#define __FLT_RADIX__ 2\n";
+
+const char typelib::linux_x64_defines [ ] =
+	"#define __x86_64__ 1\n"
+	"#define __x86_64 1\n"
+	"#define __amd64__ 1\n"
+	"#define __amd64 1\n"
+	"#define __k8 1\n"
+	"#define __k8__ 1\n"
+	"#define __code_model_small__ 1\n"
+	"#define __MMX__ 1\n"
+	"#define __SSE__ 1\n"
+	"#define __SSE2__ 1\n"
+	"#define __FXSR__ 1\n"
+	"#define __SSE_MATH__ 1\n"
+	"#define __SSE2_MATH__ 1\n"
+	"#define __SIZEOF_FLOAT80__ 16\n"
+	"#define __SIZEOF_FLOAT128__ 16\n"
+	"#define __WCHAR_TYPE__ int\n"
+	"#define __WCHAR_MAX__ 0x7fffffff\n"
+	"#define __WCHAR_MIN__ (-__WCHAR_MAX__ - 1)\n";
+
+const char typelib::linux_arm64_defines [ ] =
+	"#define __aarch64__ 1\n"
+	"#define __AARCH64EL__ 1\n"
+	"#define __ARM_64BIT_STATE 1\n"
+	"#define __ARM_ARCH 8\n"
+	"#define __ARM_ARCH_ISA_A64 1\n"
+	"#define __ARM_PCS_AAPCS64 1\n"
+	"#define __ARM_SIZEOF_WCHAR_T 4\n"
+	"#define __ARM_SIZEOF_MINIMAL_ENUM 4\n"
+	"#define __ARM_FP 14\n"
+	"#define __CHAR_UNSIGNED__ 1\n"
+	"#define __WCHAR_TYPE__ unsigned int\n"
+	"#define __WCHAR_MAX__ 0xffffffffU\n"
+	"#define __WCHAR_MIN__ 0U\n";
+
+typelib::target_info typelib::target_details ( target_kind kind ) {
+
+	target_info out;
+
+	out.kind = kind;
+
+	switch ( kind ) {
+
+		case target_kind::WINDOWS_X86:
+
+			out.msvc = true;
+			out.pointer_size = 4;
+			out.long_size = 4;
+			out.long_double_size = 8;
+			out.long_double_align = 8;
+			out.wchar_size = 2;
+			out.wchar_signed = false;
+			out.char_signed = true;
+			out.va_list_size = 4;
+			out.va_list_align = 4;
+			break;
+
+		case target_kind::LINUX_X64:
+
+			out.msvc = false;
+			out.pointer_size = 8;
+			out.long_size = 8;
+			out.long_double_size = 16;
+			out.long_double_align = 16;
+			out.wchar_size = 4;
+			out.wchar_signed = true;
+			out.char_signed = true;
+			out.va_list_size = 24;
+			out.va_list_align = 8;
+			break;
+
+		case target_kind::LINUX_ARM64:
+
+			out.msvc = false;
+			out.pointer_size = 8;
+			out.long_size = 8;
+			out.long_double_size = 16;
+			out.long_double_align = 16;
+			out.wchar_size = 4;
+			out.wchar_signed = false;
+			out.char_signed = false;
+			out.va_list_size = 32;
+			out.va_list_align = 8;
+			break;
+
+		default:
+
+			out.msvc = true;
+			out.pointer_size = 8;
+			out.long_size = 4;
+			out.long_double_size = 8;
+			out.long_double_align = 8;
+			out.wchar_size = 2;
+			out.wchar_signed = false;
+			out.char_signed = true;
+			out.va_list_size = 8;
+			out.va_list_align = 8;
+			break;
+
+	}
+
+	return out;
+
+}
+
+void typelib::predefined_text ( target_kind kind, base::list < char >& out ) {
+
+	auto put = [ & ] ( const char* text ) {
+
+		for ( ; *text; text++ )
+			out.push ( *text );
+
+	};
+
+	switch ( kind ) {
+
+		case target_kind::WINDOWS_X86:
+
+			put ( windows_common_defines );
+			put ( windows_x86_defines );
+			break;
+
+		case target_kind::LINUX_X64:
+
+			put ( linux_common_defines );
+			put ( linux_x64_defines );
+			break;
+
+		case target_kind::LINUX_ARM64:
+
+			put ( linux_common_defines );
+			put ( linux_arm64_defines );
+			break;
+
+		default:
+
+			put ( windows_common_defines );
+			put ( windows_x64_defines );
+			break;
+
+	}
+
+}
+
+bool typelib::target_named ( const char* text, target_kind& out ) {
+
+	for ( int32_t i = 0; i < static_cast < int32_t > ( target_kind::COUNT ); i++ ) {
+
+		const char* name = target_names [ i ];
+		int32_t k = 0;
+
+		while ( name [ k ] && name [ k ] == text [ k ] )
+			k++;
+
+		if ( !name [ k ] && !text [ k ] ) {
+
+			out = static_cast < target_kind > ( i );
+
+			return true;
+
+		}
+
+	}
+
+	return false;
+
+}
