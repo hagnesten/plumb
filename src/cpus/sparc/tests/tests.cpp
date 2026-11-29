@@ -31,10 +31,11 @@ const int32_t cpus::sparc::text_case_count = sizeof ( text_cases ) / sizeof ( te
 const isa::text_case cpus::sparc::wide_cases [ ] = {
 	{ "93 2A 30 20", L"sllx %o0, 0x20, %o1" },
 	{ "D0 5A 20 08", L"ldx [%o0+0x8], %o0" },
-	{ "02 C2 00 04", L"brz %o0, 0x1010" },
-	{ "10 68 00 04", L"ba%pt %xcc, 0x1010" },
+	{ "02 C2 00 04", L"brz,pn %o0, 0x1010" },
+	{ "10 68 00 04", L"ba,pt %xcc, 0x1010" },
 	{ "81 CF E0 08", L"return %i7+0x8" },
-	{ "91 D0 20 6D", L"ta %icc, 0x6d" },
+	{ "91 D0 20 6D", L"ta 0x6d" },
+	{ "91 D0 30 6D", L"ta %xcc, 0x6d" },
 };
 
 const int32_t cpus::sparc::wide_case_count = sizeof ( wide_cases ) / sizeof ( wide_cases [ 0 ] );
