@@ -286,6 +286,8 @@ namespace decompiler {
 
 		void merge_conditions ( );
 
+		bool guarded_deref ( int32_t first, int32_t second ) const;
+
 		void sink_into_tests ( );
 
 		void infer_signs ( );

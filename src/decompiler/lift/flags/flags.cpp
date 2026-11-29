@@ -195,3 +195,4 @@ bool decompiler::slot_rax_jumps = true;
 bool decompiler::register_addresses = true;
 bool decompiler::role_arguments = true;
 bool decompiler::truncated_param_copies = true;
+bool decompiler::crowded_merges = true;

@@ -99,6 +99,56 @@ bool decompiler::tests_directly ( const builder& b, int32_t e, int64_t v ) {
 	}
 
 }
+bool decompiler::builder::guarded_deref ( int32_t first, int32_t second ) const {
+
+	if ( first < 0 || second < 0 )
+		return false;
+
+	const expr* test = &exprs [ static_cast < size_t > ( first ) ];
+
+	if ( ( test->kind == op::NE || test->kind == op::EQ ) && test->b >= 0 && exprs [ static_cast < size_t > ( test->b ) ].kind == op::CONST && exprs [ static_cast < size_t > ( test->b ) ].value == 0 && test->a >= 0 )
+		test = &exprs [ static_cast < size_t > ( test->a ) ];
+	else if ( test->kind == op::LNOT && test->a >= 0 )
+		test = &exprs [ static_cast < size_t > ( test->a ) ];
+
+	if ( test->kind != op::VAR || test->size != 8 )
+		return false;
+
+	int64_t v = test->value;
+	bool found = false;
+
+	auto walk = [ & ] ( auto& self, int32_t e, int32_t depth ) -> void {
+
+		if ( e < 0 || depth > 32 || found )
+			return;
+
+		const expr& node = exprs [ static_cast < size_t > ( e ) ];
+
+		if ( node.kind == op::LOAD && node.a >= 0 ) {
+
+			const expr& where = exprs [ static_cast < size_t > ( node.a ) ];
+
+			if ( ( where.kind == op::VAR && where.value == v ) || ( where.kind == op::ADD && where.a >= 0 && exprs [ static_cast < size_t > ( where.a ) ].kind == op::VAR && exprs [ static_cast < size_t > ( where.a ) ].value == v ) ) {
+
+				found = true;
+
+				return;
+
+			}
+
+		}
+
+		self ( self, node.a, depth + 1 );
+		self ( self, node.b, depth + 1 );
+
+	};
+
+	walk ( walk, second, 0 );
+
+	return found;
+
+}
+
 void decompiler::builder::merge_conditions ( ) {
 
 	sink_into_tests ( );
@@ -318,6 +368,53 @@ void decompiler::builder::merge_conditions ( ) {
 				}
 
 				int32_t shared = side == 0 ? head.taken : head.other;
+
+				if ( crowded_merges && shared >= 0 && shared < total && ( !empty ( shared ) || ( code [ static_cast < size_t > ( shared ) ].end == term::RETURN && code [ static_cast < size_t > ( shared ) ].returned >= 0 ) ) && guarded_deref ( head.condition, next.condition ) ) {
+
+					int32_t rest = next.taken == shared ? next.other : ( next.other == shared ? next.taken : -1 );
+					bool reaches = false;
+
+					if ( rest >= 0 && rest < total ) {
+
+						base::list < uint8_t > seen;
+						base::list < int32_t > queue;
+
+						seen.fill ( static_cast < size_t > ( total ), 0 );
+						queue.push ( rest );
+						seen [ static_cast < size_t > ( rest ) ] = 1;
+
+						for ( int32_t q = 0; q < queue.count ( ) && !reaches; q++ ) {
+
+							const block_code& at = code [ static_cast < size_t > ( queue [ static_cast < size_t > ( q ) ] ) ];
+							int32_t next_blocks [ 2 ] = { at.taken, at.other };
+
+							for ( int32_t n : next_blocks ) {
+
+								if ( n < 0 || n >= total || seen [ static_cast < size_t > ( n ) ] || n == a )
+									continue;
+
+								if ( n == shared ) {
+
+									reaches = true;
+
+									break;
+
+								}
+
+								seen [ static_cast < size_t > ( n ) ] = 1;
+								queue.push ( n );
+
+							}
+
+						}
+
+					}
+
+					if ( reaches )
+						continue;
+
+				}
+
 				int32_t condition = -1;
 				int32_t taken = -1;
 				int32_t other = -1;
