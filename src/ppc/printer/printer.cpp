@@ -109,6 +109,14 @@ void ppc::put_operand ( text_line& out, const instruction& ins, const operand& i
 			put_register ( out, L"cr", item.reg );
 			break;
 
+		case kind::ACC:
+			put_register ( out, L"acc", item.reg );
+			break;
+
+		case kind::VSPAIR:
+			put_register ( out, L"vsp", item.reg );
+			break;
+
 		case kind::CRB:
 			put_condition_bit ( out, item.reg );
 			break;

@@ -1,4 +1,5 @@
 #include "analysis/ppc/ppc.h"
+#include "base/strings/strings.h"
 
 int64_t analysis::ppc_extend ( uint64_t value, int32_t width ) {
 
@@ -39,7 +40,7 @@ uint32_t analysis::ppc_written ( const ppc::instruction& p ) {
 	if ( !p.count || p.operands [ 0 ].type != ppc::kind::REG )
 		return 32;
 
-	if ( ( n [ 0 ] == 's' && n [ 1 ] == 't' ) || ( n [ 0 ] == 'c' && n [ 1 ] == 'm' && n [ 2 ] == 'p' ) || ( n [ 0 ] == 't' && ( n [ 1 ] == 'w' || n [ 1 ] == 'd' ) ) || ( n [ 0 ] == 'm' && n [ 1 ] == 't' ) || ( n [ 0 ] == 'd' && n [ 1 ] == 'c' ) || ( n [ 0 ] == 'i' && n [ 1 ] == 'c' ) )
+	if ( ( n [ 0 ] == 'p' && n [ 1 ] == 's' && n [ 2 ] == 't' ) || ( n [ 0 ] == 'h' && n [ 1 ] == 'a' ) || ( n [ 0 ] == 'd' && n [ 1 ] == 's' ) || ( n [ 0 ] == 's' && n [ 1 ] == 't' ) || ( n [ 0 ] == 'c' && n [ 1 ] == 'm' && n [ 2 ] == 'p' ) || ( n [ 0 ] == 't' && ( n [ 1 ] == 'w' || n [ 1 ] == 'd' ) ) || ( n [ 0 ] == 'm' && n [ 1 ] == 't' ) || ( n [ 0 ] == 'd' && n [ 1 ] == 'c' ) || ( n [ 0 ] == 'i' && n [ 1 ] == 'c' ) )
 		return 32;
 
 	return p.operands [ 0 ].reg;
@@ -50,6 +51,10 @@ uint64_t analysis::ppc_entry ( const database& db, uint64_t target ) {
 
 	uint64_t first = 0;
 	uint64_t second = 0;
+	int32_t index = db.file && db.xlen == 64 ? db.file->section_at ( target ) : -1;
+
+	if ( index >= 0 && base::same_text ( db.file->sections [ static_cast < size_t > ( index ) ].name, L".opd" ) && machine_word ( db, target, 8, first ) && db.map_of ( first ) >= 0 )
+		return first;
 
 	if ( db.xlen != 64 || target < 8 || !machine_word ( db, target - 8, 4, first ) || !machine_word ( db, target - 4, 4, second ) )
 		return target;
@@ -242,8 +247,14 @@ bool analysis::ppc_memory ( const database& db, machine_regs& regs, const machin
 
 	} else if ( store )
 		machine_store ( db, regs, rt, ra, offset, width, out );
-	else
+	else {
+
 		machine_load ( db, regs, rt, ra, offset, width, sign, out );
+
+		if ( known && width == 32 && db.xlen == 32 && !out.valued && !update )
+			ppc_constant ( db, regs, rt, machine_mask ( db, base + static_cast < uint64_t > ( offset ) ) );
+
+	}
 
 	if ( update && ra ) {
 
@@ -549,11 +560,11 @@ bool analysis::ppc_fixed ( const database& db, machine_regs& regs, const machine
 		case 339: {
 
 			uint32_t spr = ( ( code >> 16 ) & 31 ) | ( ( ( code >> 11 ) & 31 ) << 5 );
-			machine_ins prior;
+			uint64_t link = 0;
 
-			if ( spr == 8 && ins.address >= 4 && machine_decode ( db, ins.address - 4, prior ) && prior.control == x86::flow::CALL && prior.direct && prior.target == ins.address ) {
+			if ( spr == 8 && ppc_link_value ( db, ins.address, link ) ) {
 
-				machine_set ( regs, rt, machine_mask ( db, ins.address ), true );
+				machine_set ( regs, rt, machine_mask ( db, link ), true );
 				machine_point ( regs, rt, true );
 
 			} else
@@ -595,6 +606,9 @@ void analysis::ppc_apply ( const database& db, machine_regs& regs, const machine
 	int64_t immediate = ppc_extend ( code & 0xFFFF, 16 );
 	uint64_t low = code & 0xFFFF;
 	uint64_t value = 0;
+
+	if ( ppc_prefixed ( db, regs, ins, out ) )
+		return;
 
 	if ( ppc_memory ( db, regs, ins, out ) )
 		return;
@@ -769,5 +783,314 @@ analysis::word_kind analysis::ppc_classify ( const database& db, const uint8_t* 
 		return word_kind::OPEN;
 
 	return word_kind::OTHER;
+
+}
+
+void analysis::ppc_tables ( database& db, const loader::binary& file ) {
+
+	for ( const loader::section& item : file.sections ) {
+
+		bool table = base::same_text ( item.name, L".toc" ) || base::same_text ( item.name, L".got2" ) || base::same_text ( item.name, L".got" );
+		uint64_t size = base::max ( item.size, item.raw );
+
+		if ( !table || !size )
+			continue;
+
+		if ( !db.got_high ) {
+
+			db.got_low = item.address;
+			db.got_high = item.address + size;
+
+			continue;
+
+		}
+
+		uint64_t low = base::min ( db.got_low, item.address );
+		uint64_t high = base::max ( db.got_high, item.address + size );
+
+		if ( high - low <= 0x100000 ) {
+
+			db.got_low = low;
+			db.got_high = high;
+
+		}
+
+	}
+
+}
+
+void analysis::ppc_absolute ( const database& db, machine_regs& regs, uint32_t to, uint64_t address, uint32_t width, bool sign, machine_effect& out ) {
+
+	address = machine_mask ( db, address );
+	out.target = address;
+	out.type = ref::READ;
+	out.referenced = true;
+	machine_clear ( regs, to );
+
+	if ( to >= 32 || ( ( regs.pinned >> to ) & 1 ) )
+		return;
+
+	uint64_t value = 0;
+
+	if ( width >= 32 && db.got_high && address >= db.got_low && address < db.got_high && machine_word ( db, address, width / 8, value ) && value ) {
+
+		if ( width == 32 && sign )
+			value = static_cast < uint64_t > ( static_cast < int64_t > ( static_cast < int32_t > ( value ) ) );
+
+		machine_set ( regs, to, machine_mask ( db, value ), true );
+		machine_point ( regs, to, true );
+		out.valued = true;
+		out.value = regs.value [ to ];
+
+	}
+
+	regs.holds |= 1u << to;
+	regs.loaded [ to ] = address;
+
+}
+
+int64_t analysis::ppc_displacement ( const ppc::instruction& p ) {
+
+	uint64_t raw = ( static_cast < uint64_t > ( p.prefix & 0x3FFFF ) << 16 ) | ( p.code & 0xFFFF );
+
+	return ppc_extend ( raw, 34 );
+
+}
+
+bool analysis::ppc_prefixed ( const database& db, machine_regs& regs, const machine_ins& ins, machine_effect& out ) {
+
+	const ppc::instruction& p = ins.body.as_ppc;
+
+	if ( p.length != 8 )
+		return false;
+
+	uint32_t type = ( p.prefix >> 24 ) & 3;
+	uint32_t opcode = p.code >> 26;
+	uint32_t rt = ( p.code >> 21 ) & 31;
+	uint32_t ra = ( p.code >> 16 ) & 31;
+	int64_t offset = ppc_displacement ( p );
+	uint64_t base = 0;
+	bool known = true;
+
+	if ( type & 1 )
+		return true;
+
+	if ( p.relative )
+		base = ins.address;
+	else if ( ra )
+		known = machine_known ( regs, ra, base );
+
+	uint64_t address = machine_mask ( db, base + static_cast < uint64_t > ( offset ) );
+
+	if ( type == 2 && opcode == 14 ) {
+
+		if ( known ) {
+
+			machine_set ( regs, rt, address, true );
+			machine_point ( regs, rt, p.relative || machine_pointer ( regs, ra ) );
+			machine_produced ( db, regs, rt, out );
+
+		} else
+			machine_clear ( regs, rt );
+
+		return true;
+
+	}
+
+	uint32_t width = 0;
+	bool sign = false;
+	bool store = false;
+	bool general = false;
+
+	if ( type == 2 ) {
+
+		switch ( opcode ) {
+
+			case 32: width = 32; general = true; break;
+			case 34: width = 8; general = true; break;
+			case 40: width = 16; general = true; break;
+			case 42: width = 16; sign = true; general = true; break;
+			case 36: width = 32; store = true; break;
+			case 38: width = 8; store = true; break;
+			case 44: width = 16; store = true; break;
+			case 48: width = 32; break;
+			case 50: width = 64; break;
+			case 52: width = 32; store = true; break;
+			case 54: width = 64; store = true; break;
+			default: return true;
+
+		}
+
+	} else {
+
+		switch ( opcode ) {
+
+			case 41: width = 32; sign = true; general = true; break;
+			case 57: width = 64; general = true; break;
+			case 56: width = 128; break;
+			case 61: width = 64; store = true; break;
+			case 60: width = 128; store = true; break;
+			case 42: case 43: case 50: case 51: case 58: width = 128; break;
+			case 46: case 47: case 54: case 55: case 62: width = 128; store = true; break;
+			default: return true;
+
+		}
+
+	}
+
+	if ( !known ) {
+
+		if ( general || ( opcode == 56 && !store ) )
+			machine_clear ( regs, rt );
+
+		if ( opcode == 56 && !store )
+			machine_clear ( regs, rt + 1 );
+
+		return true;
+
+	}
+
+	if ( store ) {
+
+		uint64_t value = 0;
+
+		if ( width >= 32 && width <= 64 && opcode != 52 && opcode != 54 && machine_pointer ( regs, rt ) && machine_known ( regs, rt, value ) && value ) {
+
+			out.storing = true;
+			out.stored = value;
+
+		}
+
+		out.target = address;
+		out.type = ref::WRITE;
+		out.referenced = true;
+
+		return true;
+
+	}
+
+	if ( general ) {
+
+		ppc_absolute ( db, regs, rt, address, width, sign, out );
+
+		return true;
+
+	}
+
+	out.target = address;
+	out.type = ref::READ;
+	out.referenced = true;
+
+	if ( opcode == 56 ) {
+
+		machine_clear ( regs, rt );
+		machine_clear ( regs, rt + 1 );
+
+	}
+
+	return true;
+
+}
+
+int32_t analysis::ppc_stub_import ( const engine& e, uint64_t start ) {
+
+	const database& db = *e.db;
+	uint64_t candidates [ 2 ] = { 0, 0 };
+
+	for ( const loader::section& item : e.file->sections ) {
+
+		if ( base::same_text ( item.name, L".got" ) )
+			candidates [ 0 ] = item.address;
+		else if ( base::same_text ( item.name, L".got2" ) )
+			candidates [ 1 ] = item.address + 0x8000;
+
+	}
+
+	for ( uint64_t pointer : candidates ) {
+
+		if ( !pointer )
+			continue;
+
+		machine_regs regs;
+		uint64_t at = start;
+
+		machine_entry ( db, regs, start, true );
+		machine_set ( regs, 30, pointer, true );
+		machine_point ( regs, 30, true );
+
+		for ( int32_t k = 0; k < 6; k++ ) {
+
+			machine_ins ins;
+			machine_effect fx;
+
+			if ( !machine_decode ( db, at, ins ) )
+				break;
+
+			machine_apply ( db, regs, ins, fx );
+
+			if ( ins.control == x86::flow::JUMP && !ins.direct ) {
+
+				int32_t import = fx.slotted ? slot_import ( e, fx.slot ) : -1;
+
+				if ( import >= 0 )
+					return import;
+
+				break;
+
+			}
+
+			if ( ins.control != x86::flow::NONE )
+				break;
+
+			at = ins.next ( );
+
+		}
+
+	}
+
+	return -1;
+
+}
+
+void analysis::ppc_constant ( const database& db, machine_regs& regs, uint32_t to, uint64_t address ) {
+
+	uint64_t value = 0;
+	int32_t index = db.file ? db.file->section_at ( address ) : -1;
+
+	if ( index < 0 || to >= 32 || ( ( regs.pinned >> to ) & 1 ) )
+		return;
+
+	const loader::section& item = db.file->sections [ static_cast < size_t > ( index ) ];
+
+	if ( item.write || !item.execute || !machine_word ( db, address, 4, value ) )
+		return;
+
+	machine_set ( regs, to, value, true );
+
+}
+
+bool analysis::ppc_link_value ( const database& db, uint64_t address, uint64_t& value ) {
+
+	machine_ins prior;
+
+	if ( address < 4 || !machine_decode ( db, address - 4, prior ) || prior.control != x86::flow::CALL || !prior.direct )
+		return false;
+
+	if ( prior.target == address ) {
+
+		value = address;
+
+		return true;
+
+	}
+
+	uint64_t word = 0;
+
+	if ( !machine_word ( db, prior.target, 4, word ) || word != 0x4E800021u )
+		return false;
+
+	value = prior.target + 4;
+
+	return true;
 
 }

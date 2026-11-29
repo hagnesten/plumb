@@ -18,6 +18,8 @@ namespace ppc {
 		MEM,
 		LABEL,
 		NAME,
+		ACC,
+		VSPAIR,
 
 	};
 
@@ -58,13 +60,15 @@ namespace ppc {
 
 		uint64_t address = 0;
 		uint32_t code = 0;
+		uint32_t prefix = 0;
 		char name [ 16 ] = { };
 		uint8_t length = 4;
 		uint8_t count = 0;
 		flow control = flow::NONE;
 		bool conditional = false;
 		bool wide = false;
-		operand operands [ 5 ];
+		bool relative = false;
+		operand operands [ 6 ];
 
 		bool valid ( ) const {
 
@@ -74,7 +78,7 @@ namespace ppc {
 
 		uint64_t next ( ) const {
 
-			return address + 4;
+			return address + length;
 
 		}
 

@@ -1,0 +1,38 @@
+#include "ppc/matrix/matrix.h"
+
+const ppc::form ppc::matrix_forms [ ] = {
+	{ 0xFC7FFFFFull, 0x7C000162ull, "xxmfacc", { acc_23w3 } },
+	{ 0xFC7FFFFFull, 0x7C010162ull, "xxmtacc", { acc_23w3 } },
+	{ 0xFC7FFFFFull, 0x7C030162ull, "xxsetaccz", { acc_23w3 } },
+	{ 0xFC6107F9ull, 0xEC0001D8ull, "xvf64ger", { acc_23w3, vsp_17w4_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6107F9ull, 0xEC0007D0ull, "xvf64gernn", { acc_23w3, vsp_17w4_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6107F9ull, 0xEC0003D0ull, "xvf64gernp", { acc_23w3, vsp_17w4_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6107F9ull, 0xEC0005D0ull, "xvf64gerpn", { acc_23w3, vsp_17w4_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6107F9ull, 0xEC0001D0ull, "xvf64gerpp", { acc_23w3, vsp_17w4_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000198ull, "xvbf16ger2", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000790ull, "xvbf16ger2nn", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000390ull, "xvbf16ger2np", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000590ull, "xvbf16ger2pn", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000190ull, "xvbf16ger2pp", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000098ull, "xvf16ger2", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000690ull, "xvf16ger2nn", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000290ull, "xvf16ger2np", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000490ull, "xvf16ger2pn", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000090ull, "xvf16ger2pp", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC0000D8ull, "xvf32ger", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC0006D0ull, "xvf32gernn", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC0002D0ull, "xvf32gernp", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC0004D0ull, "xvf32gerpn", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC0000D0ull, "xvf32gerpp", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000258ull, "xvi16ger2", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000358ull, "xvi16ger2pp", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000158ull, "xvi16ger2s", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000150ull, "xvi16ger2spp", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000118ull, "xvi4ger8", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000110ull, "xvi4ger8pp", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000018ull, "xvi8ger4", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000010ull, "xvi8ger4pp", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+	{ 0xFC6007F9ull, 0xEC000318ull, "xvi8ger4spp", { acc_23w3, vsr_16w5_2w1, vsr_11w5_1w1 } },
+};
+
+const int32_t ppc::matrix_form_count = sizeof ( matrix_forms ) / sizeof ( matrix_forms [ 0 ] );

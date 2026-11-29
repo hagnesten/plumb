@@ -1,5 +1,7 @@
 #include "ppc/decoder/decoder.h"
 #include "ppc/vector/vector.h"
+#include "ppc/forms/forms.h"
+#include "ppc/prefixed/prefixed.h"
 
 const char* const ppc::trap_names [ 32 ] = {
 	nullptr, "lgt", "llt", nullptr, "eq", "lge", "lle", nullptr,
@@ -201,6 +203,15 @@ const ppc::entry ppc::extended_entries [ ] = {
 
 const int32_t ppc::extended_count = sizeof ( extended_entries ) / sizeof ( extended_entries [ 0 ] );
 
+uint32_t ppc::read_word ( const uint8_t* bytes, bool big ) {
+
+	if ( big )
+		return ( static_cast < uint32_t > ( bytes [ 0 ] ) << 24 ) | ( static_cast < uint32_t > ( bytes [ 1 ] ) << 16 ) | ( static_cast < uint32_t > ( bytes [ 2 ] ) << 8 ) | bytes [ 3 ];
+
+	return static_cast < uint32_t > ( bytes [ 0 ] ) | ( static_cast < uint32_t > ( bytes [ 1 ] ) << 8 ) | ( static_cast < uint32_t > ( bytes [ 2 ] ) << 16 ) | ( static_cast < uint32_t > ( bytes [ 3 ] ) << 24 );
+
+}
+
 uint32_t ppc::bits ( uint32_t code, int32_t low, int32_t width ) {
 
 	return ( code >> low ) & ( ( 1u << width ) - 1 );
@@ -242,7 +253,7 @@ void ppc::append_name ( instruction& out, const char* text ) {
 
 ppc::operand& ppc::add ( instruction& out, kind type ) {
 
-	operand& item = out.operands [ out.count < 5 ? out.count++ : 4 ];
+	operand& item = out.operands [ out.count < 6 ? out.count++ : 5 ];
 
 	item = operand ( );
 	item.type = type;
@@ -568,11 +579,33 @@ bool ppc::decode ( const uint8_t* bytes, size_t size, uint64_t address, instruct
 	if ( !bytes || size < 4 )
 		return false;
 
-	uint32_t code = mode.big ? ( static_cast < uint32_t > ( bytes [ 0 ] ) << 24 ) | ( static_cast < uint32_t > ( bytes [ 1 ] ) << 16 ) | ( static_cast < uint32_t > ( bytes [ 2 ] ) << 8 ) | bytes [ 3 ] : static_cast < uint32_t > ( bytes [ 0 ] ) | ( static_cast < uint32_t > ( bytes [ 1 ] ) << 8 ) | ( static_cast < uint32_t > ( bytes [ 2 ] ) << 16 ) | ( static_cast < uint32_t > ( bytes [ 3 ] ) << 24 );
+	uint32_t code = read_word ( bytes, mode.big );
 
 	out.code = code;
 
+	if ( ( code >> 26 ) == 1 ) {
+
+		if ( size >= 8 && prefixed ( code, read_word ( bytes + 4, mode.big ), out ) )
+			return true;
+
+		out = instruction ( );
+		out.address = address;
+		out.code = code;
+		out.wide = mode.wide;
+
+		return false;
+
+	}
+
 	if ( !primary ( code, out ) ) {
+
+		out = instruction ( );
+		out.address = address;
+		out.code = code;
+		out.wide = mode.wide;
+
+		if ( match_forms ( code, out ) )
+			return true;
 
 		out = instruction ( );
 		out.address = address;
@@ -1664,6 +1697,9 @@ bool ppc::fixed ( uint32_t code, instruction& out ) {
 
 	if ( bits ( code, 1, 5 ) == 15 ) {
 
+		if ( code & 1 )
+			return false;
+
 		set_name ( out, "isel" );
 		add_shape ( out, code, "dzb" );
 		add_crb ( out, bits ( code, 6, 5 ) );
@@ -1851,7 +1887,7 @@ bool ppc::floating_extended ( uint32_t code, instruction& out ) {
 			return false;
 
 		set_name ( out, record ? "mtfsfi." : "mtfsfi" );
-		add_shape ( out, code, "k" );
+		add_imm ( out, bits ( code, 23, 3 ) );
 		add_imm ( out, bits ( code, 12, 4 ) );
 
 		if ( bits ( code, 16, 1 ) )

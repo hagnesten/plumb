@@ -55,6 +55,8 @@ namespace ppc {
 
 	const char* spr_name ( uint32_t number );
 
+	uint32_t read_word ( const uint8_t* bytes, bool big );
+
 	uint32_t bits ( uint32_t code, int32_t low, int32_t width );
 
 	int64_t sign_extend ( uint64_t value, int32_t width );
