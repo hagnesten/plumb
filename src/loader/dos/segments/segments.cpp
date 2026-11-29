@@ -1,4 +1,5 @@
 #include "loader/dos/segments/segments.h"
+#include "loader/dos/le/le.h"
 #include "base/strings/strings.h"
 
 void loader::real_paragraph ( binary& file, uint32_t paragraph ) {
@@ -184,5 +185,36 @@ void loader::real_start ( binary& file, format type, uint8_t bits ) {
 	file.code_bits = bits;
 	file.base = 0;
 	file.entry = 0;
+
+}
+
+int32_t loader::real_object_bits ( const binary& file, uint64_t linear ) {
+
+	if ( file.type != format::LE && file.type != format::LX )
+		return 0;
+
+	int32_t index = file.section_at ( linear );
+
+	if ( index <= 0 )
+		return 0;
+
+	uint32_t flags = file.sections [ static_cast < size_t > ( index ) ].flags;
+
+	if ( !( flags & le_section_object ) )
+		return 0;
+
+	return ( flags & le_object_big ) ? 32 : 16;
+
+}
+
+bool loader::real_wide ( const binary& file, uint64_t linear ) {
+
+	return file.code_bits == 16 && real_object_bits ( file, linear ) == 32;
+
+}
+
+bool loader::real_narrow ( const binary& file, uint64_t linear ) {
+
+	return file.code_bits != 16 && real_object_bits ( file, linear ) == 16;
 
 }

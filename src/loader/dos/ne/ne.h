@@ -52,6 +52,10 @@ namespace loader {
 		uint16_t offset = 0;
 		uint8_t flags = 0;
 		bool named = false;
+		bool moveable = false;
+		bool constant = false;
+		bool thunk = false;
+		base::text name;
 
 	};
 
@@ -64,9 +68,32 @@ namespace loader {
 
 	};
 
+	struct ne_counts {
+
+		int32_t applied = 0;
+		int32_t internal = 0;
+		int32_t imported = 0;
+		int32_t additive = 0;
+		int32_t os_total = 0;
+		int32_t os [ 7 ] = { };
+
+	};
+
 	constexpr uint32_t ne_first_paragraph = 0x1000;
 
+	extern const wchar_t* const ne_os_fixup_names [ ];
+
+	extern const int32_t ne_os_fixup_count;
+
 	const wchar_t* ne_target_name ( uint8_t target );
+
+	const wchar_t* ne_os_fixup_name ( uint16_t type );
+
+	void ne_os_fixup ( binary& file, const ne_segment& owner, uint16_t where, uint16_t type, ne_counts& counts );
+
+	void ne_exports ( binary& file, base::list < ne_entry >& entries, const base::list < ne_segment >& segments );
+
+	uint64_t ne_entry_address ( const ne_entry& item, const base::list < ne_segment >& segments );
 
 	bool ne_read ( const binary& file, ne_info& out );
 
@@ -80,11 +107,11 @@ namespace loader {
 
 	void ne_patch ( binary& file, uint64_t at, uint64_t limit, uint8_t source, uint32_t selector, uint32_t offset, bool additive );
 
-	int32_t ne_relocate ( binary& file, const base::list < ne_segment >& segments, const base::list < ne_entry >& entries, base::list < ne_import >& imports, uint32_t import_paragraph, bool apply );
+	int32_t ne_relocate ( binary& file, const base::list < ne_segment >& segments, const base::list < ne_entry >& entries, base::list < ne_import >& imports, uint32_t import_paragraph, bool apply, ne_counts& counts );
 
 	void ne_imports ( binary& file, const ne_info& info, base::list < ne_import >& imports, uint32_t paragraph );
 
-	void ne_notes ( binary& file, const ne_info& info, const base::text& module, const base::text& description, int32_t entries, int32_t applied );
+	void ne_notes ( binary& file, const ne_info& info, const base::text& module, const base::text& description, int32_t entries, const ne_counts& counts );
 
 	bool ne_parse ( binary& file );
 

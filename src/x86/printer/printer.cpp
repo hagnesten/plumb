@@ -293,8 +293,20 @@ void x86::put_memory ( const instruction& item, const operand& value, line& out,
 		if ( !any ) {
 
 			uint64_t absolute = static_cast < uint64_t > ( displacement );
+			uint64_t resolved = 0;
 
-			if ( !put_symbol ( out, names, absolute, false ) )
+			if ( ( item.prefixes & SIXTEEN ) && names && names->linear ( item, value, resolved ) ) {
+
+				if ( !put_symbol ( out, names, resolved, false ) ) {
+
+					wchar_t text [ 24 ];
+
+					hex_text ( absolute, text, ( flags & HEX_SUFFIX ) != 0 );
+					out.put ( text, token::ADDRESS, resolved );
+
+				}
+
+			} else if ( ( item.prefixes & SIXTEEN ) || !put_symbol ( out, names, absolute, false ) )
 				put_number ( out, absolute, flags, token::ADDRESS );
 
 		} else if ( displacement > 0x10000 && names && !rip ) {
@@ -599,6 +611,26 @@ void x86::format ( const instruction& item, printer& printer_out, symbolizer* na
 			case kind::PTR: {
 
 				out.put ( L"far ", token::SIZE );
+
+				if ( ( item.prefixes & SIXTEEN ) && names ) {
+
+					uint64_t raw = static_cast < uint64_t > ( value.value );
+					uint64_t resolved = ( ( raw >> 32 ) & 0xFFFF ) * 16 + ( raw & 0xFFFFFFFFull );
+
+					if ( put_symbol ( out, names, resolved, true ) )
+						break;
+
+					wchar_t text [ 24 ];
+
+					put_number ( out, raw >> 32, flags );
+					out.put ( L":", token::PUNCT );
+					hex_text ( raw & 0xFFFFFFFFull, text, ( flags & HEX_SUFFIX ) != 0 );
+					out.put ( text, token::ADDRESS, resolved );
+
+					break;
+
+				}
+
 				put_number ( out, static_cast < uint64_t > ( value.value ) >> 32, flags );
 				out.put ( L":", token::PUNCT );
 				put_number ( out, static_cast < uint64_t > ( value.value ) & 0xFFFFFFFFull, flags, token::ADDRESS );

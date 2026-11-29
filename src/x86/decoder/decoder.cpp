@@ -1680,6 +1680,12 @@ bool x86::decode ( const uint8_t* code, size_t available, uint64_t address, bool
 
 bool x86::decode ( const uint8_t* code, size_t available, uint64_t address, mode bits, instruction& out ) {
 
+	return decode ( code, available, address, bits, bits == mode::M16 ? address & ~0xFFFFull : 0, out );
+
+}
+
+bool x86::decode ( const uint8_t* code, size_t available, uint64_t address, mode bits, uint64_t segment_base, instruction& out ) {
+
 	bool long_mode = bits == mode::M64;
 	bool sixteen = bits == mode::M16;
 
@@ -2289,7 +2295,9 @@ bool x86::decode ( const uint8_t* code, size_t available, uint64_t address, mode
 
 		operand& item = out.operands [ i ];
 
-		if ( item.type == kind::REL )
+		if ( item.type == kind::REL && sixteen )
+			item.value = static_cast < int64_t > ( segment_base + ( ( address - segment_base + out.length + static_cast < uint64_t > ( item.value ) ) & ( item.size == 2 ? 0xFFFFull : 0xFFFFFFFFull ) ) );
+		else if ( item.type == kind::REL )
 			item.value = static_cast < int64_t > ( long_mode ? address + out.length + static_cast < uint64_t > ( item.value ) : static_cast < uint32_t > ( address + out.length + static_cast < uint64_t > ( item.value ) ) );
 
 		if ( item.type == kind::MEM && item.base == NONE && item.index == NONE && s.address_size == 4 )

@@ -29,6 +29,12 @@ namespace x86 {
 
 		}
 
+		virtual bool linear ( const instruction&, const operand&, uint64_t& ) {
+
+			return false;
+
+		}
+
 	};
 
 	struct printer {

@@ -1,5 +1,6 @@
 #include "loader/dos/ne/ne.h"
 #include "loader/dos/segments/segments.h"
+#include "loader/dos/resources/resources.h"
 #include "base/sort/sort.h"
 
 const wchar_t* loader::ne_target_name ( uint8_t target ) {
@@ -145,11 +146,14 @@ void loader::ne_read_entries ( const binary& file, const ne_info& info, base::li
 
 				item.segment = file.data [ at + 3 ];
 				item.offset = file.read16 ( at + 4 );
+				item.moveable = true;
+				item.thunk = file.data [ at + 1 ] == 0xCD && file.data [ at + 2 ] == 0x3F;
 
 			} else {
 
 				item.segment = type == 0xFE ? 0 : type;
 				item.offset = file.read16 ( at + 1 );
+				item.constant = type == 0xFE;
 
 			}
 
@@ -190,33 +194,104 @@ void loader::ne_read_names ( binary& file, uint64_t at, uint64_t end, base::list
 
 		for ( ne_entry& item : entries ) {
 
-			if ( item.ordinal != ordinal || !item.segment || item.segment > segments.count ( ) )
+			if ( item.ordinal != ordinal || item.named )
 				continue;
 
-			const ne_segment& owner = segments [ static_cast < size_t > ( item.segment - 1 ) ];
-			uint64_t address = static_cast < uint64_t > ( owner.paragraph ) * 16 + item.offset;
-			exported& made = file.exports.emplace ( );
-
-			made.name = name;
-			made.ordinal = ordinal;
-			made.address = address;
+			item.name = name;
 			item.named = true;
-
-			if ( !( owner.flags & 1 ) ) {
-
-				symbol& code = file.functions.emplace ( );
-
-				code.name = name;
-				code.address = address;
-				code.type = symbol_kind::EXPORT;
-
-			}
 
 			break;
 
 		}
 
 	}
+
+	( void ) segments;
+
+}
+
+uint64_t loader::ne_entry_address ( const ne_entry& item, const base::list < ne_segment >& segments ) {
+
+	if ( item.constant || !item.segment || item.segment > segments.count ( ) )
+		return 0;
+
+	return static_cast < uint64_t > ( segments [ static_cast < size_t > ( item.segment - 1 ) ].paragraph ) * 16 + item.offset;
+
+}
+
+void loader::ne_exports ( binary& file, base::list < ne_entry >& entries, const base::list < ne_segment >& segments ) {
+
+	for ( ne_entry& item : entries ) {
+
+		uint64_t address = ne_entry_address ( item, segments );
+		exported& made = file.exports.emplace ( );
+
+		if ( item.named )
+			made.name = item.name;
+		else {
+
+			base::writer label;
+
+			label.add ( L"Ordinal_" ).number ( item.ordinal );
+			made.name.set ( label.text ( ) );
+
+		}
+
+		made.ordinal = item.ordinal;
+		made.address = address;
+
+		if ( !address || ( segments [ static_cast < size_t > ( item.segment - 1 ) ].flags & 1 ) )
+			continue;
+
+		symbol& code = file.functions.emplace ( );
+
+		code.name = made.name;
+		code.address = address;
+		code.type = symbol_kind::EXPORT;
+
+	}
+
+}
+
+const wchar_t* const loader::ne_os_fixup_names [ ] = { L"", L"FIARQQ", L"FISRQQ", L"FICRQQ", L"FIERQQ", L"FIDRQQ", L"FIWRQQ" };
+
+const int32_t loader::ne_os_fixup_count = static_cast < int32_t > ( sizeof ( ne_os_fixup_names ) / sizeof ( ne_os_fixup_names [ 0 ] ) );
+
+const wchar_t* loader::ne_os_fixup_name ( uint16_t type ) {
+
+	if ( !type || type >= ne_os_fixup_count )
+		return nullptr;
+
+	return ne_os_fixup_names [ type ];
+
+}
+
+void loader::ne_os_fixup ( binary& file, const ne_segment& owner, uint16_t where, uint16_t type, ne_counts& counts ) {
+
+	const wchar_t* name = ne_os_fixup_name ( type );
+
+	counts.os_total++;
+	counts.os [ name ? type : 0 ]++;
+
+	base::writer label;
+	wchar_t place [ 16 ];
+	uint64_t address = static_cast < uint64_t > ( owner.paragraph ) * 16 + where;
+
+	label.add ( name ? name : L"OSFIXUP" );
+
+	if ( real_text ( file, address, place, 16 ) > 0 ) {
+
+		label.add ( L'_' );
+
+		for ( int32_t i = 0; place [ i ]; i++ )
+			label.add ( place [ i ] == L':' ? L'_' : place [ i ] );
+
+	}
+
+	symbol& mark = file.labels.emplace ( );
+
+	mark.name.set ( label.text ( ) );
+	mark.address = address;
 
 }
 
@@ -292,7 +367,7 @@ void loader::ne_patch ( binary& file, uint64_t at, uint64_t limit, uint8_t sourc
 
 }
 
-int32_t loader::ne_relocate ( binary& file, const base::list < ne_segment >& segments, const base::list < ne_entry >& entries, base::list < ne_import >& imports, uint32_t import_paragraph, bool apply ) {
+int32_t loader::ne_relocate ( binary& file, const base::list < ne_segment >& segments, const base::list < ne_entry >& entries, base::list < ne_import >& imports, uint32_t import_paragraph, bool apply, ne_counts& counts ) {
 
 	int32_t applied = 0;
 
@@ -357,6 +432,13 @@ int32_t loader::ne_relocate ( binary& file, const base::list < ne_segment >& seg
 
 				}
 
+			} else if ( target == 3 ) {
+
+				if ( apply )
+					ne_os_fixup ( file, owner, where, first, counts );
+
+				continue;
+
 			} else if ( target == 1 || target == 2 ) {
 
 				bool by_name = target == 2;
@@ -395,10 +477,18 @@ int32_t loader::ne_relocate ( binary& file, const base::list < ne_segment >& seg
 
 			uint64_t spot = owner.offset + where;
 
-			if ( additive ) {
+			if ( target == 0 )
+				counts.internal++;
+			else
+				counts.imported++;
 
-				ne_patch ( file, spot, limit, source, selector, offset, true );
+			if ( additive || source == 0 ) {
+
+				ne_patch ( file, spot, limit, source, selector, offset, additive );
 				applied++;
+
+				if ( additive )
+					counts.additive++;
 
 				continue;
 
@@ -411,7 +501,7 @@ int32_t loader::ne_relocate ( binary& file, const base::list < ne_segment >& seg
 				ne_patch ( file, spot, limit, source, selector, offset, false );
 				applied++;
 
-				if ( next == 0xFFFF || source == 0 )
+				if ( next == 0xFFFF || owner.offset + next == spot )
 					break;
 
 				spot = owner.offset + next;
@@ -421,6 +511,9 @@ int32_t loader::ne_relocate ( binary& file, const base::list < ne_segment >& seg
 		}
 
 	}
+
+	if ( apply )
+		counts.applied = applied;
 
 	return applied;
 
@@ -478,7 +571,7 @@ void loader::ne_imports ( binary& file, const ne_info& info, base::list < ne_imp
 
 }
 
-void loader::ne_notes ( binary& file, const ne_info& info, const base::text& module, const base::text& description, int32_t entries, int32_t applied ) {
+void loader::ne_notes ( binary& file, const ne_info& info, const base::text& module, const base::text& description, int32_t entries, const ne_counts& counts ) {
 
 	base::writer line;
 
@@ -497,8 +590,28 @@ void loader::ne_notes ( binary& file, const ne_info& info, const base::text& mod
 
 	real_note ( file, line );
 	line.clear ( );
-	line.add ( L"Segments " ).number ( info.segment_count ).add ( L" laid out from paragraph " ).hex ( ne_first_paragraph, 4 ).add ( L"h with each selector set to its paragraph, entries " ).number ( entries ).add ( L", imported modules " ).number ( info.module_count ).add ( L", relocations applied " ).number ( applied ).add ( L"." );
+	line.add ( L"Segments " ).number ( info.segment_count ).add ( L" laid out from paragraph " ).hex ( ne_first_paragraph, 4 ).add ( L"h with each selector set to its paragraph, entries " ).number ( entries ).add ( L", imported modules " ).number ( info.module_count ).add ( L", relocations applied " ).number ( counts.applied ).add ( L" (" ).number ( counts.internal ).add ( L" internal, " ).number ( counts.imported ).add ( L" imported, " ).number ( counts.additive ).add ( L" additive)." );
 	real_note ( file, line );
+
+	if ( counts.os_total ) {
+
+		line.clear ( );
+		line.add ( L"Floating-point fixups " ).number ( counts.os_total ).add ( L" left unpatched:" );
+
+		for ( int32_t i = 1; i < ne_os_fixup_count; i++ ) {
+
+			if ( counts.os [ i ] )
+				line.add ( L" " ).add ( ne_os_fixup_names [ i ] ).add ( L" " ).number ( counts.os [ i ] );
+
+		}
+
+		if ( counts.os [ 0 ] )
+			line.add ( L" unknown " ).number ( counts.os [ 0 ] );
+
+		line.add ( L"." );
+		real_note ( file, line );
+
+	}
 	line.clear ( );
 	line.add ( L"Automatic data segment " ).number ( info.auto_data ).add ( L", heap " ).grouped ( info.heap ).add ( L" bytes, stack " ).grouped ( info.stack ).add ( L" bytes, entry " ).number ( info.cs ).add ( L":" ).hex ( info.ip, 4 ).add ( L", stack " ).number ( info.ss ).add ( L":" ).hex ( info.sp, 4 ).add ( L"." );
 	real_note ( file, line );
@@ -560,17 +673,27 @@ bool loader::ne_parse ( binary& file ) {
 
 	}
 
-	ne_relocate ( file, segments, entries, imports, import_paragraph, false );
+	ne_counts counts;
+
+	ne_relocate ( file, segments, entries, imports, import_paragraph, false, counts );
 	ne_imports ( file, info, imports, import_paragraph );
+
+	uint32_t resource_paragraph = import_paragraph;
 
 	if ( imports.count ( ) ) {
 
 		real_paragraph ( file, import_paragraph );
 		real_section ( file, L"imports", -1, static_cast < uint64_t > ( import_paragraph ) * 16, static_cast < uint64_t > ( imports.count ( ) ) * 4, 0, 0, kind::EMPTY );
+		resource_paragraph += ( static_cast < uint32_t > ( imports.count ( ) ) * 4 + 15 ) >> 4;
 
 	}
 
-	int32_t applied = ne_relocate ( file, segments, entries, imports, import_paragraph, true );
+	ne_relocate ( file, segments, entries, imports, import_paragraph, true, counts );
+
+	base::list < ne_resource > resources;
+
+	ne_read_resources ( file, info, resources );
+	ne_map_resources ( file, resources, resource_paragraph );
 
 	if ( info.cs && info.cs <= segments.count ( ) ) {
 
@@ -584,22 +707,9 @@ bool loader::ne_parse ( binary& file ) {
 
 	}
 
-	for ( const ne_entry& item : entries ) {
-
-		if ( item.named || !item.segment || item.segment > segments.count ( ) || ( segments [ static_cast < size_t > ( item.segment - 1 ) ].flags & 1 ) )
-			continue;
-
-		symbol& code = file.functions.emplace ( );
-		base::writer name;
-
-		name.add ( L"Ordinal_" ).number ( item.ordinal );
-		code.name.set ( name.text ( ) );
-		code.address = static_cast < uint64_t > ( segments [ static_cast < size_t > ( item.segment - 1 ) ].paragraph ) * 16 + item.offset;
-		code.type = symbol_kind::EXPORT;
-
-	}
-
-	ne_notes ( file, info, module, description, entries.count ( ), applied );
+	ne_exports ( file, entries, segments );
+	ne_notes ( file, info, module, description, entries.count ( ), counts );
+	ne_resource_notes ( file, resources );
 
 	return true;
 

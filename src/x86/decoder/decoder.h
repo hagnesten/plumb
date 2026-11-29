@@ -18,6 +18,8 @@ namespace x86 {
 
 	bool decode ( const uint8_t* code, size_t available, uint64_t address, mode bits, instruction& out );
 
+	bool decode ( const uint8_t* code, size_t available, uint64_t address, mode bits, uint64_t segment_base, instruction& out );
+
 	void prepare ( );
 
 	extern volatile bool ready;

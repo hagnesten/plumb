@@ -22,4 +22,10 @@ namespace loader {
 
 	void real_start ( binary& file, format type, uint8_t bits );
 
+	int32_t real_object_bits ( const binary& file, uint64_t linear );
+
+	bool real_wide ( const binary& file, uint64_t linear );
+
+	bool real_narrow ( const binary& file, uint64_t linear );
+
 }
