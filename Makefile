@@ -24,6 +24,14 @@ SOURCES = \
 	src/arm32/tests/tests.cpp \
 	src/arm32/thumb/thumb.cpp \
 	src/arm32/vector/vector.cpp \
+	src/mips/decoder/decoder.cpp \
+	src/mips/instruction/instruction.cpp \
+	src/mips/printer/printer.cpp \
+	src/mips/tests/tests.cpp \
+	src/riscv/decoder/decoder.cpp \
+	src/riscv/instruction/instruction.cpp \
+	src/riscv/printer/printer.cpp \
+	src/riscv/tests/tests.cpp \
 	src/base/clock/clock.cpp \
 	src/base/files/files.cpp \
 	src/base/json/json.cpp \

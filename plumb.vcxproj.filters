@@ -58,6 +58,36 @@
     <Filter Include="src\arm32\vector">
       <UniqueIdentifier>{A1C3E5F7-1B2D-4E6F-8A9C-0D1E2F3A4B56}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\mips">
+      <UniqueIdentifier>{B2D4F6A8-2C3E-4F7A-9B0D-1E2F3A4B5C60}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\mips\decoder">
+      <UniqueIdentifier>{B2D4F6A8-2C3E-4F7A-9B0D-1E2F3A4B5C61}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\mips\instruction">
+      <UniqueIdentifier>{B2D4F6A8-2C3E-4F7A-9B0D-1E2F3A4B5C62}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\mips\printer">
+      <UniqueIdentifier>{B2D4F6A8-2C3E-4F7A-9B0D-1E2F3A4B5C63}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\mips\tests">
+      <UniqueIdentifier>{B2D4F6A8-2C3E-4F7A-9B0D-1E2F3A4B5C64}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\riscv">
+      <UniqueIdentifier>{C3E5A7B9-3D4F-4A8B-8C1E-2F3A4B5C6D70}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\riscv\decoder">
+      <UniqueIdentifier>{C3E5A7B9-3D4F-4A8B-8C1E-2F3A4B5C6D71}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\riscv\instruction">
+      <UniqueIdentifier>{C3E5A7B9-3D4F-4A8B-8C1E-2F3A4B5C6D72}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\riscv\printer">
+      <UniqueIdentifier>{C3E5A7B9-3D4F-4A8B-8C1E-2F3A4B5C6D73}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\riscv\tests">
+      <UniqueIdentifier>{C3E5A7B9-3D4F-4A8B-8C1E-2F3A4B5C6D74}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\arm64\decoder">
       <UniqueIdentifier>{C8E42F19-C471-4782-84F2-B8DAA0474934}</UniqueIdentifier>
     </Filter>
@@ -1065,6 +1095,30 @@
     <ClCompile Include="src\arm32\vector\vector.cpp">
       <Filter>src\arm32\vector</Filter>
     </ClCompile>
+    <ClCompile Include="src\mips\decoder\decoder.cpp">
+      <Filter>src\mips\decoder</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mips\instruction\instruction.cpp">
+      <Filter>src\mips\instruction</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mips\printer\printer.cpp">
+      <Filter>src\mips\printer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mips\tests\tests.cpp">
+      <Filter>src\mips\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\riscv\decoder\decoder.cpp">
+      <Filter>src\riscv\decoder</Filter>
+    </ClCompile>
+    <ClCompile Include="src\riscv\instruction\instruction.cpp">
+      <Filter>src\riscv\instruction</Filter>
+    </ClCompile>
+    <ClCompile Include="src\riscv\printer\printer.cpp">
+      <Filter>src\riscv\printer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\riscv\tests\tests.cpp">
+      <Filter>src\riscv\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\arm64\tests\tests.cpp">
       <Filter>src\arm64\tests</Filter>
     </ClCompile>
@@ -1855,6 +1909,30 @@
     </ClInclude>
     <ClInclude Include="src\arm32\vector\vector.h">
       <Filter>src\arm32\vector</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mips\decoder\decoder.h">
+      <Filter>src\mips\decoder</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mips\instruction\instruction.h">
+      <Filter>src\mips\instruction</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mips\printer\printer.h">
+      <Filter>src\mips\printer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mips\tests\tests.h">
+      <Filter>src\mips\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\riscv\decoder\decoder.h">
+      <Filter>src\riscv\decoder</Filter>
+    </ClInclude>
+    <ClInclude Include="src\riscv\instruction\instruction.h">
+      <Filter>src\riscv\instruction</Filter>
+    </ClInclude>
+    <ClInclude Include="src\riscv\printer\printer.h">
+      <Filter>src\riscv\printer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\riscv\tests\tests.h">
+      <Filter>src\riscv\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\arm64\tests\tests.h">
       <Filter>src\arm64\tests</Filter>
