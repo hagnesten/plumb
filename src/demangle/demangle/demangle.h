@@ -17,5 +17,6 @@ namespace demangle {
 	bool demangle ( const char* mangled, wchar_t* out, int32_t room );
 
 	bool short_name ( const char* mangled, wchar_t* out, int32_t room );
+	bool display_name ( const char* mangled, wchar_t* out, int32_t room );
 
 }

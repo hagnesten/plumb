@@ -1378,7 +1378,7 @@ bool ui::demangled_name ( const wchar_t* raw, wchar_t* out, int32_t room ) {
 
 	narrow [ i ] = 0;
 
-	return demangle::short_name ( narrow, out, room );
+	return demangle::display_name ( narrow, out, room );
 
 }
 

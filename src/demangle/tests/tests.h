@@ -8,6 +8,7 @@ namespace demangle {
 
 		TEST_FULL,
 		TEST_SHORT,
+		TEST_DISPLAY,
 		TEST_REJECT
 
 	};

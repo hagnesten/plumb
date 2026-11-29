@@ -498,7 +498,7 @@ void decompiler::short_symbol ( wchar_t* name ) {
 
 		narrow [ i ] = 0;
 
-		if ( !name [ i ] && demangle::short_name ( narrow, shorter, 200 ) )
+		if ( !name [ i ] && demangle::display_name ( narrow, shorter, 200 ) )
 			base::copy_text ( shorter, name, 200 );
 
 		return;

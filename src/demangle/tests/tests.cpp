@@ -227,6 +227,8 @@ namespace {
 		{ "?f@?A0x12345678@@YAXXZ", "void __cdecl `anonymous namespace'::f(void)", demangle::TEST_FULL },
 		{ "_ZNSt6vectorIiSaIiEE9push_backERKi", "std::vector<int, std::allocator<int>>::push_back", demangle::TEST_SHORT },
 		{ "_ZN3foo3barEv.cold", "foo::bar (.cold)", demangle::TEST_SHORT },
+		{ "_ZN4core3fmt5write17h0123456789abcdefE", "core::fmt::write", demangle::TEST_DISPLAY },
+		{ "_ZN4core3fmt5write17h0123456789abcdeZE", "core::fmt::write::h0123456789abcdeZ", demangle::TEST_DISPLAY },
 		{ "_ZTv0_n24_N2ns4left5cloneEv", "virtual thunk to ns::left::clone", demangle::TEST_SHORT },
 		{ "_ZZ7lambdasvE2tl", "lambdas()::tl", demangle::TEST_SHORT },
 		{ "_ZNK3Foo3getIiEET_v", "Foo::get<int>", demangle::TEST_SHORT },
@@ -411,6 +413,8 @@ int32_t demangle::self_test ( wchar_t* report, int32_t room ) {
 
 		if ( item.mode == TEST_SHORT )
 			produced = short_name ( item.mangled, got, 2048 );
+		else if ( item.mode == TEST_DISPLAY )
+			produced = display_name ( item.mangled, got, 2048 );
 		else
 			produced = demangle ( item.mangled, got, 2048 );
 
