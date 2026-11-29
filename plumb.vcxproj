@@ -161,6 +161,8 @@
     <ClCompile Include="src\demangle\itanium\parser\parser.cpp" />
     <ClCompile Include="src\demangle\itanium\printer\printer.cpp" />
     <ClCompile Include="src\demangle\microsoft\demangler\demangler.cpp" />
+    <ClCompile Include="src\demangle\rust\demangler\demangler.cpp" />
+    <ClCompile Include="src\demangle\rust\parser\parser.cpp" />
     <ClCompile Include="src\demangle\microsoft\parser\parser.cpp" />
     <ClCompile Include="src\demangle\microsoft\printer\printer.cpp" />
     <ClCompile Include="src\demangle\tests\tests.cpp" />
@@ -516,6 +518,8 @@
     <ClInclude Include="src\demangle\itanium\parser\parser.h" />
     <ClInclude Include="src\demangle\itanium\printer\printer.h" />
     <ClInclude Include="src\demangle\microsoft\demangler\demangler.h" />
+    <ClInclude Include="src\demangle\rust\demangler\demangler.h" />
+    <ClInclude Include="src\demangle\rust\parser\parser.h" />
     <ClInclude Include="src\demangle\microsoft\nodes\nodes.h" />
     <ClInclude Include="src\demangle\microsoft\parser\parser.h" />
     <ClInclude Include="src\demangle\microsoft\printer\printer.h" />

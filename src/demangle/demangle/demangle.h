@@ -8,7 +8,8 @@ namespace demangle {
 
 		none,
 		itanium,
-		microsoft
+		microsoft,
+		rust
 
 	};
 

@@ -1358,7 +1358,7 @@ void ui::app::set_user_text ( base::list < user_name >& list, uint64_t address, 
 
 bool ui::demangled_name ( const wchar_t* raw, wchar_t* out, int32_t room ) {
 
-	if ( !( raw [ 0 ] == L'?' || ( raw [ 0 ] == L'_' && raw [ 1 ] == L'Z' ) || ( raw [ 0 ] == L'_' && raw [ 1 ] == L'_' && raw [ 2 ] == L'Z' ) ) )
+	if ( !( raw [ 0 ] == L'?' || ( raw [ 0 ] == L'_' && ( raw [ 1 ] == L'Z' || raw [ 1 ] == L'R' ) ) || ( raw [ 0 ] == L'_' && raw [ 1 ] == L'_' && ( raw [ 2 ] == L'Z' || raw [ 2 ] == L'R' ) ) ) )
 		return false;
 
 	char narrow [ 2048 ];

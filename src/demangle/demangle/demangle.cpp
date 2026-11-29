@@ -1,6 +1,7 @@
 #include "demangle/demangle/demangle.h"
 #include "demangle/itanium/demangler/demangler.h"
 #include "demangle/microsoft/demangler/demangler.h"
+#include "demangle/rust/demangler/demangler.h"
 
 demangle::scheme demangle::detect ( const char* mangled ) {
 
@@ -9,6 +10,9 @@ demangle::scheme demangle::detect ( const char* mangled ) {
 
 	if ( microsoft::is_mangled ( mangled ) )
 		return scheme::microsoft;
+
+	if ( rust::is_mangled ( mangled ) )
+		return scheme::rust;
 
 	if ( itanium::is_mangled ( mangled ) )
 		return scheme::itanium;
@@ -27,6 +31,9 @@ bool demangle::demangle ( const char* mangled, wchar_t* out, int32_t room ) {
 		case scheme::itanium:
 			return itanium::demangle ( mangled, out, room );
 
+		case scheme::rust:
+			return rust::demangle ( mangled, out, room );
+
 		default:
 			return false;
 
@@ -43,6 +50,9 @@ bool demangle::short_name ( const char* mangled, wchar_t* out, int32_t room ) {
 
 		case scheme::itanium:
 			return itanium::short_name ( mangled, out, room );
+
+		case scheme::rust:
+			return rust::short_name ( mangled, out, room );
 
 		default:
 			return false;

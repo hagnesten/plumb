@@ -433,6 +433,15 @@
     <Filter Include="src\demangle\microsoft\printer">
       <UniqueIdentifier>{3F19F6C4-E36D-4BCE-8001-B5AF46FFDF95}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\demangle\rust">
+      <UniqueIdentifier>{4E2B7C91-3A6D-4F58-9C17-B8D2E5A60F13}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\rust\demangler">
+      <UniqueIdentifier>{A7D35F28-61C4-4B9E-8E02-5F1C93B4D7A6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\rust\parser">
+      <UniqueIdentifier>{C19E84B3-7F2A-4D65-B3C8-2A6E0D9F5B41}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\demangle\tests">
       <UniqueIdentifier>{BEA9EE20-991F-4EF4-96E2-C8B029003801}</UniqueIdentifier>
     </Filter>
@@ -1383,6 +1392,12 @@
     <ClCompile Include="src\demangle\microsoft\demangler\demangler.cpp">
       <Filter>src\demangle\microsoft\demangler</Filter>
     </ClCompile>
+    <ClCompile Include="src\demangle\rust\demangler\demangler.cpp">
+      <Filter>src\demangle\rust\demangler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\demangle\rust\parser\parser.cpp">
+      <Filter>src\demangle\rust\parser</Filter>
+    </ClCompile>
     <ClCompile Include="src\demangle\microsoft\parser\parser.cpp">
       <Filter>src\demangle\microsoft\parser</Filter>
     </ClCompile>
@@ -2248,6 +2263,12 @@
     </ClInclude>
     <ClInclude Include="src\demangle\microsoft\demangler\demangler.h">
       <Filter>src\demangle\microsoft\demangler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\rust\demangler\demangler.h">
+      <Filter>src\demangle\rust\demangler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\rust\parser\parser.h">
+      <Filter>src\demangle\rust\parser</Filter>
     </ClInclude>
     <ClInclude Include="src\demangle\microsoft\nodes\nodes.h">
       <Filter>src\demangle\microsoft\nodes</Filter>

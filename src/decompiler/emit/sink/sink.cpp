@@ -481,7 +481,7 @@ void decompiler::sink::finish ( ) {
 
 void decompiler::short_symbol ( wchar_t* name ) {
 
-	if ( name [ 0 ] == L'_' && ( name [ 1 ] == L'Z' || ( name [ 1 ] == L'_' && name [ 2 ] == L'Z' ) ) ) {
+	if ( name [ 0 ] == L'_' && ( name [ 1 ] == L'Z' || name [ 1 ] == L'R' || ( name [ 1 ] == L'_' && ( name [ 2 ] == L'Z' || name [ 2 ] == L'R' ) ) ) ) {
 
 		char narrow [ 200 ];
 		wchar_t shorter [ 200 ];
