@@ -943,6 +943,12 @@ namespace ui {
 
 		int32_t import_names ( const wchar_t* path );
 
+		int32_t import_idc ( const wchar_t* text, const wchar_t* path );
+
+		int32_t import_ghidra ( const wchar_t* text, const wchar_t* path );
+
+		bool import_note ( base::list < user_name >& list, uint64_t address, const wchar_t* text );
+
 		void load_debug_info ( );
 
 		const wchar_t* debug_prototype ( uint64_t function ) const;

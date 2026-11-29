@@ -165,7 +165,7 @@ void ui::app::draw_prompt ( ) {
 	else if ( prompt_action == command::VIEW_MEMORY )
 		title = L"Go to memory address";
 	else if ( prompt_action == command::IMPORT_NAMES )
-		title = L"Import names from a .map file or nm output";
+		title = L"Import names from a .map file, nm output, an IDA .idc script or a Ghidra XML export";
 	else if ( prompt_action == command::COMPARE_FILE )
 		title = L"Compare with another build";
 	else if ( prompt_action == command::RUN_SCRIPT )

@@ -107,7 +107,7 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Fitting and Gauge: live memory, structures and scanner", L"Ctrl+5" },
 	{ L"Export names for IDA (.idc)", L"" },
 	{ L"Export names for Ghidra (.py)", L"" },
-	{ L"Import names from a map file", L"" },
+	{ L"Import names from a map file, IDA or Ghidra", L"" },
 	{ L"Export structures as a C header", L"" }
 };
 
