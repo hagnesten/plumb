@@ -11,6 +11,8 @@ namespace decompiler {
 
 	bool named_pointer ( const wchar_t* type );
 
+	bool named_param ( const wchar_t* type );
+
 	void infer_call_types ( builder& b, base::list < base::text >& out );
 
 	void forward_param_types ( builder& b, base::list < base::text >& out );

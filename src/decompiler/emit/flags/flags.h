@@ -400,4 +400,6 @@ namespace decompiler {
 
 	extern bool derived_named_results;
 
+	extern bool derived_named_params;
+
 }

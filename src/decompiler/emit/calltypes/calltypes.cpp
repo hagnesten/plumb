@@ -86,6 +86,21 @@ bool decompiler::named_pointer ( const wchar_t* type ) {
 
 }
 
+bool decompiler::named_param ( const wchar_t* type ) {
+
+	static const wchar_t* const named [ ] = { L"FILE *", L"const WCHAR *", L"WCHAR *", L"LPCWSTR", L"LPWSTR" };
+
+	for ( const wchar_t* item : named ) {
+
+		if ( base::same_text ( item, type ) )
+			return true;
+
+	}
+
+	return false;
+
+}
+
 void decompiler::infer_call_types ( builder& b, base::list < base::text >& out ) {
 
 	out.clear ( );
@@ -185,7 +200,7 @@ void decompiler::infer_call_types ( builder& b, base::list < base::text >& out )
 
 			const expr& passed = b.exprs [ static_cast < size_t > ( index ) ];
 
-			if ( cached_derived && ( passed.kind != op::VAR || b.vars [ static_cast < size_t > ( passed.value ) ].kind != var_kind::PARAMETER || !( base::same_text ( shape->types [ i ], L"unsigned __int64" ) || base::same_text ( shape->types [ i ], L"unsigned int" ) || base::same_text ( shape->types [ i ], L"unsigned __int16" ) || base::same_text ( shape->types [ i ], L"unsigned __int8" ) ) ) )
+			if ( cached_derived && ( passed.kind != op::VAR || b.vars [ static_cast < size_t > ( passed.value ) ].kind != var_kind::PARAMETER || !( base::same_text ( shape->types [ i ], L"unsigned __int64" ) || base::same_text ( shape->types [ i ], L"unsigned int" ) || base::same_text ( shape->types [ i ], L"unsigned __int16" ) || base::same_text ( shape->types [ i ], L"unsigned __int8" ) || ( derived_named_params && named_param ( shape->types [ i ] ) ) ) ) )
 				continue;
 
 			if ( passed.kind == op::VAR ) {
