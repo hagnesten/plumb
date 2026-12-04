@@ -56,6 +56,13 @@ SOURCES = \
 	src/typelib/checks/checks.cpp \
 	src/typelib/cases/cases.cpp \
 	src/typelib/tests/tests.cpp \
+	src/gauge/value/value.cpp \
+	src/gauge/source/source.cpp \
+	src/gauge/scan/scan.cpp \
+	src/gauge/pointers/pointers.cpp \
+	src/gauge/watch/watch.cpp \
+	src/gauge/live/live.cpp \
+	src/gauge/tests/tests.cpp \
 	src/loader/dex/dex.cpp \
 	src/loader/dexdebug/dexdebug.cpp \
 	src/loader/dexvalues/dexvalues.cpp \

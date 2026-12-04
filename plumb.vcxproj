@@ -101,6 +101,15 @@
     <ClCompile Include="src\typelib\checks\checks.cpp" />
     <ClCompile Include="src\typelib\cases\cases.cpp" />
     <ClCompile Include="src\typelib\tests\tests.cpp" />
+    <ClCompile Include="src\gauge\value\value.cpp" />
+    <ClCompile Include="src\gauge\source\source.cpp" />
+    <ClCompile Include="src\gauge\scan\scan.cpp" />
+    <ClCompile Include="src\gauge\pointers\pointers.cpp" />
+    <ClCompile Include="src\gauge\watch\watch.cpp" />
+    <ClCompile Include="src\gauge\live\live.cpp" />
+    <ClCompile Include="src\gauge\tests\tests.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="src\loader\dex\dex.cpp" />
     <ClCompile Include="src\loader\dexdebug\dexdebug.cpp" />
     <ClCompile Include="src\loader\dexvalues\dexvalues.cpp" />
@@ -792,6 +801,13 @@
     <ClInclude Include="src\typelib\checks\checks.h" />
     <ClInclude Include="src\typelib\cases\cases.h" />
     <ClInclude Include="src\typelib\tests\tests.h" />
+    <ClInclude Include="src\gauge\value\value.h" />
+    <ClInclude Include="src\gauge\source\source.h" />
+    <ClInclude Include="src\gauge\scan\scan.h" />
+    <ClInclude Include="src\gauge\pointers\pointers.h" />
+    <ClInclude Include="src\gauge\watch\watch.h" />
+    <ClInclude Include="src\gauge\live\live.h" />
+    <ClInclude Include="src\gauge\tests\tests.h" />
     <ClInclude Include="src\loader\dex\dex.h" />
     <ClInclude Include="src\loader\dexdebug\dexdebug.h" />
     <ClInclude Include="src\loader\dexvalues\dexvalues.h" />

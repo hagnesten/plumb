@@ -142,6 +142,30 @@
     <Filter Include="src\typelib\tests">
       <UniqueIdentifier>{C4CFF848-0463-40BB-8F78-3C1E41BE0A6B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gauge">
+      <UniqueIdentifier>{E87ED402-7AAF-4771-B07B-26457DEE1302}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gauge\value">
+      <UniqueIdentifier>{DD04C092-2525-44A6-B67D-0EEDA4D1E4FB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gauge\source">
+      <UniqueIdentifier>{1EE805C3-0020-4417-9BAD-8E64E546188E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gauge\scan">
+      <UniqueIdentifier>{872C1E2D-03AA-4446-8784-E5A19AED287E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gauge\pointers">
+      <UniqueIdentifier>{FF6E316B-BA2A-454E-962F-FB98BA5AC55D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gauge\watch">
+      <UniqueIdentifier>{14C7937D-45C6-46EA-A4F0-5E6E85BCFC7C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gauge\live">
+      <UniqueIdentifier>{A59D6DDD-51A5-4C82-9D96-B63C76DB9093}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gauge\tests">
+      <UniqueIdentifier>{0C5B7E8A-4F21-4D6B-9A3E-2B8D61F07C14}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\dex">
       <UniqueIdentifier>{EC808D54-1543-4A18-8DF8-2A6C71BEFFE2}</UniqueIdentifier>
     </Filter>
@@ -2337,6 +2361,27 @@
     <ClCompile Include="src\typelib\tests\tests.cpp">
       <Filter>src\typelib\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\gauge\value\value.cpp">
+      <Filter>src\gauge\value</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gauge\source\source.cpp">
+      <Filter>src\gauge\source</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gauge\scan\scan.cpp">
+      <Filter>src\gauge\scan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gauge\pointers\pointers.cpp">
+      <Filter>src\gauge\pointers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gauge\watch\watch.cpp">
+      <Filter>src\gauge\watch</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gauge\live\live.cpp">
+      <Filter>src\gauge\live</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gauge\tests\tests.cpp">
+      <Filter>src\gauge\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\dex\dex.cpp">
       <Filter>src\loader\dex</Filter>
     </ClCompile>
@@ -4150,6 +4195,27 @@
     </ClInclude>
     <ClInclude Include="src\typelib\tests\tests.h">
       <Filter>src\typelib\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gauge\value\value.h">
+      <Filter>src\gauge\value</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gauge\source\source.h">
+      <Filter>src\gauge\source</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gauge\scan\scan.h">
+      <Filter>src\gauge\scan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gauge\pointers\pointers.h">
+      <Filter>src\gauge\pointers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gauge\watch\watch.h">
+      <Filter>src\gauge\watch</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gauge\live\live.h">
+      <Filter>src\gauge\live</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gauge\tests\tests.h">
+      <Filter>src\gauge\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\dex\dex.h">
       <Filter>src\loader\dex</Filter>
