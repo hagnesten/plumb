@@ -15,9 +15,11 @@
     <plumb_triple Condition="'$(plumb_os)'=='linux' And '$(plumb_arch)'=='arm64'">aarch64-linux-gnu</plumb_triple>
     <plumb_emulation Condition="'$(plumb_arch)'=='x64'">elf_x86_64</plumb_emulation>
     <plumb_emulation Condition="'$(plumb_arch)'=='arm64'">aarch64linux</plumb_emulation>
-    <plumb_optimize>-O2</plumb_optimize>
+    <plumb_optimize>-Os</plumb_optimize>
     <plumb_optimize Condition="'$(plumb_flavor)'=='debug'">-O1 -g -DPLUMB_DEBUG</plumb_optimize>
-    <plumb_flags>--target=$(plumb_triple) -std=c++20 $(plumb_optimize) -ffreestanding -fno-exceptions -fno-rtti -fshort-wchar -fno-stack-protector -fno-threadsafe-statics -fno-math-errno -ffast-math -fno-pic -Wno-unused-parameter -Wno-missing-braces "-I$(plumb_root)src"</plumb_flags>
+    <plumb_strip>-s</plumb_strip>
+    <plumb_strip Condition="'$(plumb_flavor)'=='debug'"></plumb_strip>
+    <plumb_flags>--target=$(plumb_triple) -std=c++20 -ffunction-sections -fdata-sections -ffreestanding -fno-exceptions -fno-rtti -fshort-wchar -fno-stack-protector -fno-threadsafe-statics -fno-math-errno -ffast-math -fno-pic -Wno-unused-parameter -Wno-missing-braces "-I$(plumb_root)src"</plumb_flags>
     <plumb_flags Condition="'$(plumb_arch)'=='x64'">$(plumb_flags) -mno-red-zone</plumb_flags>
   </PropertyGroup>
 
@@ -47,7 +49,10 @@
     <PropertyGroup Condition="$(plumb_source.StartsWith('src/python/'))">
       <plumb_flags>$(plumb_flags) -fno-finite-math-only</plumb_flags>
     </PropertyGroup>
-    <Exec Command="&quot;$(plumb_llvm)clang++.exe&quot; $(plumb_flags) -c &quot;$(plumb_root)$(plumb_source)&quot; -o &quot;$(plumb_object)&quot;" />
+    <PropertyGroup Condition="'$(plumb_flavor)'!='debug' And ($(plumb_source.StartsWith('src/x86/decoder/')) Or $(plumb_source.StartsWith('src/x86/instruction/')) Or $(plumb_source.StartsWith('src/analysis/')) Or $(plumb_source.StartsWith('src/base/')) Or $(plumb_source.StartsWith('src/arm64/decoder/')) Or $(plumb_source.StartsWith('src/runtime/')) Or $(plumb_source.StartsWith('src/decompiler/lift/')) Or $(plumb_source.StartsWith('src/decompiler/builder/')) Or $(plumb_source.StartsWith('src/debugger/')) Or $(plumb_source.StartsWith('src/loader/binary/')) Or $(plumb_source.StartsWith('src/render/')))">
+      <plumb_optimize>-O2</plumb_optimize>
+    </PropertyGroup>
+    <Exec Command="&quot;$(plumb_llvm)clang++.exe&quot; $(plumb_flags) $(plumb_optimize) -c &quot;$(plumb_root)$(plumb_source)&quot; -o &quot;$(plumb_object)&quot;" />
   </Target>
 
   <Target Name="Compile" DependsOnTargets="Sources">
@@ -57,7 +62,7 @@
   <Target Name="Link" DependsOnTargets="Compile">
     <MakeDir Directories="$(plumb_out)" />
     <WriteLinesToFile File="$(plumb_obj)link.rsp" Lines="@(unit_object->'&quot;%(FullPath)&quot;')" Overwrite="true" />
-    <Exec Command="&quot;$(plumb_llvm)ld.lld.exe&quot; -m $(plumb_emulation) -static -nostdlib -e _start --gc-sections -z noexecstack -o &quot;$(plumb_out)plumb&quot; &quot;@$(plumb_obj)link.rsp&quot;" />
+    <Exec Command="&quot;$(plumb_llvm)ld.lld.exe&quot; -m $(plumb_emulation) -static -nostdlib -e _start --gc-sections --icf=safe $(plumb_strip) -z noexecstack -o &quot;$(plumb_out)plumb&quot; &quot;@$(plumb_obj)link.rsp&quot;" />
     <Message Importance="high" Text="plumb -&gt; $(plumb_out)plumb" />
   </Target>
 

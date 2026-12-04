@@ -30,6 +30,17 @@
     <ClCompile Update="src\x86\opcodes\opcodes.cpp">
       <Optimization>Disabled</Optimization>
     </ClCompile>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Configuration)'=='Release' Or '$(plumb_size)'=='true'">
+    <ClCompile Update="src\x86\decoder\**\*.cpp;src\x86\instruction\**\*.cpp;src\analysis\**\*.cpp;src\base\**\*.cpp;src\arm64\decoder\**\*.cpp;src\runtime\**\*.cpp;src\decompiler\lift\**\*.cpp;src\decompiler\builder\**\*.cpp;src\precompiled\system\system.cpp;src\debugger\**\*.cpp;src\loader\binary\binary.cpp;src\loader\symbols\symbols.cpp;src\render\gpu\gpu.cpp;src\script\jit\jit.cpp;src\host\dpi\dpi.cpp">
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+    </ClCompile>
+  </ItemGroup>
+
+  <ItemGroup>
     <ClCompile Update="src\host\headless\capture.cpp;src\analysis\discovery\discovery.cpp;src\decompiler\lift\lifter\lifter.cpp;src\ui\listing\listing\listing.cpp;src\decompiler\lift\machine\machine.cpp;src\render\gpu\gpu.cpp;src\decompiler\lift\webs\webs.cpp;src\ui\core\settings\settings.cpp;src\ui\views\graph\graph.cpp;src\script\jit\jit.cpp;src\decompiler\lift\yields\yields.cpp;src\ui\core\session\session.cpp;src\ui\listing\rows\rows.cpp;src\decompiler\emit\program\program.cpp;src\decompiler\emit\pointers\pointers.cpp">
       <plumb_early>true</plumb_early>
     </ClCompile>
