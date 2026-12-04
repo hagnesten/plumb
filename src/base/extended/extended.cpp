@@ -430,7 +430,13 @@ uint32_t base::extended_remainder ( extended_work& divisor, extended_work& numbe
 
 	}
 
-	extended_finish ( number, false, false, at, false );
+	if ( extended_finish ( number, false, false, at, false ) == extended_trouble::TOO_SMALL ) {
+
+		number.top = 0;
+		number.bottom = 0;
+		number.exponent = 0;
+
+	}
 
 	return static_cast < uint32_t > ( quotient & 0xFFFF );
 
@@ -915,6 +921,7 @@ bool base::extended_parse ( const wchar_t* chars, int32_t length, extended& out 
 	bool point = false;
 	bool started = false;
 	bool nonzero = false;
+	bool lost = false;
 
 	for ( ; at < length; at++ ) {
 
@@ -961,7 +968,8 @@ bool base::extended_parse ( const wchar_t* chars, int32_t length, extended& out 
 				if ( point )
 					places++;
 
-			}
+			} else if ( digit )
+				lost = true;
 
 			continue;
 
@@ -1056,7 +1064,7 @@ bool base::extended_parse ( const wchar_t* chars, int32_t length, extended& out 
 
 	work.top = ( acc_high << 16 ) | ( acc_low >> 48 );
 	work.bottom = acc_low << 16;
-	extended_finish ( work, false, false, 0x3FFE + 80, true );
+	extended_finish ( work, lost, false, 0x3FFE + 80, true );
 
 	extended result = extended_pack ( work );
 	extended_trouble trouble = extended_trouble::CLEAN;
