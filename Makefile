@@ -62,6 +62,7 @@ SOURCES = \
 	src/gauge/pointers/pointers.cpp \
 	src/gauge/watch/watch.cpp \
 	src/gauge/live/live.cpp \
+	src/gauge/process/process.cpp \
 	src/gauge/tests/tests.cpp \
 	src/loader/dex/dex.cpp \
 	src/loader/dexdebug/dexdebug.cpp \
@@ -569,7 +570,7 @@ SOURCES = \
 	src/ui/tools/search/compare/compare.cpp \
 	src/ui/tools/search/library/library.cpp \
 	src/ui/tools/search/query/query.cpp \
-	src/ui/tools/search/scanner/scanner.cpp \
+	src/ui/views/gauge/gauge.cpp \
 	src/ui/views/calls/calls.cpp \
 	src/ui/views/disassembly/disassembly.cpp \
 	src/ui/views/graph/graph.cpp \

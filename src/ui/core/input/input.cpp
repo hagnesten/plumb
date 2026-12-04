@@ -87,6 +87,22 @@ void ui::field_insert ( field& value, const wchar_t* text ) {
 
 }
 
+void ui::app::set_field_text ( field& value, const wchar_t* text ) {
+
+	int32_t length = 0;
+
+	for ( ; text && text [ length ] && length < 255; length++ )
+		value.text [ length ] = text [ length ];
+
+	value.text [ length ] = 0;
+	value.length = length;
+	value.caret = length;
+	value.anchor = length;
+	value.scroll = 0.0f;
+	value.revision++;
+
+}
+
 void ui::app::focus_field ( uint64_t id, field& value, bool select ) {
 
 	focus_id = id;
@@ -572,6 +588,10 @@ void ui::app::handle_keys ( ) {
 					run ( command::VIEW_MEMORY );
 					break;
 
+				case '6':
+					run ( command::VIEW_GAUGE );
+					break;
+
 				case keys::OEM_5:
 					run ( command::SPLIT );
 					break;
@@ -639,6 +659,9 @@ void ui::app::handle_keys ( ) {
 			continue;
 
 		if ( showing == view::MEMORY && !key_control && !key_alt && memory_key ( code ) )
+			continue;
+
+		if ( showing == view::GAUGE && !key_control && !key_alt && gauge_key ( code ) )
 			continue;
 
 		if ( showing == view::HEX && file.size && !key_control && !key_alt ) {

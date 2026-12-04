@@ -58,5 +58,6 @@ namespace icons {
 	constexpr uint32_t LINK = 0xE71B;
 	constexpr uint32_t PIN = 0xE718;
 	constexpr uint32_t PENCIL = 0xE70F;
+	constexpr uint32_t GAUGE = 0xEC4A;
 
 }

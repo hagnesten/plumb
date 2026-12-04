@@ -21,6 +21,10 @@
 #include "debugger/control/session/session.h"
 #include "debugger/target/modules/modules.h"
 #include "debugger/traps/hardware/hardware.h"
+#include "gauge/scan/scan.h"
+#include "gauge/pointers/pointers.h"
+#include "gauge/watch/watch.h"
+#include "gauge/process/process.h"
 #include "base/text/text.h"
 #include "base/writer/writer.h"
 #include "base/list/list.h"
@@ -81,6 +85,7 @@ namespace ui {
 		HEADERS,
 		CALLS,
 		MEMORY,
+		GAUGE,
 		COUNT,
 
 	};
@@ -259,6 +264,7 @@ namespace ui {
 		EXPORT_STRUCTS,
 		LOAD_RAW,
 		LOAD_HEADER,
+		VIEW_GAUGE,
 		COUNT,
 
 	};
@@ -546,14 +552,6 @@ namespace ui {
 
 		uint64_t address = 0;
 		memory_kind kind = memory_kind::HEX;
-
-	};
-
-	struct scan_hit {
-
-		uint64_t address = 0;
-		uint64_t value = 0;
-		uint64_t previous = 0;
 
 	};
 
@@ -1397,14 +1395,38 @@ namespace ui {
 		int32_t memory_cursor = 0;
 		int32_t memory_struct = -1;
 		scroller memory_scroll;
-		field scan_field;
-		int32_t scan_kind = 0;
-		int32_t scan_rule = 0;
-		base::list < scan_hit > scan_hits;
-		uint64_t scan_total = 0;
-		bool scan_started = false;
-		scroller scan_scroll;
-		base::text scan_status;
+		gauge::process_handle gauge_process;
+		base::list < gauge::process_entry > gauge_processes;
+		field gauge_process_filter;
+		bool gauge_picking = false;
+		int32_t gauge_process_pick = -1;
+		scroller gauge_process_scroll;
+		gauge::session gauge_session;
+		gauge::pointer_scan gauge_paths;
+		base::list < gauge::watch_entry > gauge_entries;
+		base::list < gauge::module_span > gauge_modules;
+		field gauge_value;
+		field gauge_second;
+		field gauge_edit;
+		int32_t gauge_type = 2;
+		int32_t gauge_rule = 0;
+		int32_t gauge_path_type = 2;
+		int32_t gauge_path_length = 0;
+		int32_t gauge_result_pick = -1;
+		int32_t gauge_path_pick = -1;
+		int32_t watch_pick = -1;
+		int32_t watch_editing = -1;
+		int32_t watch_edit_column = 0;
+		bool gauge_hex = false;
+		bool gauge_aligned = true;
+		bool gauge_case = false;
+		bool gauge_writable = true;
+		bool gauge_paths_shown = false;
+		scroller gauge_scroll;
+		scroller watch_scroll;
+		base::text gauge_status;
+		double gauge_freeze_at = 0.0;
+		double gauge_modules_at = -10.0;
 
 		base::list < log_line > output;
 		bool output_focused = false;
@@ -1611,13 +1633,49 @@ namespace ui {
 
 		void describe_pointer ( uint64_t value, base::writer& out ) const;
 
-		void draw_scanner ( math::rect area );
+		gauge::source gauge_source ( );
 
-		void scan_memory ( bool first );
+		bool gauge_chip ( uint64_t id, math::rect chip, const wchar_t* label, bool picked, bool enabled );
 
-		bool scan_value ( uint64_t& bits, int32_t& size ) const;
+		void gauge_toggle ( uint64_t id, float& x, float y, float row, const wchar_t* label, bool& value, bool enabled );
 
-		bool scan_matches ( const uint8_t* now_bytes, uint64_t previous, uint64_t wanted, int32_t size ) const;
+		int32_t gauge_list ( const char* name, math::rect list, scroller& scroll, int32_t total, int32_t& first, float& shift, bool& doubled );
+
+		void gauge_scan ( bool first );
+
+		void gauge_add_result ( int64_t index );
+
+		void gauge_add_path ( int32_t index );
+
+		void gauge_pointer_scan ( );
+
+		void gauge_rescan ( );
+
+		void gauge_tick ( );
+
+		bool gauge_key ( uint32_t code );
+
+		void begin_watch_edit ( int32_t row, int32_t column );
+
+		void finish_watch_edit ( );
+
+		void draw_gauge ( math::rect area );
+
+		void draw_gauge_controls ( math::rect area );
+
+		void draw_gauge_processes ( math::rect area );
+
+		void gauge_open_process ( int32_t index );
+
+		void gauge_use_debugger ( );
+
+		bool gauge_ready ( );
+
+		void draw_gauge_results ( math::rect area );
+
+		void draw_gauge_watches ( math::rect area );
+
+		void set_field_text ( field& value, const wchar_t* text );
 
 		void draw_headers ( math::rect area );
 

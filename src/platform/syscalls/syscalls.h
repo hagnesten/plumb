@@ -50,6 +50,8 @@ namespace platform::kernel {
 		PERSONALITY = 135,
 		PRCTL = 157,
 		TGKILL = 234,
+		VM_READ = 310,
+		VM_WRITE = 311,
 
 	};
 
@@ -110,6 +112,8 @@ namespace platform::kernel {
 		PERSONALITY = 92,
 		PRCTL = 167,
 		TGKILL = 131,
+		VM_READ = 270,
+		VM_WRITE = 271,
 
 	};
 

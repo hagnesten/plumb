@@ -281,6 +281,28 @@ bool gauge::scan_pointers ( pointer_scan& out, const source& from, uint64_t targ
 
 	}
 
+	base::sort ( out.paths.data ( ), out.paths.count ( ), [ ] ( const pointer_path& a, const pointer_path& b ) {
+
+		if ( a.depth != b.depth )
+			return a.depth < b.depth;
+
+		if ( a.module != b.module )
+			return a.module < b.module;
+
+		if ( a.offset != b.offset )
+			return a.offset < b.offset;
+
+		for ( int32_t d = 0; d < a.depth; d++ ) {
+
+			if ( a.offsets [ d ] != b.offsets [ d ] )
+				return a.offsets [ d ] < b.offsets [ d ];
+
+		}
+
+		return false;
+
+	} );
+
 	out.elapsed = ( base::seconds ( ) - started ) * 1000.0;
 
 	return true;

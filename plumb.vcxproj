@@ -107,6 +107,7 @@
     <ClCompile Include="src\gauge\pointers\pointers.cpp" />
     <ClCompile Include="src\gauge\watch\watch.cpp" />
     <ClCompile Include="src\gauge\live\live.cpp" />
+    <ClCompile Include="src\gauge\process\process.cpp" />
     <ClCompile Include="src\gauge\tests\tests.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
     </ClCompile>
@@ -671,7 +672,7 @@
     <ClCompile Include="src\ui\tools\search\compare\compare.cpp" />
     <ClCompile Include="src\ui\tools\search\library\library.cpp" />
     <ClCompile Include="src\ui\tools\search\query\query.cpp" />
-    <ClCompile Include="src\ui\tools\search\scanner\scanner.cpp" />
+    <ClCompile Include="src\ui\views\gauge\gauge.cpp" />
     <ClCompile Include="src\ui\tools\prompts\prompts.cpp" />
     <ClCompile Include="src\ui\views\calls\calls.cpp" />
     <ClCompile Include="src\ui\views\disassembly\disassembly.cpp" />
@@ -707,7 +708,7 @@
     <ClInclude Include="src\ui\tools\mcp\mcp.h" />
     <ClInclude Include="src\ui\tools\prompts\prompts.h" />
     <ClInclude Include="src\ui\tools\search\query\query.h" />
-    <ClInclude Include="src\ui\tools\search\scanner\scanner.h" />
+    <ClInclude Include="src\ui\views\gauge\gauge.h" />
     <ClInclude Include="src\ui\tools\search\library\library.h" />
     <ClInclude Include="src\ui\tools\search\compare\compare.h" />
     <ClInclude Include="src\ui\tools\editing\patching\patching.h" />
@@ -807,6 +808,7 @@
     <ClInclude Include="src\gauge\pointers\pointers.h" />
     <ClInclude Include="src\gauge\watch\watch.h" />
     <ClInclude Include="src\gauge\live\live.h" />
+    <ClInclude Include="src\gauge\process\process.h" />
     <ClInclude Include="src\gauge\tests\tests.h" />
     <ClInclude Include="src\loader\dex\dex.h" />
     <ClInclude Include="src\loader\dexdebug\dexdebug.h" />

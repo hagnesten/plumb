@@ -286,6 +286,16 @@ void ui::app::serialize_project ( base::list < char >& out ) const {
 
 	}
 
+	for ( const gauge::watch_entry& entry : gauge_entries ) {
+
+		base::writer line;
+
+		line.add ( L"watch " ).hex ( entry.address ).add ( L" " );
+		gauge::watch_line ( entry, line );
+		push_line ( line );
+
+	}
+
 	for ( int32_t i = 0; i < structs.count ( ); i++ ) {
 
 		const user_struct& item = structs [ static_cast < size_t > ( i ) ];
@@ -326,6 +336,9 @@ void ui::app::apply_project ( const char* data ) {
 	below.clear ( );
 	enums.clear ( );
 	local_types.clear ( );
+	gauge_entries.clear ( );
+	watch_pick = -1;
+	watch_editing = -1;
 
 	base::list < patched_byte > before = base::move ( patches );
 
@@ -466,7 +479,14 @@ void ui::app::apply_project ( const char* data ) {
 				set_byte ( address, static_cast < uint8_t > ( value ) );
 
 		}
-		else if ( base::same_text ( key, L"local" ) ) {
+		else if ( base::same_text ( key, L"watch" ) ) {
+
+			gauge::watch_entry entry;
+
+			if ( gauge::watch_parse ( address, at, entry ) )
+				gauge_entries.push ( base::move ( entry ) );
+
+		} else if ( base::same_text ( key, L"local" ) ) {
 
 			wchar_t* local_key = take_word ( );
 			wchar_t* name = take_word ( );

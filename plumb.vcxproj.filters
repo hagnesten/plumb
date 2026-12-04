@@ -163,6 +163,9 @@
     <Filter Include="src\gauge\live">
       <UniqueIdentifier>{A59D6DDD-51A5-4C82-9D96-B63C76DB9093}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gauge\process">
+      <UniqueIdentifier>{7B3E9D21-5A4C-4F8B-9E62-1D0C8A7F3B95}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gauge\tests">
       <UniqueIdentifier>{0C5B7E8A-4F21-4D6B-9A3E-2B8D61F07C14}</UniqueIdentifier>
     </Filter>
@@ -2149,8 +2152,8 @@
     <Filter Include="src\ui\tools\search\query">
       <UniqueIdentifier>{E042622C-0CB5-B561-FAAB-28D411FA7E42}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\tools\search\scanner">
-      <UniqueIdentifier>{2F6A8C41-D95E-4B07-83A2-6E1C4D9B7F05}</UniqueIdentifier>
+    <Filter Include="src\ui\views\gauge">
+      <UniqueIdentifier>{F4362F1E-D6F4-48A5-BA52-DB5EB2DFD6BC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ui\views">
       <UniqueIdentifier>{67C271DA-6548-062E-E3DB-57682D0D2340}</UniqueIdentifier>
@@ -2378,6 +2381,9 @@
     </ClCompile>
     <ClCompile Include="src\gauge\live\live.cpp">
       <Filter>src\gauge\live</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gauge\process\process.cpp">
+      <Filter>src\gauge\process</Filter>
     </ClCompile>
     <ClCompile Include="src\gauge\tests\tests.cpp">
       <Filter>src\gauge\tests</Filter>
@@ -3990,8 +3996,8 @@
     <ClCompile Include="src\ui\tools\search\query\query.cpp">
       <Filter>src\ui\tools\search\query</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\tools\search\scanner\scanner.cpp">
-      <Filter>src\ui\tools\search\scanner</Filter>
+    <ClCompile Include="src\ui\views\gauge\gauge.cpp">
+      <Filter>src\ui\views\gauge</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\views\calls\calls.cpp">
       <Filter>src\ui\views\calls</Filter>
@@ -4213,6 +4219,9 @@
     </ClInclude>
     <ClInclude Include="src\gauge\live\live.h">
       <Filter>src\gauge\live</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gauge\process\process.h">
+      <Filter>src\gauge\process</Filter>
     </ClInclude>
     <ClInclude Include="src\gauge\tests\tests.h">
       <Filter>src\gauge\tests</Filter>
@@ -5915,8 +5924,8 @@
     <ClInclude Include="src\ui\tools\search\query\query.h">
       <Filter>src\ui\tools\search\query</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\tools\search\scanner\scanner.h">
-      <Filter>src\ui\tools\search\scanner</Filter>
+    <ClInclude Include="src\ui\views\gauge\gauge.h">
+      <Filter>src\ui\views\gauge</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\views\calls\calls.h">
       <Filter>src\ui\views\calls</Filter>

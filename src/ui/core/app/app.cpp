@@ -946,6 +946,7 @@ void ui::app::frame ( double seconds ) {
 		analysis_finished ( );
 
 	poll_debugger ( );
+	gauge_tick ( );
 
 	select_state ( current_document ( ) );
 	handle_keys ( );

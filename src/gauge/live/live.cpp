@@ -74,7 +74,16 @@ int32_t gauge::live_modules ( void* context, base::list < module_span >& out ) {
 
 		module_span& span = out.emplace ( );
 
-		span.name.set ( debugger::leaf_of ( item.path ) );
+		const wchar_t* leaf = item.path;
+
+		for ( const wchar_t* at = item.path; *at; at++ ) {
+
+			if ( *at == L'\\' || *at == L'/' )
+				leaf = at + 1;
+
+		}
+
+		span.name.set ( leaf );
 		span.base = item.base;
 		span.size = item.size;
 

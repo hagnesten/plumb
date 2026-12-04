@@ -401,10 +401,8 @@ void ui::app::draw_memory ( math::rect area ) {
 	float row_h = metric::code_row;
 	float adv = c.measure ( L"0000000000", render::font::MONO ) * 0.1f;
 	bool live = debugger::active ( ) && debug_state.process_id != 0;
-	float scanner_h = base::min ( 250.0f, area.h * 0.45f );
 	math::rect header ( area.x, area.y, area.w, metric::header );
-	math::rect body ( area.x, header.bottom ( ), area.w, area.h - metric::header - scanner_h );
-	math::rect lower ( area.x, body.bottom ( ), area.w, scanner_h );
+	math::rect body ( area.x, header.bottom ( ), area.w, area.h - metric::header );
 
 	c.fill ( area, 0.0f, ink ( tone::BASE ) );
 	c.fill ( header, 0.0f, ink ( tone::PANEL ) );
@@ -414,7 +412,7 @@ void ui::app::draw_memory ( math::rect area ) {
 
 		c.text ( L"Fitting", render::font::SMALL_STRONG, math::vec2 ( area.x + 14.0f, header.center ( ).y ), ink ( tone::INK_SOFT ) );
 		c.text ( L"Start the program (F9) or attach to a process to read its memory here.", render::font::UI, math::vec2 ( area.center ( ).x, area.y + 90.0f ), ink ( tone::INK_SOFT ), render::align::CENTER );
-		c.text ( L"Enter follows a pointer, Q D F E P T set how a row reads, C makes a structure from the rows above the cursor, O lays a structure over the memory, and the scanner finds values.", render::font::SMALL, math::vec2 ( area.center ( ).x, area.y + 114.0f ), ink ( tone::INK_FAINT ), render::align::CENTER );
+		c.text ( L"Enter follows a pointer, Q D F E P T set how a row reads, C makes a structure from the rows above the cursor, O lays a structure over the memory. Gauge (Ctrl+6) scans for values.", render::font::SMALL, math::vec2 ( area.center ( ).x, area.y + 114.0f ), ink ( tone::INK_FAINT ), render::align::CENTER );
 
 		return;
 
@@ -616,6 +614,5 @@ void ui::app::draw_memory ( math::rect area ) {
 
 	c.pop_clip ( );
 	draw_scrollbar ( make_id ( "memory_bar" ), body, memory_scroll, static_cast < float > ( rows ) + 1.0f, visible );
-	draw_scanner ( lower );
 
 }

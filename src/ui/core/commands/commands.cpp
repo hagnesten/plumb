@@ -104,13 +104,14 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Hardware breakpoint", L"Alt+F2" },
 	{ L"Process command line", L"" },
 	{ L"Undo history", L"Ctrl+H" },
-	{ L"Fitting and Gauge: live memory, structures and scanner", L"Ctrl+5" },
+	{ L"Fitting: live memory and structures", L"Ctrl+5" },
 	{ L"Export names for IDA (.idc)", L"" },
 	{ L"Export names for Ghidra (.py)", L"" },
 	{ L"Import names from a map file, IDA or Ghidra", L"" },
 	{ L"Export structures as a C header", L"" },
 	{ L"Load as raw\x2026", L"" },
-	{ L"Load C header\x2026", L"" }
+	{ L"Load C header\x2026", L"" },
+	{ L"Gauge: scan memory, freeze values and find pointer paths", L"Ctrl+6" }
 };
 
 const wchar_t* ui::command_label ( command action ) {
@@ -212,6 +213,7 @@ bool ui::app::enabled ( command action ) const {
 			return has && !debugger::active ( ) && debuggable ( );
 
 		case command::VIEW_MEMORY:
+		case command::VIEW_GAUGE:
 		case command::EXPORT_IDC:
 		case command::EXPORT_GHIDRA:
 		case command::IMPORT_NAMES:
@@ -548,6 +550,10 @@ void ui::app::run ( command action ) {
 
 		case command::VIEW_MEMORY:
 			open_document ( view::MEMORY, focused_pane, now->cursor_address );
+			break;
+
+		case command::VIEW_GAUGE:
+			open_document ( view::GAUGE, focused_pane, now->cursor_address );
 			break;
 
 		case command::VIEW_PSEUDOCODE:
