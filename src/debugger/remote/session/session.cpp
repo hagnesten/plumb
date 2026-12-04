@@ -329,7 +329,7 @@ void debugger::remote::set_breakpoints ( const uint64_t* rvas, int32_t count ) {
 	for ( int32_t i = 0; i < count; i++ )
 		state.wanted.push ( rvas [ i ] );
 
-	state.wanted_serial++;
+	__atomic_add_fetch ( &state.wanted_serial, 1, __ATOMIC_SEQ_CST );
 	state.guard.leave ( );
 
 }
@@ -341,7 +341,7 @@ void debugger::remote::set_hardware ( const hardware_point* points, int32_t coun
 	for ( int32_t i = 0; i < 4; i++ )
 		state.hardware_wanted [ i ] = i < count ? points [ i ] : hardware_point ( );
 
-	state.hardware_serial++;
+	__atomic_add_fetch ( &state.hardware_serial, 1, __ATOMIC_SEQ_CST );
 	state.guard.leave ( );
 
 }

@@ -240,7 +240,7 @@ void debugger::set_breakpoints ( const uint64_t* rvas, int32_t count ) {
 	for ( int32_t i = 0; i < count; i++ )
 		trace::bridge.wanted.push ( rvas [ i ] );
 
-	trace::bridge.wanted_serial++;
+	__atomic_add_fetch ( &trace::bridge.wanted_serial, 1, __ATOMIC_SEQ_CST );
 	trace::bridge.guard.leave ( );
 
 }
@@ -327,7 +327,7 @@ void debugger::set_coverage ( const uint64_t* rvas, int32_t count ) {
 	for ( int32_t i = 0; i < count; i++ )
 		trace::bridge.cover_wanted.push ( rvas [ i ] );
 
-	trace::bridge.cover_serial++;
+	__atomic_add_fetch ( &trace::bridge.cover_serial, 1, __ATOMIC_SEQ_CST );
 	trace::bridge.guard.leave ( );
 
 }
@@ -356,7 +356,7 @@ void debugger::set_hardware ( const hardware_point* list, int32_t count ) {
 	for ( int32_t i = 0; i < 4; i++ )
 		trace::bridge.hardware_wanted [ i ] = i < count ? list [ i ] : hardware_point ( );
 
-	trace::bridge.hardware_serial++;
+	__atomic_add_fetch ( &trace::bridge.hardware_serial, 1, __ATOMIC_SEQ_CST );
 	trace::bridge.guard.leave ( );
 
 }
