@@ -219,7 +219,7 @@ double ui::app::wake_after ( ) const {
 	if ( focused_field )
 		return 0.5;
 
-	if ( debug_state.state == debugger::status::RUNNING )
+	if ( debug_state.state == debugger::status::RUNNING || gauge::process_open ( gauge_process ) )
 		return 0.1;
 
 	if ( caret_live && focused ) {

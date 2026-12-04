@@ -206,8 +206,31 @@ int32_t fitting::guess_class ( model& m, int32_t index, const guess_context& con
 		if ( size == 8 && printable_run ( bytes, 8, length ) ) {
 
 			retype ( m, index, i, kind::TEXT, width );
+
+			int32_t total = 8;
+			bool open_end = length == 8;
+
+			while ( open_end && i + 1 < m.classes [ static_cast < size_t > ( index ) ].nodes.count ( ) && m.classes [ static_cast < size_t > ( index ) ].nodes [ static_cast < size_t > ( i + 1 ) ].type == kind::HEX64 && total < 256 ) {
+
+				uint8_t more [ 8 ] = { };
+
+				if ( !context.from->read ( context.from->context, base + static_cast < uint64_t > ( offset + total ), more, 8 ) || more [ 0 ] < 0x20 || more [ 0 ] >= 0x7F )
+					break;
+
+				int32_t run = 0;
+
+				while ( run < 8 && more [ run ] >= 0x20 && more [ run ] < 0x7F )
+					run++;
+
+				m.classes [ static_cast < size_t > ( index ) ].nodes.remove_at ( static_cast < size_t > ( i + 1 ) );
+				total += 8;
+				open_end = run == 8;
+
+			}
+
+			m.classes [ static_cast < size_t > ( index ) ].nodes [ static_cast < size_t > ( i ) ].length = total;
 			changed++;
-			offset += 8;
+			offset += total;
 			i++;
 
 			continue;

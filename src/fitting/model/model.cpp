@@ -189,13 +189,14 @@ void fitting::fill_hex ( base::list < node >& nodes, int32_t at, int32_t bytes )
 
 int32_t fitting::add_class ( model& m, const wchar_t* name, const wchar_t* address, int32_t bytes ) {
 
-	klass& made = m.classes.emplace ( );
 	base::writer label;
 
 	if ( name && *name )
 		label.add ( name );
 	else
 		unique_name ( m, L"Class", label );
+
+	klass& made = m.classes.emplace ( );
 
 	made.name.set ( label.text ( ) );
 	made.address.set ( address ? address : L"" );

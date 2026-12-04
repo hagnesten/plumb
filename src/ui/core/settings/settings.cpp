@@ -286,6 +286,26 @@ void ui::app::serialize_project ( base::list < char >& out ) const {
 
 	}
 
+	for ( int32_t c = 0; c < fit.classes.count ( ); c++ ) {
+
+		base::writer line;
+
+		line.add ( L"fclass " ).hex ( static_cast < uint64_t > ( c ) ).add ( L" " );
+		fitting::class_line ( fit, c, line );
+		push_line ( line );
+
+		for ( const fitting::node& item : fit.classes [ static_cast < size_t > ( c ) ].nodes ) {
+
+			base::writer entry;
+
+			entry.add ( L"fnode " ).hex ( static_cast < uint64_t > ( c ) ).add ( L" " );
+			fitting::node_line ( item, entry );
+			push_line ( entry );
+
+		}
+
+	}
+
 	for ( const gauge::watch_entry& entry : gauge_entries ) {
 
 		base::writer line;
@@ -338,6 +358,9 @@ void ui::app::apply_project ( const char* data ) {
 	local_types.clear ( );
 	gauge_entries.clear ( );
 	watch_pick = -1;
+	fit = fitting::model ( );
+	fit_rows.clear ( );
+	fit_edit_row = -1;
 	watch_editing = -1;
 
 	base::list < patched_byte > before = base::move ( patches );
@@ -479,6 +502,10 @@ void ui::app::apply_project ( const char* data ) {
 				set_byte ( address, static_cast < uint8_t > ( value ) );
 
 		}
+		else if ( base::same_text ( key, L"fclass" ) )
+			fitting::parse_class ( fit, address, at );
+		else if ( base::same_text ( key, L"fnode" ) )
+			fitting::parse_node ( fit, address, at );
 		else if ( base::same_text ( key, L"watch" ) ) {
 
 			gauge::watch_entry entry;

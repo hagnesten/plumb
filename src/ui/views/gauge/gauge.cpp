@@ -422,7 +422,7 @@ void ui::app::gauge_tick ( ) {
 
 	}
 
-	if ( gauge_entries.empty ( ) || !gauge_ready ( ) )
+	if ( !gauge_ready ( ) )
 		return;
 
 	if ( clock - gauge_modules_at > 1.0 ) {

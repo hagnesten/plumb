@@ -25,6 +25,7 @@
 #include "gauge/pointers/pointers.h"
 #include "gauge/watch/watch.h"
 #include "gauge/process/process.h"
+#include "fitting/model/model.h"
 #include "base/text/text.h"
 #include "base/writer/writer.h"
 #include "base/list/list.h"
@@ -537,21 +538,31 @@ namespace ui {
 
 	constexpr int32_t type_rows = 0x60000000;
 
-	enum class memory_kind : uint8_t {
+	struct fit_row {
 
-		HEX,
-		INT32,
-		FLOAT,
-		DOUBLE,
-		POINTER,
-		TEXT,
+		int32_t owner = -1;
+		int32_t node = -1;
+		int32_t depth = 0;
+		int32_t entry = -1;
+		int32_t offset = 0;
+		int32_t size = 0;
+		uint64_t address = 0;
 
 	};
 
-	struct memory_override {
+	struct fit_block {
+
+		uint64_t base = 0;
+		base::list < uint8_t > data;
+		bool ok = false;
+
+	};
+
+	struct change_mark {
 
 		uint64_t address = 0;
-		memory_kind kind = memory_kind::HEX;
+		uint64_t hash = 0;
+		double at = -10.0;
 
 	};
 
@@ -1390,11 +1401,23 @@ namespace ui {
 		scroller output_scroll;
 		uint64_t memory_base = 0;
 		base::list < uint64_t > memory_history;
-		base::list < memory_override > memory_overrides;
-		base::list < debugger::module_info > memory_modules;
 		int32_t memory_cursor = 0;
-		int32_t memory_struct = -1;
 		scroller memory_scroll;
+		fitting::model fit;
+		int32_t fit_class = -1;
+		int32_t fit_anchor = -1;
+		int32_t fit_drag = -1;
+		int32_t fit_edit_row = -1;
+		int32_t fit_edit_column = 0;
+		int32_t fit_rename = -1;
+		base::list < fit_row > fit_rows;
+		base::list < change_mark > fit_marks;
+		base::list < fit_block > fit_blocks;
+		bool fit_moved = false;
+		field fit_edit;
+		field fit_address;
+		scroller fit_class_scroll;
+		base::text fit_status;
 		gauge::process_handle gauge_process;
 		base::list < gauge::process_entry > gauge_processes;
 		field gauge_process_filter;
@@ -1623,13 +1646,43 @@ namespace ui {
 
 		bool memory_back ( );
 
-		memory_kind kind_at ( uint64_t address ) const;
+		friend bool fit_vtable_name ( void* context, int32_t owner, int32_t node, int32_t entry, wchar_t* out, int32_t room );
 
-		void set_memory_kind ( memory_kind kind );
+		int32_t fit_pointer_size ( ) const;
 
-		uint64_t memory_row_address ( int32_t row, int32_t& size, const user_field*& field ) const;
+		uint64_t fit_base ( int32_t index );
 
-		int32_t memory_rows ( ) const;
+		void fit_flatten ( );
+
+		void fit_walk ( int32_t index, uint64_t base, int32_t depth, int32_t chain );
+
+		void fit_retype ( fitting::kind type );
+
+		void fit_follow ( int32_t row );
+
+		void fit_select_class ( int32_t index );
+
+		void fit_new_class ( uint64_t address );
+
+		void fit_guess ( );
+
+		void fit_export_header ( bool save );
+
+		void fit_to_structs ( );
+
+		void fit_begin_edit ( int32_t row, int32_t column );
+
+		void fit_finish_edit ( );
+
+		void fit_selection ( int32_t& owner, int32_t& first, int32_t& last ) const;
+
+		double fit_changed ( uint64_t address, const uint8_t* bytes, int32_t size );
+
+		bool fit_read ( uint64_t address, void* out, int32_t size );
+
+		void draw_fit_classes ( math::rect area );
+
+		void draw_fit_types ( math::rect area );
 
 		void describe_pointer ( uint64_t value, base::writer& out ) const;
 
