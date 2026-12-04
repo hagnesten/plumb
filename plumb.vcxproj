@@ -108,9 +108,15 @@
     <ClCompile Include="src\loader\dexcontainer\dexcontainer.cpp" />
     <ClCompile Include="src\loader\wasm\wasm.cpp" />
     <ClCompile Include="src\loader\wasm_text\wasm_text.cpp" />
-    <ClCompile Include="src\host\bytecode\bytecode.cpp" />
-    <ClCompile Include="src\host\dalvik\dalvik.cpp" />
-    <ClCompile Include="src\host\segmented\segmented.cpp" />
+    <ClCompile Include="src\host\bytecode\bytecode.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\host\dalvik\dalvik.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\host\segmented\segmented.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="src\ui\listing\bytecode\bytecode.cpp" />
     <ClCompile Include="src\ui\listing\dalvik\dalvik.cpp" />
     <ClCompile Include="src\analysis\mips\mips.cpp" />
@@ -297,7 +303,9 @@
     <ClCompile Include="src\analysis\jvm\jvm.cpp" />
     <ClCompile Include="src\analysis\managed\managed.cpp" />
     <ClCompile Include="src\ui\listing\managed\managed.cpp" />
-    <ClCompile Include="src\host\listings\listings.cpp" />
+    <ClCompile Include="src\host\listings\listings.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="src\base\json\json.cpp" />
     <ClCompile Include="src\base\math\math.cpp" />
     <ClCompile Include="src\base\random\random.cpp" />
@@ -510,8 +518,12 @@
     <ClCompile Include="src\loader\idb\structs\structs.cpp" />
     <ClCompile Include="src\loader\idb\tests\tests.cpp" />
     <ClCompile Include="src\loader\idb\types\types.cpp" />
-    <ClCompile Include="src\host\idadump\idadump.cpp" />
-    <ClCompile Include="src\host\isa_lines\isa_lines.cpp" />
+    <ClCompile Include="src\host\idadump\idadump.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\host\isa_lines\isa_lines.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="src\ui\tools\analysis\idadb\idadb.cpp" />
     <ClCompile Include="src\ui\tools\analysis\idatests\idatests.cpp" />
     <ClCompile Include="src\loader\crash\image\image.cpp" />
