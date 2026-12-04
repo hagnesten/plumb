@@ -48,8 +48,4 @@ namespace gauge {
 
 	bool watch_parse ( uint64_t address, const wchar_t* rest, watch_entry& entry );
 
-	void escape_word ( const wchar_t* text, base::writer& out );
-
-	void unescape_word ( const wchar_t* text, int32_t length, base::writer& out );
-
 }

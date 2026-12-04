@@ -41,6 +41,7 @@ int32_t gauge::fake_regions ( void* context, base::list < region >& out ) {
 		item.size = static_cast < uint64_t > ( area.bytes.count ( ) );
 		item.writable = area.writable;
 		item.image = area.image;
+		item.executable = area.executable;
 
 	}
 

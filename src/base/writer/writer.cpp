@@ -170,3 +170,56 @@ base::writer& base::writer::signed_fixed ( double value, int32_t decimals ) {
 	return fixed ( value, decimals );
 
 }
+
+void base::escape_word ( const wchar_t* text, writer& out ) {
+
+	if ( !text || !*text ) {
+
+		out.add ( L"-" );
+
+		return;
+
+	}
+
+	if ( text [ 0 ] == L'-' && !text [ 1 ] ) {
+
+		out.add ( L"%2D" );
+
+		return;
+
+	}
+
+	for ( ; *text; text++ ) {
+
+		if ( *text == L' ' )
+			out.add ( L"%20" );
+		else if ( *text == L'%' )
+			out.add ( L"%25" );
+		else
+			out.add ( *text );
+
+	}
+
+}
+
+void base::unescape_word ( const wchar_t* text, int32_t length, writer& out ) {
+
+	if ( length == 1 && text [ 0 ] == L'-' )
+		return;
+
+	for ( int32_t i = 0; i < length; i++ ) {
+
+		if ( text [ i ] == L'%' && i + 2 < length && text [ i + 1 ] == L'2' && ( text [ i + 2 ] == L'0' || text [ i + 2 ] == L'5' || text [ i + 2 ] == L'D' ) ) {
+
+			out.add ( text [ i + 2 ] == L'0' ? L' ' : ( text [ i + 2 ] == L'5' ? L'%' : L'-' ) );
+			i += 2;
+
+			continue;
+
+		}
+
+		out.add ( text [ i ] );
+
+	}
+
+}

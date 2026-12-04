@@ -183,51 +183,6 @@ void gauge::watch_where ( const watch_entry& entry, const base::list < module_sp
 
 }
 
-void gauge::escape_word ( const wchar_t* text, base::writer& out ) {
-
-	if ( !text || !*text ) {
-
-		out.add ( L"-" );
-
-		return;
-
-	}
-
-	for ( ; *text; text++ ) {
-
-		if ( *text == L' ' )
-			out.add ( L"%20" );
-		else if ( *text == L'%' )
-			out.add ( L"%25" );
-		else
-			out.add ( *text );
-
-	}
-
-}
-
-void gauge::unescape_word ( const wchar_t* text, int32_t length, base::writer& out ) {
-
-	if ( length == 1 && text [ 0 ] == L'-' )
-		return;
-
-	for ( int32_t i = 0; i < length; i++ ) {
-
-		if ( text [ i ] == L'%' && i + 2 < length && text [ i + 1 ] == L'2' && ( text [ i + 2 ] == L'0' || text [ i + 2 ] == L'5' ) ) {
-
-			out.add ( text [ i + 2 ] == L'0' ? L' ' : L'%' );
-			i += 2;
-
-			continue;
-
-		}
-
-		out.add ( text [ i ] );
-
-	}
-
-}
-
 void gauge::watch_line ( const watch_entry& entry, base::writer& out ) {
 
 	uint32_t flags = ( entry.pointer ? 1u : 0u ) | ( entry.hex ? 2u : 0u ) | ( entry.frozen ? 4u : 0u );
@@ -243,7 +198,7 @@ void gauge::watch_line ( const watch_entry& entry, base::writer& out ) {
 		out.add ( L"-" );
 
 	out.add ( L" " );
-	escape_word ( entry.pointer ? entry.module.get ( ) : L"", out );
+	base::escape_word ( entry.pointer ? entry.module.get ( ) : L"", out );
 	out.add ( L" " );
 
 	if ( entry.pointer ) {
@@ -366,7 +321,7 @@ bool gauge::watch_parse ( uint64_t address, const wchar_t* rest, watch_entry& en
 
 	base::writer module;
 
-	unescape_word ( words [ 4 ], lengths [ 4 ], module );
+	base::unescape_word ( words [ 4 ], lengths [ 4 ], module );
 	entry.module.set ( module.text ( ) );
 
 	if ( entry.pointer ) {

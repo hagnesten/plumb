@@ -166,6 +166,27 @@
     <Filter Include="src\gauge\process">
       <UniqueIdentifier>{7B3E9D21-5A4C-4F8B-9E62-1D0C8A7F3B95}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fitting">
+      <UniqueIdentifier>{ED3AD202-7B62-49B5-8CC9-9848FD48B1A9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fitting\model">
+      <UniqueIdentifier>{176D5497-3E30-4480-A7D7-6C5701082834}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fitting\values">
+      <UniqueIdentifier>{B7DB807D-3A1A-4C6B-B3FA-531661311353}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fitting\address">
+      <UniqueIdentifier>{740DD55A-51F9-45C2-9E9E-701FA4E43685}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fitting\guess">
+      <UniqueIdentifier>{5B6BEA03-8603-4FCB-B7F0-D5E9D8B6473C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fitting\export">
+      <UniqueIdentifier>{9A69D5C5-E0BD-409A-B401-EE1D77F01E3B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fitting\tests">
+      <UniqueIdentifier>{EBEB4A36-00C2-4B34-8D4F-BFA1853CEC4E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gauge\tests">
       <UniqueIdentifier>{0C5B7E8A-4F21-4D6B-9A3E-2B8D61F07C14}</UniqueIdentifier>
     </Filter>
@@ -2388,6 +2409,24 @@
     <ClCompile Include="src\gauge\tests\tests.cpp">
       <Filter>src\gauge\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\fitting\model\model.cpp">
+      <Filter>src\fitting\model</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fitting\values\values.cpp">
+      <Filter>src\fitting\values</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fitting\address\address.cpp">
+      <Filter>src\fitting\address</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fitting\guess\guess.cpp">
+      <Filter>src\fitting\guess</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fitting\export\export.cpp">
+      <Filter>src\fitting\export</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fitting\tests\tests.cpp">
+      <Filter>src\fitting\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\dex\dex.cpp">
       <Filter>src\loader\dex</Filter>
     </ClCompile>
@@ -4225,6 +4264,24 @@
     </ClInclude>
     <ClInclude Include="src\gauge\tests\tests.h">
       <Filter>src\gauge\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fitting\model\model.h">
+      <Filter>src\fitting\model</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fitting\values\values.h">
+      <Filter>src\fitting\values</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fitting\address\address.h">
+      <Filter>src\fitting\address</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fitting\guess\guess.h">
+      <Filter>src\fitting\guess</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fitting\export\export.h">
+      <Filter>src\fitting\export</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fitting\tests\tests.h">
+      <Filter>src\fitting\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\dex\dex.h">
       <Filter>src\loader\dex</Filter>

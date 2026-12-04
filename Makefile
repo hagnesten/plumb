@@ -64,6 +64,12 @@ SOURCES = \
 	src/gauge/live/live.cpp \
 	src/gauge/process/process.cpp \
 	src/gauge/tests/tests.cpp \
+	src/fitting/model/model.cpp \
+	src/fitting/values/values.cpp \
+	src/fitting/address/address.cpp \
+	src/fitting/guess/guess.cpp \
+	src/fitting/export/export.cpp \
+	src/fitting/tests/tests.cpp \
 	src/loader/dex/dex.cpp \
 	src/loader/dexdebug/dexdebug.cpp \
 	src/loader/dexvalues/dexvalues.cpp \

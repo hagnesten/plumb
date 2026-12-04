@@ -58,4 +58,8 @@ namespace base {
 
 	};
 
+	void escape_word ( const wchar_t* text, writer& out );
+
+	void unescape_word ( const wchar_t* text, int32_t length, writer& out );
+
 }

@@ -108,6 +108,14 @@
     <ClCompile Include="src\gauge\watch\watch.cpp" />
     <ClCompile Include="src\gauge\live\live.cpp" />
     <ClCompile Include="src\gauge\process\process.cpp" />
+    <ClCompile Include="src\fitting\model\model.cpp" />
+    <ClCompile Include="src\fitting\values\values.cpp" />
+    <ClCompile Include="src\fitting\address\address.cpp" />
+    <ClCompile Include="src\fitting\guess\guess.cpp" />
+    <ClCompile Include="src\fitting\export\export.cpp" />
+    <ClCompile Include="src\fitting\tests\tests.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="src\gauge\tests\tests.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
     </ClCompile>
@@ -810,6 +818,12 @@
     <ClInclude Include="src\gauge\live\live.h" />
     <ClInclude Include="src\gauge\process\process.h" />
     <ClInclude Include="src\gauge\tests\tests.h" />
+    <ClInclude Include="src\fitting\model\model.h" />
+    <ClInclude Include="src\fitting\values\values.h" />
+    <ClInclude Include="src\fitting\address\address.h" />
+    <ClInclude Include="src\fitting\guess\guess.h" />
+    <ClInclude Include="src\fitting\export\export.h" />
+    <ClInclude Include="src\fitting\tests\tests.h" />
     <ClInclude Include="src\loader\dex\dex.h" />
     <ClInclude Include="src\loader\dexdebug\dexdebug.h" />
     <ClInclude Include="src\loader\dexvalues\dexvalues.h" />

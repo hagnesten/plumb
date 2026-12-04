@@ -13,6 +13,7 @@ namespace gauge {
 		base::list < uint8_t > bytes;
 		bool writable = true;
 		bool image = false;
+		bool executable = false;
 
 	};
 
