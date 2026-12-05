@@ -11,11 +11,11 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 | Decompilation to C | x86, x64, ARM64, 16-bit x86 |
 | Decompilation to C# | .NET assemblies (Manifold) |
 | Decompilation to Java | `.class`, `.jar`, DEX |
-| Disassembly | x86/x64 including AVX-512, AMX and APX; ARM64; ARM/Thumb-2; RISC-V; MIPS; PowerPC; 8051; AVR; 6502/65C02/65816; Z80; SM83; MSP430; eBPF; 68k; SuperH; SPARC; Xtensa; LoongArch; CIL, JVM, Dalvik and WebAssembly bytecode |
-| File formats | PE, ELF, Mach-O, relocatable objects, .NET, `.class`/`.jar`, DEX/APK, WebAssembly, Intel HEX, S-records, raw images, DOS MZ/COM, boot sectors, NE, LE/LX, Windows minidumps, Linux core files, IDA `.i64`/`.idb`/`.i32` |
+| Disassembly | x86/x64 including AVX-512, AMX and APX; ARM64; ARM/Thumb-2; RISC-V; MIPS; PowerPC; 8051; AVR; 6502/65C02/65816; Z80; SM83; MSP430; eBPF; 68k; SuperH; SPARC; Xtensa; LoongArch; s390x; ARCv2; Nios II; PIC16; V850; M32R; CIL, JVM, Dalvik, WebAssembly, Python `.pyc` and Lua/LuaJIT bytecode |
+| File formats | PE, ELF, Mach-O, dyld shared caches, relocatable objects, .NET, `.class`/`.jar`, DEX/APK/OAT/vdex, WebAssembly, UEFI volumes and TE images, U-Boot, device trees and FIT, gzip and bzImage kernels, Intel HEX, S-records, raw images, DOS MZ/COM, boot sectors, NE, LE/LX, Windows minidumps, Linux core files, IDA `.i64`/`.idb`/`.i32` |
 | Debugging | Windows processes, Linux processes (ptrace), GDB remote targets |
 | Memory tools | Gauge (value and pointer scanning), Fitting (class reconstruction) on any running process |
-| Scripting | Plumb Script (JIT), Python (interpreter, JIT or AOT), IDC |
+| Scripting | Plumb Script, Python and IDC, each with a JIT and interpreter fallback |
 | Interoperability | IDA databases and IDC, Ghidra XML and scripts, MCP |
 
 ## Screenshots
@@ -38,7 +38,9 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 
 - Table-driven x86/x86-64 decoder for legacy, VEX and EVEX encodings, including AVX-512 (FP16, BF16, VNNI, VBMI, IFMA), AMX, AVX-VNNI, AVX-IFMA, SHA/SHA512, SM3/SM4, GFNI, VAES, Key Locker, CET, TSX, SGX, VMX, SVM, SEV-SNP, TDX, FRED, 3DNow!, FMA4 and SSE4a. Real-mode code with segment overrides and far pointers.
 - Validated against llvm-objdump: 688,183 of 689,717 encodings identical (the remaining 1,534 follow the Intel SDM); 99.992% identical over 12.7 million instructions from 11 Windows system binaries.
-- Native decoders for ARM64, ARM32/Thumb-2, RISC-V RV32/64GC, MIPS32/64 (both byte orders) and PowerPC 32/64 with AltiVec and VSX. Small CPUs are described as data tables on a shared pattern engine.
+- Native decoders for ARM64, ARM32/Thumb-2, RISC-V RV32/64GC, MIPS32/64 (both byte orders) and PowerPC 32/64 with AltiVec and VSX. The other processors are described as data tables on a shared pattern engine, which also gives each of them an assembler, switch table recovery and its calling convention.
+- Table-driven processors checked against LLVM's disassembler test vectors: eBPF 424/424, Xtensa 262/265, MSP430 23/24, s390x 6,072/6,812 (vector instructions are not decoded yet), ARCv2 256/363, m68k 86/130, SPARC 276/443. Every one that assembles round-trips 107,860 sampled encodings with no mismatch.
+- Python `.pyc` from 3.8 to 3.14 and Lua 5.1 to 5.4 and LuaJIT chunks disassemble with named functions, constants and nested closures.
 - Listing with labels, function boundaries, padding, strings, imports, switch tables and vtables; `seg:off` addresses for 16-bit code.
 - Per-operand number formats: hex, decimal, character, binary, float.
 - Graph view with layered layout, zoom, pan and minimap.
@@ -52,7 +54,11 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 - **.NET:** all metadata tables, IL bodies with exception clauses, generics.
 - **Java/Android:** `.class`, `.jar`, DEX, multi-DEX APK, vdex/OAT.
 - **WebAssembly:** MVP, SIMD, threads, tail calls, exceptions, GC, memory64, multi-memory, name section.
-- **Firmware:** Intel HEX, S-records, raw images at any base, Cortex-M and AVR vector tables.
+- **Apple:** dyld shared caches with mappings, images and exports; Objective-C methods, categories and selector refs on stripped binaries; Swift demangling.
+- **Android:** APK manifest and native libraries, odex, OAT compiled methods named from vdex.
+- **Games:** Unity IL2CPP methods named from `global-metadata.dat` v24 to v31; Unreal Engine GNames and GUObjectArray located and walked, also in dumps.
+- **Firmware:** UEFI firmware volumes and TE images (with LZMA), U-Boot images, device trees and FIT, Intel HEX, S-records, raw images at any base, Cortex-M and AVR vector tables.
+- **Kernels and drivers:** gzip and bzImage kernels with kallsyms, kernel module info, Windows driver dispatch routines and IOCTL codes.
 - **DOS/Win16:** MZ with relocations, COM, MBR and FAT/NTFS boot sectors, NE, LE/LX. About 270 DOS and BIOS interrupt services are named.
 - **Crash dumps:** Windows minidumps and Linux core files: exception record, per-thread call stacks, registers up to AVX-512, modules with symbols, handle counts.
 - **IDA databases:** names, comments, prototypes, structures and function starts from `.i64`/`.idb`/`.i32`, verified against IDA's own exports.
@@ -73,7 +79,8 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 ## Decompilers
 
 - **C** for x86, x64, ARM64 and 16-bit x86, in Hex-Rays conventions (`__int64 __fastcall`, `_DWORD`, `a1`/`v1`), compared against IDA 8.3 on real binaries.
-- Argument, variable and structure typing from prebuilt type libraries compiled from `windows.h` and from the glibc and Linux kernel headers; Linux syscalls named.
+- Argument, variable and structure typing from prebuilt type libraries compiled from `windows.h` and from the glibc and Linux kernel headers.
+- System calls named at their call sites: Linux on x86, ARM, ARM64, RISC-V, MIPS (o32, n32, n64) and PowerPC; BSD, Darwin and Mach; Windows NT from `ntdll` and `win32u` stubs.
 - Types found while decompiling a callee are carried to its callers.
 - ARM64 through the same pipeline: AAPCS64, exclusive-access atomics, about 125 NEON operations as ACLE intrinsics.
 - Structured control flow (`if`/`else`, `while`, `do`/`while`, `switch`), with `goto` only where required.
@@ -161,7 +168,7 @@ Tools > Compare with file analyzes a second build and pairs its functions with t
 
 ## Patching
 
-- Assemble over an instruction (Ctrl+Alt+A) in 64-, 32- or 16-bit code, write bytes (Ctrl+Alt+B), revert (Ctrl+Alt+R).
+- Assemble over an instruction (Ctrl+Alt+A) in 64-, 32- or 16-bit x86 code and on every table-driven processor except s390x, write bytes (Ctrl+Alt+B), revert (Ctrl+Alt+R).
 - Patched bytes are highlighted and the image is re-analyzed. Patch > Write patched copy writes a new file; the original is not modified.
 
 ## IDA and Ghidra

@@ -1,6 +1,6 @@
 # IDC
 
-Plumb runs IDA's IDC scripts (`.idc`) with its own IDC interpreter, so scripts written for IDA 7 and 8 work without changes. They run like any other script, and their edits are one undo step.
+Plumb runs IDA's IDC scripts (`.idc`) with its own IDC engine, which compiles to x86-64 and falls back to an interpreter, so scripts written for IDA 7 and 8 work without changes. They run like any other script, and their edits are one undo step.
 
 ```c
 #include <idc.idc>

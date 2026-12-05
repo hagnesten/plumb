@@ -19,10 +19,9 @@ Every function in the [API reference](api.md) is available under the same name, 
 | Mode | Behaviour |
 | --- | --- |
 | Interpret | Everything runs in the tree-walking interpreter. This is the reference behaviour. |
-| JIT | The default. A function is compiled to x86-64 after its second call, or on its first call when it contains a loop. Integer arithmetic, comparisons, locals and `for ... in range` loops run as native code, about three times faster in loops. |
-| AOT | Every function is compiled before the script starts. |
+| JIT | The default. A function is compiled to x86-64 after its second call, or on its first call when it contains a loop. Integer arithmetic, comparisons, locals and `for ... in range` loops run as native code. Anything the JIT does not cover runs in the interpreter. |
 
-Choose a mode with `# plumb: interpret`, `# plumb: jit` or `# plumb: aot` in the first three lines of a script, or set the default with `setting("python_jit", 0)` and `setting("python_aot", 1)`. Results are the same in every mode; the self-tests run all 117 Python cases in each one.
+Choose a mode with `# plumb: interpret` or `# plumb: jit` in the first three lines of a script. Otherwise the JIT setting decides: Settings > Scripts, `setting("jit")`, or `--no-jit` on the command line. Results are the same in both modes; the self-tests run every Python case in each one.
 
 ## Language support
 

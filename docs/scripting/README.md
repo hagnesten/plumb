@@ -7,7 +7,7 @@ Plumb runs scripts in three languages. All three reach the same API, so anything
 | Extension | `.psc` | `.py` | `.idc` |
 | Syntax | C | Python 3 | IDA's IDC |
 | Values | 64-bit integers, text, lists | Python objects, big integers | longs, floats, strings, objects |
-| Execution | JIT to x86-64, interpreter fallback | interpreter, JIT or AOT | interpreter |
+| Execution | JIT to x86-64, interpreter fallback | JIT to x86-64, interpreter fallback | JIT to x86-64, interpreter fallback |
 | API access | direct, by name | `import plumb` | IDA names, with Plumb's API for the rest |
 | Best for | quick one-off edits, ported C, speed | larger tools, data processing | scripts written for IDA |
 
