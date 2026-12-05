@@ -624,6 +624,9 @@ void ui::app::build_listing ( ) {
 		uint64_t end = owner.address + base::max ( owner.size, owner.raw );
 		uint64_t at = start;
 
+		if ( owner.type == loader::kind::HEADER && end == start )
+			continue;
+
 		push_item ( line_kind::BANNER, index, start, end - start, 2, 1, -1, rows );
 
 		while ( next_mark < marks.size ( ) && marks [ next_mark ].address < start )
@@ -2066,7 +2069,10 @@ bool ui::app::symbol_name ( uint64_t address, bool code, wchar_t* out, int32_t r
 
 	}
 
-	if ( address == file.base && !file.crash && file.type != loader::format::RAW && file.type != loader::format::JAVA_CLASS && file.type != loader::format::JAVA_ARCHIVE ) {
+	int32_t base_section = address == file.base ? file.section_at ( address ) : -1;
+	bool base_is_code = base_section >= 0 && file.sections [ static_cast < size_t > ( base_section ) ].execute;
+
+	if ( address == file.base && !base_is_code && !file.crash && file.type != loader::format::RAW && file.type != loader::format::JAVA_CLASS && file.type != loader::format::JAVA_ARCHIVE ) {
 
 		base::copy_text ( L"__ImageBase", out, room );
 

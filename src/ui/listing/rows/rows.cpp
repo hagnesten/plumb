@@ -100,7 +100,7 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 			detail.add ( L"   " ).add ( loader::kind_name ( owner.type ) ).add ( L"   " ).add ( owner.read ? L"R" : L"-" ).add ( owner.write ? L"W" : L"-" ).add ( owner.execute ? L"X" : L"-" ).add ( L"   " ).grouped ( span ).add ( L" bytes" );
 			out.decor = true;
 			out.put ( owner.name, tone::LABEL, owner.address, true );
-			out.put_at ( 10, detail.text ( ), tone::INK_SOFT );
+			out.put_at ( base::max ( 10, base::text_length ( owner.name ) + 2 ), detail.text ( ), tone::INK_SOFT );
 
 			break;
 
@@ -161,7 +161,7 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 			base::writer tag;
 
 			function_name ( item.ref, name, 200 );
-			tag.add ( L"end of " ).add ( name ).add ( L"  \x00B7  " ).grouped ( info.end - info.start ).add ( L" bytes" );
+			tag.add ( L"end of " ).add ( name ).add ( L"  \x00B7  " ).grouped ( info.end - info.start ).add ( info.end - info.start == 1 ? L" byte" : L" bytes" );
 			out.decor = true;
 			out.put_at ( cols.code, tag.text ( ), tone::INK_FAINT );
 
@@ -998,7 +998,7 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 			base::writer value;
 
 			put_address ( );
-			value.grouped ( item.size ).add ( L" bytes" );
+			value.grouped ( item.size ).add ( item.size == 1 ? L" byte" : L" bytes" );
 			out.put_at ( cols.mnemonic, L"reserve", tone::MNEMONIC );
 			out.put_at ( cols.operands, value.text ( ), tone::NUMBER );
 			put_note ( L"; uninitialized, not in the file", tone::COMMENT, 0 );

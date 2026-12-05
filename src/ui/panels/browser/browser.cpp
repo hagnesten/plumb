@@ -560,7 +560,6 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 						base::writer size_text;
 
 						function_name ( value, name, 200 );
-						c.text ( name, render::font::MONO_SMALL, math::vec2 ( row.x + 8.0f, cy ), ink ( tag ), render::align::LEFT, row.w - 136.0f );
 						wchar_t split [ 16 ];
 
 						if ( file.code_bits == 16 && loader::real_text ( file, info.start, split, 16 ) > 0 )
@@ -568,6 +567,10 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 						else
 							where.hex ( info.start, wide ? 9 : 8 );
 
+						float address_w = c.measure ( where.text ( ), render::font::MONO_SMALL );
+						float name_room = base::min ( row.w - 136.0f, row.w - 62.0f - address_w - 20.0f );
+
+						c.text ( name, render::font::MONO_SMALL, math::vec2 ( row.x + 8.0f, cy ), ink ( tag ), render::align::LEFT, name_room );
 						c.text ( where.text ( ), render::font::MONO_SMALL, math::vec2 ( row.right ( ) - 62.0f, cy ), ink ( tone::ADDRESS ), render::align::RIGHT );
 						size_text.add ( L"0x" ).hex ( info.end - info.start );
 						c.text ( size_text.text ( ), render::font::MONO_SMALL, math::vec2 ( row.right ( ) - 8.0f, cy ), ink ( tone::INK_FAINT ), render::align::RIGHT );
@@ -581,7 +584,7 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 
 					c.fill ( math::rect ( row.x + 8.0f, cy - 3.0f, 6.0f, 6.0f ), 1.0f, tag );
 					where.hex ( item.address, wide ? 9 : 8 );
-					c.text ( item.name.get ( ), render::font::UI, math::vec2 ( row.x + 22.0f, cy ), ink ( tone::INK ), render::align::LEFT, row.w - 100.0f );
+					c.text ( item.name.get ( ), render::font::UI, math::vec2 ( row.x + 22.0f, cy ), ink ( tone::INK ), render::align::LEFT, base::min ( row.w - 100.0f, row.w - 30.0f - c.measure ( where.text ( ), render::font::MONO_SMALL ) - 12.0f ) );
 					c.text ( where.text ( ), render::font::MONO_SMALL, math::vec2 ( row.right ( ) - 8.0f, cy ), ink ( tone::ADDRESS ), render::align::RIGHT );
 
 					break;
