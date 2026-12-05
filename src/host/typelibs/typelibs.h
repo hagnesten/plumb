@@ -12,6 +12,8 @@ namespace host {
 
 	bool build_one_library ( typelib::target_kind target, const char* source, const wchar_t* root, const wchar_t* folder, base::list < char >& log );
 
+	bool check_names_mode ( );
+
 	bool typelibs_mode ( );
 
 }

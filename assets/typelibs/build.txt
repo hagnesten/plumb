@@ -1,3 +1,3 @@
-windows-x64: 230 files, 4493 structs, 336 unions, 648 enums, 10358 typedefs, 16083 functions, 0 problems, saved
-windows-x86: 231 files, 4492 structs, 332 unions, 647 enums, 10364 typedefs, 15863 functions, 0 problems, saved
-linux-x64: 246 files, 197 structs, 47 unions, 61 enums, 367 typedefs, 2829 functions, 0 problems, saved
+windows-x64: 255 files, 5083 structs, 360 unions, 872 enums, 11382 typedefs, 16827 functions, 0 problems, saved
+windows-x86: 256 files, 5082 structs, 356 unions, 871 enums, 11388 typedefs, 16608 functions, 0 problems, saved
+linux-x64: 249 files, 198 structs, 47 unions, 61 enums, 367 typedefs, 2849 functions, 0 problems, saved

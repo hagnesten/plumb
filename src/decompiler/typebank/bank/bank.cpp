@@ -166,6 +166,9 @@ void decompiler::render_prototype ( const typelib::store& db, int32_t function, 
 		if ( name [ 0 ] == '_' && ( ( name [ 1 ] >= 'A' && name [ 1 ] <= 'Z' ) || ( name [ 1 ] >= 'a' && name [ 1 ] <= 'z' ) ) )
 			name++;
 
+		if ( name [ 0 ] == 'D' && name [ 1 ] == 's' && name [ 2 ] == 't' && !name [ 3 ] )
+			name = "";
+
 		typelib::type_text ( db, param.type, name, out );
 
 	}
@@ -383,6 +386,31 @@ bool decompiler::finish_bank ( type_bank& bank ) {
 
 	}
 
+	bank.alias_of_type.fill ( static_cast < size_t > ( db.types.count ( ) ), -1 );
+
+	for ( int32_t type = 0; type < db.types.count ( ); type++ ) {
+
+		const typelib::type_entry& entry = db.types [ static_cast < size_t > ( type ) ];
+
+		if ( entry.kind != typelib::type_kind::TYPEDEF || !entry.name )
+			continue;
+
+		int32_t record = db.strip ( type );
+
+		if ( record < 0 || bank.shape_of_type [ static_cast < size_t > ( record ) ] < 0 )
+			continue;
+
+		int32_t original = bank.shape_of_type [ static_cast < size_t > ( record ) ];
+		bank_range range = bank.shape_ranges [ static_cast < size_t > ( original ) ];
+		slot_struct copy = bank.shapes [ static_cast < size_t > ( original ) ];
+
+		bank.shape_ranges.push ( range );
+		bank.shapes.push ( copy );
+		bank.shape_names.push ( bank_intern ( bank, db.name_of ( entry.name ) ) );
+		bank.alias_of_type [ static_cast < size_t > ( type ) ] = bank.shapes.count ( ) - 1;
+
+	}
+
 	for ( int32_t i = 0; i < bank.shape_fields.count ( ); i++ )
 		bank.shape_fields [ static_cast < size_t > ( i ) ].name = bank_at ( bank, bank.field_names [ static_cast < size_t > ( i ) ] );
 
@@ -588,7 +616,10 @@ const wchar_t* decompiler::bank_prototype_of ( const wchar_t* name, int32_t leng
 
 }
 
-int32_t decompiler::bank_record ( const wchar_t* name, bool pointer ) {
+int32_t decompiler::bank_record ( const wchar_t* name, bool pointer, int32_t* alias ) {
+
+	if ( alias )
+		*alias = -1;
 
 	const type_bank* bank = current_bank;
 
@@ -631,6 +662,9 @@ int32_t decompiler::bank_record ( const wchar_t* name, bool pointer ) {
 	if ( type < 0 )
 		return -1;
 
+	if ( alias && starred && db.types [ static_cast < size_t > ( type ) ].kind == typelib::type_kind::TYPEDEF )
+		*alias = type;
+
 	int32_t stripped = db.strip ( type );
 
 	if ( pointer && !starred ) {
@@ -648,9 +682,16 @@ int32_t decompiler::bank_record ( const wchar_t* name, bool pointer ) {
 
 int32_t decompiler::bank_shape_for ( const wchar_t* pointer_type ) {
 
-	int32_t record = bank_record ( pointer_type, true );
+	int32_t alias = -1;
+	int32_t record = bank_record ( pointer_type, true, &alias );
 
-	return record >= 0 ? current_bank->shape_of_type [ static_cast < size_t > ( record ) ] : -1;
+	if ( record < 0 )
+		return -1;
+
+	if ( alias >= 0 && current_bank->alias_of_type [ static_cast < size_t > ( alias ) ] >= 0 )
+		return current_bank->alias_of_type [ static_cast < size_t > ( alias ) ];
+
+	return current_bank->shape_of_type [ static_cast < size_t > ( record ) ];
 
 }
 

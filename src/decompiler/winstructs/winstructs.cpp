@@ -23,7 +23,7 @@ const decompiler::slot_field* decompiler::slot_field_at ( int32_t kind, int64_t 
 
 	const slot_struct* shape = slot_struct_at ( kind );
 
-	if ( !shape )
+	if ( !shape || ( offset == 0 && size == shape->size ) )
 		return nullptr;
 
 	for ( int32_t i = 0; i < shape->field_count; i++ ) {

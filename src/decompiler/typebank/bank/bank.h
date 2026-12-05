@@ -36,6 +36,7 @@ namespace decompiler {
 		base::list < bank_range > member_ranges;
 		base::list < int32_t > shape_of_type;
 		base::list < int32_t > member_of_type;
+		base::list < int32_t > alias_of_type;
 		base::list < int32_t > field_names;
 		base::list < int32_t > member_texts;
 		base::list < int32_t > interned;
@@ -75,7 +76,7 @@ namespace decompiler {
 
 	const wchar_t* bank_prototype_of ( const wchar_t* name, int32_t length );
 
-	int32_t bank_record ( const wchar_t* name, bool pointer );
+	int32_t bank_record ( const wchar_t* name, bool pointer, int32_t* alias = nullptr );
 
 	int32_t bank_shape_for ( const wchar_t* pointer_type );
 
