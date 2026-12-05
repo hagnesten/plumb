@@ -451,6 +451,36 @@ bool loader::dex_container_spans ( const uint8_t* data, uint64_t size, base::lis
 	out.clear ( );
 	kind.clear ( );
 
+	if ( dex_odex_spans ( data, size, out, kind ) )
+		return true;
+
+	out.clear ( );
+	kind.clear ( );
+
 	return false;
+
+}
+
+bool loader::dex_odex_spans ( const uint8_t* data, uint64_t size, base::list < dex_span >& out, base::writer& kind ) {
+
+	if ( size < 0x28 + 0x70 || data [ 0 ] != 'd' || data [ 1 ] != 'e' || data [ 2 ] != 'y' || data [ 3 ] != '\n' || data [ 7 ] != 0 )
+		return false;
+
+	uint64_t dex_at = dex_raw ( data, size, 8, 4 );
+	uint64_t dex_size = dex_raw ( data, size, 12, 4 );
+	uint64_t deps_size = dex_raw ( data, size, 20, 4 );
+	uint64_t opt_size = dex_raw ( data, size, 28, 4 );
+
+	if ( dex_at < 0x28 || !dex_size || dex_at + dex_size > size || !dex_span_add ( out, data, size, dex_at, dex_at + dex_size, L"classes.dex" ) )
+		return false;
+
+	kind.add ( L"Dalvik odex " );
+
+	for ( int32_t i = 4; i < 7; i++ )
+		kind.add ( static_cast < wchar_t > ( data [ i ] >= '0' && data [ i ] <= '9' ? data [ i ] : '?' ) );
+
+	kind.add ( L" (" ).grouped ( deps_size ).add ( L" bytes of dependencies, " ).grouped ( opt_size ).add ( L" bytes of optimizer data)" );
+
+	return true;
 
 }

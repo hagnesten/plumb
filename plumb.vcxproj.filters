@@ -1948,6 +1948,21 @@
     <Filter Include="src\loader\core\vdso">
       <UniqueIdentifier>{E65792CA-9538-40CF-89C7-720D5309E6B9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\android">
+      <UniqueIdentifier>{917772A2-EB98-496F-8CEA-D2F50ADCF3EF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\android\methods">
+      <UniqueIdentifier>{2808BF31-D492-4B00-9786-B109BFC5F3C4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\android\oat">
+      <UniqueIdentifier>{21E1843D-BDC3-4D0D-8F90-248091E319C8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\android\manifest">
+      <UniqueIdentifier>{34B3846B-A607-4BAC-8887-46B9A39BBEA7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\android\tests">
+      <UniqueIdentifier>{821BB1E8-A6CA-431E-A49E-5C62D3560398}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4383,6 +4398,18 @@
     <ClCompile Include="src\loader\core\vdso\vdso.cpp">
       <Filter>src\loader\core\vdso</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\android\methods\methods.cpp">
+      <Filter>src\loader\android\methods</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\android\oat\oat.cpp">
+      <Filter>src\loader\android\oat</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\android\manifest\manifest.cpp">
+      <Filter>src\loader\android\manifest</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\android\tests\tests.cpp">
+      <Filter>src\loader\android\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\core\tests\tests.cpp">
       <Filter>src\loader\core\tests</Filter>
     </ClCompile>
@@ -6595,6 +6622,18 @@
     </ClInclude>
     <ClInclude Include="src\loader\core\vdso\vdso.h">
       <Filter>src\loader\core\vdso</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\android\methods\methods.h">
+      <Filter>src\loader\android\methods</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\android\oat\oat.h">
+      <Filter>src\loader\android\oat</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\android\manifest\manifest.h">
+      <Filter>src\loader\android\manifest</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\android\tests\tests.h">
+      <Filter>src\loader\android\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\core\tests\tests.h">
       <Filter>src\loader\core\tests</Filter>

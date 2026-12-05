@@ -24,6 +24,8 @@ namespace loader {
 
 	bool dex_container_spans ( const uint8_t* data, uint64_t size, base::list < dex_span >& out, base::writer& kind );
 
+	bool dex_odex_spans ( const uint8_t* data, uint64_t size, base::list < dex_span >& out, base::writer& kind );
+
 	extern const wchar_t* const dex_oat_isas [ 9 ];
 
 }

@@ -637,6 +637,10 @@
     <ClCompile Include="src\loader\minidump\tests\tests.cpp" />
     <ClCompile Include="src\loader\core\notes\notes.cpp" />
     <ClCompile Include="src\loader\core\tests\tests.cpp" />
+    <ClCompile Include="src\loader\android\methods\methods.cpp" />
+    <ClCompile Include="src\loader\android\oat\oat.cpp" />
+    <ClCompile Include="src\loader\android\manifest\manifest.cpp" />
+    <ClCompile Include="src\loader\android\tests\tests.cpp" />
     <ClCompile Include="src\loader\core\vdso\vdso.cpp" />
     <ClCompile Include="src\loader\kernel\unpack\unpack.cpp" />
     <ClCompile Include="src\loader\kernel\kallsyms\kallsyms.cpp" />
@@ -1445,6 +1449,10 @@
     <ClInclude Include="src\loader\minidump\tests\tests.h" />
     <ClInclude Include="src\loader\core\notes\notes.h" />
     <ClInclude Include="src\loader\core\tests\tests.h" />
+    <ClInclude Include="src\loader\android\methods\methods.h" />
+    <ClInclude Include="src\loader\android\oat\oat.h" />
+    <ClInclude Include="src\loader\android\manifest\manifest.h" />
+    <ClInclude Include="src\loader\android\tests\tests.h" />
     <ClInclude Include="src\loader\core\vdso\vdso.h" />
     <ClInclude Include="src\loader\kernel\unpack\unpack.h" />
     <ClInclude Include="src\loader\kernel\kallsyms\kallsyms.h" />

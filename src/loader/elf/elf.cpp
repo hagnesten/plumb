@@ -5,6 +5,7 @@
 #include "loader/power/power.h"
 #include "loader/kernel/kallsyms/kallsyms.h"
 #include "loader/kernel/modules/modules.h"
+#include "loader/android/oat/oat.h"
 
 uint8_t loader::elf_reader::u8 ( uint64_t at ) const {
 
@@ -1318,6 +1319,9 @@ bool loader::binary::parse_elf ( ) {
 
 	if ( kernel_candidate )
 		kallsyms_apply ( *this, r.big );
+
+	if ( elf_type == 3 && oat_name_methods ( *this ) && !mappings.empty ( ) )
+		base::sort ( mappings.data ( ), mappings.count ( ), [ ] ( const mapping& a, const mapping& b ) { return a.address < b.address; } );
 
 	if ( elf_type == 1 )
 		module_details ( *this );

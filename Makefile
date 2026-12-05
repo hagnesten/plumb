@@ -495,6 +495,10 @@ SOURCES = \
 	src/loader/minidump/tests/tests.cpp \
 	src/loader/core/notes/notes.cpp \
 	src/loader/core/tests/tests.cpp \
+	src/loader/android/methods/methods.cpp \
+	src/loader/android/oat/oat.cpp \
+	src/loader/android/manifest/manifest.cpp \
+	src/loader/android/tests/tests.cpp \
 	src/loader/core/vdso/vdso.cpp \
 	src/loader/kernel/unpack/unpack.cpp \
 	src/loader/kernel/kallsyms/kallsyms.cpp \

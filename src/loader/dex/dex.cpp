@@ -2,6 +2,7 @@
 #include "loader/dexdebug/dexdebug.h"
 #include "loader/dexcontainer/dexcontainer.h"
 #include "loader/jvm/archive/archive.h"
+#include "loader/android/manifest/manifest.h"
 #include "base/inflate/inflate.h"
 #include "base/sort/sort.h"
 #include "base/strings/strings.h"
@@ -1509,6 +1510,10 @@ bool loader::dex_parse ( binary& file ) {
 
 		}
 
+		int32_t notes_before = file.notes.count ( );
+
+		apk_details ( file, entries );
+
 		for ( int32_t i = 0; i < entries.count ( ); i++ ) {
 
 			uint32_t order = 0;
@@ -1568,6 +1573,9 @@ bool loader::dex_parse ( binary& file ) {
 		}
 
 		if ( spans.empty ( ) ) {
+
+			while ( file.notes.count ( ) > notes_before )
+				file.notes.pop ( );
 
 			file.owned.clear ( );
 			delete image;
