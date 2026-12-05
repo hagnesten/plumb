@@ -7,6 +7,9 @@ const isa::entry cpus::arc::entries [ ] = {
 	{ "00100 000 00 100001 0 000 cccccc 000000", "j.d", "[%Ac]", isa::flow::JUMP, isa::DELAY_ONE },
 	{ "00100 000 00 100010 0 000 cccccc 000000", "jl", "[%Ac]", isa::flow::CALL },
 	{ "00100 000 00 100011 0 000 cccccc 000000", "jl.d", "[%Ac]", isa::flow::CALL, isa::DELAY_ONE },
+	{ "00100 bbb 00 001010 f eee 111110 ...... kkkkkkkkkkkkkkkk kkkkkkkkkkkkkkkk", "mov%Cf", "%h0b, %uk" },
+	{ "00100 bbb mm 110 zz l 0 eee 111110 aaaaaa kkkkkkkkkkkkkkkk kkkkkkkkkkkkkkkk", "ld%Gz%Ll%Mm", "%Aa, [%h0b, %uk]" },
+	{ "00100 bbb mm 110 zz l 0 eee cccccc aaaaaa", "ld%Gz%Ll%Mm", "%Aa, [%h0b, %Ac]" },
 	{ "00100 bbb 00 001010 f eee cccccc ......", "mov%Cf", "%h0b, %Ac" },
 	{ "00100 bbb 01 001010 f eee uuuuuu ......", "mov%Cf", "%h0b, %uu" },
 	{ "00100 bbb 10 001010 f eee kkkkkk jjjjjj", "mov%Cf", "%h0b, %h2k" },
@@ -167,6 +170,10 @@ const char* const cpus::arc::branch_conditions [ 16 ] = { "eq", "ne", "lt", "ge"
 
 const char* const cpus::arc::delay_suffix [ 2 ] = { "", ".d" };
 
+const char* const cpus::arc::extend_suffix [ 2 ] = { "", ".x" };
+
+const char* const cpus::arc::address_modes [ 4 ] = { "", ".aw", ".ab", ".as" };
+
 const isa::name_table cpus::arc::tables [ ] = {
 	{ registers, 64 },
 	{ alu_names, 64 },
@@ -179,6 +186,8 @@ const isa::name_table cpus::arc::tables [ ] = {
 	{ branch_conditions, 16 },
 	{ extension_names, 64 },
 	{ short_conditions, 8 },
+	{ extend_suffix, 2 },
+	{ address_modes, 4 },
 };
 
 isa::compiled cpus::arc::cache;

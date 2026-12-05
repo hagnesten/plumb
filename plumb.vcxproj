@@ -676,6 +676,8 @@
     <ClCompile Include="src\cpus\conventions\conventions.cpp" />
     <ClCompile Include="src\cpus\arguments\arguments.cpp" />
     <ClCompile Include="src\ui\listing\conventions\conventions.cpp" />
+    <ClCompile Include="src\isa\words\words.cpp" />
+    <ClCompile Include="src\cpus\switches\switches.cpp" />
     <ClCompile Include="src\isa\search\search.cpp" />
     <ClCompile Include="src\isa\assembler\assembler.cpp" />
     <ClCompile Include="src\isa\roundtrip\roundtrip.cpp" />
@@ -1554,6 +1556,8 @@
     <ClInclude Include="src\cpus\conventions\conventions.h" />
     <ClInclude Include="src\cpus\arguments\arguments.h" />
     <ClInclude Include="src\ui\listing\conventions\conventions.h" />
+    <ClInclude Include="src\isa\words\words.h" />
+    <ClInclude Include="src\cpus\switches\switches.h" />
     <ClInclude Include="src\isa\search\search.h" />
     <ClInclude Include="src\isa\assembler\assembler.h" />
     <ClInclude Include="src\isa\roundtrip\roundtrip.h" />

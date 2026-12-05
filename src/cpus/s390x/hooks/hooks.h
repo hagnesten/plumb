@@ -14,6 +14,8 @@ namespace cpus::s390x {
 
 	void track ( const isa::description& cpu, const isa::instruction& ins, isa::tracked& state, isa::insight& out );
 
+	bool switch_step ( const isa::instruction& ins, isa::tracked& state, isa::insight& out );
+
 	bool opens ( const isa::description& cpu, const uint8_t* bytes, size_t size );
 
 }

@@ -1044,6 +1044,7 @@ const isa::description cpus::tricore::cpu = {
 	.index_shift = 0,
 	.address_bits = 32,
 	.align = 2,
+	.track = track,
 	.opens = opens,
 	.clobbered = 0xFF,
 };

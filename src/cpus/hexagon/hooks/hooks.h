@@ -14,6 +14,12 @@ namespace cpus::hexagon {
 
 	void extend ( isa::instruction& out, int64_t extension );
 
+	bool take ( const char*& at, const char* text );
+
+	int32_t take_register ( const char*& at );
+
+	bool take_number ( const char*& at, int64_t& value );
+
 	void track ( const isa::description& cpu, const isa::instruction& ins, isa::tracked& state, isa::insight& out );
 
 	bool opens ( const isa::description& cpu, const uint8_t* bytes, size_t size );

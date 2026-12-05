@@ -832,11 +832,105 @@ bool isa::assemble ( const description& cpu, const char* text, uint64_t address,
 
 	for ( int32_t row = 0; row < cpu.count; row++ ) {
 
-		if ( assemble_entry ( cpu, row, text, address, out ) )
+		if ( assemble_entry ( cpu, row, text, address, out ) && numbers_agree ( cpu, text, address, out ) )
 			return true;
 
 	}
 
-	return assemble_search ( cpu, text, address, out );
+	return assemble_search ( cpu, text, address, out ) && numbers_agree ( cpu, text, address, out );
+
+}
+
+int32_t isa::text_numbers ( const char* text, int64_t* out, int32_t room ) {
+
+	int32_t count = 0;
+
+	for ( int32_t i = 0; text [ i ]; ) {
+
+		char c = text [ i ];
+		bool joined = i > 0 && ( word_char ( text [ i - 1 ] ) || text [ i - 1 ] == '.' );
+
+		if ( c < '0' || c > '9' || joined ) {
+
+			i++;
+
+			continue;
+
+		}
+
+		bool negative = i > 0 && text [ i - 1 ] == '-' && ( i < 2 || !word_char ( text [ i - 2 ] ) );
+		uint64_t number = 0;
+
+		if ( c == '0' && ( text [ i + 1 ] == 'x' || text [ i + 1 ] == 'X' ) ) {
+
+			i += 2;
+
+			for ( ;; i++ ) {
+
+				char h = text [ i ];
+				int32_t digit = h >= '0' && h <= '9' ? h - '0' : ( h >= 'a' && h <= 'f' ? h - 'a' + 10 : ( h >= 'A' && h <= 'F' ? h - 'A' + 10 : -1 ) );
+
+				if ( digit < 0 )
+					break;
+
+				number = ( number << 4 ) | static_cast < uint64_t > ( digit );
+
+			}
+
+		} else {
+
+			while ( text [ i ] >= '0' && text [ i ] <= '9' )
+				number = number * 10 + static_cast < uint64_t > ( text [ i++ ] - '0' );
+
+		}
+
+		if ( word_char ( text [ i ] ) || !number )
+			continue;
+
+		if ( count < room )
+			out [ count ] = negative ? -static_cast < int64_t > ( number ) : static_cast < int64_t > ( number );
+
+		count++;
+
+	}
+
+	return count;
+
+}
+
+bool isa::numbers_agree ( const description& cpu, const char* text, uint64_t address, const assembled& made ) {
+
+	instruction ins;
+
+	if ( !decode ( cpu, made.bytes, static_cast < size_t > ( made.length ), address, ins ) )
+		return false;
+
+	wchar_t shown [ 200 ];
+	char narrow [ 200 ];
+	int32_t n = 0;
+
+	format_text ( ins, shown, 200 );
+
+	for ( int32_t i = 0; shown [ i ] && n < 199; i++ )
+		narrow [ n++ ] = shown [ i ] < 128 ? static_cast < char > ( shown [ i ] ) : '?';
+
+	narrow [ n ] = 0;
+
+	int64_t typed [ 16 ];
+	int64_t decoded [ 16 ];
+	int32_t typed_count = text_numbers ( text, typed, 16 );
+	int32_t decoded_count = text_numbers ( narrow, decoded, 16 );
+
+	if ( typed_count != decoded_count || typed_count > 16 )
+		return typed_count != decoded_count ? false : true;
+
+	for ( int32_t i = 0; i < typed_count; i++ ) {
+
+		if ( typed [ i ] != decoded [ i ] && ( static_cast < uint64_t > ( typed [ i ] ) & 0xFFFFFFFFull ) != ( static_cast < uint64_t > ( decoded [ i ] ) & 0xFFFFFFFFull ) )
+			return false;
+
+	}
+
+	return true;
 
 }

@@ -1,5 +1,6 @@
 #include "cpus/arc/hooks/hooks.h"
 #include "cpus/arc/table/table.h"
+#include "isa/words/words.h"
 
 int64_t cpus::arc::branch_offset ( const isa::instruction& ins, int64_t raw, int32_t width ) {
 
@@ -107,6 +108,64 @@ void cpus::arc::track ( const isa::description& cpu, const isa::instruction& ins
 
 		isa::forget ( state, 31 );
 
+		return;
+
 	}
+
+	char text [ 160 ];
+
+	isa::instruction_text ( ins, text, 160 );
+
+	const char* at = text;
+
+	while ( *at && *at != ' ' )
+		at++;
+
+	while ( *at == ' ' )
+		at++;
+
+	if ( ins.control == isa::flow::JUMP && isa::take_text ( at, "[" ) ) {
+
+		int32_t reg = isa::take_reg ( at, "%r", 32 );
+
+		if ( reg >= 0 && state.form [ reg ] == isa::held::ENTRY )
+			isa::table_at ( out, state.where [ reg ], state.size [ reg ], 0, isa::POINTER_TABLE );
+
+		return;
+
+	}
+
+	int32_t first = isa::take_reg ( at, "%r", 32 );
+
+	if ( first < 0 || !isa::take_text ( at, ", " ) )
+		return;
+
+	int64_t number = 0;
+	uint64_t table = 0;
+
+	if ( ( isa::starts ( ins.name, "mov" ) ) && isa::take_value ( at, number ) && !*at ) {
+
+		isa::hold ( state, first, static_cast < uint64_t > ( number ) & 0xFFFFFFFFull );
+
+		return;
+
+	}
+
+	if ( isa::starts ( ins.name, "ld.as" ) || isa::starts ( ins.name, "ld_s.as" ) ) {
+
+		int32_t base = -1;
+
+		if ( isa::take_text ( at, "[" ) && ( base = isa::take_reg ( at, "%r", 32 ) ) >= 0 && isa::holding ( state, base, table ) ) {
+
+			isa::entry_of ( state, first, table, 4 );
+
+			return;
+
+		}
+
+	}
+
+	if ( !isa::starts ( ins.name, "st" ) )
+		isa::forget ( state, first );
 
 }

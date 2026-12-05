@@ -67,6 +67,7 @@ void analysis::described_load ( const machine_regs& regs, ::isa::tracked& state 
 
 			state.form [ r ] = ::isa::held::BASED;
 			state.where [ r ] = regs.table [ r ];
+			state.size [ r ] = static_cast < uint8_t > ( regs.width [ r ] / 8 );
 
 		} else if ( regs.form [ r ] == reg_shape::ENTRY ) {
 

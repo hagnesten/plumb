@@ -534,6 +534,8 @@ SOURCES = \
 	src/cpus/conventions/conventions.cpp \
 	src/cpus/arguments/arguments.cpp \
 	src/ui/listing/conventions/conventions.cpp \
+	src/isa/words/words.cpp \
+	src/cpus/switches/switches.cpp \
 	src/isa/search/search.cpp \
 	src/isa/assembler/assembler.cpp \
 	src/isa/roundtrip/roundtrip.cpp \

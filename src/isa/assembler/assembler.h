@@ -79,4 +79,8 @@ namespace isa {
 
 	bool assemble ( const description& cpu, const char* text, uint64_t address, assembled& out );
 
+	int32_t text_numbers ( const char* text, int64_t* out, int32_t room );
+
+	bool numbers_agree ( const description& cpu, const char* text, uint64_t address, const assembled& made );
+
 }

@@ -61,6 +61,7 @@
 #include "cpus/arc/tests/tests.h"
 #include "cpus/hexagon/tests/tests.h"
 #include "cpus/tricore/tests/tests.h"
+#include "cpus/switches/switches.h"
 #include "cpus/arguments/arguments.h"
 #include "typelib/tests/tests.h"
 #include "gauge/tests/tests.h"
@@ -500,6 +501,7 @@ bool host::self_test_mode ( ) {
 	out.push ( '\n' );
 	report [ 0 ] = 0;
 	failed += cpus::arguments_self_test ( report.data ( ), report.count ( ) );
+	failed += cpus::switches_self_test ( report.data ( ), report.count ( ) );
 
 	for ( int32_t i = 0; report [ i ]; i++ )
 		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );

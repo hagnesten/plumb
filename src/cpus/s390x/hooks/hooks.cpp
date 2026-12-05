@@ -1,4 +1,5 @@
 #include "cpus/s390x/hooks/hooks.h"
+#include "isa/words/words.h"
 #include "cpus/s390x/table/table.h"
 
 bool cpus::s390x::relative_letter ( const isa::instruction& ins, char& letter ) {
@@ -158,6 +159,9 @@ void cpus::s390x::track ( const isa::description& cpu, const isa::instruction& i
 
 	}
 
+	if ( switch_step ( ins, state, out ) )
+		return;
+
 	if ( ins.control == isa::flow::NONE && !ins.writes && ins.length >= 2 ) {
 
 		int32_t target = r1;
@@ -170,6 +174,107 @@ void cpus::s390x::track ( const isa::description& cpu, const isa::instruction& i
 		isa::forget ( state, target );
 
 	}
+
+}
+
+bool cpus::s390x::switch_step ( const isa::instruction& ins, isa::tracked& state, isa::insight& out ) {
+
+	bool wide = isa::named ( ins, "lg" );
+	bool relative = isa::named ( ins, "lgf" );
+	bool adds = isa::named ( ins, "agr" );
+	bool jumps = isa::named ( ins, "br" );
+
+	if ( !wide && !relative && !adds && !jumps )
+		return false;
+
+	char text [ 160 ];
+
+	isa::instruction_text ( ins, text, 160 );
+
+	const char* at = text;
+
+	while ( *at && *at != ' ' )
+		at++;
+
+	while ( *at == ' ' )
+		at++;
+
+	int32_t first = isa::take_reg ( at, "%r", 16 );
+
+	if ( first < 0 )
+		return false;
+
+	if ( jumps ) {
+
+		if ( state.form [ first ] == isa::held::ENTRY ) {
+
+			isa::table_at ( out, state.where [ first ], state.size [ first ], 0, isa::POINTER_TABLE );
+
+			if ( state.value [ first ] ) {
+
+				out.anchor = state.value [ first ];
+				out.sign = true;
+
+			}
+
+		}
+
+		return true;
+
+	}
+
+	if ( !isa::take_text ( at, ", " ) ) {
+
+		isa::forget ( state, first );
+
+		return true;
+
+	}
+
+	if ( adds ) {
+
+		int32_t second = isa::take_reg ( at, "%r", 16 );
+		uint64_t anchor = 0;
+
+		if ( second >= 0 && state.form [ first ] == isa::held::ENTRY && state.value [ first ] && isa::holding ( state, second, anchor ) && anchor == state.value [ first ] )
+			return true;
+
+		if ( second >= 0 && state.form [ second ] == isa::held::ENTRY && state.value [ second ] && isa::holding ( state, first, anchor ) && anchor == state.value [ second ] ) {
+
+			uint64_t where = state.where [ second ];
+			uint8_t size = state.size [ second ];
+
+			isa::entry_of ( state, first, where, size );
+			state.value [ first ] = anchor;
+
+			return true;
+
+		}
+
+		isa::forget ( state, first );
+
+		return true;
+
+	}
+
+	int64_t displacement = 0;
+	int32_t index = -1;
+	int32_t base = -1;
+	uint64_t table = 0;
+
+	if ( isa::take_value ( at, displacement ) && isa::take_text ( at, "(" ) && ( index = isa::take_reg ( at, "%r", 16 ) ) >= 0 && isa::take_text ( at, "," ) && ( base = isa::take_reg ( at, "%r", 16 ) ) >= 0 && ( isa::holding ( state, base, table ) || isa::holding ( state, index, table ) ) ) {
+
+		table += static_cast < uint64_t > ( displacement );
+		isa::entry_of ( state, first, table, relative ? 4 : 8 );
+		state.value [ first ] = relative ? table : 0;
+
+		return true;
+
+	}
+
+	isa::forget ( state, first );
+
+	return true;
 
 }
 

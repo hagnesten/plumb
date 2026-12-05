@@ -233,16 +233,224 @@ void cpus::hexagon::extend ( isa::instruction& out, int64_t extension ) {
 
 }
 
+bool cpus::hexagon::take ( const char*& at, const char* text ) {
+
+	const char* p = at;
+
+	while ( *text ) {
+
+		if ( *p != *text )
+			return false;
+
+		p++;
+		text++;
+
+	}
+
+	at = p;
+
+	return true;
+
+}
+
+int32_t cpus::hexagon::take_register ( const char*& at ) {
+
+	if ( at [ 0 ] != 'r' || at [ 1 ] < '0' || at [ 1 ] > '9' )
+		return -1;
+
+	int32_t number = 0;
+	const char* p = at + 1;
+
+	while ( *p >= '0' && *p <= '9' )
+		number = number * 10 + ( *p++ - '0' );
+
+	if ( *p == ':' || number > 31 )
+		return -1;
+
+	at = p;
+
+	return number;
+
+}
+
+bool cpus::hexagon::take_number ( const char*& at, int64_t& value ) {
+
+	const char* p = at;
+	bool negative = false;
+
+	while ( *p == '#' )
+		p++;
+
+	if ( *p == '-' ) {
+
+		negative = true;
+		p++;
+
+	}
+
+	if ( *p < '0' || *p > '9' )
+		return false;
+
+	int64_t number = 0;
+
+	while ( *p >= '0' && *p <= '9' )
+		number = number * 10 + ( *p++ - '0' );
+
+	value = negative ? -number : number;
+	at = p;
+
+	return true;
+
+}
+
 void cpus::hexagon::track ( const isa::description& cpu, const isa::instruction& ins, isa::tracked& state, isa::insight& out ) {
 
-	if ( ins.control != isa::flow::CALL )
+	if ( ins.control == isa::flow::CALL ) {
+
+		for ( int32_t r = 0; r < 16; r++ )
+			isa::forget ( state, r );
+
+		isa::forget ( state, 28 );
+		isa::forget ( state, 31 );
+
 		return;
 
-	for ( int32_t r = 0; r < 16; r++ )
-		isa::forget ( state, r );
+	}
 
-	isa::forget ( state, 28 );
-	isa::forget ( state, 31 );
+	wchar_t wide [ 128 ];
+	char text [ 128 ] = { };
+
+	isa::format_text ( ins, wide, 128 );
+
+	for ( int32_t i = 0; i < 127 && wide [ i ]; i++ )
+		text [ i ] = static_cast < char > ( wide [ i ] );
+
+	const char* at = text;
+
+	if ( take ( at, "jumpr " ) ) {
+
+		int32_t reg = take_register ( at );
+
+		if ( reg >= 0 && state.form [ reg ] == isa::held::ENTRY ) {
+
+			isa::table_at ( out, state.where [ reg ], state.size [ reg ], 0, isa::POINTER_TABLE );
+
+			if ( state.value [ reg ] ) {
+
+				out.anchor = state.value [ reg ];
+				out.sign = true;
+
+			}
+
+		}
+
+		return;
+
+	}
+
+	int32_t target = take_register ( at );
+
+	if ( target < 0 ) {
+
+		if ( text [ 0 ] == 'r' && text [ 1 ] >= '0' && text [ 1 ] <= '9' ) {
+
+			int32_t high = 0;
+			const char* p = text + 1;
+
+			while ( *p >= '0' && *p <= '9' )
+				high = high * 10 + ( *p++ - '0' );
+
+			if ( high < 32 ) {
+
+				isa::forget ( state, high );
+				isa::forget ( state, high - 1 );
+
+			}
+
+		}
+
+		return;
+
+	}
+
+	if ( !take ( at, " = " ) ) {
+
+		isa::forget ( state, target );
+
+		return;
+
+	}
+
+	int64_t number = 0;
+	const char* rest = at;
+
+	if ( *rest == '#' && take_number ( rest, number ) && !*rest ) {
+
+		isa::hold ( state, target, static_cast < uint64_t > ( number ) & 0xFFFFFFFFull );
+
+		return;
+
+	}
+
+	rest = at;
+
+	if ( take ( rest, "add(pc,##" ) && take_number ( rest, number ) && take ( rest, ")" ) ) {
+
+		uint64_t packet = ins.address - 4ull * cpu.mode;
+
+		isa::hold ( state, target, ( packet + static_cast < uint64_t > ( number ) ) & 0xFFFFFFFFull );
+
+		return;
+
+	}
+
+	rest = at;
+
+	if ( take ( rest, "memw(" ) ) {
+
+		int32_t base_reg = take_register ( rest );
+		uint64_t base = 0;
+
+		if ( base_reg >= 0 && take ( rest, "+" ) && take_register ( rest ) >= 0 && take ( rest, "<<#2)" ) && isa::holding ( state, base_reg, base ) ) {
+
+			isa::entry_of ( state, target, base, 4 );
+
+			return;
+
+		}
+
+	}
+
+	rest = at;
+
+	if ( take ( rest, "add(" ) ) {
+
+		int32_t one = take_register ( rest );
+		int32_t two = take ( rest, "," ) ? take_register ( rest ) : -1;
+		uint64_t anchor = 0;
+
+		if ( one >= 0 && two >= 0 && take ( rest, ")" ) ) {
+
+			int32_t entry = state.form [ one ] == isa::held::ENTRY ? one : ( state.form [ two ] == isa::held::ENTRY ? two : -1 );
+			int32_t other = entry == one ? two : one;
+
+			if ( entry >= 0 && isa::holding ( state, other, anchor ) ) {
+
+				uint64_t where = state.where [ entry ];
+				uint8_t size = state.size [ entry ];
+
+				isa::entry_of ( state, target, where, size );
+				state.value [ target ] = anchor;
+
+				return;
+
+			}
+
+		}
+
+	}
+
+	isa::forget ( state, target );
 
 }
 

@@ -1059,10 +1059,8 @@ void analysis::machine_table ( worker& w, base::list < machine_pending >& pendin
 
 	table.thumb_bit = absolute;
 
-	if ( stubs )
-		return;
-
-	machine_mark_data ( db, table.table, static_cast < uint64_t > ( valid ) * table.entry_size );
+	if ( !stubs )
+		machine_mark_data ( db, table.table, static_cast < uint64_t > ( valid ) * table.entry_size );
 
 	if ( split )
 		machine_mark_data ( db, table.index_table, valid );
