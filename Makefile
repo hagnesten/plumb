@@ -91,6 +91,7 @@ SOURCES = \
 	src/inspect/detect/detect.cpp \
 	src/inspect/rules/rules.cpp \
 	src/inspect/tests/tests.cpp \
+	src/ui/views/binary/binary.cpp \
 	src/loader/dex/dex.cpp \
 	src/loader/dexdebug/dexdebug.cpp \
 	src/loader/dexvalues/dexvalues.cpp \

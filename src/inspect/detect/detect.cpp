@@ -8,28 +8,28 @@
 
 const inspect::text_mark inspect::text_marks [ text_mark_count ] = {
 
-	{ "UPX!", finding_kind::PACKER, L"UPX" },
-	{ "NullsoftInst", finding_kind::INSTALLER, L"NSIS" },
-	{ "Inno Setup Setup Data", finding_kind::INSTALLER, L"Inno Setup" },
-	{ "MEI\x0C\x0B\x0A\x0B\x0E", finding_kind::PACKER, L"PyInstaller" },
-	{ "_MEIPASS", finding_kind::PACKER, L"PyInstaller" },
-	{ "AU3!EA06", finding_kind::LANGUAGE, L"AutoIt" },
-	{ "Go build ID: \"", finding_kind::LANGUAGE, L"Go" },
-	{ "runtime.gopanic", finding_kind::LANGUAGE, L"Go" },
-	{ "/rustc/", finding_kind::LANGUAGE, L"Rust" },
-	{ "rust_panic", finding_kind::LANGUAGE, L"Rust" },
-	{ "GCC: (", finding_kind::COMPILER, L"GCC" },
-	{ "clang version ", finding_kind::COMPILER, L"Clang" },
-	{ "Mingw-w64 runtime failure", finding_kind::COMPILER, L"MinGW-w64" },
-	{ "Embarcadero Delphi", finding_kind::COMPILER, L"Delphi" },
-	{ "SOFTWARE\\Borland\\Delphi", finding_kind::COMPILER, L"Delphi" },
-	{ "FPC 3.", finding_kind::COMPILER, L"Free Pascal" },
-	{ "NimMain", finding_kind::LANGUAGE, L"Nim" },
-	{ "swift_retain", finding_kind::LANGUAGE, L"Swift" },
-	{ "_CorExeMain", finding_kind::LANGUAGE, L".NET" },
-	{ "VMProtect begin", finding_kind::PROTECTOR, L"VMProtect" },
-	{ "PECompact2", finding_kind::PACKER, L"PECompact" },
-	{ "aPLib v", finding_kind::PACKER, L"aPLib" },
+	{ "\x0F\x0A\x02\x7B", 4, 1, finding_kind::PACKER, L"UPX" },
+	{ "\xB5\xE4\xF7\x84\x14\x2F\x36\x36\x29\x35\x3C\x2E\x13\x34\x29\x2E", 16, 0, finding_kind::INSTALLER, L"NSIS" },
+	{ "\x13\x34\x34\x35\x7A\x09\x3F\x2E\x2F\x2A\x7A\x09\x3F\x2E\x2F\x2A\x7A\x1E\x3B\x2E\x3B\x7A\x72", 23, 0, finding_kind::INSTALLER, L"Inno Setup" },
+	{ "\x17\x1F\x13\x56\x51\x50\x51\x54", 8, 2, finding_kind::PACKER, L"PyInstaller" },
+	{ "\x05\x17\x1F\x13\x0A\x1B\x09\x09", 8, 0, finding_kind::PACKER, L"PyInstaller" },
+	{ "\x1B\x0F\x69\x7B\x1F\x1B\x6A\x6C", 8, 0, finding_kind::LANGUAGE, L"AutoIt" },
+	{ "\x1D\x35\x7A\x38\x2F\x33\x36\x3E\x7A\x13\x1E\x60\x7A\x78", 14, 0, finding_kind::LANGUAGE, L"Go" },
+	{ "\x28\x2F\x34\x2E\x33\x37\x3F\x74\x3D\x35\x2A\x3B\x34\x33\x39", 15, 0, finding_kind::LANGUAGE, L"Go" },
+	{ "\x75\x28\x2F\x29\x2E\x39\x75", 7, 0, finding_kind::LANGUAGE, L"Rust" },
+	{ "\x28\x2F\x29\x2E\x05\x2A\x3B\x34\x33\x39", 10, 0, finding_kind::LANGUAGE, L"Rust" },
+	{ "\x1D\x19\x19\x60\x7A\x72", 6, 0, finding_kind::COMPILER, L"GCC" },
+	{ "\x39\x36\x3B\x34\x3D\x7A\x2C\x3F\x28\x29\x33\x35\x34\x7A", 14, 0, finding_kind::COMPILER, L"Clang" },
+	{ "\x17\x33\x34\x3D\x2D\x77\x2D\x6C\x6E\x7A\x28\x2F\x34\x2E\x33\x37\x3F\x7A\x3C\x3B\x33\x36\x2F\x28\x3F", 25, 0, finding_kind::COMPILER, L"MinGW-w64" },
+	{ "\x1F\x37\x38\x3B\x28\x39\x3B\x3E\x3F\x28\x35\x7A\x1E\x3F\x36\x2A\x32\x33", 18, 0, finding_kind::COMPILER, L"Delphi" },
+	{ "\x09\x15\x1C\x0E\x0D\x1B\x08\x1F\x06\x18\x35\x28\x36\x3B\x34\x3E\x06\x1E\x3F\x36\x2A\x32\x33", 23, 0, finding_kind::COMPILER, L"Delphi" },
+	{ "\x1C\x0A\x19\x7A\x69\x74", 6, 0, finding_kind::COMPILER, L"Free Pascal" },
+	{ "\x14\x33\x37\x17\x3B\x33\x34", 7, 0, finding_kind::LANGUAGE, L"Nim" },
+	{ "\x29\x2D\x33\x3C\x2E\x05\x28\x3F\x2E\x3B\x33\x34", 12, 0, finding_kind::LANGUAGE, L"Swift" },
+	{ "\x05\x19\x35\x28\x1F\x22\x3F\x17\x3B\x33\x34", 11, 0, finding_kind::LANGUAGE, L".NET" },
+	{ "\x0C\x17\x0A\x28\x35\x2E\x3F\x39\x2E\x7A\x38\x3F\x3D\x33\x34", 15, 0, finding_kind::PROTECTOR, L"VMProtect" },
+	{ "\x0A\x1F\x19\x35\x37\x2A\x3B\x39\x2E\x68", 10, 0, finding_kind::PACKER, L"PECompact" },
+	{ "\x3B\x0A\x16\x33\x38\x7A\x2C", 7, 0, finding_kind::PACKER, L"aPLib" },
 
 };
 
@@ -71,6 +71,27 @@ const wchar_t* inspect::finding_word ( finding_kind kind ) {
 		default: return L"";
 
 	}
+
+}
+
+int32_t inspect::decode_mark ( int32_t index, uint8_t* out, int32_t room ) {
+
+	const text_mark& mark = text_marks [ index ];
+	int32_t length = mark.length < room ? mark.length : room;
+
+	for ( int32_t i = 0; i < length; i++ )
+		out [ i ] = static_cast < uint8_t > ( mark.bytes [ i ] ) ^ mark_key;
+
+	return length;
+
+}
+
+bool inspect::mark_in ( int32_t index, const uint8_t* data, uint64_t size ) {
+
+	uint8_t needle [ 64 ];
+	int32_t length = decode_mark ( index, needle, 64 );
+
+	return base::find_bytes ( data, size, needle, static_cast < uint64_t > ( length ) ) >= 0;
 
 }
 
@@ -173,24 +194,38 @@ void inspect::detect ( const byte_view& view, base::list < finding >& out ) {
 
 		if ( read_rich ( pe, rich ) ) {
 
+			const uint16_t c_products [ ] = { 0x000A, 0x005D, 0x006D, 0x0083, 0x00AA, 0x00CC, 0x00DE, 0x0104, 0x0106, 0x0108, 0x010B, 0x010D };
+			const uint16_t cpp_products [ ] = { 0x000B, 0x005E, 0x006E, 0x0084, 0x00AB, 0x00CD, 0x00DF, 0x0105, 0x0107, 0x0109, 0x010C, 0x010E };
 			uint16_t best = 0;
+			uint16_t best_product = 0;
 			bool cpp = false;
 
 			for ( const rich_entry& entry : rich.entries ) {
 
-				bool compiler = ( entry.product >= 0x0104 && entry.product <= 0x010E ) || entry.product == 0x00DE || entry.product == 0x00DF || entry.product == 0x00CC || entry.product == 0x00CD || entry.product == 0x00AA || entry.product == 0x00AB || entry.product == 0x0083 || entry.product == 0x0084;
+				bool compiler = false;
 
-				if ( compiler && entry.build > best )
+				for ( int32_t k = 0; k < 12; k++ ) {
+
+					if ( entry.product == cpp_products [ k ] )
+						cpp = compiler = true;
+
+					if ( entry.product == c_products [ k ] )
+						compiler = true;
+
+				}
+
+				if ( compiler && ( entry.product > best_product || ( entry.product == best_product && entry.build > best ) ) ) {
+
 					best = entry.build;
+					best_product = entry.product;
 
-				if ( compiler && ( entry.product & 1 ) == ( entry.product >= 0x0104 ? 1 : 0 ) )
-					cpp = true;
+				}
 
 			}
 
 			base::writer name;
 			base::writer evidence;
-			const wchar_t* studio = rich_studio ( best );
+			const wchar_t* studio = rich_studio ( best_product, best );
 
 			name.add ( cpp ? L"Microsoft Visual C++" : L"Microsoft Visual C" );
 
@@ -344,10 +379,10 @@ void inspect::detect ( const byte_view& view, base::list < finding >& out ) {
 
 		if ( elf_find_section ( elf, L".comment", section ) >= 0 && in_range ( view, section.offset, section.size ) ) {
 
-			if ( base::find_text ( view.data + section.offset, section.size, "GCC: (" ) >= 0 )
+			if ( mark_in ( 10, view.data + section.offset, section.size ) )
 				add_finding ( out, finding_kind::COMPILER, L"GCC", L".comment" );
 
-			if ( base::find_text ( view.data + section.offset, section.size, "clang version" ) >= 0 )
+			if ( mark_in ( 11, view.data + section.offset, section.size ) )
 				add_finding ( out, finding_kind::COMPILER, L"Clang", L".comment" );
 
 			if ( base::find_text ( view.data + section.offset, section.size, "rustc version" ) >= 0 )
@@ -383,7 +418,14 @@ void inspect::detect ( const byte_view& view, base::list < finding >& out ) {
 		if ( has_finding ( out, mark.name ) )
 			continue;
 
-		int64_t at = base::find_text ( view.data, scan, mark.text );
+		uint8_t needle [ 64 ] = { };
+
+		for ( int32_t i = 0; i < mark.length && i < 64; i++ )
+			needle [ i ] = static_cast < uint8_t > ( mark.bytes [ i ] ) ^ mark_key;
+
+		uint64_t from = mark.window == 2 && view.size > 0x10000 ? view.size - 0x10000 : 0;
+		uint64_t to = mark.window == 1 ? ( view.size < 0x1000 ? view.size : 0x1000 ) : ( mark.window == 2 ? view.size : scan );
+		int64_t at = base::find_bytes ( view.data, to, needle, static_cast < uint64_t > ( mark.length ), from );
 
 		if ( at < 0 )
 			continue;
@@ -392,8 +434,8 @@ void inspect::detect ( const byte_view& view, base::list < finding >& out ) {
 
 		evidence.add ( L"\"" );
 
-		for ( int32_t i = 0; mark.text [ i ]; i++ )
-			evidence.add ( mark.text [ i ] >= 32 && mark.text [ i ] < 127 ? static_cast < wchar_t > ( mark.text [ i ] ) : L'.' );
+		for ( int32_t i = 0; i < mark.length; i++ )
+			evidence.add ( needle [ i ] >= 32 && needle [ i ] < 127 ? static_cast < wchar_t > ( needle [ i ] ) : L'.' );
 
 		evidence.add ( L"\" at " ).hex ( static_cast < uint64_t > ( at ), 0 );
 		add_finding ( out, mark.kind, mark.name, evidence.text ( ) );

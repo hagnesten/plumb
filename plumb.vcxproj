@@ -134,6 +134,7 @@
     <ClCompile Include="src\inspect\detect\detect.cpp" />
     <ClCompile Include="src\inspect\rules\rules.cpp" />
     <ClCompile Include="src\inspect\tests\tests.cpp" />
+    <ClCompile Include="src\ui\views\binary\binary.cpp" />
     <ClCompile Include="src\fitting\tests\tests.cpp" />
     <ClCompile Include="src\gauge\tests\tests.cpp" />
     <ClCompile Include="src\loader\dex\dex.cpp" />
@@ -852,6 +853,7 @@
     <ClInclude Include="src\inspect\detect\detect.h" />
     <ClInclude Include="src\inspect\rules\rules.h" />
     <ClInclude Include="src\inspect\tests\tests.h" />
+    <ClInclude Include="src\ui\views\binary\binary.h" />
     <ClInclude Include="src\loader\dex\dex.h" />
     <ClInclude Include="src\loader\dexdebug\dexdebug.h" />
     <ClInclude Include="src\loader\dexvalues\dexvalues.h" />

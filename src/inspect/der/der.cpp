@@ -114,42 +114,48 @@ const wchar_t* inspect::oid_name ( const byte_view& view, const der_item& item )
 void inspect::der_name ( const byte_view& view, const der_item& name, base::writer& out ) {
 
 	bool any = false;
-	uint64_t at = name.start;
-	uint64_t end = name.start + name.length;
-	der_item set;
+	const wchar_t* const order [ ] = { L"CN", L"O", L"OU", L"C" };
 
-	while ( at < end && der_read ( view, at, end, set ) ) {
+	for ( const wchar_t* wanted : order ) {
 
-		at = set.next;
+		uint64_t at = name.start;
+		uint64_t end = name.start + name.length;
+		der_item set;
 
-		der_item pair;
-		der_item oid;
-		der_item value;
+		while ( at < end && der_read ( view, at, end, set ) ) {
 
-		if ( !der_child ( view, set, 0, pair ) || !der_child ( view, pair, 0, oid ) || !der_child ( view, pair, 1, value ) )
-			continue;
+			at = set.next;
 
-		const wchar_t* label = oid_name ( view, oid );
+			der_item pair;
+			der_item oid;
+			der_item value;
 
-		if ( !name_wanted ( label ) )
-			continue;
+			if ( !der_child ( view, set, 0, pair ) || !der_child ( view, pair, 0, oid ) || !der_child ( view, pair, 1, value ) )
+				continue;
 
-		if ( any )
-			out.add ( L", " );
+			const wchar_t* label = oid_name ( view, oid );
 
-		out.add ( label ).add ( L'=' );
+			if ( !name_wanted ( label ) || label [ 0 ] != wanted [ 0 ] || label [ 1 ] != wanted [ 1 ] )
+				continue;
 
-		bool wide = value.tag == 0x1E;
+			if ( any )
+				out.add ( L", " );
 
-		for ( uint64_t i = 0; i < value.length; i += wide ? 2 : 1 ) {
+			out.add ( label ).add ( L'=' );
 
-			uint32_t c = wide ? ( static_cast < uint32_t > ( view.data [ value.start + i ] ) << 8 ) | ( i + 1 < value.length ? view.data [ value.start + i + 1 ] : 0 ) : view.data [ value.start + i ];
+			bool wide = value.tag == 0x1E;
 
-			out.add ( c >= 32 && c != 127 ? static_cast < wchar_t > ( c ) : L'.' );
+			for ( uint64_t i = 0; i < value.length; i += wide ? 2 : 1 ) {
+
+				uint32_t c = wide ? ( static_cast < uint32_t > ( view.data [ value.start + i ] ) << 8 ) | ( i + 1 < value.length ? view.data [ value.start + i + 1 ] : 0 ) : view.data [ value.start + i ];
+
+				out.add ( c >= 32 && c != 127 ? static_cast < wchar_t > ( c ) : L'.' );
+
+			}
+
+			any = true;
 
 		}
-
-		any = true;
 
 	}
 

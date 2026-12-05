@@ -363,7 +363,7 @@ int32_t ui::app::process_icon ( const wchar_t* path, int32_t& budget ) {
 
 #if defined ( _WIN32 )
 
-	if ( budget <= 0 || proc_icon_paths.count ( ) >= process_icon_slots )
+	if ( budget <= 0 || proc_icon_paths.count ( ) >= process_icon_slots - 1 )
 		return -1;
 
 	budget--;

@@ -5,7 +5,7 @@
 #include "decompiler/managed/entry/entry.h"
 #include "decompiler/managed/types/types.h"
 
-const wchar_t* ui::view_titles [ static_cast < int32_t > ( view::COUNT ) ] = { L"Disassembly", L"Graph", L"C", L"Hex", L"Headers", L"Calls", L"Fitting", L"Gauge", L"Process", L"Debugger" };
+const wchar_t* ui::view_titles [ static_cast < int32_t > ( view::COUNT ) ] = { L"Disassembly", L"Graph", L"C", L"Hex", L"Binary info", L"Calls", L"Fitting", L"Gauge", L"Process", L"Debugger" };
 
 const uint32_t ui::view_glyphs [ static_cast < int32_t > ( view::COUNT ) ] = { icons::CODE, icons::BRANCH, icons::FORM, icons::CHIP, icons::INFO, icons::LAYERS, icons::GRID, icons::GAUGE, icons::PROCESS, icons::BOLT };
 

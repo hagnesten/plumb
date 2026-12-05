@@ -1512,8 +1512,21 @@ void inspect::rules_report ( const rule_set& set, info_report& out ) {
 
 			add_heading ( out, title.text ( ) );
 
-			for ( const base::text& entry : r.meta )
-				add_field ( out, L"meta", entry.get ( ), L"" );
+			for ( const base::text& entry : r.meta ) {
+
+				base::writer key;
+				const wchar_t* text = entry.get ( );
+				int32_t split = 0;
+
+				while ( text [ split ] && !( text [ split ] == L' ' && text [ split + 1 ] == L'=' ) )
+					split++;
+
+				for ( int32_t k = 0; k < split; k++ )
+					key.add ( text [ k ] );
+
+				add_field ( out, key.text ( ), L"", text [ split ] ? text + split + 3 : L"" );
+
+			}
 
 			for ( const rule_string& item : r.strings ) {
 

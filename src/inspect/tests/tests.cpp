@@ -239,7 +239,7 @@ void inspect::test_pe ( gauge::test_tally& tally ) {
 
 	verify ( tally, read_rich ( image, rich ) && rich.entries.count ( ) == 1 && rich.entries [ 0 ].product == 0x0105 && rich.entries [ 0 ].build == 30159 && rich.entries [ 0 ].count == 5, L"rich entries" );
 	verify ( tally, rich.key == rich.computed, L"rich checksum" );
-	verify ( tally, base::same_text ( rich_studio ( 30159 ), L"Visual Studio 2022" ) && base::same_text ( rich_product ( 0x0102 ), L"Linker 14" ), L"rich names" );
+	verify ( tally, base::same_text ( rich_studio ( 0x0105, 30159 ), L"Visual Studio 2022" ) && base::same_text ( rich_studio ( 0x0093, 30729 ), L"Visual Studio 2008" ) && base::same_text ( rich_product ( 0x0102 ), L"Linker 14" ), L"rich names" );
 
 	info_report headers;
 	info_report imports;
@@ -316,6 +316,33 @@ void inspect::test_elf ( gauge::test_tally& tally ) {
 
 	detect ( view, found );
 	verify ( tally, has_finding ( found, L"ELF64 x86-64 executable" ) && has_finding ( found, L"Statically linked" ), L"detect elf" );
+
+	base::list < uint8_t > padded;
+
+	padded.fill ( 8192, 0 );
+
+	for ( int32_t i = 0; i < 64; i++ )
+		padded [ static_cast < size_t > ( i ) ] = d [ i ];
+
+	const char* late = "\x0F\x0A\x02\x7B";
+	const char* go = "\x1D\x35\x7A\x38\x2F\x33\x36\x3E\x7A\x13\x1E\x60\x7A\x78";
+
+	for ( int32_t i = 0; late [ i ]; i++ )
+		padded [ static_cast < size_t > ( 6000 + i ) ] = static_cast < uint8_t > ( late [ i ] ) ^ mark_key;
+
+	for ( int32_t i = 0; go [ i ]; i++ )
+		padded [ static_cast < size_t > ( 7000 + i ) ] = static_cast < uint8_t > ( go [ i ] ) ^ mark_key;
+
+	byte_view padded_view { padded.data ( ), 8192 };
+
+	detect ( padded_view, found );
+	verify ( tally, !has_finding ( found, L"UPX" ) && has_finding ( found, L"Go" ), L"marks respect their search window" );
+
+	for ( int32_t i = 0; late [ i ]; i++ )
+		padded [ static_cast < size_t > ( 100 + i ) ] = static_cast < uint8_t > ( late [ i ] ) ^ mark_key;
+
+	detect ( padded_view, found );
+	verify ( tally, has_finding ( found, L"UPX" ), L"upx magic near the headers" );
 
 }
 

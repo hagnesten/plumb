@@ -205,6 +205,8 @@ const wchar_t* inspect::rich_product ( uint16_t product ) {
 		case 0x0083: return L"C 15 (VS2008)";
 		case 0x0084: return L"C++ 15 (VS2008)";
 		case 0x0091: return L"Linker 9.00";
+		case 0x0092: return L"Export 9";
+		case 0x0093: return L"Implib 9";
 		case 0x0094: return L"Resource converter 9";
 		case 0x0095: return L"MASM 9";
 		case 0x009A: return L"Resource converter 10";
@@ -252,28 +254,40 @@ const wchar_t* inspect::rich_product ( uint16_t product ) {
 
 }
 
-const wchar_t* inspect::rich_studio ( uint16_t build ) {
+const wchar_t* inspect::rich_studio ( uint16_t product, uint16_t build ) {
 
-	if ( build >= 30133 )
-		return L"Visual Studio 2022";
+	if ( product >= 0x00FD && product <= 0x0111 ) {
 
-	if ( build >= 27508 )
-		return L"Visual Studio 2019";
+		if ( build >= 30133 )
+			return L"Visual Studio 2022";
 
-	if ( build >= 25017 )
-		return L"Visual Studio 2017";
+		if ( build >= 27508 )
+			return L"Visual Studio 2019";
 
-	if ( build >= 23026 )
+		if ( build >= 25017 )
+			return L"Visual Studio 2017";
+
 		return L"Visual Studio 2015";
 
-	if ( build >= 21005 )
+	}
+
+	if ( product >= 0x00D9 && product <= 0x00E0 )
 		return L"Visual Studio 2013";
 
-	if ( build >= 50727 )
+	if ( product >= 0x00C7 && product <= 0x00CE )
 		return L"Visual Studio 2012";
 
-	if ( build >= 30319 )
+	if ( product >= 0x0098 && product <= 0x00B0 )
 		return L"Visual Studio 2010";
+
+	if ( product >= 0x0083 && product <= 0x0097 )
+		return L"Visual Studio 2008";
+
+	if ( product >= 0x006D && product <= 0x0082 )
+		return L"Visual Studio 2005";
+
+	if ( product >= 0x005A && product <= 0x006C )
+		return L"Visual Studio .NET 2003";
 
 	return nullptr;
 
@@ -339,7 +353,7 @@ void inspect::pe_headers ( const pe_image& image, info_report& out ) {
 			base::writer value;
 			base::writer text;
 			const wchar_t* product = rich_product ( entry.product );
-			const wchar_t* studio = rich_studio ( entry.build );
+			const wchar_t* studio = rich_studio ( entry.product, entry.build );
 
 			if ( product )
 				name.add ( product );
@@ -1224,7 +1238,15 @@ void inspect::pe_resource_rows ( const pe_image& image, info_report& out ) {
 
 		if ( entry.type != last || entry.type == 0 ) {
 
-			add_heading ( out, entry.type_name.get ( ) );
+			const wchar_t* title = entry.type_name.get ( );
+
+			if ( !title [ 0 ] )
+				title = entry.type < 25 ? loader::resource_type_names [ entry.type ] : nullptr;
+
+			if ( !title || !title [ 0 ] )
+				title = L"Custom";
+
+			add_heading ( out, title );
 			last = entry.type;
 
 		}

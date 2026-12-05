@@ -27,11 +27,15 @@ namespace inspect {
 
 	struct text_mark {
 
-		const char* text;
+		const char* bytes;
+		int32_t length;
+		int32_t window;
 		finding_kind kind;
 		const wchar_t* name;
 
 	};
+
+	constexpr uint8_t mark_key = 0x5A;
 
 	struct section_mark {
 
@@ -50,6 +54,10 @@ namespace inspect {
 	extern const section_mark section_marks [ section_mark_count ];
 
 	const wchar_t* finding_word ( finding_kind kind );
+
+	int32_t decode_mark ( int32_t index, uint8_t* out, int32_t room );
+
+	bool mark_in ( int32_t index, const uint8_t* data, uint64_t size );
 
 	void add_finding ( base::list < finding >& out, finding_kind kind, const wchar_t* name, const wchar_t* evidence );
 

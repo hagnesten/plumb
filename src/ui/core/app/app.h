@@ -27,6 +27,9 @@
 #include "gauge/process/process.h"
 #include "fitting/model/model.h"
 #include "procinfo/model/model.h"
+#include "inspect/report/report.h"
+#include "inspect/rules/rules.h"
+#include "loader/pe_resources/pe_resources.h"
 #include "base/text/text.h"
 #include "base/writer/writer.h"
 #include "base/list/list.h"
@@ -1444,6 +1447,28 @@ namespace ui {
 		base::list < int32_t > proc_icon_slots;
 		bool proc_thumbs = false;
 		base::text proc_status;
+		int32_t bin_tab = 0;
+		int32_t bin_loaded_tab = -1;
+		const uint8_t* bin_loaded_data = nullptr;
+		uint64_t bin_loaded_size = 0;
+		uint32_t bin_loaded_filter = ~0u;
+		inspect::info_report bin_report;
+		base::list < int32_t > bin_order;
+		float bin_name_width = 0.0f;
+		float bin_value_width = 0.0f;
+		base::list < float > bin_entropy;
+		const uint8_t* bin_entropy_data = nullptr;
+		inspect::rule_set bin_rules;
+		bool bin_rules_run = false;
+		double bin_rules_ms = 0.0;
+		field bin_filter;
+		field bin_rules_path;
+		scroller bin_scroll;
+		int32_t bin_pick = -1;
+		int32_t bin_icon = -2;
+		loader::version_data bin_version;
+		bool bin_have_version = false;
+		base::list < base::text > bin_manifest;
 		fitting::model fit;
 		int32_t fit_class = -1;
 		int32_t fit_anchor = -1;
@@ -1816,6 +1841,24 @@ namespace ui {
 		void set_field_text ( field& value, const wchar_t* text );
 
 		void draw_headers ( math::rect area );
+
+		int32_t bin_format_of ( ) const;
+
+		void bin_refresh ( bool force );
+
+		void bin_filter_rows ( );
+
+		void bin_load_preview ( );
+
+		void bin_run_rules ( );
+
+		void draw_binary ( math::rect area );
+
+		void draw_bin_table ( math::rect area );
+
+		void draw_bin_entropy ( math::rect area );
+
+		float draw_bin_preview ( math::rect area );
 
 		void draw_header_table ( math::rect area, const base::list < header_row >& rows );
 

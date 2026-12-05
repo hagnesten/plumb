@@ -253,6 +253,9 @@
     <Filter Include="src\inspect\tests">
       <UniqueIdentifier>{2E47FBC4-4212-44B7-A556-C7148863B92A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\views\binary">
+      <UniqueIdentifier>{5D0C2B71-9E4A-4F3B-8C61-2A7D93E40B18}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fitting\tests">
       <UniqueIdentifier>{EBEB4A36-00C2-4B34-8D4F-BFA1853CEC4E}</UniqueIdentifier>
     </Filter>
@@ -2583,6 +2586,9 @@
     <ClCompile Include="src\inspect\tests\tests.cpp">
       <Filter>src\inspect\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\views\binary\binary.cpp">
+      <Filter>src\ui\views\binary</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\dex\dex.cpp">
       <Filter>src\loader\dex</Filter>
     </ClCompile>
@@ -4528,6 +4534,9 @@
     </ClInclude>
     <ClInclude Include="src\inspect\tests\tests.h">
       <Filter>src\inspect\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\binary\binary.h">
+      <Filter>src\ui\views\binary</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\dex\dex.h">
       <Filter>src\loader\dex</Filter>

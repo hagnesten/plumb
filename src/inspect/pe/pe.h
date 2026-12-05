@@ -48,7 +48,7 @@ namespace inspect {
 
 	const wchar_t* rich_product ( uint16_t product );
 
-	const wchar_t* rich_studio ( uint16_t build );
+	const wchar_t* rich_studio ( uint16_t product, uint16_t build );
 
 	const wchar_t* machine_word ( uint16_t machine );
 
