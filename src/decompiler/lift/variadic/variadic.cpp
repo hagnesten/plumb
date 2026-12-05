@@ -65,6 +65,32 @@ void decompiler::builder::detect_variadic ( ) {
 	if ( chosen < 0 )
 		return;
 
+	for ( const statement& line : statements ) {
+
+		if ( line.kind != stmt::ASSIGN || line.left < 0 || line.right < 0 )
+			continue;
+
+		const expr& left = exprs [ static_cast < size_t > ( line.left ) ];
+		int32_t source = line.right;
+
+		while ( source >= 0 && exprs [ static_cast < size_t > ( source ) ].kind == op::CAST )
+			source = exprs [ static_cast < size_t > ( source ) ].a;
+
+		if ( left.kind != op::VAR || left.value < 0 || left.value >= vars.count ( ) || vars [ static_cast < size_t > ( left.value ) ].kind != var_kind::STACK )
+			continue;
+
+		int64_t offset = vars [ static_cast < size_t > ( left.value ) ].offset;
+
+		if ( offset <= 8 * ( chosen + 1 ) || offset > 32 || offset % 8 )
+			continue;
+
+		const expr& right = exprs [ static_cast < size_t > ( source ) ];
+
+		if ( source < 0 || right.kind != op::VAR || right.value < 0 || right.value >= vars.count ( ) || vars [ static_cast < size_t > ( right.value ) ].kind != var_kind::PARAMETER || 8 * ( vars [ static_cast < size_t > ( right.value ) ].position + 1 ) != offset )
+			return;
+
+	}
+
 	for ( statement& line : statements ) {
 
 		if ( line.kind != stmt::ASSIGN || line.left < 0 || line.right < 0 )
