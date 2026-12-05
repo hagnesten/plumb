@@ -46,4 +46,8 @@ namespace decompiler::java {
 
 	void name_variables ( method_state& state );
 
+	bool name_visible ( const method_state& state, const wchar_t* text, int32_t skip );
+
+	void separate_lambda_names ( method_state& state );
+
 }
