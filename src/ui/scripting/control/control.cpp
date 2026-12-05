@@ -28,8 +28,6 @@ const ui::script_setting ui::script_settings [ ] = {
 	{ L"debug_line_highlight", &app::debug_line_highlight, false },
 	{ L"autosave", &app::autosave, false },
 	{ L"jit", &app::script_jit, false },
-	{ L"python_jit", &app::python_jit, false },
-	{ L"python_aot", &app::python_aot, false },
 
 };
 

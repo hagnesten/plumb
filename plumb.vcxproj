@@ -329,6 +329,9 @@
     <ClCompile Include="src\idc\values\values.cpp" />
     <ClCompile Include="src\idc\convert\convert.cpp" />
     <ClCompile Include="src\idc\engine\engine.cpp" />
+    <ClCompile Include="src\idc\jit\emit\emit.cpp" />
+    <ClCompile Include="src\idc\jit\bridge\bridge.cpp" />
+    <ClCompile Include="src\idc\jit\compiler\compiler.cpp" />
     <ClCompile Include="src\idc\lexer\lexer.cpp" />
     <ClCompile Include="src\idc\parser\parser.cpp" />
     <ClCompile Include="src\idc\resolver\resolver.cpp" />
@@ -569,6 +572,7 @@
     <ClCompile Include="src\host\remote_test\remote_test.cpp" />
     <ClCompile Include="src\host\gauge_bench\gauge_bench.cpp" />
     <ClCompile Include="src\host\wire_test\wire_test.cpp" />
+    <ClCompile Include="src\host\script_bench\script_bench.cpp" />
     <ClCompile Include="src\host\screenshots\screenshots.cpp" />
     <ClCompile Include="src\host\launch\launch.cpp" />
     <ClCompile Include="src\host\loop\loop.cpp" />
@@ -1111,6 +1115,9 @@
     <ClInclude Include="src\idc\tree\tree.h" />
     <ClInclude Include="src\idc\host\host.h" />
     <ClInclude Include="src\idc\engine\engine.h" />
+    <ClInclude Include="src\idc\jit\emit\emit.h" />
+    <ClInclude Include="src\idc\jit\bridge\bridge.h" />
+    <ClInclude Include="src\idc\jit\compiler\compiler.h" />
     <ClInclude Include="src\idc\convert\convert.h" />
     <ClInclude Include="src\idc\lexer\lexer.h" />
     <ClInclude Include="src\idc\parser\parser.h" />
@@ -1363,6 +1370,7 @@
     <ClInclude Include="src\host\remote_test\remote_test.h" />
     <ClInclude Include="src\host\gauge_bench\gauge_bench.h" />
     <ClInclude Include="src\host\wire_test\wire_test.h" />
+    <ClInclude Include="src\host\script_bench\script_bench.h" />
     <ClInclude Include="src\host\screenshots\screenshots.h" />
     <ClInclude Include="src\host\launch\launch.h" />
     <ClInclude Include="src\host\loop\loop.h" />

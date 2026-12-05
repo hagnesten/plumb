@@ -820,6 +820,18 @@
     <Filter Include="src\idc\host">
       <UniqueIdentifier>{2F924E83-0CCA-4816-8270-43A5073DD049}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\idc\jit">
+      <UniqueIdentifier>{CA14EE0C-87D9-4D0C-8879-28DB14458ABF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\idc\jit\bridge">
+      <UniqueIdentifier>{840EDAD2-CB2F-41B0-9FAE-F7F1360F161E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\idc\jit\compiler">
+      <UniqueIdentifier>{DDC206EA-6437-402C-97BE-4E0C5C52A967}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\idc\jit\emit">
+      <UniqueIdentifier>{68F25C7C-3D37-4BC6-88F8-D60259B6E0E9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\idc\engine">
       <UniqueIdentifier>{23536E8E-607E-4EA0-8EB4-47E1DF6BCC8B}</UniqueIdentifier>
     </Filter>
@@ -1701,6 +1713,9 @@
     </Filter>
     <Filter Include="src\host\remote_test">
       <UniqueIdentifier>{6A3D9E52-C8B1-4F07-92E4-5B1F7C3A8D26}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\script_bench">
+      <UniqueIdentifier>{1C4091F3-3A74-49DF-85A6-514C728CB47C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\wire_test">
       <UniqueIdentifier>{2B076B86-96E8-4EBA-9E98-15D23708C839}</UniqueIdentifier>
@@ -3252,6 +3267,15 @@
     <ClCompile Include="src\idc\convert\convert.cpp">
       <Filter>src\idc\convert</Filter>
     </ClCompile>
+    <ClCompile Include="src\idc\jit\emit\emit.cpp">
+      <Filter>src\idc\jit\emit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\idc\jit\bridge\bridge.cpp">
+      <Filter>src\idc\jit\bridge</Filter>
+    </ClCompile>
+    <ClCompile Include="src\idc\jit\compiler\compiler.cpp">
+      <Filter>src\idc\jit\compiler</Filter>
+    </ClCompile>
     <ClCompile Include="src\idc\engine\engine.cpp">
       <Filter>src\idc\engine</Filter>
     </ClCompile>
@@ -3998,6 +4022,9 @@
     </ClCompile>
     <ClCompile Include="src\host\remote_test\remote_test.cpp">
       <Filter>src\host\remote_test</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\script_bench\script_bench.cpp">
+      <Filter>src\host\script_bench</Filter>
     </ClCompile>
     <ClCompile Include="src\host\wire_test\wire_test.cpp">
       <Filter>src\host\wire_test</Filter>
@@ -5384,6 +5411,15 @@
     <ClInclude Include="src\idc\host\host.h">
       <Filter>src\idc\host</Filter>
     </ClInclude>
+    <ClInclude Include="src\idc\jit\emit\emit.h">
+      <Filter>src\idc\jit\emit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\idc\jit\bridge\bridge.h">
+      <Filter>src\idc\jit\bridge</Filter>
+    </ClInclude>
+    <ClInclude Include="src\idc\jit\compiler\compiler.h">
+      <Filter>src\idc\jit\compiler</Filter>
+    </ClInclude>
     <ClInclude Include="src\idc\engine\engine.h">
       <Filter>src\idc\engine</Filter>
     </ClInclude>
@@ -6166,6 +6202,9 @@
     </ClInclude>
     <ClInclude Include="src\host\remote_test\remote_test.h">
       <Filter>src\host\remote_test</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\script_bench\script_bench.h">
+      <Filter>src\host\script_bench</Filter>
     </ClInclude>
     <ClInclude Include="src\host\wire_test\wire_test.h">
       <Filter>src\host\wire_test</Filter>

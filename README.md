@@ -190,9 +190,17 @@ Tools > Compare with file analyzes a second build and pairs its functions with t
 
 All three languages have access to functions, names, comments, prototypes, instructions, cross-references, strings, sections, imports, bytes, patches, structures and decompiled output.
 
-- **Plumb Script** (`.psc`): C-like language with an interpreter and an x86-64 JIT.
-- **Python** (`.py`): Plumb's own implementation with `import plumb`; interpreted, JIT or AOT per script.
+- **Plumb Script** (`.psc`): C-like language.
+- **Python** (`.py`): Plumb's own implementation with `import plumb`.
 - **IDC** (`.idc`): IDA scripts run unmodified.
+
+Each language compiles to x86-64 machine code and falls back to its interpreter for anything the JIT does not cover, with identical output either way. Settings > Scripts turns the JIT off, `--no-jit` does the same on the command line, and File > Run script file without the JIT (Alt+Shift+F7) runs one script interpreted. A five-million-step integer loop, Debug build:
+
+| Language | JIT | Interpreted |
+| --- | --- | --- |
+| Plumb Script | 19 ms | 463 ms |
+| IDC | 11 ms | 673 ms |
+| Python | 63 ms | 323 ms |
 
 ```c
 var users = callers(locate("VirtualAlloc"));
@@ -225,6 +233,7 @@ Tools: `open_binary`, `binary_info`, `list_functions`, `disassemble`, `decompile
 | \\ | Hide casts | Ctrl+Num − / + | Collapse or expand locals |
 | Ctrl+, | Settings | Ctrl+Shift+, | Colors |
 | Alt+F7 | Run script | Ctrl+F7 | Rerun script |
+| Alt+Shift+F7 | Run script without the JIT | | |
 | F9 | Start or continue | F7 / F8 | Step into / over |
 | F2 | Breakpoint | Ctrl+F2 | Stop debugging |
 | Shift+F8 | Step out | F4 | Run to cursor |

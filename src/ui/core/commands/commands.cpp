@@ -115,7 +115,8 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Process: threads, modules, memory map, handles and environment", L"Ctrl+7" },
 	{ L"Debugger: registers, call stack, breakpoints, exceptions and run trace", L"Ctrl+8" },
 	{ L"Diff: compare a changed function side by side", L"Ctrl+9" },
-	{ L"Wire: capture, decode, compare and resend network packets", L"Ctrl+0" }
+	{ L"Wire: capture, decode, compare and resend network packets", L"Ctrl+0" },
+	{ L"Run script file without the JIT", L"Alt+Shift+F7" }
 };
 
 const wchar_t* ui::command_label ( command action ) {
@@ -958,6 +959,12 @@ void ui::app::run ( command action ) {
 			break;
 
 		case command::RUN_SCRIPT:
+			script_skip_jit = false;
+			pending_request = request::SCRIPT;
+			break;
+
+		case command::RUN_SCRIPT_INTERPRETED:
+			script_skip_jit = true;
 			pending_request = request::SCRIPT;
 			break;
 

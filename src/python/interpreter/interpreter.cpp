@@ -404,13 +404,6 @@ bool python::interpreter::run ( host& with ) {
 	module_frame.caller = nullptr;
 	top = &module_frame;
 
-	if ( chosen == mode::AOT && compiler ) {
-
-		for ( int32_t i = 0; i < code.functions.count ( ); i++ )
-			compiler->compile ( *this, i );
-
-	}
-
 	flow result = run_block ( code.root );
 
 	top = nullptr;

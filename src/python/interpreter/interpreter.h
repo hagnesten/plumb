@@ -14,7 +14,6 @@ namespace python {
 
 		INTERPRET,
 		JIT,
-		AOT,
 
 	};
 

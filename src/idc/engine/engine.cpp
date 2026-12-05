@@ -65,6 +65,12 @@ bool idc::engine::load ( const wchar_t* source, const wchar_t* path, host& with 
 
 }
 
+idc::engine::~engine ( ) {
+
+	release_native ( );
+
+}
+
 bool idc::engine::run ( host& with ) {
 
 	current = &with;
@@ -91,6 +97,12 @@ bool idc::engine::run ( host& with ) {
 	args.resize ( static_cast < size_t > ( entry.param_count ) );
 	stack.clear ( );
 	frame = 0;
+
+	if ( jit_enabled )
+		compile_native ( );
+	else
+		release_native ( );
+
 	call_user ( start, main_index, args.data ( ), args.count ( ), nullptr );
 
 	if ( !raising || ( stopped && !fatal ) ) {

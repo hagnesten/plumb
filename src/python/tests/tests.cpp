@@ -2199,7 +2199,7 @@ bool python::run_case ( const wchar_t* source, base::list < wchar_t >& output, i
 
 const wchar_t* python::mode_name ( mode which ) {
 
-	return which == mode::JIT ? L"jit" : ( which == mode::AOT ? L"aot" : L"interpret" );
+	return which == mode::JIT ? L"jit" : L"interpret";
 
 }
 
@@ -2207,7 +2207,7 @@ int32_t python::self_test ( wchar_t* report, int32_t room ) {
 
 	base::list < wchar_t > text;
 	int32_t failures = 0;
-	const mode modes [ 3 ] = { mode::INTERPRET, mode::JIT, mode::AOT };
+	const mode modes [ 2 ] = { mode::INTERPRET, mode::JIT };
 
 	for ( mode which : modes )
 		failures += run_suite ( which, text );

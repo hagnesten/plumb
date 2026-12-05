@@ -318,6 +318,8 @@ void ui::app::handle_keys ( ) {
 				run ( command::DEBUG_HARDWARE );
 			else if ( code == keys::F9 )
 				run ( key_shift && !debugger::active ( ) ? command::DEBUG_COVERAGE : command::DEBUG_RUN );
+			else if ( code == keys::F7 && key_alt && key_shift )
+				run ( command::RUN_SCRIPT_INTERPRETED );
 			else if ( code == keys::F7 && key_alt )
 				run ( command::RUN_SCRIPT );
 			else if ( code == keys::F7 && key_control )

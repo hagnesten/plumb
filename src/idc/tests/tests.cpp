@@ -359,6 +359,36 @@ const idc::test_case idc::test_cases [ ] = {
 		L"static main() { msg(\"%x\\n\", get_wide_byte(0x1000)); }\n",
 		L"error 1,42: No file is open.\n", 0 },
 
+	{ L"native_loops",
+		L"static main() {\n"
+		L"  auto i; auto j; auto total = 0; auto odd = 0;\n"
+		L"  for (i = 0; i < 100; i++) {\n"
+		L"    if (i % 2) { odd++; continue; }\n"
+		L"    total = total + i * 3 - (i >> 1);\n"
+		L"    if (i > 90) break;\n"
+		L"  }\n"
+		L"  msg(\"%d %d %d\\n\", total, odd, i);\n"
+		L"  auto x = 1; auto n = 0;\n"
+		L"  while (x < 1000000) { x <<= 3; n += 2; }\n"
+		L"  msg(\"%d %d\\n\", x, n);\n"
+		L"  auto a = -5; auto b = 0;\n"
+		L"  do { b = b ^ (a & 0xff); a = a + 1; } while (a != 3);\n"
+		L"  msg(\"%d %d\\n\", a, b);\n"
+		L"  auto s = 0;\n"
+		L"  for (j = 0; j < 3; j++) { s = s + j; }\n"
+		L"  s = \"x\";\n"
+		L"  for (j = 0; j < 3; j++) { s = s + (65 + j); }\n"
+		L"  msg(\"%s\\n\", s);\n"
+		L"  auto t;\n"
+		L"  t = !0 + -(-7) * 10 + (~0) * 100 + ((3 > 2) && (2 > 3)) * 1000 + ((1 < 0) || (5 >= 5)) * 10000;\n"
+		L"  msg(\"%d\\n\", t);\n"
+		L"}\n",
+		L"5405 46 92\n2097152 14\n3 248\nxABC\n9971\n", 0 },
+
+	{ L"native_step_limit",
+		L"static main() { auto i = 0; while (1) { i = i + 1; } }\n",
+		L"error 1,29: The script ran past its step limit.\n", 5000 },
+
 };
 
 const int32_t idc::test_case_count = sizeof ( idc::test_cases ) / sizeof ( idc::test_cases [ 0 ] );
@@ -369,10 +399,12 @@ void idc::test_host::print ( const wchar_t* text, int32_t length ) {
 
 }
 
-void idc::run_case ( const test_case& item, base::list < wchar_t >& output ) {
+void idc::run_case ( const test_case& item, base::list < wchar_t >& output, bool jit ) {
 
 	engine* machine = new engine ( );
 	test_host terminal;
+
+	machine->jit_enabled = jit;
 
 	if ( item.step_limit )
 		machine->step_limit = item.step_limit;
@@ -402,12 +434,13 @@ int32_t idc::self_test ( wchar_t* report, int32_t room ) {
 	base::list < wchar_t > text;
 	int32_t passed = 0;
 
-	for ( int32_t i = 0; i < test_case_count; i++ ) {
+	for ( int32_t i = 0; i < test_case_count * 2; i++ ) {
 
-		const test_case& item = test_cases [ i ];
+		const test_case& item = test_cases [ i / 2 ];
+		bool jit = ( i & 1 ) != 0;
 		base::list < wchar_t > output;
 
-		run_case ( item, output );
+		run_case ( item, output, jit );
 
 		int32_t length = base::text_length ( item.expected );
 		bool same = output.count ( ) == length;
@@ -425,6 +458,7 @@ int32_t idc::self_test ( wchar_t* report, int32_t room ) {
 
 		append ( text, L"idc test " );
 		append ( text, item.name );
+		append ( text, jit ? L" (jit)" : L" (interpreted)" );
 		append ( text, L" failed\n--- got\n" );
 		append ( text, output.data ( ), output.count ( ) );
 		append ( text, L"--- expected\n" );
@@ -434,8 +468,8 @@ int32_t idc::self_test ( wchar_t* report, int32_t room ) {
 
 	append_signed ( text, passed );
 	text.push ( L'/' );
-	append_signed ( text, test_case_count );
-	append ( text, L" idc tests passed\n" );
+	append_signed ( text, test_case_count * 2 );
+	append ( text, L" idc tests passed, interpreted and jit\n" );
 
 	int32_t used = base::text_length ( report );
 
@@ -444,6 +478,6 @@ int32_t idc::self_test ( wchar_t* report, int32_t room ) {
 
 	report [ used ] = 0;
 
-	return test_case_count - passed;
+	return test_case_count * 2 - passed;
 
 }

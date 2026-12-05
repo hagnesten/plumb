@@ -288,6 +288,7 @@ namespace ui {
 		VIEW_DEBUGGER,
 		VIEW_DIFF,
 		VIEW_WIRE,
+		RUN_SCRIPT_INTERPRETED,
 		COUNT,
 
 	};
@@ -851,8 +852,7 @@ namespace ui {
 
 		base::text last_script;
 		bool script_jit = true;
-		bool python_jit = true;
-		bool python_aot = false;
+		bool script_skip_jit = false;
 		base::list < wchar_t >* script_capture = nullptr;
 		bool script_touched = false;
 		bool script_echo = false;

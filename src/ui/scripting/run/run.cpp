@@ -390,13 +390,23 @@ bool ui::app::run_script_file ( const wchar_t* path, base::list < wchar_t >* cap
 	if ( last_script.get ( ) != path )
 		last_script.set ( path );
 
+	bool saved_jit = script_jit;
+	bool ok = false;
+
+	if ( script_skip_jit )
+		script_jit = false;
+
 	if ( base::ends_with_folded ( path, L".py" ) )
-		return run_python_text ( source.data ( ), path, capture );
+		ok = run_python_text ( source.data ( ), path, capture );
+	else if ( base::ends_with_folded ( path, L".idc" ) )
+		ok = run_idc_text ( source.data ( ), path, capture );
+	else
+		ok = run_script_text ( source.data ( ), path, capture );
 
-	if ( base::ends_with_folded ( path, L".idc" ) )
-		return run_idc_text ( source.data ( ), path, capture );
+	script_jit = saved_jit;
+	script_skip_jit = false;
 
-	return run_script_text ( source.data ( ), path, capture );
+	return ok;
 
 }
 
@@ -459,7 +469,7 @@ bool ui::app::run_script_text ( const wchar_t* source, const wchar_t* label, bas
 		}
 
 	} else
-		log ( log_kind::GOOD, base::writer ( ).add ( L"Ran " ).add ( shown ).add ( L" in " ).fixed ( ( base::seconds ( ) - started ) * 1000.0, 1 ).add ( L" ms." ).text ( ) );
+		log ( log_kind::GOOD, base::writer ( ).add ( L"Ran " ).add ( shown ).add ( engine_ref->jit_used ? L" (JIT)" : L" (interpreted)" ).add ( L" in " ).fixed ( ( base::seconds ( ) - started ) * 1000.0, 1 ).add ( L" ms." ).text ( ) );
 
 	if ( script_touched ) {
 

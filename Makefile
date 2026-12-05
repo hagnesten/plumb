@@ -430,6 +430,7 @@ SOURCES = \
 	src/host/remote_test/remote_test.cpp \
 	src/host/gauge_bench/gauge_bench.cpp \
 	src/host/wire_test/wire_test.cpp \
+	src/host/script_bench/script_bench.cpp \
 	src/host/screenshots/screenshots.cpp \
 	src/host/x11/display/display.cpp \
 	src/host/x11/launch/launch.cpp \
@@ -568,6 +569,9 @@ SOURCES = \
 	src/idc/values/values.cpp \
 	src/idc/convert/convert.cpp \
 	src/idc/engine/engine.cpp \
+	src/idc/jit/emit/emit.cpp \
+	src/idc/jit/bridge/bridge.cpp \
+	src/idc/jit/compiler/compiler.cpp \
 	src/idc/lexer/lexer.cpp \
 	src/idc/parser/parser.cpp \
 	src/idc/resolver/resolver.cpp \

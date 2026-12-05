@@ -8,6 +8,7 @@
 #include "idc/tree/tree.h"
 #include "idc/host/host.h"
 #include "idc/builtins/table/table.h"
+#include "idc/jit/bridge/bridge.h"
 
 namespace idc {
 
@@ -52,6 +53,8 @@ namespace idc {
 	public:
 
 		engine ( ) = default;
+
+		~engine ( );
 
 		engine ( const engine& ) = delete;
 
@@ -103,6 +106,15 @@ namespace idc {
 		bool have_segments = false;
 		int64_t xref_kind = 0;
 		base::writer reason;
+		bool jit_enabled = true;
+		bool jit_used = false;
+		base::list < native_entry > natives;
+		void* native_block = nullptr;
+		size_t native_bytes = 0;
+
+		bool compile_native ( );
+
+		void release_native ( );
 
 		int32_t intern ( const wchar_t* chars, int32_t length );
 

@@ -404,7 +404,8 @@ idc::value idc::engine::call_user ( const node& at, int32_t function, value* arg
 
 	}
 
-	flow next = raising ? flow::RAISE : execute ( item.body );
+	native_entry native = function < natives.count ( ) ? natives [ static_cast < size_t > ( function ) ] : nullptr;
+	flow next = raising ? flow::RAISE : ( native ? static_cast < flow > ( native ( this ) ) : execute ( item.body ) );
 	value result = next == flow::RETURN ? returned : make_long ( 0 );
 
 	returned = value ( );

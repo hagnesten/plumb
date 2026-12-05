@@ -349,7 +349,7 @@ bool ui::app::run_python_text ( const wchar_t* source, const wchar_t* label, bas
 
 	}
 
-	python::mode fallback = python_aot ? python::mode::AOT : ( python_jit ? python::mode::JIT : python::mode::INTERPRET );
+	python::mode fallback = script_jit ? python::mode::JIT : python::mode::INTERPRET;
 
 	bridge.owner = this;
 	bridge.values = values;
@@ -386,7 +386,7 @@ bool ui::app::run_python_text ( const wchar_t* source, const wchar_t* label, bas
 
 	} else {
 
-		const wchar_t* modes [ 3 ] = { L"interpreted", L"JIT", L"AOT" };
+		const wchar_t* modes [ 2 ] = { L"interpreted", L"JIT" };
 
 		log ( log_kind::GOOD, base::writer ( ).add ( L"Ran " ).add ( shown ).add ( L" (" ).add ( modes [ static_cast < int32_t > ( engine->current_mode ( ) ) ] ).add ( L") in " ).fixed ( ( base::seconds ( ) - started ) * 1000.0, 1 ).add ( L" ms." ).text ( ) );
 
@@ -438,9 +438,6 @@ python::mode ui::python_mode_of ( const wchar_t* source, python::mode fallback )
 						word++;
 
 					int32_t room = static_cast < int32_t > ( end - word );
-
-					if ( base::starts_with ( word, room, L"aot" ) )
-						return python::mode::AOT;
 
 					if ( base::starts_with ( word, room, L"jit" ) )
 						return python::mode::JIT;

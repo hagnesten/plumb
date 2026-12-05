@@ -300,7 +300,7 @@ void ui::app::draw_prompt ( ) {
 	else if ( prompt_action == command::COMPARE_FILE )
 		title = L"Compare with another build";
 	else if ( prompt_action == command::RUN_SCRIPT )
-		title = L"Run a Plumb or Python script";
+		title = script_skip_jit ? L"Run a PSC, IDC or Python script without the JIT" : L"Run a PSC, IDC or Python script";
 	else if ( prompt_mode == 1 )
 		title = L"Rename variable";
 	else if ( prompt_mode == 2 )

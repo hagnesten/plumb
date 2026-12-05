@@ -157,6 +157,7 @@ bool ui::app::run_idc_text ( const wchar_t* source, const wchar_t* label, base::
 	script_capture = capture;
 	script_touched = false;
 	script_lines = 0;
+	engine->jit_enabled = script_jit;
 
 	bool ok = engine->load ( source, label, bridge ) && engine->run ( bridge );
 
@@ -196,7 +197,7 @@ bool ui::app::run_idc_text ( const wchar_t* source, const wchar_t* label, base::
 		}
 
 	} else
-		log ( log_kind::GOOD, base::writer ( ).add ( L"Ran " ).add ( shown ).add ( L" in " ).fixed ( ( base::seconds ( ) - started ) * 1000.0, 1 ).add ( L" ms." ).text ( ) );
+		log ( log_kind::GOOD, base::writer ( ).add ( L"Ran " ).add ( shown ).add ( engine->jit_used ? L" (JIT)" : L" (interpreted)" ).add ( L" in " ).fixed ( ( base::seconds ( ) - started ) * 1000.0, 1 ).add ( L" ms." ).text ( ) );
 
 	if ( script_touched ) {
 
