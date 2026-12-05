@@ -923,8 +923,7 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 				}
 
-				bool unsigned_slot = passed.kind == op::CONST && passed.value < -9 && passed.size <= 4 && callee_unsigned ( target, i );
-
+				bool unsigned_slot = passed.kind == op::CONST && passed.value < ( unsigned_minus_one ? 0 : -9 ) && passed.size <= 4 && callee_unsigned ( target, i );
 				bare_unsigned = unsigned_slot;
 
 				if ( inferred_unsigned && passed.kind == op::CONST && !( passed.bits & POINTER ) && passed.value > 0 && target && b.long_mode && i < 4 && ( callee_unsigned ( target, i ), !shape_ok ) && callee_parameter_type ( *b.db, *b.file, b.names, target, i, param_type, 64 ) && base::same_text ( param_type, L"unsigned __int64" ) ) {

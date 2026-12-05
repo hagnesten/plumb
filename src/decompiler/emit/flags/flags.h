@@ -424,5 +424,7 @@ namespace decompiler {
 	extern bool ex_suffixes;
 	extern bool tail_falls_first;
 	extern bool kept_pointee_const;
+	extern bool raw_byte_selectors;
+	extern bool unsigned_minus_one;
 
 }

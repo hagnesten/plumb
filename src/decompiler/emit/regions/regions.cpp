@@ -609,13 +609,43 @@ int32_t decompiler::emitter::choice ( int32_t block, int32_t stop, const frame& 
 	const block_code& item = b.code [ static_cast < size_t > ( block ) ];
 	const analysis::block& node = b.graph.blocks [ static_cast < size_t > ( block ) ];
 	int32_t follow = follow_of ( block, stop, context );
+	int32_t shown = item.selector;
+	bool byte_raw = false;
+
+	if ( raw_byte_selectors && case_styles && shown >= 0 ) {
+
+		int32_t inner = shown;
+
+		if ( b.exprs [ static_cast < size_t > ( inner ) ].kind == op::CAST && b.exprs [ static_cast < size_t > ( inner ) ].a >= 0 && !( b.exprs [ static_cast < size_t > ( inner ) ].bits & SIGNED ) )
+			inner = b.exprs [ static_cast < size_t > ( inner ) ].a;
+
+		const expr& picked = b.exprs [ static_cast < size_t > ( inner ) ];
+
+		if ( picked.kind == op::LOAD && picked.size == 1 && !( picked.bits & ( FLOATING | SIGNED ) ) ) {
+
+			byte_raw = true;
+			shown = inner;
+
+			if ( picked.bits & UNSIGNED ) {
+
+				expr copy = picked;
+
+				copy.bits = static_cast < uint8_t > ( copy.bits & ~UNSIGNED );
+				b.exprs.push ( copy );
+				shown = b.exprs.count ( ) - 1;
+
+			}
+
+		}
+
+	}
 
 	if ( !dry ) {
 
 		out.begin ( item.last );
 		out.put ( L"switch", syntax::CONTROL );
 		paren_open ( );
-		value ( item.selector, 0 );
+		value ( shown, 0 );
 		paren_close ( );
 		out.finish ( );
 
@@ -705,6 +735,9 @@ int32_t decompiler::emitter::choice ( int32_t block, int32_t stop, const frame& 
 		}
 
 	}
+
+	if ( byte_raw )
+		selector_raw = true;
 
 	int32_t default_to = -1;
 

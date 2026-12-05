@@ -351,3 +351,7 @@ bool decompiler::ex_suffixes = true;
 bool decompiler::tail_falls_first = true;
 
 bool decompiler::kept_pointee_const = true;
+
+bool decompiler::raw_byte_selectors = true;
+
+bool decompiler::unsigned_minus_one = true;
