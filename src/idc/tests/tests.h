@@ -27,7 +27,7 @@ namespace idc {
 
 	extern const int32_t test_case_count;
 
-	void run_case ( const test_case& item, base::list < wchar_t >& output, bool jit );
+	void run_case ( const test_case& item, base::list < wchar_t >& output, bool jit, int32_t* compiled = nullptr );
 
 	int32_t self_test ( wchar_t* report, int32_t room );
 
