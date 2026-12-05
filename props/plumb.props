@@ -76,7 +76,7 @@
   </ItemDefinitionGroup>
 
   <PropertyGroup Condition="'$(plumb_lto)'=='' And '$(Configuration)'=='Release'">
-    <plumb_lto>true</plumb_lto>
+    <plumb_lto>false</plumb_lto>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(plumb_lto)'=='true'">
@@ -101,8 +101,7 @@
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
       <FavorSizeOrSpeed>Size</FavorSizeOrSpeed>
       <DebugInformationFormat>None</DebugInformationFormat>
-      <PreprocessorDefinitions>PLUMB_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalOptions>/Gw %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>PLUMB_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>      <AdditionalOptions>/Gw %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
       <OptimizeReferences>true</OptimizeReferences>

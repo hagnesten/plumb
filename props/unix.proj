@@ -30,29 +30,58 @@
     <ItemGroup>
       <unit_line Include="@(makefile_line)" Condition="$([System.String]::Copy('%(Identity)').Trim().StartsWith('src/'))" />
       <unit Include="$([System.String]::Copy('%(unit_line.Identity)').Replace('\','').Trim())" />
+      <unit_info Include="@(unit)">
+        <folder>$([System.IO.Path]::GetDirectoryName($([System.IO.Path]::GetDirectoryName('%(Identity)'))))</folder>
+        <level>s</level>
+      </unit_info>
+    </ItemGroup>
+    <ItemGroup>
+      <unit_info Condition="$([System.String]::Copy('%(Identity)').StartsWith('src/python/'))">
+        <level>py</level>
+      </unit_info>
+      <unit_info Condition="$([System.String]::Copy('%(Identity)').StartsWith('src/x86/decoder/')) Or $([System.String]::Copy('%(Identity)').StartsWith('src/x86/instruction/')) Or $([System.String]::Copy('%(Identity)').StartsWith('src/analysis/')) Or $([System.String]::Copy('%(Identity)').StartsWith('src/base/')) Or $([System.String]::Copy('%(Identity)').StartsWith('src/arm64/decoder/')) Or $([System.String]::Copy('%(Identity)').StartsWith('src/runtime/')) Or $([System.String]::Copy('%(Identity)').StartsWith('src/decompiler/lift/')) Or $([System.String]::Copy('%(Identity)').StartsWith('src/decompiler/builder/')) Or $([System.String]::Copy('%(Identity)').StartsWith('src/debugger/')) Or $([System.String]::Copy('%(Identity)').StartsWith('src/loader/binary/')) Or $([System.String]::Copy('%(Identity)').StartsWith('src/render/'))">
+        <level>o2</level>
+        <folder>$([System.IO.Path]::GetDirectoryName('%(Identity)'))</folder>
+      </unit_info>
+    </ItemGroup>
+    <ItemGroup>
+      <unit_info>
+        <group>$([System.String]::Copy('%(folder)').Replace('\','_').Replace('/','_'))_%(level)</group>
+      </unit_info>
+    </ItemGroup>
+    <MakeDir Directories="$(plumb_obj)unity" />
+    <WriteLinesToFile File="$(plumb_obj)unity\%(unit_info.group).cpp" Lines="@(unit_info->'#include &quot;$(plumb_root)%(Identity)&quot;')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <unity Include="$(plumb_obj)unity\%(unit_info.group).cpp">
+        <level>%(unit_info.level)</level>
+        <folder>%(unit_info.folder)</folder>
+      </unity>
       <unit_build Include="$(MSBuildThisFileFullPath)">
-        <AdditionalProperties>plumb_source=%(unit.Identity);plumb_os=$(plumb_os);plumb_arch=$(plumb_arch);plumb_flavor=$(plumb_flavor)</AdditionalProperties>
+        <AdditionalProperties>plumb_unity=%(unity.Identity);plumb_level=%(unity.level);plumb_folder=%(unity.folder);plumb_os=$(plumb_os);plumb_arch=$(plumb_arch);plumb_flavor=$(plumb_flavor)</AdditionalProperties>
       </unit_build>
-      <unit_object Include="@(unit->'$(plumb_obj)%(RelativeDir)%(Filename).o')" />
+      <unit_object Include="@(unity->'%(RootDir)%(Directory)%(Filename).o')" />
     </ItemGroup>
   </Target>
 
   <ItemGroup>
     <plumb_header Include="$(plumb_root)src\**\*.h" />
+    <plumb_group_source Condition="'$(plumb_folder)'!=''" Include="$(plumb_root)$(plumb_folder)\**\*.cpp" />
   </ItemGroup>
 
-  <Target Name="CompileOne" Inputs="$(plumb_root)$(plumb_source);@(plumb_header)" Outputs="$(plumb_obj)$([System.IO.Path]::ChangeExtension('$(plumb_source)', '.o'))">
+  <Target Name="CompileOne" Inputs="$(plumb_unity);@(plumb_group_source);@(plumb_header)" Outputs="$([System.IO.Path]::ChangeExtension('$(plumb_unity)', '.o'))">
     <PropertyGroup>
-      <plumb_object>$(plumb_obj)$([System.IO.Path]::ChangeExtension('$(plumb_source)', '.o'))</plumb_object>
+      <plumb_object>$([System.IO.Path]::ChangeExtension('$(plumb_unity)', '.o'))</plumb_object>
     </PropertyGroup>
-    <MakeDir Directories="$([System.IO.Path]::GetDirectoryName('$(plumb_object)'))" />
-    <PropertyGroup Condition="$(plumb_source.StartsWith('src/python/'))">
+    <PropertyGroup Condition="'$(plumb_level)'=='py'">
       <plumb_flags>$(plumb_flags) -fno-finite-math-only</plumb_flags>
     </PropertyGroup>
-    <PropertyGroup Condition="'$(plumb_flavor)'!='debug' And ($(plumb_source.StartsWith('src/x86/decoder/')) Or $(plumb_source.StartsWith('src/x86/instruction/')) Or $(plumb_source.StartsWith('src/analysis/')) Or $(plumb_source.StartsWith('src/base/')) Or $(plumb_source.StartsWith('src/arm64/decoder/')) Or $(plumb_source.StartsWith('src/runtime/')) Or $(plumb_source.StartsWith('src/decompiler/lift/')) Or $(plumb_source.StartsWith('src/decompiler/builder/')) Or $(plumb_source.StartsWith('src/debugger/')) Or $(plumb_source.StartsWith('src/loader/binary/')) Or $(plumb_source.StartsWith('src/render/')))">
+    <PropertyGroup Condition="'$(plumb_level)'!='o2'">
+      <plumb_flags>$(plumb_flags) -fno-inline-functions</plumb_flags>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(plumb_flavor)'!='debug' And '$(plumb_level)'=='o2'">
       <plumb_optimize>-O2</plumb_optimize>
     </PropertyGroup>
-    <Exec Command="&quot;$(plumb_llvm)clang++.exe&quot; $(plumb_flags) $(plumb_optimize) -c &quot;$(plumb_root)$(plumb_source)&quot; -o &quot;$(plumb_object)&quot;" />
+    <Exec Command="&quot;$(plumb_llvm)clang++.exe&quot; $(plumb_flags) $(plumb_optimize) -c &quot;$(plumb_unity)&quot; -o &quot;$(plumb_object)&quot;" />
   </Target>
 
   <Target Name="Compile" DependsOnTargets="Sources">
