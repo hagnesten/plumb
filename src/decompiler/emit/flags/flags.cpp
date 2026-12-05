@@ -361,3 +361,7 @@ bool decompiler::unsigned_masks = true;
 bool decompiler::global_arg_casts = true;
 
 bool decompiler::entered_guards = true;
+
+bool decompiler::interlocked_constants = true;
+
+bool decompiler::teb_types = true;

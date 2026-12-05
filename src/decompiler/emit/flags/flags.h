@@ -429,5 +429,7 @@ namespace decompiler {
 	extern bool unsigned_masks;
 	extern bool global_arg_casts;
 	extern bool entered_guards;
+	extern bool interlocked_constants;
+	extern bool teb_types;
 
 }

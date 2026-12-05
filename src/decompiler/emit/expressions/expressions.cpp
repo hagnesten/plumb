@@ -1183,6 +1183,54 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 				}
 
+				if ( interlocked_constants && i > 0 && b.exprs [ static_cast < size_t > ( argument ) ].kind == op::CONST && !( b.exprs [ static_cast < size_t > ( argument ) ].bits & ( POINTER | FLOATING ) ) && base::starts_with ( called, base::text_length ( called ), L"_Interlocked" ) ) {
+
+					int64_t amount = b.exprs [ static_cast < size_t > ( argument ) ].value;
+
+					if ( wide ) {
+
+						number ( amount, 8, !simple_constant ( amount ), false );
+
+						continue;
+
+					}
+
+					if ( amount > 0 && base::same_text ( called, L"_InterlockedExchangeAdd" ) ) {
+
+						number ( amount, 4, amount > 9, true );
+
+						continue;
+
+					}
+
+				}
+
+				if ( interlocked_constants && wide && i > 0 && b.exprs [ static_cast < size_t > ( argument ) ].kind == op::VAR && base::starts_with ( called, base::text_length ( called ), L"_Interlocked" ) ) {
+
+					wchar_t held [ 96 ];
+					int32_t v = static_cast < int32_t > ( b.exprs [ static_cast < size_t > ( argument ) ].value );
+					bool pointer_var = false;
+
+					if ( v >= 0 && var_type_text ( v, held, 90 ) ) {
+
+						for ( int32_t k = 0; held [ k ]; k++ )
+							pointer_var = pointer_var || held [ k ] == L'*';
+
+						pointer_var = pointer_var || base::same_text ( held, L"PVOID" ) || base::same_text ( held, L"LPVOID" ) || base::same_text ( held, L"HANDLE" );
+
+					}
+
+					if ( pointer_var ) {
+
+						out.put ( L"(signed __int64)", syntax::TYPE );
+						value ( argument, 14 );
+
+						continue;
+
+					}
+
+				}
+
 				value ( argument, 2 );
 
 			}

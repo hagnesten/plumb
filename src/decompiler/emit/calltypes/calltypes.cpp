@@ -325,6 +325,36 @@ void decompiler::infer_call_types ( builder& b, base::list < base::text >& out )
 
 	}
 
+	for ( const statement& item : b.statements ) {
+
+		if ( !teb_types || item.kind != stmt::ASSIGN || item.left < 0 || item.right < 0 || b.exprs [ static_cast < size_t > ( item.left ) ].kind != op::VAR )
+			continue;
+
+		const expr& right = b.exprs [ static_cast < size_t > ( item.right ) ];
+
+		if ( right.kind == op::INTRINSIC && right.size == 8 && base::starts_with ( intrinsic_name ( static_cast < int32_t > ( right.value ) ), base::text_length ( intrinsic_name ( static_cast < int32_t > ( right.value ) ) ), L"_Interlocked" ) ) {
+
+			offer ( static_cast < int32_t > ( b.exprs [ static_cast < size_t > ( item.left ) ].value ), L"signed __int64" );
+
+			continue;
+
+		}
+
+		if ( right.kind != op::LOAD || right.a < 0 || right.size != 8 )
+			continue;
+
+		const expr& where = b.exprs [ static_cast < size_t > ( right.a ) ];
+		int32_t root = where.kind == op::ADD ? where.a : right.a;
+		int64_t field = where.kind == op::ADD && where.b >= 0 && b.exprs [ static_cast < size_t > ( where.b ) ].kind == op::CONST ? b.exprs [ static_cast < size_t > ( where.b ) ].value : 0;
+
+		if ( root < 0 || b.exprs [ static_cast < size_t > ( root ) ].kind != op::INTRINSIC || b.exprs [ static_cast < size_t > ( root ) ].arg_count != 0 || !base::same_text ( intrinsic_name ( static_cast < int32_t > ( b.exprs [ static_cast < size_t > ( root ) ].value ) ), L"NtCurrentTeb" ) )
+			continue;
+
+		if ( field >= 8 && field <= 40 && field % 8 == 0 )
+			offer ( static_cast < int32_t > ( b.exprs [ static_cast < size_t > ( item.left ) ].value ), L"PVOID" );
+
+	}
+
 	for ( int32_t round = 0; round < 4; round++ ) {
 
 		bool moved = false;
