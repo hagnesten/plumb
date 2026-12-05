@@ -28,6 +28,18 @@ namespace base {
 
 		}
 
+		void append ( const wchar_t* value ) {
+
+			if ( !chars.empty ( ) )
+				chars.remove_at ( static_cast < size_t > ( chars.count ( ) - 1 ) );
+
+			for ( int32_t i = 0; value && value [ i ]; i++ )
+				chars.push ( value [ i ] );
+
+			chars.push ( 0 );
+
+		}
+
 		const wchar_t* get ( ) const {
 
 			return chars.empty ( ) ? L"" : chars.data ( );

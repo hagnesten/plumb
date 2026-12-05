@@ -240,4 +240,3 @@ void loader::core_add_pending ( binary& file, const base::list < core_pending_sy
 		crash_add_symbol ( file, item.name.get ( ), item.address, item.code );
 
 }
-
