@@ -152,22 +152,31 @@ void ui::app::wire_add ( wire::packet& item ) {
 	wire::decode_any ( item.bytes.data ( ), item.bytes.count ( ), options, tree );
 	wire_kinds.push ( static_cast < uint8_t > ( tree.kind ) );
 
-	if ( item.places.empty ( ) ) {
+	while ( item.places.count ( ) < item.depth )
+		item.places.emplace ( );
 
-		for ( int32_t i = 0; i < item.depth; i++ ) {
+	while ( item.sources.count ( ) < item.depth )
+		item.sources.emplace ( );
+
+	for ( int32_t i = 0; i < item.depth; i++ ) {
+
+		if ( item.places [ static_cast < size_t > ( i ) ].empty ( ) ) {
 
 			base::writer place;
-			source_spot spot;
 
 			describe_pointer ( item.stack [ i ], place );
-			item.places.emplace ( ).set ( place.text ( ) );
+			item.places [ static_cast < size_t > ( i ) ].set ( place.text ( ) );
+
+		}
+
+		source_spot spot;
+
+		if ( item.sources [ static_cast < size_t > ( i ) ].empty ( ) && locate_source ( item.stack [ i ] - 1, spot ) && spot.found ) {
 
 			base::writer where;
 
-			if ( locate_source ( item.stack [ i ] - 1, spot ) && spot.found )
-				where.add ( path_leaf ( spot.file.get ( ) ) ).add ( L":" ).number ( spot.line );
-
-			item.sources.emplace ( ).set ( where.text ( ) );
+			where.add ( path_leaf ( spot.file.get ( ) ) ).add ( L":" ).number ( spot.line );
+			item.sources [ static_cast < size_t > ( i ) ].set ( where.text ( ) );
 
 		}
 

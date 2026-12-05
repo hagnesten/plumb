@@ -228,6 +228,13 @@ bool host::wire_test_mode ( ) {
 		else
 			line.add ( L"?" );
 
+		for ( int32_t i = 0; i < item.places.count ( ) && i < 3; i++ ) {
+
+			if ( !item.places [ static_cast < size_t > ( i ) ].empty ( ) )
+				line.add ( L" | " ).add ( item.places [ static_cast < size_t > ( i ) ].get ( ) );
+
+		}
+
 		if ( !item.writers.empty ( ) ) {
 
 			int32_t known = 0;

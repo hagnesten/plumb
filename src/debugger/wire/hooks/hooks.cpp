@@ -584,8 +584,25 @@ void debugger::emit_packet ( wire::api call, const uint64_t* args, const uint64_
 
 	}
 
-	for ( int32_t i = 0; i < item.depth; i++ )
+	bool any_name = false;
+
+	for ( int32_t i = 0; i < item.depth; i++ ) {
+
+		base::writer place;
+
 		item.stack [ i ] = stack [ i ];
+		any_name = name_frame ( stack [ i ], place ) || any_name;
+		item.places.emplace ( ).set ( place.text ( ) );
+		item.sources.emplace ( );
+
+	}
+
+	if ( !any_name ) {
+
+		item.places.clear ( );
+		item.sources.clear ( );
+
+	}
 
 	for ( const wire_piece& piece : pieces ) {
 
@@ -1002,6 +1019,7 @@ void debugger::clear_wire_state ( ) {
 	wire_frozen_ids.clear ( );
 	wire_synced = -1;
 	wire_modules_seen = -1;
+	export_cache.clear ( );
 	reset_wire_queue ( );
 
 }
