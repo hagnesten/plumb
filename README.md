@@ -79,7 +79,7 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 - **WebAssembly:** MVP, SIMD, threads, tail calls, exceptions, GC, memory64, multi-memory, name section.
 - **Apple:** dyld shared caches with mappings, images and exports; Objective-C methods, categories and selector refs on stripped binaries; Swift demangling.
 - **Android:** APK manifest and native libraries, odex, OAT compiled methods named from vdex.
-- **Games:** Unity IL2CPP methods named from `global-metadata.dat` v24 to v31; Unreal Engine GNames and GUObjectArray located and walked, also in dumps.
+- **Games:** Unity IL2CPP methods named from `global-metadata.dat` v24 to v31, with C prototypes (typed `__this`, parameter names and types, `const MethodInfo* method`) and class structures with field offsets read from the binary's metadata registration; Unreal Engine GNames and GUObjectArray located and walked, also in dumps.
 - **Firmware:** UEFI firmware volumes and TE images (with LZMA), U-Boot images, device trees and FIT, Intel HEX, S-records, raw images at any base, Cortex-M and AVR vector tables.
 - **Kernels and drivers:** gzip and bzImage kernels with kallsyms, kernel module info, Windows driver dispatch routines and IOCTL codes.
 - **DOS/Win16:** MZ with relocations, COM, MBR and FAT/NTFS boot sectors, NE, LE/LX. About 270 DOS and BIOS interrupt services are named.

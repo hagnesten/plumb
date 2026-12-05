@@ -578,6 +578,7 @@ SOURCES = \
 	src/loader/script/tests/tests.cpp \
 	src/loader/il2cpp/metadata/metadata.cpp \
 	src/loader/il2cpp/binding/binding.cpp \
+	src/loader/il2cpp/typing/typing.cpp \
 	src/loader/il2cpp/tests/tests.cpp \
 	src/base/lzma/lzma.cpp \
 	src/loader/uefi/image/image.cpp \

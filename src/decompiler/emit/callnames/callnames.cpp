@@ -64,6 +64,13 @@ void decompiler::name_from_calls ( builder& b, int32_t result_var ) {
 	static const wchar_t* const prefixes [ ] = { L"Get", L"get_", L"_get_", L"Create", L"Load" };
 	base::list < base::text > taken;
 
+	for ( int32_t i = 0; b.has_prototype && i < b.prototype.count; i++ ) {
+
+		if ( b.prototype.names [ i ] [ 0 ] )
+			taken.push ( base::text ( b.prototype.names [ i ] ) );
+
+	}
+
 	for ( const statement& item : b.statements ) {
 
 		if ( item.kind != stmt::ASSIGN || item.left < 0 || item.right < 0 )
@@ -344,7 +351,7 @@ void decompiler::name_from_calls ( builder& b, int32_t result_var ) {
 
 			}
 
-			if ( !base::is_identifier ( rest ) )
+			if ( !base::is_identifier ( rest ) || ( rest [ 0 ] == L'_' && rest [ 1 ] == L'_' ) )
 				continue;
 
 			wchar_t chosen [ 80 ];

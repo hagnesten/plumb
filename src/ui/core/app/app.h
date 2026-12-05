@@ -1100,6 +1100,8 @@ namespace ui {
 
 		void load_debug_info ( );
 
+		void load_declared ( );
+
 		const wchar_t* debug_prototype ( uint64_t function ) const;
 
 		bool source_line ( uint64_t address, base::writer& out ) const;

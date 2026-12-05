@@ -1,4 +1,5 @@
 #include "loader/il2cpp/binding/binding.h"
+#include "loader/il2cpp/typing/typing.h"
 #include "base/strings/strings.h"
 #include "base/sort/sort.h"
 #include "platform/files/files.h"
@@ -244,10 +245,12 @@ int32_t loader::il2cpp_find_modules ( const binary& file, const il2cpp_metadata&
 
 }
 
-int32_t loader::il2cpp_collect ( const binary& file, const il2cpp_metadata& m, const base::list < il2cpp_module >& modules, base::list < il2cpp_named >& out ) {
+int32_t loader::il2cpp_collect ( const il2cpp_typing& t, const base::list < il2cpp_module >& modules, base::list < il2cpp_named >& out ) {
 
 	out.clear ( );
 
+	const binary& file = *t.file;
+	const il2cpp_metadata& m = *t.m;
 	uint32_t width = file.wide ( ) ? 8 : 4;
 
 	for ( int32_t i = 0; i < il2cpp_image_count ( m ); i++ ) {
@@ -282,15 +285,12 @@ int32_t loader::il2cpp_collect ( const binary& file, const il2cpp_metadata& m, c
 		if ( !module )
 			continue;
 
-		for ( int32_t t = image.type_start; t < image.type_start + image.type_count; t++ ) {
+		for ( int32_t index = image.type_start; index < image.type_start + image.type_count; index++ ) {
 
 			il2cpp_type_view type;
 
-			if ( !il2cpp_type ( m, t, type ) || type.method_start < 0 )
+			if ( !il2cpp_type ( m, index, type ) || type.method_start < 0 )
 				continue;
-
-			const char* type_name = il2cpp_string ( m, type.name );
-			const char* space = il2cpp_string ( m, type.space );
 
 			for ( int32_t k = 0; k < type.method_count; k++ ) {
 
@@ -305,18 +305,16 @@ int32_t loader::il2cpp_collect ( const binary& file, const il2cpp_metadata& m, c
 				if ( !rid || rid > module->count || !il2cpp_read_pointer ( file, module->pointers + ( rid - 1 ) * static_cast < uint64_t > ( width ), width, pointer ) || !pointer || !il2cpp_in_code ( file, pointer ) )
 					continue;
 
-				const char* method_name = il2cpp_string ( m, method.name );
 				base::writer text;
 
-				if ( space && space [ 0 ] )
-					text.add ( space ).add ( L"." );
-
-				text.add ( type_name ? type_name : "?" ).add ( L"$$" ).add ( method_name ? method_name : "?" );
+				il2cpp_method_name ( t, index, type.method_start + k, text );
 
 				il2cpp_named& made = out.emplace ( );
 
 				made.address = pointer;
 				made.name.set ( text.text ( ) );
+				made.definition = index;
+				made.method = type.method_start + k;
 
 			}
 
@@ -334,9 +332,16 @@ int32_t loader::il2cpp_bind ( binary& file, const il2cpp_metadata& m, const wcha
 
 	base::list < il2cpp_module > modules;
 	base::list < il2cpp_named > named;
+	il2cpp_typing t;
+
+	t.file = &file;
+	t.m = &m;
+	t.width = file.wide ( ) ? 8 : 4;
+
+	bool registered = il2cpp_find_registration ( file, m, t.registration );
 
 	il2cpp_find_modules ( file, m, modules );
-	il2cpp_collect ( file, m, modules, named );
+	il2cpp_collect ( t, modules, named );
 
 	base::sort ( file.functions.data ( ), file.functions.count ( ), [ ] ( const symbol& a, const symbol& b ) { return a.address < b.address; } );
 
@@ -377,6 +382,17 @@ int32_t loader::il2cpp_bind ( binary& file, const il2cpp_metadata& m, const wcha
 		made.address = item.address;
 		made.type = symbol_kind::DEBUG;
 
+		base::writer shape;
+
+		if ( file.wide ( ) && il2cpp_prototype ( t, item.definition, item.method, shape ) ) {
+
+			declared_prototype& typed = file.prototypes.emplace ( );
+
+			typed.address = item.address;
+			typed.text.set ( shape.text ( ) );
+
+		}
+
 	}
 
 	for ( symbol& item : added )
@@ -384,9 +400,18 @@ int32_t loader::il2cpp_bind ( binary& file, const il2cpp_metadata& m, const wcha
 
 	base::sort ( file.functions.data ( ), file.functions.count ( ), [ ] ( const symbol& a, const symbol& b ) { return a.address < b.address; } );
 
+	if ( registered && file.wide ( ) )
+		il2cpp_records ( t, file.records );
+
 	base::writer line;
 
 	line.add ( L"IL2CPP metadata v" ).number ( m.version ).add ( L" from " ).add ( label ).add ( L": " ).grouped ( static_cast < uint64_t > ( il2cpp_image_count ( m ) ) ).add ( L" images, " ).grouped ( static_cast < uint64_t > ( il2cpp_type_count ( m ) ) ).add ( L" types, " ).grouped ( static_cast < uint64_t > ( il2cpp_method_count ( m ) ) ).add ( L" methods, " ).grouped ( static_cast < uint64_t > ( il2cpp_field_count ( m ) ) ).add ( L" fields. Named " ).grouped ( static_cast < uint64_t > ( added.count ( ) ) ).add ( L" methods from " ).number ( modules.count ( ) ).add ( modules.count ( ) == 1 ? L" code module." : L" code modules." );
+
+	if ( registered && file.wide ( ) )
+		line.add ( L" Typed " ).grouped ( static_cast < uint64_t > ( file.prototypes.count ( ) ) ).add ( L" prototypes and " ).grouped ( static_cast < uint64_t > ( file.records.count ( ) ) ).add ( L" class structures from the metadata registration." );
+	else if ( file.wide ( ) )
+		line.add ( L" The metadata registration wasn't found, so " ).grouped ( static_cast < uint64_t > ( file.prototypes.count ( ) ) ).add ( L" prototypes carry names, this and MethodInfo without types." );
+
 	file.notes.push ( base::text ( line.text ( ) ) );
 
 	return added.count ( );
