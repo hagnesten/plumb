@@ -229,7 +229,7 @@ bool wire::load_capture ( const wchar_t* path, capture& out ) {
 
 	base::list < char > data;
 
-	return files::read ( path, data ) && parse_capture ( data.data ( ), data.count ( ), out );
+	return files::read ( path, data ) && !data.empty ( ) && parse_capture ( data.data ( ), data.count ( ) - 1, out );
 
 }
 

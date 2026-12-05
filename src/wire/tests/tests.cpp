@@ -16,6 +16,7 @@
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "base/bytes/bytes.h"
+#include "platform/files/files.h"
 #include "debugger/wire/stub/stub.h"
 #include "debugger/events/writes/writes.h"
 #include "x86/decoder/decoder.h"
@@ -378,6 +379,12 @@ int32_t wire::wire_self_test ( wchar_t* report, int32_t room ) {
 
 		serialize_capture ( left, blob );
 		verify ( parse_capture ( blob.data ( ), blob.count ( ), back ) && back.packets.count ( ) == 4 && back.packets [ 0 ].stack [ 0 ] == 0x140001234 && back.packets [ 0 ].writers.count ( ) == 1 && back.packets [ 0 ].places.count ( ) == 1 && base::same_text ( back.packets [ 0 ].places [ 0 ].get ( ), L"game.exe+1234 net::send_login" ) && base::same_text ( back.packets [ 0 ].sources [ 0 ].get ( ), L"net.cpp:40" ) && back.packets [ 1 ].time == 1.25 && back.packets [ 1 ].call == api::RECV && base::same_text ( back.name.get ( ), L"session one" ), L"capture save and load" );
+
+		base::writer path;
+
+		path.add ( L"wire_selftest.wire" );
+		verify ( save_capture ( left, path.text ( ) ) && load_capture ( path.text ( ), back ) && back.packets.count ( ) == 4 && back.packets [ 1 ].time == 1.25, L"capture file round trip" );
+		platform::remove_file ( path.text ( ) );
 
 		blob.pop ( );
 		verify ( !parse_capture ( blob.data ( ), blob.count ( ), back ), L"truncated capture is refused" );

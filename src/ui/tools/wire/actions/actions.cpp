@@ -163,8 +163,20 @@ void ui::app::wire_add ( wire::packet& item ) {
 		if ( item.places [ static_cast < size_t > ( i ) ].empty ( ) ) {
 
 			base::writer place;
+			uint64_t pc = item.stack [ i ];
+			uint64_t span = file.loaded ( ) ? file.high ( ) - file.base : 0;
+			int32_t owner = db && debug_state.image_base && pc >= debug_state.image_base && pc - debug_state.image_base < span ? db->function_at ( pc - debug_state.image_base + file.base ) : -1;
 
-			describe_pointer ( item.stack [ i ], place );
+			if ( owner >= 0 ) {
+
+				wchar_t name [ 200 ];
+				uint64_t start = db->functions [ static_cast < size_t > ( owner ) ].start;
+
+				function_name ( owner, name, 200 );
+				place.add ( file.name.get ( ) ).add ( L"!" ).add ( name ).add ( L"+" ).hex ( pc - debug_state.image_base + file.base - start );
+
+			} else
+				describe_pointer ( pc, place );
 			item.places [ static_cast < size_t > ( i ) ].set ( place.text ( ) );
 
 		}

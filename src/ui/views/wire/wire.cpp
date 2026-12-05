@@ -20,7 +20,7 @@ void ui::app::draw_wire_bar ( math::rect area ) {
 	float chip_h = metric::field - 4.0f;
 	const wchar_t* capture_label = wire_on ? L"Stop capture" : L"Capture";
 	const wchar_t* compare_label = wire_comparing ? L"End compare" : L"Compare with saved";
-	const wchar_t* right_labels [ 5 ] = { L"Save", compare_label, L"Export text", L"Export JSON", L"Resend" };
+	const wchar_t* right_labels [ 5 ] = { L"Save", compare_label, L"Export text", L"Export JSON", wire_edit_packet == wire_pick && wire_picked ( ) ? L"Resend edited" : L"Resend" };
 	float right_w = 0.0f;
 
 	for ( const wchar_t* label : right_labels )
@@ -49,9 +49,7 @@ void ui::app::draw_wire_bar ( math::rect area ) {
 
 		float w = wire_chip_width ( c, right_labels [ i ] );
 		bool enabled = i == 1 ? ( have || wire_comparing ) : ( i == 4 ? picked && debugger::active ( ) : have );
-		const wchar_t* label = i == 4 && wire_edit_packet == wire_pick && picked ? L"Resend edited" : right_labels [ i ];
-
-		w = wire_chip_width ( c, label );
+		const wchar_t* label = right_labels [ i ];
 
 		if ( gauge_chip ( make_id ( "wire_action", i ), math::rect ( rx, ry, w, chip_h ), label, i == 1 && wire_comparing, enabled ) ) {
 
@@ -196,7 +194,10 @@ void ui::app::draw_wire_list ( math::rect area ) {
 
 		c.text ( time.text ( ), render::font::MONO, math::vec2 ( x_time, ry ), ink ( tone::NUMBER ) );
 		c.text ( item->outgoing ? L"out" : L"in", render::font::SMALL, math::vec2 ( x_dir, ry ), item->outgoing ? ink ( tone::ACCENT ) : ink ( tone::SUCCESS ) );
-		c.text ( wire::api_name ( item->call ), render::font::MONO, math::vec2 ( x_call, ry ), item->replayed ? ink ( tone::WARNING ) : ink ( tone::FUNCTION ) );
+		float call_w = c.text ( wire::api_name ( item->call ), render::font::MONO, math::vec2 ( x_call, ry ), ink ( tone::FUNCTION ) );
+
+		if ( item->replayed )
+			c.text ( L"resent", render::font::SMALL, math::vec2 ( x_call + call_w + 6.0f, ry ), ink ( tone::WARNING ), render::align::LEFT, x_socket - x_call - call_w - 12.0f );
 		c.text ( socket.text ( ), render::font::MONO, math::vec2 ( x_socket, ry ), ink ( tone::ADDRESS ) );
 		c.text ( size.text ( ), render::font::MONO, math::vec2 ( x_size, ry ), dim );
 
