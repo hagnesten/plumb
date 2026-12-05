@@ -50,7 +50,7 @@ void gauge::scan_first_task ( scan_job& job, scan_task& task ) {
 	base::list < uint8_t > own;
 	base::list < uint8_t >& buffer = job.phase == 1 ? task.snap.data : own;
 
-	buffer.resize ( static_cast < size_t > ( length ) );
+	buffer.resize_raw ( static_cast < size_t > ( length ) );
 
 	if ( !job.from->read ( job.from->context, task.start, buffer.data ( ), static_cast < size_t > ( length ) ) ) {
 
@@ -154,6 +154,32 @@ void gauge::scan_first_task ( scan_job& job, scan_task& task ) {
 
 		}
 
+	} else if ( q.test == rule::EXACT && ( q.type == value_type::FLOAT || q.type == value_type::DOUBLE ) ) {
+
+		double low = q.low;
+		double tolerance = q.tolerance;
+
+		for ( uint64_t p = 0; p < stop; p += static_cast < uint64_t > ( step ) ) {
+
+			double v;
+
+			if ( size == 4 ) {
+
+				float single;
+
+				__builtin_memcpy ( &single, data + p, 4 );
+				v = single;
+
+			} else
+				__builtin_memcpy ( &v, data + p, 8 );
+
+			double gap = v > low ? v - low : low - v;
+
+			if ( gap < tolerance || v == low )
+				keep ( p );
+
+		}
+
 	} else if ( q.test == rule::EXACT && is_sequence ( q.type ) && !q.case_blind && q.text.mask [ 0 ] == 0xFF ) {
 
 		uint8_t lead = q.text.bytes [ 0 ];
@@ -236,47 +262,97 @@ void gauge::scan_block_task ( scan_job& job, scan_task& task ) {
 	const query& q = *job.q;
 	int32_t size = job.size;
 	int32_t step = job.step;
-	base::list < uint8_t > now;
-
-	now.resize ( b.data.count ( ) );
-
-	if ( !job.from->read ( job.from->context, b.base, now.data ( ), static_cast < size_t > ( now.count ( ) ) ) ) {
-
-		b.count = 0;
-		b.data.clear ( );
-		b.live.clear ( );
-
-		return;
-
-	}
-
 	int64_t kept = 0;
 	int64_t words = b.live.count ( );
+	bool bytewise = q.test == rule::CHANGED || q.test == rule::UNCHANGED;
+	uint64_t window = 64ull * static_cast < uint64_t > ( step );
+	uint64_t tail = static_cast < uint64_t > ( size ) > static_cast < uint64_t > ( step ) ? static_cast < uint64_t > ( size - step ) : 0;
+	uint64_t total = static_cast < uint64_t > ( b.data.count ( ) );
+	uint64_t piece = base::max < uint64_t > ( window, scan_piece / window * window );
+	base::list < uint8_t > now;
+	bool any = false;
 
-	for ( int64_t w = 0; w < words; w++ ) {
+	now.resize_raw ( static_cast < size_t > ( base::min ( piece + tail, total ) ) );
 
-		uint64_t bits = b.live [ static_cast < size_t > ( w ) ];
+	for ( uint64_t start = 0; start < total; start += piece ) {
 
-		while ( bits ) {
+		uint64_t length = base::min ( piece + tail, total - start );
+		uint64_t own = base::min ( piece, length );
+		int64_t first_word = static_cast < int64_t > ( start / window );
+		int64_t last_word = base::min < int64_t > ( words, static_cast < int64_t > ( ( start + piece ) / window ) );
 
-			int32_t low = __builtin_ctzll ( bits );
-			int64_t position = ( w << 6 ) + low;
-			uint64_t offset = static_cast < uint64_t > ( position ) * static_cast < uint64_t > ( step );
+		if ( !job.from->read ( job.from->context, b.base + start, now.data ( ), static_cast < size_t > ( length ) ) ) {
 
-			bits &= bits - 1;
+			for ( int64_t w = first_word; w < last_word; w++ )
+				b.live [ static_cast < size_t > ( w ) ] = 0;
 
-			if ( offset + static_cast < uint64_t > ( size ) <= static_cast < uint64_t > ( now.count ( ) ) && test_next ( q, now.data ( ) + offset, b.data.data ( ) + offset ) )
-				kept++;
-			else
-				bit_set ( b, position, false );
+			continue;
 
 		}
 
+		any = true;
+
+		const uint8_t* fresh = now.data ( );
+		uint8_t* old = b.data.data ( ) + start;
+		bool copy_all = !bytewise;
+
+		for ( int64_t w = first_word; w < last_word; w++ ) {
+
+			uint64_t bits = b.live [ static_cast < size_t > ( w ) ];
+			uint64_t first = static_cast < uint64_t > ( w ) * window - start;
+
+			if ( !bits ) {
+
+				copy_all = copy_all || tail > 0;
+
+				continue;
+
+			}
+
+			if ( bytewise && first + window + tail <= length && !__builtin_memcmp ( fresh + first, old + first, static_cast < size_t > ( window + tail ) ) ) {
+
+				if ( q.test == rule::UNCHANGED )
+					kept += __builtin_popcountll ( bits );
+				else
+					b.live [ static_cast < size_t > ( w ) ] = 0;
+
+				continue;
+
+			}
+
+			copy_all = true;
+
+			while ( bits ) {
+
+				int32_t low = __builtin_ctzll ( bits );
+				int64_t position = ( w << 6 ) + low;
+				uint64_t offset = static_cast < uint64_t > ( position ) * static_cast < uint64_t > ( step ) - start;
+
+				bits &= bits - 1;
+
+				if ( offset + static_cast < uint64_t > ( size ) <= length && test_next ( q, fresh + offset, old + offset ) )
+					kept++;
+				else
+					bit_set ( b, position, false );
+
+			}
+
+		}
+
+		if ( copy_all )
+			__builtin_memcpy ( old, fresh, static_cast < size_t > ( own ) );
+
 	}
 
-	task.scanned = b.span;
+	task.scanned = any ? b.span : 0;
 	b.count = kept;
-	b.data = base::move ( now );
+
+	if ( !any ) {
+
+		b.data.clear ( );
+		b.live.clear ( );
+
+	}
 
 }
 

@@ -81,6 +81,8 @@ namespace gauge {
 
 	constexpr uint64_t scan_chunk = 4ull << 20;
 
+	constexpr uint64_t scan_piece = 256ull << 10;
+
 	void reset ( session& s );
 
 	bool first_scan ( session& s, const source& from, const query& q, const scan_options& options, base::writer& problem );

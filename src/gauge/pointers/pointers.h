@@ -40,7 +40,30 @@ namespace gauge {
 		int32_t max_results = 200000;
 		int32_t level_limit = 400000;
 		int32_t map_limit = 60000000;
+		int32_t threads = 0;
 		bool writable_only = true;
+
+	};
+
+	struct link_task {
+
+		uint64_t start = 0;
+		uint64_t end = 0;
+		base::list < pointer_link > found;
+
+	};
+
+	struct link_job {
+
+		const source* from = nullptr;
+		const base::list < uint64_t >* starts = nullptr;
+		const base::list < uint64_t >* ends = nullptr;
+		base::list < link_task >* tasks = nullptr;
+		int32_t width = 8;
+		int32_t next = 0;
+		int64_t total = 0;
+		int64_t limit = 0;
+		bool full = false;
 
 	};
 
@@ -54,6 +77,10 @@ namespace gauge {
 		bool truncated = false;
 
 	};
+
+	void map_task ( link_job& job, link_task& task, base::list < uint8_t >& buffer );
+
+	uint32_t map_worker ( void* argument );
 
 	bool build_links ( const source& from, const pointer_options& options, base::list < region >& areas, base::list < pointer_link >& links );
 

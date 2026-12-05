@@ -435,7 +435,7 @@ void ui::app::draw_process ( math::rect area ) {
 	c.text ( target.text ( ), render::font::SMALL, math::vec2 ( area.x + 92.0f, header.center ( ).y ), ink ( tone::INK_FAINT ) );
 
 	if ( !proc_status.empty ( ) )
-		c.text ( proc_status.get ( ), render::font::SMALL, math::vec2 ( header.right ( ) - 14.0f, header.center ( ).y ), ink ( tone::INK_FAINT ), render::align::RIGHT, header.w * 0.4f );
+		c.text ( proc_status.get ( ), render::font::SMALL, math::vec2 ( header.right ( ) - 14.0f, header.center ( ).y ), ink ( tone::INK_FAINT ).fade ( proc_status.alpha ( base::seconds ( ) ) ),render::align::RIGHT, header.w * 0.4f );
 
 	c.fill ( bar, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( bar.x, bar.bottom ( ) - 1.0f, bar.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
@@ -480,13 +480,9 @@ void ui::app::draw_process ( math::rect area ) {
 
 		procinfo::find_process ( proc_processes, proc_target, named );
 
-		if ( gauge::open_process ( gauge_process, proc_target, named.name.get ( ) ) ) {
-
-			gauge::reset ( gauge_session );
-			gauge_modules_at = -10.0;
+		if ( gauge_attach ( proc_target, named.name.get ( ) ) )
 			proc_status.set ( L"Gauge and Fitting now read this process." );
-
-		} else
+		else
 			proc_status.set ( L"Could not open the process for memory access." );
 
 	}

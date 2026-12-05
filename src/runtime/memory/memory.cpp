@@ -78,8 +78,22 @@ extern "C" int memcmp ( const void* left, const void* right, runtime_size count 
 
 	const unsigned char* a = static_cast < const unsigned char* > ( left );
 	const unsigned char* b = static_cast < const unsigned char* > ( right );
+	runtime_size i = 0;
 
-	for ( runtime_size i = 0; i < count; i++ ) {
+	for ( ; i + 32 <= count; i += 32 ) {
+
+		unsigned long long x [ 4 ];
+		unsigned long long y [ 4 ];
+
+		__builtin_memcpy_inline ( x, a + i, 32 );
+		__builtin_memcpy_inline ( y, b + i, 32 );
+
+		if ( ( x [ 0 ] ^ y [ 0 ] ) | ( x [ 1 ] ^ y [ 1 ] ) | ( x [ 2 ] ^ y [ 2 ] ) | ( x [ 3 ] ^ y [ 3 ] ) )
+			break;
+
+	}
+
+	for ( ; i < count; i++ ) {
 
 		if ( a [ i ] != b [ i ] )
 			return a [ i ] < b [ i ] ? -1 : 1;

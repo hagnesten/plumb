@@ -1,5 +1,6 @@
 #include "ui/views/memory/memory.h"
 #include "ui/style/icons/icons.h"
+#include "base/clock/clock.h"
 #include "fitting/values/values.h"
 #include "fitting/address/address.h"
 #include "fitting/guess/guess.h"
@@ -1205,7 +1206,7 @@ void ui::app::draw_fit_classes ( math::rect area ) {
 
 }
 
-void ui::app::draw_fit_types ( math::rect area ) {
+int32_t ui::app::draw_fit_types ( math::rect area, bool draw ) {
 
 	render::canvas& c = canvas;
 	float x = area.x + 10.0f;
@@ -1224,40 +1225,45 @@ void ui::app::draw_fit_types ( math::rect area ) {
 	float gap = 1.0f;
 	float caption_gap = 5.0f;
 	float group_gap = 10.0f;
-	float needed = 0.0f;
+	float limit = area.right ( ) - 10.0f;
+	float top = area.y;
+	int32_t lines = 1;
 
 	for ( const fit_type_group& group : fit_type_groups ) {
 
-		needed += math::ceil ( c.measure ( group.caption, render::font::SMALL ) ) + caption_gap + group_gap;
+		float caption_w = math::ceil ( c.measure ( group.caption, render::font::SMALL ) );
+		float group_w = caption_w + caption_gap;
 
 		for ( int32_t i = 0; i < group.count; i++ )
-			needed += math::ceil ( c.measure ( group.labels [ i ], render::font::SMALL ) ) + pad * 2.0f + gap;
+			group_w += math::ceil ( c.measure ( group.labels [ i ], render::font::SMALL ) ) + pad * 2.0f + gap;
 
-	}
+		if ( x > area.x + 10.0f && x + group_w - gap > limit ) {
 
-	if ( needed > area.w - 20.0f ) {
+			x = area.x + 10.0f;
+			top += row;
+			lines++;
 
-		pad = 3.0f;
-		gap = 0.0f;
-		caption_gap = 4.0f;
-		group_gap = 8.0f;
+		}
 
-	}
+		if ( draw )
+			c.text ( group.caption, render::font::SMALL, math::vec2 ( x, top + row * 0.5f ), ink ( tone::INK_FAINT ) );
 
-	for ( const fit_type_group& group : fit_type_groups ) {
-
-		c.text ( group.caption, render::font::SMALL, math::vec2 ( x, area.center ( ).y ), ink ( tone::INK_FAINT ) );
-		x += math::ceil ( c.measure ( group.caption, render::font::SMALL ) ) + caption_gap;
+		x += caption_w + caption_gap;
 
 		for ( int32_t i = 0; i < group.count; i++ ) {
 
 			int32_t kind_index = group.first + i;
 			float w = math::ceil ( c.measure ( group.labels [ i ], render::font::SMALL ) ) + pad * 2.0f;
 
-			if ( x + w > area.right ( ) - 8.0f )
-				return;
+			if ( x + w > limit ) {
 
-			if ( gauge_chip ( make_id ( "fit_type", kind_index ), math::rect ( x, area.y + 2.0f, w, row - 4.0f ), group.labels [ i ], picked == kind_index, owner >= 0 ) )
+				x = area.x + 10.0f + caption_w + caption_gap;
+				top += row;
+				lines++;
+
+			}
+
+			if ( draw && gauge_chip ( make_id ( "fit_type", kind_index ), math::rect ( x, top + 2.0f, w, row - 4.0f ), group.labels [ i ], picked == kind_index, owner >= 0 ) )
 				fit_retype ( static_cast < fitting::kind > ( kind_index ) );
 
 			x += w + gap;
@@ -1268,6 +1274,8 @@ void ui::app::draw_fit_types ( math::rect area ) {
 
 	}
 
+	return lines;
+
 }
 
 void ui::app::draw_memory ( math::rect area ) {
@@ -1277,8 +1285,16 @@ void ui::app::draw_memory ( math::rect area ) {
 	float adv = c.measure ( L"0000000000", render::font::MONO ) * 0.1f;
 	int32_t width = fit_pointer_size ( );
 	math::rect header ( area.x, area.y, area.w, metric::header );
-	math::rect tools ( area.x, header.bottom ( ), area.w, metric::field + 8.0f );
-	math::rect types ( area.x, tools.bottom ( ), area.w, metric::field );
+	const wchar_t* tool_labels [ 7 ] = { L"Add 8", L"Add 64", L"Add 1K", L"Guess types", L"Copy C header", L"Save C header", L"To structs" };
+	float tools_w = 20.0f;
+
+	for ( int32_t i = 0; i < 7; i++ )
+		tools_w += math::ceil ( c.measure ( tool_labels [ i ], render::font::SMALL ) ) + 14.0f + 2.0f + ( i == 2 || i == 3 ? 10.0f : 0.0f );
+
+	bool tools_below = 10.0f + 52.0f + 306.0f + adv * 16.0f + tools_w > area.w;
+	math::rect tools ( area.x, header.bottom ( ), area.w, metric::field + 8.0f + ( tools_below ? metric::field : 0.0f ) );
+	int32_t type_lines = draw_fit_types ( math::rect ( area.x, tools.bottom ( ), area.w, metric::field ), false );
+	math::rect types ( area.x, tools.bottom ( ), area.w, metric::field * static_cast < float > ( type_lines ) );
 	math::rect lower ( area.x, types.bottom ( ) + 4.0f, area.w, area.bottom ( ) - types.bottom ( ) - 4.0f );
 	math::rect classes ( lower.x, lower.y, 200.0f, lower.h );
 	math::rect tree ( classes.right ( ) + 1.0f, lower.y, lower.w - 201.0f, lower.h );
@@ -1319,14 +1335,16 @@ void ui::app::draw_memory ( math::rect area ) {
 	}
 
 	if ( !fit_status.empty ( ) )
-		c.text ( fit_status.get ( ), render::font::SMALL, math::vec2 ( header.right ( ) - 14.0f, header.center ( ).y ), ink ( tone::INK_FAINT ), render::align::RIGHT, header.w * 0.45f );
+		c.text ( fit_status.get ( ), render::font::SMALL, math::vec2 ( header.right ( ) - 14.0f, header.center ( ).y ), ink ( tone::INK_FAINT ).fade ( fit_status.alpha ( base::seconds ( ) ) ),render::align::RIGHT, header.w * 0.45f );
 
 	c.fill ( tools, 0.0f, ink ( tone::PANEL ) );
 
 	float x = tools.x + 10.0f;
 	float ty = tools.y + 4.0f;
 
-	c.text ( L"Address", render::font::SMALL, math::vec2 ( x, tools.center ( ).y ), ink ( tone::INK_FAINT ) );
+	float line_y = ty + metric::field * 0.5f;
+
+	c.text ( L"Address", render::font::SMALL, math::vec2 ( x, line_y ), ink ( tone::INK_FAINT ) );
 	x += 52.0f;
 
 	if ( text_field ( make_id ( "fit_address" ), fit_address, math::rect ( x, ty, 300.0f, metric::field ), L"Like game.exe+1A2B0 or [game.exe+10]+18", 0, render::font::MONO ) && fit_class >= 0 ) {
@@ -1357,19 +1375,26 @@ void ui::app::draw_memory ( math::rect area ) {
 		else
 			resolved.add ( L"??" );
 
-		c.text ( resolved.text ( ), render::font::MONO, math::vec2 ( x, tools.center ( ).y ), value ? ink ( tone::ADDRESS ) : ink ( tone::WARNING ) );
+		c.text ( resolved.text ( ), render::font::MONO, math::vec2 ( x, line_y ), value ? ink ( tone::ADDRESS ) : ink ( tone::WARNING ) );
 
 	}
 
 	x += adv * 16.0f;
 
+	if ( tools_below ) {
+
+		x = tools.x + 10.0f;
+		ty += metric::field;
+
+	}
+
 	{
 
-		const wchar_t* labels [ 7 ] = { L"Add 8", L"Add 64", L"Add 1K", L"Guess types", L"Copy C header", L"Save C header", L"To structs" };
+		const wchar_t* const* labels = tool_labels;
 
 		for ( int32_t i = 0; i < 7; i++ ) {
 
-			float w = c.measure ( labels [ i ], render::font::SMALL ) + 14.0f;
+			float w = math::ceil ( c.measure ( labels [ i ], render::font::SMALL ) ) + 14.0f;
 			bool enabled = i < 4 ? fit_class >= 0 : !fit.classes.empty ( );
 
 			if ( gauge_chip ( make_id ( "fit_tool", i ), math::rect ( x, ty + 2.0f, w, metric::field - 4.0f ), labels [ i ], false, enabled ) ) {
@@ -1400,7 +1425,7 @@ void ui::app::draw_memory ( math::rect area ) {
 
 	c.fill ( types, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( types.x, types.bottom ( ) + 3.0f, types.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
-	draw_fit_types ( types );
+	draw_fit_types ( math::rect ( types.x, types.y, types.w, metric::field ), true );
 	draw_fit_classes ( classes );
 	c.fill ( math::rect ( classes.right ( ), lower.y, 1.0f, lower.h ), 0.0f, ink ( tone::LINE ) );
 
@@ -1508,7 +1533,7 @@ void ui::app::draw_memory ( math::rect area ) {
 	c.push_clip ( tree );
 
 	if ( fit_class < 0 )
-		c.text ( L"Fitting lays classes over live memory. Press New, set an address, then retype the rows with the chips above or keys: Q hex, D int, F float, E double, P pointer, T text, V vector, M matrix, C class, L vtable, A array, R guess.", render::font::SMALL, math::vec2 ( tree.x + 14.0f, tree.y + 16.0f ), ink ( tone::INK_FAINT ), render::align::LEFT, tree.w - 28.0f );
+		c.paragraph ( L"Fitting lays classes over live memory. Press New, set an address, then retype the rows with the chips above or keys: Q hex, D int, F float, E double, P pointer, T text, V vector, M matrix, C class, L vtable, A array, R guess.", render::font::SMALL, math::vec2 ( tree.x + 14.0f, tree.y + 9.0f ), base::min ( 720.0f, tree.w - 28.0f ), ink ( tone::INK_FAINT ) );
 
 	for ( int32_t k = 0; k < static_cast < int32_t > ( visible ) + 2; k++ ) {
 

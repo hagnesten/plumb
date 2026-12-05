@@ -28,14 +28,21 @@ void ui::app::gauge_open_process ( int32_t index ) {
 		return;
 
 	const gauge::process_entry& item = gauge_processes [ static_cast < size_t > ( index ) ];
+
+	gauge_attach ( item.id, item.name.get ( ) );
+
+}
+
+bool ui::app::gauge_attach ( uint32_t id, const wchar_t* name ) {
+
 	base::writer line;
 
-	if ( !gauge::open_process ( gauge_process, item.id, item.name.get ( ) ) ) {
+	if ( !gauge::open_process ( gauge_process, id, name ) ) {
 
-		line.add ( L"Could not open " ).add ( item.name.get ( ) ).add ( L". It may need Plumb to run as administrator." );
+		line.add ( L"Could not open " ).add ( name ).add ( L". It may need Plumb to run as administrator." );
 		gauge_status.set ( line.text ( ) );
 
-		return;
+		return false;
 
 	}
 
@@ -43,9 +50,21 @@ void ui::app::gauge_open_process ( int32_t index ) {
 	gauge_paths = gauge::pointer_scan ( );
 	gauge_modules_at = -10.0;
 	gauge_picking = false;
-	line.add ( L"Opened " ).add ( item.name.get ( ) ).add ( L", process " ).number ( item.id ).add ( gauge_process.wide ? L", 64-bit" : L", 32-bit" );
+	line.add ( L"Opened " ).add ( name ).add ( L", process " ).number ( id ).add ( gauge_process.wide ? L", 64-bit" : L", 32-bit" );
 	gauge_status.set ( line.text ( ) );
+	show_memory_tools ( );
 	pending = base::max ( pending, 2 );
+
+	return true;
+
+}
+
+void ui::app::show_memory_tools ( ) {
+
+	uint64_t here = now ? now->cursor_address : 0;
+
+	show_view ( view::MEMORY, here );
+	show_view ( view::GAUGE, here );
 
 }
 
@@ -55,7 +74,11 @@ void ui::app::gauge_use_debugger ( ) {
 	gauge::reset ( gauge_session );
 	gauge_paths = gauge::pointer_scan ( );
 	gauge_modules_at = -10.0;
-	gauge_status.set ( debugger::active ( ) ? L"Scanning the process under the debugger." : L"" );
+	gauge_status.set ( debugger::active ( ) ? L"Reading the process under the debugger." : L"" );
+
+	if ( debugger::active ( ) )
+		show_memory_tools ( );
+
 	pending = base::max ( pending, 2 );
 
 }
@@ -1055,7 +1078,7 @@ void ui::app::draw_gauge ( math::rect area ) {
 	}
 
 	if ( !gauge_status.empty ( ) )
-		c.text ( gauge_status.get ( ), render::font::SMALL, math::vec2 ( header.right ( ) - 14.0f, header.center ( ).y ), ink ( tone::INK_FAINT ), render::align::RIGHT, header.right ( ) - hx - 30.0f );
+		c.text ( gauge_status.get ( ), render::font::SMALL, math::vec2 ( header.right ( ) - 14.0f, header.center ( ).y ), ink ( tone::INK_FAINT ).fade ( gauge_status.alpha ( base::seconds ( ) ) ),render::align::RIGHT, header.right ( ) - hx - 30.0f );
 
 	c.fill ( controls, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( controls.x, controls.bottom ( ) - 1.0f, controls.w, 1.0f ), 0.0f, ink ( tone::LINE ) );

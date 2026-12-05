@@ -295,6 +295,12 @@ double ui::app::wake_after ( ) const {
 	if ( view_shown ( view::PROCESS ) )
 		consider ( 2.0 );
 
+	double now_time = base::seconds ( );
+
+	consider ( view_shown ( view::GAUGE ) ? gauge_status.remaining ( now_time ) : -1.0 );
+	consider ( view_shown ( view::MEMORY ) ? fit_status.remaining ( now_time ) : -1.0 );
+	consider ( view_shown ( view::PROCESS ) ? proc_status.remaining ( now_time ) : -1.0 );
+
 	if ( best > 0.0 )
 		return best;
 

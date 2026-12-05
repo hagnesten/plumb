@@ -73,6 +73,7 @@
     <ClCompile Include="src\ui\tools\editing\items\items.cpp" />
     <ClCompile Include="src\gauge\objects\objects.cpp" />
     <ClCompile Include="src\ui\tools\editing\itemtests\itemtests.cpp" />
+    <ClCompile Include="src\ui\core\statustests\statustests.cpp" />
     <ClCompile Include="src\analysis\classes\itanium\itanium.cpp" />
     <ClCompile Include="src\analysis\classes\vtables\vtables.cpp" />
     <ClCompile Include="src\analysis\classes\tests\tests.cpp" />
@@ -541,6 +542,7 @@
     <ClCompile Include="src\host\headless\capture.cpp" />
     <ClCompile Include="src\host\self_test\self_test.cpp" />
     <ClCompile Include="src\host\remote_test\remote_test.cpp" />
+    <ClCompile Include="src\host\gauge_bench\gauge_bench.cpp" />
     <ClCompile Include="src\host\screenshots\screenshots.cpp" />
     <ClCompile Include="src\host\launch\launch.cpp" />
     <ClCompile Include="src\host\loop\loop.cpp" />
@@ -668,6 +670,7 @@
     <ClCompile Include="src\ui\core\input\input.cpp" />
     <ClCompile Include="src\ui\core\session\session.cpp" />
     <ClCompile Include="src\ui\core\settings\settings.cpp" />
+    <ClCompile Include="src\ui\core\status\status.cpp" />
     <ClCompile Include="src\ui\listing\arm64\arm64.cpp" />
     <ClCompile Include="src\ui\listing\listing\listing.cpp" />
     <ClCompile Include="src\ui\listing\machine\machine.cpp" />
@@ -797,6 +800,7 @@
     <ClInclude Include="src\ui\listing\arm64\arm64.h" />
     <ClInclude Include="src\ui\core\settings\settings.h" />
     <ClInclude Include="src\ui\core\session\session.h" />
+    <ClInclude Include="src\ui\core\status\status.h" />
     <ClInclude Include="src\ui\core\input\input.h" />
     <ClInclude Include="src\ui\core\commands\commands.h" />
     <ClInclude Include="src\analysis\arm32\arm32.h" />
@@ -816,6 +820,7 @@
     <ClInclude Include="src\ui\tools\editing\items\items.h" />
     <ClInclude Include="src\gauge\objects\objects.h" />
     <ClInclude Include="src\ui\tools\editing\itemtests\itemtests.h" />
+    <ClInclude Include="src\ui\core\statustests\statustests.h" />
     <ClInclude Include="src\analysis\classes\itanium\itanium.h" />
     <ClInclude Include="src\analysis\classes\vtables\vtables.h" />
     <ClInclude Include="src\analysis\classes\tests\tests.h" />
@@ -1301,6 +1306,7 @@
     <ClInclude Include="src\host\headless\capture.h" />
     <ClInclude Include="src\host\self_test\self_test.h" />
     <ClInclude Include="src\host\remote_test\remote_test.h" />
+    <ClInclude Include="src\host\gauge_bench\gauge_bench.h" />
     <ClInclude Include="src\host\screenshots\screenshots.h" />
     <ClInclude Include="src\host\launch\launch.h" />
     <ClInclude Include="src\host\loop\loop.h" />

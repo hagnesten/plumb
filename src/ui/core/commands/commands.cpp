@@ -600,11 +600,11 @@ void ui::app::run ( command action ) {
 			break;
 
 		case command::VIEW_MEMORY:
-			open_document ( view::MEMORY, focused_pane, now->cursor_address );
+			show_view ( view::MEMORY, now->cursor_address );
 			break;
 
 		case command::VIEW_GAUGE:
-			open_document ( view::GAUGE, focused_pane, now->cursor_address );
+			show_view ( view::GAUGE, now->cursor_address );
 			break;
 
 		case command::VIEW_PROCESS:

@@ -188,8 +188,7 @@ bool host::capture_mode ( ) {
 
 			uint32_t id = static_cast < uint32_t > ( reader.number ( ) );
 
-			if ( gauge::open_process ( app->gauge_process, id, L"target" ) )
-				gauge::reset ( app->gauge_session );
+			app->gauge_attach ( id, L"target" );
 
 			step ( 3 );
 

@@ -140,6 +140,15 @@ namespace base {
 
 		}
 
+		void resize_raw ( size_t count ) {
+
+			static_assert ( __is_trivially_copyable ( type ), "resize_raw needs plain data" );
+
+			reserve ( count );
+			length = count;
+
+		}
+
 		void fill ( size_t count, const type& value ) {
 
 			clear ( );

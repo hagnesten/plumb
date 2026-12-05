@@ -448,6 +448,29 @@ void gauge::test_unknown ( test_tally& tally ) {
 	next_scan ( s, from, q, options, problem );
 	check ( tally, !s.snapshot && s.total == 1 && result_address ( s, 0 ) == 0x30080, L"snapshot turns into a list when small" );
 
+	session wide;
+	scan_options keep_snapshot = options;
+
+	keep_snapshot.list_threshold = 0;
+	build_query ( q, value_type::QWORD, rule::UNKNOWN, nullptr, nullptr, false, problem );
+	first_scan ( wide, from, q, keep_snapshot, problem );
+
+	uint8_t flip = 0;
+
+	fake_read ( &memory, 0x6FFFF, &flip, 1 );
+	flip ^= 0x5A;
+	fake_put ( memory, 0x6FFFF, &flip, 1 );
+	fake_read ( &memory, 0x70000, &flip, 1 );
+	flip ^= 0x5A;
+	fake_put ( memory, 0x70000, &flip, 1 );
+	build_query ( q, value_type::QWORD, rule::CHANGED, nullptr, nullptr, false, problem );
+	next_scan ( wide, from, q, keep_snapshot, problem );
+	check ( tally, wide.snapshot && wide.total == 2 && result_address ( wide, 0 ) == 0x6FFF8 && result_address ( wide, 1 ) == 0x70000, L"changed across a read piece edge" );
+
+	build_query ( q, value_type::QWORD, rule::UNCHANGED, nullptr, nullptr, false, problem );
+	next_scan ( wide, from, q, keep_snapshot, problem );
+	check ( tally, wide.total == 2, L"next round compares against the fresh copy" );
+
 	scan_options tight = options;
 
 	tight.snapshot_budget = 0x1000;
@@ -509,6 +532,38 @@ void gauge::test_pointers ( test_tally& tally ) {
 	}
 
 	check ( tally, expected && found.paths.count ( ) >= 2, L"pointer scan finds game.exe+1000 -> 18 -> 4C" );
+
+	for ( uint64_t at = 0x10008000; at < 0x10010000; at += 0x40 ) {
+
+		uint64_t noise = 0x10000000 + ( ( at * 7 ) & 0xFFF8 );
+
+		fake_put ( memory, at, &noise, 8 );
+
+	}
+
+	source parallel = fake_source ( memory, true );
+	pointer_options split = options;
+	pointer_scan one;
+	pointer_scan many;
+
+	split.threads = 1;
+	scan_pointers ( one, parallel, target, split, problem );
+	split.threads = 4;
+	scan_pointers ( many, parallel, target, split, problem );
+
+	bool same = one.links == many.links && one.paths.count ( ) == many.paths.count ( ) && one.links > 500;
+
+	for ( int32_t i = 0; same && i < one.paths.count ( ); i++ )
+		same = one.paths [ static_cast < size_t > ( i ) ].offset == many.paths [ static_cast < size_t > ( i ) ].offset && one.paths [ static_cast < size_t > ( i ) ].depth == many.paths [ static_cast < size_t > ( i ) ].depth;
+
+	check ( tally, same, L"pointer map on four threads matches one thread" );
+
+	split.map_limit = 100;
+
+	pointer_scan capped;
+
+	scan_pointers ( capped, parallel, target, split, problem );
+	check ( tally, capped.truncated && capped.links <= 100, L"pointer map stops at its limit" );
 
 	uint64_t moved = 0x10003000;
 	uint64_t elsewhere = 0x10004000;

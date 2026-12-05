@@ -34,6 +34,7 @@
 #include "ui/tools/analysis/sources/sources.h"
 #include "ui/tools/editing/items/items.h"
 #include "inspect/rules/rules.h"
+#include "ui/core/status/status.h"
 #include "loader/pe_resources/pe_resources.h"
 #include "base/text/text.h"
 #include "base/writer/writer.h"
@@ -971,6 +972,8 @@ namespace ui {
 
 		void open_diff ( int32_t row );
 
+		bool gauge_attach ( uint32_t id, const wchar_t* name );
+
 		void close_compare ( );
 
 		void other_name ( int32_t index, wchar_t* out, int32_t room ) const;
@@ -1489,7 +1492,7 @@ namespace ui {
 		base::list < base::text > proc_icon_paths;
 		base::list < int32_t > proc_icon_slots;
 		bool proc_thumbs = false;
-		base::text proc_status;
+		status_line proc_status;
 		int32_t bin_tab = 0;
 		int32_t bin_loaded_tab = -1;
 		const uint8_t* bin_loaded_data = nullptr;
@@ -1526,7 +1529,7 @@ namespace ui {
 		field fit_edit;
 		field fit_address;
 		scroller fit_class_scroll;
-		base::text fit_status;
+		status_line fit_status;
 		gauge::process_handle gauge_process;
 		base::list < gauge::process_entry > gauge_processes;
 		field gauge_process_filter;
@@ -1556,7 +1559,7 @@ namespace ui {
 		bool gauge_paths_shown = false;
 		scroller gauge_scroll;
 		scroller watch_scroll;
-		base::text gauge_status;
+		status_line gauge_status;
 		double gauge_freeze_at = 0.0;
 		double gauge_modules_at = -10.0;
 
@@ -1861,7 +1864,7 @@ namespace ui {
 
 		void draw_fit_classes ( math::rect area );
 
-		void draw_fit_types ( math::rect area );
+		int32_t draw_fit_types ( math::rect area, bool draw );
 
 		void describe_pointer ( uint64_t value, base::writer& out ) const;
 
@@ -1900,6 +1903,8 @@ namespace ui {
 		void draw_gauge_processes ( math::rect area );
 
 		void gauge_open_process ( int32_t index );
+
+		void show_memory_tools ( );
 
 		void gauge_use_debugger ( );
 

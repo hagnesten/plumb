@@ -3,6 +3,121 @@
 #include "base/sort/sort.h"
 #include "base/strings/strings.h"
 #include "base/utility/utility.h"
+#include "platform/threads/threads.h"
+
+void gauge::map_task ( link_job& job, link_task& task, base::list < uint8_t >& buffer ) {
+
+	uint64_t take = task.end - task.start;
+	const base::list < uint64_t >& starts = *job.starts;
+	const base::list < uint64_t >& ends = *job.ends;
+	uint64_t lowest = starts [ 0 ];
+	uint64_t highest = ends.back ( );
+	int32_t regions = starts.count ( );
+
+	if ( !job.from->read ( job.from->context, task.start, buffer.data ( ), static_cast < size_t > ( take ) ) )
+		return;
+
+	auto consider = [ & ] ( uint64_t value, uint64_t p ) {
+
+		int32_t low = 0;
+		int32_t high = regions;
+
+		while ( low < high ) {
+
+			int32_t middle = ( low + high ) / 2;
+
+			if ( starts [ static_cast < size_t > ( middle ) ] <= value )
+				low = middle + 1;
+			else
+				high = middle;
+
+		}
+
+		if ( !low || value >= ends [ static_cast < size_t > ( low - 1 ) ] )
+			return true;
+
+		if ( task.found.count ( ) + __atomic_load_n ( &job.total, __ATOMIC_RELAXED ) >= job.limit ) {
+
+			__atomic_store_n ( &job.full, true, __ATOMIC_RELAXED );
+
+			return false;
+
+		}
+
+		pointer_link& link = task.found.emplace ( );
+
+		link.value = value;
+		link.address = task.start + p;
+
+		return true;
+
+	};
+
+	const uint8_t* data = buffer.data ( );
+
+	if ( job.width == 8 ) {
+
+		for ( uint64_t p = 0; p + 8 <= take; p += 8 ) {
+
+			uint64_t value;
+
+			__builtin_memcpy_inline ( &value, data + p, 8 );
+
+			if ( value - lowest >= highest - lowest || ( value & 7 ) )
+				continue;
+
+			if ( !consider ( value, p ) )
+				return;
+
+		}
+
+		return;
+
+	}
+
+	for ( uint64_t p = 0; p + 4 <= take; p += 4 ) {
+
+		uint32_t small_value;
+
+		__builtin_memcpy_inline ( &small_value, data + p, 4 );
+
+		uint64_t value = small_value;
+
+		if ( value - lowest >= highest - lowest || ( value & 3 ) )
+			continue;
+
+		if ( !consider ( value, p ) )
+			return;
+
+	}
+
+}
+
+uint32_t gauge::map_worker ( void* argument ) {
+
+	link_job& job = *static_cast < link_job* > ( argument );
+	base::list < uint8_t > buffer;
+	int32_t count = job.tasks->count ( );
+
+	buffer.resize_raw ( 4u << 20 );
+
+	for ( ;; ) {
+
+		int32_t i = __atomic_fetch_add ( &job.next, 1, __ATOMIC_RELAXED );
+
+		if ( i >= count || __atomic_load_n ( &job.full, __ATOMIC_RELAXED ) )
+			break;
+
+		link_task& task = ( *job.tasks ) [ static_cast < size_t > ( i ) ];
+
+		map_task ( job, task, buffer );
+		__atomic_add_fetch ( &job.total, static_cast < int64_t > ( task.found.count ( ) ), __ATOMIC_RELAXED );
+
+	}
+
+	return 0;
+
+}
 
 bool gauge::build_links ( const source& from, const pointer_options& options, base::list < region >& areas, base::list < pointer_link >& links ) {
 
@@ -29,13 +144,9 @@ bool gauge::build_links ( const source& from, const pointer_options& options, ba
 	if ( starts.empty ( ) )
 		return false;
 
-	uint64_t lowest = starts [ 0 ];
-	uint64_t highest = ends.back ( );
-	int32_t width = from.pointer_size;
-	base::list < uint8_t > buffer;
-	bool complete = true;
-
-	buffer.resize ( 4u << 20 );
+	int32_t width = from.pointer_size == 4 ? 4 : 8;
+	base::list < link_task > tasks;
+	uint64_t chunk = 4ull << 20;
 
 	for ( const region& area : areas ) {
 
@@ -45,57 +156,71 @@ bool gauge::build_links ( const source& from, const pointer_options& options, ba
 		uint64_t start = ( area.base + static_cast < uint64_t > ( width ) - 1 ) & ~static_cast < uint64_t > ( width - 1 );
 		uint64_t end = area.base + area.size;
 
-		for ( uint64_t at = start; at + static_cast < uint64_t > ( width ) <= end; at += buffer.count ( ) ) {
+		for ( uint64_t at = start; at + static_cast < uint64_t > ( width ) <= end; at += chunk ) {
 
-			uint64_t take = base::min ( static_cast < uint64_t > ( buffer.count ( ) ), end - at );
+			link_task& task = tasks.emplace ( );
 
-			if ( !from.read ( from.context, at, buffer.data ( ), static_cast < size_t > ( take ) ) )
-				continue;
-
-			for ( uint64_t p = 0; p + static_cast < uint64_t > ( width ) <= take; p += static_cast < uint64_t > ( width ) ) {
-
-				uint64_t value = 0;
-
-				__builtin_memcpy ( &value, buffer.data ( ) + p, static_cast < size_t > ( width ) );
-
-				if ( value < lowest || value >= highest || ( value & static_cast < uint64_t > ( width - 1 ) ) )
-					continue;
-
-				int32_t low = 0;
-				int32_t high = starts.count ( );
-
-				while ( low < high ) {
-
-					int32_t middle = ( low + high ) / 2;
-
-					if ( starts [ static_cast < size_t > ( middle ) ] <= value )
-						low = middle + 1;
-					else
-						high = middle;
-
-				}
-
-				if ( !low || value >= ends [ static_cast < size_t > ( low - 1 ) ] )
-					continue;
-
-				if ( links.count ( ) >= options.map_limit ) {
-
-					complete = false;
-
-					break;
-
-				}
-
-				pointer_link& link = links.emplace ( );
-
-				link.value = value;
-				link.address = at + p;
-
-			}
+			task.start = at;
+			task.end = base::min ( at + chunk, end );
 
 		}
 
 	}
+
+	link_job job;
+
+	job.from = &from;
+	job.starts = &starts;
+	job.ends = &ends;
+	job.tasks = &tasks;
+	job.width = width;
+	job.limit = options.map_limit;
+
+	int32_t threads = options.threads > 0 ? options.threads : ( from.threaded ? base::clamp ( platform::processors ( ), 1, 32 ) : 1 );
+
+	if ( threads > tasks.count ( ) )
+		threads = tasks.count ( );
+
+	void* handles [ 32 ];
+	int32_t started = 0;
+
+	for ( int32_t i = 1; i < threads; i++ ) {
+
+		handles [ started ] = platform::start_thread ( map_worker, &job );
+
+		if ( handles [ started ] )
+			started++;
+
+	}
+
+	map_worker ( &job );
+
+	if ( started )
+		platform::join_threads ( handles, started );
+
+	int64_t total = 0;
+
+	for ( const link_task& task : tasks )
+		total += task.found.count ( );
+
+	links.reserve ( static_cast < size_t > ( base::min < int64_t > ( total, options.map_limit ) ) );
+
+	for ( link_task& task : tasks ) {
+
+		for ( const pointer_link& link : task.found ) {
+
+			if ( links.count ( ) >= options.map_limit )
+				break;
+
+			links.push ( link );
+
+		}
+
+		task.found.clear ( );
+
+	}
+
+	bool complete = !job.full && total <= options.map_limit;
 
 	base::sort ( links.data ( ), links.count ( ), [ ] ( const pointer_link& a, const pointer_link& b ) {
 

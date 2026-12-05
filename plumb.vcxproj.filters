@@ -1129,6 +1129,9 @@
     <Filter Include="src\ui\tools\editing\itemtests">
       <UniqueIdentifier>{F3B82C17-5E4A-4D90-B6C3-08A1E7D4F259}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\core\statustests">
+      <UniqueIdentifier>{9C1D5E38-2A7B-4F04-8E6D-B3A9F17C2E60}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\analysis\classes\reader">
       <UniqueIdentifier>{A41E7B23-5C96-4F08-8D3B-6E2F9C1A0B74}</UniqueIdentifier>
     </Filter>
@@ -1608,6 +1611,9 @@
     </Filter>
     <Filter Include="src\host\remote_test">
       <UniqueIdentifier>{6A3D9E52-C8B1-4F07-92E4-5B1F7C3A8D26}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\gauge_bench">
+      <UniqueIdentifier>{B9E41C7A-3D25-4F86-A0C2-7E15D9F43B68}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\screenshots">
       <UniqueIdentifier>{B4E81C27-6F3D-4A92-8D5C-2E7A9F1B6C40}</UniqueIdentifier>
@@ -2163,6 +2169,9 @@
     </Filter>
     <Filter Include="src\ui\core\session">
       <UniqueIdentifier>{62D01086-53CF-A226-70CB-22C4B53ACF83}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\core\status">
+      <UniqueIdentifier>{4E7A2C19-8B3D-4F6E-A915-C2D7B08E3F51}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ui\core\settings">
       <UniqueIdentifier>{51338CE8-A809-E651-7D6F-7D0B01B3BDBB}</UniqueIdentifier>
@@ -3375,6 +3384,9 @@
     <ClCompile Include="src\ui\tools\editing\itemtests\itemtests.cpp">
       <Filter>src\ui\tools\editing\itemtests</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\core\statustests\statustests.cpp">
+      <Filter>src\ui\core\statustests</Filter>
+    </ClCompile>
     <ClCompile Include="src\analysis\classes\itanium\itanium.cpp">
       <Filter>src\analysis\classes\itanium</Filter>
     </ClCompile>
@@ -3810,6 +3822,9 @@
     <ClCompile Include="src\host\remote_test\remote_test.cpp">
       <Filter>src\host\remote_test</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\gauge_bench\gauge_bench.cpp">
+      <Filter>src\host\gauge_bench</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\screenshots\screenshots.cpp">
       <Filter>src\host\screenshots</Filter>
     </ClCompile>
@@ -4241,6 +4256,9 @@
     </ClCompile>
     <ClCompile Include="src\ui\core\session\session.cpp">
       <Filter>src\ui\core\session</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\core\status\status.cpp">
+      <Filter>src\ui\core\status</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\core\settings\settings.cpp">
       <Filter>src\ui\core\settings</Filter>
@@ -5444,6 +5462,9 @@
     <ClInclude Include="src\ui\tools\editing\itemtests\itemtests.h">
       <Filter>src\ui\tools\editing\itemtests</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\core\statustests\statustests.h">
+      <Filter>src\ui\core\statustests</Filter>
+    </ClInclude>
     <ClInclude Include="src\analysis\classes\itanium\itanium.h">
       <Filter>src\analysis\classes\itanium</Filter>
     </ClInclude>
@@ -5884,6 +5905,9 @@
     </ClInclude>
     <ClInclude Include="src\host\remote_test\remote_test.h">
       <Filter>src\host\remote_test</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\gauge_bench\gauge_bench.h">
+      <Filter>src\host\gauge_bench</Filter>
     </ClInclude>
     <ClInclude Include="src\host\screenshots\screenshots.h">
       <Filter>src\host\screenshots</Filter>
@@ -6340,6 +6364,9 @@
     </ClInclude>
     <ClInclude Include="src\ui\core\session\session.h">
       <Filter>src\ui\core\session</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\core\status\status.h">
+      <Filter>src\ui\core\status</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\core\settings\settings.h">
       <Filter>src\ui\core\settings</Filter>

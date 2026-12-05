@@ -24,6 +24,7 @@ SOURCES = \
 	src/ui/tools/editing/items/items.cpp \
 	src/gauge/objects/objects.cpp \
 	src/ui/tools/editing/itemtests/itemtests.cpp \
+	src/ui/core/statustests/statustests.cpp \
 	src/analysis/classes/itanium/itanium.cpp \
 	src/analysis/classes/vtables/vtables.cpp \
 	src/analysis/classes/tests/tests.cpp \
@@ -405,6 +406,7 @@ SOURCES = \
 	src/host/listings/listings.cpp \
 	src/host/self_test/self_test.cpp \
 	src/host/remote_test/remote_test.cpp \
+	src/host/gauge_bench/gauge_bench.cpp \
 	src/host/screenshots/screenshots.cpp \
 	src/host/x11/display/display.cpp \
 	src/host/x11/launch/launch.cpp \
@@ -577,6 +579,7 @@ SOURCES = \
 	src/ui/core/input/input.cpp \
 	src/ui/core/session/session.cpp \
 	src/ui/core/settings/settings.cpp \
+	src/ui/core/status/status.cpp \
 	src/ui/listing/arm64/arm64.cpp \
 	src/ui/listing/listing/listing.cpp \
 	src/ui/listing/machine/machine.cpp \
