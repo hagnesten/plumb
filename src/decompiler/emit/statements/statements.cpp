@@ -1049,6 +1049,41 @@ void decompiler::emitter::return_line ( const block_code& item ) {
 
 	}
 
+	auto calls = [ & ] ( auto& self, int32_t e, int32_t depth ) -> bool {
+
+		if ( e < 0 || depth > 32 )
+			return false;
+
+		const expr& node = b.exprs [ static_cast < size_t > ( e ) ];
+
+		if ( node.kind == op::CALL )
+			return true;
+
+		for ( int32_t i = 0; i < node.arg_count; i++ ) {
+
+			if ( self ( self, b.args [ static_cast < size_t > ( node.first_arg + i ) ], depth + 1 ) )
+				return true;
+
+		}
+
+		return self ( self, node.a, depth + 1 ) || self ( self, node.b, depth + 1 ) || self ( self, node.c, depth + 1 );
+
+	};
+
+	int32_t dropped = item.returned;
+
+	while ( dropped >= 0 && b.exprs [ static_cast < size_t > ( dropped ) ].kind == op::CAST )
+		dropped = b.exprs [ static_cast < size_t > ( dropped ) ].a;
+
+	if ( item.end == term::RETURN && b.has_prototype && !b.returns_value && dropped >= 0 && calls ( calls, dropped, 0 ) ) {
+
+		value ( dropped, 0 );
+		out.put ( L";" );
+		out.finish ( );
+		out.begin ( item.last );
+
+	}
+
 	out.put ( L"return", syntax::CONTROL );
 
 	if ( shown ) {
