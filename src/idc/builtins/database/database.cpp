@@ -397,7 +397,66 @@ bool idc::engine::builtin_database ( builtin_call& call ) {
 
 			}
 
-			return fail ( *call.at, L"add_func: Plumb finds functions itself, and creating one by hand is not supported in Plumb." );
+			if ( plumb_at ( L"add_function", ea, result ) && result.is_long ( ) ) {
+
+				call.give_long ( result.number ? 1 : 0 );
+
+				return true;
+
+			}
+
+			call.give_long ( 0 );
+
+			return true;
+
+		}
+
+		case code::CREATE_BYTE:
+		case code::CREATE_WORD:
+		case code::CREATE_DWORD:
+		case code::CREATE_QWORD:
+		case code::CREATE_FLOAT:
+		case code::CREATE_DOUBLE:
+		case code::CREATE_STRLIT:
+		case code::DEL_ITEMS: {
+
+			static const wchar_t* const kinds [ 8 ] = { L"byte", L"word", L"dword", L"qword", L"float", L"double", L"ascii", L"" };
+			int32_t pick = static_cast < int32_t > ( call.id ) - static_cast < int32_t > ( code::CREATE_BYTE );
+			const wchar_t* kind = kinds [ pick ];
+			value pair [ 2 ] = { make_long ( static_cast < int64_t > ( ea ) ), make_text ( kind ) };
+
+			call.give_long ( plumb ( L"define_item", pair, 2, result ) && result.is_long ( ) && result.number ? 1 : 0 );
+
+			return true;
+
+		}
+
+		case code::MAKE_ARRAY: {
+
+			value held;
+			int64_t count = call.number ( 1 );
+
+			if ( !plumb_at ( L"item_at", ea, held ) || !held.is_text ( ) || count < 1 ) {
+
+				call.give_long ( 0 );
+
+				return true;
+
+			}
+
+			base::writer text;
+			int32_t length = 0;
+
+			while ( length < held.length ( ) && held.chars ( ) [ length ] != L' ' )
+				text.add ( held.chars ( ) [ length++ ] );
+
+			text.add ( L" " ).number ( count );
+
+			value pair [ 2 ] = { make_long ( static_cast < int64_t > ( ea ) ), make_text ( text.text ( ) ) };
+
+			call.give_long ( plumb ( L"define_item", pair, 2, result ) && result.is_long ( ) && result.number ? 1 : 0 );
+
+			return true;
 
 		}
 

@@ -32,6 +32,7 @@
 #include "decompiler/interproc/hints/hints.h"
 #include "analysis/diff/lines/lines.h"
 #include "ui/tools/analysis/sources/sources.h"
+#include "ui/tools/editing/items/items.h"
 #include "inspect/rules/rules.h"
 #include "loader/pe_resources/pe_resources.h"
 #include "base/text/text.h"
@@ -309,6 +310,7 @@ namespace ui {
 		CHUNK,
 		VTABLE,
 		REMARK,
+		ITEM,
 
 	};
 
@@ -1404,6 +1406,7 @@ namespace ui {
 		base::list < user_name > number_forms;
 		base::list < user_name > code_numbers;
 		base::list < user_name > prototypes;
+		base::list < user_name > data_items;
 		base::list < user_name > debug_prototypes;
 		loader::dwarf::result debug_info;
 		base::list < local_entry > locals;
@@ -1656,6 +1659,14 @@ namespace ui {
 		int32_t open_document ( view kind, int32_t target_pane, uint64_t address );
 
 		void show_view ( view kind, uint64_t address );
+
+		bool define_item ( uint64_t address, const wchar_t* text );
+
+		bool add_function ( uint64_t address );
+
+		bool item_span ( uint64_t address, uint64_t& head, uint64_t& size, item_shape& shape ) const;
+
+		void seed_user_functions ( );
 
 		void close_document ( int32_t target_pane, int32_t tab );
 

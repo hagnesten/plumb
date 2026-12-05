@@ -332,6 +332,8 @@ namespace idc {
 
 		bool instruction_size ( uint64_t address, int64_t& out );
 
+		bool data_item ( uint64_t address, uint64_t& head, int64_t& size, int64_t& type );
+
 		bool is_instruction ( uint64_t address );
 
 		bool falls_through ( uint64_t address );

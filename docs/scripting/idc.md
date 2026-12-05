@@ -40,18 +40,19 @@ Both the current names and the older aliases work.
 | Output and text | `msg`, `print`, `warning`, `error`, `sprintf`/`form` (with `%a`), `strlen`, `substr`, `strstr`, `toupper`, `tolower`, `atol`, `xtol`, `atoa`, `ltoa`, `ord`, `trim`, `strfill`, `rotate_left`, `value_is_*`, `long`/`float`/`char`, `object`, `hasattr`/`getattr`/`setattr`/`delattr`, `firstattr`/`nextattr`/`lastattr`/`prevattr`, `qexit` |
 | Bytes | `get_wide_byte`/`Byte`, `get_wide_word`/`Word`, `get_wide_dword`/`Dword`, `get_qword`/`Qword`, `get_bytes`, `get_original_byte`, `patch_byte`/`PatchByte` and the word, dword and qword forms, `is_loaded`, `get_strlit_contents`, `get_flags`/`get_full_flags`/`GetFlags` with `is_code`, `is_tail`, `is_head`, `has_value` and the other flag tests |
 | Names and comments | `get_name`/`Name`, `set_name`/`MakeName`/`MakeNameEx`, `get_name_ea_simple`/`LocByName`, `get_cmt`/`GetCommentEx`, `set_cmt`/`MakeComm`/`MakeRptCmt`, `get_func_cmt`, `set_func_cmt` |
-| Functions and segments | `get_func_attr`, `get_func_flags`, `get_next_func`/`NextFunction`, `get_prev_func`, `get_func_name`/`GetFunctionName`, `get_func_off_str`, `find_func_end`, `decompile`, `get_first_seg`/`FirstSeg`, `get_next_seg`/`NextSeg`, `get_segm_start`, `get_segm_end`, `get_segm_name`/`SegName`, `get_segm_attr`, `get_inf_attr`, `get_imagebase` |
+| Data items | `create_byte`/`MakeByte`, `create_word`, `create_dword`, `create_qword`, `create_float`, `create_double`, `create_strlit`/`MakeStr`, `make_array`/`MakeArray`, `del_items`/`MakeUnkn`, `is_byte`, `is_word`, `is_dword`, `is_qword`, `is_float`, `is_double`, `is_strlit`, `get_item_size`, `get_item_head`, `get_item_end`. Items show in the listing as `db`/`dw`/`dd`/`dq`/`du` rows and are saved with the project. |
+| Functions and segments | `add_func`/`MakeFunction`, `get_func_attr`, `get_func_flags`, `get_next_func`/`NextFunction`, `get_prev_func`, `get_func_name`/`GetFunctionName`, `get_func_off_str`, `find_func_end`, `decompile`, `get_first_seg`/`FirstSeg`, `get_next_seg`/`NextSeg`, `get_segm_start`, `get_segm_end`, `get_segm_name`/`SegName`, `get_segm_attr`, `get_inf_attr`, `get_imagebase` |
 | Code and cross-references | `here`/`ScreenEA`, `jumpto`/`Jump`, `next_head`/`NextHead`, `prev_head`/`PrevHead`, `get_item_size`, `get_item_head`, `get_item_end`, `print_insn_mnem`/`GetMnem`, `print_operand`/`GetOpnd`, `get_operand_value`, `get_operand_type`, `generate_disasm_line`/`GetDisasm`, the code and data reference walkers (`get_first_cref_to`/`RfirstB`, `Rfirst`, `Rnext`, `DfirstB`, ...), `get_xref_type`, `find_binary`/`FindBinary`, `find_text`, `find_code`, `SetType`/`apply_type` and `get_type`/`GetType` on prototypes, `auto_wait` |
 
 Any [API](api.md) function that IDA does not define can be called from IDC under its Plumb name.
 
 ## Differences from IDA
 
-- A function Plumb does not provide stops the script with an error naming it, such as `The IDC function 'create_strlit' is not supported in Plumb.`
-- Plumb finds functions itself, so `add_func` on a new start is an error.
+- A function Plumb does not provide stops the script with an error naming it, such as `The IDC function 'create_struct' is not supported in Plumb.`
+- `add_func` adds a function at a start Plumb's analysis missed and analyzes again; the end argument is ignored, because Plumb finds the end itself.
 - `exec_idc`, `eval`, `call_system` and the other ways of running outside code are refused.
 - Names and listing text are Plumb's (`fn_140001000`, `0x28`).
-- There are no data items, so `next_head` steps over data, `is_data` is never true, and the bytes between functions are not heads.
+- Only data a script or the user defined is a data item. `next_head` steps over other data, and bytes between functions that nobody typed are not heads.
 - The header is not a segment. `.rsrc` and `.reloc` are.
 - Floats are doubles, where IDA keeps 25 digits.
 - Object destructors are not called.

@@ -204,6 +204,7 @@ void ui::app::serialize_project ( base::list < char >& out ) const {
 	write_list ( L"number", number_forms );
 	write_list ( L"cnumber", code_numbers );
 	write_list ( L"proto", prototypes );
+	write_list ( L"item", data_items );
 
 	auto write_lines = [ & ] ( const wchar_t* key, const base::list < user_name >& list ) {
 
@@ -472,6 +473,8 @@ void ui::app::apply_project ( const char* data ) {
 			set_user_text ( code_numbers, address, at );
 		else if ( base::same_text ( key, L"proto" ) )
 			set_user_text ( prototypes, address, at );
+		else if ( base::same_text ( key, L"item" ) )
+			set_user_text ( data_items, address, at );
 		else if ( base::same_text ( key, L"above" ) || base::same_text ( key, L"below" ) )
 			ida_append_line ( base::same_text ( key, L"above" ) ? above : below, address, at );
 		else if ( base::same_text ( key, L"enum" ) ) {

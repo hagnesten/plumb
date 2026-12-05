@@ -52,7 +52,7 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 
 	if ( item.kind == line_kind::CODE && analyzed )
 		address = db->row_address ( item.address, item.address + item.size, sub, label_row );
-	else if ( item.kind == line_kind::DATA || item.kind == line_kind::TABLE || item.kind == line_kind::VTABLE )
+	else if ( item.kind == line_kind::DATA || item.kind == line_kind::TABLE || item.kind == line_kind::VTABLE || item.kind == line_kind::ITEM )
 		address = item.address + static_cast < uint64_t > ( sub ) * item.stride;
 
 	out.address = address;
@@ -880,6 +880,28 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 
 			if ( note )
 				put_note ( note, user ? tone::COMMENT : tone::INK_FAINT, 0 );
+
+			break;
+
+		}
+
+		case line_kind::ITEM: {
+
+			item_shape shape;
+			base::writer value;
+			uint8_t window [ 512 ];
+			int32_t have = 0;
+			uint64_t limit = item.kind == line_kind::ITEM && item.stride == 1 && item.rows == 1 ? base::min ( item.size, static_cast < uint64_t > ( 512 ) ) : item.stride;
+
+			parse_item ( data_items [ static_cast < size_t > ( item.ref ) ].text.get ( ), shape );
+			put_address ( );
+
+			for ( uint64_t b = 0; b < limit && mapped && offset_at + b < file.size; b++ )
+				window [ have++ ] = file.byte ( offset_at + b );
+
+			item_value ( shape.kind, window, have, value );
+			out.put_at ( cols.mnemonic, item_directive ( shape.kind ), tone::MNEMONIC );
+			out.put_at ( cols.operands, value.text ( ), shape.kind == item_kind::ASCII || shape.kind == item_kind::UTF16 ? tone::STRING : tone::NUMBER );
 
 			break;
 

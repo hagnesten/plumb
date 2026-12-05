@@ -190,6 +190,43 @@ bool idc::engine::instruction_head ( uint64_t address, uint64_t& out ) {
 
 }
 
+bool idc::engine::data_item ( uint64_t address, uint64_t& head, int64_t& size, int64_t& type ) {
+
+	value result;
+
+	if ( !plumb_at ( L"item_span", address, result ) || list_count ( result ) < 3 )
+		return false;
+
+	value start = list_item ( result, 0 );
+	value length = list_item ( result, 1 );
+	value kind = list_item ( result, 2 );
+
+	if ( !start.is_long ( ) || !length.is_long ( ) )
+		return false;
+
+	head = static_cast < uint64_t > ( start.number );
+	size = length.number;
+	type = 0;
+
+	static const wchar_t* const words [ 7 ] = { L"word", L"dword", L"qword", L"float", L"double", L"ascii", L"utf16" };
+	static const int64_t types [ 7 ] = { 0x10000000, 0x20000000, 0x30000000, 0x80000000ll, 0x90000000ll, 0x50000000, 0x50000000 };
+
+	for ( int32_t i = 0; i < 7; i++ ) {
+
+		int32_t k = 0;
+
+		while ( words [ i ] [ k ] && k < kind.length ( ) && kind.chars ( ) [ k ] == words [ i ] [ k ] )
+			k++;
+
+		if ( !words [ i ] [ k ] && ( k == kind.length ( ) || kind.chars ( ) [ k ] == L' ' ) )
+			type = types [ i ];
+
+	}
+
+	return true;
+
+}
+
 bool idc::engine::instruction_size ( uint64_t address, int64_t& out ) {
 
 	value result;
@@ -362,6 +399,21 @@ int64_t idc::engine::flags_of ( uint64_t address ) {
 
 		if ( address && instruction_head ( address - 1, previous ) && instruction_size ( previous, size ) && previous + static_cast < uint64_t > ( size ) == address && falls_through ( previous ) )
 			flags |= 0x10000;
+
+	} else {
+
+		uint64_t data_head = 0;
+		int64_t data_size = 0;
+		int64_t data_type = 0;
+
+		if ( data_item ( address, data_head, data_size, data_type ) ) {
+
+			if ( data_head != address )
+				return flags | 0x200;
+
+			flags |= 0x400 | data_type;
+
+		}
 
 	}
 

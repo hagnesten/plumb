@@ -56,6 +56,8 @@ Patches are saved in the project, and the file is re-analyzed after them. Call `
 | `comment(a)`, `set_comment(a, t)`, `del_comment(a)`, `comments()` | Comments, shown in the listing and in the C. |
 | `note(f)`, `set_note(f, t)`, `del_note(f)`, `notes()` | Function notes, shown in the Notes panel and the report. |
 | `bookmark(a)`, `set_bookmark(a [, label])`, `del_bookmark(a)`, `bookmarks()` | Bookmarks. Without a label the bookmark is named after the address. |
+| `define_item(a, type)`, `item_at(a)`, `item_span(a)` | Data items. The type is `byte`, `word`, `dword`, `qword`, `float`, `double`, `ascii` or `utf16`, optionally followed by a count, such as `"dword 4"`; an empty type removes the item. `item_span` gives `[head, size, type]` for the item covering an address. |
+| `add_function(a)` | Adds a function at a start the analysis missed, and analyzes again. Returns 0 when one already starts there. |
 | `prototype(f)`, `set_prototype(f, text)`, `del_prototype(f)`, `prototypes()` | C prototypes such as `"int __fastcall parse(char* s, int n)"`, used by the decompiler for the function and its callers. |
 
 Setting a comment, note or name to `""` removes it, the same as the `del_` function.

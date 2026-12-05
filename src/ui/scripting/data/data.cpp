@@ -196,6 +196,77 @@ bool ui::app::script_data ( script_context& call ) {
 
 	}
 
+	if ( call.is ( L"item_at" ) ) {
+
+		uint64_t where = 0;
+
+		if ( !call.takes ( 1, 1 ) || !call.address ( 0, where ) )
+			return true;
+
+		const wchar_t* found = user_text ( data_items, where );
+
+		if ( found )
+			call.give_text ( found );
+
+		return true;
+
+	}
+
+	if ( call.is ( L"item_span" ) ) {
+
+		uint64_t where = 0;
+		uint64_t head = 0;
+		uint64_t size = 0;
+		item_shape shape;
+
+		if ( !call.takes ( 1, 1 ) || !call.address ( 0, where ) || !item_span ( where, head, size, shape ) )
+			return true;
+
+		base::writer kind;
+
+		write_item ( shape, kind );
+
+		script::value made = call.list ( );
+
+		call.push_number ( made, static_cast < int64_t > ( head ) );
+		call.push_number ( made, static_cast < int64_t > ( size ) );
+		call.push_text ( made, kind.text ( ) );
+		call.give_list ( made );
+
+		return true;
+
+	}
+
+	if ( call.is ( L"define_item" ) ) {
+
+		uint64_t where = 0;
+		const wchar_t* kind = nullptr;
+
+		if ( !call.takes ( 2, 2 ) || !call.address ( 0, where ) || !( kind = call.text ( 1 ) ) )
+			return true;
+
+		if ( !define_item ( where, kind ) )
+			return call.fail ( L"define_item: give byte, word, dword, qword, float, double, ascii or utf16, optionally with a count, at an address inside the file; an empty type removes the item." );
+
+		call.give_number ( 1 );
+
+		return true;
+
+	}
+
+	if ( call.is ( L"add_function" ) ) {
+
+		uint64_t where = 0;
+
+		if ( !call.takes ( 1, 1 ) || !call.address ( 0, where ) || !call.need_analysis ( ) )
+			return true;
+
+		call.give_number ( add_function ( where ) ? 1 : 0 );
+
+		return true;
+
+	}
+
 	if ( call.is ( L"bookmark" ) ) {
 
 		uint64_t where = 0;

@@ -320,7 +320,11 @@ bool idc::engine::builtin_code ( builtin_call& call ) {
 
 			uint64_t head = 0;
 			int64_t size = 0;
+			int64_t data_type = 0;
 			bool inside = instruction_head ( ea, head ) && instruction_size ( head, size ) && size > 0;
+
+			if ( !inside )
+				inside = data_item ( ea, head, size, data_type ) && size > 0;
 
 			if ( call.id == code::ITEM_SIZE )
 				call.give_long ( inside ? static_cast < int64_t > ( head + static_cast < uint64_t > ( size ) - ea ) : 1 );

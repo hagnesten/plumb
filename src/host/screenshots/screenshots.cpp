@@ -273,6 +273,14 @@ bool host::capture_mode ( ) {
 			app->compare_with ( path );
 			step ( 2 );
 
+		} else if ( base::same_text ( command, L"script" ) ) {
+
+			wchar_t path [ 600 ];
+
+			reader.word ( path, 600 );
+			app->run_script_file ( path, nullptr );
+			step ( 2 );
+
 		} else if ( base::same_text ( command, L"diff" ) ) {
 
 			app->open_diff ( static_cast < int32_t > ( reader.number ( ) ) );

@@ -70,6 +70,8 @@
     <ClCompile Include="src\loader\lines\table\table.cpp" />
     <ClCompile Include="src\loader\lines\tests\tests.cpp" />
     <ClCompile Include="src\ui\tools\analysis\sources\sources.cpp" />
+    <ClCompile Include="src\ui\tools\editing\items\items.cpp" />
+    <ClCompile Include="src\ui\tools\editing\itemtests\itemtests.cpp" />
     <ClCompile Include="src\analysis\classes\itanium\itanium.cpp" />
     <ClCompile Include="src\analysis\classes\vtables\vtables.cpp" />
     <ClCompile Include="src\analysis\classes\tests\tests.cpp" />
@@ -810,6 +812,8 @@
     <ClInclude Include="src\loader\lines\table\table.h" />
     <ClInclude Include="src\loader\lines\tests\tests.h" />
     <ClInclude Include="src\ui\tools\analysis\sources\sources.h" />
+    <ClInclude Include="src\ui\tools\editing\items\items.h" />
+    <ClInclude Include="src\ui\tools\editing\itemtests\itemtests.h" />
     <ClInclude Include="src\analysis\classes\itanium\itanium.h" />
     <ClInclude Include="src\analysis\classes\vtables\vtables.h" />
     <ClInclude Include="src\analysis\classes\tests\tests.h" />

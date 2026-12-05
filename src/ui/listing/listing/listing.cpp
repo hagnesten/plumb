@@ -20,7 +20,10 @@ void ui::sort_marks ( base::list < mark >& items ) {
 
 	base::sort ( items.data ( ), items.count ( ), [ ] ( const mark& a, const mark& b ) {
 
-		return a.address < b.address || ( a.address == b.address && a.kind < b.kind );
+		int32_t left = a.kind == 6 ? 3 : a.kind * 2;
+		int32_t right = b.kind == 6 ? 3 : b.kind * 2;
+
+		return a.address < b.address || ( a.address == b.address && left < right );
 
 	} );
 
@@ -527,6 +530,27 @@ void ui::app::build_listing ( ) {
 
 	}
 
+	for ( int32_t i = 0; i < data_items.count ( ); i++ ) {
+
+		const user_name& item = data_items [ static_cast < size_t > ( i ) ];
+		item_shape shape;
+		int32_t owner = file.section_at ( item.address );
+		uint64_t offset = 0;
+
+		if ( owner < 0 || !parse_item ( item.text.get ( ), shape ) || shape.kind == item_kind::FUNC || ( analyzed && file.sections [ static_cast < size_t > ( owner ) ].type == loader::kind::CODE ) )
+			continue;
+
+		uint64_t size = static_cast < uint64_t > ( item_stride ( shape.kind ) ) * shape.count;
+
+		if ( ( shape.kind == item_kind::ASCII || shape.kind == item_kind::UTF16 ) && file.offset_of ( item.address, offset ) && offset < file.size )
+			size = text_item_size ( file.data + offset, file.size - offset, shape.kind == item_kind::UTF16 );
+
+		mark entry = { item.address, size, 6, i };
+
+		marks.push ( entry );
+
+	}
+
 	base::list < uint64_t > data_remarks;
 
 	remark_addresses ( 0, ~0ull, data_remarks );
@@ -679,7 +703,23 @@ void ui::app::build_listing ( ) {
 
 				uint64_t span = base::min ( item.size, end - at );
 
-				if ( item.kind == 5 ) {
+				if ( item.kind == 6 ) {
+
+					item_shape shape;
+
+					parse_item ( data_items [ static_cast < size_t > ( item.ref ) ].text.get ( ), shape );
+
+					uint32_t stride = item_stride ( shape.kind );
+					bool text = shape.kind == item_kind::ASCII || shape.kind == item_kind::UTF16;
+
+					if ( !labeled )
+						push_item ( line_kind::LABEL, index, at, 0, 1, 1, -1, rows );
+
+					span = base::max ( span, static_cast < uint64_t > ( 1 ) );
+					push_item ( line_kind::ITEM, index, at, span, text ? 1 : static_cast < uint32_t > ( base::max ( span / stride, static_cast < uint64_t > ( 1 ) ) ), static_cast < uint8_t > ( text ? 1 : stride ), item.ref, rows );
+					labeled = true;
+
+				} else if ( item.kind == 5 ) {
 
 					if ( !labeled )
 						push_item ( line_kind::LABEL, index, at, 0, 1, 1, -1, rows );
@@ -762,7 +802,8 @@ uint64_t ui::app::address_at_row ( uint64_t row ) const {
 		case line_kind::DATA:
 		case line_kind::TABLE:
 		case line_kind::VTABLE:
-			return item.address + sub * item.stride;
+		case line_kind::ITEM:
+			return item.address + base::min ( sub, static_cast < uint64_t > ( item.rows - 1 ) ) * item.stride;
 
 		default:
 			return item.address;
@@ -848,6 +889,7 @@ uint64_t ui::app::row_of ( uint64_t address ) const {
 		case line_kind::DATA:
 		case line_kind::TABLE:
 		case line_kind::VTABLE:
+		case line_kind::ITEM:
 			return item.first_row + base::min ( ( address - item.address ) / item.stride, static_cast < uint64_t > ( item.rows - 1 ) );
 
 		default:

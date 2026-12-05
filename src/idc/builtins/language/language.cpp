@@ -1,5 +1,6 @@
 #include "idc/builtins/language/language.h"
 #include "idc/convert/convert.h"
+#include "base/strings/strings.h"
 
 idc::value idc::attribute_name ( const value& key ) {
 
@@ -276,6 +277,27 @@ bool idc::engine::builtin_language ( builtin_call& call ) {
 
 		case code::IS_CODE: call.give_long ( ( call.number ( 0 ) & 0x600 ) == 0x600 ); return true;
 		case code::IS_DATA: call.give_long ( ( call.number ( 0 ) & 0x600 ) == 0x400 ); return true;
+
+		case code::IS_DATA_TYPE: {
+
+			static const wchar_t* const names [ 14 ] = { L"is_byte", L"isByte", L"is_word", L"isWord", L"is_dword", L"isDwrd", L"is_qword", L"isQwrd", L"is_float", L"isFloat", L"is_double", L"isDouble", L"is_strlit", L"isASCII" };
+			static const int64_t types [ 7 ] = { 0, 0x10000000, 0x20000000, 0x30000000, 0x80000000ll, 0x90000000ll, 0x50000000 };
+			int64_t wanted = 0;
+
+			for ( int32_t i = 0; i < 14; i++ ) {
+
+				if ( base::same_text ( call.name, names [ i ] ) )
+					wanted = types [ i / 2 ];
+
+			}
+
+			int64_t flags = call.number ( 0 );
+
+			call.give_long ( ( flags & 0x600 ) == 0x400 && ( flags & 0xF0000000ll ) == wanted );
+
+			return true;
+
+		}
 		case code::IS_TAIL: call.give_long ( ( call.number ( 0 ) & 0x600 ) == 0x200 ); return true;
 		case code::IS_UNKNOWN: call.give_long ( ( call.number ( 0 ) & 0x600 ) == 0 ); return true;
 		case code::IS_HEAD: call.give_long ( ( call.number ( 0 ) & 0x400 ) != 0 ); return true;

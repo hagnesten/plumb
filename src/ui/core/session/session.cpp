@@ -795,6 +795,117 @@ void ui::app::focus_document ( int32_t target_pane, int32_t tab ) {
 
 }
 
+void ui::app::seed_user_functions ( ) {
+
+	for ( const user_name& item : data_items ) {
+
+		item_shape shape;
+
+		if ( !parse_item ( item.text.get ( ), shape ) || shape.kind != item_kind::FUNC )
+			continue;
+
+		bool known = false;
+
+		for ( const loader::symbol& existing : file.functions )
+			known = known || existing.address == item.address;
+
+		if ( known )
+			continue;
+
+		loader::symbol& made = file.functions.emplace ( );
+
+		made.address = item.address;
+		made.type = loader::symbol_kind::DEBUG;
+
+	}
+
+}
+
+bool ui::app::define_item ( uint64_t address, const wchar_t* text ) {
+
+	item_shape shape;
+
+	if ( text && text [ 0 ] && ( !parse_item ( text, shape ) || shape.kind == item_kind::FUNC ) )
+		return false;
+
+	if ( file.section_at ( address ) < 0 )
+		return false;
+
+	if ( text && text [ 0 ] ) {
+
+		base::writer canonical;
+
+		write_item ( shape, canonical );
+		set_user_text ( data_items, address, canonical.text ( ) );
+
+	} else {
+
+		const wchar_t* existing = user_text ( data_items, address );
+		item_shape held;
+
+		if ( existing && parse_item ( existing, held ) && held.kind == item_kind::FUNC )
+			return false;
+
+		set_user_text ( data_items, address, L"" );
+
+	}
+
+	remarks_dirty = true;
+	changed ( );
+
+	return true;
+
+}
+
+bool ui::app::item_span ( uint64_t address, uint64_t& head, uint64_t& size, item_shape& shape ) const {
+
+	for ( const user_name& item : data_items ) {
+
+		item_shape found;
+		uint64_t offset = 0;
+
+		if ( item.address > address || !parse_item ( item.text.get ( ), found ) || found.kind == item_kind::FUNC )
+			continue;
+
+		uint64_t length = static_cast < uint64_t > ( item_stride ( found.kind ) ) * found.count;
+
+		if ( ( found.kind == item_kind::ASCII || found.kind == item_kind::UTF16 ) && file.offset_of ( item.address, offset ) && offset < file.size )
+			length = text_item_size ( file.data + offset, file.size - offset, found.kind == item_kind::UTF16 );
+
+		if ( address - item.address >= length )
+			continue;
+
+		head = item.address;
+		size = length;
+		shape = found;
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
+bool ui::app::add_function ( uint64_t address ) {
+
+	if ( !db || !analysis_applied || db->function_starting ( address ) >= 0 )
+		return false;
+
+	int32_t section = file.section_at ( address );
+
+	if ( section < 0 || file.sections [ static_cast < size_t > ( section ) ].type != loader::kind::CODE )
+		return false;
+
+	set_user_text ( data_items, address, L"func" );
+	seed_user_functions ( );
+	changed ( );
+	reanalyze ( );
+
+	return true;
+
+}
+
 void ui::app::show_view ( view kind, uint64_t address ) {
 
 	for ( int32_t p = 0; p < pane_count; p++ ) {
@@ -1380,6 +1491,7 @@ bool ui::app::open_file ( const wchar_t* path ) {
 
 	now->listing_scroll.offset = now->listing_scroll.target;
 	now->hex_scroll.offset = now->hex_scroll.target;
+	seed_user_functions ( );
 	start_analysis ( );
 	pending = base::max ( pending, 4 );
 
