@@ -108,7 +108,27 @@ const decompiler::arm32_case decompiler::nios2_sample_cases [ ] = {
 	{ 0x1080, L"return 305419896;" },
 };
 
+const uint8_t decompiler::xtensa_sample_bytes [ ] = {
+	0x36, 0x41, 0x00, 0x82, 0xA0, 0x1F, 0x80, 0x82, 0x82, 0x30, 0x28, 0x80, 0x27, 0xB4, 0x08, 0xD0,
+	0x84, 0x11, 0x80, 0x22, 0x30, 0x90, 0x00, 0x00, 0x40, 0x82, 0x41, 0x80, 0x22, 0x80, 0x90, 0x00,
+	0x00, 0x36, 0x41, 0x00, 0x82, 0xA0, 0x00, 0xA6, 0x13, 0x0E, 0x92, 0x22, 0x00, 0x90, 0x88, 0x80,
+	0x22, 0xC2, 0x04, 0x32, 0xC3, 0xFF, 0x56, 0x03, 0xFF, 0x2D, 0x08, 0x90, 0x00, 0x00, 0x36, 0x41,
+	0x00, 0xAD, 0x02, 0xB2, 0xA0, 0x07, 0xC2, 0xA3, 0xE8, 0x65, 0xFB, 0xFF, 0x22, 0xCA, 0x01, 0x90,
+	0x00, 0x00, 0x36, 0x41, 0x00, 0x82, 0x02, 0x03, 0x92, 0x92, 0x02, 0x90, 0x88, 0x80, 0x82, 0x53,
+	0x01, 0x90, 0x24, 0x74, 0x90, 0x00, 0x00
+};
+
+const uint64_t decompiler::xtensa_sample_functions [ ] = { 0x1000, 0x1021, 0x103E, 0x1052 };
+
+const decompiler::arm32_case decompiler::xtensa_sample_cases [ ] = {
+	{ 0x1000, L"return v3 ^ 8 * a3;" },
+	{ 0x1021, L"v2 += *(_DWORD *)a1;" },
+	{ 0x103E, L"return sub_1000(a1, 7, 1000) + 1;" },
+	{ 0x1052, L"return (unsigned __int8)(v2 >> 4);" },
+};
+
 const decompiler::arm32_sample decompiler::described_samples [ ] = {
+	{ xtensa_sample_bytes, static_cast < int32_t > ( sizeof ( xtensa_sample_bytes ) ), L"xtensa 0x1000", xtensa_sample_functions, static_cast < int32_t > ( sizeof ( xtensa_sample_functions ) / sizeof ( xtensa_sample_functions [ 0 ] ) ), xtensa_sample_cases, static_cast < int32_t > ( sizeof ( xtensa_sample_cases ) / sizeof ( xtensa_sample_cases [ 0 ] ) ), L"Xtensa" },
 	{ nios2_sample_bytes, static_cast < int32_t > ( sizeof ( nios2_sample_bytes ) ), L"nios2 0x1000", nios2_sample_functions, static_cast < int32_t > ( sizeof ( nios2_sample_functions ) / sizeof ( nios2_sample_functions [ 0 ] ) ), nios2_sample_cases, static_cast < int32_t > ( sizeof ( nios2_sample_cases ) / sizeof ( nios2_sample_cases [ 0 ] ) ), L"Nios II" },
 	{ loongarch_sample_bytes, static_cast < int32_t > ( sizeof ( loongarch_sample_bytes ) ), L"loongarch64 0x1000", loongarch_sample_functions, static_cast < int32_t > ( sizeof ( loongarch_sample_functions ) / sizeof ( loongarch_sample_functions [ 0 ] ) ), loongarch_sample_cases, static_cast < int32_t > ( sizeof ( loongarch_sample_cases ) / sizeof ( loongarch_sample_cases [ 0 ] ) ), L"LoongArch" },
 	{ ebpf_sample_bytes, static_cast < int32_t > ( sizeof ( ebpf_sample_bytes ) ), L"ebpf 0x11000", ebpf_sample_functions, static_cast < int32_t > ( sizeof ( ebpf_sample_functions ) / sizeof ( ebpf_sample_functions [ 0 ] ) ), ebpf_sample_cases, static_cast < int32_t > ( sizeof ( ebpf_sample_cases ) / sizeof ( ebpf_sample_cases [ 0 ] ) ), L"eBPF" },

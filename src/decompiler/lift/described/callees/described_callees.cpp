@@ -71,7 +71,7 @@ uint64_t decompiler::described_entry_live ( const analysis::database& db, const 
 			if ( described_is_call ( *ins ) ) {
 
 				use &= ~arguments;
-				def |= cpu.clobbered;
+				def |= described_call_clobbers ( cpu, *ins );
 
 			}
 

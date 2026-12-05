@@ -14,6 +14,10 @@ namespace decompiler {
 
 	bool described_is_return ( const dins& ins );
 
+	int32_t described_window ( const dcpu& cpu, const dins& ins );
+
+	uint64_t described_call_clobbers ( const dcpu& cpu, const dins& ins );
+
 	void described_effects ( const dcpu& cpu, const dins& ins, uint64_t& use, uint64_t& def );
 
 }

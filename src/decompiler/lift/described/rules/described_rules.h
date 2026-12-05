@@ -34,6 +34,10 @@ namespace decompiler {
 		CMPXCHG,
 		SET,
 		EXTRACT,
+		FIELD,
+		SEXT,
+		ADDX,
+		ABS,
 		HIGH,
 		NOR,
 		ANDN,
@@ -65,6 +69,7 @@ namespace decompiler {
 		GT,
 		GE,
 		TEST,
+		NOTEST,
 
 	};
 
@@ -106,6 +111,7 @@ namespace decompiler {
 		const dhelper* helpers;
 		int32_t helper_count;
 		bool extend_signed;
+		bool windowed;
 
 	};
 
@@ -128,6 +134,10 @@ namespace decompiler {
 	extern const drule nios2_rules [ ];
 
 	extern const int32_t nios2_rule_count;
+
+	extern const drule xtensa_rules [ ];
+
+	extern const int32_t xtensa_rule_count;
 
 	extern const dcpu described_cpus [ ];
 

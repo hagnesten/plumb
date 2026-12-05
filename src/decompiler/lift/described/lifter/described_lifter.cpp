@@ -17,6 +17,15 @@ const decompiler::dcpu* decompiler::described_table ( const analysis::database& 
 
 uint64_t decompiler::described_call_uses ( builder& b, const dcpu& cpu, const dins& ins, uint64_t written ) {
 
+	int32_t window = described_window ( cpu, ins );
+	uint64_t all = cpu.register_count >= 64 ? ~0ull : ( 1ull << cpu.register_count ) - 1;
+
+	return ( described_call_mask ( b, cpu, ins, written >> window ) << window ) & all;
+
+}
+
+uint64_t decompiler::described_call_mask ( builder& b, const dcpu& cpu, const dins& ins, uint64_t written ) {
+
 	uint64_t arguments = described_arguments ( cpu );
 
 	if ( !ins.direct && ins.count == 1 && ins.ops [ 0 ].kind == dkind::IMM ) {
@@ -162,13 +171,13 @@ bool decompiler::builder::lift_described ( ) {
 				if ( described_is_call ( ins ) ) {
 
 					u |= described_call_uses ( *this, cpu, ins, written );
-					d |= cpu.clobbered;
+					d |= described_call_clobbers ( cpu, ins );
 					written = 0;
 
 				} else if ( described_is_return ( ins ) )
 					u |= returned;
 				else
-					written |= d & arguments;
+					written |= d;
 
 				step_use.push ( u );
 				step_def.push ( d );

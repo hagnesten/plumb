@@ -335,17 +335,18 @@ int32_t decompiler::described_machine::branch_test ( const dins& ins ) {
 		case dcond::GT: return k.binary ( op::GT, left, right, size, sign );
 		case dcond::GE: return k.binary ( op::GE, left, right, size, sign );
 		case dcond::TEST: return k.binary ( op::NE, k.binary ( op::AND, left, right, size ), k.constant ( 0, size ), size );
+		case dcond::NOTEST: return k.binary ( op::EQ, k.binary ( op::AND, left, right, size ), k.constant ( 0, size ), size );
 		default: return k.make ( op::INTRINSIC, 1, -1, -1, I_FLAGS );
 
 	}
 
 }
 
-void decompiler::described_machine::forget_calls ( ) {
+void decompiler::described_machine::forget_calls ( const dins& ins ) {
 
 	for ( int32_t slot = 0; slot < machine_slots; slot++ ) {
 
-		if ( cpu->clobbered & ( 1ull << slot ) )
+		if ( described_call_clobbers ( *cpu, ins ) & ( 1ull << slot ) )
 			regs [ slot ] = -1;
 
 	}
@@ -395,7 +396,7 @@ int32_t decompiler::described_machine::call ( const dins& ins ) {
 
 	for ( int32_t p = 0; p < cpu->arguments; p++ ) {
 
-		if ( call_mask & described_bit ( *cpu, cpu->first_argument + p ) )
+		if ( call_mask & described_bit ( *cpu, cpu->first_argument + described_window ( *cpu, ins ) + p ) )
 			highest = p;
 
 	}
@@ -403,7 +404,7 @@ int32_t decompiler::described_machine::call ( const dins& ins ) {
 	base::list < int32_t > list;
 
 	for ( int32_t p = 0; p <= highest; p++ )
-		list.push ( gpr ( cpu->first_argument + p ) );
+		list.push ( gpr ( cpu->first_argument + described_window ( *cpu, ins ) + p ) );
 
 	for ( int32_t value : list )
 		k.args.push ( value );
@@ -497,6 +498,72 @@ bool decompiler::described_machine::arithmetic ( const dins& ins ) {
 
 	}
 
+	if ( rule->form == dform::TWO && ins.count == 2 && ( rule->kind == dop::NEG || rule->kind == dop::NOT || rule->kind == dop::ABS ) ) {
+
+		int32_t source = narrowed ( value_of ( ins.ops [ 1 ], w ), size );
+		int32_t value = rule->kind == dop::ABS ? intrinsic ( size == 8 ? I_LLABS : I_ABS, size, source ) : k.make ( rule->kind == dop::NEG ? op::NEG : op::NOT, size, source );
+
+		set_gpr ( target, widen ( value, false ) );
+
+		return true;
+
+	}
+
+	if ( rule->kind == dop::FIELD && ins.count == 4 && ins.ops [ 2 ].kind == dkind::IMM && ins.ops [ 3 ].kind == dkind::IMM ) {
+
+		int64_t low = ins.ops [ 2 ].value;
+		int64_t bits_wide = ins.ops [ 3 ].value;
+		int32_t source = value_of ( ins.ops [ 1 ], w );
+
+		if ( bits_wide <= 0 || low + bits_wide > w * 8 )
+			return false;
+
+		if ( low )
+			source = k.binary ( op::SHR, source, k.constant ( low, w ), w, UNSIGNED );
+
+		if ( bits_wide == 8 || bits_wide == 16 || ( bits_wide == 32 && w == 8 ) )
+			source = k.cast ( k.cast ( source, static_cast < uint8_t > ( bits_wide / 8 ), 0 ), w, UNSIGNED );
+		else if ( bits_wide < w * 8 )
+			source = k.binary ( op::AND, source, k.constant ( static_cast < int64_t > ( ( 1ull << bits_wide ) - 1 ), w ), w );
+
+		set_gpr ( target, source );
+
+		return true;
+
+	}
+
+	if ( rule->kind == dop::SEXT && ins.count == 3 && ins.ops [ 2 ].kind == dkind::IMM ) {
+
+		int64_t kept = ins.ops [ 2 ].value + 1;
+		int32_t source = value_of ( ins.ops [ 1 ], w );
+
+		if ( kept == 8 || kept == 16 || kept == 32 )
+			source = k.cast ( k.cast ( source, static_cast < uint8_t > ( kept / 8 ), 0 ), w, SIGNED );
+		else if ( kept > 0 && kept < w * 8 ) {
+
+			int32_t shift = k.constant ( w * 8 - kept, w );
+
+			source = k.binary ( op::SHR, k.binary ( op::SHL, source, shift, w ), k.constant ( w * 8 - kept, w ), w, SIGNED );
+
+		} else
+			return false;
+
+		set_gpr ( target, source );
+
+		return true;
+
+	}
+
+	if ( rule->kind == dop::ADDX && ins.count == 3 ) {
+
+		int32_t scaled = k.binary ( op::SHL, value_of ( ins.ops [ 1 ], w ), k.constant ( rule->size, w ), w );
+
+		set_gpr ( target, k.binary ( rule->sign ? op::SUB : op::ADD, scaled, value_of ( ins.ops [ 2 ], w ), w ) );
+
+		return true;
+
+	}
+
 	if ( rule->form == dform::TWO && ins.count == 2 && rule->kind == dop::SWAP ) {
 
 		int32_t source = narrowed ( value_of ( ins.ops [ 1 ], w ), size );
@@ -580,14 +647,14 @@ bool decompiler::described_machine::arithmetic ( const dins& ins ) {
 
 	}
 
-	if ( rule->kind == dop::ADD && size == w && ins.ops [ ins.count - 1 ].kind == dkind::IMM ) {
+	if ( ( rule->kind == dop::ADD || rule->kind == dop::SUB ) && size == w && ins.ops [ ins.count - 1 ].kind == dkind::IMM ) {
 
 		int64_t offset = 0;
 		int32_t base_reg = rule->form == dform::TWO ? target : ( ins.ops [ 1 ].kind == dkind::REG ? ins.ops [ 1 ].reg : -1 );
 
 		if ( base_reg >= 0 && stack_of ( base_reg, offset ) ) {
 
-			int64_t moved = offset + ins.ops [ ins.count - 1 ].value;
+			int64_t moved = rule->kind == dop::SUB ? offset - ins.ops [ ins.count - 1 ].value : offset + ins.ops [ ins.count - 1 ].value;
 
 			if ( target == cpu->stack )
 				delta = moved;
@@ -754,15 +821,15 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 		if ( made < 0 ) {
 
 			opaque ( ins, def );
-			forget_calls ( );
+			forget_calls ( ins );
 
 			return;
 
 		}
 
-		forget_calls ( );
+		forget_calls ( ins );
 
-		int32_t result = cpu->result;
+		int32_t result = cpu->result + described_window ( *cpu, ins );
 
 		if ( live_after & described_bit ( *cpu, result ) ) {
 
@@ -790,11 +857,21 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 
 		case dform::MEMORY_LOAD: {
 
-			if ( ins.count != 2 || ins.ops [ 0 ].kind != dkind::REG || ins.ops [ 1 ].kind != dkind::MEM )
+			if ( ins.count != 2 || ins.ops [ 0 ].kind != dkind::REG || ( ins.ops [ 1 ].kind != dkind::MEM && ins.ops [ 1 ].kind != dkind::IMM ) )
 				break;
 
 			uint8_t size = rule->size;
-			int32_t value = fetch ( place_of ( ins.ops [ 1 ] ), size, 0 );
+			dplace where;
+
+			if ( ins.ops [ 1 ].kind == dkind::IMM ) {
+
+				where.absolute = true;
+				where.target = static_cast < uint64_t > ( ins.ops [ 1 ].value ) & mask ( );
+
+			} else
+				where = place_of ( ins.ops [ 1 ] );
+
+			int32_t value = fetch ( where, size, 0 );
 
 			if ( size < width ( ) )
 				value = k.cast ( value, width ( ), rule->sign ? SIGNED : UNSIGNED );

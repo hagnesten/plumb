@@ -38,6 +38,44 @@ bool decompiler::described_is_return ( const dins& ins ) {
 
 }
 
+int32_t decompiler::described_window ( const dcpu& cpu, const dins& ins ) {
+
+	if ( !cpu.windowed || !described_is_call ( ins ) )
+		return 0;
+
+	const char* name = ins.raw.name;
+	int32_t end = 0;
+
+	while ( name [ end ] )
+		end++;
+
+	int32_t start = end;
+
+	while ( start > 0 && name [ start - 1 ] >= '0' && name [ start - 1 ] <= '9' )
+		start--;
+
+	int32_t value = 0;
+
+	for ( int32_t i = start; i < end; i++ )
+		value = value * 10 + ( name [ i ] - '0' );
+
+	return value < 16 ? value : 0;
+
+}
+
+uint64_t decompiler::described_call_clobbers ( const dcpu& cpu, const dins& ins ) {
+
+	int32_t window = described_window ( cpu, ins );
+
+	if ( !window )
+		return cpu.clobbered;
+
+	uint64_t all = cpu.register_count >= 64 ? ~0ull : ( 1ull << cpu.register_count ) - 1;
+
+	return ( all << window ) & all;
+
+}
+
 void decompiler::described_effects ( const dcpu& cpu, const dins& ins, uint64_t& use, uint64_t& def ) {
 
 	use = 0;

@@ -51,7 +51,7 @@ namespace decompiler {
 
 		int32_t call ( const dins& ins );
 
-		void forget_calls ( );
+		void forget_calls ( const dins& ins );
 
 		void opaque ( const dins& ins, uint64_t def );
 
