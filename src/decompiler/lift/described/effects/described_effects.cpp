@@ -113,10 +113,11 @@ void decompiler::described_effects ( const dcpu& cpu, const dins& ins, uint64_t&
 
 			use = reg_of ( 1 );
 
-			if ( rule->kind != dop::MOVE )
+			if ( rule->kind != dop::MOVE || ( ins.count > 0 && ins.ops [ 0 ].kind == dkind::MEM ) )
 				use |= reg_of ( 0 );
 
-			def = reg_of ( 0 );
+			if ( rule->kind != dop::CMP && rule->kind != dop::TEST && ins.count > 0 && ins.ops [ 0 ].kind == dkind::REG )
+				def = reg_of ( 0 );
 
 			break;
 
@@ -127,10 +128,16 @@ void decompiler::described_effects ( const dcpu& cpu, const dins& ins, uint64_t&
 
 		case dform::UNARY:
 
-			if ( rule->kind != dop::NOP ) {
+			if ( rule->kind == dop::PUSH )
+				use = reg_of ( 0 );
+			else if ( rule->kind == dop::POP )
+				def = reg_of ( 0 );
+			else if ( rule->kind != dop::NOP ) {
 
 				use = reg_of ( 0 );
-				def = reg_of ( 0 );
+
+				if ( rule->kind != dop::CMP && rule->kind != dop::TEST && ins.count > 0 && ins.ops [ 0 ].kind == dkind::REG )
+					def = reg_of ( 0 );
 
 			}
 
@@ -174,6 +181,17 @@ void decompiler::described_effects ( const dcpu& cpu, const dins& ins, uint64_t&
 
 		default:
 			break;
+
+	}
+
+	for ( int32_t i = 0; i < ins.count; i++ ) {
+
+		if ( ins.ops [ i ].kind == dkind::MEM && ins.ops [ i ].post ) {
+
+			use |= described_bit ( cpu, ins.ops [ i ].reg );
+			def |= described_bit ( cpu, ins.ops [ i ].reg );
+
+		}
 
 	}
 

@@ -20,6 +20,17 @@ namespace decompiler {
 		const dcpu* cpu = nullptr;
 		uint64_t wide_live = 0;
 		uint64_t call_mask = 0;
+		int32_t test_left = -1;
+		int32_t test_right = -1;
+		uint8_t test_size = 0;
+
+		void advance_posts ( const dins& ins );
+
+		bool memory_target ( const dins& ins );
+
+		bool compare ( const dins& ins );
+
+		bool stack_move ( const dins& ins );
 
 		void start_block ( );
 

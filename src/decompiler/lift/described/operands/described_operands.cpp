@@ -18,6 +18,46 @@ bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t 
 	if ( length <= 0 )
 		return false;
 
+	if ( text [ 0 ] == '@' && length > 1 ) {
+
+		bool post = text [ length - 1 ] == '+';
+		int32_t reg = described_register ( cpu, text + 1, length - 1 - ( post ? 1 : 0 ) );
+
+		if ( reg < 0 )
+			return false;
+
+		out.kind = dkind::MEM;
+		out.reg = reg;
+		out.post = post;
+
+		return true;
+
+	}
+
+	if ( text [ 0 ] == '&' && length > 1 ) {
+
+		char number [ 32 ];
+		int32_t n = 0;
+		int64_t value = 0;
+
+		for ( int32_t i = 1; i < length && n < 31; i++ )
+			number [ n++ ] = text [ i ];
+
+		number [ n ] = 0;
+
+		const char* at = number;
+
+		if ( !::isa::take_value ( at, value ) || *at )
+			return false;
+
+		out.kind = dkind::MEM;
+		out.reg = -1;
+		out.value = value;
+
+		return true;
+
+	}
+
 	if ( text [ 0 ] == '[' && text [ length - 1 ] == ']' ) {
 
 		int32_t k = 1;
@@ -125,6 +165,7 @@ bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t 
 
 	out.kind = dkind::IMM;
 	out.value = value;
+	out.hashed = text [ 0 ] == '#';
 
 	return true;
 
@@ -183,6 +224,30 @@ bool decompiler::described_parse ( const dcpu& cpu, const ::isa::instruction& in
 	}
 
 	const drule* rule = out.rule;
+
+	if ( cpu.hash_immediates && rule && rule->form != dform::TARGET && rule->form != dform::FLAG_BRANCH ) {
+
+		for ( int32_t i = 0; i < out.count; i++ ) {
+
+			if ( out.ops [ i ].kind == dkind::IMM && !out.ops [ i ].hashed ) {
+
+				out.ops [ i ].kind = dkind::MEM;
+				out.ops [ i ].reg = -1;
+
+			}
+
+		}
+
+	}
+
+	if ( cpu.destination_last && rule && rule->form == dform::TWO && out.count == 2 ) {
+
+		doperand first = out.ops [ 0 ];
+
+		out.ops [ 0 ] = out.ops [ 1 ];
+		out.ops [ 1 ] = first;
+
+	}
 
 	if ( rule && ( rule->form == dform::MEMORY_LOAD || rule->form == dform::MEMORY_STORE ) && out.count == 3 && out.ops [ 0 ].kind == dkind::REG && out.ops [ 1 ].kind == dkind::REG && ( out.ops [ 2 ].kind == dkind::IMM || out.ops [ 2 ].kind == dkind::REG ) ) {
 

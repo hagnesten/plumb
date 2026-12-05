@@ -8,7 +8,7 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 
 | Area | Coverage |
 | --- | --- |
-| Decompilation to C | x86, x64, ARM64, ARM32/Thumb-2, RISC-V 32/64, MIPS 32/64, PowerPC 32/64, 16-bit x86, WebAssembly, eBPF, LoongArch64, Nios II, Xtensa |
+| Decompilation to C | x86, x64, ARM64, ARM32/Thumb-2, RISC-V 32/64, MIPS 32/64, PowerPC 32/64, 16-bit x86, WebAssembly, eBPF, LoongArch64, Nios II, Xtensa, MSP430 |
 | Decompilation to C# | .NET assemblies (Manifold) |
 | Decompilation to Java | `.class`, `.jar`, DEX |
 | Disassembly | x86/x64 including AVX-512, AMX and APX; ARM64; ARM/Thumb-2; RISC-V; MIPS; PowerPC; 8051; AVR; 6502/65C02/65816; Z80; SM83; MSP430; eBPF; 68k; SuperH; SPARC; Xtensa; LoongArch; s390x; ARCv2; Hexagon with HVX and duplex packets; TriCore 1.6.2; Nios II; PIC16; V850; M32R; CIL, JVM, Dalvik, WebAssembly, Python `.pyc` and Lua/LuaJIT bytecode |
@@ -61,8 +61,8 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 | ARM32/Thumb-2 | native | | yes | AAPCS, hard and soft float | yes |
 | RISC-V 32/64 | native | | yes | LP64D, ILP32D | yes |
 | MIPS 32/64 | native | | yes | o32, n32, n64 | yes |
-| eBPF, LoongArch64, Nios II, Xtensa | table | yes | yes | yes | yes |
-| 8051, AVR, 6502/65C02/65816, Z80, SM83, MSP430 | table | yes | yes | yes | |
+| eBPF, LoongArch64, Nios II, Xtensa, MSP430 | table | yes | yes | yes | yes |
+| 8051, AVR, 6502/65C02/65816, Z80, SM83 | table | yes | yes | yes | |
 | 68000/68020, SuperH, SPARC V8/V9, s390x | table | yes | yes | yes | |
 | ARCv2, Hexagon, TriCore, PIC16, V850, M32R | table | yes | yes | yes | |
 | CIL, JVM, Dalvik | native | | | | C#, Java |
@@ -138,6 +138,10 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 - Xtensa through the same tables, with the windowed ABI: `call4`/`call8`/`call12` pass arguments and take the result in the rotated registers, `entry` sets up the frame, `l32r` literals resolve to constants, `extui`/`sext`/`addx` become shifts, masks and casts.
 
 ![Xtensa windowed call decompiled to C](docs/media/xtensa.png)
+
+- MSP430 through the same tables, with a shared condition-flags model: `cmp`, `bit` and ALU results feed the following `jeq`/`jne`/`jc`/`jl`/`jge`/`jn`; source-first operand order; `@rN+` post-increment; memory destinations as read-modify-write; `push`/`pop` saved registers; `&addr` absolute operands.
+
+![MSP430 function decompiled to C](docs/media/msp430.png)
 - Structured control flow (`if`/`else`, `while`, `do`/`while`, `switch`), with `goto` only where required.
 - Interactive renaming, retyping and prototype editing; structure creation from pointer usage.
 - **C#** for .NET: exception handling, loops, `switch`, `foreach`, `using`, `lock`, lambdas, `async`/`await`, iterators, properties, events and full types. All 25,315 methods of mscorlib decompile.

@@ -42,6 +42,10 @@ namespace decompiler {
 		NOR,
 		ANDN,
 		ORN,
+		CMP,
+		TEST,
+		PUSH,
+		POP,
 
 	};
 
@@ -56,6 +60,7 @@ namespace decompiler {
 		COMPARE_BRANCH,
 		ZERO_BRANCH,
 		TARGET,
+		FLAG_BRANCH,
 
 	};
 
@@ -70,6 +75,8 @@ namespace decompiler {
 		GE,
 		TEST,
 		NOTEST,
+		MINUS,
+		PLUS,
 
 	};
 
@@ -112,6 +119,9 @@ namespace decompiler {
 		int32_t helper_count;
 		bool extend_signed;
 		bool windowed;
+		bool destination_last;
+		bool hash_immediates;
+		bool alu_flags;
 
 	};
 
@@ -138,6 +148,10 @@ namespace decompiler {
 	extern const drule xtensa_rules [ ];
 
 	extern const int32_t xtensa_rule_count;
+
+	extern const drule msp430_rules [ ];
+
+	extern const int32_t msp430_rule_count;
 
 	extern const dcpu described_cpus [ ];
 

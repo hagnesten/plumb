@@ -3,6 +3,7 @@
 #include "cpus/loongarch/table/table.h"
 #include "cpus/niosii/table/table.h"
 #include "cpus/xtensa/table/table.h"
+#include "cpus/msp430/table/table.h"
 
 const decompiler::drule decompiler::ebpf_rules [ ] = {
 	{ "add", dop::ADD, dform::TWO, 8 }, { "add32", dop::ADD, dform::TWO, 4 },
@@ -226,11 +227,39 @@ const decompiler::drule decompiler::xtensa_rules [ ] = {
 
 const int32_t decompiler::xtensa_rule_count = static_cast < int32_t > ( sizeof ( xtensa_rules ) / sizeof ( xtensa_rules [ 0 ] ) );
 
+const decompiler::drule decompiler::msp430_rules [ ] = {
+	{ "mov", dop::MOVE, dform::TWO, 2 }, { "mov.b", dop::MOVE, dform::TWO, 1 }, { "mov.w", dop::MOVE, dform::TWO, 2 },
+	{ "add", dop::ADD, dform::TWO, 2 }, { "add.b", dop::ADD, dform::TWO, 1 },
+	{ "sub", dop::SUB, dform::TWO, 2 }, { "sub.b", dop::SUB, dform::TWO, 1 },
+	{ "and", dop::AND, dform::TWO, 2 }, { "and.b", dop::AND, dform::TWO, 1 },
+	{ "bis", dop::OR, dform::TWO, 2 }, { "bis.b", dop::OR, dform::TWO, 1 },
+	{ "bic", dop::ANDN, dform::TWO, 2 }, { "bic.b", dop::ANDN, dform::TWO, 1 },
+	{ "xor", dop::XOR, dform::TWO, 2 }, { "xor.b", dop::XOR, dform::TWO, 1 },
+	{ "cmp", dop::CMP, dform::TWO, 2 }, { "cmp.b", dop::CMP, dform::TWO, 1 },
+	{ "bit", dop::TEST, dform::TWO, 2 }, { "bit.b", dop::TEST, dform::TWO, 1 },
+	{ "rra", dop::SAR, dform::UNARY, 2, dcond::ALWAYS, true }, { "rra.b", dop::SAR, dform::UNARY, 1, dcond::ALWAYS, true },
+	{ "swpb", dop::SWAP, dform::UNARY, 2 }, { "sxt", dop::MOVE, dform::UNARY, 1, dcond::ALWAYS, true },
+	{ "push", dop::PUSH, dform::UNARY, 2 }, { "push.b", dop::PUSH, dform::UNARY, 1 }, { "pop", dop::POP, dform::UNARY, 2 },
+	{ "jeq", dop::BRANCH, dform::FLAG_BRANCH, 2, dcond::EQ }, { "jz", dop::BRANCH, dform::FLAG_BRANCH, 2, dcond::EQ },
+	{ "jne", dop::BRANCH, dform::FLAG_BRANCH, 2, dcond::NE }, { "jnz", dop::BRANCH, dform::FLAG_BRANCH, 2, dcond::NE },
+	{ "jc", dop::BRANCH, dform::FLAG_BRANCH, 2, dcond::GE }, { "jhs", dop::BRANCH, dform::FLAG_BRANCH, 2, dcond::GE },
+	{ "jnc", dop::BRANCH, dform::FLAG_BRANCH, 2, dcond::LT }, { "jlo", dop::BRANCH, dform::FLAG_BRANCH, 2, dcond::LT },
+	{ "jge", dop::BRANCH, dform::FLAG_BRANCH, 2, dcond::GE, true }, { "jl", dop::BRANCH, dform::FLAG_BRANCH, 2, dcond::LT, true },
+	{ "jn", dop::BRANCH, dform::FLAG_BRANCH, 2, dcond::MINUS },
+	{ "jmp", dop::JUMP, dform::TARGET, 2 }, { "br", dop::JUMP, dform::TARGET, 2 },
+	{ "call", dop::CALL, dform::TARGET, 2 },
+	{ "ret", dop::RETURN, dform::NONE, 2 }, { "reti", dop::RETURN, dform::NONE, 2 },
+	{ "nop", dop::NOP, dform::NONE, 2 },
+};
+
+const int32_t decompiler::msp430_rule_count = static_cast < int32_t > ( sizeof ( msp430_rules ) / sizeof ( msp430_rules [ 0 ] ) );
+
 const decompiler::dcpu decompiler::described_cpus [ ] = {
 	{ "ebpf", ebpf_rules, ebpf_rule_count, cpus::ebpf::registers, 11, 10, 0, 1, 5, -1, 8, 0x3C0, 0x3F, ebpf_helpers, ebpf_helper_count, false, false },
 	{ "loongarch64", loongarch_rules, loongarch_rule_count, cpus::loongarch::registers, 32, 3, 4, 4, 8, 0, 8, 0xFFC00002ull, 0x1FFFF2ull, nullptr, 0, true, false },
 	{ "nios2", nios2_rules, nios2_rule_count, cpus::niosii::registers, 32, 27, 2, 4, 4, 0, 4, 0x90FF0000ull, 0x8000FFFEull, nullptr, 0, false, false },
 	{ "xtensa", xtensa_rules, xtensa_rule_count, cpus::xtensa::registers, 16, 1, 2, 2, 6, -1, 4, 0xF001ull, 0x0FFDull, nullptr, 0, false, true },
+	{ "msp430", msp430_rules, msp430_rule_count, cpus::msp430::registers, 16, 1, 12, 12, 4, 3, 2, 0x7F0ull, 0xF800ull, nullptr, 0, false, false, true, true, true },
 };
 
 const int32_t decompiler::described_cpu_count = static_cast < int32_t > ( sizeof ( described_cpus ) / sizeof ( described_cpus [ 0 ] ) );

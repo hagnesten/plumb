@@ -21,6 +21,8 @@ namespace decompiler {
 		int32_t reg = -1;
 		int32_t index = -1;
 		int64_t value = 0;
+		bool hashed = false;
+		bool post = false;
 
 	};
 

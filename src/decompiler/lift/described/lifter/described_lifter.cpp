@@ -411,6 +411,9 @@ bool decompiler::builder::lift_described ( ) {
 		if ( ( item.kind == var_kind::STACK || item.kind == var_kind::PARAMETER ) && item.size == 0 )
 			item.size = cpu.width;
 
+		if ( item.kind == var_kind::REGISTER && item.size > cpu.width )
+			item.size = cpu.width;
+
 	}
 
 	merge_stack_slots ( );
