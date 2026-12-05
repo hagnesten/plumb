@@ -217,6 +217,9 @@ const wchar_t* loader::binary::machine_name ( ) const {
 		case machine::ARC:
 			return L"ARCv2";
 
+		case machine::HEXAGON:
+			return L"Hexagon";
+
 		case machine::PYTHON:
 			return L"Python";
 

@@ -505,7 +505,8 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 				line.db = db;
 				format_machine ( ins, line, this );
 
-				int32_t split = line.operand_start < 0 ? line.length : line.operand_start;
+				bool algebraic = ins.cpu == analysis::isa::DESCRIBED && ins.body.as_table.cpu && ins.body.as_table.cpu->algebraic;
+				int32_t split = line.operand_start < 0 || algebraic ? line.length : line.operand_start;
 				int32_t operand_column = cols.operands;
 
 				for ( int32_t r = 0; r < line.count; r++ ) {

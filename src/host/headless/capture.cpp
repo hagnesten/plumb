@@ -20,6 +20,7 @@
 #include "ppc/printer/printer.h"
 #include "isa/matcher/matcher.h"
 #include "isa/printer/printer.h"
+#include "isa/assembler/assembler.h"
 #include "cpus/registry/registry.h"
 #include "loader/firmware/options/options.h"
 #include "host/self_test/self_test.h"
@@ -959,8 +960,62 @@ bool host::assemble_mode ( ) {
 	input.push ( 0 );
 
 	const char* cursor = input.data ( );
+	const wchar_t* arch = argument ( L"--arch" );
+	const isa::description* described = nullptr;
+	loader::binary probe;
+	base::writer problem_text;
+	uint8_t blank [ 4 ] = { };
+	uint64_t running = number_argument ( L"--at", 0x1000 );
 
-	while ( *cursor ) {
+	if ( arch && probe.open_memory ( blank, 4, L"line", problem_text ) && loader::raw_arguments ( probe, arch, L"0x1000", problem_text ) )
+		described = cpus::described_for ( probe );
+
+	while ( *cursor && described ) {
+
+		char line [ 256 ];
+		int32_t length = 0;
+
+		while ( *cursor && *cursor != '\n' && length < 255 ) {
+
+			if ( *cursor != '\r' )
+				line [ length++ ] = *cursor;
+
+			cursor++;
+
+		}
+
+		if ( *cursor )
+			cursor++;
+
+		line [ length ] = 0;
+
+		if ( !length )
+			continue;
+
+		isa::assembled made;
+		base::writer result;
+
+		for ( int32_t i = 0; i < length; i++ )
+			result.add ( static_cast < wchar_t > ( static_cast < uint8_t > ( line [ i ] ) ) );
+
+		result.add ( L"  |  " );
+
+		if ( !isa::assemble ( *described, line, running, made ) )
+			result.add ( L"ERROR" );
+		else {
+
+			for ( int32_t i = 0; i < made.length; i++ )
+				result.hex ( made.bytes [ i ], 2 ).add ( L" " );
+
+			running += static_cast < uint64_t > ( made.length );
+
+		}
+
+		append ( out, result );
+
+	}
+
+	while ( *cursor && !described ) {
 
 		wchar_t line [ 256 ];
 		int32_t length = 0;

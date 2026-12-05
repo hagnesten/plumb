@@ -32,6 +32,8 @@ namespace analysis {
 
 	void scan_ppc_syscalls ( const database& db, system os, abi_width width, uint64_t start, uint64_t end, base::list < syscall_site >& out );
 
+	void scan_hexagon_syscalls ( const database& db, system os, uint64_t start, uint64_t end, base::list < syscall_site >& out );
+
 	void scan_loongarch_syscalls ( const database& db, system os, uint64_t start, uint64_t end, base::list < syscall_site >& out );
 
 }

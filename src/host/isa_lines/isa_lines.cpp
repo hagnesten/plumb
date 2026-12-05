@@ -37,7 +37,36 @@ void host::isa_line ( const char* line, int32_t length, const wchar_t* arch, bas
 		isa::instruction ins;
 		wchar_t shown [ 200 ];
 
-		if ( cpu && isa::decode ( *cpu, bytes, static_cast < size_t > ( size ), 0x1000, ins ) ) {
+		if ( cpu && cpu->algebraic && cpu->variant && cpu->advance ) {
+
+			base::writer joined;
+			int32_t at = 0;
+			uint8_t state = 0;
+
+			while ( at < size ) {
+
+				const isa::description* chosen = cpu->variant ( *cpu, state );
+
+				if ( !isa::decode ( *chosen, bytes + at, static_cast < size_t > ( size - at ), 0x1000 + static_cast < uint64_t > ( at ), ins ) || !ins.length )
+					break;
+
+				isa::format_text ( ins, shown, 200 );
+
+				if ( at )
+					joined.add ( L"; " );
+
+				joined.add ( shown );
+				state = cpu->advance ( *chosen, ins, state );
+				at += ins.length;
+
+			}
+
+			if ( at )
+				text.number ( at ).add ( L"|" ).add ( joined.text ( ) );
+			else
+				text.add ( L"0|(bad)" );
+
+		} else if ( cpu && isa::decode ( *cpu, bytes, static_cast < size_t > ( size ), 0x1000, ins ) ) {
 
 			isa::format_text ( ins, shown, 200 );
 			text.number ( ins.length ).add ( L"|" ).add ( shown );

@@ -589,7 +589,7 @@ bool isa::solve_targets ( assembly_state& state, int32_t row, uint32_t* units, a
 
 		for ( int32_t b = 0; b < cpu.unit_bits && free_count < 64; b++ ) {
 
-			if ( ( form.mask [ u ] >> b ) & 1 )
+			if ( ( ( form.mask [ u ] | cpu.fill ) >> b ) & 1 )
 				continue;
 
 			bool fixed = false;
@@ -782,7 +782,8 @@ bool isa::assemble_entry ( const description& cpu, int32_t row, const char* text
 
 	if ( item.syntax && item.syntax [ 0 ] ) {
 
-		combined [ n++ ] = ' ';
+		if ( !cpu.algebraic )
+			combined [ n++ ] = ' ';
 
 		for ( int32_t i = 0; item.syntax [ i ] && n < name_room + syntax_room + 2; i++ )
 			combined [ n++ ] = item.syntax [ i ];
@@ -804,8 +805,16 @@ bool isa::assemble_entry ( const description& cpu, int32_t row, const char* text
 
 	uint32_t units [ entry_units ] = { };
 
-	for ( int32_t u = 0; u < form.units; u++ )
-		units [ u ] = form.match [ u ];
+	for ( int32_t u = 0; u < form.units; u++ ) {
+
+		uint32_t taken = form.mask [ u ];
+
+		for ( int32_t k = 0; k < form.field_count; k++ )
+			taken |= form.bits [ k ] [ u ];
+
+		units [ u ] = form.match [ u ] | ( cpu.fill & ~taken );
+
+	}
 
 	for ( int32_t k = 0; k < form.field_count; k++ )
 		place_field ( cpu, form, k, static_cast < uint64_t > ( state.values [ k ] ), units );

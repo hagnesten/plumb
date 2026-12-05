@@ -16,6 +16,8 @@ namespace ui {
 
 	int32_t machine_operand ( const analysis::machine_ins& ins, int32_t index, wchar_t* out, int32_t room, bool& label, bool& word, uint64_t& target );
 
+	bool put_inline_target ( const analysis::machine_ins& ins, wchar_t* text, int32_t size, bool word, token_line& line, const app* owner );
+
 	void format_machine ( const analysis::machine_ins& ins, token_line& line, const app* owner );
 
 	tone machine_tone ( const analysis::machine_ins& ins );

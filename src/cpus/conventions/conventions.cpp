@@ -58,6 +58,11 @@ static const char* const arc_slots [ ] = { "%r0", "%r1", "%r2", "%r3", "%r4", "%
 
 const isa::calling_convention cpus::arc_abi = { "ARC", arc_registers, 8, arc_slots, 8, "%r0", true };
 
+static const isa::argument_register hexagon_registers [ ] = { { "r0", 0 }, { "r1", 1 }, { "r2", 2 }, { "r3", 3 }, { "r4", 4 }, { "r5", 5 } };
+static const char* const hexagon_slots [ ] = { "r0", "r1", "r2", "r3", "r4", "r5" };
+
+const isa::calling_convention cpus::hexagon_abi = { "Hexagon", hexagon_registers, 6, hexagon_slots, 6, "r0", true };
+
 const isa::calling_convention cpus::avr_gcc = { "avr-gcc", avr_registers, 18, avr_slots, 9, "r24", true };
 
 const isa::calling_convention cpus::sdcc_8051 = { "SDCC", i8051_registers, 10, i8051_slots, 4, "dpl", true };
@@ -105,6 +110,7 @@ const isa::calling_convention* cpus::convention_for ( loader::machine arch ) {
 		case loader::machine::M32R: return &m32r_abi;
 		case loader::machine::S390X: return &s390x_abi;
 		case loader::machine::ARC: return &arc_abi;
+		case loader::machine::HEXAGON: return &hexagon_abi;
 		default: return nullptr;
 
 	}

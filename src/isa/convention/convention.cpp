@@ -1,6 +1,7 @@
 #include "isa/convention/convention.h"
 #include "isa/matcher/matcher.h"
 #include "isa/operands/operands.h"
+#include "isa/printer/printer.h"
 #include "isa/tracking/tracking.h"
 
 int32_t isa::register_slot ( const calling_convention& cc, const char* token, int32_t length ) {
@@ -96,7 +97,50 @@ void isa::note_operand ( const calling_convention& cc, const char* text, bool wr
 
 }
 
+void isa::scan_algebraic ( const calling_convention& cc, const instruction& ins, argument_scan& scan ) {
+
+	wchar_t wide [ 128 ];
+	char text [ 128 ] = { };
+
+	format_text ( ins, wide, 128 );
+
+	int32_t equals = -1;
+
+	for ( int32_t i = 0; i < 127 && wide [ i ]; i++ ) {
+
+		text [ i ] = static_cast < char > ( wide [ i ] );
+
+		if ( equals < 0 && i > 0 && wide [ i - 1 ] == L' ' && wide [ i ] == L'=' && wide [ i + 1 ] == L' ' )
+			equals = i;
+
+	}
+
+	if ( equals < 0 ) {
+
+		note_operand ( cc, text, false, scan );
+
+		return;
+
+	}
+
+	note_operand ( cc, text + equals + 1, false, scan );
+	text [ equals ] = 0;
+
+	bool guarded = text [ 0 ] == 'i' && text [ 1 ] == 'f';
+
+	note_operand ( cc, text, !guarded && ins.control == flow::NONE, scan );
+
+}
+
 void isa::scan_instruction ( const calling_convention& cc, const instruction& ins, argument_scan& scan ) {
+
+	if ( ins.cpu && ins.cpu->algebraic ) {
+
+		scan_algebraic ( cc, ins, scan );
+
+		return;
+
+	}
 
 	int32_t count = operand_count ( ins );
 	bool control = ins.control != flow::NONE;

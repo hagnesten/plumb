@@ -135,7 +135,8 @@ const wchar_t* analysis::linux_syscall_name ( loader::machine arch, int64_t numb
 
 			return syscall_lookup ( linux_mips_o32_calls, linux_mips_o32_count, number );
 
-		case loader::machine::LOONGARCH: {
+		case loader::machine::LOONGARCH:
+		case loader::machine::HEXAGON: {
 
 			const wchar_t* name = syscall_lookup ( linux_riscv64_calls, linux_riscv64_count, number );
 
@@ -421,6 +422,8 @@ int32_t analysis::find_syscalls ( const database& db, base::list < syscall_site 
 			scan_ppc_syscalls ( db, os, width, info.start, info.end, out );
 		else if ( arch == loader::machine::LOONGARCH )
 			scan_loongarch_syscalls ( db, os, info.start, info.end, out );
+		else if ( arch == loader::machine::HEXAGON )
+			scan_hexagon_syscalls ( db, os, info.start, info.end, out );
 
 	}
 

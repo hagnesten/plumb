@@ -123,6 +123,8 @@ namespace isa {
 		uint32_t clobbered = 0;
 		bool delayed = false;
 		bool assembles = true;
+		bool algebraic = false;
+		uint32_t fill = 0;
 
 	};
 

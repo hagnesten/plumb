@@ -185,6 +185,46 @@ int32_t ui::machine_operand ( const analysis::machine_ins& ins, int32_t index, w
 
 }
 
+bool ui::put_inline_target ( const analysis::machine_ins& ins, wchar_t* text, int32_t size, bool word, token_line& line, const app* owner ) {
+
+	wchar_t address [ 24 ];
+	base::writer hex;
+
+	hex.add ( L"0x" ).hex ( ins.target, 1 );
+
+	int32_t length = base::min ( hex.size ( ), 23 );
+
+	for ( int32_t i = 0; i < length; i++ )
+		address [ i ] = hex.text ( ) [ i ];
+
+	address [ length ] = 0;
+	text [ size ] = 0;
+
+	int32_t found = base::find_folded ( text, address );
+
+	if ( found < 0 )
+		return false;
+
+	wchar_t next = base::fold_case ( text [ found + length ] );
+
+	if ( ( next >= L'0' && next <= L'9' ) || ( next >= L'a' && next <= L'f' ) )
+		return false;
+
+	wchar_t symbol [ 200 ];
+
+	machine_tokens ( text, found, word, line );
+
+	if ( owner && owner->symbol_name ( ins.target, ins.control != x86::flow::NONE, symbol, 200 ) )
+		line.put ( symbol, base::text_length ( symbol ), x86::token::SYMBOL, ins.target );
+	else
+		line.put ( text + found, length, x86::token::ADDRESS, ins.target );
+
+	machine_tokens ( text + found + length, size - found - length, word, line );
+
+	return true;
+
+}
+
 void ui::format_machine ( const analysis::machine_ins& ins, token_line& line, const app* owner ) {
 
 	wchar_t text [ 200 ];
@@ -202,7 +242,9 @@ void ui::format_machine ( const analysis::machine_ins& ins, token_line& line, co
 	text [ length ] = 0;
 	line.put ( text, length, x86::token::MNEMONIC, 0 );
 
-	if ( count )
+	bool algebraic = ins.cpu == analysis::isa::DESCRIBED && ins.body.as_table.cpu && ins.body.as_table.cpu->algebraic;
+
+	if ( count && !algebraic )
 		line.put ( L" ", 1, x86::token::TEXT, 0 );
 
 	for ( int32_t i = 0; i < count; i++ ) {
@@ -253,6 +295,9 @@ void ui::format_machine ( const analysis::machine_ins& ins, token_line& line, co
 			continue;
 
 		}
+
+		if ( algebraic && ins.direct && ins.target && put_inline_target ( ins, text, size, word, line, owner ) )
+			continue;
 
 		machine_tokens ( text, size, word, line );
 

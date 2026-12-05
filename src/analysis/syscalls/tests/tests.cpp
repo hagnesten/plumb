@@ -53,6 +53,8 @@ int32_t analysis::syscalls_scan_test ( const uint8_t* bytes, uint32_t size, load
 		scan_ppc_syscalls ( db, system::linux, width, start, end, out );
 	else if ( arch == loader::machine::LOONGARCH )
 		scan_loongarch_syscalls ( db, system::linux, start, end, out );
+	else if ( arch == loader::machine::HEXAGON )
+		scan_hexagon_syscalls ( db, system::linux, start, end, out );
 
 	file.data = nullptr;
 	file.size = 0;
@@ -144,6 +146,10 @@ int32_t analysis::syscalls_self_test ( wchar_t* report, int32_t room ) {
 	verify ( syscalls_scan_test ( mips_code, 8, loader::machine::MIPS, true, abi_width::narrow, sites ) == 1 && base::same_text ( sites [ 0 ].name, L"sys_write" ), L"mips syscall with v0" );
 	verify ( syscalls_scan_test ( ppc_code, 8, loader::machine::PPC, true, abi_width::narrow, sites ) == 1 && base::same_text ( sites [ 0 ].name, L"sys_write" ), L"powerpc sc with r0" );
 	verify ( syscalls_scan_test ( loong_code, 8, loader::machine::LOONGARCH, false, abi_width::wide, sites ) == 1 && base::same_text ( sites [ 0 ].name, L"sys_write" ), L"loongarch syscall with a7" );
+
+	const uint8_t hexagon_code [ 8 ] = { 0xA6, 0xCB, 0x00, 0x78, 0x04, 0xC0, 0x00, 0x54 };
+
+	verify ( syscalls_scan_test ( hexagon_code, 8, loader::machine::HEXAGON, false, abi_width::narrow, sites ) == 1 && sites [ 0 ].address == 0x1004 && base::same_text ( sites [ 0 ].name, L"sys_exit" ), L"hexagon trap0 with r6" );
 
 	const uint8_t stubs [ 16 ] = { 0x4C, 0x8B, 0xD1, 0xB8, 0x0F, 0x00, 0x00, 0x00, 0x48, 0x89, 0x5C, 0x24, 0x08, 0x90, 0x90, 0xC3 };
 	loader::binary library;

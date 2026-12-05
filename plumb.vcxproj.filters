@@ -2197,6 +2197,18 @@
     <Filter Include="src\cpus\arc\tests">
       <UniqueIdentifier>{66C50C75-8E93-4880-9184-1CC076F55043}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\cpus\hexagon">
+      <UniqueIdentifier>{337EBAE8-407F-4F21-AD12-5223A1B3F5DB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\hexagon\table">
+      <UniqueIdentifier>{30E3E6AD-8624-41C6-A593-1E8C8F77C291}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\hexagon\hooks">
+      <UniqueIdentifier>{533C96D1-4175-4F95-ACDA-E2682994F64B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\hexagon\tests">
+      <UniqueIdentifier>{61809903-7D5E-4990-B2D6-82939EFEF59E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4713,6 +4725,15 @@
     <ClCompile Include="src\loader\unreal\tests\tests.cpp">
       <Filter>src\loader\unreal\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\cpus\hexagon\table\table.cpp">
+      <Filter>src\cpus\hexagon\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\hexagon\hooks\hooks.cpp">
+      <Filter>src\cpus\hexagon\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\hexagon\tests\tests.cpp">
+      <Filter>src\cpus\hexagon\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\cpus\arc\table\table.cpp">
       <Filter>src\cpus\arc\table</Filter>
     </ClCompile>
@@ -7117,6 +7138,15 @@
     </ClInclude>
     <ClInclude Include="src\loader\unreal\tests\tests.h">
       <Filter>src\loader\unreal\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\hexagon\table\table.h">
+      <Filter>src\cpus\hexagon\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\hexagon\hooks\hooks.h">
+      <Filter>src\cpus\hexagon\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\hexagon\tests\tests.h">
+      <Filter>src\cpus\hexagon\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\cpus\arc\table\table.h">
       <Filter>src\cpus\arc\table</Filter>

@@ -385,6 +385,52 @@ void analysis::scan_ppc_syscalls ( const database& db, system os, abi_width widt
 
 }
 
+void analysis::scan_hexagon_syscalls ( const database& db, system os, uint64_t start, uint64_t end, base::list < syscall_site >& out ) {
+
+	const loader::binary& file = *db.file;
+	syscall_word_state state;
+	uint32_t previous = 0xFFFFFFFF;
+
+	for ( uint64_t at = start; at + 4 <= end; at += 4 ) {
+
+		uint32_t word = 0;
+
+		if ( !syscall_read ( file, at, 4, false, word ) )
+			return;
+
+		state.age++;
+
+		bool extended = ( previous >> 28 ) == 0 && ( ( previous >> 14 ) & 3 ) != 0;
+
+		if ( ( word & 0xFFFF20E3 ) == 0x54000000 && ( ( word >> 14 ) & 3 ) != 0 ) {
+
+			if ( state.known && state.age <= 8 )
+				syscall_emit ( os, loader::machine::HEXAGON, abi_width::narrow, at, state.value, out );
+
+			state = syscall_word_state ( );
+
+		} else if ( ( word & 0xFF200000 ) == 0x78000000 && ( ( word >> 14 ) & 3 ) != 0 && ( word & 31 ) == 6 ) {
+
+			int64_t value = static_cast < int64_t > ( ( ( ( word >> 22 ) & 3 ) << 14 ) | ( ( ( word >> 16 ) & 31 ) << 9 ) | ( ( word >> 5 ) & 0x1FF ) );
+
+			if ( extended )
+				value = static_cast < int32_t > ( ( ( ( ( previous >> 16 ) & 0xFFF ) << 20 ) | ( ( previous & 0x3FFF ) << 6 ) ) | ( value & 0x3F ) );
+			else
+				value = value & 0x8000 ? value - 0x10000 : value;
+
+			state.known = true;
+			state.value = value;
+			state.age = 0;
+
+		} else if ( ( word & 31 ) == 6 && ( ( word >> 14 ) & 3 ) != 0 && ( word >> 28 ) != 0 && ( word >> 28 ) != 0xA && ( word >> 28 ) != 5 )
+			state = syscall_word_state ( );
+
+		previous = word;
+
+	}
+
+}
+
 void analysis::scan_loongarch_syscalls ( const database& db, system os, uint64_t start, uint64_t end, base::list < syscall_site >& out ) {
 
 	const loader::binary& file = *db.file;

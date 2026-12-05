@@ -185,7 +185,9 @@ void isa::format_text ( const instruction& ins, wchar_t* out, int32_t room ) {
 	if ( !ins.syntax [ 0 ] )
 		return;
 
-	line.put ( L' ' );
+	if ( !ins.cpu || !ins.cpu->algebraic )
+		line.put ( L' ' );
+
 	put_template ( line, ins, ins.syntax, 0, syntax_room );
 
 }

@@ -21,6 +21,9 @@ bool isa::roundtrip_one ( const description& cpu, const uint8_t* bytes, size_t s
 	if ( !decode ( cpu, bytes, size, address, ins ) )
 		return false;
 
+	if ( ins.row >= 0 && ins.syntax [ 0 ] && cpu.entries [ ins.row ].syntax && !cpu.entries [ ins.row ].syntax [ 0 ] && !ins.fields )
+		return false;
+
 	wchar_t text [ 200 ];
 	char narrow [ 200 ];
 

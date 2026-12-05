@@ -40,6 +40,8 @@ namespace isa {
 
 	void note_operand ( const calling_convention& cc, const char* text, bool write, argument_scan& scan );
 
+	void scan_algebraic ( const calling_convention& cc, const instruction& ins, argument_scan& scan );
+
 	void scan_instruction ( const calling_convention& cc, const instruction& ins, argument_scan& scan );
 
 	void infer_arguments ( const description& cpu, const calling_convention& cc, const uint8_t* bytes, size_t size, uint64_t address, argument_scan& out );

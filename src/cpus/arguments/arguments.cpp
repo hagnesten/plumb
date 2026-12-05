@@ -9,6 +9,7 @@
 #include "cpus/xtensa/table/table.h"
 #include "cpus/ebpf/table/table.h"
 #include "cpus/z80/table/table.h"
+#include "cpus/hexagon/table/table.h"
 
 int32_t cpus::build_lines ( const isa::description& cpu, const char* const* lines, int32_t count, uint8_t* out, int32_t room ) {
 
@@ -52,6 +53,9 @@ int32_t cpus::arguments_self_test ( wchar_t* report, int32_t room ) {
 		{ &xtensa::cpu, &xtensa_abi, { "add a2, a3, a4", "ret" }, 3 },
 		{ &ebpf::cpu, &bpf_abi, { "mov r0, r2", "exit" }, 2 },
 		{ &z80::cpu, &sdcc_z80, { "add hl, de", "ret" }, 3 },
+		{ &hexagon::cpu, &hexagon_abi, { "r0 = add(r1,r2)", "jumpr r31" }, 3 },
+		{ &hexagon::cpu, &hexagon_abi, { "r0 = #1", "jumpr r31" }, 0 },
+		{ &hexagon::cpu, &hexagon_abi, { "memw(r0+#0) = r1", "jumpr r31" }, 2 },
 	};
 
 	for ( const argument_case& item : cases ) {

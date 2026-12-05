@@ -80,6 +80,7 @@ namespace loader {
 		M32R,
 		S390X,
 		ARC,
+		HEXAGON,
 
 	};
 

@@ -221,10 +221,10 @@ namespace base {
 
 	}
 
-	inline bool contains_folded ( const wchar_t* haystack, const wchar_t* needle ) {
+	inline int32_t find_folded ( const wchar_t* haystack, const wchar_t* needle ) {
 
 		if ( !needle [ 0 ] )
-			return true;
+			return 0;
 
 		for ( int32_t i = 0; haystack [ i ]; i++ ) {
 
@@ -234,11 +234,17 @@ namespace base {
 				k++;
 
 			if ( !needle [ k ] )
-				return true;
+				return i;
 
 		}
 
-		return false;
+		return -1;
+
+	}
+
+	inline bool contains_folded ( const wchar_t* haystack, const wchar_t* needle ) {
+
+		return find_folded ( haystack, needle ) >= 0;
 
 	}
 
