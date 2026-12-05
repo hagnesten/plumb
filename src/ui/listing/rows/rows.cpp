@@ -443,7 +443,7 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 					if ( run.start < split ) {
 
 						out.put_at ( cols.mnemonic + run.start, piece, run.color == tone::MNEMONIC ? managed_tone ( ins ) : run.color, run.target );
-						operand_column = base::max ( cols.operands + 4, out.length + 1 );
+						operand_column = base::max ( cols.operands + ( ins.cpu == analysis::isa::PYTHON ? 14 : 4 ), out.length + 1 );
 
 					} else
 						out.put_at ( operand_column + run.start - split, piece, run.color, run.target );

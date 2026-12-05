@@ -38,6 +38,8 @@ namespace loader {
 		UEFI_VOLUME,
 		UBOOT_IMAGE,
 		DEVICE_TREE,
+		PYTHON_CODE,
+		LUA_CHUNK,
 
 	};
 
@@ -70,6 +72,8 @@ namespace loader {
 		SPARC,
 		XTENSA,
 		LOONGARCH,
+		PYTHON,
+		LUA,
 
 	};
 
@@ -78,6 +82,8 @@ namespace loader {
 	struct wasm_image;
 
 	struct crash_image;
+
+	struct script_image;
 
 	struct raw_options;
 
@@ -294,6 +300,7 @@ namespace loader {
 		jvm::model* java = nullptr;
 		base::list < uint8_t > java_image;
 		crash_image* crash = nullptr;
+		script_image* script = nullptr;
 		bool wide_layout = false;
 		bool big_layout = false;
 

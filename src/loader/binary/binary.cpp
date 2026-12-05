@@ -17,6 +17,9 @@
 #include "loader/il2cpp/binding/binding.h"
 #include "loader/unreal/detect/detect.h"
 #include "loader/unreal/objects/objects.h"
+#include "loader/script/model/model.h"
+#include "loader/script/pyc/pyc.h"
+#include "loader/script/lua/lua.h"
 #include "platform/files/files.h"
 
 const wchar_t* loader::directory_names [ 16 ] = { L"Export", L"Import", L"Resource", L"Exception", L"Security", L"Base relocation", L"Debug", L"Architecture", L"Global pointer", L"TLS", L"Load config", L"Bound import", L"IAT", L"Delay import", L"CLR runtime", L"Reserved" };
@@ -196,6 +199,12 @@ const wchar_t* loader::binary::machine_name ( ) const {
 		case machine::LOONGARCH:
 			return L"LoongArch64";
 
+		case machine::PYTHON:
+			return L"Python";
+
+		case machine::LUA:
+			return L"Lua";
+
 		default:
 
 			if ( type == format::MACHO32 || type == format::MACHO64 )
@@ -295,6 +304,12 @@ const wchar_t* loader::binary::format_name ( ) const {
 		case format::DEVICE_TREE:
 			return L"Device tree";
 
+		case format::PYTHON_CODE:
+			return L"Python bytecode";
+
+		case format::LUA_CHUNK:
+			return L"Lua bytecode";
+
 		default:
 			return L"None";
 
@@ -316,6 +331,7 @@ void loader::binary::close ( ) {
 	clr::release ( *this );
 	jvm::release ( *this );
 	crash_release ( *this );
+	script_release ( *this );
 
 	*this = binary ( );
 
@@ -420,7 +436,7 @@ bool loader::binary::open ( const wchar_t* file_path, base::writer& problem ) {
 
 void loader::binary::identify ( ) {
 
-	if ( !parse_pe ( ) && !( dex_oat_file ( data, size ) && dex_parse ( *this ) ) && !parse_elf ( ) && !jvm::parse ( *this ) && !( dyld_cache_file ( data, size ) && dyld_parse ( *this ) ) && !macho_parse ( *this ) && !wasm_parse ( *this ) && !dex_parse ( *this ) && !minidump_parse ( *this ) && !hex_parse ( *this ) && !firmware_parse ( *this ) && !dos_parse ( *this ) ) {
+	if ( !parse_pe ( ) && !( dex_oat_file ( data, size ) && dex_parse ( *this ) ) && !parse_elf ( ) && !jvm::parse ( *this ) && !( dyld_cache_file ( data, size ) && dyld_parse ( *this ) ) && !macho_parse ( *this ) && !wasm_parse ( *this ) && !dex_parse ( *this ) && !minidump_parse ( *this ) && !pyc_parse ( *this ) && !lua_parse ( *this ) && !hex_parse ( *this ) && !firmware_parse ( *this ) && !dos_parse ( *this ) ) {
 
 		sections.clear ( );
 		labels.clear ( );
@@ -528,7 +544,7 @@ bool loader::binary::offset_of ( uint64_t address, uint64_t& result ) const {
 
 	}
 
-	if ( type == format::ELF32 || type == format::ELF64 || type == format::MACHO32 || type == format::MACHO64 || type == format::INTEL_HEX || type == format::SREC || type == format::MINIDUMP || dos_format ( type ) || firmware_format ( type ) ) {
+	if ( type == format::ELF32 || type == format::ELF64 || type == format::MACHO32 || type == format::MACHO64 || type == format::INTEL_HEX || type == format::SREC || type == format::MINIDUMP || type == format::PYTHON_CODE || type == format::LUA_CHUNK || dos_format ( type ) || firmware_format ( type ) ) {
 
 		for ( const section& item : sections ) {
 

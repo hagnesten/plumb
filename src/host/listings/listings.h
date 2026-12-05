@@ -26,4 +26,6 @@ namespace host {
 
 	void listing_jvm_method ( const loader::binary& file, int32_t index, base::list < char >& out, uint64_t& decoded, uint64_t& bad, uint64_t& bytes );
 
+	void listing_script_function ( const loader::binary& file, int32_t index, base::list < char >& out, uint64_t& decoded, uint64_t& bad, uint64_t& bytes );
+
 }

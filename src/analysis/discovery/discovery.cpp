@@ -1245,7 +1245,7 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 	if ( source.arch == loader::machine::DALVIK || source.arch == loader::machine::WASM )
 		return bytecode_build ( *this, source, started );
 
-	if ( source.arch == loader::machine::CIL || source.arch == loader::machine::JVM )
+	if ( source.arch == loader::machine::CIL || source.arch == loader::machine::JVM || source.arch == loader::machine::PYTHON || source.arch == loader::machine::LUA )
 		return managed_build ( *this, source, started );
 
 	if ( loader::clr::method_bodies ( source ) ) {

@@ -648,6 +648,12 @@
     <ClCompile Include="src\loader\unreal\detect\detect.cpp" />
     <ClCompile Include="src\loader\unreal\objects\objects.cpp" />
     <ClCompile Include="src\loader\unreal\tests\tests.cpp" />
+    <ClCompile Include="src\bytecode\python\python.cpp" />
+    <ClCompile Include="src\bytecode\lua\lua.cpp" />
+    <ClCompile Include="src\loader\script\model\model.cpp" />
+    <ClCompile Include="src\loader\script\pyc\pyc.cpp" />
+    <ClCompile Include="src\loader\script\lua\lua.cpp" />
+    <ClCompile Include="src\loader\script\tests\tests.cpp" />
     <ClCompile Include="src\loader\il2cpp\metadata\metadata.cpp" />
     <ClCompile Include="src\loader\il2cpp\binding\binding.cpp" />
     <ClCompile Include="src\loader\il2cpp\tests\tests.cpp" />
@@ -1484,6 +1490,13 @@
     <ClInclude Include="src\loader\unreal\detect\detect.h" />
     <ClInclude Include="src\loader\unreal\objects\objects.h" />
     <ClInclude Include="src\loader\unreal\tests\tests.h" />
+    <ClInclude Include="src\bytecode\instruction\instruction.h" />
+    <ClInclude Include="src\bytecode\python\python.h" />
+    <ClInclude Include="src\bytecode\lua\lua.h" />
+    <ClInclude Include="src\loader\script\model\model.h" />
+    <ClInclude Include="src\loader\script\pyc\pyc.h" />
+    <ClInclude Include="src\loader\script\lua\lua.h" />
+    <ClInclude Include="src\loader\script\tests\tests.h" />
     <ClInclude Include="src\loader\il2cpp\metadata\metadata.h" />
     <ClInclude Include="src\loader\il2cpp\binding\binding.h" />
     <ClInclude Include="src\loader\il2cpp\tests\tests.h" />

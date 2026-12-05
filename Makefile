@@ -506,6 +506,12 @@ SOURCES = \
 	src/loader/unreal/detect/detect.cpp \
 	src/loader/unreal/objects/objects.cpp \
 	src/loader/unreal/tests/tests.cpp \
+	src/bytecode/python/python.cpp \
+	src/bytecode/lua/lua.cpp \
+	src/loader/script/model/model.cpp \
+	src/loader/script/pyc/pyc.cpp \
+	src/loader/script/lua/lua.cpp \
+	src/loader/script/tests/tests.cpp \
 	src/loader/il2cpp/metadata/metadata.cpp \
 	src/loader/il2cpp/binding/binding.cpp \
 	src/loader/il2cpp/tests/tests.cpp \

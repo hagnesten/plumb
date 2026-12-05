@@ -66,6 +66,8 @@ namespace analysis {
 		JVM,
 		PPC,
 		DESCRIBED,
+		PYTHON,
+		LUA,
 
 	};
 

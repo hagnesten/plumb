@@ -2062,6 +2062,33 @@
     <Filter Include="src\loader\unreal\detect">
       <UniqueIdentifier>{2C9CFFB3-50CB-41D3-B685-CF17E3B3E799}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\bytecode">
+      <UniqueIdentifier>{9507A7C1-5E4E-41F7-9B7F-F28AA025B90E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\bytecode\instruction">
+      <UniqueIdentifier>{7C14C005-AF6B-4AFE-972D-00276EB8870E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\bytecode\python">
+      <UniqueIdentifier>{70E8008C-C26E-4269-9F67-533E094A2E91}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\bytecode\lua">
+      <UniqueIdentifier>{1324889C-808C-4C5F-A79E-14E43282ABF7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\script">
+      <UniqueIdentifier>{DC11A190-1445-4B19-805D-6C694952DAC7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\script\model">
+      <UniqueIdentifier>{F59F9932-75DC-4E82-ABC0-AE6FDF30E95A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\script\pyc">
+      <UniqueIdentifier>{92A9085E-81FC-452E-B08E-B63B01A8A5EE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\script\lua">
+      <UniqueIdentifier>{A82085E1-6FE7-403B-BA74-B5CCA4AE08C7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\script\tests">
+      <UniqueIdentifier>{E4E57813-F73E-447E-ADBD-EE9635F733AD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4578,6 +4605,24 @@
     <ClCompile Include="src\loader\unreal\tests\tests.cpp">
       <Filter>src\loader\unreal\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\bytecode\python\python.cpp">
+      <Filter>src\bytecode\python</Filter>
+    </ClCompile>
+    <ClCompile Include="src\bytecode\lua\lua.cpp">
+      <Filter>src\bytecode\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\script\model\model.cpp">
+      <Filter>src\loader\script\model</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\script\pyc\pyc.cpp">
+      <Filter>src\loader\script\pyc</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\script\lua\lua.cpp">
+      <Filter>src\loader\script\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\script\tests\tests.cpp">
+      <Filter>src\loader\script\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\unreal\detect\detect.cpp">
       <Filter>src\loader\unreal\detect</Filter>
     </ClCompile>
@@ -6874,6 +6919,27 @@
     </ClInclude>
     <ClInclude Include="src\loader\unreal\tests\tests.h">
       <Filter>src\loader\unreal\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\bytecode\instruction\instruction.h">
+      <Filter>src\bytecode\instruction</Filter>
+    </ClInclude>
+    <ClInclude Include="src\bytecode\python\python.h">
+      <Filter>src\bytecode\python</Filter>
+    </ClInclude>
+    <ClInclude Include="src\bytecode\lua\lua.h">
+      <Filter>src\bytecode\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\script\model\model.h">
+      <Filter>src\loader\script\model</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\script\pyc\pyc.h">
+      <Filter>src\loader\script\pyc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\script\lua\lua.h">
+      <Filter>src\loader\script\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\script\tests\tests.h">
+      <Filter>src\loader\script\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\unreal\detect\detect.h">
       <Filter>src\loader\unreal\detect</Filter>

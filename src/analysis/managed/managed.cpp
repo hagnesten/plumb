@@ -6,6 +6,10 @@
 #include "loader/clr/metadata/metadata.h"
 #include "loader/clr/names/names.h"
 #include "loader/jvm/classfile/classfile.h"
+#include "loader/script/model/model.h"
+#include "bytecode/python/python.h"
+#include "bytecode/lua/lua.h"
+#include "base/strings/strings.h"
 #include "base/clock/clock.h"
 #include "base/sort/sort.h"
 
@@ -63,6 +67,74 @@ x86::flow analysis::jvm_control ( jvm::flow value ) {
 
 }
 
+x86::flow analysis::script_control ( bytecode::flow value ) {
+
+	switch ( value ) {
+
+		case bytecode::flow::CALL:
+			return x86::flow::CALL;
+
+		case bytecode::flow::JUMP:
+			return x86::flow::JUMP;
+
+		case bytecode::flow::BRANCH:
+			return x86::flow::BRANCH;
+
+		case bytecode::flow::RETURN:
+			return x86::flow::RETURN;
+
+		case bytecode::flow::STOP:
+			return x86::flow::STOP;
+
+		default:
+			return x86::flow::NONE;
+
+	}
+
+}
+
+bool analysis::script_read ( const loader::binary& file, isa cpu, uint64_t address, uint64_t origin, managed_ins& out ) {
+
+	if ( !file.script )
+		return false;
+
+	int32_t index = file.script->function_at ( address );
+
+	if ( index < 0 )
+		return false;
+
+	const loader::script_function& item = file.script->functions [ static_cast < size_t > ( index ) ];
+	bool decoded = false;
+
+	if ( cpu == isa::PYTHON ) {
+
+		bytecode::python_code unit;
+
+		unit.minor = file.script->minor;
+		unit.code = file.data + item.address;
+		unit.size = item.size;
+		unit.constants = &item.constants;
+		unit.names = &item.names;
+		unit.locals = &item.locals;
+		unit.cells = &item.cells;
+		decoded = item.address + item.size <= file.size && bytecode::python_decode ( unit, address - item.address, item.address, out.script );
+
+	} else if ( cpu == isa::LUA )
+		decoded = bytecode::lua_decode ( *file.script, file.data, file.size, index, address, out.script );
+
+	if ( !decoded || !out.script.length )
+		return false;
+
+	out.origin = origin ? origin : item.address;
+	out.length = out.script.length;
+	out.control = script_control ( out.script.control );
+	out.direct = out.script.labeled || ( out.script.target && ( out.script.control == bytecode::flow::JUMP || out.script.control == bytecode::flow::BRANCH ) );
+	out.target = out.script.target;
+
+	return true;
+
+}
+
 void analysis::managed_set_bit ( uint64_t* words, uint64_t index ) {
 
 	words [ index >> 6 ] |= 1ull << ( index & 63 );
@@ -71,7 +143,7 @@ void analysis::managed_set_bit ( uint64_t* words, uint64_t index ) {
 
 const char* analysis::managed_ins::name ( ) const {
 
-	const char* text = cpu == isa::CIL ? il.name : java.name;
+	const char* text = scripted ( ) ? script.name : ( cpu == isa::CIL ? il.name : java.name );
 
 	return text ? text : "(bad)";
 
@@ -83,6 +155,9 @@ bool analysis::managed_read ( const loader::binary& file, isa cpu, const uint8_t
 	out.cpu = cpu;
 	out.address = address;
 	out.origin = origin;
+
+	if ( cpu == isa::PYTHON || cpu == isa::LUA )
+		return script_read ( file, cpu, address, origin, out );
 
 	if ( cpu == isa::CIL ) {
 
@@ -185,6 +260,9 @@ bool analysis::managed_flow ( const database& db, uint64_t address, flow_step& o
 
 bool analysis::managed_nop ( const managed_ins& ins ) {
 
+	if ( ins.scripted ( ) )
+		return ins.script.name && ( base::same_text ( ins.script.name, "NOP" ) || base::same_text ( ins.script.name, "CACHE" ) );
+
 	return ins.cpu == isa::CIL ? ins.il.code == 0x00 : ins.java.code == 0x00;
 
 }
@@ -265,7 +343,7 @@ void analysis::managed_refs ( const loader::binary& file, const managed_ins& ins
 
 	if ( ins.cpu == isa::CIL )
 		cil_refs ( file, ins, out );
-	else
+	else if ( ins.cpu == isa::JVM )
 		jvm_refs ( file, ins, out );
 
 }
@@ -288,7 +366,7 @@ bool analysis::managed_build ( database& db, const loader::binary& source, doubl
 
 	bool java = source.arch == loader::machine::JVM;
 
-	db.cpu = java ? isa::JVM : isa::CIL;
+	db.cpu = java ? isa::JVM : ( source.arch == loader::machine::PYTHON ? isa::PYTHON : ( source.arch == loader::machine::LUA ? isa::LUA : isa::CIL ) );
 	db.arm = false;
 	db.long_mode = source.wide ( );
 	db.threads = 1;
@@ -327,6 +405,12 @@ bool analysis::managed_build ( database& db, const loader::binary& source, doubl
 			int32_t method = source.java->method_at ( item.address - source.base );
 
 			size = method >= 0 ? source.java->methods [ static_cast < size_t > ( method ) ].code_size : 0;
+
+		} else if ( source.script ) {
+
+			int32_t index = source.script->function_at ( item.address );
+
+			size = index >= 0 ? static_cast < uint32_t > ( source.script->functions [ static_cast < size_t > ( index ) ].size ) : 0;
 
 		} else if ( source.dotnet ) {
 

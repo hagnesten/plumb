@@ -9,6 +9,8 @@
 #include "loader/jvm/classfile/classfile.h"
 #include "loader/jvm/names/names.h"
 #include "base/utf8/utf8.h"
+#include "analysis/managed/managed.h"
+#include "loader/script/model/model.h"
 
 void host::listing_emit ( base::list < char >& out, const base::writer& line ) {
 
@@ -383,7 +385,61 @@ bool host::managed_listing ( const loader::binary& file, base::list < char >& ou
 
 	}
 
+	if ( ( file.arch == loader::machine::PYTHON || file.arch == loader::machine::LUA ) && file.script ) {
+
+		for ( int32_t index = 0; index < file.script->functions.count ( ); index++ )
+			listing_script_function ( file, index, out, decoded, bad, bytes );
+
+		return true;
+
+	}
+
 	return false;
+
+}
+
+void host::listing_script_function ( const loader::binary& file, int32_t index, base::list < char >& out, uint64_t& decoded, uint64_t& bad, uint64_t& bytes ) {
+
+	const loader::script_function& item = file.script->functions [ static_cast < size_t > ( index ) ];
+	analysis::isa cpu = file.arch == loader::machine::PYTHON ? analysis::isa::PYTHON : analysis::isa::LUA;
+	base::writer line;
+	uint64_t at = item.address;
+
+	line.add ( L"function " ).add ( item.name.get ( ) ).add ( L" at 0x" ).hex ( item.address ).add ( L", " ).number ( static_cast < int64_t > ( item.size ) ).add ( L" bytes" );
+	listing_emit ( out, line );
+	bytes += item.size;
+
+	while ( at < item.address + item.size ) {
+
+		analysis::managed_ins ins;
+
+		line.clear ( );
+
+		if ( !analysis::script_read ( file, cpu, at, 0, ins ) ) {
+
+			bad++;
+			line.add ( L"  " ).number ( static_cast < int64_t > ( at - item.address ) ).add ( L" ??" );
+			listing_emit ( out, line );
+			at += file.arch == loader::machine::PYTHON ? 2 : 4;
+
+			continue;
+
+		}
+
+		decoded++;
+		line.add ( L"  " ).number ( static_cast < int64_t > ( at - item.address ) );
+		listing_pad ( line, 10 );
+		line.add ( ins.script.name ).add ( L' ' );
+		listing_pad ( line, 46 );
+		line.add ( ins.script.text );
+
+		if ( ins.script.labeled || ( ins.script.target && ins.script.control == bytecode::flow::BRANCH ) )
+			line.add ( L" -> " ).number ( static_cast < int64_t > ( ins.script.target - item.address ) );
+
+		listing_emit ( out, line );
+		at += ins.length;
+
+	}
 
 }
 

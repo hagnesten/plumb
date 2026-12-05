@@ -96,7 +96,7 @@ void analysis::database::clear ( ) {
 
 int32_t analysis::database::map_of ( uint64_t address ) const {
 
-	if ( cpu == isa::JVM ) {
+	if ( cpu == isa::JVM || cpu == isa::PYTHON || cpu == isa::LUA ) {
 
 		int32_t low = 0;
 		int32_t high = maps.count ( ) - 1;
@@ -785,7 +785,7 @@ bool analysis::database::bytecode ( ) const {
 
 bool analysis::database::managed ( ) const {
 
-	return cpu == isa::CIL || cpu == isa::JVM;
+	return cpu == isa::CIL || cpu == isa::JVM || cpu == isa::PYTHON || cpu == isa::LUA;
 
 }
 

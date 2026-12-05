@@ -221,11 +221,11 @@ void ui::managed_label_text ( base::writer& out, uint64_t offset, bool cil ) {
 
 void ui::format_managed ( const analysis::managed_ins& ins, token_line& line, const app* owner ) {
 
-	wchar_t text [ 32 ];
+	wchar_t text [ 48 ];
 	const char* name = ins.name ( );
 	int32_t length = 0;
 
-	while ( name [ length ] && length < 31 ) {
+	while ( name [ length ] && length < 47 ) {
 
 		text [ length ] = static_cast < wchar_t > ( name [ length ] );
 		length++;
@@ -235,12 +235,32 @@ void ui::format_managed ( const analysis::managed_ins& ins, token_line& line, co
 	text [ length ] = 0;
 	line.put ( text, length, x86::token::MNEMONIC, 0 );
 
-	bool operands = ins.cpu == analysis::isa::CIL ? ins.il.kind != cil::operand::NONE : ins.java.kind != jvm::operand::NONE;
+	bool operands = ins.scripted ( ) ? ins.script.has_operand : ( ins.cpu == analysis::isa::CIL ? ins.il.kind != cil::operand::NONE : ins.java.kind != jvm::operand::NONE );
 
 	if ( !operands )
 		return;
 
 	line.put ( L" ", 1, x86::token::TEXT, 0 );
+
+	if ( ins.scripted ( ) ) {
+
+		if ( ins.script.labeled ) {
+
+			if ( ins.script.text [ 0 ] ) {
+
+				managed_put_text ( line, ins.script.text, x86::token::NUMBER, 0 );
+				line.put ( L" ", 1, x86::token::TEXT, 0 );
+
+			}
+
+			managed_put_label ( line, owner, ins.script.target );
+
+		} else
+			managed_put_text ( line, ins.script.text, x86::token::NUMBER, 0 );
+
+		return;
+
+	}
 
 	if ( ins.cpu == analysis::isa::CIL )
 		managed_cil_operand ( ins, line, owner );

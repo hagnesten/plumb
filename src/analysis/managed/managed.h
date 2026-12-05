@@ -3,6 +3,7 @@
 #include "analysis/discovery/discovery.h"
 #include "cil/instruction/instruction.h"
 #include "jvm/instruction/instruction.h"
+#include "bytecode/instruction/instruction.h"
 
 namespace analysis {
 
@@ -17,6 +18,13 @@ namespace analysis {
 		uint64_t target = 0;
 		cil::instruction il;
 		jvm::instruction java;
+		bytecode::instruction script;
+
+		bool scripted ( ) const {
+
+			return cpu == isa::PYTHON || cpu == isa::LUA;
+
+		}
 
 		uint64_t next ( ) const {
 
@@ -38,6 +46,10 @@ namespace analysis {
 	x86::flow cil_control ( cil::flow value );
 
 	x86::flow jvm_control ( jvm::flow value );
+
+	x86::flow script_control ( bytecode::flow value );
+
+	bool script_read ( const loader::binary& file, isa cpu, uint64_t address, uint64_t origin, managed_ins& out );
 
 	void managed_set_bit ( uint64_t* words, uint64_t index );
 
