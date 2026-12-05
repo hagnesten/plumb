@@ -268,13 +268,17 @@ All three languages have access to functions, names, comments, prototypes, instr
 - **Python** (`.py`): Plumb's own implementation with `import plumb`.
 - **IDC** (`.idc`): IDA scripts run unmodified.
 
-Each language compiles to x86-64 machine code and falls back to its interpreter for anything the JIT does not cover, with identical output either way. Settings > Scripts turns the JIT off, `--no-jit` does the same on the command line, and File > Run script file without the JIT (Alt+Shift+F7) runs one script interpreted. A five-million-step integer loop, Debug build:
+Each language compiles to x86-64 machine code and falls back to its interpreter for anything the JIT does not cover: a single statement such as a Plumb Script `switch` or an IDC `try`, a whole function such as a Python generator, or the whole script when it cannot be compiled at all (ARM64 builds). Output is identical either way; the self-test runs every script case in both modes and checks that the fallback cases still compile the code around them. Settings > Scripts turns the JIT off, `--no-jit` does the same on the command line for the window, the MCP server and headless `--psc` runs, and File > Run script file without the JIT (Alt+Shift+F7) runs one script interpreted. Best of five runs, Debug build:
 
-| Language | JIT | Interpreted |
+| Script | JIT | Interpreted |
 | --- | --- | --- |
-| Plumb Script | 19 ms | 463 ms |
-| IDC | 11 ms | 673 ms |
-| Python | 63 ms | 323 ms |
+| Plumb Script, 5M-step integer loop | 16 ms | 288 ms |
+| Plumb Script, `fib(25)` | 6 ms | 20 ms |
+| Plumb Script, `switch` in a 1M-step loop | 77 ms | 134 ms |
+| IDC, 5M-step integer loop | 10 ms | 588 ms |
+| IDC, `fib(25)` | 30 ms | 36 ms |
+| Python, 5M-step integer loop | 42 ms | 182 ms |
+| Python, `fib(25)` | 26 ms | 41 ms |
 
 ![The same script in each language, run with the JIT and interpreted](docs/media/scripting_modes.png)
 
