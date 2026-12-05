@@ -38,6 +38,14 @@ const script::script_case script::clike_cases [ clike_case_count ] = {
 	  L"let total = 0;\nfunction add(a, b) { return a + b; }\nfor (let i = 0; i < 4; i++)\n    total = add(total, i);\nconst limit = 7;\nif (total === 6 && total !== limit)\n    console.log(\"six\", total);\n",
 	  L"six 6\n" },
 
+	{ L"switch inside compiled loops keeps break, continue and return",
+	  L"int pick(int v) {\n    for (int i = 0; ; i++) {\n        switch (v) {\n            case 0: return 100 + i;\n            case 1: v = 0; continue;\n            default: v = 1; break;\n        }\n        v = 1;\n    }\n}\nint main() {\n    int total = 0;\n    for (int i = 0; i < 6; i++) {\n        switch (i) {\n            case 2: continue;\n            case 4: total += 1000; break;\n            default: total += i;\n        }\n        total += 10;\n    }\n    printf(\"%d %d %d %d\\n\", pick(0), pick(1), pick(5), total);\n}\n",
+	  L"100 101 102 1059\n" },
+
+	{ L"return from a top-level switch stops the script",
+	  L"var n = 3;\nswitch (n) {\n    case 3: print(\"three\"); return;\n}\nprint(\"not reached\");\n",
+	  L"three\n" },
+
 };
 
 bool script::capture_host::call ( engine& owner, const wchar_t* name, const value* args, int32_t count, value& result ) {
@@ -61,7 +69,7 @@ bool script::capture_host::read_file ( const wchar_t* path, const wchar_t* from,
 
 }
 
-bool script::run_case ( const wchar_t* source, bool jit, base::list < wchar_t >& output, base::writer& problem, bool echo ) {
+bool script::run_case ( const wchar_t* source, bool jit, base::list < wchar_t >& output, base::writer& problem, bool echo, bool* compiled ) {
 
 	engine* machine = new engine ( );
 	capture_host sink;
@@ -73,6 +81,9 @@ bool script::run_case ( const wchar_t* source, bool jit, base::list < wchar_t >&
 
 	if ( !ok )
 		problem.add ( L"line " ).number ( machine->error.line ).add ( L": " ).add ( machine->error.message );
+
+	if ( compiled )
+		*compiled = machine->jit_used;
 
 	output = base::move ( sink.output );
 	output.push ( 0 );
@@ -94,7 +105,21 @@ int32_t script::self_test ( wchar_t* report, int32_t room ) {
 
 			base::list < wchar_t > output;
 			base::writer problem;
-			bool ok = run_case ( item.source, pass == 1, output, problem );
+			bool compiled = false;
+			bool ok = run_case ( item.source, pass == 1, output, problem, false, &compiled );
+
+#if defined ( _M_X64 ) || defined ( __x86_64__ )
+
+			if ( compiled != ( pass == 1 ) ) {
+
+				failed++;
+				notes.add ( L"psc fail " ).add ( item.name ).add ( pass ? L" (jit): fell back to the interpreter\n" : L" (interpreter): compiled\n" );
+
+				continue;
+
+			}
+
+#endif
 
 			if ( ok && base::same_text ( output.data ( ), item.expected ) ) {
 

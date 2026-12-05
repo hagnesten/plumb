@@ -48,6 +48,8 @@ host::launch_options host::read_options ( ) {
 			software_only = true;
 		else if ( base::same_text ( item, L"--mcp" ) )
 			options.serve = true;
+		else if ( base::same_text ( item, L"--no-jit" ) )
+			options.no_jit = true;
 		else if ( item [ 0 ] != L'-' )
 			options.open_path = item;
 
@@ -72,6 +74,7 @@ int32_t host::serve_mcp ( launch_options& options ) {
 	ui::app* server = new ui::app ( );
 
 	server->setup ( nullptr, nullptr );
+	server->script_no_jit = options.no_jit;
 
 	if ( options.open_path )
 		server->open_file ( options.open_path );
@@ -117,6 +120,7 @@ bool host::start_window ( launch_options& options ) {
 	start_frame_timer ( );
 	measure_refresh ( );
 	sync_size ( );
+	program->script_no_jit = options.no_jit;
 
 	if ( options.open_path )
 		program->open_file ( options.open_path );

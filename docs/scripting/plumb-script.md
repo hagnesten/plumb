@@ -111,7 +111,8 @@ Scripts are compiled to x86-64 machine code by Plumb's own JIT when they start.
 - Variables are resolved to fixed slots when the script loads, so compiled code reads and writes them directly.
 - Arithmetic, comparisons, `++`, compound assignment and control flow run inline on numbers. Text, lists and errors call the same routines the interpreter uses, so results are identical in both modes.
 - A ten-million-iteration loop takes about 30 ms, and `fib(27)` about 14 ms.
-- Scripts that use `switch` run in the interpreter. So do ARM64 builds, and any script the JIT cannot compile.
+- A `switch` statement runs in the interpreter and the code around it stays compiled; `break`, `continue` and `return` inside it reach the compiled loop or function as usual.
+- ARM64 builds, and any script the JIT cannot compile, run entirely in the interpreter.
 
 ## Errors
 

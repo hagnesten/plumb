@@ -228,7 +228,6 @@ namespace script {
 		base::list < int32_t > macro_first;
 		base::list < int32_t > macro_count;
 		base::list < token > macro_tokens;
-		bool has_switch = false;
 		int32_t switches = 0;
 
 		bool compile ( );

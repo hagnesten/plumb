@@ -389,6 +389,29 @@ const idc::test_case idc::test_cases [ ] = {
 		L"static main() { auto i = 0; while (1) { i = i + 1; } }\n",
 		L"error 1,29: The script ran past its step limit.\n", 5000 },
 
+	{ L"native_fallback_in_loops",
+		L"static find(n) {\n"
+		L"  auto i; auto e;\n"
+		L"  for (i = 0; i < 10; i++) {\n"
+		L"    try {\n"
+		L"      if (i == 1) continue;\n"
+		L"      if (i == n) return i * 10;\n"
+		L"      if (i == 4) throw i;\n"
+		L"    } catch (e) { msg(\"caught %d \", e); break; }\n"
+		L"  }\n"
+		L"  return -1;\n"
+		L"}\n"
+		L"static main() {\n"
+		L"  auto i; auto e; auto total = 0;\n"
+		L"  msg(\"%d %d %d\\n\", find(3), find(7), find(1));\n"
+		L"  for (i = 0; i < 5; i++) {\n"
+		L"    try { if (i == 2) continue; total = total + i; } catch (e) { }\n"
+		L"    total = total + 100;\n"
+		L"  }\n"
+		L"  msg(\"%d\\n\", total);\n"
+		L"}\n",
+		L"caught 4 caught 4 30 -1 -1\n408\n", 0 },
+
 };
 
 const int32_t idc::test_case_count = sizeof ( idc::test_cases ) / sizeof ( idc::test_cases [ 0 ] );
@@ -399,7 +422,7 @@ void idc::test_host::print ( const wchar_t* text, int32_t length ) {
 
 }
 
-void idc::run_case ( const test_case& item, base::list < wchar_t >& output, bool jit ) {
+void idc::run_case ( const test_case& item, base::list < wchar_t >& output, bool jit, int32_t* compiled ) {
 
 	engine* machine = new engine ( );
 	test_host terminal;
@@ -412,6 +435,15 @@ void idc::run_case ( const test_case& item, base::list < wchar_t >& output, bool
 	bool ok = machine->load ( item.source, L"test.idc", terminal ) && machine->run ( terminal );
 
 	output = terminal.output;
+
+	if ( compiled ) {
+
+		*compiled = 0;
+
+		for ( native_entry entry : machine->natives )
+			*compiled += entry ? 1 : 0;
+
+	}
 
 	if ( !ok ) {
 
@@ -466,9 +498,39 @@ int32_t idc::self_test ( wchar_t* report, int32_t room ) {
 
 	}
 
+	for ( int32_t pass = 0; pass < 2; pass++ ) {
+
+		base::list < wchar_t > output;
+		int32_t compiled = -1;
+		int32_t wanted = 0;
+
+#if defined ( _M_X64 ) || defined ( __x86_64__ )
+
+		wanted = pass * 2;
+
+#endif
+
+		run_case ( test_cases [ test_case_count - 1 ], output, pass == 1, &compiled );
+
+		if ( compiled == wanted ) {
+
+			passed++;
+
+			continue;
+
+		}
+
+		append ( text, L"idc test native_fallback_in_loops compiled " );
+		append_signed ( text, compiled );
+		append ( text, L" functions, wanted " );
+		append_signed ( text, wanted );
+		append ( text, L"\n" );
+
+	}
+
 	append_signed ( text, passed );
 	text.push ( L'/' );
-	append_signed ( text, test_case_count * 2 );
+	append_signed ( text, test_case_count * 2 + 2 );
 	append ( text, L" idc tests passed, interpreted and jit\n" );
 
 	int32_t used = base::text_length ( report );
@@ -478,6 +540,6 @@ int32_t idc::self_test ( wchar_t* report, int32_t room ) {
 
 	report [ used ] = 0;
 
-	return test_case_count * 2 - passed;
+	return test_case_count * 2 + 2 - passed;
 
 }

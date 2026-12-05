@@ -35,6 +35,18 @@ int32_t script::jit_bridge::execute ( engine* owner, int32_t index ) {
 
 }
 
+int32_t script::jit_bridge::statement ( engine* owner, int32_t index, int32_t looping ) {
+
+	owner->loops += looping;
+
+	int32_t result = static_cast < int32_t > ( owner->execute ( index ) );
+
+	owner->loops -= looping;
+
+	return result;
+
+}
+
 void script::jit_bridge::binary ( engine* owner, int32_t index, jit_temp* left, jit_temp* right ) {
 
 	const node& at = owner->nodes [ static_cast < size_t > ( index ) ];
@@ -538,6 +550,33 @@ void script::compiler::fallback ( int32_t index ) {
 	after_call ( );
 	load_temp ( out );
 	depth--;
+
+}
+
+void script::compiler::interpret ( int32_t index ) {
+
+	int32_t next = label ( );
+
+	direct ( 0x89, R12, RCX, true );
+	move_immediate ( RDX, static_cast < uint32_t > ( index ) );
+	move_immediate ( R8, loops.empty ( ) ? 0 : 1 );
+	call_helper ( reinterpret_cast < const void* > ( &jit_bridge::statement ) );
+	after_call ( );
+	compare_immediate32 ( *this, RAX, static_cast < int8_t > ( flow_next ) );
+	jump ( EQUAL, next );
+	compare_immediate32 ( *this, RAX, static_cast < int8_t > ( flow_return ) );
+	jump ( EQUAL, bail );
+
+	if ( !loops.empty ( ) ) {
+
+		compare_immediate32 ( *this, RAX, static_cast < int8_t > ( flow_break ) );
+		jump ( EQUAL, loops.back ( ).exit );
+		compare_immediate32 ( *this, RAX, static_cast < int8_t > ( flow_continue ) );
+		jump ( EQUAL, loops.back ( ).again );
+
+	}
+
+	bind ( next );
 
 }
 
@@ -1056,6 +1095,7 @@ void script::compiler::statement ( int32_t index ) {
 			return;
 
 		default:
+			interpret ( index );
 			return;
 
 	}
@@ -1142,9 +1182,6 @@ bool script::engine::compile ( ) {
 #if defined ( _M_X64 ) || defined ( __x86_64__ )
 
 	release_jit ( );
-
-	if ( has_switch )
-		return false;
 
 	compiler* builder = new compiler ( *this );
 	base::list < int32_t > starts;

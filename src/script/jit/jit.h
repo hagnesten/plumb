@@ -44,6 +44,8 @@ namespace script {
 
 		static int32_t PLUMB_JIT_ABI execute ( engine* owner, int32_t index );
 
+		static int32_t PLUMB_JIT_ABI statement ( engine* owner, int32_t index, int32_t looping );
+
 		static void PLUMB_JIT_ABI binary ( engine* owner, int32_t index, jit_temp* left, jit_temp* right );
 
 		static void PLUMB_JIT_ABI compound ( engine* owner, int32_t index, value* slot, jit_temp* right );
@@ -100,6 +102,8 @@ namespace script {
 		void call ( int32_t index );
 
 		void fallback ( int32_t index );
+
+		void interpret ( int32_t index );
 
 		void truthy ( );
 
@@ -193,6 +197,10 @@ namespace script {
 	constexpr int32_t value_ref = static_cast < int32_t > ( __builtin_offsetof ( value, ref ) );
 
 	constexpr int32_t flow_next = 0;
+
+	constexpr int32_t flow_break = 1;
+
+	constexpr int32_t flow_continue = 2;
 
 	constexpr int32_t flow_return = 3;
 

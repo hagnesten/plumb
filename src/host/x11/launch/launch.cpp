@@ -72,6 +72,8 @@ host::launch_options host::read_options ( ) {
 
 		if ( base::same_text ( item, L"--mcp" ) )
 			options.serve = true;
+		else if ( base::same_text ( item, L"--no-jit" ) )
+			options.no_jit = true;
 		else if ( item [ 0 ] != L'-' )
 			options.open_path = item;
 
@@ -93,6 +95,7 @@ int32_t host::serve_mcp ( launch_options& options ) {
 	ui::app* server = new ui::app ( );
 
 	server->setup ( nullptr, nullptr );
+	server->script_no_jit = options.no_jit;
 
 	if ( options.open_path )
 		server->open_file ( options.open_path );
@@ -155,6 +158,7 @@ bool host::start_window ( launch_options& options ) {
 	program->resize ( width, height, 1.0f );
 	platform::clipboard_link.claim = &claim_clipboard_text;
 	platform::clipboard_link.fetch = &fetch_clipboard_text;
+	program->script_no_jit = options.no_jit;
 
 	if ( options.open_path )
 		program->open_file ( options.open_path );

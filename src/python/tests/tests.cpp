@@ -2355,6 +2355,31 @@ int32_t python::run_suite ( mode which, base::list < wchar_t >& text ) {
 
 	}
 
+	{
+
+		test_host machine;
+		interpreter engine;
+		const wchar_t* wanted = L"([-4, -10, 'z', 10], [0, 1, 4], 5)\n";
+
+		total++;
+		engine.select_mode ( which );
+
+		bool ok = engine.load ( L"def mixed(n):\n    out = []\n    for i in range(n):\n        try:\n            if i == 1:\n                continue\n            if i == 5:\n                break\n            out.append(10 // (i - 3))\n        except ZeroDivisionError:\n            out.append('z')\n    sq = [x * x for x in range(3)]\n    def inner(k):\n        return k + len(out)\n    return out, sq, inner(1)\nprint(mixed(8))\n" ) && engine.run ( machine );
+		bool same = ok && machine.output.count ( ) == base::text_length ( wanted ) && base::starts_with ( machine.output.data ( ), machine.output.count ( ), wanted );
+
+#if defined ( __x86_64__ ) || defined ( _M_X64 )
+
+		same = same && ( engine.code.functions [ 0 ].compiled != nullptr ) == ( which != mode::INTERPRET );
+
+#endif
+
+		if ( same )
+			passed++;
+		else
+			failure ( L"construct_fallback", machine.output, L"([-4, -10, 'z', 10], [0, 1, 4], 5)\n (mixed compiled, try and nested def handed to the interpreter)\n" );
+
+	}
+
 	append_text ( text, mode_name ( which ) );
 	append_text ( text, L": " );
 	append_integer ( text, passed );
