@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="assets">
@@ -1128,6 +1128,72 @@
     </Filter>
     <Filter Include="src\ui\tools\editing\itemtests">
       <UniqueIdentifier>{F3B82C17-5E4A-4D90-B6C3-08A1E7D4F259}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire">
+      <UniqueIdentifier>{F96D5804-0EC2-4FF2-AFF6-383D2E03EC73}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\capture">
+      <UniqueIdentifier>{CE9D41BA-9967-4138-8B44-932EBE625389}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\capture\diff">
+      <UniqueIdentifier>{457218DB-3C85-4BB8-AF83-521E5AE2AFED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\capture\model">
+      <UniqueIdentifier>{739626CA-5700-4DDF-9C7B-5600A33780E7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\capture\store">
+      <UniqueIdentifier>{9BA01A3B-F2BD-441A-8262-CE1171652D9D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\decode">
+      <UniqueIdentifier>{F72CD842-4C21-4700-BB6F-C2442EA2CC8F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\decode\bson">
+      <UniqueIdentifier>{B9FD560A-AF49-48A5-AA97-F7DCD2764F3D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\decode\cbor">
+      <UniqueIdentifier>{4E6CB5BB-972D-411C-ABC6-04F7A58309B8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\decode\framing">
+      <UniqueIdentifier>{C099B437-7BE6-45FD-9F75-02A0638BB53E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\decode\guess">
+      <UniqueIdentifier>{4A5EDE90-FD5E-4CA7-B042-5A2BB009A33B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\decode\http">
+      <UniqueIdentifier>{C2F82364-5873-4A3E-AB9C-3394148E723F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\decode\json">
+      <UniqueIdentifier>{9FA92C0B-780A-47CA-8D05-4B3445C7CA19}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\decode\msgpack">
+      <UniqueIdentifier>{B1E4AE7C-5E50-4658-8F29-45E4B84EB2BD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\decode\protobuf">
+      <UniqueIdentifier>{9300980D-FDE9-48D2-8BED-0A76374D7303}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\decode\reader">
+      <UniqueIdentifier>{AC0D87FF-D2AE-472F-BE0B-80EEB1721F9E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\decode\tree">
+      <UniqueIdentifier>{87B561E9-5FDA-49AB-BB94-BB11CD92409F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\decode\websocket">
+      <UniqueIdentifier>{5C9834D7-8FDC-4109-8157-DC107E322B4A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\schema">
+      <UniqueIdentifier>{28320AA8-E305-4ACE-AE49-012DA8004CCA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\schema\descriptors">
+      <UniqueIdentifier>{2CF9126B-D42B-4B2A-A955-D90576B14F0C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\schema\model">
+      <UniqueIdentifier>{CB6EBE82-1BE9-4E93-90A2-3577C476350D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\schema\printer">
+      <UniqueIdentifier>{14DD2C5C-5511-45A6-972C-A1C5DF6E1231}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\tests">
+      <UniqueIdentifier>{0FB47E14-CAAD-4358-A1C3-DCD687B04319}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ui\core\statustests">
       <UniqueIdentifier>{9C1D5E38-2A7B-4F04-8E6D-B3A9F17C2E60}</UniqueIdentifier>
@@ -3384,6 +3450,60 @@
     <ClCompile Include="src\ui\tools\editing\itemtests\itemtests.cpp">
       <Filter>src\ui\tools\editing\itemtests</Filter>
     </ClCompile>
+    <ClCompile Include="src\wire\decode\tree\tree.cpp">
+      <Filter>src\wire\decode\tree</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\decode\reader\reader.cpp">
+      <Filter>src\wire\decode\reader</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\decode\protobuf\protobuf.cpp">
+      <Filter>src\wire\decode\protobuf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\decode\msgpack\msgpack.cpp">
+      <Filter>src\wire\decode\msgpack</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\decode\cbor\cbor.cpp">
+      <Filter>src\wire\decode\cbor</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\decode\bson\bson.cpp">
+      <Filter>src\wire\decode\bson</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\decode\json\json.cpp">
+      <Filter>src\wire\decode\json</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\decode\http\http.cpp">
+      <Filter>src\wire\decode\http</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\decode\websocket\websocket.cpp">
+      <Filter>src\wire\decode\websocket</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\decode\framing\framing.cpp">
+      <Filter>src\wire\decode\framing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\decode\guess\guess.cpp">
+      <Filter>src\wire\decode\guess</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\schema\model\model.cpp">
+      <Filter>src\wire\schema\model</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\schema\descriptors\descriptors.cpp">
+      <Filter>src\wire\schema\descriptors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\schema\printer\printer.cpp">
+      <Filter>src\wire\schema\printer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\capture\model\model.cpp">
+      <Filter>src\wire\capture\model</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\capture\diff\diff.cpp">
+      <Filter>src\wire\capture\diff</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\capture\store\store.cpp">
+      <Filter>src\wire\capture\store</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\tests\tests.cpp">
+      <Filter>src\wire\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\core\statustests\statustests.cpp">
       <Filter>src\ui\core\statustests</Filter>
     </ClCompile>
@@ -5461,6 +5581,60 @@
     </ClInclude>
     <ClInclude Include="src\ui\tools\editing\itemtests\itemtests.h">
       <Filter>src\ui\tools\editing\itemtests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\decode\tree\tree.h">
+      <Filter>src\wire\decode\tree</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\decode\reader\reader.h">
+      <Filter>src\wire\decode\reader</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\decode\protobuf\protobuf.h">
+      <Filter>src\wire\decode\protobuf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\decode\msgpack\msgpack.h">
+      <Filter>src\wire\decode\msgpack</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\decode\cbor\cbor.h">
+      <Filter>src\wire\decode\cbor</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\decode\bson\bson.h">
+      <Filter>src\wire\decode\bson</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\decode\json\json.h">
+      <Filter>src\wire\decode\json</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\decode\http\http.h">
+      <Filter>src\wire\decode\http</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\decode\websocket\websocket.h">
+      <Filter>src\wire\decode\websocket</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\decode\framing\framing.h">
+      <Filter>src\wire\decode\framing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\decode\guess\guess.h">
+      <Filter>src\wire\decode\guess</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\schema\model\model.h">
+      <Filter>src\wire\schema\model</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\schema\descriptors\descriptors.h">
+      <Filter>src\wire\schema\descriptors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\schema\printer\printer.h">
+      <Filter>src\wire\schema\printer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\capture\model\model.h">
+      <Filter>src\wire\capture\model</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\capture\diff\diff.h">
+      <Filter>src\wire\capture\diff</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\capture\store\store.h">
+      <Filter>src\wire\capture\store</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\tests\tests.h">
+      <Filter>src\wire\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\core\statustests\statustests.h">
       <Filter>src\ui\core\statustests</Filter>

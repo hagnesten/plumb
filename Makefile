@@ -25,6 +25,24 @@ SOURCES = \
 	src/gauge/objects/objects.cpp \
 	src/ui/tools/editing/itemtests/itemtests.cpp \
 	src/ui/core/statustests/statustests.cpp \
+	src/wire/decode/tree/tree.cpp \
+	src/wire/decode/reader/reader.cpp \
+	src/wire/decode/protobuf/protobuf.cpp \
+	src/wire/decode/msgpack/msgpack.cpp \
+	src/wire/decode/cbor/cbor.cpp \
+	src/wire/decode/bson/bson.cpp \
+	src/wire/decode/json/json.cpp \
+	src/wire/decode/http/http.cpp \
+	src/wire/decode/websocket/websocket.cpp \
+	src/wire/decode/framing/framing.cpp \
+	src/wire/decode/guess/guess.cpp \
+	src/wire/schema/model/model.cpp \
+	src/wire/schema/descriptors/descriptors.cpp \
+	src/wire/schema/printer/printer.cpp \
+	src/wire/capture/model/model.cpp \
+	src/wire/capture/diff/diff.cpp \
+	src/wire/capture/store/store.cpp \
+	src/wire/tests/tests.cpp \
 	src/analysis/classes/itanium/itanium.cpp \
 	src/analysis/classes/vtables/vtables.cpp \
 	src/analysis/classes/tests/tests.cpp \
