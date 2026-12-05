@@ -419,6 +419,11 @@ SOURCES = \
 	src/decompiler/lift/riscv/machine/riscv_machine.cpp \
 	src/decompiler/lift/riscv/lifter/riscv_lifter.cpp \
 	src/decompiler/lift/riscv/tests/riscv_tests.cpp \
+	src/decompiler/lift/mips/effects/mips_effects.cpp \
+	src/decompiler/lift/mips/callees/mips_callees.cpp \
+	src/decompiler/lift/mips/machine/mips_machine.cpp \
+	src/decompiler/lift/mips/lifter/mips_lifter.cpp \
+	src/decompiler/lift/mips/tests/mips_tests.cpp \
 	src/decompiler/lift/arm32/effects/arm32_effects.cpp \
 	src/decompiler/lift/arm32/callees/arm32_callees.cpp \
 	src/decompiler/lift/arm32/machine/arm32_machine.cpp \

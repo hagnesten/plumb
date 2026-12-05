@@ -8,7 +8,7 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 
 | Area | Coverage |
 | --- | --- |
-| Decompilation to C | x86, x64, ARM64, ARM32/Thumb-2, RISC-V 32/64, PowerPC 32/64, 16-bit x86, WebAssembly |
+| Decompilation to C | x86, x64, ARM64, ARM32/Thumb-2, RISC-V 32/64, MIPS 32/64, PowerPC 32/64, 16-bit x86, WebAssembly |
 | Decompilation to C# | .NET assemblies (Manifold) |
 | Decompilation to Java | `.class`, `.jar`, DEX |
 | Disassembly | x86/x64 including AVX-512, AMX and APX; ARM64; ARM/Thumb-2; RISC-V; MIPS; PowerPC; 8051; AVR; 6502/65C02/65816; Z80; SM83; MSP430; eBPF; 68k; SuperH; SPARC; Xtensa; LoongArch; s390x; ARCv2; Hexagon with HVX and duplex packets; TriCore 1.6.2; Nios II; PIC16; V850; M32R; CIL, JVM, Dalvik, WebAssembly, Python `.pyc` and Lua/LuaJIT bytecode |
@@ -60,7 +60,7 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 | PowerPC 32/64 | native | | yes | SysV, ELFv1, ELFv2 | yes |
 | ARM32/Thumb-2 | native | | yes | AAPCS, hard and soft float | yes |
 | RISC-V 32/64 | native | | yes | LP64D, ILP32D | yes |
-| MIPS | native | | yes | system calls only | |
+| MIPS 32/64 | native | | yes | o32, n32, n64 | yes |
 | 8051, AVR, 6502/65C02/65816, Z80, SM83, MSP430, eBPF | table | yes | yes | yes | |
 | 68000/68020, SuperH, SPARC V8/V9, Xtensa, LoongArch, s390x | table | yes | yes | yes | |
 | ARCv2, Hexagon, TriCore, Nios II, PIC16, V850, M32R | table | yes | yes | yes | |
@@ -117,6 +117,10 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 - RISC-V RV32 and RV64 through the same pipeline: the lifter works from the expanded 32-bit encodings, so compressed instructions need no separate handling; word operations, `auipc` pairs, F and D floating point, and `ecall` named from the Linux system call table. Objects get their RISC-V relocations applied, including `auipc`/`jalr` call pairs and compressed branches.
 
 ![RISC-V 64 function from glibc decompiled to C](docs/media/riscv.png)
+
+- MIPS32 and MIPS64 (o32, n32, n64) through the same pipeline: delay slots run in the right order around branches, calls and returns; `$gp`-relative GOT loads resolve calls to their names, including GOT pointers spilled to the stack or kept in saved registers; `hi`/`lo`, FPU compares and `syscall` are named. System calls on ARM, MIPS, PowerPC and RISC-V share the Linux tables used by the analysis.
+
+![MIPS32 big-endian function from glibc decompiled to C](docs/media/mips.png)
 - Structured control flow (`if`/`else`, `while`, `do`/`while`, `switch`), with `goto` only where required.
 - Interactive renaming, retyping and prototype editing; structure creation from pointer usage.
 - **C#** for .NET: exception handling, loops, `switch`, `foreach`, `using`, `lock`, lambdas, `async`/`await`, iterators, properties, events and full types. All 25,315 methods of mscorlib decompile.

@@ -1738,6 +1738,24 @@
     <Filter Include="src\decompiler\lift\riscv\tests">
       <UniqueIdentifier>{AA047526-D427-4279-933D-C0F277D6367A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\decompiler\lift\mips">
+      <UniqueIdentifier>{547F9C33-7899-40B0-B04F-33085C055084}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\mips\effects">
+      <UniqueIdentifier>{B3F9BADA-9E9C-401A-9D7D-6E1EA2EACE80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\mips\callees">
+      <UniqueIdentifier>{E83391E4-DFB7-4063-9326-A0B3EB06B57B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\mips\machine">
+      <UniqueIdentifier>{9E57E268-A935-489A-9D0E-681BC4146B6C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\mips\lifter">
+      <UniqueIdentifier>{A19E4D6C-FB4C-4139-A793-FF150C1CEFE2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\mips\tests">
+      <UniqueIdentifier>{534ECDFC-58FF-4579-BF87-4A842892789B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler\lift\ppc\lifter">
       <UniqueIdentifier>{18BB2155-B51E-442B-852C-7366808BB8EA}</UniqueIdentifier>
     </Filter>
@@ -4392,6 +4410,21 @@
     <ClCompile Include="src\decompiler\lift\riscv\tests\riscv_tests.cpp">
       <Filter>src\decompiler\lift\riscv\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\decompiler\lift\mips\effects\mips_effects.cpp">
+      <Filter>src\decompiler\lift\mips\effects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\mips\callees\mips_callees.cpp">
+      <Filter>src\decompiler\lift\mips\callees</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\mips\machine\mips_machine.cpp">
+      <Filter>src\decompiler\lift\mips\machine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\mips\lifter\mips_lifter.cpp">
+      <Filter>src\decompiler\lift\mips\lifter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\mips\tests\mips_tests.cpp">
+      <Filter>src\decompiler\lift\mips\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\lift\arm32\effects\arm32_effects.cpp">
       <Filter>src\decompiler\lift\arm32\effects</Filter>
     </ClCompile>
@@ -6844,6 +6877,21 @@
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\riscv\tests\riscv_tests.h">
       <Filter>src\decompiler\lift\riscv\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\mips\effects\mips_effects.h">
+      <Filter>src\decompiler\lift\mips\effects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\mips\callees\mips_callees.h">
+      <Filter>src\decompiler\lift\mips\callees</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\mips\machine\mips_machine.h">
+      <Filter>src\decompiler\lift\mips\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\mips\lifter\mips_lifter.h">
+      <Filter>src\decompiler\lift\mips\lifter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\mips\tests\mips_tests.h">
+      <Filter>src\decompiler\lift\mips\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\arm32\effects\arm32_effects.h">
       <Filter>src\decompiler\lift\arm32\effects</Filter>

@@ -213,6 +213,9 @@ namespace decompiler {
 		bool ppc = false;
 		bool arm32 = false;
 		bool riscv = false;
+		bool mips = false;
+		bool mips_wide = false;
+		uint64_t pinned [ 32 ] = { };
 		uint8_t ppc_abi = 0;
 		uint64_t function = 0;
 		base::list < expr > exprs;
@@ -413,6 +416,8 @@ namespace decompiler {
 		bool lift_arm32 ( );
 
 		bool lift_riscv ( );
+
+		bool lift_mips ( );
 
 		bool sixteen = false;
 		bool far_function = false;

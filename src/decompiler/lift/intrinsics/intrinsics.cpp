@@ -17,7 +17,7 @@ const wchar_t* const decompiler::intrinsics [ ] = {
 	L"_mm_xor_ps", L"_mm_xor_pd", L"_mm_xor_si128", L"_mm_and_ps", L"_mm_and_pd", L"_mm_or_ps", L"_mm_or_pd",
 	L"__clz", L"__cls", L"__rbit", L"_byteswap_ulong", L"_byteswap_uint64", L"__rev16", L"__rev32", L"abs", L"llabs", L"fabs", L"fabsf",
 	L"floor", L"floorf", L"ceil", L"ceilf", L"trunc", L"truncf", L"round", L"roundf", L"rint", L"rintf", L"nearbyint", L"nearbyintf",
-	L"_ReadStatusReg", L"_WriteStatusReg", L"__brk", L"__ldxr", L"__ldaxr", L"__stxr", L"__stlxr", L"__ldrex", L"__strex", L"__ldrexd", L"__strexd"
+	L"_ReadStatusReg", L"_WriteStatusReg", L"__brk", L"__ldxr", L"__ldaxr", L"__stxr", L"__stlxr", L"__ldrex", L"__strex", L"__ldrexd", L"__strexd", L"__builtin_thread_pointer"
 };
 
 const wchar_t* const decompiler::compare_names [ 32 ] = {
@@ -104,6 +104,9 @@ const wchar_t* decompiler::intrinsic_name ( int32_t id ) {
 
 	if ( id >= arm64_syscall_base && id < arm64_syscall_base + syscall_limit )
 		return arm64_syscall_name ( id );
+
+	if ( id >= table_syscall_base && id < table_syscall_base + table_syscall_span * table_syscall_tables )
+		return table_syscall_name ( id );
 
 	if ( id >= arm64_vector_base && id < arm64_vector_base + 128 * arm64_vector_slots )
 		return arm64_vector_name ( id );

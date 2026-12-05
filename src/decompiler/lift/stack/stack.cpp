@@ -369,6 +369,28 @@ int32_t decompiler::builder::stack_var ( int64_t offset, uint8_t size ) {
 
 	}
 
+	if ( mips ) {
+
+		variable& item = vars.emplace ( );
+		int64_t unit = mips_wide ? 8 : 4;
+		int64_t first = mips_wide ? 0 : 16;
+
+		item.kind = var_kind::STACK;
+		item.offset = offset;
+		item.size = size;
+
+		if ( offset >= first && ( offset % unit ) == 0 ) {
+
+			item.kind = var_kind::PARAMETER;
+			item.position = mips_wide ? static_cast < int32_t > ( offset / unit ) + 8 : static_cast < int32_t > ( offset / unit );
+			params = base::max ( params, item.position + 1 );
+
+		}
+
+		return vars.count ( ) - 1;
+
+	}
+
 	if ( riscv ) {
 
 		variable& item = vars.emplace ( );

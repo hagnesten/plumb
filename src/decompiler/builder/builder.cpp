@@ -486,6 +486,9 @@ bool decompiler::builder::general_family ( int32_t family ) const {
 	if ( riscv )
 		return family == 1 || ( family >= 5 && family < 32 );
 
+	if ( mips )
+		return ( family >= 2 && family <= 25 ) || family == 30 || family == 31;
+
 	return family >= 0 && family < ( arm64 ? 31 : 16 );
 
 }
@@ -500,6 +503,9 @@ bool decompiler::builder::saved_family ( int32_t family ) const {
 
 	if ( riscv )
 		return family == 1 || family == 8 || family == 9 || ( family >= 18 && family <= 27 ) || family == 40 || family == 41 || ( family >= 50 && family <= 59 );
+
+	if ( mips )
+		return ( family >= 16 && family <= 23 ) || family == 30 || family == 31 || ( family >= 52 && family <= 63 );
 
 	if ( arm64 )
 		return ( family >= 19 && family <= 30 ) || ( family >= 40 && family <= 47 );
@@ -519,6 +525,9 @@ bool decompiler::builder::kept_family ( int32_t family ) const {
 	if ( riscv )
 		return family == 8 || family == 9 || ( family >= 18 && family <= 27 );
 
+	if ( mips )
+		return ( family >= 16 && family <= 23 ) || family == 30;
+
 	if ( arm64 )
 		return family >= 19 && family <= 28;
 
@@ -536,6 +545,9 @@ bool decompiler::builder::spoiled_family ( int32_t family ) const {
 
 	if ( riscv )
 		return ( family >= 5 && family <= 7 ) || ( family >= 10 && family <= 17 ) || ( family >= 28 && family <= 31 );
+
+	if ( mips )
+		return ( family >= 1 && family <= 15 ) || family == 24 || family == 25;
 
 	if ( arm64 )
 		return family >= 1 && family <= 18;
