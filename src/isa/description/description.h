@@ -122,6 +122,7 @@ namespace isa {
 		state_hook advance = nullptr;
 		uint32_t clobbered = 0;
 		bool delayed = false;
+		bool assembles = true;
 
 	};
 

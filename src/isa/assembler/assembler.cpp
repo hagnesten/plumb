@@ -818,7 +818,7 @@ bool isa::assemble ( const description& cpu, const char* text, uint64_t address,
 
 	out = assembled ( );
 
-	if ( !text || !prepare ( cpu ) || cpu.normalize )
+	if ( !text || !cpu.assembles || !prepare ( cpu ) || cpu.normalize )
 		return false;
 
 	for ( int32_t row = 0; row < cpu.count; row++ ) {

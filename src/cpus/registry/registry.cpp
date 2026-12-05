@@ -15,6 +15,7 @@
 #include "cpus/pic/table/table.h"
 #include "cpus/v850/table/table.h"
 #include "cpus/m32r/table/table.h"
+#include "cpus/s390x/table/table.h"
 
 const isa::description* cpus::described ( loader::machine arch ) {
 
@@ -76,6 +77,9 @@ const isa::description* cpus::described ( loader::machine arch ) {
 
 		case loader::machine::M32R:
 			return &m32r::cpu;
+
+		case loader::machine::S390X:
+			return &s390x::cpu;
 
 		default:
 			return nullptr;

@@ -2173,6 +2173,18 @@
     <Filter Include="src\cpus\m32r\tests">
       <UniqueIdentifier>{DDC5AF38-74D2-4343-94C9-6C6C2A1C6675}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\cpus\s390x">
+      <UniqueIdentifier>{742E10C3-D322-4631-B56D-B96134668D04}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\s390x\table">
+      <UniqueIdentifier>{E4823DC3-1599-4932-B65E-A0ED445F0983}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\s390x\hooks">
+      <UniqueIdentifier>{24D300CE-8EC1-4D20-BD2D-68098114770C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\s390x\tests">
+      <UniqueIdentifier>{C16256B2-B764-4208-A7CF-AFA0C8BEDE85}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4689,6 +4701,15 @@
     <ClCompile Include="src\loader\unreal\tests\tests.cpp">
       <Filter>src\loader\unreal\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\cpus\s390x\table\table.cpp">
+      <Filter>src\cpus\s390x\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\s390x\hooks\hooks.cpp">
+      <Filter>src\cpus\s390x\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\s390x\tests\tests.cpp">
+      <Filter>src\cpus\s390x\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\cpus\m32r\table\table.cpp">
       <Filter>src\cpus\m32r\table</Filter>
     </ClCompile>
@@ -7075,6 +7096,15 @@
     </ClInclude>
     <ClInclude Include="src\loader\unreal\tests\tests.h">
       <Filter>src\loader\unreal\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\s390x\table\table.h">
+      <Filter>src\cpus\s390x\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\s390x\hooks\hooks.h">
+      <Filter>src\cpus\s390x\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\s390x\tests\tests.h">
+      <Filter>src\cpus\s390x\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\cpus\m32r\table\table.h">
       <Filter>src\cpus\m32r\table</Filter>

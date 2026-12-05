@@ -78,6 +78,7 @@ namespace loader {
 		PIC,
 		V850,
 		M32R,
+		S390X,
 
 	};
 

@@ -648,6 +648,9 @@
     <ClCompile Include="src\loader\unreal\detect\detect.cpp" />
     <ClCompile Include="src\loader\unreal\objects\objects.cpp" />
     <ClCompile Include="src\loader\unreal\tests\tests.cpp" />
+    <ClCompile Include="src\cpus\s390x\table\table.cpp" />
+    <ClCompile Include="src\cpus\s390x\hooks\hooks.cpp" />
+    <ClCompile Include="src\cpus\s390x\tests\tests.cpp" />
     <ClCompile Include="src\cpus\m32r\table\table.cpp" />
     <ClCompile Include="src\cpus\m32r\hooks\hooks.cpp" />
     <ClCompile Include="src\cpus\m32r\tests\tests.cpp" />
@@ -1514,6 +1517,9 @@
     <ClInclude Include="src\loader\unreal\detect\detect.h" />
     <ClInclude Include="src\loader\unreal\objects\objects.h" />
     <ClInclude Include="src\loader\unreal\tests\tests.h" />
+    <ClInclude Include="src\cpus\s390x\table\table.h" />
+    <ClInclude Include="src\cpus\s390x\hooks\hooks.h" />
+    <ClInclude Include="src\cpus\s390x\tests\tests.h" />
     <ClInclude Include="src\cpus\m32r\table\table.h" />
     <ClInclude Include="src\cpus\m32r\hooks\hooks.h" />
     <ClInclude Include="src\cpus\m32r\tests\tests.h" />

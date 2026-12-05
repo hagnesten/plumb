@@ -211,6 +211,9 @@ const wchar_t* loader::binary::machine_name ( ) const {
 		case machine::M32R:
 			return L"M32R";
 
+		case machine::S390X:
+			return L"z/Architecture";
+
 		case machine::PYTHON:
 			return L"Python";
 
