@@ -4,6 +4,7 @@
 #include "host/pacing/pacing.h"
 #include "host/painting/painting.h"
 #include "base/utility/utility.h"
+#include "base/strings/strings.h"
 #include <windows.h>
 #include <dwmapi.h>
 #include <shellapi.h>
@@ -265,12 +266,7 @@ LRESULT __stdcall host::procedure ( HWND window, UINT message, WPARAM wide, LPAR
 
 			if ( DragQueryFileW ( drop, 0, path, 1024 ) ) {
 
-				int32_t length = 0;
-
-				while ( path [ length ] )
-					length++;
-
-				bool script_file = length > 4 && path [ length - 4 ] == L'.' && ( ( path [ length - 3 ] | 32 ) == L'p' || ( path [ length - 3 ] | 32 ) == L'i' ) && ( ( path [ length - 2 ] | 32 ) == L's' || ( path [ length - 2 ] | 32 ) == L'd' ) && ( path [ length - 1 ] | 32 ) == L'c' && ( ( path [ length - 3 ] | 32 ) == L'p' ) == ( ( path [ length - 2 ] | 32 ) == L's' );
+				bool script_file = base::ends_with_folded ( path, L".psc" ) || base::ends_with_folded ( path, L".idc" ) || base::ends_with_folded ( path, L".py" );
 
 				if ( script_file )
 					program->run_script_file ( path, nullptr );
