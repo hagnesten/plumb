@@ -387,7 +387,7 @@ bool decompiler::emit ( builder& b ) {
 		else if ( b.result_width == 3 )
 			head.out.put ( L"_BOOL8", syntax::TYPE );
 		else
-			head.type_name ( b.result_width == 1 ? 1 : ( b.long_mode ? 8 : 4 ), b.result_width == 1 ? SIGNED : 0, false );
+			head.type_name ( b.result_width == 1 ? 1 : ( b.long_mode || ( b.file && b.file->wasm && b.return_size == 8 ) ? 8 : 4 ), b.result_width == 1 ? SIGNED : 0, false );
 
 	} else
 		head.out.put ( L"void", syntax::KEYWORD );
@@ -549,7 +549,7 @@ bool decompiler::emit ( builder& b ) {
 
 	}
 
-	if ( frame_deepest )
+	if ( frame_deepest || ( b.file && b.file->wasm ) )
 		lowest = base::min ( lowest, b.deepest );
 
 	for ( int32_t v = 0; v < b.vars.count ( ); v++ ) {
@@ -745,7 +745,7 @@ bool decompiler::emit ( builder& b ) {
 				note.add ( L" // [bp" ).add ( item.offset + 2 < 0 ? L"-" : L"+" ).hex ( static_cast < uint64_t > ( item.offset + 2 < 0 ? -( item.offset + 2 ) : item.offset + 2 ) ).add ( L"h]" );
 			else if ( b.ppc )
 				note.add ( L" // [r1+" ).hex ( static_cast < uint64_t > ( from_rsp < 0 ? 0 : from_rsp ) ).add ( L"h]" );
-			else if ( b.arm32 || b.riscv )
+			else if ( b.arm32 || b.riscv || ( b.file && b.file->wasm ) )
 				note.add ( L" // [sp+" ).hex ( static_cast < uint64_t > ( from_rsp < 0 ? 0 : from_rsp ) ).add ( L"h]" );
 			else if ( b.arm64 ) {
 

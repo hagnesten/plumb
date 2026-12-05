@@ -1,5 +1,6 @@
 #include "decompiler/wasm/intrinsics/wasm_intrinsics.h"
 #include "wasm/decoder/decoder.h"
+#include "base/strings/strings.h"
 
 wchar_t decompiler::wasm_intrinsic_texts [ wasm_intrinsic_limit ] [ wasm_intrinsic_width ] = { };
 
@@ -30,6 +31,18 @@ const wchar_t* decompiler::wasm_intrinsic_name ( int32_t id ) {
 
 			const char* name = i < wasm::opcode_count ? wasm::opcodes [ i ].name : "result";
 			const char* head = "__wasm_";
+			const char* const renamed [ 6 ] [ 2 ] = { { "memory.fill", "memset" }, { "memory.copy", "memmove" }, { "memory.size", "__builtin_wasm_memory_size" }, { "memory.grow", "__builtin_wasm_memory_grow" }, { "f32.copysign", "copysignf" }, { "f64.copysign", "copysign" } };
+
+			for ( const auto& pair : renamed ) {
+
+				if ( base::same_text ( name, pair [ 0 ] ) ) {
+
+					name = pair [ 1 ];
+					head = "";
+
+				}
+
+			}
 			wchar_t* out = wasm_intrinsic_texts [ i ];
 			int32_t length = 0;
 
