@@ -197,7 +197,7 @@ void decompiler::stack_arrays ( builder& b, base::list < int32_t >& array_of, ba
 		int32_t head = stack [ static_cast < size_t > ( i ) ];
 		const variable& item = b.vars [ static_cast < size_t > ( head ) ];
 
-		if ( !addressed [ static_cast < size_t > ( head ) ] || item.cookie || item.saved || head == b.va_var || array_of [ static_cast < size_t > ( head ) ] >= 0 || ( head < b.var_types.count ( ) && !b.var_types [ static_cast < size_t > ( head ) ].empty ( ) ) )
+		if ( !addressed [ static_cast < size_t > ( head ) ] || item.cookie || item.saved || head == b.va_var || array_of [ static_cast < size_t > ( head ) ] >= 0 || ( head < b.var_types.count ( ) && !b.var_types [ static_cast < size_t > ( head ) ].empty ( ) ) || b.slot_kind ( head ) >= 0 )
 			continue;
 
 		int64_t from_rbp = frame_deepest ? ( b.has_frame ? item.offset - b.frame_at : item.offset ) : item.offset + b.pushed;
