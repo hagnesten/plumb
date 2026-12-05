@@ -51,6 +51,20 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 - Graph view with layered layout, zoom, pan and minimap.
 - Stack string reconstruction, symbol highlighting across register widths, and hover previews for branch targets.
 
+## Processors
+
+| Processor | Decoder | Assembler | Switch tables | Calling convention | C decompiler |
+| --- | --- | --- | --- | --- | --- |
+| x86, x86-64, 16-bit x86 | native | yes | yes | Win64, System V, cdecl/stdcall/fastcall/thiscall | yes |
+| ARM64 | native | | yes | AAPCS64 | yes |
+| ARM32/Thumb-2, RISC-V, MIPS, PowerPC | native | | yes | system calls only | |
+| 8051, AVR, 6502/65C02/65816, Z80, SM83, MSP430, eBPF | table | yes | yes | yes | |
+| 68000/68020, SuperH, SPARC V8/V9, Xtensa, LoongArch, s390x | table | yes | yes | yes | |
+| ARCv2, Hexagon, TriCore, Nios II, PIC16, V850, M32R | table | yes | yes | yes | |
+| CIL, JVM, Dalvik | native | | | | C#, Java |
+| WebAssembly | native | | yes | | yes |
+| Python `.pyc`, Lua/LuaJIT | native | | | | |
+
 ## Formats
 
 - **PE:** PE32/PE32+, WOW64, Windows on ARM. PDB files are read by Plumb's own reader.
@@ -68,6 +82,10 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 - **Crash dumps:** Windows minidumps and Linux core files: exception record, per-thread call stacks, registers up to AVX-512, modules with symbols, handle counts.
 - **IDA databases:** names, comments, prototypes, structures and function starts from `.i64`/`.idb`/`.i32`, verified against IDA's own exports.
 
+![Windows driver with its dispatch routines and IOCTL codes decoded](docs/media/driver.png)
+
+![Linux kernel module with its modinfo, kernel version and exported symbols](docs/media/kernel_module.png)
+
 ## Analysis
 
 - Multithreaded recursive descent from the entry point, exports, TLS callbacks, `.pdata`, data code pointers and prologue scans.
@@ -84,7 +102,7 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 ## Decompilers
 
 - **C** for x86, x64, ARM64 and 16-bit x86, in Hex-Rays conventions (`__int64 __fastcall`, `_DWORD`, `a1`/`v1`), compared against IDA 8.3 on real binaries.
-- Argument, variable and structure typing from prebuilt type libraries compiled from `windows.h` and from the glibc and Linux kernel headers.
+- Argument, variable and structure typing from prebuilt type libraries compiled from `windows.h`, from the glibc and Linux kernel headers for x64, ARM64, ARM and RISC-V, and from Android's bionic. The library is picked from the binary's machine and loader. See [type libraries](docs/decompiler/type-libraries.md).
 - System calls named at their call sites: Linux on x86, ARM, ARM64, RISC-V, MIPS (o32, n32, n64) and PowerPC; BSD, Darwin and Mach; Windows NT from `ntdll` and `win32u` stubs.
 - Types found while decompiling a callee are carried to its callers.
 - ARM64 through the same pipeline: AAPCS64, exclusive-access atomics, about 125 NEON operations as ACLE intrinsics.
@@ -173,7 +191,7 @@ Tools > Compare with file analyzes a second build and pairs its functions with t
 
 ## Patching
 
-- Assemble over an instruction (Ctrl+Alt+A) in 64-, 32- or 16-bit x86 code and on every table-driven processor except s390x, write bytes (Ctrl+Alt+B), revert (Ctrl+Alt+R).
+- Assemble over an instruction (Ctrl+Alt+A) in 64-, 32- or 16-bit x86 code and on every table-driven processor, write bytes (Ctrl+Alt+B), revert (Ctrl+Alt+R).
 - Patched bytes are highlighted and the image is re-analyzed. Patch > Write patched copy writes a new file; the original is not modified.
 
 ## IDA and Ghidra
@@ -213,6 +231,8 @@ Each language compiles to x86-64 machine code and falls back to its interpreter 
 | Plumb Script | 19 ms | 463 ms |
 | IDC | 11 ms | 673 ms |
 | Python | 63 ms | 323 ms |
+
+![The same script in each language, run with the JIT and interpreted](docs/media/scripting_modes.png)
 
 ```c
 var users = callers(locate("VirtualAlloc"));
