@@ -87,6 +87,24 @@ bool cpus::arc::print ( const isa::description& cpu, const isa::instruction& ins
 
 	}
 
+	if ( variant == 6 ) {
+
+		isa::put_signed ( out, value == 7 ? -1 : value, false, false );
+
+		return true;
+
+	}
+
+	if ( variant == 5 ) {
+
+		int64_t reg = ( ( value & 3 ) << 3 ) | ( ( value >> 2 ) & 7 );
+
+		out.put ( reg == 30 ? "0" : registers [ reg ] );
+
+		return true;
+
+	}
+
 	if ( variant == 3 ) {
 
 		isa::put_signed ( out, isa::sign_extend ( ( ( value & 1 ) << 8 ) | ( value >> 1 ), 9 ), false, false );

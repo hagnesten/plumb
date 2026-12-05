@@ -28,6 +28,10 @@ namespace cpus::arc {
 
 	extern const char* const address_modes [ 4 ];
 
+	extern const char* const cache_suffix [ 2 ];
+
+	extern const char* const single_names [ 64 ];
+
 	extern const char* const extension_names [ 64 ];
 
 	extern const char* const short_conditions [ 8 ];
