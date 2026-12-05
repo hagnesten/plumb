@@ -10,6 +10,17 @@ namespace cpus::sparc {
 
 	};
 
+	struct asi_name {
+
+		uint8_t value;
+		const char* name;
+
+	};
+
+	extern const asi_name asi_names [ ];
+
+	extern const int32_t asi_name_count;
+
 	extern const isa::entry entries [ ];
 
 	extern const int32_t entry_count;

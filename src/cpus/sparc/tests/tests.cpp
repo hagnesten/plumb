@@ -21,7 +21,7 @@ const isa::text_case cpus::sparc::text_cases [ ] = {
 	{ "91 2A 20 02", L"sll %o0, 0x2, %o0" },
 	{ "81 C0 40 00", L"jmp %g1" },
 	{ "9F C0 40 00", L"call %g1" },
-	{ "91 D0 20 10", L"ta 0x10" },
+	{ "83 40 00 00", L"rd %y, %g1" },
 	{ "81 A0 00 21", L"fmovs %f1, %f0" },
 	{ "C1 07 BF F8", L"ld [%fp-0x8], %f0" },
 };
@@ -34,7 +34,7 @@ const isa::text_case cpus::sparc::wide_cases [ ] = {
 	{ "02 C2 00 04", L"brz,pn %o0, 0x1010" },
 	{ "10 68 00 04", L"ba,pt %xcc, 0x1010" },
 	{ "81 CF E0 08", L"return %i7+0x8" },
-	{ "91 D0 20 6D", L"ta 0x6d" },
+	{ "91 D0 20 6D", L"ta %icc, 0x6d" },
 	{ "91 D0 30 6D", L"ta %xcc, 0x6d" },
 };
 

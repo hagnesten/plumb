@@ -1,4 +1,5 @@
 #include "cpus/sparc/hooks/hooks.h"
+#include "cpus/sparc/table/table.h"
 
 bool cpus::sparc::hook ( const isa::description& cpu, isa::instruction& out, const uint8_t* bytes, size_t size ) {
 
@@ -19,6 +20,67 @@ bool cpus::sparc::hook ( const isa::description& cpu, isa::instruction& out, con
 
 	if ( isa::field ( out, 'a', annul, bits ) && annul )
 		out.annulled = true;
+
+	return true;
+
+}
+
+bool cpus::sparc::print ( const isa::description& cpu, const isa::instruction& ins, int32_t variant, int64_t value, isa::text_line& out ) {
+
+	if ( variant == 1 ) {
+
+		static const char* const prefetches [ 24 ] = { "#n_reads", "#one_read", "#n_writes", "#one_write", "#page", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "#unified", nullptr, nullptr, "#n_reads_strong", "#one_read_strong", "#n_writes_strong", "#one_write_strong" };
+
+		if ( value >= 0 && value < 24 && prefetches [ value ] )
+			out.put ( prefetches [ value ] );
+		else
+			isa::put_signed ( out, value, false, false );
+
+		return true;
+
+	}
+
+	if ( variant == 2 ) {
+
+		static const char* const barriers [ 7 ] = { "#LoadLoad", "#StoreLoad", "#LoadStore", "#StoreStore", "#Lookaside", "#MemIssue", "#Sync" };
+		bool first = true;
+
+		for ( int32_t bit = 0; bit < 7; bit++ ) {
+
+			if ( !( ( value >> bit ) & 1 ) )
+				continue;
+
+			if ( !first )
+				out.put ( L" | " );
+
+			out.put ( barriers [ bit ] );
+			first = false;
+
+		}
+
+		if ( first )
+			out.put ( L"0" );
+
+		return true;
+
+	}
+
+	if ( variant != 0 )
+		return false;
+
+	for ( int32_t i = 0; i < asi_name_count; i++ ) {
+
+		if ( asi_names [ i ].value == value ) {
+
+			out.put ( asi_names [ i ].name );
+
+			return true;
+
+		}
+
+	}
+
+	isa::put_hex ( out, static_cast < uint64_t > ( value ) );
 
 	return true;
 
