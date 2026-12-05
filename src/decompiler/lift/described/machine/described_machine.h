@@ -35,6 +35,8 @@ namespace decompiler {
 
 		dplace place ( int32_t base, int64_t displacement );
 
+		dplace place_of ( const doperand& item );
+
 		int32_t place_address ( const dplace& where );
 
 		int32_t fetch ( const dplace& where, uint8_t size, uint8_t bits );

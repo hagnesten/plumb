@@ -1,5 +1,6 @@
 #include "decompiler/lift/described/rules/described_rules.h"
 #include "cpus/ebpf/table/table.h"
+#include "cpus/loongarch/table/table.h"
 
 const decompiler::drule decompiler::ebpf_rules [ ] = {
 	{ "add", dop::ADD, dform::TWO, 8 }, { "add32", dop::ADD, dform::TWO, 4 },
@@ -89,8 +90,59 @@ const decompiler::dhelper decompiler::ebpf_helpers [ ] = {
 
 const int32_t decompiler::ebpf_helper_count = static_cast < int32_t > ( sizeof ( ebpf_helpers ) / sizeof ( ebpf_helpers [ 0 ] ) );
 
+const decompiler::drule decompiler::loongarch_rules [ ] = {
+	{ "move", dop::MOVE, dform::TWO, 8 },
+	{ "add.w", dop::ADD, dform::THREE, 4 }, { "add.d", dop::ADD, dform::THREE, 8 },
+	{ "addi.w", dop::ADD, dform::THREE, 4 }, { "addi.d", dop::ADD, dform::THREE, 8 },
+	{ "sub.w", dop::SUB, dform::THREE, 4 }, { "sub.d", dop::SUB, dform::THREE, 8 },
+	{ "and", dop::AND, dform::THREE, 8 }, { "andi", dop::AND, dform::THREE, 8 },
+	{ "or", dop::OR, dform::THREE, 8 }, { "ori", dop::OR, dform::THREE, 8 },
+	{ "xor", dop::XOR, dform::THREE, 8 }, { "xori", dop::XOR, dform::THREE, 8 },
+	{ "nor", dop::NOR, dform::THREE, 8 }, { "andn", dop::ANDN, dform::THREE, 8 }, { "orn", dop::ORN, dform::THREE, 8 },
+	{ "sll.w", dop::SHL, dform::THREE, 4 }, { "sll.d", dop::SHL, dform::THREE, 8 },
+	{ "slli.w", dop::SHL, dform::THREE, 4 }, { "slli.d", dop::SHL, dform::THREE, 8 },
+	{ "srl.w", dop::SHR, dform::THREE, 4 }, { "srl.d", dop::SHR, dform::THREE, 8 },
+	{ "srli.w", dop::SHR, dform::THREE, 4 }, { "srli.d", dop::SHR, dform::THREE, 8 },
+	{ "sra.w", dop::SAR, dform::THREE, 4, dcond::ALWAYS, true }, { "sra.d", dop::SAR, dform::THREE, 8, dcond::ALWAYS, true },
+	{ "srai.w", dop::SAR, dform::THREE, 4, dcond::ALWAYS, true }, { "srai.d", dop::SAR, dform::THREE, 8, dcond::ALWAYS, true },
+	{ "mul.w", dop::MUL, dform::THREE, 4 }, { "mul.d", dop::MUL, dform::THREE, 8 },
+	{ "div.w", dop::DIV, dform::THREE, 4, dcond::ALWAYS, true }, { "div.d", dop::DIV, dform::THREE, 8, dcond::ALWAYS, true },
+	{ "div.wu", dop::DIV, dform::THREE, 4 }, { "div.du", dop::DIV, dform::THREE, 8 },
+	{ "mod.w", dop::MOD, dform::THREE, 4, dcond::ALWAYS, true }, { "mod.d", dop::MOD, dform::THREE, 8, dcond::ALWAYS, true },
+	{ "mod.wu", dop::MOD, dform::THREE, 4 }, { "mod.du", dop::MOD, dform::THREE, 8 },
+	{ "slt", dop::SET, dform::THREE, 8, dcond::LT, true }, { "slti", dop::SET, dform::THREE, 8, dcond::LT, true },
+	{ "sltu", dop::SET, dform::THREE, 8, dcond::LT }, { "sltui", dop::SET, dform::THREE, 8, dcond::LT },
+	{ "ext.w.b", dop::MOVE, dform::TWO, 1, dcond::ALWAYS, true }, { "ext.w.h", dop::MOVE, dform::TWO, 2, dcond::ALWAYS, true },
+	{ "bstrpick.w", dop::EXTRACT, dform::THREE, 4 }, { "bstrpick.d", dop::EXTRACT, dform::THREE, 8 },
+	{ "lu12i.w", dop::HIGH, dform::TWO, 4 },
+	{ "revb.d", dop::SWAP, dform::TWO, 8 }, { "revb.2w", dop::SWAP, dform::TWO, 4 },
+	{ "ld.b", dop::LOAD, dform::MEMORY_LOAD, 1, dcond::ALWAYS, true }, { "ld.h", dop::LOAD, dform::MEMORY_LOAD, 2, dcond::ALWAYS, true },
+	{ "ld.w", dop::LOAD, dform::MEMORY_LOAD, 4, dcond::ALWAYS, true }, { "ld.d", dop::LOAD, dform::MEMORY_LOAD, 8 },
+	{ "ld.bu", dop::LOAD, dform::MEMORY_LOAD, 1 }, { "ld.hu", dop::LOAD, dform::MEMORY_LOAD, 2 }, { "ld.wu", dop::LOAD, dform::MEMORY_LOAD, 4 },
+	{ "ldptr.w", dop::LOAD, dform::MEMORY_LOAD, 4, dcond::ALWAYS, true }, { "ldptr.d", dop::LOAD, dform::MEMORY_LOAD, 8 },
+	{ "ldx.b", dop::LOAD, dform::MEMORY_LOAD, 1, dcond::ALWAYS, true }, { "ldx.h", dop::LOAD, dform::MEMORY_LOAD, 2, dcond::ALWAYS, true },
+	{ "ldx.w", dop::LOAD, dform::MEMORY_LOAD, 4, dcond::ALWAYS, true }, { "ldx.d", dop::LOAD, dform::MEMORY_LOAD, 8 },
+	{ "ldx.bu", dop::LOAD, dform::MEMORY_LOAD, 1 }, { "ldx.hu", dop::LOAD, dform::MEMORY_LOAD, 2 }, { "ldx.wu", dop::LOAD, dform::MEMORY_LOAD, 4 },
+	{ "st.b", dop::STORE, dform::MEMORY_STORE, 1 }, { "st.h", dop::STORE, dform::MEMORY_STORE, 2 },
+	{ "st.w", dop::STORE, dform::MEMORY_STORE, 4 }, { "st.d", dop::STORE, dform::MEMORY_STORE, 8 },
+	{ "stptr.w", dop::STORE, dform::MEMORY_STORE, 4 }, { "stptr.d", dop::STORE, dform::MEMORY_STORE, 8 },
+	{ "stx.b", dop::STORE, dform::MEMORY_STORE, 1 }, { "stx.h", dop::STORE, dform::MEMORY_STORE, 2 },
+	{ "stx.w", dop::STORE, dform::MEMORY_STORE, 4 }, { "stx.d", dop::STORE, dform::MEMORY_STORE, 8 },
+	{ "beq", dop::BRANCH, dform::COMPARE_BRANCH, 8, dcond::EQ }, { "bne", dop::BRANCH, dform::COMPARE_BRANCH, 8, dcond::NE },
+	{ "blt", dop::BRANCH, dform::COMPARE_BRANCH, 8, dcond::LT, true }, { "bge", dop::BRANCH, dform::COMPARE_BRANCH, 8, dcond::GE, true },
+	{ "bltu", dop::BRANCH, dform::COMPARE_BRANCH, 8, dcond::LT }, { "bgeu", dop::BRANCH, dform::COMPARE_BRANCH, 8, dcond::GE },
+	{ "beqz", dop::BRANCH, dform::ZERO_BRANCH, 8, dcond::EQ }, { "bnez", dop::BRANCH, dform::ZERO_BRANCH, 8, dcond::NE },
+	{ "b", dop::JUMP, dform::TARGET, 8 }, { "jr", dop::JUMP, dform::TARGET, 8 },
+	{ "bl", dop::CALL, dform::TARGET, 8 }, { "jirl", dop::CALL, dform::TARGET, 8 },
+	{ "ret", dop::RETURN, dform::NONE, 8 }, { "nop", dop::NOP, dform::NONE, 8 },
+	{ "dbar", dop::NOP, dform::NONE, 8 }, { "ibar", dop::NOP, dform::NONE, 8 },
+};
+
+const int32_t decompiler::loongarch_rule_count = static_cast < int32_t > ( sizeof ( loongarch_rules ) / sizeof ( loongarch_rules [ 0 ] ) );
+
 const decompiler::dcpu decompiler::described_cpus [ ] = {
-	{ "ebpf", ebpf_rules, ebpf_rule_count, cpus::ebpf::registers, 11, 10, 0, 1, 5, -1, 8, 0x3C0, 0x3F, ebpf_helpers, ebpf_helper_count },
+	{ "ebpf", ebpf_rules, ebpf_rule_count, cpus::ebpf::registers, 11, 10, 0, 1, 5, -1, 8, 0x3C0, 0x3F, ebpf_helpers, ebpf_helper_count, false },
+	{ "loongarch64", loongarch_rules, loongarch_rule_count, cpus::loongarch::registers, 32, 3, 4, 4, 8, 0, 8, 0xFFC00002ull, 0x1FFFF2ull, nullptr, 0, true },
 };
 
 const int32_t decompiler::described_cpu_count = static_cast < int32_t > ( sizeof ( described_cpus ) / sizeof ( described_cpus [ 0 ] ) );

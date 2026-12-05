@@ -147,6 +147,33 @@ bool decompiler::described_parse ( const dcpu& cpu, const ::isa::instruction& in
 
 	}
 
+	const drule* rule = out.rule;
+
+	if ( rule && ( rule->form == dform::MEMORY_LOAD || rule->form == dform::MEMORY_STORE ) && out.count == 3 && out.ops [ 0 ].kind == dkind::REG && out.ops [ 1 ].kind == dkind::REG && ( out.ops [ 2 ].kind == dkind::IMM || out.ops [ 2 ].kind == dkind::REG ) ) {
+
+		doperand memory;
+
+		memory.kind = dkind::MEM;
+		memory.reg = out.ops [ 1 ].reg;
+
+		if ( out.ops [ 2 ].kind == dkind::IMM )
+			memory.value = out.ops [ 2 ].value;
+		else
+			memory.index = out.ops [ 2 ].reg;
+
+		if ( rule->form == dform::MEMORY_LOAD )
+			out.ops [ 1 ] = memory;
+		else {
+
+			out.ops [ 1 ] = out.ops [ 0 ];
+			out.ops [ 0 ] = memory;
+
+		}
+
+		out.count = 2;
+
+	}
+
 	return true;
 
 }

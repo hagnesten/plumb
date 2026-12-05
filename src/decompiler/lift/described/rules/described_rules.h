@@ -33,6 +33,11 @@ namespace decompiler {
 		XCHG,
 		CMPXCHG,
 		SET,
+		EXTRACT,
+		HIGH,
+		NOR,
+		ANDN,
+		ORN,
 
 	};
 
@@ -100,6 +105,7 @@ namespace decompiler {
 		uint64_t clobbered;
 		const dhelper* helpers;
 		int32_t helper_count;
+		bool extend_signed;
 
 	};
 
@@ -114,6 +120,10 @@ namespace decompiler {
 	extern const dhelper ebpf_helpers [ ];
 
 	extern const int32_t ebpf_helper_count;
+
+	extern const drule loongarch_rules [ ];
+
+	extern const int32_t loongarch_rule_count;
 
 	extern const dcpu described_cpus [ ];
 

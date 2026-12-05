@@ -8,7 +8,7 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 
 | Area | Coverage |
 | --- | --- |
-| Decompilation to C | x86, x64, ARM64, ARM32/Thumb-2, RISC-V 32/64, MIPS 32/64, PowerPC 32/64, 16-bit x86, WebAssembly, eBPF |
+| Decompilation to C | x86, x64, ARM64, ARM32/Thumb-2, RISC-V 32/64, MIPS 32/64, PowerPC 32/64, 16-bit x86, WebAssembly, eBPF, LoongArch64 |
 | Decompilation to C# | .NET assemblies (Manifold) |
 | Decompilation to Java | `.class`, `.jar`, DEX |
 | Disassembly | x86/x64 including AVX-512, AMX and APX; ARM64; ARM/Thumb-2; RISC-V; MIPS; PowerPC; 8051; AVR; 6502/65C02/65816; Z80; SM83; MSP430; eBPF; 68k; SuperH; SPARC; Xtensa; LoongArch; s390x; ARCv2; Hexagon with HVX and duplex packets; TriCore 1.6.2; Nios II; PIC16; V850; M32R; CIL, JVM, Dalvik, WebAssembly, Python `.pyc` and Lua/LuaJIT bytecode |
@@ -61,9 +61,9 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 | ARM32/Thumb-2 | native | | yes | AAPCS, hard and soft float | yes |
 | RISC-V 32/64 | native | | yes | LP64D, ILP32D | yes |
 | MIPS 32/64 | native | | yes | o32, n32, n64 | yes |
-| eBPF | table | yes | yes | yes | yes |
+| eBPF, LoongArch64 | table | yes | yes | yes | yes |
 | 8051, AVR, 6502/65C02/65816, Z80, SM83, MSP430 | table | yes | yes | yes | |
-| 68000/68020, SuperH, SPARC V8/V9, Xtensa, LoongArch, s390x | table | yes | yes | yes | |
+| 68000/68020, SuperH, SPARC V8/V9, Xtensa, s390x | table | yes | yes | yes | |
 | ARCv2, Hexagon, TriCore, Nios II, PIC16, V850, M32R | table | yes | yes | yes | |
 | CIL, JVM, Dalvik | native | | | | C#, Java |
 | WebAssembly | native | | yes | | yes |
@@ -126,6 +126,10 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 - Table-driven processors through a shared lifter: each processor adds a table that maps its mnemonics to operations, operand forms, widths and signedness, plus its argument, result, stack and saved registers. eBPF is the first: 32-bit ALU forms, sign-extending moves and loads, byte swaps, atomics as `_Interlocked*` calls, helper calls named from the kernel's helper list (`bpf_map_lookup_elem`, `bpf_trace_printk`, ...) and BPF-to-BPF calls. Objects get their BPF call and `lddw` relocations applied.
 
 ![eBPF program decompiled to C with its helper calls named](docs/media/ebpf.png)
+
+- LoongArch64 through the same tables: three-operand ALU forms, `.w` operations sign-extended to 64 bits, `bstrpick` as zero-extension or masks, `ld`/`st`/`ldx`/`stx` with register or immediate offsets, compare-and-branch and branch-on-zero, `bl` and `jirl` calls, and stack frames through `$sp` and `$fp`.
+
+![LoongArch64 loop decompiled to C](docs/media/loongarch.png)
 - Structured control flow (`if`/`else`, `while`, `do`/`while`, `switch`), with `goto` only where required.
 - Interactive renaming, retyping and prototype editing; structure creation from pointer usage.
 - **C#** for .NET: exception handling, loops, `switch`, `foreach`, `using`, `lock`, lambdas, `async`/`await`, iterators, properties, events and full types. All 25,315 methods of mscorlib decompile.

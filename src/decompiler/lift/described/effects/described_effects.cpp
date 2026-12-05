@@ -45,7 +45,10 @@ void decompiler::described_effects ( const dcpu& cpu, const dins& ins, uint64_t&
 
 	auto reg_of = [ & ] ( int32_t index ) {
 
-		return index < ins.count && ( ins.ops [ index ].kind == dkind::REG || ins.ops [ index ].kind == dkind::MEM ) ? described_bit ( cpu, ins.ops [ index ].reg ) : 0;
+		if ( index >= ins.count || ( ins.ops [ index ].kind != dkind::REG && ins.ops [ index ].kind != dkind::MEM ) )
+			return 0ull;
+
+		return described_bit ( cpu, ins.ops [ index ].reg ) | ( ins.ops [ index ].kind == dkind::MEM ? described_bit ( cpu, ins.ops [ index ].index ) : 0ull );
 
 	};
 
@@ -122,6 +125,13 @@ void decompiler::described_effects ( const dcpu& cpu, const dins& ins, uint64_t&
 
 		case dform::ZERO_BRANCH:
 			use = reg_of ( 0 );
+			break;
+
+		case dform::TARGET:
+
+			for ( int32_t i = ins.count > 1 ? 1 : 0; i < ins.count; i++ )
+				use |= reg_of ( i );
+
 			break;
 
 		default:

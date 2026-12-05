@@ -19,6 +19,7 @@ namespace decompiler {
 
 		dkind kind = dkind::NONE;
 		int32_t reg = -1;
+		int32_t index = -1;
 		int64_t value = 0;
 
 	};
