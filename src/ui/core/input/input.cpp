@@ -596,6 +596,10 @@ void ui::app::handle_keys ( ) {
 					run ( command::VIEW_PROCESS );
 					break;
 
+				case '8':
+					run ( command::VIEW_DEBUGGER );
+					break;
+
 				case keys::OEM_5:
 					run ( command::SPLIT );
 					break;

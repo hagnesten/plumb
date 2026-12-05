@@ -286,6 +286,29 @@ void ui::app::serialize_project ( base::list < char >& out ) const {
 
 	}
 
+	for ( const debugger::point_spec& item : dbg_specs ) {
+
+		base::writer line;
+
+		line.add ( L"bpx " ).hex ( item.offset ).add ( item.log_only ? L" 1 " : L" 0 " );
+		base::escape_word ( item.module.get ( ), line );
+		line.add ( L" " );
+		base::escape_word ( item.condition.get ( ), line );
+		line.add ( L" " );
+		base::escape_word ( item.log.get ( ), line );
+		push_line ( line );
+
+	}
+
+	for ( const debugger::exception_rule& item : dbg_rules ) {
+
+		base::writer line;
+
+		line.add ( L"exrule " ).hex ( item.code ).add ( L" " ).number ( static_cast < int32_t > ( item.mode ) );
+		push_line ( line );
+
+	}
+
 	for ( int32_t c = 0; c < fit.classes.count ( ); c++ ) {
 
 		base::writer line;
@@ -361,6 +384,8 @@ void ui::app::apply_project ( const char* data ) {
 	fit = fitting::model ( );
 	fit_rows.clear ( );
 	fit_edit_row = -1;
+	dbg_specs.clear ( );
+	dbg_rules.clear ( );
 	watch_editing = -1;
 
 	base::list < patched_byte > before = base::move ( patches );
@@ -502,7 +527,34 @@ void ui::app::apply_project ( const char* data ) {
 				set_byte ( address, static_cast < uint8_t > ( value ) );
 
 		}
-		else if ( base::same_text ( key, L"fclass" ) )
+		else if ( base::same_text ( key, L"bpx" ) ) {
+
+			wchar_t* flag = take_word ( );
+			wchar_t* module = take_word ( );
+			wchar_t* condition = take_word ( );
+			wchar_t* log_word = take_word ( );
+			debugger::point_spec& made = dbg_specs.emplace ( );
+			base::writer text;
+
+			made.offset = address;
+			made.log_only = flag [ 0 ] == L'1';
+			base::unescape_word ( module, base::text_length ( module ), text );
+			made.module.set ( text.text ( ) );
+			text.clear ( );
+			base::unescape_word ( condition, base::text_length ( condition ), text );
+			made.condition.set ( text.text ( ) );
+			text.clear ( );
+			base::unescape_word ( log_word, base::text_length ( log_word ), text );
+			made.log.set ( text.text ( ) );
+
+		} else if ( base::same_text ( key, L"exrule" ) ) {
+
+			debugger::exception_rule& made = dbg_rules.emplace ( );
+
+			made.code = static_cast < uint32_t > ( address );
+			made.mode = static_cast < debugger::fault_mode > ( base::clamp < int64_t > ( read_integer ( at ), 0, 3 ) );
+
+		} else if ( base::same_text ( key, L"fclass" ) )
 			fitting::parse_class ( fit, address, at );
 		else if ( base::same_text ( key, L"fnode" ) )
 			fitting::parse_node ( fit, address, at );
@@ -561,6 +613,7 @@ void ui::app::apply_project ( const char* data ) {
 
 	names_revision++;
 	refresh_filter ( panel::STRUCTS );
+	debug_apply ( );
 
 	bool same = before.count ( ) == patches.count ( );
 

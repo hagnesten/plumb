@@ -89,6 +89,7 @@ namespace ui {
 		MEMORY,
 		GAUGE,
 		PROCESS,
+		DEBUGGER,
 		COUNT,
 
 	};
@@ -269,6 +270,7 @@ namespace ui {
 		LOAD_HEADER,
 		VIEW_GAUGE,
 		VIEW_PROCESS,
+		VIEW_DEBUGGER,
 		COUNT,
 
 	};
@@ -1406,6 +1408,21 @@ namespace ui {
 		base::list < uint64_t > memory_history;
 		int32_t memory_cursor = 0;
 		scroller memory_scroll;
+		int32_t dbg_tab = 0;
+		base::list < debugger::point_spec > dbg_specs;
+		base::list < debugger::exception_rule > dbg_rules;
+		field dbg_location;
+		field dbg_condition;
+		field dbg_log;
+		field dbg_value;
+		field dbg_code;
+		field dbg_steps;
+		int32_t dbg_kind = 0;
+		bool dbg_log_only = false;
+		int32_t dbg_pick = -1;
+		int32_t dbg_edit_row = -1;
+		scroller dbg_scroll;
+		base::text dbg_status;
 		int32_t proc_tab = 0;
 		uint32_t proc_target = 0;
 		base::list < procinfo::process_row > proc_processes;
@@ -1669,6 +1686,34 @@ namespace ui {
 		void memory_go ( uint64_t address, bool remember );
 
 		bool memory_back ( );
+
+		void draw_debugger ( math::rect area );
+
+		void draw_debug_registers ( math::rect area );
+
+		void draw_debug_stack ( math::rect area );
+
+		void draw_debug_points ( math::rect area );
+
+		void draw_debug_faults ( math::rect area );
+
+		void draw_debug_trace ( math::rect area );
+
+		void debug_add_point ( );
+
+		void debug_apply ( );
+
+		bool debug_location ( const wchar_t* text, base::text& module, uint64_t& offset, uint64_t& absolute );
+
+		void debug_begin_edit ( int32_t row );
+
+		void debug_finish_edit ( );
+
+		void debug_start_trace ( );
+
+		int32_t debug_register_count ( ) const;
+
+		const wchar_t* register_label ( int32_t slot ) const;
 
 		void draw_process ( math::rect area );
 

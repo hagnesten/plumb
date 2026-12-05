@@ -1053,8 +1053,13 @@ void ui::app::poll_debugger ( ) {
 	if ( value.serial == debug_state.serial )
 		return;
 
+	bool same_stop = debug_state.state == debugger::status::PAUSED && value.state == debugger::status::PAUSED && debug_state.pc == value.pc && debug_state.thread_id == value.thread_id && base::same_text ( debug_state.note, value.note );
+
 	debug_state = value;
 	pending = base::max ( pending, 2 );
+
+	if ( same_stop )
+		return;
 
 	if ( value.state == debugger::status::PAUSED ) {
 
