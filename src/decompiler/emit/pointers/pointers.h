@@ -15,6 +15,8 @@ namespace decompiler {
 
 	};
 
+	uint8_t pointer_width ( const builder& b );
+
 	void flow_pointers ( builder& b, base::list < uint8_t >& element );
 
 	void flavor_elements ( builder& b, base::list < uint8_t >& element );
