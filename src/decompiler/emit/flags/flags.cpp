@@ -341,3 +341,5 @@ bool decompiler::widened_truncations = true;
 bool decompiler::typed_wide_literals = true;
 
 bool decompiler::round_trip_casts = true;
+
+bool decompiler::split_fall_first = true;

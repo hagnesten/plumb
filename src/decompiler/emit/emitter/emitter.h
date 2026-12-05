@@ -372,6 +372,7 @@ namespace decompiler {
 		bool deferred ( int32_t target, int32_t from );
 
 		bool branch_fed ( int32_t block ) const;
+		bool apart ( int32_t first, int32_t second );
 
 		bool negative_test ( int32_t condition ) const;
 

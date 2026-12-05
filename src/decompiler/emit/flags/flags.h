@@ -419,5 +419,6 @@ namespace decompiler {
 	extern bool typed_wide_literals;
 
 	extern bool round_trip_casts;
+	extern bool split_fall_first;
 
 }

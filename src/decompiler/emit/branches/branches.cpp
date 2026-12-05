@@ -493,6 +493,64 @@ bool decompiler::emitter::branch_fed ( int32_t block ) const {
 	return false;
 
 }
+bool decompiler::emitter::apart ( int32_t first, int32_t second ) {
+
+	if ( first < 0 || second < 0 || first >= count || second >= count )
+		return false;
+
+	base::list < uint8_t > seen;
+	base::list < int32_t > work;
+
+	seen.fill ( static_cast < size_t > ( count ), 0 );
+
+	for ( int32_t side = 0; side < 2; side++ ) {
+
+		work.clear ( );
+		work.push ( side ? second : first );
+
+		for ( int32_t q = 0; q < work.count ( ); q++ ) {
+
+			int32_t at = work [ static_cast < size_t > ( q ) ];
+			uint8_t mark = static_cast < uint8_t > ( 1 << side );
+
+			if ( seen [ static_cast < size_t > ( at ) ] & mark )
+				continue;
+
+			if ( exit_block ( at ) && empty_block ( at ) && ( b.code [ static_cast < size_t > ( at ) ].returned < 0 || b.exprs [ static_cast < size_t > ( b.code [ static_cast < size_t > ( at ) ].returned ) ].kind == op::CONST ) )
+				continue;
+
+			if ( side && seen [ static_cast < size_t > ( at ) ] )
+				return false;
+
+			seen [ static_cast < size_t > ( at ) ] = static_cast < uint8_t > ( seen [ static_cast < size_t > ( at ) ] | mark );
+
+			for ( int32_t next : succ [ static_cast < size_t > ( at ) ] )
+				work.push ( next );
+
+		}
+
+	}
+
+	if ( pred [ static_cast < size_t > ( second ) ].count ( ) != 1 )
+		return false;
+
+	for ( int32_t at = 0; at < count; at++ ) {
+
+		if ( at == second || !( seen [ static_cast < size_t > ( at ) ] & 2 ) )
+			continue;
+
+		for ( int32_t p : pred [ static_cast < size_t > ( at ) ] ) {
+
+			if ( !( seen [ static_cast < size_t > ( p ) ] & 2 ) )
+				return false;
+
+		}
+
+	}
+
+	return true;
+
+}
 bool decompiler::emitter::negative_test ( int32_t condition ) const {
 
 	const expr& test = b.exprs [ static_cast < size_t > ( condition ) ];
@@ -832,7 +890,7 @@ int32_t decompiler::emitter::branch ( int32_t block, int32_t stop, const frame& 
 		else_part = taken;
 		negated = true;
 
-	} else if ( ending_fall_first && follow < 0 && !chained && other >= 0 && taken >= 0 && other != taken && item.condition >= 0 && negative_test ( item.condition ) && !emitted [ static_cast < size_t > ( other ) ] && !emitted [ static_cast < size_t > ( taken ) ] && !exit_block ( taken ) && b.code [ static_cast < size_t > ( taken ) ].end != term::RETURN ) {
+	} else if ( ending_fall_first && follow < 0 && !chained && other >= 0 && taken >= 0 && other != taken && item.condition >= 0 && ( negative_test ( item.condition ) || ( split_fall_first && apart ( taken, other ) ) ) && !emitted [ static_cast < size_t > ( other ) ] && !emitted [ static_cast < size_t > ( taken ) ] && !exit_block ( taken ) && b.code [ static_cast < size_t > ( taken ) ].end != term::RETURN ) {
 
 		then_part = other;
 		else_part = taken;
