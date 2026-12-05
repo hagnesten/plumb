@@ -1,5 +1,6 @@
 #include "ui/listing/rows/rows.h"
 #include "ui/core/app/app.h"
+#include "ui/views/debugger/debugger.h"
 #include "base/strings/strings.h"
 #include "base/sort/sort.h"
 #include "ui/style/format/format.h"
@@ -1069,12 +1070,26 @@ void ui::app::poll_debugger ( ) {
 		debug_pc = value.pc >= value.image_base && value.pc - value.image_base < span ? value.pc - value.image_base + file.base : 0;
 		line.add ( value.note ).add ( L" at " ).hex ( value.pc );
 
-		if ( !debug_pc )
+		dbg_frame = 0;
+		debug_spot_pc = 0;
+
+		source_spot spot;
+		int32_t note_length = base::text_length ( value.note );
+		bool crashed = base::starts_with ( value.note, note_length, L"Exception" ) || base::starts_with ( value.note, note_length, L"Signal" );
+
+		if ( locate_source ( value.pc, spot ) )
+			line.add ( L" in " ).add ( path_leaf ( spot.file.get ( ) ) ).add ( L", line " ).number ( spot.line ).add ( L" (" ).add ( spot.module.get ( ) ).add ( L")" );
+		else if ( !debug_pc )
 			line.add ( L", outside the image" );
 
 		log ( log_kind::GOOD, line.text ( ) );
 
-		if ( debug_pc )
+		if ( spot.found && crashed ) {
+
+			dbg_tab = debug_source_tab;
+			show_view ( view::DEBUGGER, debug_pc ? debug_pc : ( now ? now->cursor_address : 0 ) );
+
+		} else if ( debug_pc )
 			go ( debug_pc, true );
 
 	} else if ( value.state == debugger::status::FAILED ) {
@@ -1085,6 +1100,14 @@ void ui::app::poll_debugger ( ) {
 	} else if ( value.state != debugger::status::PAUSED ) {
 
 		debug_pc = 0;
+
+		if ( value.state != debugger::status::RUNNING ) {
+
+			debug_lines.clear ( );
+			debug_spot = source_spot ( );
+			debug_spot_pc = 0;
+
+		}
 
 		if ( value.state == debugger::status::EXITED && !coverage_blocks.empty ( ) ) {
 

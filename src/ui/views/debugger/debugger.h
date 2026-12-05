@@ -4,7 +4,11 @@
 
 namespace ui {
 
-	extern const wchar_t* const debug_tab_names [ 5 ];
+	constexpr int32_t debug_tab_count = 6;
+
+	constexpr int32_t debug_source_tab = 2;
+
+	extern const wchar_t* const debug_tab_names [ debug_tab_count ];
 
 	extern const wchar_t* const debug_kind_names [ 4 ];
 

@@ -13,7 +13,7 @@
 #include "debugger/target/registers/registers.h"
 #endif
 
-const wchar_t* const ui::debug_tab_names [ 5 ] = { L"Registers", L"Call stack", L"Breakpoints", L"Exceptions", L"Run trace" };
+const wchar_t* const ui::debug_tab_names [ debug_tab_count ] = { L"Registers", L"Call stack", L"Source", L"Breakpoints", L"Exceptions", L"Run trace" };
 
 const wchar_t* const ui::debug_kind_names [ 4 ] = { L"Code", L"Write", L"Access", L"Execute" };
 
@@ -594,8 +594,14 @@ void ui::app::draw_debug_stack ( math::rect area ) {
 	if ( picked >= 0 ) {
 
 		dbg_pick = picked;
+		dbg_frame = picked;
 
-		if ( doubled && debug_state.image_base ) {
+		if ( doubled && locate_source ( debug_state.frames [ picked ].pc - ( picked > 0 ? 1 : 0 ), debug_spot ) ) {
+
+			debug_spot_pc = 0;
+			dbg_tab = debug_source_tab;
+
+		} else if ( doubled && debug_state.image_base ) {
 
 			uint64_t pc = debug_state.frames [ picked ].pc;
 			uint64_t span = file.high ( ) - file.base;
@@ -1030,7 +1036,7 @@ void ui::app::draw_debugger ( math::rect area ) {
 
 	float x = bar.x + 10.0f;
 
-	for ( int32_t i = 0; i < 5; i++ ) {
+	for ( int32_t i = 0; i < debug_tab_count; i++ ) {
 
 		float w = c.measure ( debug_tab_names [ i ], render::font::SMALL ) + 16.0f;
 
@@ -1050,8 +1056,9 @@ void ui::app::draw_debugger ( math::rect area ) {
 
 		case 0: draw_debug_registers ( body ); break;
 		case 1: draw_debug_stack ( body ); break;
-		case 2: draw_debug_points ( body ); break;
-		case 3: draw_debug_faults ( body ); break;
+		case debug_source_tab: draw_debug_source ( body ); break;
+		case 3: draw_debug_points ( body ); break;
+		case 4: draw_debug_faults ( body ); break;
 		default: draw_debug_trace ( body ); break;
 
 	}

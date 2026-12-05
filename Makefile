@@ -18,6 +18,9 @@ SOURCES = \
 	src/analysis/diff/match/match.cpp \
 	src/analysis/diff/lines/lines.cpp \
 	src/analysis/classes/reader/reader.cpp \
+	src/loader/lines/table/table.cpp \
+	src/loader/lines/tests/tests.cpp \
+	src/ui/tools/analysis/sources/sources.cpp \
 	src/analysis/classes/itanium/itanium.cpp \
 	src/analysis/classes/vtables/vtables.cpp \
 	src/analysis/classes/tests/tests.cpp \

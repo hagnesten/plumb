@@ -31,6 +31,7 @@
 #include "decompiler/interproc/store/store.h"
 #include "decompiler/interproc/hints/hints.h"
 #include "analysis/diff/lines/lines.h"
+#include "ui/tools/analysis/sources/sources.h"
 #include "inspect/rules/rules.h"
 #include "loader/pe_resources/pe_resources.h"
 #include "base/text/text.h"
@@ -1438,6 +1439,13 @@ namespace ui {
 		int32_t memory_cursor = 0;
 		scroller memory_scroll;
 		int32_t dbg_tab = 0;
+		int32_t dbg_frame = 0;
+		base::list < module_lines > debug_lines;
+		source_text debug_source;
+		source_spot debug_spot;
+		uint64_t debug_spot_pc = 0;
+		uint32_t debug_spot_serial = 0;
+		scroller dbg_source_scroll;
 		base::list < debugger::point_spec > dbg_specs;
 		base::list < debugger::exception_rule > dbg_rules;
 		field dbg_location;
@@ -1647,6 +1655,8 @@ namespace ui {
 
 		int32_t open_document ( view kind, int32_t target_pane, uint64_t address );
 
+		void show_view ( view kind, uint64_t address );
+
 		void close_document ( int32_t target_pane, int32_t tab );
 
 		void focus_document ( int32_t target_pane, int32_t tab );
@@ -1773,6 +1783,12 @@ namespace ui {
 		void draw_process ( math::rect area );
 
 		void draw_diff ( math::rect area );
+
+		bool locate_source ( uint64_t pc, source_spot& out );
+
+		const source_text& source_file ( const wchar_t* path );
+
+		void draw_debug_source ( math::rect area );
 
 		void build_diff ( );
 

@@ -597,12 +597,13 @@ void loader::cache_path ( const binary& file, const wchar_t* folder, base::write
 
 }
 
-bool loader::load_symbols ( binary& file, base::writer& report ) {
+void loader::pdb_candidates ( const binary& file, base::list < base::text >& candidates ) {
+
+	candidates.clear ( );
 
 	if ( file.debug_path.empty ( ) )
-		return false;
+		return;
 
-	base::list < base::text > candidates;
 	base::writer path;
 	const wchar_t* name = base_name ( file.debug_path.get ( ) );
 	const wchar_t* folder_end = base_name ( file.path.get ( ) );
@@ -682,6 +683,18 @@ bool loader::load_symbols ( binary& file, base::writer& report ) {
 		}
 
 	}
+
+}
+
+bool loader::load_symbols ( binary& file, base::writer& report ) {
+
+	if ( file.debug_path.empty ( ) )
+		return false;
+
+	base::list < base::text > candidates;
+	const wchar_t* name = base_name ( file.debug_path.get ( ) );
+
+	pdb_candidates ( file, candidates );
 
 	for ( const base::text& candidate : candidates ) {
 

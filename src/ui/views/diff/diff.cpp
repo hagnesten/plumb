@@ -80,7 +80,7 @@ void ui::app::open_diff ( int32_t row ) {
 	diff_pick = row;
 	diff_built = -1;
 	diff_scroll = scroller ( );
-	open_document ( view::DIFF, focused_pane, now ? now->cursor_address : 0 );
+	show_view ( view::DIFF, now ? now->cursor_address : 0 );
 
 }
 

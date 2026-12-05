@@ -795,6 +795,30 @@ void ui::app::focus_document ( int32_t target_pane, int32_t tab ) {
 
 }
 
+void ui::app::show_view ( view kind, uint64_t address ) {
+
+	for ( int32_t p = 0; p < pane_count; p++ ) {
+
+		for ( int32_t t = 0; t < panes [ p ].count; t++ ) {
+
+			int32_t slot = panes [ p ].tabs [ t ];
+
+			if ( slot >= 0 && slot < 16 && documents [ slot ].used && documents [ slot ].kind == kind ) {
+
+				focus_document ( p, t );
+
+				return;
+
+			}
+
+		}
+
+	}
+
+	open_document ( kind, focused_pane, address );
+
+}
+
 int32_t ui::app::open_document ( view kind, int32_t target_pane, uint64_t address ) {
 
 	pane& item = panes [ target_pane ];

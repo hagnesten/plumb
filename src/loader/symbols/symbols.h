@@ -7,6 +7,8 @@ namespace loader {
 
 	bool load_symbols ( binary& file, base::writer& report );
 
+	void pdb_candidates ( const binary& file, base::list < base::text >& candidates );
+
 	bool read_pdb ( binary& file, const wchar_t* path, base::writer& report );
 
 	void undecorate ( const char* name, bool x86, wchar_t* out, int32_t room );

@@ -22,7 +22,13 @@ The Registers tab lists the general registers, the flags as individual toggles, 
 
 ## Call stack
 
-The Call stack tab unwinds the paused thread using the unwind tables in each module (`.pdata` on x64), falling back to frame pointers for 32-bit code. Each frame shows its address, function name and module. Double-click a frame to show it in the listing.
+The Call stack tab unwinds the paused thread using the unwind tables in each module (`.pdata` on x64), falling back to frame pointers for 32-bit code. Each frame shows its address, function name and module. Double-click a frame to show its source line, or its address in the listing when it has no line information.
+
+## Source
+
+The Source tab shows the source line where the thread stopped, in the executable or in any DLL it loaded. When the program stops on an exception and the line is known, the Debugger view opens on this tab by itself, the way an IDE does when a program crashes.
+
+Line numbers come from each module's own PDB: the path recorded in its debug directory, the same folder as the module, `_NT_SYMBOL_PATH` and the usual symbol caches. The PDB must match the module's build. For ELF files the DWARF line table is used. If the source file is at the recorded path, the tab shows it with the line marked; otherwise it shows the file, line and `module+offset`. Caller frames resolve to the line of the call. The output log also names the file and line at every stop.
 
 ## Breakpoints
 

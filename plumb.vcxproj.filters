@@ -1108,6 +1108,18 @@
     <Filter Include="src\analysis\classes">
       <UniqueIdentifier>{3C8B1F62-7D4E-4A90-B5E2-91F0A6D37C18}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\lines">
+      <UniqueIdentifier>{7F2C9A40-1E6B-4D83-A5F9-0B3D8E6C2174}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\lines\table">
+      <UniqueIdentifier>{2B85E7C9-0D3A-4F61-97B4-E1C6A05D8F32}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\lines\tests">
+      <UniqueIdentifier>{D04F6A2E-8B17-4C59-A3E0-5F92C7B1E846}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\analysis\sources">
+      <UniqueIdentifier>{C6E0A3B7-49D2-4F15-8E7A-2D91B5F08C63}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\analysis\classes\reader">
       <UniqueIdentifier>{A41E7B23-5C96-4F08-8D3B-6E2F9C1A0B74}</UniqueIdentifier>
     </Filter>
@@ -3336,6 +3348,15 @@
     <ClCompile Include="src\analysis\classes\reader\reader.cpp">
       <Filter>src\analysis\classes\reader</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\lines\table\table.cpp">
+      <Filter>src\loader\lines\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\lines\tests\tests.cpp">
+      <Filter>src\loader\lines\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\analysis\sources\sources.cpp">
+      <Filter>src\ui\tools\analysis\sources</Filter>
+    </ClCompile>
     <ClCompile Include="src\analysis\classes\itanium\itanium.cpp">
       <Filter>src\analysis\classes\itanium</Filter>
     </ClCompile>
@@ -5386,6 +5407,15 @@
     </ClInclude>
     <ClInclude Include="src\analysis\classes\reader\reader.h">
       <Filter>src\analysis\classes\reader</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\lines\table\table.h">
+      <Filter>src\loader\lines\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\lines\tests\tests.h">
+      <Filter>src\loader\lines\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\analysis\sources\sources.h">
+      <Filter>src\ui\tools\analysis\sources</Filter>
     </ClInclude>
     <ClInclude Include="src\analysis\classes\itanium\itanium.h">
       <Filter>src\analysis\classes\itanium</Filter>

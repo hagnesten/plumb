@@ -67,6 +67,9 @@
     <ClCompile Include="src\analysis\diff\match\match.cpp" />
     <ClCompile Include="src\analysis\diff\lines\lines.cpp" />
     <ClCompile Include="src\analysis\classes\reader\reader.cpp" />
+    <ClCompile Include="src\loader\lines\table\table.cpp" />
+    <ClCompile Include="src\loader\lines\tests\tests.cpp" />
+    <ClCompile Include="src\ui\tools\analysis\sources\sources.cpp" />
     <ClCompile Include="src\analysis\classes\itanium\itanium.cpp" />
     <ClCompile Include="src\analysis\classes\vtables\vtables.cpp" />
     <ClCompile Include="src\analysis\classes\tests\tests.cpp" />
@@ -804,6 +807,9 @@
     <ClInclude Include="src\analysis\diff\match\match.h" />
     <ClInclude Include="src\analysis\diff\lines\lines.h" />
     <ClInclude Include="src\analysis\classes\reader\reader.h" />
+    <ClInclude Include="src\loader\lines\table\table.h" />
+    <ClInclude Include="src\loader\lines\tests\tests.h" />
+    <ClInclude Include="src\ui\tools\analysis\sources\sources.h" />
     <ClInclude Include="src\analysis\classes\itanium\itanium.h" />
     <ClInclude Include="src\analysis\classes\vtables\vtables.h" />
     <ClInclude Include="src\analysis\classes\tests\tests.h" />
