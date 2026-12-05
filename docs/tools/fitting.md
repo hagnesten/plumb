@@ -39,6 +39,10 @@ Fields can be dragged to reorder them. Values are edited in place by double-clic
 
 Guessing reads the bytes and picks a type for each slot: pointers into modules or the heap, vtables (pointers to arrays of code pointers, labelled with function names), text, floats that look like real numbers, and small integers.
 
+## Objects
+
+Any pointer to a C++ object is named by its class. Plumb reads the object's vtable pointer in the live process and the type information next to the vtable: MSVC RTTI (the complete object locator, type descriptor and class hierarchy) or GCC and Clang type info. This works for objects from any module, including ones Plumb has not analyzed. A pointer field shows `zoo::Dog : zoo::Animal`, and the header shows the class of the object at the class's own address. For modules built without RTTI, the vtable is matched against the classes recovered from constructors in the open file, such as `class_140017348`. From a script, `object_type(address)` returns the same text.
+
 ## Export
 
 - **Copy C header** and **Save C header** write the classes as C structs, in dependency order, with offset comments and a `static_assert` for each size.

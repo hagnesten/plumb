@@ -1123,6 +1123,9 @@
     <Filter Include="src\ui\tools\editing\items">
       <UniqueIdentifier>{1A7D3E58-C2B9-4F06-8E41-6B0F9D2C7A35}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gauge\objects">
+      <UniqueIdentifier>{8C4E2A91-6D3F-4B70-A15E-3F9D07C2B864}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\tools\editing\itemtests">
       <UniqueIdentifier>{F3B82C17-5E4A-4D90-B6C3-08A1E7D4F259}</UniqueIdentifier>
     </Filter>
@@ -3366,6 +3369,9 @@
     <ClCompile Include="src\ui\tools\editing\items\items.cpp">
       <Filter>src\ui\tools\editing\items</Filter>
     </ClCompile>
+    <ClCompile Include="src\gauge\objects\objects.cpp">
+      <Filter>src\gauge\objects</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\tools\editing\itemtests\itemtests.cpp">
       <Filter>src\ui\tools\editing\itemtests</Filter>
     </ClCompile>
@@ -5431,6 +5437,9 @@
     </ClInclude>
     <ClInclude Include="src\ui\tools\editing\items\items.h">
       <Filter>src\ui\tools\editing\items</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gauge\objects\objects.h">
+      <Filter>src\gauge\objects</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\tools\editing\itemtests\itemtests.h">
       <Filter>src\ui\tools\editing\itemtests</Filter>

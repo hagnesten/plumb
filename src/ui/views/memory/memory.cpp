@@ -4,6 +4,7 @@
 #include "fitting/address/address.h"
 #include "fitting/guess/guess.h"
 #include "fitting/export/export.h"
+#include "gauge/objects/objects.h"
 #include "debugger/control/session/session.h"
 #include "platform/keys/keys.h"
 #include "base/files/files.h"
@@ -893,7 +894,59 @@ void ui::app::describe_pointer ( uint64_t value, base::writer& out ) const {
 
 	}
 
+	if ( self->object_name ( value, out ) )
+		return;
+
 	out.add ( L"heap or stack" );
+
+}
+
+bool ui::app::object_name ( uint64_t object, base::writer& out ) {
+
+	gauge::source from = gauge_source ( );
+	gauge::object_type found;
+
+	if ( gauge::identify_object ( from, object, found ) ) {
+
+		out.add ( found.name.get ( ) );
+
+		if ( found.offset )
+			out.add ( L" at +" ).hex ( static_cast < uint64_t > ( found.offset ) );
+
+		if ( !found.bases.empty ( ) )
+			out.add ( L" : " ).add ( found.bases [ 0 ].get ( ) );
+
+		return true;
+
+	}
+
+	uint64_t vtable = 0;
+
+	if ( !db || !analysis_applied || !gauge::source_ready ( from ) || !gauge::read_pointer ( from, object, vtable ) )
+		return false;
+
+	for ( const gauge::module_span& item : gauge_modules ) {
+
+		if ( vtable < item.base || vtable >= item.base + item.size || base::compare_folded ( item.name.get ( ), file.name.get ( ) ) != 0 )
+			continue;
+
+		int32_t owner = db->class_at_vtable ( vtable - item.base + file.base );
+
+		if ( owner < 0 )
+			return false;
+
+		const analysis::class_info& info = db->classes [ static_cast < size_t > ( owner ) ];
+
+		out.add ( info.name.get ( ) );
+
+		if ( info.offset )
+			out.add ( L" at +" ).hex ( static_cast < uint64_t > ( info.offset ) );
+
+		return true;
+
+	}
+
+	return false;
 
 }
 
@@ -1226,7 +1279,17 @@ void ui::app::draw_memory ( math::rect area ) {
 	else
 		target.add ( L"no process: open one in Gauge (Ctrl+6) or start the debugger" );
 
-	c.text ( target.text ( ), render::font::SMALL, math::vec2 ( area.x + 92.0f, header.center ( ).y ), ink ( tone::INK_FAINT ) );
+	float target_w = c.text ( target.text ( ), render::font::SMALL, math::vec2 ( area.x + 92.0f, header.center ( ).y ), ink ( tone::INK_FAINT ) );
+	base::writer object;
+
+	if ( fit_class >= 0 && fit_base ( fit_class ) && object_name ( fit_base ( fit_class ), object ) ) {
+
+		base::writer line;
+
+		line.add ( L"object: " ).add ( object.text ( ) );
+		c.text ( line.text ( ), render::font::SMALL, math::vec2 ( area.x + 92.0f + target_w + 18.0f, header.center ( ).y ), ink ( tone::TYPE ), render::align::LEFT, header.w * 0.4f );
+
+	}
 
 	if ( !fit_status.empty ( ) )
 		c.text ( fit_status.get ( ), render::font::SMALL, math::vec2 ( header.right ( ) - 14.0f, header.center ( ).y ), ink ( tone::INK_FAINT ), render::align::RIGHT, header.w * 0.45f );

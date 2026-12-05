@@ -60,6 +60,10 @@ namespace gauge {
 
 	void test_watch ( test_tally& tally );
 
+	void put_word ( fake_memory& memory, uint64_t address, uint64_t value, int32_t size );
+
+	void test_objects ( test_tally& tally );
+
 	int32_t self_test ( wchar_t* report, int32_t room );
 
 }

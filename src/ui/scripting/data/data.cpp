@@ -237,6 +237,21 @@ bool ui::app::script_data ( script_context& call ) {
 
 	}
 
+	if ( call.is ( L"object_type" ) ) {
+
+		uint64_t where = 0;
+		base::writer name;
+
+		if ( !call.takes ( 1, 1 ) || !call.address ( 0, where ) )
+			return true;
+
+		if ( object_name ( where, name ) )
+			call.give_text ( name.text ( ) );
+
+		return true;
+
+	}
+
 	if ( call.is ( L"define_item" ) ) {
 
 		uint64_t where = 0;

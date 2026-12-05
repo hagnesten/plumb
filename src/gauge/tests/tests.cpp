@@ -5,6 +5,7 @@
 #include "gauge/scan/scan.h"
 #include "gauge/pointers/pointers.h"
 #include "gauge/watch/watch.h"
+#include "gauge/objects/objects.h"
 #include "base/strings/strings.h"
 
 gauge::fake_area& gauge::fake_add ( fake_memory& memory, uint64_t base, uint64_t size, bool writable, bool image ) {
@@ -605,9 +606,73 @@ void gauge::test_watch ( test_tally& tally ) {
 
 }
 
+void gauge::put_word ( fake_memory& memory, uint64_t address, uint64_t value, int32_t size ) {
+
+	uint8_t bytes [ 8 ] = { };
+
+	for ( int32_t i = 0; i < size; i++ )
+		bytes [ i ] = static_cast < uint8_t > ( value >> ( i * 8 ) );
+
+	fake_put ( memory, address, bytes, static_cast < size_t > ( size ) );
+
+}
+
+void gauge::test_objects ( test_tally& tally ) {
+
+	fake_memory memory;
+	const uint64_t image = 0x140000000ull;
+
+	fake_add ( memory, image, 0x10000, false, true );
+	fake_add ( memory, 0x20000000, 0x1000, true, false );
+
+	put_word ( memory, 0x20000000, image + 0x3010, 8 );
+	put_word ( memory, image + 0x3008, image + 0x4000, 8 );
+	put_word ( memory, image + 0x3010, image + 0x1000, 8 );
+	put_word ( memory, image + 0x4000, 1, 4 );
+	put_word ( memory, image + 0x4004, 0x10, 4 );
+	put_word ( memory, image + 0x400C, 0x5000, 4 );
+	put_word ( memory, image + 0x4010, 0x4100, 4 );
+	put_word ( memory, image + 0x4014, 0x4000, 4 );
+	put_word ( memory, image + 0x4108, 2, 4 );
+	put_word ( memory, image + 0x410C, 0x4200, 4 );
+	put_word ( memory, image + 0x4200, 0x4300, 4 );
+	put_word ( memory, image + 0x4204, 0x4320, 4 );
+	put_word ( memory, image + 0x4300, 0x5000, 4 );
+	put_word ( memory, image + 0x4320, 0x5100, 4 );
+	fake_put ( memory, image + 0x5010, ".?AVDog@zoo@@", 14 );
+	fake_put ( memory, image + 0x5110, ".?AVAnimal@zoo@@", 17 );
+
+	source from = fake_source ( memory, false );
+	object_type found;
+
+	check ( tally, identify_object ( from, 0x20000000, found ) && base::same_text ( found.name.get ( ), L"zoo::Dog" ) && !found.itanium && found.offset == 0x10 && found.locator == image + 0x4000, L"msvc object named from its locator" );
+	check ( tally, found.bases.count ( ) == 1 && base::same_text ( found.bases [ 0 ].get ( ), L"zoo::Animal" ), L"msvc bases from the hierarchy" );
+
+	put_word ( memory, 0x20000100, image + 0x6010, 8 );
+	put_word ( memory, image + 0x6000, 0, 8 );
+	put_word ( memory, image + 0x6008, image + 0x7000, 8 );
+	put_word ( memory, image + 0x6010, image + 0x1000, 8 );
+	put_word ( memory, image + 0x7008, image + 0x7100, 8 );
+	put_word ( memory, image + 0x7010, image + 0x7200, 8 );
+	fake_put ( memory, image + 0x7100, "N3zoo3DogE", 11 );
+	put_word ( memory, image + 0x7208, image + 0x7300, 8 );
+	fake_put ( memory, image + 0x7300, "N3zoo6AnimalE", 14 );
+
+	check ( tally, identify_object ( from, 0x20000100, found ) && found.itanium && base::same_text ( found.name.get ( ), L"zoo::Dog" ) && found.bases.count ( ) == 1 && base::same_text ( found.bases [ 0 ].get ( ), L"zoo::Animal" ), L"itanium object and its base" );
+
+	put_word ( memory, 0x20000200, 0x1234, 8 );
+	put_word ( memory, 0x20000300, image + 0x8010, 8 );
+	put_word ( memory, image + 0x8010, image + 0x1000, 8 );
+
+	check ( tally, !identify_object ( from, 0x20000200, found ) && !identify_object ( from, 0x20000300, found ) && !identify_object ( from, 0x30000000, found ), L"plain data is not an object" );
+
+}
+
 int32_t gauge::self_test ( wchar_t* report, int32_t room ) {
 
 	test_tally tally;
+
+	test_objects ( tally );
 
 	test_values ( tally );
 	test_scans ( tally );

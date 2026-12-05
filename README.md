@@ -107,6 +107,7 @@ Class reconstruction over live memory (Ctrl+5), in the style of ReClass.
 - Pointers, nested classes, arrays and vtables expand inline. Following an untyped pointer creates a new class at the target and guesses its fields.
 - Type guessing from memory: vtables, function and data pointers, string pointers, inline text, floats, doubles and integers.
 - Live values with change highlighting; vtable entries named from the symbol table.
+- Any pointer to a C++ object in the live process is named by its class and first base, read from MSVC RTTI or Itanium type info in whatever module owns it, or matched against classes recovered without RTTI.
 - Export as a C header (with nested-class ordering and size assertions) or directly into the decompiler's structure types.
 
 ![Fitting with guessed fields over a live module header](docs/media/fitting.png)

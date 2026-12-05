@@ -22,6 +22,7 @@ SOURCES = \
 	src/loader/lines/tests/tests.cpp \
 	src/ui/tools/analysis/sources/sources.cpp \
 	src/ui/tools/editing/items/items.cpp \
+	src/gauge/objects/objects.cpp \
 	src/ui/tools/editing/itemtests/itemtests.cpp \
 	src/analysis/classes/itanium/itanium.cpp \
 	src/analysis/classes/vtables/vtables.cpp \

@@ -1859,6 +1859,8 @@ namespace ui {
 
 		void describe_pointer ( uint64_t value, base::writer& out ) const;
 
+		bool object_name ( uint64_t object, base::writer& out );
+
 		gauge::source gauge_source ( );
 
 		bool gauge_chip ( uint64_t id, math::rect chip, const wchar_t* label, bool picked, bool enabled );
