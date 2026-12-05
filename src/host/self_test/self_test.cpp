@@ -53,6 +53,7 @@
 #include "cpus/xtensa/tests/tests.h"
 #include "cpus/loongarch/tests/tests.h"
 #include "cpus/assembly/assembly.h"
+#include "cpus/arguments/arguments.h"
 #include "typelib/tests/tests.h"
 #include "gauge/tests/tests.h"
 #include "fitting/tests/tests.h"
@@ -440,6 +441,13 @@ bool host::self_test_mode ( ) {
 	out.push ( '\n' );
 	report [ 0 ] = 0;
 	failed += cpus::assembly_self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += cpus::arguments_self_test ( report.data ( ), report.count ( ) );
 
 	for ( int32_t i = 0; report [ i ]; i++ )
 		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );

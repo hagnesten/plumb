@@ -648,6 +648,10 @@
     <ClCompile Include="src\loader\unreal\detect\detect.cpp" />
     <ClCompile Include="src\loader\unreal\objects\objects.cpp" />
     <ClCompile Include="src\loader\unreal\tests\tests.cpp" />
+    <ClCompile Include="src\isa\convention\convention.cpp" />
+    <ClCompile Include="src\cpus\conventions\conventions.cpp" />
+    <ClCompile Include="src\cpus\arguments\arguments.cpp" />
+    <ClCompile Include="src\ui\listing\conventions\conventions.cpp" />
     <ClCompile Include="src\isa\search\search.cpp" />
     <ClCompile Include="src\isa\assembler\assembler.cpp" />
     <ClCompile Include="src\isa\roundtrip\roundtrip.cpp" />
@@ -1498,6 +1502,10 @@
     <ClInclude Include="src\loader\unreal\detect\detect.h" />
     <ClInclude Include="src\loader\unreal\objects\objects.h" />
     <ClInclude Include="src\loader\unreal\tests\tests.h" />
+    <ClInclude Include="src\isa\convention\convention.h" />
+    <ClInclude Include="src\cpus\conventions\conventions.h" />
+    <ClInclude Include="src\cpus\arguments\arguments.h" />
+    <ClInclude Include="src\ui\listing\conventions\conventions.h" />
     <ClInclude Include="src\isa\search\search.h" />
     <ClInclude Include="src\isa\assembler\assembler.h" />
     <ClInclude Include="src\isa\roundtrip\roundtrip.h" />

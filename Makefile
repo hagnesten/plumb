@@ -506,6 +506,10 @@ SOURCES = \
 	src/loader/unreal/detect/detect.cpp \
 	src/loader/unreal/objects/objects.cpp \
 	src/loader/unreal/tests/tests.cpp \
+	src/isa/convention/convention.cpp \
+	src/cpus/conventions/conventions.cpp \
+	src/cpus/arguments/arguments.cpp \
+	src/ui/listing/conventions/conventions.cpp \
 	src/isa/search/search.cpp \
 	src/isa/assembler/assembler.cpp \
 	src/isa/roundtrip/roundtrip.cpp \

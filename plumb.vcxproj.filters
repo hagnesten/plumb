@@ -2113,6 +2113,18 @@
     <Filter Include="src\isa\search">
       <UniqueIdentifier>{F64457AB-E177-473D-A6E8-A684B6C48814}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\isa\convention">
+      <UniqueIdentifier>{CC7DA874-87E6-4B86-A4D0-31509BC4A271}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\conventions">
+      <UniqueIdentifier>{593E53B5-ACFF-4C3C-9D07-CFFB21C04403}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\arguments">
+      <UniqueIdentifier>{0343615F-CD57-408D-9EF8-369F3D8286B1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\listing\conventions">
+      <UniqueIdentifier>{9CA6782D-9EEE-49A5-BAA1-54FBE2954CF0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4629,6 +4641,18 @@
     <ClCompile Include="src\loader\unreal\tests\tests.cpp">
       <Filter>src\loader\unreal\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\isa\convention\convention.cpp">
+      <Filter>src\isa\convention</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\conventions\conventions.cpp">
+      <Filter>src\cpus\conventions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\arguments\arguments.cpp">
+      <Filter>src\cpus\arguments</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\listing\conventions\conventions.cpp">
+      <Filter>src\ui\listing\conventions</Filter>
+    </ClCompile>
     <ClCompile Include="src\isa\search\search.cpp">
       <Filter>src\isa\search</Filter>
     </ClCompile>
@@ -6967,6 +6991,18 @@
     </ClInclude>
     <ClInclude Include="src\loader\unreal\tests\tests.h">
       <Filter>src\loader\unreal\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\isa\convention\convention.h">
+      <Filter>src\isa\convention</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\conventions\conventions.h">
+      <Filter>src\cpus\conventions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\arguments\arguments.h">
+      <Filter>src\cpus\arguments</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\listing\conventions\conventions.h">
+      <Filter>src\ui\listing\conventions</Filter>
     </ClInclude>
     <ClInclude Include="src\isa\search\search.h">
       <Filter>src\isa\search</Filter>

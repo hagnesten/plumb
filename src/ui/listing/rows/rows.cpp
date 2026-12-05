@@ -11,6 +11,7 @@
 #include "analysis/machine/machine.h"
 #include "ui/listing/managed/managed.h"
 #include "ui/listing/dalvik/dalvik.h"
+#include "ui/listing/conventions/conventions.h"
 #include "analysis/interrupts/interrupts.h"
 #include "loader/dos/segments/segments.h"
 #include "analysis/real/lookup/lookup.h"
@@ -148,6 +149,8 @@ void ui::app::compose_row ( uint64_t row, const row_columns& cols, row_line& out
 				managed_summary ( *this, info.start, meta );
 			else if ( db->bytecode ( ) )
 				dalvik_summary ( *this, info.start, meta );
+			else if ( db->cpu == analysis::isa::DESCRIBED )
+				described_summary ( file, info, meta );
 
 			out.put_at ( base::max ( cols.operands, out.length + 3 ), meta.text ( ), tone::INK_FAINT );
 
