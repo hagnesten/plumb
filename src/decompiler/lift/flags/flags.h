@@ -238,4 +238,6 @@ namespace decompiler {
 	extern bool truncated_param_copies;
 
 	extern bool crowded_merges;
+
+	extern bool derived_call_widths;
 }

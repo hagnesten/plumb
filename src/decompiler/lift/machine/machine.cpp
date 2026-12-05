@@ -1762,6 +1762,9 @@ int32_t decompiler::machine::call_expr ( const x86::instruction& ins, uint32_t l
 		if ( !api && callee >= 0 && ( k.db->functions [ static_cast < size_t > ( callee ) ].flags & analysis::THUNK ) && k.db->functions [ static_cast < size_t > ( callee ) ].import >= 0 )
 			api = api_prototype ( k.file->imports [ static_cast < size_t > ( k.db->functions [ static_cast < size_t > ( callee ) ].import ) ].name.get ( ) );
 
+		if ( !api && derived_call_widths && k.names && !k.names->prototype ( direct ) )
+			api = k.names->derived ( direct );
+
 		if ( api ) {
 
 			c_prototype shape;

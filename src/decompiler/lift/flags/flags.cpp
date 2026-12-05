@@ -198,3 +198,4 @@ bool decompiler::register_addresses = true;
 bool decompiler::role_arguments = true;
 bool decompiler::truncated_param_copies = true;
 bool decompiler::crowded_merges = true;
+bool decompiler::derived_call_widths = true;
