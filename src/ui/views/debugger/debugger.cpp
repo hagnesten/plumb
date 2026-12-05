@@ -991,7 +991,7 @@ void ui::app::draw_debug_trace ( math::rect area ) {
 		debug_start_trace ( );
 
 	y += metric::field + 16.0f;
-	c.paragraph ( L"Single-steps the paused thread and writes one line per instruction: address, bytes, the instruction and every register it changed. It stops after the step count, at a breakpoint or at an exception, and the file lands next to the binary.", render::font::UI, math::vec2 ( x, y ), base::min ( 720.0f, area.w - 28.0f ), ink ( tone::INK_SOFT ) );
+	c.paragraph ( L"Single-steps the paused thread and writes one line per instruction: address, bytes, the instruction and every register it changed. It stops after the step count, at a breakpoint or at an exception, and the file lands next to the binary.", render::font::UI, math::vec2 ( x, y ), area.right ( ) - x - 14.0f, ink ( tone::INK_SOFT ) );
 
 	if ( debug_state.trace_left ) {
 

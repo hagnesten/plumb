@@ -251,7 +251,7 @@ void ui::app::draw_debug_source ( math::rect area ) {
 	if ( !debug_spot.found ) {
 
 		c.text ( where.text ( ), render::font::MONO, math::vec2 ( area.x + 14.0f, hy ), ink ( tone::ADDRESS ) );
-		c.paragraph ( L"No line information for this address. Plumb reads line numbers from the module's PDB, found next to the module, at the path in its debug directory or in the symbol caches, and from DWARF for ELF files. Build with debug info (/Zi or -g) to get them.", render::font::UI, math::vec2 ( area.x + 14.0f, list.y + 14.0f ), base::min ( 720.0f, area.w - 28.0f ), ink ( tone::INK_SOFT ) );
+		c.paragraph ( L"No line information for this address. Plumb reads line numbers from the module's PDB, found next to the module, at the path in its debug directory or in the symbol caches, and from DWARF for ELF files. Build with debug info (/Zi or -g) to get them.", render::font::UI, math::vec2 ( area.x + 14.0f, list.y + 14.0f ), area.w - 28.0f, ink ( tone::INK_SOFT ) );
 
 		return;
 
@@ -269,7 +269,7 @@ void ui::app::draw_debug_source ( math::rect area ) {
 
 	if ( !debug_source.found ) {
 
-		c.paragraph ( L"The source file is not on this machine at the path the debug info records. The line above still tells you where it stopped.", render::font::UI, math::vec2 ( area.x + 14.0f, list.y + 14.0f ), base::min ( 720.0f, area.w - 28.0f ), ink ( tone::INK_SOFT ) );
+		c.paragraph ( L"The source file is not on this machine at the path the debug info records. The line above still tells you where it stopped.", render::font::UI, math::vec2 ( area.x + 14.0f, list.y + 14.0f ), area.w - 28.0f, ink ( tone::INK_SOFT ) );
 
 		return;
 

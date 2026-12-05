@@ -1533,7 +1533,7 @@ void ui::app::draw_memory ( math::rect area ) {
 	c.push_clip ( tree );
 
 	if ( fit_class < 0 )
-		c.paragraph ( L"Fitting lays classes over live memory. Press New, set an address, then retype the rows with the chips above or keys: Q hex, D int, F float, E double, P pointer, T text, V vector, M matrix, C class, L vtable, A array, R guess.", render::font::SMALL, math::vec2 ( tree.x + 14.0f, tree.y + 9.0f ), base::min ( 720.0f, tree.w - 28.0f ), ink ( tone::INK_FAINT ) );
+		c.paragraph ( L"Fitting lays classes over live memory. Press New, set an address, then retype the rows with the chips above or keys: Q hex, D int, F float, E double, P pointer, T text, V vector, M matrix, C class, L vtable, A array, R guess.", render::font::SMALL, math::vec2 ( tree.x + 14.0f, tree.y + 9.0f ), tree.w - 28.0f, ink ( tone::INK_FAINT ) );
 
 	for ( int32_t k = 0; k < static_cast < int32_t > ( visible ) + 2; k++ ) {
 
