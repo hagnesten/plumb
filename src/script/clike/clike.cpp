@@ -350,7 +350,6 @@ int32_t script::engine::parse_switch ( ) {
 	int32_t made = make ( node_kind::SWITCH );
 
 	position++;
-	has_switch = true;
 
 	if ( !expect ( symbol::OPEN_PAREN, L"( after switch" ) )
 		return -1;
