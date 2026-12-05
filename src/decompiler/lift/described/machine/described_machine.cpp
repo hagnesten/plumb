@@ -1592,7 +1592,7 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 
 				bool sets = rule->kind != dop::MOVE && rule->kind != dop::NOP && rule->kind != dop::SWAP && rule->kind != dop::HIGH;
 
-				if ( ( ( cpu->alu_flags && sets ) || rule->flags ) && ins.count > 0 && ins.ops [ 0 ].kind == dkind::REG ) {
+				if ( ( ( cpu->alu_flags && sets ) || rule->flags || ins.sets_flags ) && ins.count > 0 && ins.ops [ 0 ].kind == dkind::REG ) {
 
 					uint8_t size = rule->size && rule->size < width ( ) ? rule->size : width ( );
 

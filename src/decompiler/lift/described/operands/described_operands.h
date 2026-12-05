@@ -36,6 +36,7 @@ namespace decompiler {
 		uint64_t target = 0;
 		uint8_t length = 0;
 		bool direct = false;
+		bool sets_flags = false;
 		::isa::flow control = ::isa::flow::NONE;
 		const drule* rule = nullptr;
 		doperand ops [ described_operand_room ];

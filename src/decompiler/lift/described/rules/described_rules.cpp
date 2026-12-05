@@ -7,6 +7,7 @@
 #include "cpus/superh/table/table.h"
 #include "cpus/sparc/table/table.h"
 #include "cpus/s390x/table/table.h"
+#include "cpus/arc/table/table.h"
 
 const decompiler::drule decompiler::ebpf_rules [ ] = {
 	{ "add", dop::ADD, dform::TWO, 8 }, { "add32", dop::ADD, dform::TWO, 4 },
@@ -424,6 +425,56 @@ const decompiler::drule decompiler::s390x_rules [ ] = {
 
 const int32_t decompiler::s390x_rule_count = static_cast < int32_t > ( sizeof ( s390x_rules ) / sizeof ( s390x_rules [ 0 ] ) );
 
+const decompiler::drule decompiler::arc_rules [ ] = {
+	{ "mov", dop::MOVE, dform::TWO, 4 }, { "mov_s", dop::MOVE, dform::TWO, 4 },
+	{ "add", dop::ADD, dform::THREE, 4 }, { "add_s", dop::ADD, dform::THREE, 4 },
+	{ "sub", dop::SUB, dform::THREE, 4 }, { "sub_s", dop::SUB, dform::THREE, 4 },
+	{ "and", dop::AND, dform::THREE, 4 }, { "and_s", dop::AND, dform::THREE, 4 },
+	{ "or", dop::OR, dform::THREE, 4 }, { "or_s", dop::OR, dform::THREE, 4 },
+	{ "xor", dop::XOR, dform::THREE, 4 }, { "xor_s", dop::XOR, dform::THREE, 4 },
+	{ "bic", dop::ANDN, dform::THREE, 4 }, { "bic_s", dop::ANDN, dform::THREE, 4 },
+	{ "asl", dop::SHL, dform::THREE, 4 }, { "asl_s", dop::SHL, dform::THREE, 4 },
+	{ "lsr", dop::SHR, dform::THREE, 4 }, { "lsr_s", dop::SHR, dform::THREE, 4 },
+	{ "asr", dop::SAR, dform::THREE, 4, dcond::ALWAYS, true }, { "asr_s", dop::SAR, dform::THREE, 4, dcond::ALWAYS, true },
+	{ "mpy", dop::MUL, dform::THREE, 4 }, { "mpy_s", dop::MUL, dform::THREE, 4 },
+	{ "div", dop::DIV, dform::THREE, 4, dcond::ALWAYS, true }, { "divu", dop::DIV, dform::THREE, 4 },
+	{ "rem", dop::MOD, dform::THREE, 4, dcond::ALWAYS, true }, { "remu", dop::MOD, dform::THREE, 4 },
+	{ "neg_s", dop::NEG, dform::TWO, 4 }, { "not_s", dop::NOT, dform::TWO, 4 }, { "abs_s", dop::ABS, dform::TWO, 4 },
+	{ "sexb_s", dop::MOVE, dform::TWO, 1, dcond::ALWAYS, true }, { "sexh_s", dop::MOVE, dform::TWO, 2, dcond::ALWAYS, true },
+	{ "extb_s", dop::MOVE, dform::TWO, 1 }, { "exth_s", dop::MOVE, dform::TWO, 2 },
+	{ "ld", dop::LOAD, dform::MEMORY_LOAD, 4 }, { "ld_s", dop::LOAD, dform::MEMORY_LOAD, 4 },
+	{ "ldb", dop::LOAD, dform::MEMORY_LOAD, 1 }, { "ldb_s", dop::LOAD, dform::MEMORY_LOAD, 1 }, { "ldb.x", dop::LOAD, dform::MEMORY_LOAD, 1, dcond::ALWAYS, true },
+	{ "ldh", dop::LOAD, dform::MEMORY_LOAD, 2 }, { "ldh_s", dop::LOAD, dform::MEMORY_LOAD, 2 }, { "ldh.x", dop::LOAD, dform::MEMORY_LOAD, 2, dcond::ALWAYS, true },
+	{ "ldh_s.x", dop::LOAD, dform::MEMORY_LOAD, 2, dcond::ALWAYS, true },
+	{ "st", dop::STORE, dform::MEMORY_STORE, 4 }, { "st_s", dop::STORE, dform::MEMORY_STORE, 4 },
+	{ "stb", dop::STORE, dform::MEMORY_STORE, 1 }, { "stb_s", dop::STORE, dform::MEMORY_STORE, 1 },
+	{ "sth", dop::STORE, dform::MEMORY_STORE, 2 }, { "sth_s", dop::STORE, dform::MEMORY_STORE, 2 },
+	{ "push_s", dop::PUSH, dform::UNARY, 4 }, { "pop_s", dop::POP, dform::UNARY, 4 },
+	{ "cmp", dop::CMP, dform::PAIR, 4 }, { "cmp_s", dop::CMP, dform::PAIR, 4 }, { "tst", dop::TEST, dform::PAIR, 4 },
+	{ "beq", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::EQ }, { "bne", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::NE },
+	{ "beq_s", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::EQ }, { "bne_s", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::NE },
+	{ "bgt", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::GT, true }, { "bge", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::GE, true },
+	{ "blt", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::LT, true }, { "ble", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::LE, true },
+	{ "bgt_s", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::GT, true }, { "bge_s", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::GE, true },
+	{ "blt_s", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::LT, true }, { "ble_s", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::LE, true },
+	{ "bhi", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::GT }, { "bls", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::LE },
+	{ "bhi_s", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::GT }, { "bls_s", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::LE },
+	{ "bcc", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::GE }, { "bcs", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::LT },
+	{ "bhs_s", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::GE }, { "blo_s", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::LT },
+	{ "bn", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::MINUS }, { "bp", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::PLUS },
+	{ "breq", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::EQ }, { "brne", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::NE },
+	{ "brlt", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::LT, true }, { "brge", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::GE, true },
+	{ "brlo", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::LT }, { "brhs", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::GE },
+	{ "breq_s", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::EQ }, { "brne_s", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::NE },
+	{ "b", dop::JUMP, dform::TARGET, 4 }, { "b_s", dop::JUMP, dform::TARGET, 4 },
+	{ "bl", dop::CALL, dform::TARGET, 4 }, { "bl_s", dop::CALL, dform::TARGET, 4 },
+	{ "jl", dop::CALL, dform::TARGET, 4 }, { "jl_s", dop::CALL, dform::TARGET, 4 },
+	{ "j", dop::JUMP, dform::TARGET, 4 }, { "j_s", dop::JUMP, dform::TARGET, 4 },
+	{ "nop_s", dop::NOP, dform::NONE, 4 }, { "nop", dop::NOP, dform::NONE, 4 },
+};
+
+const int32_t decompiler::arc_rule_count = static_cast < int32_t > ( sizeof ( arc_rules ) / sizeof ( arc_rules [ 0 ] ) );
+
 const decompiler::dcpu decompiler::described_cpus [ ] = {
 	{ "ebpf", ebpf_rules, ebpf_rule_count, cpus::ebpf::registers, 11, 10, 0, 1, 5, -1, 8, 0x3C0, 0x3F, ebpf_helpers, ebpf_helper_count, false, false },
 	{ "loongarch64", loongarch_rules, loongarch_rule_count, cpus::loongarch::registers, 32, 3, 4, 4, 8, 0, 8, 0xFFC00002ull, 0x1FFFF2ull, nullptr, 0, true, false },
@@ -437,6 +488,7 @@ const decompiler::dcpu decompiler::described_cpus [ ] = {
 	{ "68030", m68k_rules, m68k_rule_count, m68k_registers, 16, 15, 0, 0, 0, -1, 4, 0x7CFCull, 0x303ull, nullptr, 0, false, false, true, true, true, false, 4 },
 	{ "68040", m68k_rules, m68k_rule_count, m68k_registers, 16, 15, 0, 0, 0, -1, 4, 0x7CFCull, 0x303ull, nullptr, 0, false, false, true, true, true, false, 4 },
 	{ "s390x", s390x_rules, s390x_rule_count, cpus::s390x::registers, 16, 15, 2, 2, 5, -1, 8, 0xFFC0ull, 0x403Full, nullptr, 0, true, false, false, false, true, false, 0, true },
+	{ "arc", arc_rules, arc_rule_count, cpus::arc::registers, 64, 28, 0, 0, 8, -1, 4, 0x8BFFE000ull, 0x80001FFFull, nullptr, 0, false, false, false, false, false, false, 0, false },
 	{ "sh4", superh_rules, superh_rule_count, cpus::superh::registers, 16, 15, 0, 4, 4, -1, 4, 0x7F00ull, 0xFFull, nullptr, 0, false, false, true, true, false },
 	{ "sh4eb", superh_rules, superh_rule_count, cpus::superh::registers, 16, 15, 0, 4, 4, -1, 4, 0x7F00ull, 0xFFull, nullptr, 0, false, false, true, true, false },
 	{ "sh2", superh_rules, superh_rule_count, cpus::superh::registers, 16, 15, 0, 4, 4, -1, 4, 0x7F00ull, 0xFFull, nullptr, 0, false, false, true, true, false },

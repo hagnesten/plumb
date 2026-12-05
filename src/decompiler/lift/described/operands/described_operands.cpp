@@ -326,6 +326,60 @@ bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t 
 
 	if ( text [ 0 ] == '[' && text [ length - 1 ] == ']' ) {
 
+		int32_t comma = 1;
+
+		while ( comma < length - 1 && text [ comma ] != ',' )
+			comma++;
+
+		if ( comma < length - 1 ) {
+
+			int32_t first_end = comma;
+
+			while ( first_end > 1 && text [ first_end - 1 ] == ' ' )
+				first_end--;
+
+			int32_t second = comma + 1;
+
+			while ( second < length - 1 && text [ second ] == ' ' )
+				second++;
+
+			int32_t base = described_register ( cpu, text + 1, first_end - 1 );
+			int32_t index = described_register ( cpu, text + second, length - 1 - second );
+
+			if ( base < 0 )
+				return false;
+
+			out.kind = dkind::MEM;
+			out.reg = base;
+
+			if ( index >= 0 ) {
+
+				out.index = index;
+
+				return true;
+
+			}
+
+			char number [ 32 ];
+			int32_t n = 0;
+			int64_t value = 0;
+
+			for ( int32_t i = second; i < length - 1 && n < 31; i++ )
+				number [ n++ ] = text [ i ];
+
+			number [ n ] = 0;
+
+			const char* at = number;
+
+			if ( !::isa::take_value ( at, value ) || *at )
+				return false;
+
+			out.value = value;
+
+			return true;
+
+		}
+
 		int32_t k = 1;
 
 		while ( k < length - 1 && text [ k ] != '+' && text [ k ] != '-' && text [ k ] != ']' )
@@ -503,6 +557,15 @@ bool decompiler::described_parse ( const dcpu& cpu, const ::isa::instruction& in
 
 		if ( ins.name [ n ] == ',' )
 			out.rule = described_rule ( cpu, bare );
+
+		if ( !out.rule && n > 2 && bare [ n - 2 ] == '.' && bare [ n - 1 ] == 'f' ) {
+
+			bare [ n - 2 ] = 0;
+			out.rule = described_rule ( cpu, bare );
+			out.sets_flags = out.rule != nullptr;
+			bare [ n - 2 ] = '.';
+
+		}
 
 		int32_t dot = n - 1;
 
