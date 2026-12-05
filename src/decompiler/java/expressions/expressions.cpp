@@ -381,7 +381,7 @@ int32_t decompiler::java::node_precedence ( const method_state& state, int32_t t
 			return 2;
 
 		case node_kind::LAMBDA:
-			return 1;
+			return 2;
 
 		default:
 			return 16;
@@ -588,8 +588,13 @@ void decompiler::java::print_lambda ( const method_state& state, text_sink& sink
 	const method_state& child = *state.children [ static_cast < size_t > ( item.value ) ];
 	int32_t captured = child.captured;
 	int32_t shown = 0;
+	int32_t total = 0;
 
-	sink_put ( sink, L"(" );
+	for ( const variable_info& variable : child.variables )
+		total += variable.parameter && variable.param_index >= captured ? 1 : 0;
+
+	if ( total != 1 )
+		sink_put ( sink, L"(" );
 
 	for ( const variable_info& variable : child.variables ) {
 
@@ -603,7 +608,7 @@ void decompiler::java::print_lambda ( const method_state& state, text_sink& sink
 
 	}
 
-	sink_put ( sink, L") -> " );
+	sink_put ( sink, total != 1 ? L") -> " : L" -> " );
 
 	const statement_list& body = child.lists [ static_cast < size_t > ( child.body ) ];
 	int32_t only = -1;

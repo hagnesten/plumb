@@ -32,6 +32,41 @@ bool decompiler::jvm::class_is ( const jvm_source& from, uint32_t member, const 
 
 }
 
+bool decompiler::jvm::member_named ( const jvm_source& from, uint32_t member, const char* owner, const char* name ) {
+
+	if ( !class_is ( from, member, owner ) )
+		return false;
+
+	const loader::jvm::pool_entry* item = from.source->entry ( from.owner, member );
+	const loader::jvm::pool_entry* pair = item ? from.source->entry ( from.owner, item->b ) : nullptr;
+
+	return pair && pair->tag == loader::jvm::POOL_NAME_TYPE && from.source->same ( from.owner, pair->a, name );
+
+}
+
+bool decompiler::jvm::null_check_idiom ( const jvm_sim& sim, int32_t at, int32_t end ) {
+
+	if ( at < 0 || at + 3 >= end || end > sim.code.count ( ) )
+		return false;
+
+	const ::jvm::instruction& copy = sim.code [ static_cast < size_t > ( at ) ];
+	const ::jvm::instruction& check = sim.code [ static_cast < size_t > ( at + 1 ) ];
+	const ::jvm::instruction& drop = sim.code [ static_cast < size_t > ( at + 2 ) ];
+	const ::jvm::instruction& site = sim.code [ static_cast < size_t > ( at + 3 ) ];
+
+	if ( copy.code != 0x59 || drop.code != 0x57 || site.code != 0xBA )
+		return false;
+
+	if ( check.code == 0xB8 )
+		return member_named ( sim.from, check.index, "java/util/Objects", "requireNonNull" );
+
+	if ( check.code == 0xB6 )
+		return member_named ( sim.from, check.index, "java/lang/Object", "getClass" );
+
+	return false;
+
+}
+
 int32_t decompiler::jvm::concat_node ( java::method_state& state, jvm_sim& sim, const bootstrap_info& boot, const base::list < int32_t >& args, bool constants ) {
 
 	base::list < int32_t > parts;
@@ -85,10 +120,25 @@ int32_t decompiler::jvm::concat_node ( java::method_state& state, jvm_sim& sim, 
 
 			if ( *at == 2 ) {
 
-				flush ( );
+				if ( constant >= boot.args.count ( ) )
+					continue;
 
-				if ( constant < boot.args.count ( ) )
-					parts.push ( constant_node ( state, sim.from, boot.args [ static_cast < size_t > ( constant++ ) ] ) );
+				uint16_t index = boot.args [ static_cast < size_t > ( constant++ ) ];
+				const loader::jvm::pool_entry* fixed = sim.from.source->entry ( sim.from.owner, index );
+
+				if ( fixed && fixed->tag == loader::jvm::POOL_STRING ) {
+
+					base::writer piece;
+
+					utf8_text ( *sim.from.source, sim.from.owner, fixed->a, piece );
+					literal.add ( piece.text ( ) );
+
+					continue;
+
+				}
+
+				flush ( );
+				parts.push ( constant_node ( state, sim.from, index ) );
 
 				continue;
 
@@ -230,9 +280,7 @@ int32_t decompiler::jvm::dynamic_call ( java::method_state& state, jvm_sim& sim,
 
 	if ( handle.ok && class_is ( sim.from, handle.member, "java/lang/invoke/StringConcatFactory" ) ) {
 
-		const loader::jvm::pool_entry* member = source.entry ( sim.from.owner, handle.member );
-		const loader::jvm::pool_entry* name = member ? source.entry ( sim.from.owner, member->b ) : nullptr;
-		bool constants = name && source.same ( sim.from.owner, name->a, "makeConcatWithConstants" );
+		bool constants = member_named ( sim.from, handle.member, "java/lang/invoke/StringConcatFactory", "makeConcatWithConstants" );
 		int32_t made = concat_node ( state, sim, boot, args, constants );
 
 		if ( made >= 0 )

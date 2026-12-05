@@ -1466,6 +1466,14 @@ bool decompiler::jvm::simulate_block ( java::method_state& state, jvm_sim& sim, 
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
+		if ( null_check_idiom ( sim, first + i, first + count ) ) {
+
+			i += 2;
+
+			continue;
+
+		}
+
 		const ::jvm::instruction& ins = sim.code [ static_cast < size_t > ( first + i ) ];
 
 		if ( !step_instruction ( state, sim, ins ) )
