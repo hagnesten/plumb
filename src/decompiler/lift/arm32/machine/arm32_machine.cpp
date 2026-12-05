@@ -2,6 +2,7 @@
 #include "decompiler/lift/arm32/callees/arm32_callees.h"
 #include "decompiler/lift/arm64/machine/arm64_machine.h"
 #include "decompiler/lift/intrinsics/intrinsics.h"
+#include "decompiler/lift/syscalls/syscalls.h"
 #include "decompiler/apis/apis.h"
 #include "decompiler/prototypes/prototypes.h"
 #include "arm32/printer/printer.h"
@@ -2139,7 +2140,46 @@ void decompiler::arm32_machine::step ( const arm32::instruction& ins, a32 kind, 
 
 		case a32::SVC: {
 
-			opaque ( ins, def );
+			builder& k = *b;
+
+			flush ( ~0ull );
+
+			int32_t number = family_value ( 7 );
+			const expr& held = k.exprs [ static_cast < size_t > ( number ) ];
+			int32_t args = 0;
+			int32_t id = held.kind == op::CONST && k.file && k.file->type == loader::format::ELF32 ? table_syscall_id ( 0, held.value, args ) : -1;
+
+			if ( id < 0 ) {
+
+				opaque ( ins, def );
+
+				return;
+
+			}
+
+			int32_t made = k.make ( op::INTRINSIC, 4, -1, -1, id, 0 );
+			int32_t first_arg = k.args.count ( );
+			int32_t taken = args < 7 ? args : 7;
+
+			for ( int32_t i = 0; i < taken; i++ )
+				k.args.push ( gpr ( static_cast < uint32_t > ( i ) ) );
+
+			k.exprs [ static_cast < size_t > ( made ) ].first_arg = first_arg;
+			k.exprs [ static_cast < size_t > ( made ) ].arg_count = taken;
+			k.deepen ( made );
+
+			if ( live_after & 1 ) {
+
+				regs [ 0 ] = made;
+				reg_at [ 0 ] = now;
+				materialize ( 0, ins.address );
+
+			} else {
+
+				emit ( stmt::EXPR, -1, made, ins.address );
+				regs [ 0 ] = -1;
+
+			}
 
 			return;
 
@@ -2152,6 +2192,14 @@ void decompiler::arm32_machine::step ( const arm32::instruction& ins, a32 kind, 
 
 	if ( ins.control != arm32::flow::NONE )
 		return;
+
+	if ( kind == a32::OTHER && arm32_base_is ( ins, "mrc" ) && ins.count >= 6 && ins.operands [ 0 ].type == arm32::kind::COPROC && ins.operands [ 0 ].value == 15 && ins.operands [ 2 ].type == arm32::kind::REG && ins.operands [ 3 ].value == 13 && ins.operands [ 4 ].value == 0 && ins.operands [ 5 ].value == 3 ) {
+
+		assign ( ins, ins.operands [ 2 ].reg, intrinsic ( I_THREAD_POINTER, 4, -1 ) );
+
+		return;
+
+	}
 
 	if ( kind == a32::OTHER && ins.name [ 0 ] == 's' && ins.name [ 1 ] == 't' && ins.name [ 2 ] == 'r' && ins.name [ 3 ] == 'e' && ins.name [ 4 ] == 'x' && ins.count >= 3 && ins.operands [ ins.count - 1 ].type == arm32::kind::MEM && ( ins.condition >= 14 || guarded ) ) {
 
