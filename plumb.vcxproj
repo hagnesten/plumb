@@ -648,6 +648,9 @@
     <ClCompile Include="src\loader\unreal\detect\detect.cpp" />
     <ClCompile Include="src\loader\unreal\objects\objects.cpp" />
     <ClCompile Include="src\loader\unreal\tests\tests.cpp" />
+    <ClCompile Include="src\cpus\v850\table\table.cpp" />
+    <ClCompile Include="src\cpus\v850\hooks\hooks.cpp" />
+    <ClCompile Include="src\cpus\v850\tests\tests.cpp" />
     <ClCompile Include="src\cpus\pic\table\table.cpp" />
     <ClCompile Include="src\cpus\pic\hooks\hooks.cpp" />
     <ClCompile Include="src\cpus\pic\tests\tests.cpp" />
@@ -1508,6 +1511,9 @@
     <ClInclude Include="src\loader\unreal\detect\detect.h" />
     <ClInclude Include="src\loader\unreal\objects\objects.h" />
     <ClInclude Include="src\loader\unreal\tests\tests.h" />
+    <ClInclude Include="src\cpus\v850\table\table.h" />
+    <ClInclude Include="src\cpus\v850\hooks\hooks.h" />
+    <ClInclude Include="src\cpus\v850\tests\tests.h" />
     <ClInclude Include="src\cpus\pic\table\table.h" />
     <ClInclude Include="src\cpus\pic\hooks\hooks.h" />
     <ClInclude Include="src\cpus\pic\tests\tests.h" />

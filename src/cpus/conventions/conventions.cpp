@@ -38,6 +38,11 @@ static const char* const nios2_slots [ ] = { "r4", "r5", "r6", "r7" };
 
 const isa::calling_convention cpus::nios2_abi = { "Nios II", nios2_registers, 4, nios2_slots, 4, "r2", true };
 
+static const isa::argument_register v850_registers [ ] = { { "r6", 0 }, { "r7", 1 }, { "r8", 2 }, { "r9", 3 } };
+static const char* const v850_slots [ ] = { "r6", "r7", "r8", "r9" };
+
+const isa::calling_convention cpus::v850_abi = { "V850", v850_registers, 4, v850_slots, 4, "r10", false };
+
 const isa::calling_convention cpus::avr_gcc = { "avr-gcc", avr_registers, 18, avr_slots, 9, "r24", true };
 
 const isa::calling_convention cpus::sdcc_8051 = { "SDCC", i8051_registers, 10, i8051_slots, 4, "dpl", true };
@@ -81,6 +86,7 @@ const isa::calling_convention* cpus::convention_for ( loader::machine arch ) {
 		case loader::machine::XTENSA: return &xtensa_abi;
 		case loader::machine::LOONGARCH: return &loongarch_abi;
 		case loader::machine::NIOS2: return &nios2_abi;
+		case loader::machine::V850: return &v850_abi;
 		default: return nullptr;
 
 	}

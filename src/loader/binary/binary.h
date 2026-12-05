@@ -76,6 +76,7 @@ namespace loader {
 		LUA,
 		NIOS2,
 		PIC,
+		V850,
 
 	};
 

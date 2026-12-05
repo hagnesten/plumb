@@ -2149,6 +2149,18 @@
     <Filter Include="src\cpus\pic\tests">
       <UniqueIdentifier>{1B1F089B-AF55-40BB-9C18-26E9E3B5243F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\cpus\v850">
+      <UniqueIdentifier>{E4A9B85E-1E64-481A-BB74-FA40E3D1C6F5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\v850\table">
+      <UniqueIdentifier>{E232F012-4B07-4B96-B083-1E168DE64A89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\v850\hooks">
+      <UniqueIdentifier>{B165B616-26B4-4CD1-AFFC-AF29E1E3E33B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\v850\tests">
+      <UniqueIdentifier>{7F8B52F3-14B8-47B0-A506-4221BBAF258F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4665,6 +4677,15 @@
     <ClCompile Include="src\loader\unreal\tests\tests.cpp">
       <Filter>src\loader\unreal\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\cpus\v850\table\table.cpp">
+      <Filter>src\cpus\v850\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\v850\hooks\hooks.cpp">
+      <Filter>src\cpus\v850\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\v850\tests\tests.cpp">
+      <Filter>src\cpus\v850\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\cpus\pic\table\table.cpp">
       <Filter>src\cpus\pic\table</Filter>
     </ClCompile>
@@ -7033,6 +7054,15 @@
     </ClInclude>
     <ClInclude Include="src\loader\unreal\tests\tests.h">
       <Filter>src\loader\unreal\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\v850\table\table.h">
+      <Filter>src\cpus\v850\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\v850\hooks\hooks.h">
+      <Filter>src\cpus\v850\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\v850\tests\tests.h">
+      <Filter>src\cpus\v850\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\cpus\pic\table\table.h">
       <Filter>src\cpus\pic\table</Filter>

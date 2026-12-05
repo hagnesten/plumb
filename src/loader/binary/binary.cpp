@@ -205,6 +205,9 @@ const wchar_t* loader::binary::machine_name ( ) const {
 		case machine::PIC:
 			return L"PIC16";
 
+		case machine::V850:
+			return L"V850";
+
 		case machine::PYTHON:
 			return L"Python";
 

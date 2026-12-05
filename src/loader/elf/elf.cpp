@@ -116,6 +116,10 @@ loader::machine loader::elf_machine_of ( uint16_t code ) {
 		case 113:
 			return machine::NIOS2;
 
+		case 87:
+		case 0x9080:
+			return machine::V850;
+
 		default:
 			return machine::UNKNOWN;
 

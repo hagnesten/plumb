@@ -13,6 +13,7 @@
 #include "cpus/loongarch/table/table.h"
 #include "cpus/niosii/table/table.h"
 #include "cpus/pic/table/table.h"
+#include "cpus/v850/table/table.h"
 
 const isa::description* cpus::described ( loader::machine arch ) {
 
@@ -68,6 +69,9 @@ const isa::description* cpus::described ( loader::machine arch ) {
 
 		case loader::machine::PIC:
 			return &pic::cpu;
+
+		case loader::machine::V850:
+			return &v850::cpu;
 
 		default:
 			return nullptr;

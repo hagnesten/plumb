@@ -13,6 +13,7 @@
 #include "cpus/loongarch/table/table.h"
 #include "cpus/niosii/table/table.h"
 #include "cpus/pic/table/table.h"
+#include "cpus/v850/table/table.h"
 
 int32_t cpus::assembly_targets ( assembly_target* out, int32_t room ) {
 
@@ -38,6 +39,7 @@ int32_t cpus::assembly_targets ( assembly_target* out, int32_t room ) {
 		{ &loongarch::cpu, L"loongarch" },
 		{ &niosii::cpu, L"nios2" },
 		{ &pic::cpu, L"pic16" },
+		{ &v850::cpu, L"v850" },
 	};
 
 	int32_t count = static_cast < int32_t > ( sizeof ( all ) / sizeof ( all [ 0 ] ) );
