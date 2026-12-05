@@ -842,6 +842,66 @@ bool loader::binary::parse_elf ( ) {
 					else if ( relocation == 2 || relocation == 4 )
 						put32 ( file_at, relative );
 
+				} else if ( elf_machine == 40 && file_at + 4 <= size ) {
+
+					uint32_t word = r.u32 ( file_at );
+					uint32_t first = word & 0xFFFF;
+					uint32_t second = word >> 16;
+
+					if ( relocation == 2 )
+						put32 ( file_at, value + static_cast < uint64_t > ( with_addend ? addend : static_cast < int32_t > ( word ) ) );
+					else if ( relocation == 3 )
+						put32 ( file_at, value + static_cast < uint64_t > ( with_addend ? addend : static_cast < int32_t > ( word ) ) - place );
+					else if ( relocation == 28 || relocation == 29 ) {
+
+						int64_t inline_addend = with_addend ? addend : static_cast < int64_t > ( static_cast < int32_t > ( ( word & 0xFFFFFF ) << 8 ) >> 6 );
+						uint64_t offset = value + static_cast < uint64_t > ( inline_addend ) - place;
+
+						put32 ( file_at, ( word & 0xFF000000u ) | static_cast < uint32_t > ( ( offset >> 2 ) & 0xFFFFFF ) );
+
+					} else if ( relocation == 10 || relocation == 30 ) {
+
+						uint32_t s = ( first >> 10 ) & 1;
+						uint32_t j1 = ( second >> 13 ) & 1;
+						uint32_t j2 = ( second >> 11 ) & 1;
+						uint32_t i1 = ~( j1 ^ s ) & 1;
+						uint32_t i2 = ~( j2 ^ s ) & 1;
+						uint32_t raw = ( s << 24 ) | ( i1 << 23 ) | ( i2 << 22 ) | ( ( first & 0x3FF ) << 12 ) | ( ( second & 0x7FF ) << 1 );
+						int64_t inline_addend = with_addend ? addend : static_cast < int64_t > ( static_cast < int32_t > ( raw << 7 ) >> 7 );
+						uint64_t target = value & ~1ull;
+						uint64_t offset = target + static_cast < uint64_t > ( inline_addend ) - place;
+						uint32_t bits = static_cast < uint32_t > ( offset ) & 0x1FFFFFE;
+						uint32_t ns = ( bits >> 24 ) & 1;
+						uint32_t ni1 = ( bits >> 23 ) & 1;
+						uint32_t ni2 = ( bits >> 22 ) & 1;
+						uint32_t nj1 = ~( ni1 ^ ns ) & 1;
+						uint32_t nj2 = ~( ni2 ^ ns ) & 1;
+						uint32_t new_first = ( first & 0xF800 ) | ( ns << 10 ) | ( ( bits >> 12 ) & 0x3FF );
+						uint32_t new_second = ( second & 0xD000 ) | ( nj1 << 13 ) | ( nj2 << 11 ) | ( ( bits >> 1 ) & 0x7FF );
+
+						put32 ( file_at, new_first | ( new_second << 16 ) );
+
+					} else if ( relocation == 43 || relocation == 44 ) {
+
+						int64_t inline_addend = with_addend ? addend : static_cast < int64_t > ( static_cast < int16_t > ( ( ( word >> 4 ) & 0xF000 ) | ( word & 0xFFF ) ) );
+						uint64_t full = value + static_cast < uint64_t > ( inline_addend );
+						uint32_t half = static_cast < uint32_t > ( relocation == 44 ? full >> 16 : full ) & 0xFFFF;
+
+						put32 ( file_at, ( word & 0xFFF0F000u ) | ( ( half & 0xF000 ) << 4 ) | ( half & 0xFFF ) );
+
+					} else if ( relocation == 47 || relocation == 48 ) {
+
+						uint32_t current = ( ( first & 0xF ) << 12 ) | ( ( ( first >> 10 ) & 1 ) << 11 ) | ( ( ( second >> 12 ) & 7 ) << 8 ) | ( second & 0xFF );
+						int64_t inline_addend = with_addend ? addend : static_cast < int64_t > ( static_cast < int16_t > ( current ) );
+						uint64_t full = value + static_cast < uint64_t > ( inline_addend );
+						uint32_t half = static_cast < uint32_t > ( relocation == 48 ? full >> 16 : full ) & 0xFFFF;
+						uint32_t new_first = ( first & 0xFBF0 ) | ( ( half >> 12 ) & 0xF ) | ( ( ( half >> 11 ) & 1 ) << 10 );
+						uint32_t new_second = ( second & 0x8F00 ) | ( ( ( half >> 8 ) & 7 ) << 12 ) | ( half & 0xFF );
+
+						put32 ( file_at, new_first | ( new_second << 16 ) );
+
+					}
+
 				} else if ( elf_machine == 183 && file_at + 4 <= size ) {
 
 					uint32_t word = r.u32 ( file_at );
