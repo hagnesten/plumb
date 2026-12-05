@@ -1987,6 +1987,15 @@
     <Filter Include="src\loader\objc\runtime">
       <UniqueIdentifier>{AAD9DA0F-68DD-4BD7-9632-5E297676BBDE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\dyld">
+      <UniqueIdentifier>{77C3ACFC-0945-4F18-8736-6E0D4077C228}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dyld\cache">
+      <UniqueIdentifier>{843C8676-E0B8-431D-8B5D-8546FF89F6A5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\dyld\tests">
+      <UniqueIdentifier>{D2C8457F-33E7-488A-91DC-55AF86C88EA5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4452,6 +4461,12 @@
     <ClCompile Include="src\loader\objc\runtime\runtime.cpp">
       <Filter>src\loader\objc\runtime</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\dyld\cache\cache.cpp">
+      <Filter>src\loader\dyld\cache</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\dyld\tests\tests.cpp">
+      <Filter>src\loader\dyld\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\core\tests\tests.cpp">
       <Filter>src\loader\core\tests</Filter>
     </ClCompile>
@@ -6694,6 +6709,12 @@
     </ClInclude>
     <ClInclude Include="src\loader\objc\runtime\runtime.h">
       <Filter>src\loader\objc\runtime</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dyld\cache\cache.h">
+      <Filter>src\loader\dyld\cache</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\dyld\tests\tests.h">
+      <Filter>src\loader\dyld\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\core\tests\tests.h">
       <Filter>src\loader\core\tests</Filter>

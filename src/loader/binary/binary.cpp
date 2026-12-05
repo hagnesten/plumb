@@ -12,6 +12,7 @@
 #include "loader/firmware/images/images.h"
 #include "loader/minidump/dump/dump.h"
 #include "loader/kernel/unpack/unpack.h"
+#include "loader/dyld/cache/cache.h"
 #include "platform/files/files.h"
 
 const wchar_t* loader::directory_names [ 16 ] = { L"Export", L"Import", L"Resource", L"Exception", L"Security", L"Base relocation", L"Debug", L"Architecture", L"Global pointer", L"TLS", L"Load config", L"Bound import", L"IAT", L"Delay import", L"CLR runtime", L"Reserved" };
@@ -403,7 +404,7 @@ bool loader::binary::open ( const wchar_t* file_path, base::writer& problem ) {
 
 void loader::binary::identify ( ) {
 
-	if ( !parse_pe ( ) && !( dex_oat_file ( data, size ) && dex_parse ( *this ) ) && !parse_elf ( ) && !jvm::parse ( *this ) && !macho_parse ( *this ) && !wasm_parse ( *this ) && !dex_parse ( *this ) && !minidump_parse ( *this ) && !hex_parse ( *this ) && !firmware_parse ( *this ) && !dos_parse ( *this ) ) {
+	if ( !parse_pe ( ) && !( dex_oat_file ( data, size ) && dex_parse ( *this ) ) && !parse_elf ( ) && !jvm::parse ( *this ) && !( dyld_cache_file ( data, size ) && dyld_parse ( *this ) ) && !macho_parse ( *this ) && !wasm_parse ( *this ) && !dex_parse ( *this ) && !minidump_parse ( *this ) && !hex_parse ( *this ) && !firmware_parse ( *this ) && !dos_parse ( *this ) ) {
 
 		sections.clear ( );
 		labels.clear ( );

@@ -499,6 +499,8 @@ SOURCES = \
 	src/loader/minidump/tests/tests.cpp \
 	src/loader/core/notes/notes.cpp \
 	src/loader/core/tests/tests.cpp \
+	src/loader/dyld/cache/cache.cpp \
+	src/loader/dyld/tests/tests.cpp \
 	src/loader/objc/runtime/runtime.cpp \
 	src/loader/objc/tests/tests.cpp \
 	src/loader/android/methods/methods.cpp \
