@@ -31,6 +31,8 @@ namespace loader {
 
 	int32_t mz_relocate ( binary& file, const mz_header& header, uint32_t load );
 
+	bool mz_data_paragraph ( const binary& file, const mz_header& header, uint32_t load, uint32_t paragraph );
+
 	void mz_sections ( binary& file, const mz_header& header, uint32_t load );
 
 	void mz_notes ( binary& file, const mz_header& header, uint32_t load, int32_t applied );

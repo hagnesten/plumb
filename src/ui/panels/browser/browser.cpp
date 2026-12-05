@@ -2,6 +2,7 @@
 #include "ui/core/app/app.h"
 #include "base/strings/strings.h"
 #include "ui/style/icons/icons.h"
+#include "loader/dos/segments/segments.h"
 
 const uint32_t ui::panel_glyphs [ static_cast < int32_t > ( panel::COUNT ) ] = { icons::CODE, icons::IMPORT, icons::EXPORT, icons::FONT, icons::LAYERS, icons::PUZZLE, icons::FORM, icons::LINK, icons::SEARCH, icons::TAG, icons::TILES, icons::INFO };
 
@@ -560,7 +561,13 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 
 						function_name ( value, name, 200 );
 						c.text ( name, render::font::MONO_SMALL, math::vec2 ( row.x + 8.0f, cy ), ink ( tag ), render::align::LEFT, row.w - 136.0f );
-						where.hex ( info.start, wide ? 9 : 8 );
+						wchar_t split [ 16 ];
+
+						if ( file.code_bits == 16 && loader::real_text ( file, info.start, split, 16 ) > 0 )
+							where.add ( split );
+						else
+							where.hex ( info.start, wide ? 9 : 8 );
+
 						c.text ( where.text ( ), render::font::MONO_SMALL, math::vec2 ( row.right ( ) - 62.0f, cy ), ink ( tone::ADDRESS ), render::align::RIGHT );
 						size_text.add ( L"0x" ).hex ( info.end - info.start );
 						c.text ( size_text.text ( ), render::font::MONO_SMALL, math::vec2 ( row.right ( ) - 8.0f, cy ), ink ( tone::INK_FAINT ), render::align::RIGHT );

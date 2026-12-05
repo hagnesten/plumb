@@ -2,6 +2,7 @@
 #include "ui/core/app/app.h"
 #include "ui/style/icons/icons.h"
 #include "loader/crash/image/image.h"
+#include "loader/dos/segments/segments.h"
 #include "base/utf8/utf8.h"
 #include "platform/files/files.h"
 #include "platform/desktop/desktop.h"
@@ -66,12 +67,25 @@ void ui::app::draw_status ( ) {
 		uint64_t offset = 0;
 		int32_t owner = file.section_at ( now->cursor_address );
 
+		wchar_t split [ 16 ];
+		bool real = file.code_bits == 16 && loader::real_text ( file, now->cursor_address, split, 16 ) > 0;
+
 		if ( owner >= 0 )
 			where.add ( file.sections [ static_cast < size_t > ( owner ) ].name ).add ( L":" );
 
-		where.hex ( now->cursor_address, file.wide ( ) ? 16 : 8 );
+		if ( real ) {
 
-		if ( file.crash ) {
+			const wchar_t* colon = split;
+
+			while ( *colon && *colon != L':' )
+				colon++;
+
+			where.add ( *colon ? colon + 1 : split ).add ( L"   " ).add ( split ).add ( L"   Linear " ).hex ( now->cursor_address, 5 );
+
+		} else
+			where.hex ( now->cursor_address, file.wide ( ) ? 16 : 8 );
+
+		if ( !real && file.crash ) {
 
 			if ( loader::crash_module_at ( *file.crash, now->cursor_address ) >= 0 ) {
 
@@ -80,7 +94,7 @@ void ui::app::draw_status ( ) {
 
 			}
 
-		} else if ( file.type != loader::format::RAW )
+		} else if ( !real && file.type != loader::format::RAW )
 			where.add ( L"   RVA " ).hex ( now->cursor_address - file.base );
 
 		if ( file.offset_of ( now->cursor_address, offset ) )

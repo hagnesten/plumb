@@ -15,6 +15,16 @@ const uint8_t loader::dos_mz_sample [ ] = {
 
 const int32_t loader::dos_mz_sample_size = static_cast < int32_t > ( sizeof ( dos_mz_sample ) );
 
+const uint8_t loader::dos_mz_data_sample [ ] = {
+	0x4D, 0x5A, 0x4F, 0x00, 0x01, 0x00, 0x01, 0x00, 0x02, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x03, 0x00,
+	0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1C, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+	0xB8, 0x02, 0x00, 0x8E, 0xD8, 0xBA, 0x00, 0x00, 0xB4, 0x09, 0xCD, 0x21, 0xE8, 0x05, 0x00, 0xB8,
+	0x00, 0x4C, 0xCD, 0x21, 0xB4, 0x02, 0xB2, 0x21, 0xCD, 0x21, 0xC3, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x48, 0x65, 0x6C, 0x6C, 0x6F, 0x20, 0x66, 0x72, 0x6F, 0x6D, 0x20, 0x44, 0x4F, 0x53, 0x24,
+};
+
+const int32_t loader::dos_mz_data_sample_size = static_cast < int32_t > ( sizeof ( dos_mz_data_sample ) );
+
 const uint8_t loader::dos_com_sample [ ] = { 0xB4, 0x09, 0xBA, 0x08, 0x01, 0xCD, 0x21, 0xC3, 'H', 'i', '$' };
 
 const int32_t loader::dos_com_sample_size = static_cast < int32_t > ( sizeof ( dos_com_sample ) );
@@ -99,6 +109,22 @@ bool loader::dos_check_mz ( ) {
 
 }
 
+bool loader::dos_check_mz_data ( ) {
+
+	binary file;
+
+	dos_view ( file, dos_mz_data_sample, static_cast < uint64_t > ( dos_mz_data_sample_size ), L"hello.exe" );
+
+	if ( !dos_parse ( file ) || file.sections.count ( ) < 3 )
+		return false;
+
+	int32_t code = file.section_at ( 0x10000 );
+	int32_t data = file.section_at ( 0x10020 );
+
+	return code > 0 && data > 0 && code != data && file.sections [ static_cast < size_t > ( code ) ].type == kind::CODE && file.sections [ static_cast < size_t > ( data ) ].type == kind::DATA && !file.sections [ static_cast < size_t > ( data ) ].execute && dos_check_mz ( );
+
+}
+
 bool loader::dos_check_com ( ) {
 
 	binary file;
@@ -167,11 +193,12 @@ int32_t loader::dos_self_test ( wchar_t* report, int32_t room ) {
 	};
 
 	check ( dos_check_mz ( ), L"mz" );
+	check ( dos_check_mz_data ( ), L"mz data segment" );
 	check ( dos_check_com ( ), L"com" );
 	check ( dos_check_boot ( false ), L"mbr" );
 	check ( dos_check_boot ( true ), L"vbr" );
 
-	line.add ( L"dos loaders: " ).number ( 4 - failures ).add ( L" passed, " ).number ( failures ).add ( L" failed" );
+	line.add ( L"dos loaders: " ).number ( 5 - failures ).add ( L" passed, " ).number ( failures ).add ( L" failed" );
 
 	for ( const wchar_t* at = line.text ( ); *at && used < room - 1; at++ )
 		report [ used++ ] = *at;

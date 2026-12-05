@@ -20,6 +20,12 @@ namespace loader {
 
 	bool dos_check_mz ( );
 
+	extern const uint8_t dos_mz_data_sample [ ];
+
+	extern const int32_t dos_mz_data_sample_size;
+
+	bool dos_check_mz_data ( );
+
 	bool dos_check_com ( );
 
 	bool dos_check_boot ( bool volume );

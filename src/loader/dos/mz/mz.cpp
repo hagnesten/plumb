@@ -75,6 +75,51 @@ int32_t loader::mz_relocate ( binary& file, const mz_header& header, uint32_t lo
 
 }
 
+bool loader::mz_data_paragraph ( const binary& file, const mz_header& header, uint32_t load, uint32_t paragraph ) {
+
+	if ( paragraph == ( ( load + header.cs ) & 0xFFFF ) )
+		return false;
+
+	uint64_t module_size = header.image_end - header.header_bytes;
+	int32_t data_votes = 0;
+
+	for ( uint32_t i = 0; i < header.relocations; i++ ) {
+
+		uint64_t entry = static_cast < uint64_t > ( header.table ) + static_cast < uint64_t > ( i ) * 4;
+
+		if ( entry + 4 > file.size )
+			break;
+
+		uint64_t place = static_cast < uint64_t > ( file.read16 ( entry + 2 ) ) * 16 + file.read16 ( entry );
+
+		if ( place + 2 > module_size )
+			continue;
+
+		uint64_t at = header.header_bytes + place;
+
+		if ( file.read16 ( at ) != paragraph )
+			continue;
+
+		if ( place >= 3 && ( file.byte ( at - 3 ) == 0x9A || file.byte ( at - 3 ) == 0xEA ) )
+			return false;
+
+		uint8_t opcode = place >= 1 ? file.byte ( at - 1 ) : 0;
+
+		if ( opcode < 0xB8 || opcode > 0xBF || at + 4 > file.size || file.byte ( at + 2 ) != 0x8E )
+			continue;
+
+		uint8_t modrm = file.byte ( at + 3 );
+		uint8_t target = static_cast < uint8_t > ( ( modrm >> 3 ) & 7 );
+
+		if ( ( modrm >> 6 ) == 3 && ( modrm & 7 ) == ( opcode & 7 ) && ( target == 0 || target == 2 || target == 3 ) )
+			data_votes++;
+
+	}
+
+	return data_votes > 0;
+
+}
+
 void loader::mz_sections ( binary& file, const mz_header& header, uint32_t load ) {
 
 	uint64_t module_size = header.image_end - header.header_bytes;
@@ -112,7 +157,9 @@ void loader::mz_sections ( binary& file, const mz_header& header, uint32_t load 
 
 		}
 
-		real_section ( file, L"seg", number++, from, to - from, header.header_bytes + ( from - start ), to - from, kind::CODE );
+		bool data = mz_data_paragraph ( file, header, load, file.paragraphs [ static_cast < size_t > ( i ) ] );
+
+		real_section ( file, L"seg", number++, from, to - from, header.header_bytes + ( from - start ), to - from, data ? kind::DATA : kind::CODE );
 
 	}
 

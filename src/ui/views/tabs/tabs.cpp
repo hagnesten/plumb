@@ -4,6 +4,7 @@
 #include "ui/style/format/format.h"
 #include "decompiler/managed/entry/entry.h"
 #include "decompiler/managed/types/types.h"
+#include "loader/dos/segments/segments.h"
 
 const wchar_t* ui::view_titles [ static_cast < int32_t > ( view::COUNT ) ] = { L"Disassembly", L"Graph", L"C", L"Hex", L"Binary info", L"Calls", L"Fitting", L"Gauge", L"Process", L"Debugger", L"Diff" };
 
@@ -241,8 +242,12 @@ void ui::app::draw_tabs ( int32_t index ) {
 			base::writer where;
 			uint64_t address = documents [ doc ].kind == view::PSEUDOCODE ? documents [ doc ].state.function : documents [ doc ].state.cursor_address;
 
+			wchar_t split [ 16 ];
+
 			if ( documents [ doc ].kind == view::PSEUDOCODE && decompiler::managed::key_type ( address ) >= 0 )
 				where.add ( L"token 0x" ).hex ( 0x02000001u + static_cast < uint32_t > ( decompiler::managed::key_type ( address ) ), 8 );
+			else if ( file.code_bits == 16 && loader::real_text ( file, address, split, 16 ) > 0 )
+				where.add ( split );
 			else
 				where.hex ( address, file.wide ( ) ? 9 : 8 );
 
