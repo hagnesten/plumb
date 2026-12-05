@@ -83,6 +83,94 @@ int32_t ui::name_score ( const wchar_t* text, const wchar_t* query, int32_t bonu
 
 }
 
+int32_t ui::match_marks ( const wchar_t* text, const wchar_t* query, bool* marks, int32_t room ) {
+
+	int32_t length = 0;
+
+	while ( text [ length ] && length < room )
+		marks [ length++ ] = false;
+
+	if ( !query [ 0 ] )
+		return length;
+
+	int32_t found = base::find_folded ( text, query );
+
+	if ( found >= 0 ) {
+
+		for ( int32_t i = 0; query [ i ] && found + i < length; i++ )
+			marks [ found + i ] = true;
+
+		return length;
+
+	}
+
+	int32_t q = 0;
+
+	for ( int32_t i = 0; i < length && query [ q ]; i++ ) {
+
+		if ( base::fold_case ( text [ i ] ) == base::fold_case ( query [ q ] ) ) {
+
+			marks [ i ] = true;
+			q++;
+
+		}
+
+	}
+
+	if ( query [ q ] ) {
+
+		for ( int32_t i = 0; i < length; i++ )
+			marks [ i ] = false;
+
+	}
+
+	return length;
+
+}
+
+void ui::mark_matches ( render::canvas& c, const wchar_t* text, const wchar_t* query, render::font role, math::vec2 at, float limit, float height, render::color tint ) {
+
+	bool marks [ 400 ];
+	wchar_t prefix [ 400 ];
+	int32_t length = match_marks ( text, query, marks, 399 );
+
+	for ( int32_t i = 0; i < length; ) {
+
+		if ( !marks [ i ] ) {
+
+			i++;
+
+			continue;
+
+		}
+
+		int32_t end = i;
+
+		while ( end < length && marks [ end ] )
+			end++;
+
+		for ( int32_t k = 0; k < end; k++ )
+			prefix [ k ] = text [ k ];
+
+		prefix [ end ] = 0;
+
+		float right = c.measure ( prefix, role );
+
+		prefix [ i ] = 0;
+
+		float left = c.measure ( prefix, role );
+
+		if ( left >= limit )
+			break;
+
+		right = base::min ( right, limit );
+		c.fill ( math::rect ( at.x + left - 1.0f, at.y - height * 0.5f, right - left + 2.0f, height ), 2.0f, tint );
+		i = end;
+
+	}
+
+}
+
 void ui::app::fill_palette ( const wchar_t* query ) {
 
 	const int32_t room = 300;
@@ -388,8 +476,11 @@ void ui::app::draw_palette ( ) {
 
 			palette_label ( entry, label, 400 );
 
+			float mark_h = row_h - 10.0f;
+
 			if ( is_command ) {
 
+				mark_matches ( c, label, palette_field.text, render::font::UI, math::vec2 ( row.x + 10.0f, row.center ( ).y ), row.w * 0.6f, mark_h, ink ( tone::ACCENT_SOFT ) );
 				c.text ( label, render::font::UI, math::vec2 ( row.x + 10.0f, row.center ( ).y ), usable ? ink ( tone::INK ) : ink ( tone::INK_FAINT ) );
 
 				if ( !usable )
@@ -412,8 +503,10 @@ void ui::app::draw_palette ( ) {
 				tag.add ( L"  " ).hex ( entry.address, file.wide ( ) ? 12 : 8 );
 
 			float tag_w = c.measure ( tag.text ( ), render::font::SMALL ) + 24.0f;
+			render::font label_font = entry.kind == jump_kind::FUNCTION || entry.kind == jump_kind::IMPORT || entry.kind == jump_kind::EXPORT || entry.kind == jump_kind::NAME ? render::font::MONO : render::font::UI;
 
-			c.text ( label, entry.kind == jump_kind::FUNCTION || entry.kind == jump_kind::IMPORT || entry.kind == jump_kind::EXPORT || entry.kind == jump_kind::NAME ? render::font::MONO : render::font::UI, math::vec2 ( row.x + 10.0f, row.center ( ).y ), ink ( colors [ slot ] ), render::align::LEFT, row.w - tag_w - 20.0f );
+			mark_matches ( c, label, palette_field.text, label_font, math::vec2 ( row.x + 10.0f, row.center ( ).y ), row.w - tag_w - 20.0f, mark_h, ink ( tone::ACCENT_SOFT ) );
+			c.text ( label, label_font, math::vec2 ( row.x + 10.0f, row.center ( ).y ), ink ( colors [ slot ] ), render::align::LEFT, row.w - tag_w - 20.0f );
 			c.text ( tag.text ( ), render::font::SMALL, math::vec2 ( row.right ( ) - 12.0f, row.center ( ).y ), ink ( tone::INK_FAINT ), render::align::RIGHT );
 
 		}
