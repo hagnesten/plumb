@@ -646,6 +646,7 @@ SOURCES = \
 	src/platform/files/files.cpp \
 	src/platform/memory/memory.cpp \
 	src/platform/process/process.cpp \
+	src/platform/embedded/embedded.cpp \
 	src/platform/syscalls/syscalls.cpp \
 	src/platform/threads/threads.cpp \
 	src/platform/network/network.cpp \

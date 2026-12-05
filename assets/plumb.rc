@@ -11,6 +11,17 @@ CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "plumb.manifest"
 105 RCDATA "shaders\\up_ps.cso"
 106 RCDATA "shaders\\cover_ps.cso"
 
+201 RCDATA "typelibs\\windows-x86.ptl"
+202 RCDATA "typelibs\\windows-x64.ptl"
+203 RCDATA "typelibs\\linux-x64.ptl"
+204 RCDATA "typelibs\\linux-arm64.ptl"
+205 RCDATA "typelibs\\linux-armhf.ptl"
+206 RCDATA "typelibs\\linux-riscv64.ptl"
+207 RCDATA "typelibs\\android-arm64.ptl"
+208 RCDATA "typelibs\\macos-arm64.ptl"
+209 RCDATA "typelibs\\windows-ddk-x64.ptl"
+210 RCDATA "typelibs\\macos-x64.ptl"
+
 VS_VERSION_INFO VERSIONINFO
 FILEVERSION 0,1,0,0
 PRODUCTVERSION 0,1,0,0

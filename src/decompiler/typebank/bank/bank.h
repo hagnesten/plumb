@@ -64,6 +64,8 @@ namespace decompiler {
 
 	bool load_bank ( type_bank& bank, const wchar_t* path );
 
+	bool load_bank_data ( type_bank& bank, const uint8_t* data, uint64_t size );
+
 	void use_bank ( type_bank* bank );
 
 	bool library_path ( typelib::target_kind target, base::list < wchar_t >& out );

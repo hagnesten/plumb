@@ -1,4 +1,5 @@
 #include "decompiler/typebank/bank/bank.h"
+#include "platform/embedded/embedded.h"
 #include "typelib/printer/printer.h"
 #include "typelib/serialize/serialize.h"
 #include "base/sort/sort.h"
@@ -488,6 +489,19 @@ bool decompiler::load_bank ( type_bank& bank, const wchar_t* path ) {
 
 }
 
+bool decompiler::load_bank_data ( type_bank& bank, const uint8_t* data, uint64_t size ) {
+
+	base::writer problem;
+
+	bank.ready = false;
+
+	if ( !typelib::load_library ( data, size, bank.db, problem ) )
+		return false;
+
+	return finish_bank ( bank );
+
+}
+
 void decompiler::use_bank ( type_bank* bank ) {
 
 	current_bank = bank && bank->ready ? bank : nullptr;
@@ -559,8 +573,12 @@ bool decompiler::use_library ( typelib::target_kind target ) {
 	}
 
 	base::list < wchar_t > path;
+	const uint8_t* data = nullptr;
+	uint64_t size = 0;
+	bool found = library_path ( target, path );
+	bool embedded = !found && platform::embedded_library ( static_cast < int32_t > ( target ), data, size );
 
-	if ( !library_path ( target, path ) ) {
+	if ( !found && !embedded ) {
 
 		use_bank ( nullptr );
 
@@ -579,7 +597,7 @@ bool decompiler::use_library ( typelib::target_kind target ) {
 	banks [ slot ] = new type_bank ( );
 	loaded [ slot ] = -1;
 
-	if ( !load_bank ( *banks [ slot ], path.data ( ) ) ) {
+	if ( embedded ? !load_bank_data ( *banks [ slot ], data, size ) : !load_bank ( *banks [ slot ], path.data ( ) ) ) {
 
 		use_bank ( nullptr );
 

@@ -131,7 +131,7 @@ void procinfo::test_resources ( gauge::test_tally& tally ) {
 
 	platform::executable_path ( self, 600 );
 
-	bool readable = files::read ( self, bytes );
+	bool readable = files::read_limited ( self, bytes, 256ll * 1024 * 1024 );
 
 	verify ( tally, readable, L"read our own executable" );
 

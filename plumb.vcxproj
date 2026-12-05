@@ -297,6 +297,7 @@
     <ClCompile Include="src\platform\memory\memory.cpp" />
     <ClCompile Include="src\platform\files\files.cpp" />
     <ClCompile Include="src\platform\process\process.cpp" />
+    <ClCompile Include="src\platform\embedded\embedded.cpp" />
     <ClCompile Include="src\platform\desktop\desktop.cpp" />
     <ClCompile Include="src\debugger\ptrace\calls\calls.cpp" />
     <ClCompile Include="src\debugger\ptrace\events\events.cpp" />
@@ -1186,6 +1187,7 @@
     <ClInclude Include="src\platform\memory\memory.h" />
     <ClInclude Include="src\platform\files\files.h" />
     <ClInclude Include="src\platform\process\process.h" />
+    <ClInclude Include="src\platform\embedded\embedded.h" />
     <ClInclude Include="src\platform\desktop\desktop.h" />
     <ClInclude Include="src\platform\keys\keys.h" />
     <ClInclude Include="src\debugger\ptrace\calls\calls.h" />

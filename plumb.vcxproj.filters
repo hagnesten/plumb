@@ -670,6 +670,9 @@
     <Filter Include="src\platform\files">
       <UniqueIdentifier>{5B3D8E2A-9C14-4F67-B2E9-8A4D1C7F5E07}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\platform\embedded">
+      <UniqueIdentifier>{2F022C43-5D41-4889-9167-8E47A8B91FF3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\platform\process">
       <UniqueIdentifier>{1F6A9C3E-4D85-4B27-9F3A-6C8E2D5B1A18}</UniqueIdentifier>
     </Filter>
@@ -3558,6 +3561,9 @@
     <ClCompile Include="src\platform\process\process.cpp">
       <Filter>src\platform\process</Filter>
     </ClCompile>
+    <ClCompile Include="src\platform\embedded\embedded.cpp">
+      <Filter>src\platform\embedded</Filter>
+    </ClCompile>
     <ClCompile Include="src\platform\desktop\desktop.cpp">
       <Filter>src\platform\desktop</Filter>
     </ClCompile>
@@ -6010,6 +6016,9 @@
     </ClInclude>
     <ClInclude Include="src\platform\process\process.h">
       <Filter>src\platform\process</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\embedded\embedded.h">
+      <Filter>src\platform\embedded</Filter>
     </ClInclude>
     <ClInclude Include="src\platform\desktop\desktop.h">
       <Filter>src\platform\desktop</Filter>

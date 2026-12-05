@@ -20,6 +20,8 @@ namespace files {
 
 	bool read ( const wchar_t* path, base::list < char >& result );
 
+	bool read_limited ( const wchar_t* path, base::list < char >& result, int64_t limit );
+
 	bool write ( const wchar_t* path, const char* data, int32_t size );
 
 	void write_later ( const wchar_t* path, const char* data, int32_t size );

@@ -48,6 +48,12 @@ const wchar_t* files::folder ( ) {
 
 bool files::read ( const wchar_t* path, base::list < char >& result ) {
 
+	return read_limited ( path, result, 16 * 1024 * 1024 );
+
+}
+
+bool files::read_limited ( const wchar_t* path, base::list < char >& result, int64_t limit ) {
+
 	result.clear ( );
 
 	int64_t file = platform::open_read ( path );
@@ -57,7 +63,7 @@ bool files::read ( const wchar_t* path, base::list < char >& result ) {
 
 	int64_t size = platform::file_size ( file );
 
-	if ( size < 0 || size > 16 * 1024 * 1024 ) {
+	if ( size < 0 || size > limit ) {
 
 		platform::close ( file );
 
