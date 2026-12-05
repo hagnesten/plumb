@@ -1,3 +1,5 @@
+#ifdef PLUMB_HARNESS
+
 #include "host/idadump/idadump.h"
 #include "host/headless/capture.h"
 #include "ui/core/app/app.h"
@@ -317,3 +319,5 @@ bool host::idb_mode ( ) {
 	return true;
 
 }
+
+#endif

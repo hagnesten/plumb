@@ -1,3 +1,5 @@
+#ifdef PLUMB_HARNESS
+
 #include "host/headless/capture.h"
 #include "ui/core/app/app.h"
 #include "x86/instruction/instruction.h"
@@ -1396,3 +1398,5 @@ bool host::debug_main ( ) {
 	return capture_mode ( );
 
 }
+
+#endif

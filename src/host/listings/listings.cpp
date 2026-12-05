@@ -1,3 +1,5 @@
+#ifdef PLUMB_HARNESS
+
 #include "host/listings/listings.h"
 #include "cil/decoder/decoder.h"
 #include "jvm/decoder/decoder.h"
@@ -384,3 +386,5 @@ bool host::managed_listing ( const loader::binary& file, base::list < char >& ou
 	return false;
 
 }
+
+#endif

@@ -1,3 +1,5 @@
+#ifdef PLUMB_HARNESS
+
 #include "host/isa_lines/isa_lines.h"
 #include "host/headless/capture.h"
 #include "isa/matcher/matcher.h"
@@ -101,3 +103,5 @@ bool host::isa_lines_mode ( ) {
 	return true;
 
 }
+
+#endif

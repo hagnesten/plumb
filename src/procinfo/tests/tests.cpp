@@ -1,3 +1,5 @@
+#ifdef PLUMB_HARNESS
+
 #include "procinfo/tests/tests.h"
 #include "procinfo/native/native.h"
 #include "procinfo/processes/processes.h"
@@ -300,3 +302,5 @@ int32_t procinfo::self_test ( wchar_t* report, int32_t room ) {
 	return tally.failed;
 
 }
+
+#endif

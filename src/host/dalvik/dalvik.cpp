@@ -1,3 +1,5 @@
+#ifdef PLUMB_HARNESS
+
 #include "host/dalvik/dalvik.h"
 #include "host/bytecode/bytecode.h"
 #include "analysis/bytecode/bytecode.h"
@@ -110,3 +112,5 @@ void host::dalvik_class_text ( const analysis::database& db, base::list < char >
 	}
 
 }
+
+#endif

@@ -1,3 +1,5 @@
+#ifdef PLUMB_HARNESS
+
 #include "gauge/tests/tests.h"
 #include "gauge/value/value.h"
 #include "gauge/scan/scan.h"
@@ -622,3 +624,5 @@ int32_t gauge::self_test ( wchar_t* report, int32_t room ) {
 	return tally.failed;
 
 }
+
+#endif

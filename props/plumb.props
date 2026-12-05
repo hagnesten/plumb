@@ -68,7 +68,7 @@
       <Optimization Condition="'$(plumb_size)'!='true'">MaxSpeed</Optimization>
       <Optimization Condition="'$(plumb_size)'=='true'">MinSpace</Optimization>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <PreprocessorDefinitions>PLUMB_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>PLUMB_DEBUG;PLUMB_HARNESS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>PLUMB_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>

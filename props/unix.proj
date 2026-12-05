@@ -19,7 +19,7 @@
     <plumb_optimize Condition="'$(plumb_flavor)'=='debug'">-O1 -g -DPLUMB_DEBUG</plumb_optimize>
     <plumb_strip>-s</plumb_strip>
     <plumb_strip Condition="'$(plumb_flavor)'=='debug'"></plumb_strip>
-    <plumb_flags>--target=$(plumb_triple) -std=c++20 -ffunction-sections -fdata-sections -ffreestanding -fno-exceptions -fno-rtti -fshort-wchar -fno-stack-protector -fno-threadsafe-statics -fno-math-errno -ffast-math -fno-pic -Wno-unused-parameter -Wno-missing-braces "-I$(plumb_root)src"</plumb_flags>
+    <plumb_flags>--target=$(plumb_triple) -std=c++20 -ffunction-sections -fdata-sections -ffreestanding -fno-exceptions -fno-rtti -fshort-wchar -fno-stack-protector -fno-threadsafe-statics -fno-math-errno -ffast-math -fno-pic -Wno-unused-parameter -Wno-missing-braces -DPLUMB_HARNESS "-I$(plumb_root)src"</plumb_flags>
     <plumb_flags Condition="'$(plumb_arch)'=='x64'">$(plumb_flags) -mno-red-zone</plumb_flags>
   </PropertyGroup>
 

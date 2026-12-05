@@ -1,3 +1,5 @@
+#ifdef PLUMB_HARNESS
+
 #include "host/screenshots/screenshots.h"
 #include "ui/core/app/app.h"
 #include "base/files/files.h"
@@ -332,3 +334,5 @@ bool host::capture_mode ( ) {
 	return true;
 
 }
+
+#endif

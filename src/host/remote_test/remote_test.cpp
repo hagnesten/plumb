@@ -1,3 +1,5 @@
+#ifdef PLUMB_HARNESS
+
 #include "host/remote_test/remote_test.h"
 #include "host/headless/capture.h"
 #include "debugger/target/memory/memory.h"
@@ -154,3 +156,5 @@ bool host::remote_test_mode ( ) {
 	return true;
 
 }
+
+#endif

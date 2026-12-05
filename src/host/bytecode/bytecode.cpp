@@ -1,3 +1,5 @@
+#ifdef PLUMB_HARNESS
+
 #include "host/bytecode/bytecode.h"
 #include "host/dalvik/dalvik.h"
 #include "analysis/bytecode/bytecode.h"
@@ -148,3 +150,5 @@ bool host::bytecode_listing ( const loader::binary& file, base::list < char >& o
 	return true;
 
 }
+
+#endif

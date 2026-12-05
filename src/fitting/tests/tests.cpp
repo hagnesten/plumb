@@ -1,3 +1,5 @@
+#ifdef PLUMB_HARNESS
+
 #include "fitting/tests/tests.h"
 #include "fitting/model/model.h"
 #include "fitting/values/values.h"
@@ -334,3 +336,5 @@ int32_t fitting::self_test ( wchar_t* report, int32_t room ) {
 	return tally.failed;
 
 }
+
+#endif

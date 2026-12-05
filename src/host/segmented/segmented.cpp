@@ -1,3 +1,5 @@
+#ifdef PLUMB_HARNESS
+
 #include "host/segmented/segmented.h"
 #include "loader/dos/segments/segments.h"
 #include "analysis/interrupts/interrupts.h"
@@ -64,3 +66,5 @@ void host::listing_address ( const loader::binary& file, uint64_t address, base:
 	line.add ( L"|" );
 
 }
+
+#endif
