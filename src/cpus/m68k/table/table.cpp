@@ -12,6 +12,7 @@ const isa::entry cpus::m68k::entries [ ] = {
 	{ "0000001011000rrr", "byterev.l", "`D", isa::flow::NONE, isa::HOOKED, CFC },
 	{ "0000010011000rrr", "ff1.l", "`D", isa::flow::NONE, isa::HOOKED, CFC },
 	{ "0000ddd1oo001rrr", "movep", "`m", isa::flow::NONE, isa::HOOKED, 0, CF },
+	{ "0000ddd100mmmrrr", "btst", "`d, `ed", isa::flow::NONE, isa::HOOKED },
 	{ "0000ddd1oommmrrr", "%Bo", "`d, `eD", isa::flow::NONE, isa::HOOKED },
 	{ "0000100000mmmrrr 00000000kkkkkkkk", "btst", "#%uk, `en", isa::flow::NONE, isa::HOOKED },
 	{ "00001000oommmrrr 00000000kkkkkkkk", "%Bo", "#%uk, `eD", isa::flow::NONE, isa::HOOKED },

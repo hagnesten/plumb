@@ -89,6 +89,13 @@ void isa::put_placeholder ( text_line& out, const instruction& ins, const placeh
 			put_signed ( out, value, true, true );
 			break;
 
+		case 'q':
+
+			if ( value )
+				put_signed ( out, value, true, true );
+
+			break;
+
 		case 'i':
 			put_signed ( out, value, false, false );
 			break;

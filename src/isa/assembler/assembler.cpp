@@ -150,6 +150,7 @@ bool isa::bind_placeholder ( assembly_state& state, const placeholder& item, int
 
 		case 's':
 		case 'o':
+		case 'q':
 		case 'i':
 
 			if ( value % scale )
@@ -423,8 +424,15 @@ bool isa::match_template ( assembly_state& state, const char* pattern, int32_t p
 			int32_t at = ti;
 			int64_t value = 0;
 
-			if ( !parse_assembly_number ( text, at, value ) )
-				return false;
+			if ( !parse_assembly_number ( text, at, value ) ) {
+
+				if ( item.style != 'q' )
+					return false;
+
+				value = 0;
+				at = ti;
+
+			}
 
 			if ( !bind_placeholder ( state, item, value ) )
 				return false;

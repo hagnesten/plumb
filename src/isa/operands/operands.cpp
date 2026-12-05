@@ -17,7 +17,7 @@ bool isa::known_style ( char style ) {
 	if ( table_style ( style ) )
 		return true;
 
-	for ( const char* at = "xusoijkgmwh"; *at; at++ ) {
+	for ( const char* at = "xusoqijkgmwh"; *at; at++ ) {
 
 		if ( *at == style )
 			return true;
@@ -104,6 +104,7 @@ bool isa::evaluate ( const instruction& ins, const placeholder& item, int64_t& v
 
 		case 's':
 		case 'o':
+		case 'q':
 		case 'i':
 			value = sign_extend ( raw, width ) * scale;
 			return true;
