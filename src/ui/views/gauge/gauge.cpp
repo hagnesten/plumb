@@ -170,10 +170,14 @@ bool ui::app::gauge_chip ( uint64_t id, math::rect chip, const wchar_t* label, b
 
 	render::canvas& c = canvas;
 	widget& item = state ( id );
+
+	chip = math::rect ( math::round ( chip.x ), math::round ( chip.y ), math::round ( chip.w ), math::round ( chip.h ) );
+
 	bool clicked = interact ( id, chip, item ) && enabled;
+	float text_w = c.measure ( label, render::font::SMALL );
 
 	c.fill ( chip, metric::radius, picked ? ink ( tone::ACCENT_SOFT ) : ( item.hover > 0.5f && enabled ? ink ( tone::HOVER ) : render::color ( 0.0f, 0.0f, 0.0f, 0.0f ) ) );
-	c.text ( label, render::font::SMALL, chip.center ( ), picked ? ink ( tone::INK ) : ( enabled ? ink ( tone::INK_SOFT ) : ink ( tone::INK_FAINT ) ), render::align::CENTER );
+	c.text ( label, render::font::SMALL, math::vec2 ( chip.x + math::round ( ( chip.w - text_w ) * 0.5f ), chip.center ( ).y ), picked ? ink ( tone::INK ) : ( enabled ? ink ( tone::INK_SOFT ) : ink ( tone::INK_FAINT ) ), render::align::LEFT );
 
 	if ( item.hover > 0.5f && enabled )
 		wanted_cursor = pointer::HAND;

@@ -130,10 +130,13 @@ void ui::app::draw_tabs ( int32_t index ) {
 
 	};
 
+	bool closable = item.count > 1 || pane_count > 1;
+	float tab_extra = closable ? tab_closable_extra : tab_plain_extra;
+
 	for ( int32_t t = 0; t < item.count; t++ ) {
 
 		tab_label ( documents [ item.tabs [ t ] ] );
-		total += base::min ( c.measure ( label, render::font::UI ), 220.0f ) + 52.0f;
+		total += base::min ( c.measure ( label, render::font::UI ), 220.0f ) + tab_extra;
 
 	}
 
@@ -146,7 +149,7 @@ void ui::app::draw_tabs ( int32_t index ) {
 		tab_label ( doc );
 
 		float text_w = base::min ( c.measure ( label, render::font::UI ), 220.0f );
-		float slot_w = base::max ( ( text_w + 52.0f ) * squeeze, 64.0f );
+		float slot_w = math::round ( base::max ( ( text_w + tab_extra ) * squeeze, 64.0f ) );
 		math::rect slot ( x, area.y, slot_w, area.h );
 		uint64_t id = make_id ( "tab", static_cast < int64_t > ( doc.serial ) );
 		widget& state_item = state ( id );
@@ -170,12 +173,21 @@ void ui::app::draw_tabs ( int32_t index ) {
 
 		c.fill ( math::rect ( slot.right ( ) - 1.0f, slot.y, 1.0f, slot.h - ( selected ? 0.0f : 1.0f ) ), 0.0f, ink ( tone::LINE ) );
 		c.icon ( view_glyphs [ static_cast < int32_t > ( doc.kind ) ], math::vec2 ( slot.x + 15.0f, slot.center ( ).y ), 11.0f, selected ? ink ( tone::ACCENT ) : ink ( tone::INK_FAINT ) );
-		c.text ( label, render::font::UI, math::vec2 ( slot.x + 28.0f, slot.center ( ).y ), selected || inside ? ink ( tone::INK ) : ink ( tone::INK_SOFT ), render::align::LEFT, slot.w - 50.0f );
+		c.text ( label, render::font::UI, math::vec2 ( slot.x + tab_text_left, slot.center ( ).y ), selected || inside ? ink ( tone::INK ) : ink ( tone::INK_SOFT ), render::align::LEFT, slot.w - tab_extra + 1.0f );
 
-		if ( ( selected || inside ) && ( item.count > 1 || pane_count > 1 ) ) {
+		if ( closable ) {
 
-			if ( icon_button ( make_id ( "tab_close", static_cast < int64_t > ( doc.serial ) ), math::vec2 ( slot.right ( ) - 13.0f, slot.center ( ).y ), 18.0f, icons::CANCEL, 8.0f, L"Close tab (Ctrl+W)" ) )
+			uint64_t close_id = make_id ( "tab_close", static_cast < int64_t > ( doc.serial ) );
+			widget& close_state = state ( close_id );
+			math::vec2 at ( slot.right ( ) - tab_close_inset, slot.center ( ).y );
+			math::rect hit ( at.x - 9.0f, at.y - 9.0f, 18.0f, 18.0f );
+
+			if ( interact ( close_id, hit, close_state ) )
 				close_tab = t;
+
+			c.fill ( hit, metric::radius, ink ( tone::HOVER ).fade ( close_state.hover + close_state.press ) );
+			c.icon ( icons::CANCEL, at, 8.0f, close_state.hover > 0.5f ? ink ( tone::INK ) : ( selected || inside ? ink ( tone::INK_SOFT ) : ink ( tone::INK_FAINT ) ) );
+			tip ( close_id, L"Close tab (Ctrl+W)", hit );
 
 		}
 
