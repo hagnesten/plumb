@@ -503,6 +503,9 @@ SOURCES = \
 	src/loader/minidump/tests/tests.cpp \
 	src/loader/core/notes/notes.cpp \
 	src/loader/core/tests/tests.cpp \
+	src/loader/il2cpp/metadata/metadata.cpp \
+	src/loader/il2cpp/binding/binding.cpp \
+	src/loader/il2cpp/tests/tests.cpp \
 	src/base/lzma/lzma.cpp \
 	src/loader/uefi/image/image.cpp \
 	src/loader/uefi/volume/volume.cpp \

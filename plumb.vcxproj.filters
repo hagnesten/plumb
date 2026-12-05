@@ -2038,6 +2038,18 @@
     <Filter Include="src\loader\devicetree\fdt">
       <UniqueIdentifier>{9AFC615B-0187-4BC2-8865-52438A330F30}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\il2cpp">
+      <UniqueIdentifier>{5BB9FC11-565F-4814-8871-32AF616424DA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\il2cpp\metadata">
+      <UniqueIdentifier>{73D545A8-60E0-480C-BB5E-42F1BA4AEF7F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\il2cpp\tests">
+      <UniqueIdentifier>{98ECDFB8-77CF-4A9D-9FAD-0E68A767FCE4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\il2cpp\binding">
+      <UniqueIdentifier>{A1F44BBB-BDB4-49DA-BBB1-F8F184DDF91A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4539,6 +4551,15 @@
     <ClCompile Include="src\loader\devicetree\fdt\fdt.cpp">
       <Filter>src\loader\devicetree\fdt</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\il2cpp\metadata\metadata.cpp">
+      <Filter>src\loader\il2cpp\metadata</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\il2cpp\tests\tests.cpp">
+      <Filter>src\loader\il2cpp\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\il2cpp\binding\binding.cpp">
+      <Filter>src\loader\il2cpp\binding</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\core\tests\tests.cpp">
       <Filter>src\loader\core\tests</Filter>
     </ClCompile>
@@ -6817,6 +6838,15 @@
     </ClInclude>
     <ClInclude Include="src\loader\devicetree\fdt\fdt.h">
       <Filter>src\loader\devicetree\fdt</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\il2cpp\metadata\metadata.h">
+      <Filter>src\loader\il2cpp\metadata</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\il2cpp\tests\tests.h">
+      <Filter>src\loader\il2cpp\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\il2cpp\binding\binding.h">
+      <Filter>src\loader\il2cpp\binding</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\core\tests\tests.h">
       <Filter>src\loader\core\tests</Filter>

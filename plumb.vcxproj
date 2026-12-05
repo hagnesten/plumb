@@ -645,6 +645,9 @@
     <ClCompile Include="src\loader\minidump\tests\tests.cpp" />
     <ClCompile Include="src\loader\core\notes\notes.cpp" />
     <ClCompile Include="src\loader\core\tests\tests.cpp" />
+    <ClCompile Include="src\loader\il2cpp\metadata\metadata.cpp" />
+    <ClCompile Include="src\loader\il2cpp\binding\binding.cpp" />
+    <ClCompile Include="src\loader\il2cpp\tests\tests.cpp" />
     <ClCompile Include="src\base\lzma\lzma.cpp" />
     <ClCompile Include="src\loader\uefi\image\image.cpp" />
     <ClCompile Include="src\loader\uefi\volume\volume.cpp" />
@@ -1475,6 +1478,9 @@
     <ClInclude Include="src\loader\minidump\tests\tests.h" />
     <ClInclude Include="src\loader\core\notes\notes.h" />
     <ClInclude Include="src\loader\core\tests\tests.h" />
+    <ClInclude Include="src\loader\il2cpp\metadata\metadata.h" />
+    <ClInclude Include="src\loader\il2cpp\binding\binding.h" />
+    <ClInclude Include="src\loader\il2cpp\tests\tests.h" />
     <ClInclude Include="src\base\lzma\lzma.h" />
     <ClInclude Include="src\loader\uefi\image\image.h" />
     <ClInclude Include="src\loader\uefi\volume\volume.h" />

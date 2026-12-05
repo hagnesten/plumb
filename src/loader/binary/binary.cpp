@@ -14,6 +14,7 @@
 #include "loader/kernel/unpack/unpack.h"
 #include "loader/dyld/cache/cache.h"
 #include "loader/uefi/image/image.h"
+#include "loader/il2cpp/binding/binding.h"
 #include "platform/files/files.h"
 
 const wchar_t* loader::directory_names [ 16 ] = { L"Export", L"Import", L"Resource", L"Exception", L"Security", L"Base relocation", L"Debug", L"Architecture", L"Global pointer", L"TLS", L"Load config", L"Bound import", L"IAT", L"Delay import", L"CLR runtime", L"Reserved" };
@@ -444,8 +445,12 @@ void loader::binary::identify ( ) {
 
 		note ( L"No executable header recognized. Showing the file as raw bytes." );
 
-	} else
+	} else {
+
 		read_go_symbols ( *this );
+		il2cpp_apply ( *this );
+
+	}
 
 	if ( type != format::DEX )
 		scan_strings ( );
