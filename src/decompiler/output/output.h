@@ -63,10 +63,19 @@ namespace decompiler {
 
 	};
 
+	struct call_hint {
+
+		uint64_t target = 0;
+		int32_t index = 0;
+		wchar_t type [ 64 ] = { };
+
+	};
+
 	struct result {
 
 		uint64_t function = 0;
 		base::list < field_hint > hints;
+		base::list < call_hint > call_hints;
 		base::list < name_alias > aliases;
 		base::list < wchar_t > text;
 		base::list < span > spans;

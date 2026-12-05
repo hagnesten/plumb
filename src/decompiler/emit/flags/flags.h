@@ -212,6 +212,8 @@ namespace decompiler {
 
 	extern bool derived_types;
 
+	extern bool caller_hints;
+
 	extern bool integer_stores;
 
 	extern bool float_views;

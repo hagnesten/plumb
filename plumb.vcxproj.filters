@@ -1075,6 +1075,36 @@
     <Filter Include="src\decompiler\typebank\bank">
       <UniqueIdentifier>{3C8E1F42-7A95-4D6B-B2E0-91F7C4A65D38}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\decompiler\interproc">
+      <UniqueIdentifier>{7CA69157-CA02-4842-91AC-3E0847B5CBC2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\interproc\store">
+      <UniqueIdentifier>{07EF2FE9-5105-401E-B322-132A646E3882}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\interproc\order">
+      <UniqueIdentifier>{76BD89D0-65E0-4737-A8D5-50729B95333B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\interproc\tests">
+      <UniqueIdentifier>{E5A1C9D3-48B2-4F07-9A6E-3C1D8B7F2E40}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\interproc\hints">
+      <UniqueIdentifier>{B83F27C6-1D94-4E5A-8C02-6F9A3D1E7B55}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\calls">
+      <UniqueIdentifier>{BC06AABD-BCC4-4EAD-8F5A-518DFB20200D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\diff">
+      <UniqueIdentifier>{69E9476C-E251-4FB9-A23A-1B1EB7945B7C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\diff\features">
+      <UniqueIdentifier>{58F83E7B-124A-4827-9C09-0A31AAEA353A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\diff\match">
+      <UniqueIdentifier>{EBCE35C7-C84C-48AF-B0CD-2A6A722E7BD9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\diff\tests">
+      <UniqueIdentifier>{4D7F2A91-6C3E-4B58-9E1D-72A0C5F83B16}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler\typebank\tests">
       <UniqueIdentifier>{9B42D7E1-5C38-4A0F-8E69-D21B7F03C5A4}</UniqueIdentifier>
     </Filter>
@@ -3258,6 +3288,30 @@
     <ClCompile Include="src\decompiler\typebank\bank\bank.cpp">
       <Filter>src\decompiler\typebank\bank</Filter>
     </ClCompile>
+    <ClCompile Include="src\decompiler\interproc\store\store.cpp">
+      <Filter>src\decompiler\interproc\store</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\interproc\order\order.cpp">
+      <Filter>src\decompiler\interproc\order</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\interproc\tests\tests.cpp">
+      <Filter>src\decompiler\interproc\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\interproc\hints\hints.cpp">
+      <Filter>src\decompiler\interproc\hints</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\calls\calls.cpp">
+      <Filter>src\analysis\calls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\diff\features\features.cpp">
+      <Filter>src\analysis\diff\features</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\diff\match\match.cpp">
+      <Filter>src\analysis\diff\match</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\diff\tests\tests.cpp">
+      <Filter>src\analysis\diff\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\typebank\tests\tests.cpp">
       <Filter>src\decompiler\typebank\tests</Filter>
     </ClCompile>
@@ -5266,6 +5320,30 @@
     </ClInclude>
     <ClInclude Include="src\decompiler\typebank\bank\bank.h">
       <Filter>src\decompiler\typebank\bank</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\interproc\store\store.h">
+      <Filter>src\decompiler\interproc\store</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\interproc\order\order.h">
+      <Filter>src\decompiler\interproc\order</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\interproc\tests\tests.h">
+      <Filter>src\decompiler\interproc\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\interproc\hints\hints.h">
+      <Filter>src\decompiler\interproc\hints</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\calls\calls.h">
+      <Filter>src\analysis\calls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\diff\features\features.h">
+      <Filter>src\analysis\diff\features</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\diff\match\match.h">
+      <Filter>src\analysis\diff\match</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\diff\tests\tests.h">
+      <Filter>src\analysis\diff\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\typebank\tests\tests.h">
       <Filter>src\decompiler\typebank\tests</Filter>

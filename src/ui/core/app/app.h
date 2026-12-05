@@ -28,6 +28,8 @@
 #include "fitting/model/model.h"
 #include "procinfo/model/model.h"
 #include "inspect/report/report.h"
+#include "decompiler/interproc/store/store.h"
+#include "decompiler/interproc/hints/hints.h"
 #include "inspect/rules/rules.h"
 #include "loader/pe_resources/pe_resources.h"
 #include "base/text/text.h"
@@ -824,6 +826,10 @@ namespace ui {
 		base::list < wchar_t >* script_capture = nullptr;
 		bool script_touched = false;
 		bool script_echo = false;
+		decompiler::derived_store derived_types;
+		decompiler::hint_store caller_types;
+		uint32_t derived_revision = ~0u;
+		double derive_deadline = 0.0;
 		int32_t script_lines = 0;
 
 		void analysis_finished ( );
@@ -1639,6 +1645,8 @@ namespace ui {
 		void open_pseudocode ( uint64_t address, bool other_pane );
 
 		const decompiler::result* pseudocode_for ( uint64_t function );
+
+		void derive_callees ( uint64_t function, int32_t depth );
 
 		void make_signature ( uint64_t address );
 

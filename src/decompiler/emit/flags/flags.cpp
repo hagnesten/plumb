@@ -134,6 +134,7 @@ bool decompiler::void_equals = true;
 bool decompiler::void_stores = true;
 
 bool decompiler::derived_types = true;
+bool decompiler::caller_hints = false;
 
 bool decompiler::integer_stores = true;
 

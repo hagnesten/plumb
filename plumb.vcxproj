@@ -62,6 +62,10 @@
     <ClCompile Include="src\analysis\discovery\discovery.cpp" />
     <ClCompile Include="src\analysis\emulation\emulation.cpp" />
     <ClCompile Include="src\analysis\graph\graph.cpp" />
+    <ClCompile Include="src\analysis\calls\calls.cpp" />
+    <ClCompile Include="src\analysis\diff\features\features.cpp" />
+    <ClCompile Include="src\analysis\diff\match\match.cpp" />
+    <ClCompile Include="src\analysis\diff\tests\tests.cpp" />
     <ClCompile Include="src\analysis\interrupts\interrupts.cpp" />
     <ClCompile Include="src\analysis\real\pointers\pointers.cpp" />
     <ClCompile Include="src\analysis\real\tables\tables.cpp" />
@@ -381,6 +385,10 @@
     <ClCompile Include="src\demangle\tests\tests.cpp" />
     <ClCompile Include="src\decompiler\winstructs\winstructs.cpp" />
     <ClCompile Include="src\decompiler\typebank\bank\bank.cpp" />
+    <ClCompile Include="src\decompiler\interproc\store\store.cpp" />
+    <ClCompile Include="src\decompiler\interproc\order\order.cpp" />
+    <ClCompile Include="src\decompiler\interproc\tests\tests.cpp" />
+    <ClCompile Include="src\decompiler\interproc\hints\hints.cpp" />
     <ClCompile Include="src\decompiler\typebank\tests\tests.cpp" />
     <ClCompile Include="src\decompiler\builder\builder.cpp" />
     <ClCompile Include="src\decompiler\cache\cache.cpp" />
@@ -784,6 +792,10 @@
     <ClInclude Include="src\analysis\discovery\discovery.h" />
     <ClInclude Include="src\analysis\emulation\emulation.h" />
     <ClInclude Include="src\analysis\graph\graph.h" />
+    <ClInclude Include="src\analysis\calls\calls.h" />
+    <ClInclude Include="src\analysis\diff\features\features.h" />
+    <ClInclude Include="src\analysis\diff\match\match.h" />
+    <ClInclude Include="src\analysis\diff\tests\tests.h" />
     <ClInclude Include="src\analysis\interrupts\interrupts.h" />
     <ClInclude Include="src\analysis\real\pointers\pointers.h" />
     <ClInclude Include="src\analysis\real\tables\tables.h" />
@@ -1118,6 +1130,10 @@
     <ClInclude Include="src\demangle\tests\tests.h" />
     <ClInclude Include="src\decompiler\winstructs\winstructs.h" />
     <ClInclude Include="src\decompiler\typebank\bank\bank.h" />
+    <ClInclude Include="src\decompiler\interproc\store\store.h" />
+    <ClInclude Include="src\decompiler\interproc\order\order.h" />
+    <ClInclude Include="src\decompiler\interproc\tests\tests.h" />
+    <ClInclude Include="src\decompiler\interproc\hints\hints.h" />
     <ClInclude Include="src\decompiler\typebank\tests\tests.h" />
     <ClInclude Include="src\decompiler\builder\builder.h" />
     <ClInclude Include="src\decompiler\cache\cache.h" />

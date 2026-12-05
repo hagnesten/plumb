@@ -7,6 +7,7 @@
 #include "decompiler/emit/sink/sink.h"
 #include "decompiler/literals/literals.h"
 #include "decompiler/apis/apis.h"
+#include "decompiler/interproc/hints/hints.h"
 #include "decompiler/lift/yields/yields.h"
 #include "base/strings/strings.h"
 #include "base/sort/sort.h"
@@ -794,6 +795,44 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 				if ( i )
 					out.put ( L", " );
+
+				if ( caller_hints && target && out.r && b.db->function_starting ( target ) >= 0 ) {
+
+					wchar_t hinted [ 64 ];
+
+					hinted [ 0 ] = 0;
+
+					if ( passed.kind == op::VAR )
+						var_type_text ( static_cast < int32_t > ( passed.value ), hinted, 64 );
+					else if ( passed.kind == op::ADDRESS && passed.a < 0 ) {
+
+						const slot_struct* shape_of = slot_struct_at ( b.slot_kind ( static_cast < int32_t > ( passed.value ) ) );
+
+						if ( shape_of && shape_of->type && base::text_length ( shape_of->type ) < 60 ) {
+
+							base::copy_text ( shape_of->type, hinted, 64 );
+
+							int32_t length = base::text_length ( hinted );
+
+							hinted [ length ] = L' ';
+							hinted [ length + 1 ] = L'*';
+							hinted [ length + 2 ] = 0;
+
+						}
+
+					}
+
+					if ( hinted [ 0 ] && hint_worthy ( hinted ) ) {
+
+						call_hint& made = out.r->call_hints.emplace ( );
+
+						made.target = target;
+						made.index = i;
+						base::copy_text ( hinted, made.type, 64 );
+
+					}
+
+				}
 
 				if ( typed_wide_literals && passed.kind == op::CONST && ( passed.bits & POINTER ) && target ) {
 

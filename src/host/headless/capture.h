@@ -2,6 +2,8 @@
 
 #include "ui/core/app/app.h"
 #include "decompiler/namer/namer.h"
+#include "decompiler/interproc/store/store.h"
+#include "decompiler/interproc/hints/hints.h"
 #include "base/list/list.h"
 #include "base/writer/writer.h"
 #include "base/strings/strings.h"
@@ -72,9 +74,10 @@ namespace host {
 
 		wchar_t number_form ( uint64_t address, int64_t value, int32_t occurrence ) override;
 
-		base::list < uint64_t > derived_at;
-		base::list < int32_t > derived_offset;
-		base::list < wchar_t > derived_chars;
+		decompiler::derived_store store;
+		decompiler::hint_store hints;
+
+		const wchar_t* local_type ( uint64_t function, const wchar_t* key ) override;
 
 		const wchar_t* prototype ( uint64_t function ) override;
 
@@ -82,7 +85,7 @@ namespace host {
 
 		const wchar_t* role ( uint64_t function ) override;
 
-		void derive ( uint64_t function, const decompiler::result& code );
+		bool derive ( uint64_t function, const decompiler::result& code );
 
 		bool number_notes ( ) override;
 

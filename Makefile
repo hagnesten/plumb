@@ -13,6 +13,10 @@ SOURCES = \
 	src/analysis/discovery/discovery.cpp \
 	src/analysis/emulation/emulation.cpp \
 	src/analysis/graph/graph.cpp \
+	src/analysis/calls/calls.cpp \
+	src/analysis/diff/features/features.cpp \
+	src/analysis/diff/match/match.cpp \
+	src/analysis/diff/tests/tests.cpp \
 	src/analysis/interrupts/interrupts.cpp \
 	src/analysis/real/pointers/pointers.cpp \
 	src/analysis/real/tables/tables.cpp \
@@ -378,6 +382,10 @@ SOURCES = \
 	src/decompiler/prototypes/prototypes.cpp \
 	src/decompiler/winstructs/winstructs.cpp \
 	src/decompiler/typebank/bank/bank.cpp \
+	src/decompiler/interproc/store/store.cpp \
+	src/decompiler/interproc/order/order.cpp \
+	src/decompiler/interproc/tests/tests.cpp \
+	src/decompiler/interproc/hints/hints.cpp \
 	src/decompiler/typebank/tests/tests.cpp \
 	src/host/headless/capture.cpp \
 	src/host/idadump/idadump.cpp \

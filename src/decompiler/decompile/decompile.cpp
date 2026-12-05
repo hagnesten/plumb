@@ -18,6 +18,7 @@ bool decompiler::decompile ( const analysis::database& db, uint64_t function, na
 	out.spans.clear ( );
 	out.lines.clear ( );
 	out.hints.clear ( );
+	out.call_hints.clear ( );
 	out.aliases.clear ( );
 	out.function = function;
 

@@ -7,6 +7,7 @@
 #include "base/strings/strings.h"
 #include "loader/symbols/symbols.h"
 #include "decompiler/typebank/bank/bank.h"
+#include "analysis/calls/calls.h"
 #include "loader/crash/pdb/pdb.h"
 #include "loader/crash/unwind/walk/walk.h"
 #include "loader/idb/header/header.h"
@@ -979,7 +980,12 @@ const wchar_t* ui::code_names::local_type ( uint64_t function, const wchar_t* ke
 
 	const local_entry* found = owner->local_for ( function, key );
 
-	return found && !found->type.empty ( ) ? found->type.get ( ) : nullptr;
+	if ( found && !found->type.empty ( ) )
+		return found->type.get ( );
+
+	int32_t index = decompiler::param_key_index ( key );
+
+	return index >= 0 ? owner->caller_types.find ( function, index ) : nullptr;
 
 }
 
@@ -1083,10 +1089,21 @@ const decompiler::result* ui::app::pseudocode_for ( uint64_t function ) {
 	if ( !db || !analysis_applied )
 		return nullptr;
 
+	if ( derived_revision != names_revision ) {
+
+		derived_types.clear ( );
+		caller_types.clear ( );
+		derived_revision = names_revision;
+
+	}
+
 	decompiler::result* found = code_cache.find ( function, names_revision );
 
 	if ( found )
 		return found;
+
+	derive_deadline = base::seconds ( ) + 0.06;
+	derive_callees ( function, 0 );
 
 	decompiler::result* made = code_cache.make ( function );
 	code_names bridge;
@@ -1095,7 +1112,60 @@ const decompiler::result* ui::app::pseudocode_for ( uint64_t function ) {
 	made->revision = names_revision;
 	decompiler::decompile ( *db, function, bridge, *made );
 
+	if ( made->ok ) {
+
+		derived_types.record ( function, *made );
+		caller_types.absorb ( *made );
+
+	}
+
 	return made;
+
+}
+
+void ui::app::derive_callees ( uint64_t function, int32_t depth ) {
+
+	int32_t index = db->function_starting ( function );
+
+	if ( index < 0 || depth > 2 )
+		return;
+
+	base::list < int32_t > callees;
+
+	analysis::direct_callees ( *db, index, callees );
+
+	for ( int32_t callee : callees ) {
+
+		if ( base::seconds ( ) >= derive_deadline )
+			return;
+
+		const analysis::function_info& item = db->functions [ static_cast < size_t > ( callee ) ];
+
+		if ( ( item.flags & analysis::THUNK ) || derived_types.find ( item.start ) || prototype_for ( item.start ) )
+			continue;
+
+		derive_callees ( item.start, depth + 1 );
+
+		decompiler::result code;
+		code_names bridge;
+
+		bridge.owner = this;
+		decompiler::decompile ( *db, item.start, bridge, code );
+
+		if ( code.ok ) {
+
+			derived_types.record ( item.start, code );
+			caller_types.absorb ( code );
+
+		}
+
+	}
+
+}
+
+const wchar_t* ui::code_names::derived ( uint64_t function ) {
+
+	return owner->derived_types.find ( function );
 
 }
 

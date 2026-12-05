@@ -29,6 +29,8 @@
 #include "host/idadump/idadump.h"
 #include "host/isa_lines/isa_lines.h"
 #include "host/typelibs/typelibs.h"
+#include "decompiler/interproc/order/order.h"
+#include "decompiler/emit/flags/flags.h"
 #include "analysis/database/database.h"
 #include "analysis/graph/graph.h"
 #include "analysis/signatures/signatures.h"
@@ -130,86 +132,26 @@ const wchar_t* host::plain_names::role ( uint64_t function ) {
 
 const wchar_t* host::plain_names::derived ( uint64_t function ) {
 
-	for ( int32_t i = 0; i < derived_at.count ( ); i++ ) {
-
-		if ( derived_at [ static_cast < size_t > ( i ) ] == function )
-			return derived_chars.data ( ) + derived_offset [ static_cast < size_t > ( i ) ];
-
-	}
-
-	return nullptr;
+	return store.find ( function );
 
 }
 
-void host::plain_names::derive ( uint64_t function, const decompiler::result& code ) {
+bool host::plain_names::derive ( uint64_t function, const decompiler::result& code ) {
 
-	int32_t start = derived_chars.count ( );
-	bool spaced = false;
+	bool changed = store.record ( function, code );
 
-	for ( const decompiler::line& line : code.lines ) {
+	if ( argument ( L"--caller-types" ) && hints.absorb ( code ) )
+		changed = true;
 
-		if ( line.length == 1 && code.text [ static_cast < size_t > ( line.text ) ] == L'{' )
-			break;
+	return changed;
 
-		for ( int32_t k = 0; k < line.length; k++ ) {
+}
 
-			wchar_t c = code.text [ static_cast < size_t > ( line.text + k ) ];
+const wchar_t* host::plain_names::local_type ( uint64_t function, const wchar_t* key ) {
 
-			if ( c == L' ' || c == L'\t' ) {
+	int32_t index = decompiler::param_key_index ( key );
 
-				spaced = derived_chars.count ( ) > start;
-
-				continue;
-
-			}
-
-			if ( spaced )
-				derived_chars.push ( L' ' );
-
-			spaced = false;
-			derived_chars.push ( c );
-
-		}
-
-		spaced = derived_chars.count ( ) > start;
-
-	}
-
-	if ( derived_chars.count ( ) == start )
-		return;
-
-	derived_chars.push ( 0 );
-
-	decompiler::c_prototype* shape = new decompiler::c_prototype ( );
-	base::writer problem;
-	bool parsed = decompiler::parse_prototype ( derived_chars.data ( ) + start, true, *shape, problem );
-
-	derived_chars.resize ( static_cast < size_t > ( start ) );
-
-	if ( parsed ) {
-
-		base::writer text;
-
-		text.add ( shape->result ).add ( L" __fastcall " ).add ( shape->name ).add ( L"(" );
-
-		for ( int32_t j = 0; j < shape->count; j++ )
-			text.add ( j ? L", " : L"" ).add ( shape->types [ j ] );
-
-		if ( shape->variadic )
-			text.add ( shape->count ? L", ..." : L"..." );
-
-		text.add ( L")" );
-
-		for ( const wchar_t* c = text.text ( ); *c; c++ )
-			derived_chars.push ( *c );
-
-		derived_chars.push ( 0 );
-		derived_at.push ( function );
-		derived_offset.push ( start );
-
-	}
-
-	delete shape;
+	return index >= 0 ? hints.find ( function, index ) : nullptr;
 
 }
 
@@ -770,135 +712,54 @@ bool host::decompile_mode ( ) {
 	const analysis::database& db = *app->db;
 	int32_t total_functions = db.functions.count ( );
 	base::list < int32_t > order;
-	base::list < uint8_t > state;
 	base::list < base::list < char > > chunks;
 	bool derive = !argument ( L"--no-derive" );
 
-	state.fill ( static_cast < size_t > ( total_functions ), 0 );
 	chunks.fill ( static_cast < size_t > ( total_functions ), base::list < char > ( ) );
 
-	auto callees = [ & ] ( int32_t index, base::list < int32_t >& out ) {
-
-		const analysis::function_info& item = db.functions [ static_cast < size_t > ( index ) ];
-		uint64_t at = item.start;
-
-		if ( db.arm && db.cpu == analysis::isa::ARM64 ) {
-
-			for ( at = item.start & ~3ull; at + 4 <= item.end; at += 4 ) {
-
-				arm64::instruction ins;
-
-				if ( !db.decode_arm ( at, ins ) || ( ins.control != arm64::flow::CALL && ins.control != arm64::flow::JUMP ) || !ins.direct ( ) )
-					continue;
-
-				uint64_t target = ins.target ( );
-
-				if ( target >= item.start && target < item.end )
-					continue;
-
-				int32_t callee = db.function_starting ( target );
-
-				if ( callee >= 0 && callee != index )
-					out.push ( callee );
-
-			}
-
-			return;
-
-		}
-
-		while ( at < item.end ) {
-
-			x86::instruction ins;
-
-			if ( !db.is_start ( at ) || !db.decode ( at, ins ) ) {
-
-				at++;
-
-				continue;
-
-			}
-
-			at += ins.length;
-
-			if ( ( ins.control != x86::flow::CALL && ins.control != x86::flow::JUMP ) || !ins.direct ( ) )
-				continue;
-
-			uint64_t target = ins.target ( );
-
-			if ( target >= item.start && target < item.end )
-				continue;
-
-			int32_t callee = db.function_starting ( target );
-
-			if ( callee >= 0 && callee != index )
-				out.push ( callee );
-
-		}
-
-	};
-
-	for ( int32_t root = 0; root < total_functions && derive; root++ ) {
-
-		if ( state [ static_cast < size_t > ( root ) ] )
-			continue;
-
-		base::list < int32_t > stack;
-		base::list < int32_t > pending;
-		base::list < int32_t > cursor;
-
-		stack.push ( root );
-		cursor.push ( 0 );
-		state [ static_cast < size_t > ( root ) ] = 1;
-		pending.clear ( );
-		callees ( root, pending );
-
-		base::list < base::list < int32_t > > lists;
-
-		lists.push ( pending );
-
-		while ( stack.count ( ) ) {
-
-			size_t top = static_cast < size_t > ( stack.count ( ) - 1 );
-			base::list < int32_t >& next = lists [ top ];
-			int32_t& position = cursor [ top ];
-
-			if ( position < next.count ( ) ) {
-
-				int32_t callee = next [ static_cast < size_t > ( position ) ];
-
-				position++;
-
-				if ( state [ static_cast < size_t > ( callee ) ] )
-					continue;
-
-				state [ static_cast < size_t > ( callee ) ] = 1;
-
-				base::list < int32_t > found;
-
-				callees ( callee, found );
-				stack.push ( callee );
-				cursor.push ( 0 );
-				lists.push ( found );
-
-				continue;
-
-			}
-
-			order.push ( stack.back ( ) );
-			state [ static_cast < size_t > ( stack.back ( ) ) ] = 2;
-			stack.remove_at ( top );
-			cursor.remove_at ( top );
-			lists.remove_at ( top );
-
-		}
-
-	}
+	if ( derive )
+		decompiler::callee_order ( db, order );
 
 	if ( !derive ) {
 
 		for ( int32_t i = 0; i < total_functions; i++ )
 			order.push ( i );
+
+	}
+
+	decompiler::caller_hints = argument ( L"--caller-types" ) != nullptr;
+	int32_t passes = derive ? static_cast < int32_t > ( number_argument ( L"--passes", 1 ) ) : 1;
+	base::list < char > pass_log;
+
+	for ( int32_t pass = 1; pass < passes; pass++ ) {
+
+		int32_t changed = 0;
+
+		for ( int32_t step = 0; step < order.count ( ); step++ ) {
+
+			const analysis::function_info& item = app->db->functions [ static_cast < size_t > ( order [ static_cast < size_t > ( step ) ] ) ];
+
+			if ( item.flags & analysis::THUNK )
+				continue;
+
+			decompiler::result code;
+
+			decompiler::decompile ( *app->db, item.start, names, code );
+
+			if ( code.ok && names.derive ( item.start, code ) )
+				changed++;
+
+		}
+
+		if ( argument ( L"--pass-log" ) ) {
+
+			append ( pass_log, base::writer ( ).add ( L"pass " ).number ( pass ).add ( L" changed " ).number ( changed ).add ( L" hints " ).number ( names.hints.items.count ( ) ) );
+			write_text ( argument ( L"--pass-log" ), pass_log );
+
+		}
+
+		if ( pass > 1 && !changed )
+			break;
 
 	}
 

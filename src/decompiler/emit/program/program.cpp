@@ -262,6 +262,7 @@ bool decompiler::emit ( builder& b ) {
 		body.text.clear ( );
 		body.spans.clear ( );
 		body.lines.clear ( );
+		body.call_hints.clear ( );
 		body_emitter.out.indent = 1;
 		body_emitter.run ( );
 		body_emitter.gotos = gotos;
@@ -272,6 +273,9 @@ bool decompiler::emit ( builder& b ) {
 	}
 
 	result& out = *b.out;
+
+	for ( const call_hint& item : body.call_hints )
+		out.call_hints.push ( item );
 	emitter head ( b );
 	wchar_t name [ 300 ];
 
