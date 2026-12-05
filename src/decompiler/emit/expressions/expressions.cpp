@@ -1015,6 +1015,11 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 					out.put ( L")" );
 					value ( argument, 14 );
 
+				} else if ( global_arg_casts && b.long_mode && !no_casts && target && passed.kind == op::CONST && ( passed.bits & POINTER ) && !( passed.bits & FLOATING ) && ( callee_unsigned ( target, i ), !shape_ok ) && derived_integer_param ( target, i ) && named_data_pointer ( static_cast < uint64_t > ( passed.value ) ) ) {
+
+					out.put ( L"(__int64)" );
+					value ( argument, 14 );
+
 				} else {
 
 					bool narrow_arg = call_untruncate && passed.size == 4 && !( passed.bits & FLOATING );

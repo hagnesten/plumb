@@ -583,6 +583,26 @@ bool decompiler::emitter::var_type_text ( int32_t index, wchar_t* text, int32_t 
 
 }
 
+bool decompiler::emitter::named_data_pointer ( uint64_t address ) {
+
+	wchar_t text [ 300 ];
+
+	if ( !b.names || address == b.file->base || b.db->function_starting ( address ) >= 0 || b.names->literal ( address, text, 290 ) )
+		return false;
+
+	return true;
+
+}
+
+bool decompiler::emitter::derived_integer_param ( uint64_t target, int32_t index ) {
+
+	bool pointer = false;
+	const wchar_t* wanted = derived_param ( target, index, pointer );
+
+	return wanted && !pointer && base::same_text ( wanted, L"__int64" );
+
+}
+
 bool decompiler::emitter::derived_narrow_param ( uint64_t target, int32_t index ) {
 
 	if ( !derived_int_args )

@@ -426,5 +426,7 @@ namespace decompiler {
 	extern bool kept_pointee_const;
 	extern bool raw_byte_selectors;
 	extern bool unsigned_minus_one;
+	extern bool unsigned_masks;
+	extern bool global_arg_casts;
 
 }

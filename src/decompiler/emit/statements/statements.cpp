@@ -464,6 +464,29 @@ void decompiler::emitter::statement_line ( const statement& item ) {
 
 				}
 
+				if ( compound && unsigned_masks && self_load && amount.kind == op::CONST && ( right.kind == op::OR || right.kind == op::XOR || right.kind == op::AND ) && left.size <= 4 && !( left.bits & ( SIGNED | FLOATING ) ) && !( right.bits & FLOATING ) ) {
+
+					uint64_t mask = left.size >= 4 ? 0xFFFFFFFFull : ( 1ull << ( left.size * 8 ) ) - 1;
+					uint64_t bits = static_cast < uint64_t > ( amount.value ) & mask;
+					uint64_t cleared = ~bits & mask;
+
+					lvalue_or_load ( left, 0 );
+					out.put ( compound, syntax::OPERATOR );
+
+					if ( right.kind == op::AND && cleared && !( cleared & ( cleared - 1 ) ) ) {
+
+						out.put ( L"~", syntax::OPERATOR );
+						number ( static_cast < int64_t > ( cleared ), 4, cleared > 9, true );
+
+					} else
+						number ( static_cast < int64_t > ( bits ), 4, bits > 9, true );
+
+					semicolon ( );
+
+					break;
+
+				}
+
 				if ( compound ) {
 
 					if ( left.kind == op::LOAD )
