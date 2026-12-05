@@ -1,7 +1,7 @@
 #include "typelib/targets/targets.h"
 
 const char* const typelib::target_names [ static_cast < int32_t > ( target_kind::COUNT ) ] = {
-	"windows-x86", "windows-x64", "linux-x64", "linux-arm64", "linux-armhf", "linux-riscv64", "android-arm64", "macos-arm64", "windows-ddk-x64"
+	"windows-x86", "windows-x64", "linux-x64", "linux-arm64", "linux-armhf", "linux-riscv64", "android-arm64", "macos-arm64", "windows-ddk-x64", "macos-x64"
 };
 
 const char typelib::windows_common_defines [ ] =
@@ -287,7 +287,7 @@ const char typelib::android_defines [ ] =
 	"#define _Null_unspecified\n"
 	"#define _Nullable_result\n";
 
-const char typelib::macos_arm64_defines [ ] =
+const char typelib::macos_common_defines [ ] =
 	"#define __APPLE__ 1\n"
 	"#define __APPLE_CC__ 6000\n"
 	"#define __MACH__ 1\n"
@@ -301,10 +301,6 @@ const char typelib::macos_arm64_defines [ ] =
 	"#define __STDC__ 1\n"
 	"#define __STDC_VERSION__ 201710L\n"
 	"#define __STDC_HOSTED__ 1\n"
-	"#define __aarch64__ 1\n"
-	"#define __arm64__ 1\n"
-	"#define __arm64 1\n"
-	"#define __AARCH64EL__ 1\n"
 	"#define __LP64__ 1\n"
 	"#define _LP64 1\n"
 	"#define __CHAR_BIT__ 8\n"
@@ -319,7 +315,6 @@ const char typelib::macos_arm64_defines [ ] =
 	"#define __SIZEOF_POINTER__ 8\n"
 	"#define __SIZEOF_FLOAT__ 4\n"
 	"#define __SIZEOF_DOUBLE__ 8\n"
-	"#define __SIZEOF_LONG_DOUBLE__ 8\n"
 	"#define __SIZEOF_SIZE_T__ 8\n"
 	"#define __SIZEOF_WCHAR_T__ 4\n"
 	"#define __SIZEOF_WINT_T__ 4\n"
@@ -349,6 +344,9 @@ const char typelib::macos_arm64_defines [ ] =
 	"#define __LONG_MAX__ 9223372036854775807L\n"
 	"#define __LONG_LONG_MAX__ 9223372036854775807LL\n"
 	"#define __USER_LABEL_PREFIX__ _\n"
+	"#define __FLT_EVAL_METHOD__ 0\n"
+	"#define __FLT_RADIX__ 2\n"
+	"#define __FINITE_MATH_ONLY__ 0\n"
 	"#define __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ 140000\n"
 	"#define __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ 140000\n"
 	"#define __DYNAMIC__ 1\n"
@@ -357,6 +355,32 @@ const char typelib::macos_arm64_defines [ ] =
 	"#define _Nullable\n"
 	"#define _Null_unspecified\n"
 	"#define _Nullable_result\n";
+
+const char typelib::macos_arm64_defines [ ] =
+	"#define __aarch64__ 1\n"
+	"#define __arm64__ 1\n"
+	"#define __arm64 1\n"
+	"#define __AARCH64EL__ 1\n"
+	"#define __ARM_64BIT_STATE 1\n"
+	"#define __ARM_ARCH 8\n"
+	"#define __ARM_ARCH_ISA_A64 1\n"
+	"#define __ARM_PCS_AAPCS64 1\n"
+	"#define __SIZEOF_LONG_DOUBLE__ 8\n";
+
+const char typelib::macos_x64_defines [ ] =
+	"#define __x86_64__ 1\n"
+	"#define __x86_64 1\n"
+	"#define __amd64__ 1\n"
+	"#define __amd64 1\n"
+	"#define __MMX__ 1\n"
+	"#define __SSE__ 1\n"
+	"#define __SSE2__ 1\n"
+	"#define __SSE3__ 1\n"
+	"#define __SSSE3__ 1\n"
+	"#define __SSE4_1__ 1\n"
+	"#define __SSE_MATH__ 1\n"
+	"#define __SSE2_MATH__ 1\n"
+	"#define __SIZEOF_LONG_DOUBLE__ 16\n";
 
 const char typelib::windows_driver_defines [ ] =
 	"#define _AMD64_ 1\n"
@@ -475,6 +499,20 @@ typelib::target_info typelib::target_details ( target_kind kind ) {
 			out.va_list_align = 8;
 			break;
 
+		case target_kind::MACOS_X64:
+
+			out.msvc = false;
+			out.pointer_size = 8;
+			out.long_size = 8;
+			out.long_double_size = 16;
+			out.long_double_align = 16;
+			out.wchar_size = 4;
+			out.wchar_signed = true;
+			out.char_signed = true;
+			out.va_list_size = 24;
+			out.va_list_align = 8;
+			break;
+
 		default:
 
 			out.msvc = true;
@@ -545,7 +583,14 @@ void typelib::predefined_text ( target_kind kind, base::list < char >& out ) {
 
 		case target_kind::MACOS_ARM64:
 
+			put ( macos_common_defines );
 			put ( macos_arm64_defines );
+			break;
+
+		case target_kind::MACOS_X64:
+
+			put ( macos_common_defines );
+			put ( macos_x64_defines );
 			break;
 
 		case target_kind::WINDOWS_DRIVER_X64:

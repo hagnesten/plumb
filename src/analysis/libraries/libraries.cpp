@@ -84,7 +84,8 @@ int32_t analysis::library_order ( const loader::binary& file, typelib::target_ki
 			put ( typelib::target_kind::MACOS_ARM64 );
 			put ( typelib::target_kind::LINUX_ARM64 );
 
-		}
+		} else if ( file.arch == loader::machine::X64 )
+			put ( typelib::target_kind::MACOS_X64 );
 
 		put ( typelib::target_kind::LINUX_X64 );
 

@@ -16,6 +16,7 @@ namespace typelib {
 		ANDROID_ARM64,
 		MACOS_ARM64,
 		WINDOWS_DRIVER_X64,
+		MACOS_X64,
 		COUNT,
 
 	};
@@ -59,7 +60,11 @@ namespace typelib {
 
 	extern const char android_defines [ ];
 
+	extern const char macos_common_defines [ ];
+
 	extern const char macos_arm64_defines [ ];
+
+	extern const char macos_x64_defines [ ];
 
 	extern const char windows_driver_defines [ ];
 

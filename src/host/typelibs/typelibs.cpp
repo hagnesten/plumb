@@ -230,6 +230,28 @@ const char host::android_library_source [ ] =
 	"void __cxa_finalize(void *dso_handle);\n";
 
 const char host::macos_library_source [ ] =
+	"#include <Availability.h>\n"
+	"#undef __API_AVAILABLE\n"
+	"#define __API_AVAILABLE(...)\n"
+	"#undef __API_UNAVAILABLE\n"
+	"#define __API_UNAVAILABLE(...)\n"
+	"#undef __API_DEPRECATED\n"
+	"#define __API_DEPRECATED(...)\n"
+	"#undef __API_DEPRECATED_WITH_REPLACEMENT\n"
+	"#define __API_DEPRECATED_WITH_REPLACEMENT(...)\n"
+	"#undef __SPI_AVAILABLE\n"
+	"#define __SPI_AVAILABLE(...)\n"
+	"#undef __SPI_DEPRECATED\n"
+	"#define __SPI_DEPRECATED(...)\n"
+	"#undef __API_AVAILABLE_BEGIN\n"
+	"#define __API_AVAILABLE_BEGIN(...)\n"
+	"#undef __API_AVAILABLE_END\n"
+	"#define __API_AVAILABLE_END\n"
+	"#undef __API_UNAVAILABLE_BEGIN\n"
+	"#define __API_UNAVAILABLE_BEGIN(...)\n"
+	"#undef __API_UNAVAILABLE_END\n"
+	"#define __API_UNAVAILABLE_END\n"
+	"#define DYLD_EXCLAVEKIT_UNAVAILABLE\n"
 	"#include <stdio.h>\n"
 	"#include <stdlib.h>\n"
 	"#include <string.h>\n"
@@ -264,8 +286,38 @@ const char host::macos_library_source [ ] =
 	"#include <sys/resource.h>\n"
 	"#include <sys/utsname.h>\n"
 	"#include <sys/sysctl.h>\n"
+	"#include <sys/event.h>\n"
+	"#include <sys/mount.h>\n"
+	"#include <sys/xattr.h>\n"
+	"#include <sys/file.h>\n"
+	"#include <sys/un.h>\n"
+	"#include <sys/param.h>\n"
+	"#include <sys/times.h>\n"
+	"#include <sys/statvfs.h>\n"
 	"#include <netinet/in.h>\n"
+	"#include <netinet/tcp.h>\n"
+	"#include <net/if.h>\n"
 	"#include <arpa/inet.h>\n"
+	"#include <ifaddrs.h>\n"
+	"#include <pwd.h>\n"
+	"#include <grp.h>\n"
+	"#include <spawn.h>\n"
+	"#include <semaphore.h>\n"
+	"#include <glob.h>\n"
+	"#include <fnmatch.h>\n"
+	"#include <regex.h>\n"
+	"#include <libgen.h>\n"
+	"#include <err.h>\n"
+	"#include <syslog.h>\n"
+	"#include <inttypes.h>\n"
+	"#include <wctype.h>\n"
+	"#include <fts.h>\n"
+	"#include <execinfo.h>\n"
+	"#include <malloc/malloc.h>\n"
+	"#include <mach-o/dyld.h>\n"
+	"#include <libkern/OSAtomic.h>\n"
+	"#include <os/lock.h>\n"
+	"#include <dispatch/dispatch.h>\n"
 	"#include <assert.h>\n"
 	"#include <stdarg.h>\n"
 	"void __stack_chk_fail(void);\n"
@@ -273,7 +325,12 @@ const char host::macos_library_source [ ] =
 
 const char host::driver_library_source [ ] =
 	"#include <ntifs.h>\n"
-	"#include <ntstrsafe.h>\n";
+	"#include <ntstrsafe.h>\n"
+	"#include <fltKernel.h>\n"
+	"#include <wdmsec.h>\n"
+	"#include <aux_klib.h>\n"
+	"#include <wsk.h>\n"
+	"#include <ntimage.h>\n";
 
 bool host::build_one_library ( typelib::target_kind target, const char* source, const wchar_t* root, const wchar_t* folder, base::list < char >& log ) {
 
@@ -311,7 +368,7 @@ bool host::build_one_library ( typelib::target_kind target, const char* source, 
 		km.add ( root ).add ( L"\\shared" );
 		options.includes.emplace ( ).set ( km.text ( ) );
 
-	} else if ( target == typelib::target_kind::MACOS_ARM64 ) {
+	} else if ( target == typelib::target_kind::MACOS_ARM64 || target == typelib::target_kind::MACOS_X64 ) {
 
 		base::writer include;
 
@@ -503,6 +560,9 @@ bool host::typelibs_mode ( ) {
 	if ( macos_root && wanted ( typelib::target_kind::MACOS_ARM64 ) )
 		build_one_library ( typelib::target_kind::MACOS_ARM64, macos_library_source, macos_root, folder, log );
 
+	if ( macos_root && wanted ( typelib::target_kind::MACOS_X64 ) )
+		build_one_library ( typelib::target_kind::MACOS_X64, macos_library_source, macos_root, folder, log );
+
 	if ( driver_root && wanted ( typelib::target_kind::WINDOWS_DRIVER_X64 ) )
 		build_one_library ( typelib::target_kind::WINDOWS_DRIVER_X64, driver_library_source, driver_root, folder, log );
 
@@ -516,6 +576,10 @@ bool host::typelibs_mode ( ) {
 		base::list < char > merged;
 
 		files::read ( path.text ( ), previous );
+
+		while ( previous.count ( ) && ( !previous [ static_cast < size_t > ( previous.count ( ) - 1 ) ] || previous [ static_cast < size_t > ( previous.count ( ) - 1 ) ] == '\n' ) )
+			previous.pop ( );
+
 		previous.push ( '\n' );
 
 		int32_t start = 0;
