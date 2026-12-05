@@ -28,6 +28,7 @@
 #include "host/segmented/segmented.h"
 #include "host/idadump/idadump.h"
 #include "host/isa_lines/isa_lines.h"
+#include "host/typelibs/typelibs.h"
 #include "analysis/database/database.h"
 #include "analysis/graph/graph.h"
 #include "analysis/signatures/signatures.h"
@@ -1384,6 +1385,9 @@ bool host::debug_main ( ) {
 		return true;
 
 	if ( isa_lines_mode ( ) )
+		return true;
+
+	if ( typelibs_mode ( ) )
 		return true;
 
 	if ( analyze_mode ( ) )

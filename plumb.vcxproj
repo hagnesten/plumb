@@ -380,6 +380,8 @@
     <ClCompile Include="src\demangle\microsoft\printer\printer.cpp" />
     <ClCompile Include="src\demangle\tests\tests.cpp" />
     <ClCompile Include="src\decompiler\winstructs\winstructs.cpp" />
+    <ClCompile Include="src\decompiler\typebank\bank\bank.cpp" />
+    <ClCompile Include="src\decompiler\typebank\tests\tests.cpp" />
     <ClCompile Include="src\decompiler\builder\builder.cpp" />
     <ClCompile Include="src\decompiler\cache\cache.cpp" />
     <ClCompile Include="src\decompiler\decompile\decompile.cpp" />
@@ -549,6 +551,7 @@
     <ClCompile Include="src\loader\idb\types\types.cpp" />
     <ClCompile Include="src\host\idadump\idadump.cpp" />
     <ClCompile Include="src\host\isa_lines\isa_lines.cpp" />
+    <ClCompile Include="src\host\typelibs\typelibs.cpp" />
     <ClCompile Include="src\ui\tools\analysis\idadb\idadb.cpp" />
     <ClCompile Include="src\ui\tools\analysis\idatests\idatests.cpp" />
     <ClCompile Include="src\loader\crash\image\image.cpp" />
@@ -1112,6 +1115,8 @@
     <ClInclude Include="src\demangle\microsoft\printer\printer.h" />
     <ClInclude Include="src\demangle\tests\tests.h" />
     <ClInclude Include="src\decompiler\winstructs\winstructs.h" />
+    <ClInclude Include="src\decompiler\typebank\bank\bank.h" />
+    <ClInclude Include="src\decompiler\typebank\tests\tests.h" />
     <ClInclude Include="src\decompiler\builder\builder.h" />
     <ClInclude Include="src\decompiler\cache\cache.h" />
     <ClInclude Include="src\decompiler\decompile\decompile.h" />
@@ -1284,6 +1289,7 @@
     <ClInclude Include="src\loader\idb\types\types.h" />
     <ClInclude Include="src\host\idadump\idadump.h" />
     <ClInclude Include="src\host\isa_lines\isa_lines.h" />
+    <ClInclude Include="src\host\typelibs\typelibs.h" />
     <ClInclude Include="src\ui\tools\analysis\idadb\idadb.h" />
     <ClInclude Include="src\ui\tools\analysis\idatests\idatests.h" />
     <ClInclude Include="src\loader\crash\image\image.h" />

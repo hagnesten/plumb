@@ -6,6 +6,7 @@
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
 #include "loader/symbols/symbols.h"
+#include "decompiler/typebank/bank/bank.h"
 #include "loader/crash/pdb/pdb.h"
 #include "loader/crash/unwind/walk/walk.h"
 #include "loader/idb/header/header.h"
@@ -516,10 +517,30 @@ uint32_t ui::analysis_entry ( void* parameter ) {
 
 }
 
+void ui::app::choose_library ( ) {
+
+	bool unix_like = file.type == loader::format::ELF32 || file.type == loader::format::ELF64 || file.type == loader::format::MACHO32 || file.type == loader::format::MACHO64;
+	typelib::target_kind target = typelib::target_kind::WINDOWS_X64;
+
+	if ( unix_like )
+		target = file.arch == loader::machine::ARM64 ? typelib::target_kind::LINUX_ARM64 : typelib::target_kind::LINUX_X64;
+	else if ( file.arch == loader::machine::X86 )
+		target = typelib::target_kind::WINDOWS_X86;
+
+	if ( decompiler::use_library ( target ) )
+		return;
+
+	if ( target == typelib::target_kind::LINUX_ARM64 )
+		decompiler::use_library ( typelib::target_kind::LINUX_X64 );
+
+}
+
 void ui::app::start_analysis ( ) {
 
 	if ( !db )
 		db = new analysis::database ( );
+
+	choose_library ( );
 
 	analysis_done = 0;
 	analysis_applied = false;

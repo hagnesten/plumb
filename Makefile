@@ -377,9 +377,12 @@ SOURCES = \
 	src/decompiler/literals/literals.cpp \
 	src/decompiler/prototypes/prototypes.cpp \
 	src/decompiler/winstructs/winstructs.cpp \
+	src/decompiler/typebank/bank/bank.cpp \
+	src/decompiler/typebank/tests/tests.cpp \
 	src/host/headless/capture.cpp \
 	src/host/idadump/idadump.cpp \
 	src/host/isa_lines/isa_lines.cpp \
+	src/host/typelibs/typelibs.cpp \
 	src/host/listings/listings.cpp \
 	src/host/self_test/self_test.cpp \
 	src/host/remote_test/remote_test.cpp \

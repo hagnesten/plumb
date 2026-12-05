@@ -120,7 +120,7 @@ int32_t typelib::windows_sdk_includes ( base::list < base::text >& out ) {
 
 }
 
-void typelib::linux_includes ( const wchar_t* root, base::list < base::text >& out ) {
+void typelib::linux_includes ( const wchar_t* root, base::list < base::text >& out, bool arm64 ) {
 
 	base::list < wchar_t > joined;
 	base::list < wchar_t > gcc;
@@ -133,7 +133,7 @@ void typelib::linux_includes ( const wchar_t* root, base::list < base::text >& o
 
 	};
 
-	join_wide ( root, L"usr/lib/gcc/x86_64-linux-gnu", gcc );
+	join_wide ( root, arm64 ? L"usr/lib/gcc/aarch64-linux-gnu" : L"usr/lib/gcc/x86_64-linux-gnu", gcc );
 
 	if ( newest_folder ( gcc.data ( ), newest, true ) ) {
 
@@ -144,7 +144,7 @@ void typelib::linux_includes ( const wchar_t* root, base::list < base::text >& o
 
 	join_wide ( root, L"usr/local/include", joined );
 	add ( joined.data ( ) );
-	join_wide ( root, L"usr/include/x86_64-linux-gnu", joined );
+	join_wide ( root, arm64 ? L"usr/include/aarch64-linux-gnu" : L"usr/include/x86_64-linux-gnu", joined );
 	add ( joined.data ( ) );
 	join_wide ( root, L"usr/include", joined );
 	add ( joined.data ( ) );

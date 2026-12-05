@@ -1069,6 +1069,18 @@
     <Filter Include="src\decompiler\winstructs">
       <UniqueIdentifier>{7E3A9C51-2B84-4F1D-9A6E-5C0B8D2F4E17}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\decompiler\typebank">
+      <UniqueIdentifier>{25DA259E-CF43-491C-BE7D-FDA0BC319C4F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\typebank\bank">
+      <UniqueIdentifier>{3C8E1F42-7A95-4D6B-B2E0-91F7C4A65D38}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\typebank\tests">
+      <UniqueIdentifier>{9B42D7E1-5C38-4A0F-8E69-D21B7F03C5A4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\typelibs">
+      <UniqueIdentifier>{B51F6A7C-F47B-4E7A-9D50-354891B803EC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler\builder">
       <UniqueIdentifier>{6E83766A-58A0-2837-A3D2-E2EA9839DAC0}</UniqueIdentifier>
     </Filter>
@@ -3237,6 +3249,12 @@
     <ClCompile Include="src\decompiler\winstructs\winstructs.cpp">
       <Filter>src\decompiler\winstructs</Filter>
     </ClCompile>
+    <ClCompile Include="src\decompiler\typebank\bank\bank.cpp">
+      <Filter>src\decompiler\typebank\bank</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\typebank\tests\tests.cpp">
+      <Filter>src\decompiler\typebank\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\builder\builder.cpp">
       <Filter>src\decompiler\builder</Filter>
     </ClCompile>
@@ -3857,6 +3875,9 @@
     </ClCompile>
     <ClCompile Include="src\host\isa_lines\isa_lines.cpp">
       <Filter>src\host\isa_lines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\typelibs\typelibs.cpp">
+      <Filter>src\host\typelibs</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\tools\analysis\idadb\idadb.cpp">
       <Filter>src\ui\tools\analysis\idadb</Filter>
@@ -5231,6 +5252,12 @@
     <ClInclude Include="src\decompiler\winstructs\winstructs.h">
       <Filter>src\decompiler\winstructs</Filter>
     </ClInclude>
+    <ClInclude Include="src\decompiler\typebank\bank\bank.h">
+      <Filter>src\decompiler\typebank\bank</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\typebank\tests\tests.h">
+      <Filter>src\decompiler\typebank\tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\decompiler\builder\builder.h">
       <Filter>src\decompiler\builder</Filter>
     </ClInclude>
@@ -5863,6 +5890,9 @@
     </ClInclude>
     <ClInclude Include="src\host\isa_lines\isa_lines.h">
       <Filter>src\host\isa_lines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\typelibs\typelibs.h">
+      <Filter>src\host\typelibs</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\tools\analysis\idadb\idadb.h">
       <Filter>src\ui\tools\analysis\idadb</Filter>

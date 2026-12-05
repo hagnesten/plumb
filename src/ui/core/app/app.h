@@ -1571,6 +1571,8 @@ namespace ui {
 
 		bool checked ( command action ) const;
 
+		void choose_library ( );
+
 		void start_analysis ( );
 
 		void wait_analysis ( );
