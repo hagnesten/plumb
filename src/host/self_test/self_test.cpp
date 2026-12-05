@@ -1,3 +1,5 @@
+#ifdef PLUMB_HARNESS
+
 #include "host/self_test/self_test.h"
 #include "python/tests/tests.h"
 #include "idc/tests/tests.h"
@@ -47,6 +49,7 @@
 #include "fitting/tests/tests.h"
 #include "procinfo/tests/tests.h"
 #include "debugger/tests/tests.h"
+#include "inspect/tests/tests.h"
 #include "host/headless/capture.h"
 
 bool host::self_test_mode ( ) {
@@ -394,6 +397,13 @@ bool host::self_test_mode ( ) {
 		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
 
 	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += inspect::self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
 
 	base::writer line;
 
@@ -404,3 +414,5 @@ bool host::self_test_mode ( ) {
 	return true;
 
 }
+
+#endif

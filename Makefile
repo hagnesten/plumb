@@ -81,6 +81,16 @@ SOURCES = \
 	src/procinfo/handles/handles.cpp \
 	src/procinfo/environment/environment.cpp \
 	src/procinfo/tests/tests.cpp \
+	src/base/bytes/bytes.cpp \
+	src/inspect/report/report.cpp \
+	src/inspect/entropy/entropy.cpp \
+	src/inspect/der/der.cpp \
+	src/inspect/pe/pe.cpp \
+	src/inspect/elf/elf.cpp \
+	src/inspect/macho/macho.cpp \
+	src/inspect/detect/detect.cpp \
+	src/inspect/rules/rules.cpp \
+	src/inspect/tests/tests.cpp \
 	src/loader/dex/dex.cpp \
 	src/loader/dexdebug/dexdebug.cpp \
 	src/loader/dexvalues/dexvalues.cpp \

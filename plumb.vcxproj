@@ -123,15 +123,19 @@
     <ClCompile Include="src\procinfo\memory\memory.cpp" />
     <ClCompile Include="src\procinfo\handles\handles.cpp" />
     <ClCompile Include="src\procinfo\environment\environment.cpp" />
-    <ClCompile Include="src\procinfo\tests\tests.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="src\fitting\tests\tests.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="src\gauge\tests\tests.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
-    </ClCompile>
+    <ClCompile Include="src\procinfo\tests\tests.cpp" />
+    <ClCompile Include="src\base\bytes\bytes.cpp" />
+    <ClCompile Include="src\inspect\report\report.cpp" />
+    <ClCompile Include="src\inspect\entropy\entropy.cpp" />
+    <ClCompile Include="src\inspect\der\der.cpp" />
+    <ClCompile Include="src\inspect\pe\pe.cpp" />
+    <ClCompile Include="src\inspect\elf\elf.cpp" />
+    <ClCompile Include="src\inspect\macho\macho.cpp" />
+    <ClCompile Include="src\inspect\detect\detect.cpp" />
+    <ClCompile Include="src\inspect\rules\rules.cpp" />
+    <ClCompile Include="src\inspect\tests\tests.cpp" />
+    <ClCompile Include="src\fitting\tests\tests.cpp" />
+    <ClCompile Include="src\gauge\tests\tests.cpp" />
     <ClCompile Include="src\loader\dex\dex.cpp" />
     <ClCompile Include="src\loader\dexdebug\dexdebug.cpp" />
     <ClCompile Include="src\loader\dexvalues\dexvalues.cpp" />
@@ -139,15 +143,9 @@
     <ClCompile Include="src\loader\dexcontainer\dexcontainer.cpp" />
     <ClCompile Include="src\loader\wasm\wasm.cpp" />
     <ClCompile Include="src\loader\wasm_text\wasm_text.cpp" />
-    <ClCompile Include="src\host\bytecode\bytecode.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="src\host\dalvik\dalvik.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="src\host\segmented\segmented.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
-    </ClCompile>
+    <ClCompile Include="src\host\bytecode\bytecode.cpp" />
+    <ClCompile Include="src\host\dalvik\dalvik.cpp" />
+    <ClCompile Include="src\host\segmented\segmented.cpp" />
     <ClCompile Include="src\ui\listing\bytecode\bytecode.cpp" />
     <ClCompile Include="src\ui\listing\dalvik\dalvik.cpp" />
     <ClCompile Include="src\analysis\mips\mips.cpp" />
@@ -334,9 +332,7 @@
     <ClCompile Include="src\analysis\jvm\jvm.cpp" />
     <ClCompile Include="src\analysis\managed\managed.cpp" />
     <ClCompile Include="src\ui\listing\managed\managed.cpp" />
-    <ClCompile Include="src\host\listings\listings.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
-    </ClCompile>
+    <ClCompile Include="src\host\listings\listings.cpp" />
     <ClCompile Include="src\base\json\json.cpp" />
     <ClCompile Include="src\base\math\math.cpp" />
     <ClCompile Include="src\base\random\random.cpp" />
@@ -365,9 +361,7 @@
     <ClCompile Include="src\debugger\target\context\context.cpp" />
     <ClCompile Include="src\debugger\events\faults\faults.cpp" />
     <ClCompile Include="src\debugger\events\trace\trace.cpp" />
-    <ClCompile Include="src\debugger\tests\tests.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
-    </ClCompile>
+    <ClCompile Include="src\debugger\tests\tests.cpp" />
     <ClCompile Include="src\decompiler\apis\apis.cpp" />
     <ClCompile Include="src\decompiler\abi\abi.cpp" />
     <ClCompile Include="src\demangle\common\common.cpp" />
@@ -519,18 +513,10 @@
     <ClCompile Include="src\decompiler\literals\literals.cpp" />
     <ClCompile Include="src\decompiler\prototypes\prototypes.cpp" />
     <ClCompile Include="src\host\dpi\dpi.cpp" />
-    <ClCompile Include="src\host\headless\capture.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="src\host\self_test\self_test.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="src\host\remote_test\remote_test.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="src\host\screenshots\screenshots.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
-    </ClCompile>
+    <ClCompile Include="src\host\headless\capture.cpp" />
+    <ClCompile Include="src\host\self_test\self_test.cpp" />
+    <ClCompile Include="src\host\remote_test\remote_test.cpp" />
+    <ClCompile Include="src\host\screenshots\screenshots.cpp" />
     <ClCompile Include="src\host\launch\launch.cpp" />
     <ClCompile Include="src\host\loop\loop.cpp" />
     <ClCompile Include="src\host\pacing\pacing.cpp" />
@@ -557,12 +543,8 @@
     <ClCompile Include="src\loader\idb\structs\structs.cpp" />
     <ClCompile Include="src\loader\idb\tests\tests.cpp" />
     <ClCompile Include="src\loader\idb\types\types.cpp" />
-    <ClCompile Include="src\host\idadump\idadump.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="src\host\isa_lines\isa_lines.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
-    </ClCompile>
+    <ClCompile Include="src\host\idadump\idadump.cpp" />
+    <ClCompile Include="src\host\isa_lines\isa_lines.cpp" />
     <ClCompile Include="src\ui\tools\analysis\idadb\idadb.cpp" />
     <ClCompile Include="src\ui\tools\analysis\idatests\idatests.cpp" />
     <ClCompile Include="src\loader\crash\image\image.cpp" />
@@ -860,6 +842,16 @@
     <ClInclude Include="src\procinfo\handles\handles.h" />
     <ClInclude Include="src\procinfo\environment\environment.h" />
     <ClInclude Include="src\procinfo\tests\tests.h" />
+    <ClInclude Include="src\base\bytes\bytes.h" />
+    <ClInclude Include="src\inspect\report\report.h" />
+    <ClInclude Include="src\inspect\entropy\entropy.h" />
+    <ClInclude Include="src\inspect\der\der.h" />
+    <ClInclude Include="src\inspect\pe\pe.h" />
+    <ClInclude Include="src\inspect\elf\elf.h" />
+    <ClInclude Include="src\inspect\macho\macho.h" />
+    <ClInclude Include="src\inspect\detect\detect.h" />
+    <ClInclude Include="src\inspect\rules\rules.h" />
+    <ClInclude Include="src\inspect\tests\tests.h" />
     <ClInclude Include="src\loader\dex\dex.h" />
     <ClInclude Include="src\loader\dexdebug\dexdebug.h" />
     <ClInclude Include="src\loader\dexvalues\dexvalues.h" />

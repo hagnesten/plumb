@@ -220,6 +220,39 @@
     <Filter Include="src\procinfo\tests">
       <UniqueIdentifier>{BAB5C4D3-C9DD-463D-B116-916A0BD7AACC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\bytes">
+      <UniqueIdentifier>{8E03B828-DF94-4671-829C-171D2094E6FC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\inspect">
+      <UniqueIdentifier>{B9233092-9449-4282-BF9C-867FFD4995CE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\inspect\report">
+      <UniqueIdentifier>{459DBDF5-7598-4D43-9C34-284BB098D2C6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\inspect\entropy">
+      <UniqueIdentifier>{7CE232B2-7D7B-4A5A-AE1F-272D74B18FEE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\inspect\der">
+      <UniqueIdentifier>{32CC3D56-9FB3-434A-AEE1-930AA268A293}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\inspect\pe">
+      <UniqueIdentifier>{2DBFA751-A6BE-42F7-9CDC-4615FFF1E2F2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\inspect\elf">
+      <UniqueIdentifier>{6109E5B3-BEEC-444D-8963-8BD9EB533B1D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\inspect\macho">
+      <UniqueIdentifier>{16B5C66C-74AD-4437-B91C-529420F9E35A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\inspect\detect">
+      <UniqueIdentifier>{C73889DE-D089-4554-95F1-7C888DEB193A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\inspect\rules">
+      <UniqueIdentifier>{13F13D60-2397-43CD-B980-336867D49CAF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\inspect\tests">
+      <UniqueIdentifier>{2E47FBC4-4212-44B7-A556-C7148863B92A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fitting\tests">
       <UniqueIdentifier>{EBEB4A36-00C2-4B34-8D4F-BFA1853CEC4E}</UniqueIdentifier>
     </Filter>
@@ -2520,6 +2553,36 @@
     <ClCompile Include="src\procinfo\tests\tests.cpp">
       <Filter>src\procinfo\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\base\bytes\bytes.cpp">
+      <Filter>src\base\bytes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\inspect\report\report.cpp">
+      <Filter>src\inspect\report</Filter>
+    </ClCompile>
+    <ClCompile Include="src\inspect\entropy\entropy.cpp">
+      <Filter>src\inspect\entropy</Filter>
+    </ClCompile>
+    <ClCompile Include="src\inspect\der\der.cpp">
+      <Filter>src\inspect\der</Filter>
+    </ClCompile>
+    <ClCompile Include="src\inspect\pe\pe.cpp">
+      <Filter>src\inspect\pe</Filter>
+    </ClCompile>
+    <ClCompile Include="src\inspect\elf\elf.cpp">
+      <Filter>src\inspect\elf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\inspect\macho\macho.cpp">
+      <Filter>src\inspect\macho</Filter>
+    </ClCompile>
+    <ClCompile Include="src\inspect\detect\detect.cpp">
+      <Filter>src\inspect\detect</Filter>
+    </ClCompile>
+    <ClCompile Include="src\inspect\rules\rules.cpp">
+      <Filter>src\inspect\rules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\inspect\tests\tests.cpp">
+      <Filter>src\inspect\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\dex\dex.cpp">
       <Filter>src\loader\dex</Filter>
     </ClCompile>
@@ -4432,6 +4495,39 @@
     </ClInclude>
     <ClInclude Include="src\procinfo\tests\tests.h">
       <Filter>src\procinfo\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\arm64\arm64.h">
+      <Filter>src\analysis\arm64</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\bytes\bytes.h">
+      <Filter>src\base\bytes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\inspect\report\report.h">
+      <Filter>src\inspect\report</Filter>
+    </ClInclude>
+    <ClInclude Include="src\inspect\entropy\entropy.h">
+      <Filter>src\inspect\entropy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\inspect\der\der.h">
+      <Filter>src\inspect\der</Filter>
+    </ClInclude>
+    <ClInclude Include="src\inspect\pe\pe.h">
+      <Filter>src\inspect\pe</Filter>
+    </ClInclude>
+    <ClInclude Include="src\inspect\elf\elf.h">
+      <Filter>src\inspect\elf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\inspect\macho\macho.h">
+      <Filter>src\inspect\macho</Filter>
+    </ClInclude>
+    <ClInclude Include="src\inspect\detect\detect.h">
+      <Filter>src\inspect\detect</Filter>
+    </ClInclude>
+    <ClInclude Include="src\inspect\rules\rules.h">
+      <Filter>src\inspect\rules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\inspect\tests\tests.h">
+      <Filter>src\inspect\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\dex\dex.h">
       <Filter>src\loader\dex</Filter>
