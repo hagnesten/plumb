@@ -37,6 +37,8 @@ namespace cpus {
 
 	extern const isa::calling_convention s390x_abi;
 
+	extern const isa::calling_convention arc_abi;
+
 	const isa::calling_convention* convention_for ( loader::machine arch );
 
 }

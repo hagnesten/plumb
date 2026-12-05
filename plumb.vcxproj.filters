@@ -2185,6 +2185,18 @@
     <Filter Include="src\cpus\s390x\tests">
       <UniqueIdentifier>{C16256B2-B764-4208-A7CF-AFA0C8BEDE85}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\cpus\arc">
+      <UniqueIdentifier>{B66D49EB-5E81-4C29-8CB9-4306192B2FDA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\arc\table">
+      <UniqueIdentifier>{42CF00B3-D983-4FEF-AD05-528970EC1FC6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\arc\hooks">
+      <UniqueIdentifier>{FF0FEBDE-379E-49F3-9EC6-7683314D81E5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\arc\tests">
+      <UniqueIdentifier>{66C50C75-8E93-4880-9184-1CC076F55043}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4701,6 +4713,15 @@
     <ClCompile Include="src\loader\unreal\tests\tests.cpp">
       <Filter>src\loader\unreal\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\cpus\arc\table\table.cpp">
+      <Filter>src\cpus\arc\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\arc\hooks\hooks.cpp">
+      <Filter>src\cpus\arc\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\arc\tests\tests.cpp">
+      <Filter>src\cpus\arc\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\cpus\s390x\table\table.cpp">
       <Filter>src\cpus\s390x\table</Filter>
     </ClCompile>
@@ -7096,6 +7117,15 @@
     </ClInclude>
     <ClInclude Include="src\loader\unreal\tests\tests.h">
       <Filter>src\loader\unreal\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\arc\table\table.h">
+      <Filter>src\cpus\arc\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\arc\hooks\hooks.h">
+      <Filter>src\cpus\arc\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\arc\tests\tests.h">
+      <Filter>src\cpus\arc\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\cpus\s390x\table\table.h">
       <Filter>src\cpus\s390x\table</Filter>

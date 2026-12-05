@@ -53,6 +53,11 @@ static const char* const s390x_slots [ ] = { "%r2", "%r3", "%r4", "%r5", "%r6" }
 
 const isa::calling_convention cpus::s390x_abi = { "s390x ELF", s390x_registers, 5, s390x_slots, 5, "%r2", true };
 
+static const isa::argument_register arc_registers [ ] = { { "%r0", 0 }, { "%r1", 1 }, { "%r2", 2 }, { "%r3", 3 }, { "%r4", 4 }, { "%r5", 5 }, { "%r6", 6 }, { "%r7", 7 } };
+static const char* const arc_slots [ ] = { "%r0", "%r1", "%r2", "%r3", "%r4", "%r5", "%r6", "%r7" };
+
+const isa::calling_convention cpus::arc_abi = { "ARC", arc_registers, 8, arc_slots, 8, "%r0", true };
+
 const isa::calling_convention cpus::avr_gcc = { "avr-gcc", avr_registers, 18, avr_slots, 9, "r24", true };
 
 const isa::calling_convention cpus::sdcc_8051 = { "SDCC", i8051_registers, 10, i8051_slots, 4, "dpl", true };
@@ -99,6 +104,7 @@ const isa::calling_convention* cpus::convention_for ( loader::machine arch ) {
 		case loader::machine::V850: return &v850_abi;
 		case loader::machine::M32R: return &m32r_abi;
 		case loader::machine::S390X: return &s390x_abi;
+		case loader::machine::ARC: return &arc_abi;
 		default: return nullptr;
 
 	}

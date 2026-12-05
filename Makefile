@@ -506,6 +506,9 @@ SOURCES = \
 	src/loader/unreal/detect/detect.cpp \
 	src/loader/unreal/objects/objects.cpp \
 	src/loader/unreal/tests/tests.cpp \
+	src/cpus/arc/table/table.cpp \
+	src/cpus/arc/hooks/hooks.cpp \
+	src/cpus/arc/tests/tests.cpp \
 	src/cpus/s390x/table/table.cpp \
 	src/cpus/s390x/hooks/hooks.cpp \
 	src/cpus/s390x/tests/tests.cpp \

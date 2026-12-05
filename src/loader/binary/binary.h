@@ -79,6 +79,7 @@ namespace loader {
 		V850,
 		M32R,
 		S390X,
+		ARC,
 
 	};
 

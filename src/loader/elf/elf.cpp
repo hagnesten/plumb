@@ -127,6 +127,10 @@ loader::machine loader::elf_machine_of ( uint16_t code ) {
 		case 22:
 			return machine::S390X;
 
+		case 93:
+		case 195:
+			return machine::ARC;
+
 		default:
 			return machine::UNKNOWN;
 

@@ -214,6 +214,9 @@ const wchar_t* loader::binary::machine_name ( ) const {
 		case machine::S390X:
 			return L"z/Architecture";
 
+		case machine::ARC:
+			return L"ARCv2";
+
 		case machine::PYTHON:
 			return L"Python";
 
