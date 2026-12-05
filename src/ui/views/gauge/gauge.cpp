@@ -425,7 +425,9 @@ void ui::app::gauge_tick ( ) {
 	if ( !gauge_ready ( ) )
 		return;
 
-	if ( clock - gauge_modules_at > 1.0 ) {
+	bool live = view_shown ( view::GAUGE ) || view_shown ( view::MEMORY ) || gauge_frozen ( );
+
+	if ( live && clock - gauge_modules_at > 2.0 ) {
 
 		gauge::source from = gauge_source ( );
 

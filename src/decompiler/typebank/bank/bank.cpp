@@ -2,6 +2,7 @@
 #include "typelib/printer/printer.h"
 #include "typelib/serialize/serialize.h"
 #include "base/sort/sort.h"
+#include "base/strings/strings.h"
 #include "platform/process/process.h"
 #include "platform/files/files.h"
 
@@ -30,6 +31,73 @@ int32_t decompiler::bank_wide ( type_bank& bank, const wchar_t* text ) {
 	bank.chars.push ( 0 );
 
 	return at;
+
+}
+
+int32_t decompiler::bank_intern ( type_bank& bank, const char* text, int32_t length ) {
+
+	if ( length < 0 )
+		length = text ? static_cast < int32_t > ( base::text_length ( text ) ) : 0;
+
+	if ( bank.interned.empty ( ) || bank.interned_used * 2 >= bank.interned.count ( ) ) {
+
+		base::list < int32_t > old = base::move ( bank.interned );
+		int32_t size = old.empty ( ) ? 65536 : old.count ( ) * 2;
+
+		bank.interned.fill ( static_cast < size_t > ( size ), -1 );
+		bank.interned_used = 0;
+
+		for ( int32_t offset : old ) {
+
+			if ( offset < 0 )
+				continue;
+
+			uint32_t hash = 2166136261u;
+
+			for ( const wchar_t* at = bank.chars.data ( ) + offset; *at; at++ )
+				hash = ( hash ^ static_cast < uint32_t > ( *at ) ) * 16777619u;
+
+			uint32_t slot = hash & static_cast < uint32_t > ( size - 1 );
+
+			while ( bank.interned [ slot ] >= 0 )
+				slot = ( slot + 1 ) & static_cast < uint32_t > ( size - 1 );
+
+			bank.interned [ slot ] = offset;
+			bank.interned_used++;
+
+		}
+
+	}
+
+	uint32_t hash = 2166136261u;
+
+	for ( int32_t i = 0; i < length; i++ )
+		hash = ( hash ^ static_cast < uint32_t > ( static_cast < uint8_t > ( text [ i ] ) ) ) * 16777619u;
+
+	uint32_t mask = static_cast < uint32_t > ( bank.interned.count ( ) - 1 );
+	uint32_t slot = hash & mask;
+
+	while ( bank.interned [ slot ] >= 0 ) {
+
+		const wchar_t* existing = bank.chars.data ( ) + bank.interned [ slot ];
+		int32_t k = 0;
+
+		while ( k < length && existing [ k ] == static_cast < wchar_t > ( static_cast < uint8_t > ( text [ k ] ) ) )
+			k++;
+
+		if ( k == length && !existing [ k ] )
+			return bank.interned [ slot ];
+
+		slot = ( slot + 1 ) & mask;
+
+	}
+
+	int32_t offset = bank_text ( bank, text, length );
+
+	bank.interned [ slot ] = offset;
+	bank.interned_used++;
+
+	return offset;
 
 }
 
@@ -158,7 +226,7 @@ void decompiler::flatten_record ( type_bank& bank, int32_t record, int64_t base,
 
 		}
 
-		bank.field_names.push ( bank_text ( bank, name.data ( ), name.count ( ) ) );
+		bank.field_names.push ( bank_intern ( bank, name.data ( ), name.count ( ) ) );
 
 		if ( field.size <= 0 ) {
 
@@ -235,16 +303,16 @@ void decompiler::collect_members ( type_bank& bank, int32_t record, int64_t base
 			int32_t target = db.strip ( db.types [ static_cast < size_t > ( stripped ) ].target );
 
 			if ( target >= 0 && db.is_record ( target ) && db.types [ static_cast < size_t > ( target ) ].name )
-				pointee = bank_text ( bank, db.name_of ( db.types [ static_cast < size_t > ( target ) ].name ) );
+				pointee = bank_intern ( bank, db.name_of ( db.types [ static_cast < size_t > ( target ) ].name ) );
 
 		}
 
 		member.offset = static_cast < int32_t > ( base + item.offset );
 		member.size = static_cast < int32_t > ( size > 0 ? size : 1 );
 		member.count = count;
-		bank.member_texts.push ( bank_text ( bank, owner ) );
-		bank.member_texts.push ( bank_text ( bank, db.name_of ( item.name ) ) );
-		bank.member_texts.push ( bank_text ( bank, type_name.data ( ), type_name.count ( ) ) );
+		bank.member_texts.push ( bank_intern ( bank, owner ) );
+		bank.member_texts.push ( bank_intern ( bank, db.name_of ( item.name ) ) );
+		bank.member_texts.push ( bank_intern ( bank, type_name.data ( ), type_name.count ( ) ) );
 		bank.member_texts.push ( pointee );
 
 	}
@@ -268,7 +336,8 @@ bool decompiler::finish_bank ( type_bank& bank ) {
 	bank.member_texts.clear ( );
 	bank.shape_of_type.fill ( static_cast < size_t > ( db.types.count ( ) ), -1 );
 	bank.member_of_type.fill ( static_cast < size_t > ( db.types.count ( ) ), -1 );
-	bank.chars.reserve ( 4u << 20 );
+	bank.interned.clear ( );
+	bank.interned_used = 0;
 
 	for ( int32_t i = 0; i < db.functions.count ( ); i++ ) {
 
@@ -302,7 +371,7 @@ bool decompiler::finish_bank ( type_bank& bank ) {
 		shape_range.first = bank.shape_fields.count ( );
 		flatten_record ( bank, type, 0, "", 0 );
 		shape_range.count = bank.shape_fields.count ( ) - shape_range.first;
-		bank.shape_names.push ( anonymous ? -1 : bank_text ( bank, text.data ( ), text.count ( ) ) );
+		bank.shape_names.push ( anonymous ? -1 : bank_intern ( bank, text.data ( ), text.count ( ) ) );
 		bank.shape_of_type [ static_cast < size_t > ( type ) ] = bank.shapes.count ( ) - 1;
 
 		bank_range& member_range = bank.member_ranges.emplace ( );

@@ -340,7 +340,7 @@ bool ui::app::text_field ( uint64_t id, field& value, math::rect area, const wch
 		}
 
 		double since = clock - caret_time;
-		bool lit = since < 0.6 || static_cast < int64_t > ( ( since - 0.6 ) / 0.53 ) % 2 == 1;
+		bool lit = since < 0.6 || since >= 30.0 || static_cast < int64_t > ( ( since - 0.6 ) / 0.53 ) % 2 == 1;
 
 		if ( lit )
 			c.fill ( math::rect ( base_at.x + caret_x - value.scroll - 0.5f, area.y + 5.0f, 1.0f, area.h - 10.0f ), 0.0f, ink ( tone::INK ) );

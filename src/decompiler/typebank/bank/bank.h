@@ -38,6 +38,8 @@ namespace decompiler {
 		base::list < int32_t > member_of_type;
 		base::list < int32_t > field_names;
 		base::list < int32_t > member_texts;
+		base::list < int32_t > interned;
+		int32_t interned_used = 0;
 
 	};
 
@@ -46,6 +48,8 @@ namespace decompiler {
 	int32_t bank_text ( type_bank& bank, const char* text, int32_t length = -1 );
 
 	int32_t bank_wide ( type_bank& bank, const wchar_t* text );
+
+	int32_t bank_intern ( type_bank& bank, const char* text, int32_t length = -1 );
 
 	const wchar_t* bank_at ( const type_bank& bank, int32_t offset );
 

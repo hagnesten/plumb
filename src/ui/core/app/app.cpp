@@ -1,5 +1,6 @@
 #include "ui/core/app/app.h"
 #include "ui/style/icons/icons.h"
+#include "ui/views/gauge/gauge.h"
 #include "base/files/files.h"
 #include "x86/decoder/decoder.h"
 #include "base/clock/clock.h"
@@ -214,13 +215,88 @@ bool ui::app::busy ( ) const {
 
 }
 
+bool ui::app::view_shown ( view kind ) const {
+
+	for ( int32_t i = 0; i < pane_count; i++ ) {
+
+		const pane& item = panes [ i ];
+
+		if ( item.count <= 0 || item.active < 0 || item.active >= item.count )
+			continue;
+
+		int32_t slot = item.tabs [ item.active ];
+
+		if ( slot >= 0 && slot < 16 && documents [ slot ].used && documents [ slot ].kind == kind )
+			return true;
+
+	}
+
+	return false;
+
+}
+
+bool ui::app::gauge_frozen ( ) const {
+
+	for ( const gauge::watch_entry& entry : gauge_entries ) {
+
+		if ( entry.frozen )
+			return true;
+
+	}
+
+	return false;
+
+}
+
 double ui::app::wake_after ( ) const {
 
-	if ( focused_field )
-		return 0.5;
+	double best = -1.0;
 
-	if ( debug_state.state == debugger::status::RUNNING || gauge::process_open ( gauge_process ) )
-		return 0.1;
+	auto consider = [ & ] ( double seconds ) {
+
+		if ( seconds > 0.0 && ( best < 0.0 || seconds < best ) )
+			best = seconds;
+
+	};
+
+	if ( focused_field && focused ) {
+
+		double since = clock - caret_time;
+
+		if ( since < 30.0 ) {
+
+			if ( since < 0.6 )
+				consider ( 0.6 - since + 0.005 );
+			else {
+
+				double phase = since - 0.6;
+
+				consider ( 0.53 - ( phase - static_cast < double > ( static_cast < int64_t > ( phase / 0.53 ) ) * 0.53 ) + 0.005 );
+
+			}
+
+		}
+
+	}
+
+	if ( debug_state.state == debugger::status::RUNNING )
+		consider ( 0.1 );
+
+	if ( gauge::process_open ( gauge_process ) ) {
+
+		if ( gauge_frozen ( ) )
+			consider ( gauge_freeze_every );
+
+		if ( view_shown ( view::GAUGE ) || view_shown ( view::MEMORY ) )
+			consider ( 0.25 );
+
+	}
+
+	if ( view_shown ( view::PROCESS ) )
+		consider ( 2.0 );
+
+	if ( best > 0.0 )
+		return best;
 
 	if ( caret_live && focused ) {
 
@@ -1004,9 +1080,6 @@ void ui::app::frame ( double seconds ) {
 	}
 
 	focus_drawn = false;
-
-	if ( focused_field && clock - caret_time < 30.0 )
-		pending = base::max ( pending, 1 );
 
 	end_input ( );
 	gpu->next_frame ( );

@@ -3,6 +3,8 @@
 #include "host/screenshots/screenshots.h"
 #include "ui/core/app/app.h"
 #include "base/files/files.h"
+#include "gauge/process/process.h"
+#include "gauge/scan/scan.h"
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
 #include "base/utf8/utf8.h"
@@ -180,6 +182,65 @@ bool host::capture_mode ( ) {
 
 			app->load_raw ( text );
 			step ( 2 );
+
+		}
+		else if ( base::same_text ( command, L"attach" ) ) {
+
+			uint32_t id = static_cast < uint32_t > ( reader.number ( ) );
+
+			if ( gauge::open_process ( app->gauge_process, id, L"target" ) )
+				gauge::reset ( app->gauge_session );
+
+			step ( 3 );
+
+		}
+		else if ( base::same_text ( command, L"idle" ) ) {
+
+			double seconds = reader.number ( );
+			wchar_t label [ 64 ];
+			double end = clock + seconds;
+			int32_t frames = 0;
+			int32_t wakes = 0;
+
+			reader.word ( label, 64 );
+
+			while ( clock < end ) {
+
+				if ( app->busy ( ) ) {
+
+					clock += 1.0 / 60.0;
+					app->frame ( clock );
+					frames++;
+
+					continue;
+
+				}
+
+				double wake = app->wake_after ( );
+
+				if ( wake <= 0.0 )
+					break;
+
+				clock += wake;
+				wakes++;
+				app->pending = base::max ( app->pending, 1 );
+
+			}
+
+			clock = end;
+
+			base::writer path;
+			base::writer line;
+			base::list < char > text;
+
+			path.add ( prefix ).add ( L"_bench.txt" );
+			line.add ( label ).add ( L": " ).number ( frames ).add ( L" frames, " ).number ( wakes ).add ( L" timed wakes in " ).fixed ( seconds, 0 ).add ( L" s\n" );
+			files::read ( path.text ( ), text );
+
+			for ( int32_t i = 0; i < line.size ( ); i++ )
+				text.push ( static_cast < char > ( line.text ( ) [ i ] ) );
+
+			files::write ( path.text ( ), text.data ( ), text.count ( ) );
 
 		}
 		else if ( base::same_text ( command, L"sleep" ) ) {

@@ -5,6 +5,7 @@
 #include "decompiler/apis/apis.h"
 #include "decompiler/winstructs/winstructs.h"
 #include "base/strings/strings.h"
+#include "base/clock/clock.h"
 
 void decompiler::bank_verify ( gauge::test_tally& tally, bool ok, const wchar_t* what ) {
 
@@ -23,12 +24,18 @@ void decompiler::bank_verify ( gauge::test_tally& tally, bool ok, const wchar_t*
 
 void decompiler::test_bank_windows ( gauge::test_tally& tally ) {
 
+	double started = base::seconds ( );
 	bool loaded = use_library ( typelib::target_kind::WINDOWS_X64 );
+	double took = ( base::seconds ( ) - started ) * 1000.0;
 
 	bank_verify ( tally, loaded, L"windows-x64 library loads" );
 
 	if ( !loaded )
 		return;
+
+	const type_bank* bank = active_bank ( );
+
+	tally.notes.add ( L"typebank windows-x64: loaded in " ).fixed ( took, 1 ).add ( L" ms, " ).number ( bank->chars.count ( ) ).add ( L" chars, " ).number ( bank->prototypes.count ( ) ).add ( L" prototypes, " ).number ( bank->shape_fields.count ( ) ).add ( L" shape fields, " ).number ( bank->members.count ( ) ).add ( L" members, " ).number ( bank->db.types.count ( ) ).add ( L" types\n" );
 
 	const wchar_t* create = api_prototype ( L"CreateFileW" );
 

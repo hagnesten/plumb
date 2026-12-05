@@ -745,6 +745,10 @@ namespace ui {
 
 		double wake_after ( ) const;
 
+		bool view_shown ( view kind ) const;
+
+		bool gauge_frozen ( ) const;
+
 		void mouse_move ( float x, float y );
 
 		void mouse_button ( int32_t button, bool down );
