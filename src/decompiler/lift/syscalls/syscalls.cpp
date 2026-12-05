@@ -1,4 +1,6 @@
 #include "decompiler/lift/syscalls/syscalls.h"
+#include "analysis/syscalls/linux/linux.h"
+#include "base/strings/strings.h"
 
 const decompiler::syscall_row decompiler::syscalls64 [ ] = {
 
@@ -344,5 +346,67 @@ const wchar_t* decompiler::syscall_intrinsic_name ( int32_t id ) {
 	const syscall_entry* found = linux_syscall ( id - ( wide ? syscall_base : syscall32_base ), wide );
 
 	return found ? found->name : L"syscall";
+
+}
+
+const analysis::syscall_name_row* decompiler::syscall_table ( int32_t which, int32_t& count ) {
+
+	switch ( which ) {
+
+		case 0: count = analysis::linux_arm_count; return analysis::linux_arm_calls;
+		case 1: count = analysis::linux_mips_o32_count; return analysis::linux_mips_o32_calls;
+		case 2: count = analysis::linux_mips_n64_count; return analysis::linux_mips_n64_calls;
+		case 3: count = analysis::linux_mips_n32_count; return analysis::linux_mips_n32_calls;
+		case 4: count = analysis::linux_ppc32_count; return analysis::linux_ppc32_calls;
+		case 5: count = analysis::linux_ppc64_count; return analysis::linux_ppc64_calls;
+		case 6: count = analysis::linux_riscv32_count; return analysis::linux_riscv32_calls;
+		default: count = 0; return nullptr;
+
+	}
+
+}
+
+int32_t decompiler::table_syscall_id ( int32_t which, int64_t number, int32_t& args ) {
+
+	int32_t count = 0;
+	const analysis::syscall_name_row* rows = syscall_table ( which, count );
+
+	args = 0;
+
+	for ( int32_t i = 0; rows && i < count; i++ ) {
+
+		if ( rows [ i ].number != number )
+			continue;
+
+		args = 4;
+
+		for ( int32_t k = 0; k < syscalls64_count; k++ ) {
+
+			if ( base::same_text ( syscalls64 [ k ].entry.name, rows [ i ].name ) ) {
+
+				args = syscalls64 [ k ].entry.count;
+
+				break;
+
+			}
+
+		}
+
+		return table_syscall_base + which * table_syscall_span + i;
+
+	}
+
+	return -1;
+
+}
+
+const wchar_t* decompiler::table_syscall_name ( int32_t id ) {
+
+	int32_t which = ( id - table_syscall_base ) / table_syscall_span;
+	int32_t index = ( id - table_syscall_base ) % table_syscall_span;
+	int32_t count = 0;
+	const analysis::syscall_name_row* rows = syscall_table ( which, count );
+
+	return rows && index >= 0 && index < count ? rows [ index ].name : L"syscall";
 
 }

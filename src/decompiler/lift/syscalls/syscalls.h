@@ -1,6 +1,7 @@
 #pragma once
 
 #include "base/types/types.h"
+#include "analysis/syscalls/tables/tables.h"
 
 namespace decompiler {
 
@@ -45,5 +46,17 @@ namespace decompiler {
 	const wchar_t* syscall_intrinsic_name ( int32_t id );
 
 	const wchar_t* arm64_syscall_name ( int32_t id );
+
+	constexpr int32_t table_syscall_base = 50000;
+
+	constexpr int32_t table_syscall_span = 2000;
+
+	constexpr int32_t table_syscall_tables = 7;
+
+	const analysis::syscall_name_row* syscall_table ( int32_t which, int32_t& count );
+
+	int32_t table_syscall_id ( int32_t which, int64_t number, int32_t& args );
+
+	const wchar_t* table_syscall_name ( int32_t id );
 
 }
