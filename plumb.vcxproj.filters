@@ -1930,6 +1930,24 @@
     <Filter Include="src\loader\core\notes">
       <UniqueIdentifier>{46DD9F47-12D8-4CCC-87F6-44B62CC7BE4E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\kernel">
+      <UniqueIdentifier>{4394A2F6-7524-4C12-8121-AA7C2CB66ACF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\kernel\unpack">
+      <UniqueIdentifier>{75A29C1F-DF27-45EB-9830-0AC7D12CA2D8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\kernel\kallsyms">
+      <UniqueIdentifier>{F7AB4E47-35F6-4959-9BE4-8960F5E7FD2B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\kernel\modules">
+      <UniqueIdentifier>{2AF39F3C-DD82-4885-9E0F-6A632B9199F6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\kernel\tests">
+      <UniqueIdentifier>{23067427-CE4E-4989-8182-CF8FB9DCFF70}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\core\vdso">
+      <UniqueIdentifier>{E65792CA-9538-40CF-89C7-720D5309E6B9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4350,6 +4368,21 @@
     <ClCompile Include="src\loader\core\notes\notes.cpp">
       <Filter>src\loader\core\notes</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\kernel\unpack\unpack.cpp">
+      <Filter>src\loader\kernel\unpack</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\kernel\kallsyms\kallsyms.cpp">
+      <Filter>src\loader\kernel\kallsyms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\kernel\modules\modules.cpp">
+      <Filter>src\loader\kernel\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\kernel\tests\tests.cpp">
+      <Filter>src\loader\kernel\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\core\vdso\vdso.cpp">
+      <Filter>src\loader\core\vdso</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\core\tests\tests.cpp">
       <Filter>src\loader\core\tests</Filter>
     </ClCompile>
@@ -6547,6 +6580,21 @@
     </ClInclude>
     <ClInclude Include="src\loader\core\notes\notes.h">
       <Filter>src\loader\core\notes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\kernel\unpack\unpack.h">
+      <Filter>src\loader\kernel\unpack</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\kernel\kallsyms\kallsyms.h">
+      <Filter>src\loader\kernel\kallsyms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\kernel\modules\modules.h">
+      <Filter>src\loader\kernel\modules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\kernel\tests\tests.h">
+      <Filter>src\loader\kernel\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\core\vdso\vdso.h">
+      <Filter>src\loader\core\vdso</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\core\tests\tests.h">
       <Filter>src\loader\core\tests</Filter>

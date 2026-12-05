@@ -3,6 +3,8 @@
 #include "base/strings/strings.h"
 #include "base/sort/sort.h"
 #include "loader/power/power.h"
+#include "loader/kernel/kallsyms/kallsyms.h"
+#include "loader/kernel/modules/modules.h"
 
 uint8_t loader::elf_reader::u8 ( uint64_t at ) const {
 
@@ -348,7 +350,7 @@ bool loader::binary::parse_elf ( ) {
 	head.name [ 1 ] = L'L';
 	head.name [ 2 ] = L'F';
 	head.address = header_address == ~0ull ? base : header_address;
-	head.size = header_bytes + static_cast < uint64_t > ( program_entry ) * program_count;
+	head.size = header_address == ~0ull && elf_type == 2 && program_count ? 0 : header_bytes + static_cast < uint64_t > ( program_entry ) * program_count;
 	head.raw = header_address == ~0ull ? 0 : base::min ( head.size, size );
 	head.offset = 0;
 	head.type = kind::HEADER;
@@ -1185,13 +1187,24 @@ bool loader::binary::parse_elf ( ) {
 
 			}
 
-			if ( symbol_type != 1 && symbol_type != 2 && symbol_type != 10 )
+			if ( symbol_type != 0 && symbol_type != 1 && symbol_type != 2 && symbol_type != 10 )
 				continue;
 
 			wchar_t text [ 256 ];
 
 			if ( !copy_name ( strings, strings_size, sym.name, text, 256 ) )
 				continue;
+
+			if ( symbol_type == 0 ) {
+
+				bool global_code = ( binding == 1 || binding == 2 ) && sym.index < shdrs.count ( ) && ( shdrs [ sym.index ].flags & 4 ) && text [ 0 ] != L'$' && text [ 0 ] != L'.';
+
+				if ( global_code )
+					symbol_type = 2;
+				else if ( elf_type != 1 || !base::starts_with ( text, base::text_length ( text ), L"__ksymtab_" ) )
+					continue;
+
+			}
 
 			uint64_t address = sym.value;
 			uint64_t descriptor_toc = 0;
@@ -1281,6 +1294,8 @@ bool loader::binary::parse_elf ( ) {
 	if ( elf_machine == 20 || elf_machine == 21 )
 		power_symbols ( *this, elf_machine );
 
+	bool kernel_candidate = elf_type == 2 && functions.empty ( ) && size > 0x100000;
+
 	if ( !mappings.empty ( ) )
 		base::sort ( mappings.data ( ), mappings.count ( ), [ ] ( const mapping& a, const mapping& b ) { return a.address < b.address; } );
 
@@ -1300,6 +1315,12 @@ bool loader::binary::parse_elf ( ) {
 
 	summary.add ( L"ELF " ).add ( r.wide ? L"64" : L"32" ).add ( L"-bit " ).add ( r.big ? L"big" : L"little" ).add ( L"-endian " ).add ( elf_machine_name ( elf_machine ) ).add ( elf_type == 1 ? L" relocatable object" : ( elf_type == 2 ? L" executable" : ( elf_type == 3 ? ( interpreted ? L" position-independent executable" : L" shared object" ) : ( elf_type == 4 ? L" core file" : L" image" ) ) ) ).add ( L"." );
 	note ( summary.text ( ) );
+
+	if ( kernel_candidate )
+		kallsyms_apply ( *this, r.big );
+
+	if ( elf_type == 1 )
+		module_details ( *this );
 
 	if ( elf_type == 4 )
 		elf_core_parse ( *this, r, program_offset, program_entry, program_count, elf_machine );

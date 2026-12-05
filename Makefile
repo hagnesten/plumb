@@ -495,6 +495,11 @@ SOURCES = \
 	src/loader/minidump/tests/tests.cpp \
 	src/loader/core/notes/notes.cpp \
 	src/loader/core/tests/tests.cpp \
+	src/loader/core/vdso/vdso.cpp \
+	src/loader/kernel/unpack/unpack.cpp \
+	src/loader/kernel/kallsyms/kallsyms.cpp \
+	src/loader/kernel/modules/modules.cpp \
+	src/loader/kernel/tests/tests.cpp \
 	src/loader/firmware/options/options.cpp \
 	src/loader/firmware/reload/reload.cpp \
 	src/loader/firmware/tests/tests.cpp \

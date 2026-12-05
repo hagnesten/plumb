@@ -11,6 +11,7 @@
 #include "loader/dos/detect/detect.h"
 #include "loader/firmware/images/images.h"
 #include "loader/minidump/dump/dump.h"
+#include "loader/kernel/unpack/unpack.h"
 #include "platform/files/files.h"
 
 const wchar_t* loader::directory_names [ 16 ] = { L"Export", L"Import", L"Resource", L"Exception", L"Security", L"Base relocation", L"Debug", L"Architecture", L"Global pointer", L"TLS", L"Load config", L"Bound import", L"IAT", L"Delay import", L"CLR runtime", L"Reserved" };
@@ -378,7 +379,23 @@ bool loader::binary::open ( const wchar_t* file_path, base::writer& problem ) {
 	}
 
 	name.set ( tail );
+
+	base::list < uint8_t > inner;
+	base::writer unpacked;
+
+	if ( unpack_file ( data, size, inner, unpacked ) ) {
+
+		platform::unmap_file ( region );
+		owned = base::move ( inner );
+		data = owned.data ( );
+		size = static_cast < uint64_t > ( owned.count ( ) );
+
+	}
+
 	identify ( );
+
+	if ( unpacked.text ( ) [ 0 ] )
+		notes.insert ( 0, base::text ( unpacked.text ( ) ) );
 
 	return true;
 

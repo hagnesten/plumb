@@ -1,4 +1,5 @@
 #include "loader/core/notes/notes.h"
+#include "loader/core/vdso/vdso.h"
 #include "loader/core/disk/disk.h"
 #include "loader/core/vectors/vectors.h"
 #include "loader/crash/unwind/walk/walk.h"
@@ -202,6 +203,8 @@ void loader::core_read_auxv ( const elf_reader& r, uint64_t at, uint64_t size, c
 			image.interpreter = value;
 		else if ( key == 6 )
 			image.page_size = value;
+		else if ( key == 33 )
+			image.vdso = value;
 
 	}
 
@@ -546,7 +549,9 @@ bool loader::elf_core_parse ( binary& file, const elf_reader& r, uint64_t progra
 	}
 
 	core_build_modules ( file, image, files );
+	core_vdso_module ( file, image );
 	crash_name_sections ( file, image, true );
+	core_kernel_pages ( file, image );
 	core_load_modules ( file, image );
 
 	if ( image.faulting >= 0 )
@@ -556,7 +561,12 @@ bool loader::elf_core_parse ( binary& file, const elf_reader& r, uint64_t progra
 
 	int32_t owner = image.entry_point ? file.section_at ( image.entry_point ) : -1;
 
-	if ( owner > 0 && file.sections [ static_cast < size_t > ( owner ) ].type == kind::CODE && file.sections [ static_cast < size_t > ( owner ) ].raw ) {
+	bool named = false;
+
+	for ( const symbol& item : file.functions )
+		named = named || ( item.address == image.entry_point && !item.name.empty ( ) );
+
+	if ( owner > 0 && !named && file.sections [ static_cast < size_t > ( owner ) ].type == kind::CODE && file.sections [ static_cast < size_t > ( owner ) ].raw ) {
 
 		symbol& start = file.functions.emplace ( );
 

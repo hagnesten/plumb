@@ -132,6 +132,7 @@ namespace loader {
 		uint32_t handle_count = 0;
 		uint64_t entry_point = 0;
 		uint64_t interpreter = 0;
+		uint64_t vdso = 0;
 		uint64_t page_size = 0;
 		int32_t stack_note_first = -1;
 

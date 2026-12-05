@@ -637,6 +637,11 @@
     <ClCompile Include="src\loader\minidump\tests\tests.cpp" />
     <ClCompile Include="src\loader\core\notes\notes.cpp" />
     <ClCompile Include="src\loader\core\tests\tests.cpp" />
+    <ClCompile Include="src\loader\core\vdso\vdso.cpp" />
+    <ClCompile Include="src\loader\kernel\unpack\unpack.cpp" />
+    <ClCompile Include="src\loader\kernel\kallsyms\kallsyms.cpp" />
+    <ClCompile Include="src\loader\kernel\modules\modules.cpp" />
+    <ClCompile Include="src\loader\kernel\tests\tests.cpp" />
     <ClCompile Include="src\loader\firmware\options\options.cpp" />
     <ClCompile Include="src\loader\firmware\reload\reload.cpp" />
     <ClCompile Include="src\loader\firmware\tests\tests.cpp" />
@@ -1440,6 +1445,11 @@
     <ClInclude Include="src\loader\minidump\tests\tests.h" />
     <ClInclude Include="src\loader\core\notes\notes.h" />
     <ClInclude Include="src\loader\core\tests\tests.h" />
+    <ClInclude Include="src\loader\core\vdso\vdso.h" />
+    <ClInclude Include="src\loader\kernel\unpack\unpack.h" />
+    <ClInclude Include="src\loader\kernel\kallsyms\kallsyms.h" />
+    <ClInclude Include="src\loader\kernel\modules\modules.h" />
+    <ClInclude Include="src\loader\kernel\tests\tests.h" />
     <ClInclude Include="src\loader\firmware\options\options.h" />
     <ClInclude Include="src\loader\firmware\reload\reload.h" />
     <ClInclude Include="src\loader\firmware\tests\tests.h" />
