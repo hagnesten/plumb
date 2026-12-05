@@ -48,6 +48,7 @@ bool loader::il2cpp_open ( const uint8_t* data, uint64_t size, il2cpp_metadata& 
 
 	out.strings = pair ( 2 );
 	out.methods = pair ( 5 );
+	out.parameters = pair ( 10 );
 	out.fields = pair ( 11 );
 	out.types = pair ( 19 );
 	out.images = pair ( 20 );
@@ -124,11 +125,17 @@ bool loader::il2cpp_type ( const il2cpp_metadata& m, int32_t index, il2cpp_type_
 
 	out.name = static_cast < int32_t > ( il2cpp_u32 ( m, at ) );
 	out.space = static_cast < int32_t > ( il2cpp_u32 ( m, at + 4 ) );
+	out.byval = static_cast < int32_t > ( il2cpp_u32 ( m, at + 8 ) );
+	out.declaring = static_cast < int32_t > ( il2cpp_u32 ( m, at + 12 + shift ) );
+	out.parent = static_cast < int32_t > ( il2cpp_u32 ( m, at + 16 + shift ) );
+	out.element = static_cast < int32_t > ( il2cpp_u32 ( m, at + 20 + shift ) );
+	out.generic = static_cast < int32_t > ( il2cpp_u32 ( m, at + 24 + shift ) );
 	out.flags = il2cpp_u32 ( m, at + 28 + shift );
 	out.field_start = static_cast < int32_t > ( il2cpp_u32 ( m, at + 32 + shift ) );
 	out.method_start = static_cast < int32_t > ( il2cpp_u32 ( m, at + 36 + shift ) );
 	out.method_count = il2cpp_u16 ( m, at + 64 + shift );
 	out.field_count = il2cpp_u16 ( m, at + 68 + shift );
+	out.bits = il2cpp_u32 ( m, at + 80 + shift );
 	out.token = il2cpp_u32 ( m, at + 84 + shift );
 
 	return true;
@@ -146,6 +153,9 @@ bool loader::il2cpp_method ( const il2cpp_metadata& m, int32_t index, il2cpp_met
 	uint64_t shift = m.method_size == 36 ? 4 : 0;
 
 	out.name = static_cast < int32_t > ( il2cpp_u32 ( m, at ) );
+	out.declaring = static_cast < int32_t > ( il2cpp_u32 ( m, at + 4 ) );
+	out.returns = static_cast < int32_t > ( il2cpp_u32 ( m, at + 8 ) );
+	out.parameter_start = static_cast < int32_t > ( il2cpp_u32 ( m, at + 12 + shift ) );
 	out.token = il2cpp_u32 ( m, at + 20 + shift );
 	out.flags = il2cpp_u16 ( m, at + 24 + shift );
 	out.parameter_count = il2cpp_u16 ( m, at + 30 + shift );
@@ -177,5 +187,45 @@ int32_t loader::il2cpp_field_name ( const il2cpp_metadata& m, int32_t index ) {
 		return -1;
 
 	return static_cast < int32_t > ( il2cpp_u32 ( m, m.fields.offset + static_cast < uint64_t > ( index ) * m.field_size ) );
+
+}
+
+int32_t loader::il2cpp_parameter_count ( const il2cpp_metadata& m ) {
+
+	return static_cast < int32_t > ( m.parameters.size / 12 );
+
+}
+
+bool loader::il2cpp_parameter ( const il2cpp_metadata& m, int32_t index, il2cpp_parameter_view& out ) {
+
+	out = il2cpp_parameter_view ( );
+
+	if ( index < 0 || index >= il2cpp_parameter_count ( m ) )
+		return false;
+
+	uint64_t at = m.parameters.offset + static_cast < uint64_t > ( index ) * 12;
+
+	out.name = static_cast < int32_t > ( il2cpp_u32 ( m, at ) );
+	out.token = il2cpp_u32 ( m, at + 4 );
+	out.type = static_cast < int32_t > ( il2cpp_u32 ( m, at + 8 ) );
+
+	return true;
+
+}
+
+bool loader::il2cpp_field ( const il2cpp_metadata& m, int32_t index, il2cpp_field_view& out ) {
+
+	out = il2cpp_field_view ( );
+
+	if ( index < 0 || index >= il2cpp_field_count ( m ) )
+		return false;
+
+	uint64_t at = m.fields.offset + static_cast < uint64_t > ( index ) * m.field_size;
+
+	out.name = static_cast < int32_t > ( il2cpp_u32 ( m, at ) );
+	out.type = static_cast < int32_t > ( il2cpp_u32 ( m, at + 4 ) );
+	out.token = il2cpp_u32 ( m, at + ( m.field_size == 16 ? 12 : 8 ) );
+
+	return true;
 
 }

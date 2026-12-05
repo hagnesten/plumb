@@ -198,6 +198,30 @@ namespace loader {
 
 	};
 
+	struct declared_prototype {
+
+		uint64_t address = 0;
+		base::text text;
+
+	};
+
+	struct declared_field {
+
+		int32_t offset = 0;
+		int32_t size = 0;
+		base::text name;
+		base::text type;
+
+	};
+
+	struct declared_record {
+
+		base::text name;
+		int32_t size = 0;
+		base::list < declared_field > fields;
+
+	};
+
 	struct chunk_hint {
 
 		uint64_t start = 0;
@@ -285,6 +309,8 @@ namespace loader {
 		base::list < found_string > strings;
 		base::list < symbol > functions;
 		base::list < base::text > notes;
+		base::list < declared_prototype > prototypes;
+		base::list < declared_record > records;
 		base::text debug_path;
 		uint8_t debug_guid [ 16 ] = { };
 		uint32_t debug_age = 0;

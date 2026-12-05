@@ -5,6 +5,8 @@
 
 namespace loader {
 
+	struct il2cpp_typing;
+
 	struct il2cpp_module {
 
 		base::text name;
@@ -25,6 +27,8 @@ namespace loader {
 
 		uint64_t address = 0;
 		base::text name;
+		int32_t definition = -1;
+		int32_t method = -1;
 
 	};
 
@@ -36,7 +40,7 @@ namespace loader {
 
 	int32_t il2cpp_find_modules ( const binary& file, const il2cpp_metadata& m, base::list < il2cpp_module >& out );
 
-	int32_t il2cpp_collect ( const binary& file, const il2cpp_metadata& m, const base::list < il2cpp_module >& modules, base::list < il2cpp_named >& out );
+	int32_t il2cpp_collect ( const il2cpp_typing& t, const base::list < il2cpp_module >& modules, base::list < il2cpp_named >& out );
 
 	int32_t il2cpp_bind ( binary& file, const il2cpp_metadata& m, const wchar_t* label );
 

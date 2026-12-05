@@ -2104,6 +2104,9 @@
     <Filter Include="src\loader\il2cpp\binding">
       <UniqueIdentifier>{A1F44BBB-BDB4-49DA-BBB1-F8F184DDF91A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\il2cpp\typing">
+      <UniqueIdentifier>{5C2E8A41-7B3D-4F96-9E1A-2D84C6B0F173}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\unreal">
       <UniqueIdentifier>{61648FE9-87FA-4356-8CE4-84E4461F61AF}</UniqueIdentifier>
     </Filter>
@@ -4842,6 +4845,9 @@
     <ClCompile Include="src\loader\il2cpp\binding\binding.cpp">
       <Filter>src\loader\il2cpp\binding</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\il2cpp\typing\typing.cpp">
+      <Filter>src\loader\il2cpp\typing</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\unreal\objects\objects.cpp">
       <Filter>src\loader\unreal\objects</Filter>
     </ClCompile>
@@ -7321,6 +7327,9 @@
     </ClInclude>
     <ClInclude Include="src\loader\il2cpp\binding\binding.h">
       <Filter>src\loader\il2cpp\binding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\il2cpp\typing\typing.h">
+      <Filter>src\loader\il2cpp\typing</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\unreal\objects\objects.h">
       <Filter>src\loader\unreal\objects</Filter>

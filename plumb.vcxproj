@@ -711,6 +711,7 @@
     <ClCompile Include="src\loader\script\tests\tests.cpp" />
     <ClCompile Include="src\loader\il2cpp\metadata\metadata.cpp" />
     <ClCompile Include="src\loader\il2cpp\binding\binding.cpp" />
+    <ClCompile Include="src\loader\il2cpp\typing\typing.cpp" />
     <ClCompile Include="src\loader\il2cpp\tests\tests.cpp" />
     <ClCompile Include="src\base\lzma\lzma.cpp" />
     <ClCompile Include="src\loader\uefi\image\image.cpp" />
@@ -1609,6 +1610,7 @@
     <ClInclude Include="src\loader\script\tests\tests.h" />
     <ClInclude Include="src\loader\il2cpp\metadata\metadata.h" />
     <ClInclude Include="src\loader\il2cpp\binding\binding.h" />
+    <ClInclude Include="src\loader\il2cpp\typing\typing.h" />
     <ClInclude Include="src\loader\il2cpp\tests\tests.h" />
     <ClInclude Include="src\base\lzma\lzma.h" />
     <ClInclude Include="src\loader\uefi\image\image.h" />
