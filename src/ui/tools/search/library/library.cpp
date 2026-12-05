@@ -300,7 +300,7 @@ void ui::app::apply_library ( ) {
 
 	apply_driver ( );
 
-	if ( driver_info.driver ) {
+	if ( driver_info.driver || apply_syscalls ( ) ) {
 
 		names_revision++;
 		code_cache.clear ( );

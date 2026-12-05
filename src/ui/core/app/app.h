@@ -1024,6 +1024,7 @@ namespace ui {
 		void apply_library ( );
 
 		void apply_driver ( );
+		int32_t apply_syscalls ( );
 
 		void read_library ( base::list < library_entry >& out ) const;
 

@@ -49,6 +49,10 @@ SOURCES = \
 	src/analysis/drivers/names/names.cpp \
 	src/analysis/drivers/report/report.cpp \
 	src/analysis/drivers/tests/tests.cpp \
+	src/analysis/syscalls/tables/tables.cpp \
+	src/analysis/syscalls/resolve/resolve.cpp \
+	src/analysis/syscalls/tests/tests.cpp \
+	src/ui/tools/analysis/syscalls/syscalls.cpp \
 	src/ui/tools/analysis/driver/driver.cpp \
 	src/analysis/diff/tests/tests.cpp \
 	src/analysis/interrupts/interrupts.cpp \

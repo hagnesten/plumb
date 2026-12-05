@@ -1267,6 +1267,21 @@
     <Filter Include="src\analysis\drivers\report">
       <UniqueIdentifier>{1F44B62C-9C4C-4CDF-B97F-3C4B454D3E8E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\analysis\syscalls">
+      <UniqueIdentifier>{88D808FC-1398-43E3-9D95-9BCBCDA1A8B5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\syscalls\tables">
+      <UniqueIdentifier>{1DB1E415-4964-4FEC-BA8C-F9993ED3E68E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\syscalls\resolve">
+      <UniqueIdentifier>{23B0790C-E67D-436A-88CA-5B5F79268851}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\syscalls\tests">
+      <UniqueIdentifier>{596E340F-CB60-4324-80BF-185354CE3ED2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\analysis\syscalls">
+      <UniqueIdentifier>{F024958A-15C2-429D-AC4C-2B474A5F9A3D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\analysis\drivers\tests">
       <UniqueIdentifier>{9D448773-4619-469B-8FC3-B35BB1B08BEB}</UniqueIdentifier>
     </Filter>
@@ -3693,6 +3708,18 @@
     <ClCompile Include="src\analysis\drivers\report\report.cpp">
       <Filter>src\analysis\drivers\report</Filter>
     </ClCompile>
+    <ClCompile Include="src\analysis\syscalls\tables\tables.cpp">
+      <Filter>src\analysis\syscalls\tables</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\syscalls\resolve\resolve.cpp">
+      <Filter>src\analysis\syscalls\resolve</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\syscalls\tests\tests.cpp">
+      <Filter>src\analysis\syscalls\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\analysis\syscalls\syscalls.cpp">
+      <Filter>src\ui\tools\analysis\syscalls</Filter>
+    </ClCompile>
     <ClCompile Include="src\analysis\drivers\tests\tests.cpp">
       <Filter>src\analysis\drivers\tests</Filter>
     </ClCompile>
@@ -5929,6 +5956,18 @@
     </ClInclude>
     <ClInclude Include="src\analysis\drivers\report\report.h">
       <Filter>src\analysis\drivers\report</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\syscalls\tables\tables.h">
+      <Filter>src\analysis\syscalls\tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\syscalls\resolve\resolve.h">
+      <Filter>src\analysis\syscalls\resolve</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\syscalls\tests\tests.h">
+      <Filter>src\analysis\syscalls\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\analysis\syscalls\syscalls.h">
+      <Filter>src\ui\tools\analysis\syscalls</Filter>
     </ClInclude>
     <ClInclude Include="src\analysis\drivers\tests\tests.h">
       <Filter>src\analysis\drivers\tests</Filter>

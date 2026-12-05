@@ -98,6 +98,10 @@
     <ClCompile Include="src\analysis\drivers\names\names.cpp" />
     <ClCompile Include="src\analysis\drivers\report\report.cpp" />
     <ClCompile Include="src\analysis\drivers\tests\tests.cpp" />
+    <ClCompile Include="src\analysis\syscalls\tables\tables.cpp" />
+    <ClCompile Include="src\analysis\syscalls\resolve\resolve.cpp" />
+    <ClCompile Include="src\analysis\syscalls\tests\tests.cpp" />
+    <ClCompile Include="src\ui\tools\analysis\syscalls\syscalls.cpp" />
     <ClCompile Include="src\ui\tools\analysis\driver\driver.cpp" />
     <ClCompile Include="src\analysis\diff\tests\tests.cpp" />
     <ClCompile Include="src\analysis\interrupts\interrupts.cpp" />
@@ -900,6 +904,10 @@
     <ClInclude Include="src\analysis\drivers\names\names.h" />
     <ClInclude Include="src\analysis\drivers\report\report.h" />
     <ClInclude Include="src\analysis\drivers\tests\tests.h" />
+    <ClInclude Include="src\analysis\syscalls\tables\tables.h" />
+    <ClInclude Include="src\analysis\syscalls\resolve\resolve.h" />
+    <ClInclude Include="src\analysis\syscalls\tests\tests.h" />
+    <ClInclude Include="src\ui\tools\analysis\syscalls\syscalls.h" />
     <ClInclude Include="src\ui\tools\analysis\driver\driver.h" />
     <ClInclude Include="src\analysis\diff\tests\tests.h" />
     <ClInclude Include="src\analysis\interrupts\interrupts.h" />
