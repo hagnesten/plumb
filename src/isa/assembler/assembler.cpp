@@ -158,7 +158,7 @@ bool isa::bind_placeholder ( assembly_state& state, const placeholder& item, int
 
 			raw = value / scale;
 
-			if ( raw < 0 ? sign_extend ( static_cast < int64_t > ( static_cast < uint64_t > ( raw ) & mask ), width ) != raw : static_cast < uint64_t > ( raw ) > mask )
+			if ( raw < 0 ? sign_extend ( static_cast < int64_t > ( static_cast < uint64_t > ( raw ) & mask ), width ) != raw : static_cast < uint64_t > ( raw ) > ( item.style == 'i' ? mask >> 1 : mask ) )
 				return false;
 
 			return bind_field ( state, item.letter, raw );

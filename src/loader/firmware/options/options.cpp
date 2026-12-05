@@ -85,7 +85,9 @@ const loader::raw_machine_name loader::raw_machine_names [ ] = {
 	{ L"arc", machine::ARC, false, false, false, 0 },
 	{ L"arcv2", machine::ARC, false, false, false, 0 },
 	{ L"hexagon", machine::HEXAGON, false, false, false, 0 },
-	{ L"qdsp6", machine::HEXAGON, false, false, false, 0 }
+	{ L"qdsp6", machine::HEXAGON, false, false, false, 0 },
+	{ L"tricore", machine::TRICORE, false, false, false, 0 },
+	{ L"aurix", machine::TRICORE, false, false, false, 0 }
 };
 
 const int32_t loader::raw_machine_count = static_cast < int32_t > ( sizeof ( raw_machine_names ) / sizeof ( raw_machine_names [ 0 ] ) );

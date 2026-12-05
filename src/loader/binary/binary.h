@@ -81,6 +81,7 @@ namespace loader {
 		S390X,
 		ARC,
 		HEXAGON,
+		TRICORE,
 
 	};
 

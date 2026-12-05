@@ -648,6 +648,9 @@
     <ClCompile Include="src\loader\unreal\detect\detect.cpp" />
     <ClCompile Include="src\loader\unreal\objects\objects.cpp" />
     <ClCompile Include="src\loader\unreal\tests\tests.cpp" />
+    <ClCompile Include="src\cpus\tricore\table\table.cpp" />
+    <ClCompile Include="src\cpus\tricore\hooks\hooks.cpp" />
+    <ClCompile Include="src\cpus\tricore\tests\tests.cpp" />
     <ClCompile Include="src\cpus\hexagon\table\table.cpp" />
     <ClCompile Include="src\cpus\hexagon\hooks\hooks.cpp" />
     <ClCompile Include="src\cpus\hexagon\tests\tests.cpp" />
@@ -1523,6 +1526,9 @@
     <ClInclude Include="src\loader\unreal\detect\detect.h" />
     <ClInclude Include="src\loader\unreal\objects\objects.h" />
     <ClInclude Include="src\loader\unreal\tests\tests.h" />
+    <ClInclude Include="src\cpus\tricore\table\table.h" />
+    <ClInclude Include="src\cpus\tricore\hooks\hooks.h" />
+    <ClInclude Include="src\cpus\tricore\tests\tests.h" />
     <ClInclude Include="src\cpus\hexagon\table\table.h" />
     <ClInclude Include="src\cpus\hexagon\hooks\hooks.h" />
     <ClInclude Include="src\cpus\hexagon\tests\tests.h" />

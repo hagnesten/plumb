@@ -134,6 +134,9 @@ loader::machine loader::elf_machine_of ( uint16_t code ) {
 		case 164:
 			return machine::HEXAGON;
 
+		case 44:
+			return machine::TRICORE;
+
 		default:
 			return machine::UNKNOWN;
 

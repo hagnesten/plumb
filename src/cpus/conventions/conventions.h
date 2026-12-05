@@ -41,6 +41,8 @@ namespace cpus {
 
 	extern const isa::calling_convention hexagon_abi;
 
+	extern const isa::calling_convention tricore_eabi;
+
 	const isa::calling_convention* convention_for ( loader::machine arch );
 
 }

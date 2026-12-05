@@ -506,6 +506,9 @@ SOURCES = \
 	src/loader/unreal/detect/detect.cpp \
 	src/loader/unreal/objects/objects.cpp \
 	src/loader/unreal/tests/tests.cpp \
+	src/cpus/tricore/table/table.cpp \
+	src/cpus/tricore/hooks/hooks.cpp \
+	src/cpus/tricore/tests/tests.cpp \
 	src/cpus/hexagon/table/table.cpp \
 	src/cpus/hexagon/hooks/hooks.cpp \
 	src/cpus/hexagon/tests/tests.cpp \

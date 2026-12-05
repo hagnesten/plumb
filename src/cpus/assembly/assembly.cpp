@@ -16,6 +16,7 @@
 #include "cpus/v850/table/table.h"
 #include "cpus/m32r/table/table.h"
 #include "cpus/hexagon/table/table.h"
+#include "cpus/tricore/table/table.h"
 
 int32_t cpus::assembly_targets ( assembly_target* out, int32_t room ) {
 
@@ -44,6 +45,7 @@ int32_t cpus::assembly_targets ( assembly_target* out, int32_t room ) {
 		{ &v850::cpu, L"v850" },
 		{ &m32r::cpu, L"m32r" },
 		{ &hexagon::cpu, L"hexagon" },
+		{ &tricore::cpu, L"tricore" },
 	};
 
 	int32_t count = static_cast < int32_t > ( sizeof ( all ) / sizeof ( all [ 0 ] ) );

@@ -220,6 +220,9 @@ const wchar_t* loader::binary::machine_name ( ) const {
 		case machine::HEXAGON:
 			return L"Hexagon";
 
+		case machine::TRICORE:
+			return L"TriCore";
+
 		case machine::PYTHON:
 			return L"Python";
 

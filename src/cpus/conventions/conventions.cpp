@@ -63,6 +63,11 @@ static const char* const hexagon_slots [ ] = { "r0", "r1", "r2", "r3", "r4", "r5
 
 const isa::calling_convention cpus::hexagon_abi = { "Hexagon", hexagon_registers, 6, hexagon_slots, 6, "r0", true };
 
+static const isa::argument_register tricore_registers [ ] = { { "%d4", 0 }, { "%d5", 1 }, { "%d6", 2 }, { "%d7", 3 }, { "%a4", 4 }, { "%a5", 5 }, { "%a6", 6 }, { "%a7", 7 } };
+static const char* const tricore_slots [ ] = { "%d4", "%d5", "%d6", "%d7", "%a4", "%a5", "%a6", "%a7" };
+
+const isa::calling_convention cpus::tricore_eabi = { "TriCore EABI", tricore_registers, 8, tricore_slots, 8, "%d2", true };
+
 const isa::calling_convention cpus::avr_gcc = { "avr-gcc", avr_registers, 18, avr_slots, 9, "r24", true };
 
 const isa::calling_convention cpus::sdcc_8051 = { "SDCC", i8051_registers, 10, i8051_slots, 4, "dpl", true };
@@ -111,6 +116,7 @@ const isa::calling_convention* cpus::convention_for ( loader::machine arch ) {
 		case loader::machine::S390X: return &s390x_abi;
 		case loader::machine::ARC: return &arc_abi;
 		case loader::machine::HEXAGON: return &hexagon_abi;
+		case loader::machine::TRICORE: return &tricore_eabi;
 		default: return nullptr;
 
 	}

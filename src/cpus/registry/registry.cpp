@@ -18,6 +18,7 @@
 #include "cpus/s390x/table/table.h"
 #include "cpus/arc/table/table.h"
 #include "cpus/hexagon/table/table.h"
+#include "cpus/tricore/table/table.h"
 
 const isa::description* cpus::described ( loader::machine arch ) {
 
@@ -88,6 +89,9 @@ const isa::description* cpus::described ( loader::machine arch ) {
 
 		case loader::machine::HEXAGON:
 			return &hexagon::cpu;
+
+		case loader::machine::TRICORE:
+			return &tricore::cpu;
 
 		default:
 			return nullptr;

@@ -60,6 +60,7 @@
 #include "cpus/s390x/tests/tests.h"
 #include "cpus/arc/tests/tests.h"
 #include "cpus/hexagon/tests/tests.h"
+#include "cpus/tricore/tests/tests.h"
 #include "cpus/arguments/arguments.h"
 #include "typelib/tests/tests.h"
 #include "gauge/tests/tests.h"
@@ -484,6 +485,7 @@ bool host::self_test_mode ( ) {
 	report [ 0 ] = 0;
 	failed += cpus::arc::self_test ( report.data ( ), report.count ( ) );
 	failed += cpus::hexagon::self_test ( report.data ( ), report.count ( ) );
+	failed += cpus::tricore::self_test ( report.data ( ), report.count ( ) );
 
 	for ( int32_t i = 0; report [ i ]; i++ )
 		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
