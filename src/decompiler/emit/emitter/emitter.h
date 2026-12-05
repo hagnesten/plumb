@@ -379,6 +379,7 @@ namespace decompiler {
 
 		bool branch_fed ( int32_t block ) const;
 		bool apart ( int32_t first, int32_t second );
+		bool entered_inside ( int32_t start, int32_t stop, int32_t from );
 
 		bool negative_test ( int32_t condition ) const;
 

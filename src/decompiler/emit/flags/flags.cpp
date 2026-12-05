@@ -359,3 +359,5 @@ bool decompiler::unsigned_minus_one = true;
 bool decompiler::unsigned_masks = true;
 
 bool decompiler::global_arg_casts = true;
+
+bool decompiler::entered_guards = true;

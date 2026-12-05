@@ -428,5 +428,6 @@ namespace decompiler {
 	extern bool unsigned_minus_one;
 	extern bool unsigned_masks;
 	extern bool global_arg_casts;
+	extern bool entered_guards;
 
 }

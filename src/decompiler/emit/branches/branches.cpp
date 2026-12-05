@@ -626,6 +626,63 @@ int32_t decompiler::emitter::region_size ( int32_t start, int32_t stop ) {
 	return total;
 
 }
+bool decompiler::emitter::entered_inside ( int32_t start, int32_t stop, int32_t from ) {
+
+	base::list < uint8_t > seen;
+	base::list < int32_t > work;
+
+	seen.fill ( static_cast < size_t > ( count ), 0 );
+	work.push ( start );
+	seen [ static_cast < size_t > ( start ) ] = 1;
+
+	for ( int32_t q = 0; q < work.count ( ) && q < 64; q++ ) {
+
+		const block_code& item = b.code [ static_cast < size_t > ( work [ static_cast < size_t > ( q ) ] ) ];
+
+		if ( item.end != term::FALL && item.end != term::BRANCH )
+			return false;
+
+		int32_t nexts [ 2 ] = { item.taken, item.end == term::BRANCH ? item.other : -1 };
+
+		for ( int32_t next : nexts ) {
+
+			if ( next < 0 || next >= count || next == stop || seen [ static_cast < size_t > ( next ) ] )
+				continue;
+
+			seen [ static_cast < size_t > ( next ) ] = 1;
+			work.push ( next );
+
+		}
+
+	}
+
+	if ( work.count ( ) > 8 )
+		return false;
+
+	for ( int32_t p : pred [ static_cast < size_t > ( stop ) ] ) {
+
+		if ( p != from && !seen [ static_cast < size_t > ( p ) ] )
+			return false;
+
+	}
+
+	for ( int32_t at : work ) {
+
+		if ( at == start || header [ static_cast < size_t > ( at ) ] )
+			continue;
+
+		for ( int32_t p : pred [ static_cast < size_t > ( at ) ] ) {
+
+			if ( !seen [ static_cast < size_t > ( p ) ] && !emitted [ static_cast < size_t > ( p ) ] )
+				return true;
+
+		}
+
+	}
+
+	return false;
+
+}
 int32_t decompiler::emitter::branch ( int32_t block, int32_t stop, const frame& context, bool chained ) {
 
 	const block_code& item = b.code [ static_cast < size_t > ( block ) ];
@@ -1008,7 +1065,7 @@ int32_t decompiler::emitter::branch ( int32_t block, int32_t stop, const frame& 
 
 	}
 
-	if ( guard_returns && !chained && follow >= 0 && else_part == follow && then_part >= 0 && then_part != follow && context.loop < 0 && b.code [ static_cast < size_t > ( follow ) ].end == term::RETURN && empty_block ( follow ) && !emitted [ static_cast < size_t > ( then_part ) ] && region_size ( then_part, follow ) >= guard_return_blocks ) {
+	if ( guard_returns && !chained && follow >= 0 && else_part == follow && then_part >= 0 && then_part != follow && context.loop < 0 && b.code [ static_cast < size_t > ( follow ) ].end == term::RETURN && empty_block ( follow ) && !emitted [ static_cast < size_t > ( then_part ) ] && ( region_size ( then_part, follow ) >= guard_return_blocks || ( entered_guards && entered_inside ( then_part, follow, block ) ) ) ) {
 
 		open_brace ( item.last, L"if", item.condition, !negated );
 		ended = false;
