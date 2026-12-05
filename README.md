@@ -106,7 +106,9 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 ## Decompilers
 
 - **C** for x86, x64, ARM64 and 16-bit x86, in Hex-Rays conventions (`__int64 __fastcall`, `_DWORD`, `a1`/`v1`), compared against IDA 8.3 on real binaries.
-- Argument, variable and structure typing from prebuilt type libraries compiled from `windows.h`, from the glibc and Linux kernel headers for x64, ARM64, ARM and RISC-V, and from Android's bionic. The library is picked from the binary's machine and loader. See [type libraries](docs/decompiler/type-libraries.md).
+- Argument, variable and structure typing from prebuilt type libraries compiled from `windows.h`, from the Windows Driver Kit (`ntifs.h`, `fltKernel.h`, `wsk.h`) for kernel drivers, from the glibc and Linux kernel headers for x64, ARM64, ARM and RISC-V, from Android's bionic, and from Apple's open-source libSystem headers for macOS on x64 and ARM64. The library is picked from the binary's machine and loader; drivers are recognized by the native subsystem or imports from `ntoskrnl.exe`, `hal.dll` or `FLTMGR.SYS`. Typedef'd pointers such as `PIRP` resolve to their structures, so nested members read as `Irp->IoStatus.Status` and `Irp->Tail.Overlay.CurrentStackLocation`. See [type libraries](docs/decompiler/type-libraries.md).
+
+![Driver initialization from beep.sys typed with the WDK library](docs/media/driver_types.png)
 - System calls named at their call sites: Linux on x86, ARM, ARM64, RISC-V, MIPS (o32, n32, n64) and PowerPC; BSD, Darwin and Mach; Windows NT from `ntdll` and `win32u` stubs.
 - Types found while decompiling a callee are carried to its callers.
 - ARM64 through the same pipeline: AAPCS64, exclusive-access atomics, about 125 NEON operations as ACLE intrinsics.
