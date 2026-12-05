@@ -1991,8 +1991,14 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 	base::sort ( chunks.data ( ), chunks.count ( ), [ ] ( const chunk_info& a, const chunk_info& b ) { return a.start < b.start; } );
 
-	for ( code_map& map : maps )
+	decoded = 0;
+
+	for ( code_map& map : maps ) {
+
 		build_ranks ( map );
+		decoded += map.start_rank [ ( map.words + 7 ) >> 3 ];
+
+	}
 
 	for ( function_info& item : functions ) {
 
