@@ -9,6 +9,28 @@ void decompiler::described_machine::start_block ( ) {
 	test_left = -1;
 	test_right = -1;
 	test_size = 0;
+	test_expr = -1;
+
+}
+
+void decompiler::described_machine::retreat_pres ( const dins& ins ) {
+
+	builder& k = *b;
+	uint8_t size = ins.rule && ins.rule->size && ins.rule->size < width ( ) ? ins.rule->size : width ( );
+
+	for ( int32_t i = 0; i < ins.count; i++ ) {
+
+		const doperand& item = ins.ops [ i ];
+
+		if ( item.kind != dkind::MEM || !item.pre || item.reg < 0 )
+			continue;
+
+		if ( item.reg == cpu->stack )
+			delta -= size;
+		else
+			set_gpr ( item.reg, k.binary ( op::SUB, gpr ( item.reg ), k.constant ( size, width ( ) ), width ( ) ) );
+
+	}
 
 }
 
@@ -38,15 +60,46 @@ bool decompiler::described_machine::compare ( const dins& ins ) {
 	builder& k = *b;
 	const drule* rule = ins.rule;
 
-	if ( ins.count != 2 )
+	if ( ins.count != 2 && !( ins.count == 1 && rule->cond != dcond::ALWAYS ) )
 		return false;
 
 	uint8_t size = rule->size && rule->size < width ( ) ? rule->size : width ( );
 	int32_t left = value_of ( ins.ops [ 0 ], size );
-	int32_t right = value_of ( ins.ops [ 1 ], size );
+	int32_t right = ins.count == 2 ? value_of ( ins.ops [ 1 ], size ) : k.constant ( 0, size );
 
 	if ( left < 0 || right < 0 )
 		return false;
+
+	if ( rule->cond != dcond::ALWAYS ) {
+
+		uint8_t sign = rule->sign ? SIGNED : UNSIGNED;
+
+		if ( rule->kind == dop::TEST )
+			test_expr = k.binary ( op::EQ, k.binary ( op::AND, left, right, size ), k.constant ( 0, size ), size );
+		else {
+
+			op relation = op::EQ;
+
+			switch ( rule->cond ) {
+
+				case dcond::NE: relation = op::NE; break;
+				case dcond::LT: relation = op::LT; break;
+				case dcond::LE: relation = op::LE; break;
+				case dcond::GT: relation = op::GT; break;
+				case dcond::GE: relation = op::GE; break;
+				default: break;
+
+			}
+
+			test_expr = k.binary ( relation, left, right, size, relation == op::EQ || relation == op::NE ? 0 : sign );
+
+		}
+
+		advance_posts ( ins );
+
+		return true;
+
+	}
 
 	if ( rule->kind == dop::TEST ) {
 
@@ -357,6 +410,21 @@ int32_t decompiler::described_machine::fetch ( const dplace& where, uint8_t size
 		if ( read_only_value ( where.target, size, known ) )
 			return k.constant ( known, size );
 
+		int32_t index = k.file->section_at ( where.target );
+		uint64_t offset = 0;
+
+		if ( index >= 0 && !k.file->sections [ static_cast < size_t > ( index ) ].write && ( size == 2 || size == 4 || size == 8 ) && k.file->offset_of ( where.target, offset ) && offset + size <= k.file->size ) {
+
+			uint64_t raw = size == 2 ? k.file->read16 ( offset ) : ( size == 4 ? k.file->read32 ( offset ) : k.file->read64 ( offset ) );
+			int32_t made = k.constant ( static_cast < int64_t > ( raw ), size );
+
+			if ( raw >= 0x100 && k.file->section_at ( raw ) >= 0 )
+				k.exprs [ static_cast < size_t > ( made ) ].bits |= POINTER;
+
+			return made;
+
+		}
+
 		return k.make ( op::GLOBAL, size, -1, -1, static_cast < int64_t > ( where.target ), bits );
 
 	}
@@ -484,6 +552,15 @@ int32_t decompiler::described_machine::branch_test ( const dins& ins ) {
 	builder& k = *b;
 	const drule* rule = ins.rule;
 
+	if ( rule && rule->form == dform::FLAG_BRANCH && ( rule->cond == dcond::FLAG || rule->cond == dcond::NOFLAG ) ) {
+
+		if ( test_expr < 0 )
+			return k.make ( op::INTRINSIC, 1, -1, -1, I_FLAGS );
+
+		return rule->cond == dcond::FLAG ? test_expr : k.negate ( test_expr );
+
+	}
+
 	if ( rule && rule->form == dform::FLAG_BRANCH ) {
 
 		if ( test_left < 0 || test_right < 0 )
@@ -574,8 +651,17 @@ int32_t decompiler::described_machine::call ( const dins& ins ) {
 
 		made = k.make ( op::INTRINSIC, width ( ), -1, -1, id );
 
-	} else if ( ins.count == 1 && ins.ops [ 0 ].kind == dkind::REG )
-		made = k.make ( op::CALL, width ( ), gpr ( ins.ops [ 0 ].reg ), -1, 0 );
+	} else if ( ins.count == 1 && ( ins.ops [ 0 ].kind == dkind::REG || ( ins.ops [ 0 ].kind == dkind::MEM && !ins.ops [ 0 ].value && ins.ops [ 0 ].index < 0 && ins.ops [ 0 ].reg >= 0 ) ) ) {
+
+		int32_t aim = gpr ( ins.ops [ 0 ].reg );
+		const expr& held = k.exprs [ static_cast < size_t > ( aim ) ];
+
+		if ( held.kind == op::CONST )
+			made = k.make ( op::CALL, width ( ), -1, -1, held.value );
+		else
+			made = k.make ( op::CALL, width ( ), aim, -1, 0 );
+
+	}
 	else if ( ins.count >= 2 && ins.ops [ 1 ].kind == dkind::REG ) {
 
 		int32_t aim = gpr ( ins.ops [ 1 ].reg );
@@ -793,7 +879,7 @@ bool decompiler::described_machine::arithmetic ( const dins& ins ) {
 			case dop::SAR:
 			case dop::SHR:
 			case dop::SHL:
-				value = widen ( k.binary ( rule->kind == dop::SHL ? op::SHL : op::SHR, narrowed ( gpr ( target ), size ), k.constant ( 1, size ), size, rule->kind == dop::SAR ? SIGNED : ( rule->kind == dop::SHR ? UNSIGNED : 0 ) ), false );
+				value = widen ( k.binary ( rule->kind == dop::SHL ? op::SHL : op::SHR, narrowed ( gpr ( target ), size ), k.constant ( rule->amount ? rule->amount : 1, size ), size, rule->kind == dop::SAR ? SIGNED : ( rule->kind == dop::SHR ? UNSIGNED : 0 ) ), false );
 				break;
 
 			case dop::NEG:
@@ -1066,6 +1152,44 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 	if ( !rule ) {
 
 		opaque ( ins, def );
+
+		return;
+
+	}
+
+	retreat_pres ( ins );
+
+	if ( rule->kind == dop::NOP && rule->form != dform::NONE ) {
+
+		advance_posts ( ins );
+
+		return;
+
+	}
+
+	if ( rule->kind == dop::DT && ins.count == 1 && ins.ops [ 0 ].kind == dkind::REG ) {
+
+		uint8_t size = width ( );
+		int32_t value = k.binary ( op::SUB, gpr ( ins.ops [ 0 ].reg ), k.constant ( 1, size ), size );
+
+		set_gpr ( ins.ops [ 0 ].reg, value );
+		test_expr = k.binary ( op::EQ, gpr ( ins.ops [ 0 ].reg ), k.constant ( 0, size ), size );
+
+		return;
+
+	}
+
+	if ( rule->kind == dop::MOVT && ins.count == 1 && ins.ops [ 0 ].kind == dkind::REG ) {
+
+		if ( test_expr < 0 ) {
+
+			opaque ( ins, def );
+
+			return;
+
+		}
+
+		set_gpr ( ins.ops [ 0 ].reg, k.cast ( test_expr, width ( ), UNSIGNED ) );
 
 		return;
 

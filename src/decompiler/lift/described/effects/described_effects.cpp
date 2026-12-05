@@ -186,7 +186,7 @@ void decompiler::described_effects ( const dcpu& cpu, const dins& ins, uint64_t&
 
 	for ( int32_t i = 0; i < ins.count; i++ ) {
 
-		if ( ins.ops [ i ].kind == dkind::MEM && ins.ops [ i ].post ) {
+		if ( ins.ops [ i ].kind == dkind::MEM && ( ins.ops [ i ].post || ins.ops [ i ].pre ) ) {
 
 			use |= described_bit ( cpu, ins.ops [ i ].reg );
 			def |= described_bit ( cpu, ins.ops [ i ].reg );

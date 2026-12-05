@@ -46,6 +46,8 @@ namespace decompiler {
 		TEST,
 		PUSH,
 		POP,
+		DT,
+		MOVT,
 
 	};
 
@@ -77,6 +79,8 @@ namespace decompiler {
 		NOTEST,
 		MINUS,
 		PLUS,
+		FLAG,
+		NOFLAG,
 
 	};
 
@@ -89,6 +93,7 @@ namespace decompiler {
 		dcond cond;
 		bool sign;
 		bool fetch;
+		uint8_t amount;
 
 	};
 
@@ -152,6 +157,10 @@ namespace decompiler {
 	extern const drule msp430_rules [ ];
 
 	extern const int32_t msp430_rule_count;
+
+	extern const drule superh_rules [ ];
+
+	extern const int32_t superh_rule_count;
 
 	extern const dcpu described_cpus [ ];
 

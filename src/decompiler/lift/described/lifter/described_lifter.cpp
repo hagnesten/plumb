@@ -140,6 +140,22 @@ bool decompiler::builder::lift_described ( ) {
 
 		}
 
+		base::list < dins >& list = listings [ static_cast < size_t > ( i ) ];
+
+		for ( int32_t k = 0; k + 1 < list.count ( ); k++ ) {
+
+			if ( !list [ static_cast < size_t > ( k ) ].raw.delay || list [ static_cast < size_t > ( k ) ].control == ::isa::flow::NONE )
+				continue;
+
+			dins* held = new dins ( list [ static_cast < size_t > ( k ) ] );
+
+			list [ static_cast < size_t > ( k ) ] = list [ static_cast < size_t > ( k + 1 ) ];
+			list [ static_cast < size_t > ( k + 1 ) ] = *held;
+			delete held;
+			k++;
+
+		}
+
 	}
 
 	for ( int32_t pass = 0; pass < 2; pass++ ) {

@@ -18,6 +18,68 @@ bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t 
 	if ( length <= 0 )
 		return false;
 
+	if ( text [ 0 ] == '@' && length > 3 && text [ 1 ] == '(' && text [ length - 1 ] == ')' ) {
+
+		int32_t comma = 2;
+
+		while ( comma < length - 1 && text [ comma ] != ',' )
+			comma++;
+
+		if ( comma >= length - 1 )
+			return false;
+
+		int32_t base = described_register ( cpu, text + comma + 1, length - comma - 2 );
+		int32_t first = described_register ( cpu, text + 2, comma - 2 );
+
+		if ( base < 0 )
+			return false;
+
+		out.kind = dkind::MEM;
+		out.reg = base;
+
+		if ( first >= 0 ) {
+
+			out.index = first;
+
+			return true;
+
+		}
+
+		char number [ 32 ];
+		int32_t n = 0;
+		int64_t value = 0;
+
+		for ( int32_t i = 2; i < comma && n < 31; i++ )
+			number [ n++ ] = text [ i ];
+
+		number [ n ] = 0;
+
+		const char* at = number;
+
+		if ( !::isa::take_value ( at, value ) || *at )
+			return false;
+
+		out.value = value;
+
+		return true;
+
+	}
+
+	if ( text [ 0 ] == '@' && text [ 1 ] == '-' && length > 2 ) {
+
+		int32_t reg = described_register ( cpu, text + 2, length - 2 );
+
+		if ( reg < 0 )
+			return false;
+
+		out.kind = dkind::MEM;
+		out.reg = reg;
+		out.pre = true;
+
+		return true;
+
+	}
+
 	if ( text [ 0 ] == '@' && length > 1 ) {
 
 		bool post = text [ length - 1 ] == '+';

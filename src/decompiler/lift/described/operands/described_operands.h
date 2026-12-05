@@ -23,6 +23,7 @@ namespace decompiler {
 		int64_t value = 0;
 		bool hashed = false;
 		bool post = false;
+		bool pre = false;
 
 	};
 

@@ -145,7 +145,24 @@ const decompiler::arm32_case decompiler::msp430_sample_cases [ ] = {
 	{ 0xC02C, L"if ( (a2 & 1) != 0 )" },
 };
 
+const uint8_t decompiler::superh_sample_bytes [ ] = {
+	0x47, 0x35, 0x00, 0x8B, 0x53, 0x64, 0x0B, 0x00, 0x43, 0x60, 0x00, 0xE0, 0x58, 0x25, 0x03, 0x89,
+	0x44, 0x61, 0x10, 0x45, 0xFC, 0x8F, 0x1C, 0x30, 0x0B, 0x00, 0x09, 0x00, 0x22, 0x4F, 0x86, 0x2F,
+	0x43, 0x68, 0x04, 0xD1, 0x0B, 0x41, 0x07, 0xE5, 0x8C, 0x30, 0xF6, 0x68, 0x26, 0x4F, 0x0B, 0x00,
+	0x09, 0x00, 0x09, 0x00, 0x00, 0x10, 0x00, 0x00
+};
+
+const uint64_t decompiler::superh_sample_functions [ ] = { 0x1000, 0x100A, 0x101C };
+
+const decompiler::arm32_case decompiler::superh_sample_cases [ ] = {
+	{ 0x1000, L"if ( a2 > a1 )" },
+	{ 0x1000, L"return a1;" },
+	{ 0x100A, L"result += *(char *)a1++;" },
+	{ 0x101C, L"return sub_1000(a1, 7) + a1;" },
+};
+
 const decompiler::arm32_sample decompiler::described_samples [ ] = {
+	{ superh_sample_bytes, static_cast < int32_t > ( sizeof ( superh_sample_bytes ) ), L"sh4 0x1000", superh_sample_functions, static_cast < int32_t > ( sizeof ( superh_sample_functions ) / sizeof ( superh_sample_functions [ 0 ] ) ), superh_sample_cases, static_cast < int32_t > ( sizeof ( superh_sample_cases ) / sizeof ( superh_sample_cases [ 0 ] ) ), L"SuperH" },
 	{ msp430_sample_bytes, static_cast < int32_t > ( sizeof ( msp430_sample_bytes ) ), L"msp430 0xC000", msp430_sample_functions, static_cast < int32_t > ( sizeof ( msp430_sample_functions ) / sizeof ( msp430_sample_functions [ 0 ] ) ), msp430_sample_cases, static_cast < int32_t > ( sizeof ( msp430_sample_cases ) / sizeof ( msp430_sample_cases [ 0 ] ) ), L"MSP430" },
 	{ xtensa_sample_bytes, static_cast < int32_t > ( sizeof ( xtensa_sample_bytes ) ), L"xtensa 0x1000", xtensa_sample_functions, static_cast < int32_t > ( sizeof ( xtensa_sample_functions ) / sizeof ( xtensa_sample_functions [ 0 ] ) ), xtensa_sample_cases, static_cast < int32_t > ( sizeof ( xtensa_sample_cases ) / sizeof ( xtensa_sample_cases [ 0 ] ) ), L"Xtensa" },
 	{ nios2_sample_bytes, static_cast < int32_t > ( sizeof ( nios2_sample_bytes ) ), L"nios2 0x1000", nios2_sample_functions, static_cast < int32_t > ( sizeof ( nios2_sample_functions ) / sizeof ( nios2_sample_functions [ 0 ] ) ), nios2_sample_cases, static_cast < int32_t > ( sizeof ( nios2_sample_cases ) / sizeof ( nios2_sample_cases [ 0 ] ) ), L"Nios II" },

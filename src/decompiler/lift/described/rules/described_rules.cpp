@@ -4,6 +4,7 @@
 #include "cpus/niosii/table/table.h"
 #include "cpus/xtensa/table/table.h"
 #include "cpus/msp430/table/table.h"
+#include "cpus/superh/table/table.h"
 
 const decompiler::drule decompiler::ebpf_rules [ ] = {
 	{ "add", dop::ADD, dform::TWO, 8 }, { "add32", dop::ADD, dform::TWO, 4 },
@@ -254,12 +255,46 @@ const decompiler::drule decompiler::msp430_rules [ ] = {
 
 const int32_t decompiler::msp430_rule_count = static_cast < int32_t > ( sizeof ( msp430_rules ) / sizeof ( msp430_rules [ 0 ] ) );
 
+const decompiler::drule decompiler::superh_rules [ ] = {
+	{ "mov", dop::MOVE, dform::TWO, 4 }, { "mov.l", dop::MOVE, dform::TWO, 4 },
+	{ "mov.w", dop::MOVE, dform::TWO, 2, dcond::ALWAYS, true }, { "mov.b", dop::MOVE, dform::TWO, 1, dcond::ALWAYS, true },
+	{ "add", dop::ADD, dform::TWO, 4 }, { "sub", dop::SUB, dform::TWO, 4 },
+	{ "and", dop::AND, dform::TWO, 4 }, { "or", dop::OR, dform::TWO, 4 }, { "xor", dop::XOR, dform::TWO, 4 },
+	{ "not", dop::NOT, dform::TWO, 4 }, { "neg", dop::NEG, dform::TWO, 4 },
+	{ "extu.b", dop::MOVE, dform::TWO, 1 }, { "extu.w", dop::MOVE, dform::TWO, 2 },
+	{ "exts.b", dop::MOVE, dform::TWO, 1, dcond::ALWAYS, true }, { "exts.w", dop::MOVE, dform::TWO, 2, dcond::ALWAYS, true },
+	{ "shll", dop::SHL, dform::UNARY, 4 }, { "shal", dop::SHL, dform::UNARY, 4 },
+	{ "shll2", dop::SHL, dform::UNARY, 4, dcond::ALWAYS, false, false, 2 }, { "shll8", dop::SHL, dform::UNARY, 4, dcond::ALWAYS, false, false, 8 },
+	{ "shll16", dop::SHL, dform::UNARY, 4, dcond::ALWAYS, false, false, 16 },
+	{ "shlr", dop::SHR, dform::UNARY, 4 }, { "shar", dop::SAR, dform::UNARY, 4, dcond::ALWAYS, true },
+	{ "shlr2", dop::SHR, dform::UNARY, 4, dcond::ALWAYS, false, false, 2 }, { "shlr8", dop::SHR, dform::UNARY, 4, dcond::ALWAYS, false, false, 8 },
+	{ "shlr16", dop::SHR, dform::UNARY, 4, dcond::ALWAYS, false, false, 16 },
+	{ "cmp/eq", dop::CMP, dform::TWO, 4, dcond::EQ }, { "cmp/hs", dop::CMP, dform::TWO, 4, dcond::GE },
+	{ "cmp/ge", dop::CMP, dform::TWO, 4, dcond::GE, true }, { "cmp/hi", dop::CMP, dform::TWO, 4, dcond::GT },
+	{ "cmp/gt", dop::CMP, dform::TWO, 4, dcond::GT, true },
+	{ "cmp/pz", dop::CMP, dform::UNARY, 4, dcond::GE, true }, { "cmp/pl", dop::CMP, dform::UNARY, 4, dcond::GT, true },
+	{ "tst", dop::TEST, dform::TWO, 4, dcond::EQ },
+	{ "dt", dop::DT, dform::UNARY, 4 }, { "movt", dop::MOVT, dform::UNARY, 4 },
+	{ "bt", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::FLAG }, { "bt/s", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::FLAG },
+	{ "bf", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::NOFLAG }, { "bf/s", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::NOFLAG },
+	{ "bra", dop::JUMP, dform::TARGET, 4 }, { "braf", dop::JUMP, dform::TARGET, 4 }, { "jmp", dop::JUMP, dform::TARGET, 4 },
+	{ "bsr", dop::CALL, dform::TARGET, 4 }, { "bsrf", dop::CALL, dform::TARGET, 4 }, { "jsr", dop::CALL, dform::TARGET, 4 },
+	{ "rts", dop::RETURN, dform::NONE, 4 }, { "nop", dop::NOP, dform::NONE, 4 },
+	{ "sts.l", dop::NOP, dform::TWO, 4 }, { "lds.l", dop::NOP, dform::TWO, 4 },
+};
+
+const int32_t decompiler::superh_rule_count = static_cast < int32_t > ( sizeof ( superh_rules ) / sizeof ( superh_rules [ 0 ] ) );
+
 const decompiler::dcpu decompiler::described_cpus [ ] = {
 	{ "ebpf", ebpf_rules, ebpf_rule_count, cpus::ebpf::registers, 11, 10, 0, 1, 5, -1, 8, 0x3C0, 0x3F, ebpf_helpers, ebpf_helper_count, false, false },
 	{ "loongarch64", loongarch_rules, loongarch_rule_count, cpus::loongarch::registers, 32, 3, 4, 4, 8, 0, 8, 0xFFC00002ull, 0x1FFFF2ull, nullptr, 0, true, false },
 	{ "nios2", nios2_rules, nios2_rule_count, cpus::niosii::registers, 32, 27, 2, 4, 4, 0, 4, 0x90FF0000ull, 0x8000FFFEull, nullptr, 0, false, false },
 	{ "xtensa", xtensa_rules, xtensa_rule_count, cpus::xtensa::registers, 16, 1, 2, 2, 6, -1, 4, 0xF001ull, 0x0FFDull, nullptr, 0, false, true },
 	{ "msp430", msp430_rules, msp430_rule_count, cpus::msp430::registers, 16, 1, 12, 12, 4, 3, 2, 0x7F0ull, 0xF800ull, nullptr, 0, false, false, true, true, true },
+	{ "sh4", superh_rules, superh_rule_count, cpus::superh::registers, 16, 15, 0, 4, 4, -1, 4, 0x7F00ull, 0xFFull, nullptr, 0, false, false, true, true, false },
+	{ "sh4eb", superh_rules, superh_rule_count, cpus::superh::registers, 16, 15, 0, 4, 4, -1, 4, 0x7F00ull, 0xFFull, nullptr, 0, false, false, true, true, false },
+	{ "sh2", superh_rules, superh_rule_count, cpus::superh::registers, 16, 15, 0, 4, 4, -1, 4, 0x7F00ull, 0xFFull, nullptr, 0, false, false, true, true, false },
+	{ "sh2le", superh_rules, superh_rule_count, cpus::superh::registers, 16, 15, 0, 4, 4, -1, 4, 0x7F00ull, 0xFFull, nullptr, 0, false, false, true, true, false },
 };
 
 const int32_t decompiler::described_cpu_count = static_cast < int32_t > ( sizeof ( described_cpus ) / sizeof ( described_cpus [ 0 ] ) );
