@@ -9,6 +9,7 @@ namespace debugger::trace {
 	constexpr long POKE_USER = 6;
 	constexpr long CONTINUE = 7;
 	constexpr long SINGLE_STEP = 9;
+	constexpr long SYSCALL = 24;
 	constexpr long GET_REGISTERS = 12;
 	constexpr long SET_REGISTERS = 13;
 	constexpr long ATTACH = 16;
@@ -16,6 +17,7 @@ namespace debugger::trace {
 	constexpr long SET_OPTIONS = 0x4200;
 	constexpr long GET_EVENT = 0x4201;
 
+	constexpr long OPTION_SYSCALL_GOOD = 0x1;
 	constexpr long OPTION_FORK = 0x2;
 	constexpr long OPTION_VFORK = 0x4;
 	constexpr long OPTION_CLONE = 0x8;
@@ -28,6 +30,7 @@ namespace debugger::trace {
 
 	constexpr int32_t SIGNAL_ILLEGAL = 4;
 	constexpr int32_t SIGNAL_TRAP = 5;
+	constexpr int32_t SIGNAL_SYSCALL = 0x85;
 	constexpr int32_t SIGNAL_ABORT = 6;
 	constexpr int32_t SIGNAL_BUS = 7;
 	constexpr int32_t SIGNAL_FLOAT = 8;

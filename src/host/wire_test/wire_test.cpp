@@ -23,6 +23,42 @@ uint64_t host::file_entry ( const wchar_t* path, bool& wide ) {
 	if ( !files::read ( path, image ) || image.count ( ) < 0x200 )
 		return 0;
 
+	const uint8_t* bytes = reinterpret_cast < const uint8_t* > ( image.data ( ) );
+
+	if ( bytes [ 0 ] == 0x7F && bytes [ 1 ] == 'E' && bytes [ 2 ] == 'L' && bytes [ 3 ] == 'F' && bytes [ 4 ] == 2 ) {
+
+		uint64_t start = 0;
+		uint64_t headers = 0;
+		uint16_t size = 0;
+		uint16_t count = 0;
+		uint64_t lowest = ~0ull;
+
+		__builtin_memcpy ( &start, bytes + 0x18, 8 );
+		__builtin_memcpy ( &headers, bytes + 0x20, 8 );
+		__builtin_memcpy ( &size, bytes + 0x36, 2 );
+		__builtin_memcpy ( &count, bytes + 0x38, 2 );
+
+		for ( uint16_t i = 0; i < count; i++ ) {
+
+			uint64_t at = headers + static_cast < uint64_t > ( i ) * size;
+			uint32_t type = 0;
+			uint64_t address = 0;
+
+			if ( at + 0x18 > static_cast < uint64_t > ( image.count ( ) ) )
+				break;
+
+			__builtin_memcpy ( &type, bytes + at, 4 );
+			__builtin_memcpy ( &address, bytes + at + 0x10, 8 );
+
+			if ( type == 1 && address < lowest )
+				lowest = address;
+
+		}
+
+		return lowest != ~0ull && start > lowest ? start - lowest : start;
+
+	}
+
 	uint32_t pe = 0;
 
 	__builtin_memcpy ( &pe, image.data ( ) + 0x3C, 4 );
@@ -38,6 +74,110 @@ uint64_t host::file_entry ( const wchar_t* path, bool& wide ) {
 	wide = magic == 0x20B;
 
 	return entry;
+
+}
+
+uint64_t host::elf_symbol_rva ( const wchar_t* path, const char* name ) {
+
+	base::list < char > image;
+
+	if ( !files::read ( path, image ) || image.count ( ) < 0x40 )
+		return 0;
+
+	const uint8_t* bytes = reinterpret_cast < const uint8_t* > ( image.data ( ) );
+	uint64_t size = static_cast < uint64_t > ( image.count ( ) );
+
+	if ( bytes [ 0 ] != 0x7F || bytes [ 1 ] != 'E' || bytes [ 4 ] != 2 )
+		return 0;
+
+	uint64_t sections = 0;
+	uint16_t entry_size = 0;
+	uint16_t count = 0;
+	uint64_t headers = 0;
+	uint16_t program_size = 0;
+	uint16_t programs = 0;
+	uint64_t lowest = ~0ull;
+
+	__builtin_memcpy ( &headers, bytes + 0x20, 8 );
+	__builtin_memcpy ( &sections, bytes + 0x28, 8 );
+	__builtin_memcpy ( &program_size, bytes + 0x36, 2 );
+	__builtin_memcpy ( &programs, bytes + 0x38, 2 );
+	__builtin_memcpy ( &entry_size, bytes + 0x3A, 2 );
+	__builtin_memcpy ( &count, bytes + 0x3C, 2 );
+
+	for ( uint16_t i = 0; i < programs; i++ ) {
+
+		uint64_t at = headers + static_cast < uint64_t > ( i ) * program_size;
+		uint32_t type = 0;
+		uint64_t address = 0;
+
+		if ( at + 0x18 > size )
+			break;
+
+		__builtin_memcpy ( &type, bytes + at, 4 );
+		__builtin_memcpy ( &address, bytes + at + 0x10, 8 );
+
+		if ( type == 1 && address < lowest )
+			lowest = address;
+
+	}
+
+	int32_t want = base::text_length ( name );
+
+	for ( uint16_t i = 0; i < count; i++ ) {
+
+		uint64_t at = sections + static_cast < uint64_t > ( i ) * entry_size;
+		uint32_t type = 0;
+		uint32_t link = 0;
+		uint64_t offset = 0;
+		uint64_t length = 0;
+
+		if ( at + 0x40 > size )
+			break;
+
+		__builtin_memcpy ( &type, bytes + at + 4, 4 );
+
+		if ( type != 2 )
+			continue;
+
+		__builtin_memcpy ( &offset, bytes + at + 0x18, 8 );
+		__builtin_memcpy ( &length, bytes + at + 0x20, 8 );
+		__builtin_memcpy ( &link, bytes + at + 0x28, 4 );
+
+		uint64_t strings_at = sections + static_cast < uint64_t > ( link ) * entry_size;
+		uint64_t strings = 0;
+
+		if ( strings_at + 0x40 > size )
+			continue;
+
+		__builtin_memcpy ( &strings, bytes + strings_at + 0x18, 8 );
+
+		for ( uint64_t s = offset; s + 24 <= offset + length && s + 24 <= size; s += 24 ) {
+
+			uint32_t name_at = 0;
+			uint64_t value = 0;
+
+			__builtin_memcpy ( &name_at, bytes + s, 4 );
+			__builtin_memcpy ( &value, bytes + s + 8, 8 );
+
+			uint64_t text = strings + name_at;
+
+			if ( !value || text + static_cast < uint64_t > ( want ) >= size )
+				continue;
+
+			bool same = bytes [ text + static_cast < uint64_t > ( want ) ] == 0;
+
+			for ( int32_t k = 0; k < want && same; k++ )
+				same = bytes [ text + static_cast < uint64_t > ( k ) ] == static_cast < uint8_t > ( name [ k ] );
+
+			if ( same )
+				return lowest != ~0ull && value >= lowest ? value - lowest : value;
+
+		}
+
+	}
+
+	return 0;
 
 }
 
@@ -100,7 +240,26 @@ bool host::wire_test_mode ( ) {
 
 	}
 
-	debugger::set_wire ( true, nullptr, 0 );
+	debugger::wire_extra extras [ 2 ];
+	int32_t extra_count = 0;
+	uint64_t ssl_write = elf_symbol_rva ( program, "SSL_write" );
+	uint64_t ssl_read = elf_symbol_rva ( program, "SSL_read" );
+
+	if ( ssl_write ) {
+
+		extras [ extra_count ].rva = ssl_write;
+		extras [ extra_count++ ].call = wire::api::SSL_WRITE;
+
+	}
+
+	if ( ssl_read ) {
+
+		extras [ extra_count ].rva = ssl_read;
+		extras [ extra_count++ ].call = wire::api::SSL_READ;
+
+	}
+
+	debugger::set_wire ( true, extras, extra_count );
 
 	if ( !debugger::start ( program, extra ? extra : L"", L"", entry, wide ) ) {
 
@@ -141,15 +300,11 @@ bool host::wire_test_mode ( ) {
 
 				if ( item.outgoing && item.bytes.count ( ) == 40 && item.bytes [ 0 ] == 'S' && item.bytes [ 1 ] == 'P' ) {
 
-#if defined ( _WIN32 )
-
 					base::writer problem;
 					static const uint8_t again [ 9 ] = { 'R', 'E', 'P', 'L', 'A', 'Y', 'E', 'D', '!' };
 					bool sent = debugger::wire_replay ( item.socket, item.call, again, 9, problem );
 
 					append ( out, base::writer ( ).add ( L"replay " ).add ( sent ? L"started " : L"failed " ).add ( problem.text ( ) ) );
-
-#endif
 
 					replayed = true;
 

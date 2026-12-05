@@ -5,6 +5,8 @@
 #include "debugger/ptrace/calls/calls.h"
 #include "debugger/ptrace/state/state.h"
 #include "debugger/ptrace/traps/traps.h"
+#include "debugger/ptrace/wire/wire.h"
+#include "debugger/wire/queue/queue.h"
 #include "debugger/target/memory/memory.h"
 #include "x86/decoder/decoder.h"
 #include "platform/clock/clock.h"
@@ -351,6 +353,9 @@ void debugger::trace::on_trap ( int32_t id ) {
 
 	}
 
+	if ( debugger::trace::tls_trap ( id ) )
+		return;
+
 	uint64_t at = pc - 1;
 	int32_t covered = debugger::find_cover ( at );
 
@@ -558,7 +563,7 @@ bool debugger::trace::begin_launch ( ) {
 	debugger::trace::inferior.process = id;
 	debugger::trace::inferior.alive = true;
 	debugger::trace::add_thread ( id, true );
-	debugger::trace::request ( debugger::trace::SET_OPTIONS, id, 0, debugger::trace::OPTION_CLONE | debugger::trace::OPTION_FORK | debugger::trace::OPTION_VFORK | debugger::trace::OPTION_EXIT_KILL );
+	debugger::trace::request ( debugger::trace::SET_OPTIONS, id, 0, debugger::trace::OPTION_SYSCALL_GOOD | debugger::trace::OPTION_CLONE | debugger::trace::OPTION_FORK | debugger::trace::OPTION_VFORK | debugger::trace::OPTION_EXIT_KILL );
 	debugger::trace::bridge.memory = debugger::trace::open_memory ( id );
 	debugger::trace::refresh_modules ( );
 	debugger::trace::inferior.image_base = debugger::trace::runtime_base ( );
@@ -652,7 +657,7 @@ bool debugger::trace::begin_attach ( ) {
 		return false;
 
 	for ( const debugger::trace::thread_state& item : debugger::trace::inferior.threads )
-		debugger::trace::request ( debugger::trace::SET_OPTIONS, item.id, 0, debugger::trace::OPTION_CLONE | debugger::trace::OPTION_FORK | debugger::trace::OPTION_VFORK );
+		debugger::trace::request ( debugger::trace::SET_OPTIONS, item.id, 0, debugger::trace::OPTION_SYSCALL_GOOD | debugger::trace::OPTION_CLONE | debugger::trace::OPTION_FORK | debugger::trace::OPTION_VFORK );
 
 	debugger::trace::bridge.memory = debugger::trace::open_memory ( debugger::trace::inferior.process );
 	debugger::trace::refresh_modules ( );
@@ -673,7 +678,7 @@ void debugger::trace::continue_thread ( int32_t id ) {
 	if ( !item )
 		return;
 
-	request ( CONTINUE, id, 0, static_cast < uint64_t > ( item->pending_signal ) );
+	request ( wire_capturing ( ) ? SYSCALL : CONTINUE, id, 0, static_cast < uint64_t > ( item->pending_signal ) );
 	item->pending_signal = 0;
 	item->stopped = false;
 
@@ -727,6 +732,17 @@ void debugger::trace::on_stop ( int32_t id, int32_t status, bool hold ) {
 	if ( event ) {
 
 		event_stop ( id, event );
+
+		if ( !hold && !inferior.paused )
+			continue_thread ( id );
+
+		return;
+
+	}
+
+	if ( number == SIGNAL_SYSCALL ) {
+
+		syscall_stop ( id );
 
 		if ( !hold && !inferior.paused )
 			continue_thread ( id );

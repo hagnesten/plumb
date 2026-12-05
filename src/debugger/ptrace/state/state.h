@@ -20,6 +20,9 @@ namespace debugger::trace {
 		bool fresh = false;
 		int32_t expected_stops = 0;
 		int32_t pending_signal = 0;
+		bool in_syscall = false;
+		long syscall_number = -1;
+		uint64_t syscall_args [ 6 ] = { };
 
 	};
 
