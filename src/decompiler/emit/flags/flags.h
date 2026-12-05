@@ -420,5 +420,6 @@ namespace decompiler {
 
 	extern bool round_trip_casts;
 	extern bool split_fall_first;
+	extern bool plain_register_args;
 
 }
