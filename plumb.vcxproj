@@ -648,6 +648,10 @@
     <ClCompile Include="src\loader\unreal\detect\detect.cpp" />
     <ClCompile Include="src\loader\unreal\objects\objects.cpp" />
     <ClCompile Include="src\loader\unreal\tests\tests.cpp" />
+    <ClCompile Include="src\isa\search\search.cpp" />
+    <ClCompile Include="src\isa\assembler\assembler.cpp" />
+    <ClCompile Include="src\isa\roundtrip\roundtrip.cpp" />
+    <ClCompile Include="src\cpus\assembly\assembly.cpp" />
     <ClCompile Include="src\ui\style\fit\fit.cpp" />
     <ClCompile Include="src\analysis\syscalls\linux\linux.cpp" />
     <ClCompile Include="src\analysis\syscalls\windows\windows.cpp" />
@@ -1494,6 +1498,10 @@
     <ClInclude Include="src\loader\unreal\detect\detect.h" />
     <ClInclude Include="src\loader\unreal\objects\objects.h" />
     <ClInclude Include="src\loader\unreal\tests\tests.h" />
+    <ClInclude Include="src\isa\search\search.h" />
+    <ClInclude Include="src\isa\assembler\assembler.h" />
+    <ClInclude Include="src\isa\roundtrip\roundtrip.h" />
+    <ClInclude Include="src\cpus\assembly\assembly.h" />
     <ClInclude Include="src\ui\style\fit\fit.h" />
     <ClInclude Include="src\analysis\syscalls\linux\linux.h" />
     <ClInclude Include="src\analysis\syscalls\windows\windows.h" />

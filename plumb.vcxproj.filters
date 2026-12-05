@@ -2101,6 +2101,18 @@
     <Filter Include="src\ui\style\fit">
       <UniqueIdentifier>{7F269EC7-1A21-488A-8292-9EA054F3F2A8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\isa\assembler">
+      <UniqueIdentifier>{00800824-9CB1-4077-9111-F5FBDE5D88B3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\isa\roundtrip">
+      <UniqueIdentifier>{D4AA1D19-C955-4777-BC17-303ADA9CD5A2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\assembly">
+      <UniqueIdentifier>{FDF425F1-D86D-4F5C-8814-A0F161E44E85}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\isa\search">
+      <UniqueIdentifier>{F64457AB-E177-473D-A6E8-A684B6C48814}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4617,6 +4629,18 @@
     <ClCompile Include="src\loader\unreal\tests\tests.cpp">
       <Filter>src\loader\unreal\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\isa\search\search.cpp">
+      <Filter>src\isa\search</Filter>
+    </ClCompile>
+    <ClCompile Include="src\isa\assembler\assembler.cpp">
+      <Filter>src\isa\assembler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\isa\roundtrip\roundtrip.cpp">
+      <Filter>src\isa\roundtrip</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\assembly\assembly.cpp">
+      <Filter>src\cpus\assembly</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\style\fit\fit.cpp">
       <Filter>src\ui\style\fit</Filter>
     </ClCompile>
@@ -6943,6 +6967,18 @@
     </ClInclude>
     <ClInclude Include="src\loader\unreal\tests\tests.h">
       <Filter>src\loader\unreal\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\isa\search\search.h">
+      <Filter>src\isa\search</Filter>
+    </ClInclude>
+    <ClInclude Include="src\isa\assembler\assembler.h">
+      <Filter>src\isa\assembler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\isa\roundtrip\roundtrip.h">
+      <Filter>src\isa\roundtrip</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\assembly\assembly.h">
+      <Filter>src\cpus\assembly</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\style\fit\fit.h">
       <Filter>src\ui\style\fit</Filter>

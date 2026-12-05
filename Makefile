@@ -506,6 +506,10 @@ SOURCES = \
 	src/loader/unreal/detect/detect.cpp \
 	src/loader/unreal/objects/objects.cpp \
 	src/loader/unreal/tests/tests.cpp \
+	src/isa/search/search.cpp \
+	src/isa/assembler/assembler.cpp \
+	src/isa/roundtrip/roundtrip.cpp \
+	src/cpus/assembly/assembly.cpp \
 	src/ui/style/fit/fit.cpp \
 	src/analysis/syscalls/linux/linux.cpp \
 	src/analysis/syscalls/windows/windows.cpp \

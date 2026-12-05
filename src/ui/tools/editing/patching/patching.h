@@ -2,6 +2,7 @@
 
 #include "ui/core/app/app.h"
 #include "x86/assembler/assembler.h"
+#include "isa/assembler/assembler.h"
 
 namespace ui {
 
@@ -28,5 +29,7 @@ namespace ui {
 	};
 
 	void assembler_bases ( const loader::binary& source, const analysis::database* data, uint64_t address, uint64_t& code_base, uint64_t& data_base );
+
+	int32_t described_assemble ( const app& owner, const isa::description& cpu, uint64_t address, const wchar_t* text, uint8_t* bytes, int32_t room );
 
 }

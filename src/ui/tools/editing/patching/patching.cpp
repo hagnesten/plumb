@@ -4,6 +4,8 @@
 #include "base/files/files.h"
 #include "x86/assembler/assembler.h"
 #include "x86/assembler16/assembler16.h"
+#include "isa/matcher/matcher.h"
+#include "cpus/registry/registry.h"
 #include "loader/dos/segments/segments.h"
 #include "analysis/real/lookup/lookup.h"
 #include "base/clock/clock.h"
@@ -336,6 +338,102 @@ void ui::assembler_bases ( const loader::binary& source, const analysis::databas
 
 }
 
+int32_t ui::described_assemble ( const app& owner, const isa::description& cpu, uint64_t address, const wchar_t* text, uint8_t* bytes, int32_t room ) {
+
+	char plain [ 256 ];
+	char named [ 256 ];
+	int32_t n = 0;
+
+	for ( ; text [ n ] && n < 255; n++ )
+		plain [ n ] = text [ n ] < 128 ? static_cast < char > ( text [ n ] ) : '?';
+
+	plain [ n ] = 0;
+
+	isa::assembled made;
+
+	if ( !isa::assemble ( cpu, plain, address, made ) ) {
+
+		int32_t out = 0;
+
+		for ( int32_t i = 0; plain [ i ] && out < 230; ) {
+
+			bool start = ( plain [ i ] >= 'a' && plain [ i ] <= 'z' ) || ( plain [ i ] >= 'A' && plain [ i ] <= 'Z' ) || plain [ i ] == '_';
+
+			if ( !start || ( i > 0 && isa::word_char ( plain [ i - 1 ] ) ) ) {
+
+				named [ out++ ] = plain [ i++ ];
+
+				continue;
+
+			}
+
+			int32_t end = i;
+			bool underscore = false;
+
+			while ( isa::word_char ( plain [ end ] ) && plain [ end ] != '.' ) {
+
+				underscore = underscore || plain [ end ] == '_';
+				end++;
+
+			}
+
+			wchar_t token [ 64 ];
+			int32_t length = end - i < 63 ? end - i : 63;
+
+			for ( int32_t k = 0; k < length; k++ )
+				token [ k ] = static_cast < wchar_t > ( plain [ i + k ] );
+
+			token [ length ] = 0;
+
+			uint64_t value = 0;
+
+			if ( ( underscore || length > 4 ) && owner.parse_address ( token, value ) ) {
+
+				const char* digits = "0123456789abcdef";
+				char reverse [ 20 ];
+				int32_t count = 0;
+
+				do {
+
+					reverse [ count++ ] = digits [ value & 15 ];
+					value >>= 4;
+
+				} while ( value );
+
+				named [ out++ ] = '0';
+				named [ out++ ] = 'x';
+
+				while ( count && out < 250 )
+					named [ out++ ] = reverse [ --count ];
+
+			} else {
+
+				for ( int32_t k = i; k < end && out < 250; k++ )
+					named [ out++ ] = plain [ k ];
+
+			}
+
+			i = end;
+
+		}
+
+		named [ out ] = 0;
+
+		if ( !isa::assemble ( cpu, named, address, made ) )
+			return -1;
+
+	}
+
+	if ( made.length > room )
+		return -1;
+
+	for ( int32_t i = 0; i < made.length; i++ )
+		bytes [ i ] = made.bytes [ i ];
+
+	return made.length;
+
+}
+
 bool ui::app::assemble_at ( uint64_t address, const wchar_t* text ) {
 
 	uint8_t bytes [ 32 ];
@@ -345,6 +443,38 @@ bool ui::app::assemble_at ( uint64_t address, const wchar_t* text ) {
 	names.owner = this;
 
 	int32_t made = 0;
+	const isa::description* described = cpus::described_for ( file );
+
+	if ( described ) {
+
+		made = described_assemble ( *this, *described, address, text, bytes, 32 );
+
+		if ( made < 0 ) {
+
+			log ( log_kind::WARN, base::writer ( ).add ( L"Couldn't assemble that as " ).add ( described->title ).add ( L"." ).text ( ) );
+
+			return false;
+
+		}
+
+		uint64_t offset = 0;
+		int32_t old_length = made;
+		isa::instruction old;
+
+		if ( file.offset_of ( address, offset ) && isa::decode ( *described, file.data + offset, static_cast < size_t > ( file.size - offset ), address, old ) )
+			old_length = old.length;
+
+		if ( !patch_bytes ( address, bytes, made ) )
+			return false;
+
+		if ( made == old_length )
+			log ( log_kind::INFO, base::writer ( ).add ( L"Assembled " ).number ( made ).add ( made == 1 ? L" byte." : L" bytes." ).text ( ) );
+		else
+			log ( log_kind::WARN, base::writer ( ).add ( L"Assembled " ).number ( made ).add ( L" bytes over a " ).number ( old_length ).add ( L"-byte instruction." ).text ( ) );
+
+		return true;
+
+	}
 
 	if ( file.code_bits == 16 ) {
 
