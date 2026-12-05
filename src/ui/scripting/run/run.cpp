@@ -393,7 +393,7 @@ bool ui::app::run_script_file ( const wchar_t* path, base::list < wchar_t >* cap
 	bool saved_jit = script_jit;
 	bool ok = false;
 
-	if ( script_skip_jit )
+	if ( script_skip_jit || script_no_jit )
 		script_jit = false;
 
 	if ( base::ends_with_folded ( path, L".py" ) )

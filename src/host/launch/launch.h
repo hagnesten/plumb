@@ -9,6 +9,7 @@ namespace host {
 		wchar_t** arguments = nullptr;
 		const wchar_t* open_path = nullptr;
 		bool serve = false;
+		bool no_jit = false;
 
 	};
 
