@@ -141,6 +141,7 @@ Wire (Ctrl+0, Debug menu) records the network traffic of the program under the d
 - Filter by words such as `out`, `recv`, `size>100`, `socket:1A4`, a format name or any text in the payload.
 - Save keeps the capture next to the binary; Compare with saved lines up the current capture against it and marks packets that changed or appear on only one side. Export writes text or JSON.
 - Resend sends a packet again from inside the process. Click a byte to edit it in place, then Resend edited.
+- On Linux the ptrace debugger records write, read, sendto, recvfrom, sendmsg and recvmsg on sockets at the system call, plus SSL_write and SSL_read by symbol, and resends through sendto at the program's next system call.
 
 ![Wire with a protobuf packet decoded through its recovered schema](docs/media/wire.png)
 
