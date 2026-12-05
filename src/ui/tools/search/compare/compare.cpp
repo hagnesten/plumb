@@ -43,6 +43,9 @@ void ui::app::close_compare ( ) {
 	}
 
 	diff_rows.clear ( );
+	diff_lines.clear ( );
+	diff_pick = -1;
+	diff_built = -1;
 
 	for ( int32_t& count : diff_counts )
 		count = 0;
@@ -89,243 +92,82 @@ bool ui::app::compare_with ( const wchar_t* path ) {
 
 	}
 
+	analysis::program_shape here_shape;
+	analysis::program_shape there_shape;
+	analysis::program_match matched;
+
+	analysis::describe_program ( *db, here_shape );
+	analysis::describe_program ( *other_db, there_shape );
+	analysis::match_programs ( *db, here_shape, *other_db, there_shape, matched );
+
 	int32_t here_count = db->functions.count ( );
 	int32_t there_count = other_db->functions.count ( );
-	base::list < uint64_t > here_keys;
-	base::list < uint64_t > there_keys;
-	base::list < int32_t > here_match;
-	base::list < int32_t > there_match;
-	base::list < uint8_t > here_state;
-	wchar_t name [ 400 ];
-	wchar_t other [ 400 ];
-
-	here_keys.fill ( static_cast < size_t > ( here_count ), 0 );
-	there_keys.fill ( static_cast < size_t > ( there_count ), 0 );
-	here_match.fill ( static_cast < size_t > ( here_count ), -1 );
-	there_match.fill ( static_cast < size_t > ( there_count ), -1 );
-	here_state.fill ( static_cast < size_t > ( here_count ), 0 );
-
-	for ( int32_t i = 0; i < here_count; i++ )
-		analysis::function_key ( *db, i, here_keys [ static_cast < size_t > ( i ) ], false );
-
-	for ( int32_t j = 0; j < there_count; j++ )
-		analysis::function_key ( *other_db, j, there_keys [ static_cast < size_t > ( j ) ], false );
-
-	auto pair = [ & ] ( int32_t i, int32_t j ) {
-
-		here_match [ static_cast < size_t > ( i ) ] = j;
-		there_match [ static_cast < size_t > ( j ) ] = i;
-		here_state [ static_cast < size_t > ( i ) ] = here_keys [ static_cast < size_t > ( i ) ] && here_keys [ static_cast < size_t > ( i ) ] == there_keys [ static_cast < size_t > ( j ) ] ? 0 : 1;
-
-	};
-
-	auto sorted_keys = [ & ] ( const base::list < uint64_t >& keys, base::list < keyed_index >& out ) {
-
-		for ( int32_t i = 0; i < keys.count ( ); i++ ) {
-
-			if ( keys [ static_cast < size_t > ( i ) ] )
-				out.push ( keyed_index { keys [ static_cast < size_t > ( i ) ], i } );
-
-		}
-
-		base::sort ( out.data ( ), out.count ( ), [ ] ( const keyed_index& a, const keyed_index& b ) { return a.key < b.key; } );
-
-	};
-
-	base::list < keyed_index > here_sorted;
-	base::list < keyed_index > there_sorted;
-
-	sorted_keys ( here_keys, here_sorted );
-	sorted_keys ( there_keys, there_sorted );
-
-	int32_t a = 0;
-	int32_t b = 0;
-
-	while ( a < here_sorted.count ( ) && b < there_sorted.count ( ) ) {
-
-		uint64_t left = here_sorted [ static_cast < size_t > ( a ) ].key;
-		uint64_t right = there_sorted [ static_cast < size_t > ( b ) ].key;
-
-		if ( left < right ) {
-
-			a++;
-
-			continue;
-
-		}
-
-		if ( right < left ) {
-
-			b++;
-
-			continue;
-
-		}
-
-		int32_t a_end = a;
-		int32_t b_end = b;
-
-		while ( a_end < here_sorted.count ( ) && here_sorted [ static_cast < size_t > ( a_end ) ].key == left )
-			a_end++;
-
-		while ( b_end < there_sorted.count ( ) && there_sorted [ static_cast < size_t > ( b_end ) ].key == left )
-			b_end++;
-
-		if ( a_end - a == 1 && b_end - b == 1 )
-			pair ( here_sorted [ static_cast < size_t > ( a ) ].index, there_sorted [ static_cast < size_t > ( b ) ].index );
-
-		a = a_end;
-		b = b_end;
-
-	}
-
-	base::list < base::text > there_names;
-	base::list < int32_t > there_by_name;
-
-	there_names.resize ( static_cast < size_t > ( there_count ) );
-
-	for ( int32_t j = 0; j < there_count; j++ ) {
-
-		if ( other_db->functions [ static_cast < size_t > ( j ) ].name < 0 )
-			continue;
-
-		other_name ( j, other, 400 );
-		there_names [ static_cast < size_t > ( j ) ].set ( other );
-		there_by_name.push ( j );
-
-	}
-
-	base::sort ( there_by_name.data ( ), there_by_name.count ( ), [ & ] ( int32_t x, int32_t y ) { return base::compare_folded ( there_names [ static_cast < size_t > ( x ) ].get ( ), there_names [ static_cast < size_t > ( y ) ].get ( ) ) < 0; } );
-
-	for ( int32_t i = 0; i < here_count; i++ ) {
-
-		if ( here_match [ static_cast < size_t > ( i ) ] >= 0 || !meaningful_name ( i, name, 400 ) )
-			continue;
-
-		int32_t low = 0;
-		int32_t high = there_by_name.count ( ) - 1;
-
-		while ( low <= high ) {
-
-			int32_t middle = ( low + high ) / 2;
-			int32_t j = there_by_name [ static_cast < size_t > ( middle ) ];
-			int32_t order = base::compare_folded ( there_names [ static_cast < size_t > ( j ) ].get ( ), name );
-
-			if ( !order ) {
-
-				if ( there_match [ static_cast < size_t > ( j ) ] < 0 )
-					pair ( i, j );
-
-				break;
-
-			}
-
-			if ( order < 0 )
-				low = middle + 1;
-			else
-				high = middle - 1;
-
-		}
-
-	}
-
-	int32_t last_here = -1;
-	int32_t last_there = -1;
-
-	for ( int32_t i = 0; i <= here_count; i++ ) {
-
-		int32_t j = i < here_count ? here_match [ static_cast < size_t > ( i ) ] : there_count;
-
-		if ( j < 0 || j <= last_there )
-			continue;
-
-		base::list < int32_t > gap_here;
-		base::list < int32_t > gap_there;
-
-		for ( int32_t h = last_here + 1; h < i; h++ ) {
-
-			if ( here_match [ static_cast < size_t > ( h ) ] < 0 )
-				gap_here.push ( h );
-
-		}
-
-		for ( int32_t t = last_there + 1; t < j; t++ ) {
-
-			if ( there_match [ static_cast < size_t > ( t ) ] < 0 )
-				gap_there.push ( t );
-
-		}
-
-		if ( !gap_here.empty ( ) && gap_here.count ( ) == gap_there.count ( ) ) {
-
-			for ( int32_t k = 0; k < gap_here.count ( ); k++ )
-				pair ( gap_here [ static_cast < size_t > ( k ) ], gap_there [ static_cast < size_t > ( k ) ] );
-
-		}
-
-		last_here = i;
-		last_there = j;
-
-	}
 
 	diff_rows.clear ( );
 
 	for ( int32_t& count : diff_counts )
 		count = 0;
 
-	for ( int32_t state = 1; state <= 4; state++ ) {
+	for ( int32_t i = 0; i < here_count; i++ ) {
 
-		uint8_t wanted = static_cast < uint8_t > ( state % 4 );
+		int32_t j = matched.here_match [ static_cast < size_t > ( i ) ];
 
-		if ( wanted <= 1 ) {
+		if ( j < 0 )
+			continue;
 
-			for ( int32_t i = 0; i < here_count; i++ ) {
+		const analysis::function_shape& left = here_shape.shapes [ static_cast < size_t > ( i ) ];
+		const analysis::function_shape& right = there_shape.shapes [ static_cast < size_t > ( j ) ];
+		diff_row& row = diff_rows.emplace ( );
 
-				if ( here_match [ static_cast < size_t > ( i ) ] < 0 || here_state [ static_cast < size_t > ( i ) ] != wanted )
-					continue;
-
-				diff_row& row = diff_rows.emplace ( );
-
-				row.here = i;
-				row.there = here_match [ static_cast < size_t > ( i ) ];
-				row.state = wanted;
-				diff_counts [ wanted ]++;
-
-			}
-
-		} else if ( wanted == 2 ) {
-
-			for ( int32_t i = 0; i < here_count; i++ ) {
-
-				if ( here_match [ static_cast < size_t > ( i ) ] >= 0 )
-					continue;
-
-				diff_row& row = diff_rows.emplace ( );
-
-				row.here = i;
-				row.state = 2;
-				diff_counts [ 2 ]++;
-
-			}
-
-		} else {
-
-			for ( int32_t j = 0; j < there_count; j++ ) {
-
-				if ( there_match [ static_cast < size_t > ( j ) ] >= 0 )
-					continue;
-
-				diff_row& row = diff_rows.emplace ( );
-
-				row.there = j;
-				row.state = 3;
-				diff_counts [ 3 ]++;
-
-			}
-
-		}
+		row.here = i;
+		row.there = j;
+		row.state = left.exact && left.exact == right.exact ? 0 : 1;
+		row.how = static_cast < uint8_t > ( matched.how [ static_cast < size_t > ( i ) ] );
+		row.score = row.state ? matched.score [ static_cast < size_t > ( i ) ] : 1.0f;
+		diff_counts [ row.state ]++;
 
 	}
+
+	for ( int32_t i = 0; i < here_count; i++ ) {
+
+		if ( matched.here_match [ static_cast < size_t > ( i ) ] >= 0 )
+			continue;
+
+		diff_row& row = diff_rows.emplace ( );
+
+		row.here = i;
+		row.state = 2;
+		diff_counts [ 2 ]++;
+
+	}
+
+	for ( int32_t j = 0; j < there_count; j++ ) {
+
+		if ( matched.there_match [ static_cast < size_t > ( j ) ] >= 0 )
+			continue;
+
+		diff_row& row = diff_rows.emplace ( );
+
+		row.there = j;
+		row.state = 3;
+		diff_counts [ 3 ]++;
+
+	}
+
+	base::sort ( diff_rows.data ( ), diff_rows.count ( ), [ ] ( const diff_row& a, const diff_row& b ) {
+
+		int32_t left = a.state == 0 ? 4 : a.state;
+		int32_t right = b.state == 0 ? 4 : b.state;
+
+		if ( left != right )
+			return left < right;
+
+		if ( a.state == 1 && a.score != b.score )
+			return a.score < b.score;
+
+		return a.state == 3 ? a.there < b.there : a.here < b.here;
+
+	} );
 
 	browsing = panel::COMPARE;
 	browser_open = true;

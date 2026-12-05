@@ -16,6 +16,7 @@ SOURCES = \
 	src/analysis/calls/calls.cpp \
 	src/analysis/diff/features/features.cpp \
 	src/analysis/diff/match/match.cpp \
+	src/analysis/diff/lines/lines.cpp \
 	src/analysis/diff/tests/tests.cpp \
 	src/analysis/interrupts/interrupts.cpp \
 	src/analysis/real/pointers/pointers.cpp \
@@ -616,6 +617,7 @@ SOURCES = \
 	src/ui/tools/search/query/query.cpp \
 	src/ui/views/gauge/gauge.cpp \
 	src/ui/views/process/process.cpp \
+	src/ui/views/diff/diff.cpp \
 	src/ui/views/debugger/debugger.cpp \
 	src/ui/views/calls/calls.cpp \
 	src/ui/views/disassembly/disassembly.cpp \

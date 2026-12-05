@@ -2,6 +2,7 @@
 
 #include "analysis/diff/tests/tests.h"
 #include "analysis/diff/match/match.h"
+#include "analysis/diff/lines/lines.h"
 #include "base/strings/strings.h"
 
 void analysis::diff_verify ( gauge::test_tally& tally, bool ok, const wchar_t* what ) {
@@ -115,6 +116,40 @@ int32_t analysis::diff_self_test ( wchar_t* report, int32_t room ) {
 
 	diff_verify ( tally, shape_similarity ( a, b ) < 0.6, L"different shapes score low" );
 	diff_verify ( tally, base::same_text ( match_how_word ( match_how::CALLS ), L"call graph" ), L"match reasons are named" );
+
+	const wchar_t* moved_a = L"  v3 = fn_140001200(a1, 0x140008000);";
+	const wchar_t* moved_b = L"v3 = fn_140001A40(a1, 0x140009000);";
+
+	diff_verify ( tally, line_hash ( moved_a, base::text_length ( moved_a ) ) == line_hash ( moved_b, base::text_length ( moved_b ) ), L"moved addresses hash alike" );
+	diff_verify ( tally, line_hash ( L"v3 = 1;", 7 ) != line_hash ( L"v3 = 2;", 7 ), L"different constants hash apart" );
+
+	base::list < uint64_t > old_lines;
+	base::list < uint64_t > new_lines;
+	base::list < line_pair > rows;
+	const uint64_t old_text [ 7 ] = { 1, 2, 3, 4, 5, 6, 7 };
+	const uint64_t new_text [ 7 ] = { 1, 2, 30, 4, 8, 5, 7 };
+
+	for ( int32_t i = 0; i < 7; i++ ) {
+
+		old_lines.push ( old_text [ i ] );
+		new_lines.push ( new_text [ i ] );
+
+	}
+
+	align_lines ( old_lines, new_lines, rows );
+
+	line_counts counts = count_changes ( rows );
+
+	diff_verify ( tally, counts.same == 5 && counts.changed == 1 && counts.removed == 1 && counts.added == 1 && rows.count ( ) == 8 && rows [ 4 ].kind == line_change::ADDED && rows [ 6 ].kind == line_change::REMOVED, L"aligned lines keep common rows" );
+	diff_verify ( tally, rows [ 2 ].kind == line_change::CHANGED && rows [ 2 ].left == 2 && rows [ 2 ].right == 2, L"a replaced line pairs side by side" );
+
+	new_lines.clear ( );
+	new_lines.push ( 1 );
+	new_lines.push ( 7 );
+	align_lines ( old_lines, new_lines, rows );
+	counts = count_changes ( rows );
+
+	diff_verify ( tally, counts.same == 2 && counts.removed == 5 && rows [ 1 ].kind == line_change::REMOVED && rows [ 6 ].left == 6, L"deleted lines stay on the left" );
 
 	base::writer line;
 

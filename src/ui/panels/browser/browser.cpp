@@ -481,7 +481,9 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 
 							const diff_row& item = diff_rows [ static_cast < size_t > ( value ) ];
 
-							if ( item.here >= 0 )
+							if ( item.here >= 0 && item.there >= 0 && other_db )
+								open_diff ( value );
+							else if ( item.here >= 0 )
 								go ( db->functions [ static_cast < size_t > ( item.here ) ].start, true );
 							else if ( other_db ) {
 
@@ -907,8 +909,17 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 						size_text.add ( L"0x" ).hex ( item.here >= 0 ? here_size : there_size );
 
 					c.text ( states [ item.state ], render::font::TINY, math::vec2 ( row.x + 8.0f, cy ), ink ( state_tones [ item.state ] ) );
-					c.text ( name, render::font::MONO_SMALL, math::vec2 ( row.x + 70.0f, cy ), item.here >= 0 ? ink ( tone::INK ) : ink ( tone::INK_SOFT ), render::align::LEFT, row.w - 140.0f );
+					c.text ( name, render::font::MONO_SMALL, math::vec2 ( row.x + 70.0f, cy ), item.here >= 0 ? ink ( tone::INK ) : ink ( tone::INK_SOFT ), render::align::LEFT, row.w - ( item.state == 1 ? 186.0f : 140.0f ) );
 					c.text ( size_text.text ( ), render::font::MONO_SMALL, math::vec2 ( row.right ( ) - 8.0f, cy ), ink ( tone::INK_FAINT ), render::align::RIGHT );
+
+					if ( item.state == 1 ) {
+
+						base::writer percent;
+
+						percent.fixed ( item.score * 100.0, 0 ).add ( L"%" );
+						c.text ( percent.text ( ), render::font::MONO_SMALL, math::vec2 ( row.right ( ) - 72.0f, cy ), ink ( tone::INK_SOFT ), render::align::RIGHT );
+
+					}
 
 					break;
 

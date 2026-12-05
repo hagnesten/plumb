@@ -1102,6 +1102,9 @@
     <Filter Include="src\analysis\diff\match">
       <UniqueIdentifier>{EBCE35C7-C84C-48AF-B0CD-2A6A722E7BD9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\analysis\diff\lines">
+      <UniqueIdentifier>{0E5A7C31-92B4-4D6F-8C1A-57F3E2B9D046}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\analysis\diff\tests">
       <UniqueIdentifier>{4D7F2A91-6C3E-4B58-9E1D-72A0C5F83B16}</UniqueIdentifier>
     </Filter>
@@ -2317,6 +2320,9 @@
     <Filter Include="src\ui\views\process">
       <UniqueIdentifier>{530DD351-8EB3-48D2-8DA1-36620CD5E234}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\views\diff">
+      <UniqueIdentifier>{6B1D2E94-3F07-4C58-9A1E-D2C47B86F310}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\views\gauge">
       <UniqueIdentifier>{F4362F1E-D6F4-48A5-BA52-DB5EB2DFD6BC}</UniqueIdentifier>
     </Filter>
@@ -3308,6 +3314,9 @@
     </ClCompile>
     <ClCompile Include="src\analysis\diff\match\match.cpp">
       <Filter>src\analysis\diff\match</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\diff\lines\lines.cpp">
+      <Filter>src\analysis\diff\lines</Filter>
     </ClCompile>
     <ClCompile Include="src\analysis\diff\tests\tests.cpp">
       <Filter>src\analysis\diff\tests</Filter>
@@ -4304,6 +4313,9 @@
     </ClCompile>
     <ClCompile Include="src\ui\views\process\process.cpp">
       <Filter>src\ui\views\process</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\diff\diff.cpp">
+      <Filter>src\ui\views\diff</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\views\debugger\debugger.cpp">
       <Filter>src\ui\views\debugger</Filter>
@@ -5341,6 +5353,9 @@
     </ClInclude>
     <ClInclude Include="src\analysis\diff\match\match.h">
       <Filter>src\analysis\diff\match</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\diff\lines\lines.h">
+      <Filter>src\analysis\diff\lines</Filter>
     </ClInclude>
     <ClInclude Include="src\analysis\diff\tests\tests.h">
       <Filter>src\analysis\diff\tests</Filter>
@@ -6382,6 +6397,9 @@
     </ClInclude>
     <ClInclude Include="src\ui\views\process\process.h">
       <Filter>src\ui\views\process</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\diff\diff.h">
+      <Filter>src\ui\views\diff</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\views\debugger\debugger.h">
       <Filter>src\ui\views\debugger</Filter>

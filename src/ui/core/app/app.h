@@ -30,6 +30,7 @@
 #include "inspect/report/report.h"
 #include "decompiler/interproc/store/store.h"
 #include "decompiler/interproc/hints/hints.h"
+#include "analysis/diff/lines/lines.h"
 #include "inspect/rules/rules.h"
 #include "loader/pe_resources/pe_resources.h"
 #include "base/text/text.h"
@@ -95,6 +96,7 @@ namespace ui {
 		GAUGE,
 		PROCESS,
 		DEBUGGER,
+		DIFF,
 		COUNT,
 
 	};
@@ -276,6 +278,7 @@ namespace ui {
 		VIEW_GAUGE,
 		VIEW_PROCESS,
 		VIEW_DEBUGGER,
+		VIEW_DIFF,
 		COUNT,
 
 	};
@@ -581,6 +584,8 @@ namespace ui {
 		int32_t here = -1;
 		int32_t there = -1;
 		uint8_t state = 0;
+		uint8_t how = 0;
+		float score = 0.0f;
 
 	};
 
@@ -957,6 +962,8 @@ namespace ui {
 		bool run_query ( const wchar_t* text );
 
 		bool compare_with ( const wchar_t* path );
+
+		void open_diff ( int32_t row );
 
 		void close_compare ( );
 
@@ -1383,6 +1390,14 @@ namespace ui {
 		analysis::database* other_db = nullptr;
 		base::list < diff_row > diff_rows;
 		int32_t diff_counts [ 4 ] = { };
+		int32_t diff_pick = -1;
+		int32_t diff_built = -1;
+		uint32_t diff_revision = 0;
+		decompiler::result diff_left;
+		decompiler::result diff_right;
+		base::list < analysis::line_pair > diff_lines;
+		analysis::line_counts diff_line_counts;
+		scroller diff_scroll;
 		base::text library_path;
 		uint32_t notes_seen = 0;
 		base::list < user_name > number_forms;
@@ -1756,6 +1771,12 @@ namespace ui {
 		const wchar_t* register_label ( int32_t slot ) const;
 
 		void draw_process ( math::rect area );
+
+		void draw_diff ( math::rect area );
+
+		void build_diff ( );
+
+		void draw_diff_side ( math::rect area, const decompiler::result& code, int32_t line, render::color tint );
 
 		void process_refresh ( bool force );
 

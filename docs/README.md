@@ -7,6 +7,7 @@
 - [Fitting](tools/fitting.md): building and editing structures over live memory.
 - [Process](tools/process.md): processes, threads, modules, memory, handles, heaps and environment.
 - [Debugger](tools/debugger.md): breakpoints, stepping, registers, call stacks, exceptions and tracing.
+- [Compare and Diff](tools/diff.md): pairing functions across two builds and reading changes side by side.
 - [Type libraries](decompiler/type-libraries.md): where the decompiler's API prototypes and structures come from.
 
 ## Scripting
