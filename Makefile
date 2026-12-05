@@ -413,6 +413,11 @@ SOURCES = \
 	src/decompiler/lift/ppc/machine/ppc_machine.cpp \
 	src/decompiler/lift/ppc/lifter/ppc_lifter.cpp \
 	src/decompiler/lift/ppc/vectors/ppc_vectors.cpp \
+	src/decompiler/lift/arm32/tests/arm32_tests.cpp \
+	src/decompiler/lift/arm32/effects/arm32_effects.cpp \
+	src/decompiler/lift/arm32/callees/arm32_callees.cpp \
+	src/decompiler/lift/arm32/machine/arm32_machine.cpp \
+	src/decompiler/lift/arm32/lifter/arm32_lifter.cpp \
 	src/decompiler/lift/x86_16/services/real16_services.cpp \
 	src/decompiler/lift/x86_16/machine/real16_machine.cpp \
 	src/decompiler/lift/x86_16/lifter/real16_lifter.cpp \

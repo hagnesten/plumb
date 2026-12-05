@@ -17,7 +17,7 @@ const wchar_t* const decompiler::intrinsics [ ] = {
 	L"_mm_xor_ps", L"_mm_xor_pd", L"_mm_xor_si128", L"_mm_and_ps", L"_mm_and_pd", L"_mm_or_ps", L"_mm_or_pd",
 	L"__clz", L"__cls", L"__rbit", L"_byteswap_ulong", L"_byteswap_uint64", L"__rev16", L"__rev32", L"abs", L"llabs", L"fabs", L"fabsf",
 	L"floor", L"floorf", L"ceil", L"ceilf", L"trunc", L"truncf", L"round", L"roundf", L"rint", L"rintf", L"nearbyint", L"nearbyintf",
-	L"_ReadStatusReg", L"_WriteStatusReg", L"__brk", L"__ldxr", L"__ldaxr", L"__stxr", L"__stlxr"
+	L"_ReadStatusReg", L"_WriteStatusReg", L"__brk", L"__ldxr", L"__ldaxr", L"__stxr", L"__stlxr", L"__ldrex", L"__strex", L"__ldrexd", L"__strexd"
 };
 
 const wchar_t* const decompiler::compare_names [ 32 ] = {

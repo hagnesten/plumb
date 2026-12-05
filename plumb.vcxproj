@@ -565,6 +565,11 @@
     <ClCompile Include="src\decompiler\lift\ppc\machine\ppc_machine.cpp" />
     <ClCompile Include="src\decompiler\lift\ppc\lifter\ppc_lifter.cpp" />
     <ClCompile Include="src\decompiler\lift\ppc\vectors\ppc_vectors.cpp" />
+    <ClCompile Include="src\decompiler\lift\arm32\tests\arm32_tests.cpp" />
+    <ClCompile Include="src\decompiler\lift\arm32\effects\arm32_effects.cpp" />
+    <ClCompile Include="src\decompiler\lift\arm32\callees\arm32_callees.cpp" />
+    <ClCompile Include="src\decompiler\lift\arm32\machine\arm32_machine.cpp" />
+    <ClCompile Include="src\decompiler\lift\arm32\lifter\arm32_lifter.cpp" />
     <ClCompile Include="src\decompiler\lift\x86_16\services\real16_services.cpp" />
     <ClCompile Include="src\decompiler\lift\x86_16\machine\real16_machine.cpp" />
     <ClCompile Include="src\decompiler\lift\x86_16\lifter\real16_lifter.cpp" />
@@ -1444,6 +1449,11 @@
     <ClInclude Include="src\decompiler\lift\ppc\machine\ppc_machine.h" />
     <ClInclude Include="src\decompiler\lift\ppc\lifter\ppc_lifter.h" />
     <ClInclude Include="src\decompiler\lift\ppc\vectors\ppc_vectors.h" />
+    <ClInclude Include="src\decompiler\lift\arm32\tests\arm32_tests.h" />
+    <ClInclude Include="src\decompiler\lift\arm32\effects\arm32_effects.h" />
+    <ClInclude Include="src\decompiler\lift\arm32\callees\arm32_callees.h" />
+    <ClInclude Include="src\decompiler\lift\arm32\machine\arm32_machine.h" />
+    <ClInclude Include="src\decompiler\lift\arm32\lifter\arm32_lifter.h" />
     <ClInclude Include="src\decompiler\lift\x86_16\services\real16_services.h" />
     <ClInclude Include="src\decompiler\lift\x86_16\machine\real16_machine.h" />
     <ClInclude Include="src\decompiler\lift\x86_16\lifter\real16_lifter.h" />

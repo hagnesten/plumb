@@ -25,6 +25,7 @@
 #include "analysis/tests/tests.h"
 #include "loader/dos/tests/tests.h"
 #include "decompiler/lift/x86_16/tests/real16_tests.h"
+#include "decompiler/lift/arm32/tests/arm32_tests.h"
 #include "loader/dos/netest/netest.h"
 #include "loader/dos/letest/letest.h"
 #include "loader/minidump/tests/tests.h"
@@ -254,6 +255,13 @@ bool host::self_test_mode ( ) {
 	out.push ( '\n' );
 	report [ 0 ] = 0;
 	failed += decompiler::real16_self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += decompiler::arm32_self_test ( report.data ( ), report.count ( ) );
 
 	for ( int32_t i = 0; report [ i ]; i++ )
 		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );

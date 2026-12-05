@@ -369,6 +369,26 @@ int32_t decompiler::builder::stack_var ( int64_t offset, uint8_t size ) {
 
 	}
 
+	if ( arm32 ) {
+
+		variable& item = vars.emplace ( );
+
+		item.kind = var_kind::STACK;
+		item.offset = offset;
+		item.size = size;
+
+		if ( offset >= 0 && ( offset & 3 ) == 0 ) {
+
+			item.kind = var_kind::PARAMETER;
+			item.position = static_cast < int32_t > ( offset / 4 ) + 4;
+			params = base::max ( params, item.position + 1 );
+
+		}
+
+		return vars.count ( ) - 1;
+
+	}
+
 	if ( arm64 ) {
 
 		variable& item = vars.emplace ( );

@@ -1702,6 +1702,24 @@
     <Filter Include="src\decompiler\lift\ppc\machine">
       <UniqueIdentifier>{79313F02-8F5D-4DDD-8E0F-568521932777}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\decompiler\lift\arm32">
+      <UniqueIdentifier>{C96FDD9F-7DF9-459C-A129-E578532727B5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\arm32\effects">
+      <UniqueIdentifier>{C7EFBD99-0310-4AB5-974E-E60BC3767618}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\arm32\callees">
+      <UniqueIdentifier>{BF88AD0D-EEEF-41A3-AF20-DFBE54773CE0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\arm32\machine">
+      <UniqueIdentifier>{FF29BCB5-576A-4AE3-B1DD-3C0BB5DBFC3C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\arm32\lifter">
+      <UniqueIdentifier>{6B4F7F3B-D1F8-4EF0-A1EB-39FDA8E6BB6D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\arm32\tests">
+      <UniqueIdentifier>{C7F68503-95BD-40B7-8599-3D1EB7BC6A51}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler\lift\ppc\lifter">
       <UniqueIdentifier>{18BB2155-B51E-442B-852C-7366808BB8EA}</UniqueIdentifier>
     </Filter>
@@ -4338,6 +4356,21 @@
     <ClCompile Include="src\decompiler\lift\ppc\vectors\ppc_vectors.cpp">
       <Filter>src\decompiler\lift\ppc\vectors</Filter>
     </ClCompile>
+    <ClCompile Include="src\decompiler\lift\arm32\tests\arm32_tests.cpp">
+      <Filter>src\decompiler\lift\arm32\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\arm32\effects\arm32_effects.cpp">
+      <Filter>src\decompiler\lift\arm32\effects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\arm32\callees\arm32_callees.cpp">
+      <Filter>src\decompiler\lift\arm32\callees</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\arm32\machine\arm32_machine.cpp">
+      <Filter>src\decompiler\lift\arm32\machine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\arm32\lifter\arm32_lifter.cpp">
+      <Filter>src\decompiler\lift\arm32\lifter</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\lift\arm64\neon\arm64_neon.cpp">
       <Filter>src\decompiler\lift\arm64\neon</Filter>
     </ClCompile>
@@ -6760,6 +6793,21 @@
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\ppc\vectors\ppc_vectors.h">
       <Filter>src\decompiler\lift\ppc\vectors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\arm32\tests\arm32_tests.h">
+      <Filter>src\decompiler\lift\arm32\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\arm32\effects\arm32_effects.h">
+      <Filter>src\decompiler\lift\arm32\effects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\arm32\callees\arm32_callees.h">
+      <Filter>src\decompiler\lift\arm32\callees</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\arm32\machine\arm32_machine.h">
+      <Filter>src\decompiler\lift\arm32\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\arm32\lifter\arm32_lifter.h">
+      <Filter>src\decompiler\lift\arm32\lifter</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\arm64\neon\arm64_neon.h">
       <Filter>src\decompiler\lift\arm64\neon</Filter>

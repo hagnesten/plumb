@@ -648,6 +648,20 @@ bool decompiler::emit ( builder& b ) {
 
 				note.add ( which == 0 ? L"es" : ( which == 1 ? L"cs" : ( which == 2 ? L"ss" : ( which == 3 ? L"ds" : ( which == 4 ? L"fs" : L"gs" ) ) ) ) );
 
+			} else if ( b.arm32 ) {
+
+				if ( b.vector_family ( item.family ) ) {
+
+					if ( item.size == 8 )
+						note.add ( L"d" ).number ( ( item.family - 32 ) / 2 );
+					else
+						note.add ( L"s" ).number ( item.family - 32 );
+
+				} else if ( item.family == 14 )
+					note.add ( L"lr" );
+				else
+					note.add ( L"r" ).number ( item.family );
+
 			} else if ( b.ppc ) {
 
 				if ( b.vector_family ( item.family ) )
@@ -721,6 +735,8 @@ bool decompiler::emit ( builder& b ) {
 				note.add ( L" // [bp" ).add ( item.offset + 2 < 0 ? L"-" : L"+" ).hex ( static_cast < uint64_t > ( item.offset + 2 < 0 ? -( item.offset + 2 ) : item.offset + 2 ) ).add ( L"h]" );
 			else if ( b.ppc )
 				note.add ( L" // [r1+" ).hex ( static_cast < uint64_t > ( from_rsp < 0 ? 0 : from_rsp ) ).add ( L"h]" );
+			else if ( b.arm32 )
+				note.add ( L" // [sp+" ).hex ( static_cast < uint64_t > ( from_rsp < 0 ? 0 : from_rsp ) ).add ( L"h]" );
 			else if ( b.arm64 ) {
 
 				int64_t from_frame = b.has_frame ? item.offset - b.frame_at : item.offset;

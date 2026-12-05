@@ -831,7 +831,11 @@ void decompiler::ppc_machine::opaque ( const ppc::instruction& ins, uint64_t def
 
 	ppc::format_text ( ins, text, 200, k.names ? ppc_printer_name : nullptr, k.names );
 	k.asm_text.push ( base::text ( text ) );
-	emit ( stmt::ASM, k.asm_text.count ( ) - 1, -1, ins.address );
+
+	int32_t made = emit ( stmt::ASM, k.asm_text.count ( ) - 1, -1, ins.address );
+
+	if ( !def )
+		k.statements [ static_cast < size_t > ( made ) ].target = 1;
 
 	for ( int32_t slot = 0; slot < machine_slots; slot++ ) {
 

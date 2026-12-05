@@ -511,7 +511,7 @@ void decompiler::builder::split_webs ( ) {
 
 	for ( const statement& line : statements ) {
 
-		if ( line.kind == stmt::ASM )
+		if ( line.kind == stmt::ASM && !line.target )
 			return;
 
 	}
