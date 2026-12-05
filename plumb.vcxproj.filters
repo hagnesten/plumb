@@ -2116,6 +2116,9 @@
     <Filter Include="src\cpus\switches">
       <UniqueIdentifier>{0B4A87EA-BF18-4E4F-BA5E-B2B75E6819A8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\cpus\m68k\assembly">
+      <UniqueIdentifier>{46DDFE0E-169C-4C88-AF69-B09F3B299FFD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\isa\search">
       <UniqueIdentifier>{F64457AB-E177-473D-A6E8-A684B6C48814}</UniqueIdentifier>
     </Filter>
@@ -4833,6 +4836,9 @@
     <ClCompile Include="src\cpus\switches\switches.cpp">
       <Filter>src\cpus\switches</Filter>
     </ClCompile>
+    <ClCompile Include="src\cpus\m68k\assembly\assembly.cpp">
+      <Filter>src\cpus\m68k\assembly</Filter>
+    </ClCompile>
     <ClCompile Include="src\isa\search\search.cpp">
       <Filter>src\isa\search</Filter>
     </ClCompile>
@@ -7261,6 +7267,9 @@
     </ClInclude>
     <ClInclude Include="src\cpus\switches\switches.h">
       <Filter>src\cpus\switches</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\m68k\assembly\assembly.h">
+      <Filter>src\cpus\m68k\assembly</Filter>
     </ClInclude>
     <ClInclude Include="src\isa\search\search.h">
       <Filter>src\isa\search</Filter>

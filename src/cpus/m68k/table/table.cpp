@@ -1,5 +1,6 @@
 #include "cpus/m68k/table/table.h"
 #include "cpus/m68k/hooks/hooks.h"
+#include "cpus/m68k/assembly/assembly.h"
 
 const isa::entry cpus::m68k::entries [ ] = {
 	{ "0000000000111100", "ori.b", "`Ib, ccr", isa::flow::NONE, isa::HOOKED },
@@ -287,6 +288,7 @@ const isa::description cpus::m68k::m68000 = {
 	.track = track,
 	.opens = opens,
 	.clobbered = 0x303,
+	.special = special_assemble,
 };
 
 const isa::description cpus::m68k::m68010 = {
@@ -308,6 +310,7 @@ const isa::description cpus::m68k::m68010 = {
 	.track = track,
 	.opens = opens,
 	.clobbered = 0x303,
+	.special = special_assemble,
 };
 
 const isa::description cpus::m68k::m68020 = {
@@ -329,6 +332,7 @@ const isa::description cpus::m68k::m68020 = {
 	.track = track,
 	.opens = opens,
 	.clobbered = 0x303,
+	.special = special_assemble,
 };
 
 const isa::description cpus::m68k::m68030 = {
@@ -350,6 +354,7 @@ const isa::description cpus::m68k::m68030 = {
 	.track = track,
 	.opens = opens,
 	.clobbered = 0x303,
+	.special = special_assemble,
 };
 
 const isa::description cpus::m68k::m68040 = {
@@ -371,6 +376,7 @@ const isa::description cpus::m68k::m68040 = {
 	.track = track,
 	.opens = opens,
 	.clobbered = 0x303,
+	.special = special_assemble,
 };
 
 const isa::description cpus::m68k::coldfire_a = {
@@ -392,6 +398,7 @@ const isa::description cpus::m68k::coldfire_a = {
 	.track = track,
 	.opens = opens,
 	.clobbered = 0x303,
+	.special = special_assemble,
 };
 
 const isa::description cpus::m68k::coldfire_b = {
@@ -413,6 +420,7 @@ const isa::description cpus::m68k::coldfire_b = {
 	.track = track,
 	.opens = opens,
 	.clobbered = 0x303,
+	.special = special_assemble,
 };
 
 const isa::description cpus::m68k::coldfire_c = {
@@ -434,4 +442,5 @@ const isa::description cpus::m68k::coldfire_c = {
 	.track = track,
 	.opens = opens,
 	.clobbered = 0x303,
+	.special = special_assemble,
 };

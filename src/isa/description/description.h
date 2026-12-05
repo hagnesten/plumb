@@ -69,6 +69,10 @@ namespace isa {
 
 	typedef uint8_t ( *state_hook ) ( const description& cpu, const instruction& ins, uint8_t state );
 
+	struct assembled;
+
+	typedef bool ( *assemble_hook ) ( const description& cpu, const char* text, uint64_t address, assembled& out );
+
 	constexpr int32_t entry_units = 4;
 
 	constexpr int32_t entry_fields = 8;
@@ -125,6 +129,7 @@ namespace isa {
 		bool assembles = true;
 		bool algebraic = false;
 		uint32_t fill = 0;
+		assemble_hook special = nullptr;
 
 	};
 

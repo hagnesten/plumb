@@ -830,6 +830,15 @@ bool isa::assemble ( const description& cpu, const char* text, uint64_t address,
 	if ( !text || !cpu.assembles || !prepare ( cpu ) || cpu.normalize )
 		return false;
 
+	if ( cpu.special ) {
+
+		if ( cpu.special ( cpu, text, address, out ) && numbers_agree ( cpu, text, address, out ) )
+			return true;
+
+		out = assembled ( );
+
+	}
+
 	for ( int32_t row = 0; row < cpu.count; row++ ) {
 
 		if ( assemble_entry ( cpu, row, text, address, out ) && numbers_agree ( cpu, text, address, out ) )
