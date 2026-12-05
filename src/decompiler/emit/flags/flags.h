@@ -422,5 +422,7 @@ namespace decompiler {
 	extern bool split_fall_first;
 	extern bool plain_register_args;
 	extern bool ex_suffixes;
+	extern bool tail_falls_first;
+	extern bool kept_pointee_const;
 
 }

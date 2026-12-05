@@ -347,3 +347,7 @@ bool decompiler::split_fall_first = true;
 bool decompiler::plain_register_args = true;
 
 bool decompiler::ex_suffixes = true;
+
+bool decompiler::tail_falls_first = true;
+
+bool decompiler::kept_pointee_const = true;

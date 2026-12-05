@@ -225,6 +225,8 @@ namespace decompiler {
 
 		bool typed_value ( int32_t e ) const;
 
+		bool void_pointer_var ( int32_t v ) const;
+
 		void pointer_cast ( int32_t v, bool twice = false );
 
 		int32_t char_var ( int32_t e ) const;

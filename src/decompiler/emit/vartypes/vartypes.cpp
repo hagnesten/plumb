@@ -795,6 +795,16 @@ bool decompiler::emitter::typed_value ( int32_t e ) const {
 	return node.kind == op::ADD && node.b >= 0 && b.exprs [ static_cast < size_t > ( node.b ) ].kind == op::CONST && pointer_step ( node.a ) > 0 && b.exprs [ static_cast < size_t > ( node.b ) ].value % pointer_step ( node.a ) == 0;
 
 }
+bool decompiler::emitter::void_pointer_var ( int32_t v ) const {
+
+	if ( v < 0 || v >= b.var_types.count ( ) || b.var_types [ static_cast < size_t > ( v ) ].empty ( ) )
+		return false;
+
+	const wchar_t* text = b.var_types [ static_cast < size_t > ( v ) ].get ( );
+
+	return base::same_text ( text, L"const void *" ) || base::same_text ( text, L"void *" );
+
+}
 void decompiler::emitter::pointer_cast ( int32_t v, bool twice ) {
 
 	uint8_t shape = element [ static_cast < size_t > ( v ) ];

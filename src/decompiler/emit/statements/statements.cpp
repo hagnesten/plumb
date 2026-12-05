@@ -681,7 +681,7 @@ void decompiler::emitter::statement_line ( const statement& item ) {
 				out.put ( unsigned_target ? L"(unsigned __int64)" : L"(__int64)", syntax::TYPE );
 				value ( item.right, 14 );
 
-			} else if ( flow_casts && ( left.kind == op::VAR || left.kind == op::GLOBAL ) && left.size == 8 && pointer_step ( item.left ) == 0 && typed_value ( item.right ) && !( left.bits & FLOATING ) ) {
+			} else if ( flow_casts && ( left.kind == op::VAR || left.kind == op::GLOBAL ) && left.size == 8 && pointer_step ( item.left ) == 0 && typed_value ( item.right ) && !( left.bits & FLOATING ) && !( kept_pointee_const && left.kind == op::VAR && void_pointer_var ( static_cast < int32_t > ( left.value ) ) ) ) {
 
 				bool unsigned_target = left.kind == op::VAR && left.value >= 0 && left.value < b.vars.count ( ) && ( b.vars [ static_cast < size_t > ( left.value ) ].bits & UNSIGNED );
 
