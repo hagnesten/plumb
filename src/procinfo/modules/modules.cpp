@@ -58,6 +58,52 @@ bool procinfo::file_version ( const wchar_t* path, module_row& row ) {
 
 }
 
+bool procinfo::file_icon ( const wchar_t* path, int32_t edge, loader::picture& out ) {
+
+	HANDLE file = CreateFileW ( path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr );
+
+	if ( file == INVALID_HANDLE_VALUE )
+		return false;
+
+	LARGE_INTEGER size = { };
+	bool found = false;
+
+	GetFileSizeEx ( file, &size );
+
+	HANDLE mapping = size.QuadPart > 0 ? CreateFileMappingW ( file, nullptr, PAGE_READONLY, 0, 0, nullptr ) : nullptr;
+
+	if ( mapping ) {
+
+		const uint8_t* bytes = static_cast < const uint8_t* > ( MapViewOfFile ( mapping, FILE_MAP_READ, 0, 0, 0 ) );
+
+		if ( bytes ) {
+
+			loader::pe_view view;
+			base::list < loader::resource_entry > entries;
+			loader::picture image;
+
+			if ( loader::open_pe ( bytes, static_cast < uint64_t > ( size.QuadPart ), view ) && loader::list_resources ( view, entries ) && loader::best_icon ( view, entries, edge, image ) ) {
+
+				loader::scale_square ( image, edge, out );
+				loader::premultiply ( out );
+				found = true;
+
+			}
+
+			UnmapViewOfFile ( bytes );
+
+		}
+
+		CloseHandle ( mapping );
+
+	}
+
+	CloseHandle ( file );
+
+	return found;
+
+}
+
 int32_t procinfo::list_modules ( uint32_t id, base::list < module_row >& out, bool versions ) {
 
 	out.clear ( );
@@ -103,6 +149,12 @@ int32_t procinfo::list_modules ( uint32_t id, base::list < module_row >& out, bo
 #elif defined ( __linux__ )
 
 bool procinfo::file_version ( const wchar_t* path, module_row& row ) {
+
+	return false;
+
+}
+
+bool procinfo::file_icon ( const wchar_t* path, int32_t edge, loader::picture& out ) {
 
 	return false;
 

@@ -32,7 +32,7 @@ const ui::script_setting ui::script_settings [ ] = {
 
 };
 
-const wchar_t* ui::view_words [ ] = { L"listing", L"graph", L"c", L"hex", L"headers", L"calls", L"memory", L"gauge" };
+const wchar_t* ui::view_words [ ] = { L"listing", L"graph", L"c", L"hex", L"headers", L"calls", L"memory", L"gauge", L"process" };
 
 const wchar_t* ui::state_word ( debugger::status value ) {
 
@@ -839,6 +839,8 @@ bool ui::app::script_control ( script_context& call ) {
 			action = command::VIEW_MEMORY;
 		else if ( kind == view::GAUGE )
 			action = command::VIEW_GAUGE;
+		else if ( kind == view::PROCESS )
+			action = command::VIEW_PROCESS;
 
 		if ( !enabled ( action ) ) {
 

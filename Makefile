@@ -588,6 +588,7 @@ SOURCES = \
 	src/ui/tools/search/library/library.cpp \
 	src/ui/tools/search/query/query.cpp \
 	src/ui/views/gauge/gauge.cpp \
+	src/ui/views/process/process.cpp \
 	src/ui/views/calls/calls.cpp \
 	src/ui/views/disassembly/disassembly.cpp \
 	src/ui/views/graph/graph.cpp \

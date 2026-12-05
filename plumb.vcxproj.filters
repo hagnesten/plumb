@@ -2209,6 +2209,9 @@
     <Filter Include="src\ui\tools\search\query">
       <UniqueIdentifier>{E042622C-0CB5-B561-FAAB-28D411FA7E42}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\views\process">
+      <UniqueIdentifier>{530DD351-8EB3-48D2-8DA1-36620CD5E234}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\views\gauge">
       <UniqueIdentifier>{F4362F1E-D6F4-48A5-BA52-DB5EB2DFD6BC}</UniqueIdentifier>
     </Filter>
@@ -4103,6 +4106,9 @@
     </ClCompile>
     <ClCompile Include="src\ui\tools\search\query\query.cpp">
       <Filter>src\ui\tools\search\query</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\process\process.cpp">
+      <Filter>src\ui\views\process</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\views\gauge\gauge.cpp">
       <Filter>src\ui\views\gauge</Filter>
@@ -6082,6 +6088,9 @@
     </ClInclude>
     <ClInclude Include="src\ui\tools\search\query\query.h">
       <Filter>src\ui\tools\search\query</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\process\process.h">
+      <Filter>src\ui\views\process</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\views\gauge\gauge.h">
       <Filter>src\ui\views\gauge</Filter>

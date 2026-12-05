@@ -26,6 +26,7 @@
 #include "gauge/watch/watch.h"
 #include "gauge/process/process.h"
 #include "fitting/model/model.h"
+#include "procinfo/model/model.h"
 #include "base/text/text.h"
 #include "base/writer/writer.h"
 #include "base/list/list.h"
@@ -87,6 +88,7 @@ namespace ui {
 		CALLS,
 		MEMORY,
 		GAUGE,
+		PROCESS,
 		COUNT,
 
 	};
@@ -266,6 +268,7 @@ namespace ui {
 		LOAD_RAW,
 		LOAD_HEADER,
 		VIEW_GAUGE,
+		VIEW_PROCESS,
 		COUNT,
 
 	};
@@ -1403,6 +1406,27 @@ namespace ui {
 		base::list < uint64_t > memory_history;
 		int32_t memory_cursor = 0;
 		scroller memory_scroll;
+		int32_t proc_tab = 0;
+		uint32_t proc_target = 0;
+		base::list < procinfo::process_row > proc_processes;
+		base::list < procinfo::thread_row > proc_threads;
+		base::list < procinfo::module_row > proc_modules;
+		base::list < procinfo::region_row > proc_regions;
+		base::list < procinfo::handle_row > proc_handles;
+		base::list < procinfo::heap_row > proc_heaps;
+		procinfo::environment_info proc_environment;
+		base::list < int32_t > proc_order;
+		double proc_refreshed = -10.0;
+		int32_t proc_loaded_tab = -1;
+		uint32_t proc_loaded_target = 0;
+		uint32_t proc_filter_revision = ~0u;
+		int32_t proc_pick = -1;
+		scroller proc_scroll;
+		field proc_filter;
+		base::list < base::text > proc_icon_paths;
+		base::list < int32_t > proc_icon_slots;
+		bool proc_thumbs = false;
+		base::text proc_status;
 		fitting::model fit;
 		int32_t fit_class = -1;
 		int32_t fit_anchor = -1;
@@ -1645,6 +1669,22 @@ namespace ui {
 		void memory_go ( uint64_t address, bool remember );
 
 		bool memory_back ( );
+
+		void draw_process ( math::rect area );
+
+		void process_refresh ( bool force );
+
+		void process_filter_rows ( );
+
+		void process_row_cells ( int32_t row, base::writer* cells );
+
+		int32_t process_row_count ( ) const;
+
+		int32_t process_icon ( const wchar_t* path, int32_t& budget );
+
+		uint32_t process_default_target ( );
+
+		void process_location ( uint64_t address, base::writer& out ) const;
 
 		friend bool fit_vtable_name ( void* context, int32_t owner, int32_t node, int32_t entry, wchar_t* out, int32_t room );
 
