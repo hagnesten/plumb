@@ -506,6 +506,7 @@ SOURCES = \
 	src/loader/unreal/detect/detect.cpp \
 	src/loader/unreal/objects/objects.cpp \
 	src/loader/unreal/tests/tests.cpp \
+	src/ui/style/fit/fit.cpp \
 	src/analysis/syscalls/linux/linux.cpp \
 	src/analysis/syscalls/windows/windows.cpp \
 	src/analysis/syscalls/words/words.cpp \

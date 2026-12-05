@@ -2098,6 +2098,9 @@
     <Filter Include="src\analysis\syscalls\words">
       <UniqueIdentifier>{85BAFB38-598A-440A-8D42-A3A4508B3231}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\style\fit">
+      <UniqueIdentifier>{7F269EC7-1A21-488A-8292-9EA054F3F2A8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4614,6 +4617,9 @@
     <ClCompile Include="src\loader\unreal\tests\tests.cpp">
       <Filter>src\loader\unreal\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\style\fit\fit.cpp">
+      <Filter>src\ui\style\fit</Filter>
+    </ClCompile>
     <ClCompile Include="src\analysis\syscalls\linux\linux.cpp">
       <Filter>src\analysis\syscalls\linux</Filter>
     </ClCompile>
@@ -6937,6 +6943,9 @@
     </ClInclude>
     <ClInclude Include="src\loader\unreal\tests\tests.h">
       <Filter>src\loader\unreal\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\style\fit\fit.h">
+      <Filter>src\ui\style\fit</Filter>
     </ClInclude>
     <ClInclude Include="src\analysis\syscalls\linux\linux.h">
       <Filter>src\analysis\syscalls\linux</Filter>

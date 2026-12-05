@@ -648,6 +648,7 @@
     <ClCompile Include="src\loader\unreal\detect\detect.cpp" />
     <ClCompile Include="src\loader\unreal\objects\objects.cpp" />
     <ClCompile Include="src\loader\unreal\tests\tests.cpp" />
+    <ClCompile Include="src\ui\style\fit\fit.cpp" />
     <ClCompile Include="src\analysis\syscalls\linux\linux.cpp" />
     <ClCompile Include="src\analysis\syscalls\windows\windows.cpp" />
     <ClCompile Include="src\analysis\syscalls\words\words.cpp" />
@@ -1493,6 +1494,7 @@
     <ClInclude Include="src\loader\unreal\detect\detect.h" />
     <ClInclude Include="src\loader\unreal\objects\objects.h" />
     <ClInclude Include="src\loader\unreal\tests\tests.h" />
+    <ClInclude Include="src\ui\style\fit\fit.h" />
     <ClInclude Include="src\analysis\syscalls\linux\linux.h" />
     <ClInclude Include="src\analysis\syscalls\windows\windows.h" />
     <ClInclude Include="src\analysis\syscalls\words\words.h" />

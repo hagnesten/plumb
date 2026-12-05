@@ -2,6 +2,7 @@
 #include "ui/core/app/app.h"
 #include "base/strings/strings.h"
 #include "ui/style/icons/icons.h"
+#include "ui/style/fit/fit.h"
 #include "loader/dos/segments/segments.h"
 
 const uint32_t ui::panel_glyphs [ static_cast < int32_t > ( panel::COUNT ) ] = { icons::CODE, icons::IMPORT, icons::EXPORT, icons::FONT, icons::LAYERS, icons::PUZZLE, icons::FORM, icons::LINK, icons::SEARCH, icons::TAG, icons::TILES, icons::INFO };
@@ -569,8 +570,10 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 
 						float address_w = c.measure ( where.text ( ), render::font::MONO_SMALL );
 						float name_room = base::min ( row.w - 136.0f, row.w - 62.0f - address_w - 20.0f );
+						wchar_t fitted [ 200 ];
+						bool middle = fit_name_middle ( c, name, render::font::MONO_SMALL, name_room, fitted, 200 );
 
-						c.text ( name, render::font::MONO_SMALL, math::vec2 ( row.x + 8.0f, cy ), ink ( tag ), render::align::LEFT, name_room );
+						c.text ( middle ? fitted : name, render::font::MONO_SMALL, math::vec2 ( row.x + 8.0f, cy ), ink ( tag ), render::align::LEFT, name_room );
 						c.text ( where.text ( ), render::font::MONO_SMALL, math::vec2 ( row.right ( ) - 62.0f, cy ), ink ( tone::ADDRESS ), render::align::RIGHT );
 						size_text.add ( L"0x" ).hex ( info.end - info.start );
 						c.text ( size_text.text ( ), render::font::MONO_SMALL, math::vec2 ( row.right ( ) - 8.0f, cy ), ink ( tone::INK_FAINT ), render::align::RIGHT );
