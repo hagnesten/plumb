@@ -606,25 +606,45 @@ void ui::app::draw_gauge_controls ( math::rect area ) {
 
 	x += 16.0f;
 
-	gauge_toggle ( make_id ( "gauge_hex" ), x, y, row, L"Hex", gauge_hex, !gauge::is_real ( static_cast < gauge::value_type > ( gauge_type ) ) && !sequence );
-	gauge_toggle ( make_id ( "gauge_aligned" ), x, y, row, L"Aligned", gauge_aligned, !started );
-	gauge_toggle ( make_id ( "gauge_case" ), x, y, row, L"Ignore case", gauge_case, sequence && gauge_type != static_cast < int32_t > ( gauge::value_type::BYTES ) );
-	gauge_toggle ( make_id ( "gauge_writable" ), x, y, row, L"Writable only", gauge_writable, !started );
+	const int32_t* rules = sequence ? gauge_text_rules : ( started ? gauge_next_rules : gauge_first_rules );
+	int32_t rule_count = sequence ? ( started ? 3 : 1 ) : ( started ? 10 : 5 );
+	bool allowed = false;
+	float rules_end = area.x + 10.0f + 62.0f;
+
+	for ( int32_t i = 0; i < rule_count; i++ ) {
+
+		allowed = allowed || rules [ i ] == gauge_rule;
+		rules_end += c.measure ( gauge::rule_names [ rules [ i ] ], render::font::SMALL ) + 18.0f;
+
+	}
+
+	if ( !allowed )
+		gauge_rule = rules [ 0 ];
+
+	float limit = area.right ( ) - 10.0f;
+	float second_x = rules_end + 16.0f;
+	float second_y = y + row + 4.0f;
+
+	auto toggle = [ & ] ( uint64_t id, const wchar_t* label, bool& value, bool enabled ) {
+
+		float w = c.measure ( label, render::font::SMALL ) + 34.0f;
+
+		if ( x + w <= limit || second_x + w > limit )
+			gauge_toggle ( id, x, y, row, label, value, enabled );
+		else
+			gauge_toggle ( id, second_x, second_y, row, label, value, enabled );
+
+	};
+
+	toggle ( make_id ( "gauge_hex" ), L"Hex", gauge_hex, !gauge::is_real ( static_cast < gauge::value_type > ( gauge_type ) ) && !sequence );
+	toggle ( make_id ( "gauge_aligned" ), L"Aligned", gauge_aligned, !started );
+	toggle ( make_id ( "gauge_case" ), L"Ignore case", gauge_case, sequence && gauge_type != static_cast < int32_t > ( gauge::value_type::BYTES ) );
+	toggle ( make_id ( "gauge_writable" ), L"Writable only", gauge_writable, !started );
 
 	y += row + 4.0f;
 	x = area.x + 10.0f;
 	c.text ( L"Compare", render::font::SMALL, math::vec2 ( x, y + row * 0.5f ), ink ( tone::INK_FAINT ) );
 	x += 62.0f;
-
-	const int32_t* rules = sequence ? gauge_text_rules : ( started ? gauge_next_rules : gauge_first_rules );
-	int32_t rule_count = sequence ? ( started ? 3 : 1 ) : ( started ? 10 : 5 );
-	bool allowed = false;
-
-	for ( int32_t i = 0; i < rule_count; i++ )
-		allowed = allowed || rules [ i ] == gauge_rule;
-
-	if ( !allowed )
-		gauge_rule = rules [ 0 ];
 
 	for ( int32_t i = 0; i < rule_count; i++ ) {
 

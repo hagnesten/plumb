@@ -462,17 +462,18 @@ void ui::app::draw_process ( math::rect area ) {
 	}
 
 	x += 12.0f;
-	text_field ( make_id ( "proc_filter" ), proc_filter, math::rect ( x, by, 220.0f, metric::field ), L"Filter", icons::FILTER, render::font::UI );
-	x += 228.0f;
 
 	float rw = c.measure ( L"Refresh", render::font::SMALL ) + 16.0f;
+	float gw = c.measure ( L"Open in Gauge", render::font::SMALL ) + 16.0f;
+	float fw = base::clamp ( bar.right ( ) - 10.0f - x - 8.0f - rw - 2.0f - gw, 120.0f, 220.0f );
+
+	text_field ( make_id ( "proc_filter" ), proc_filter, math::rect ( x, by, fw, metric::field ), L"Filter", icons::FILTER, render::font::UI );
+	x += fw + 8.0f;
 
 	if ( gauge_chip ( make_id ( "proc_refresh" ), math::rect ( x, by + 2.0f, rw, metric::field - 4.0f ), L"Refresh", false, true ) )
 		process_refresh ( true );
 
 	x += rw + 2.0f;
-
-	float gw = c.measure ( L"Open in Gauge", render::font::SMALL ) + 16.0f;
 
 	if ( gauge_chip ( make_id ( "proc_gauge" ), math::rect ( x, by + 2.0f, gw, metric::field - 4.0f ), L"Open in Gauge", false, proc_target != 0 && proc_target != gauge_process.id ) ) {
 
