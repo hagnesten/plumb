@@ -239,8 +239,10 @@ bool analysis::build_graph ( const database& db, uint64_t function, function_gra
 
 							for ( int32_t k = 0; k < cases_found.count ( ); k++ ) {
 
+								bool fallback = db.cpu == isa::WASM && k == cases_found.count ( ) - 1;
+
 								if ( inside ( cases_found [ static_cast < size_t > ( k ) ] ) )
-									reach ( at, cases_found [ static_cast < size_t > ( k ) ], edge_kind::CASE, k );
+									reach ( at, cases_found [ static_cast < size_t > ( k ) ], fallback ? edge_kind::JUMP : edge_kind::CASE, fallback ? 0 : k );
 
 							}
 
