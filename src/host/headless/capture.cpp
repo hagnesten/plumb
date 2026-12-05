@@ -2,6 +2,7 @@
 
 #include "host/headless/capture.h"
 #include "ui/core/app/app.h"
+#include "ui/core/session/session.h"
 #include "analysis/syscalls/resolve/resolve.h"
 #include "x86/instruction/instruction.h"
 #include "x86/decoder/decoder.h"
@@ -171,6 +172,16 @@ bool host::plain_names::expand_ternary ( ) {
 	const wchar_t* style = argument ( L"--ternary" );
 
 	return style && base::same_text ( style, L"if" );
+
+}
+
+bool host::plain_names::struct_field ( const wchar_t* type, int64_t offset, wchar_t* out, int32_t room, uint64_t& tag, int32_t& size ) {
+
+	ui::code_names bridge;
+
+	bridge.owner = owner;
+
+	return bridge.struct_field ( type, offset, out, room, tag, size );
 
 }
 

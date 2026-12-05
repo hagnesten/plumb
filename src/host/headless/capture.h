@@ -91,6 +91,8 @@ namespace host {
 
 		bool expand_ternary ( ) override;
 
+		bool struct_field ( const wchar_t* type, int64_t offset, wchar_t* out, int32_t room, uint64_t& tag, int32_t& size ) override;
+
 	};
 
 	bool disasm_mode ( );

@@ -162,6 +162,7 @@ void ui::app::load_debug_info ( ) {
 
 	debug_info.clear ( );
 	debug_prototypes.clear ( );
+	load_declared ( );
 
 	double started = base::seconds ( );
 	loader::binary separate;
@@ -292,6 +293,109 @@ void ui::app::load_debug_info ( ) {
 		refresh_filter ( panel::STRUCTS );
 
 	log ( log_kind::GOOD, base::writer ( ).add ( L"Read DWARF debug info in " ).fixed ( ( base::seconds ( ) - started ) * 1000.0, 1 ).add ( L" ms: " ).grouped ( static_cast < uint64_t > ( typed ) ).add ( L" typed functions, " ).grouped ( static_cast < uint64_t > ( added ) ).add ( L" structures, " ).grouped ( static_cast < uint64_t > ( debug_info.lines.count ( ) ) ).add ( L" source lines" ).text ( ) );
+
+}
+
+void ui::app::load_declared ( ) {
+
+	if ( file.prototypes.empty ( ) && file.records.empty ( ) )
+		return;
+
+	auto before = [ ] ( const wchar_t* x, const wchar_t* y ) {
+
+		while ( *x && *x == *y ) {
+
+			x++;
+			y++;
+
+		}
+
+		return *x < *y;
+
+	};
+
+	for ( const loader::declared_prototype& item : file.prototypes ) {
+
+		decompiler::c_prototype parsed;
+		base::writer problem;
+
+		if ( !decompiler::parse_prototype ( item.text.get ( ), file.wide ( ), parsed, problem ) )
+			continue;
+
+		user_name& entry = debug_prototypes.emplace ( );
+
+		entry.address = item.address;
+		entry.text.set ( item.text.get ( ) );
+
+	}
+
+	base::sort ( debug_prototypes.data ( ), debug_prototypes.count ( ), [ ] ( const user_name& a, const user_name& b ) { return a.address < b.address; } );
+
+	base::list < const wchar_t* > known;
+
+	for ( const user_struct& item : structs )
+		known.push ( item.name.get ( ) );
+
+	base::sort ( known.data ( ), known.count ( ), before );
+
+	int32_t added = 0;
+	int32_t existing = known.count ( );
+	base::list < bool > fresh;
+
+	for ( const loader::declared_record& record : file.records ) {
+
+		int32_t low = 0;
+		int32_t high = existing - 1;
+		bool exists = false;
+
+		while ( low <= high && !exists ) {
+
+			int32_t middle = ( low + high ) / 2;
+			const wchar_t* value = known [ static_cast < size_t > ( middle ) ];
+
+			exists = base::same_text ( value, record.name.get ( ) );
+
+			if ( before ( value, record.name.get ( ) ) )
+				low = middle + 1;
+			else
+				high = middle - 1;
+
+		}
+
+		fresh.push ( !exists );
+
+	}
+
+	for ( int32_t i = 0; i < file.records.count ( ); i++ ) {
+
+		const loader::declared_record& record = file.records [ static_cast < size_t > ( i ) ];
+
+		if ( !fresh [ static_cast < size_t > ( i ) ] )
+			continue;
+
+		user_struct& made = structs.emplace ( );
+
+		made.name.set ( record.name.get ( ) );
+
+		for ( const loader::declared_field& part : record.fields ) {
+
+			user_field& field = made.fields.emplace ( );
+
+			field.offset = part.offset;
+			field.size = part.size;
+			field.name.set ( part.name.get ( ) );
+			field.type.set ( part.type.get ( ) );
+
+		}
+
+		added++;
+
+	}
+
+	if ( added )
+		refresh_filter ( panel::STRUCTS );
+
+	log ( log_kind::GOOD, base::writer ( ).add ( L"Applied " ).grouped ( static_cast < uint64_t > ( debug_prototypes.count ( ) ) ).add ( L" IL2CPP prototypes and " ).grouped ( static_cast < uint64_t > ( added ) ).add ( L" class structures" ).text ( ) );
 
 }
 
