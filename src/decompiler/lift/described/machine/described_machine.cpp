@@ -11,6 +11,7 @@ void decompiler::described_machine::start_block ( ) {
 	test_size = 0;
 	test_expr = -1;
 	test_result = -1;
+	test_sign = cpu->compare_signs ? 1 : -1;
 
 }
 
@@ -113,6 +114,7 @@ bool decompiler::described_machine::compare ( const dins& ins ) {
 	test_right = right;
 	test_size = size;
 	test_result = -1;
+	test_sign = cpu->compare_signs ? ( rule->sign ? 1 : 0 ) : -1;
 	advance_posts ( ins );
 
 	return true;
@@ -210,6 +212,7 @@ bool decompiler::described_machine::memory_target ( const dins& ins ) {
 		test_right = b->constant ( 0, size );
 		test_size = size;
 		test_result = -1;
+		test_sign = cpu->compare_signs ? 1 : -1;
 
 	}
 
@@ -372,6 +375,9 @@ decompiler::dplace decompiler::described_machine::place_of ( const doperand& ite
 	builder& k = *b;
 
 	out.address = k.binary ( op::ADD, gpr ( item.reg ), gpr ( item.index ), width ( ) );
+
+	if ( item.value )
+		out.address = k.binary ( op::ADD, out.address, k.constant ( item.value, width ( ) ), width ( ) );
 
 	return out;
 
@@ -580,7 +586,7 @@ int32_t decompiler::described_machine::branch_test ( const dins& ins ) {
 			return k.make ( op::INTRINSIC, 1, -1, -1, I_FLAGS );
 
 		uint8_t size = test_size ? test_size : width ( );
-		uint8_t flag_sign = rule->sign ? SIGNED : UNSIGNED;
+		uint8_t flag_sign = test_sign >= 0 ? ( test_sign ? SIGNED : UNSIGNED ) : ( rule->sign ? SIGNED : UNSIGNED );
 		int32_t left = test_left;
 		int32_t right = test_right;
 
@@ -627,6 +633,17 @@ int32_t decompiler::described_machine::branch_test ( const dins& ins ) {
 		case dcond::LE: return k.binary ( op::LE, left, right, size, sign );
 		case dcond::GT: return k.binary ( op::GT, left, right, size, sign );
 		case dcond::GE: return k.binary ( op::GE, left, right, size, sign );
+		case dcond::MASKED: {
+
+			int64_t code = ins.count > 2 && ins.ops [ 2 ].kind == dkind::IMM ? ins.ops [ 2 ].value : 0;
+			op relation = code == 8 ? op::EQ : ( code == 6 ? op::NE : ( code == 4 ? op::LT : ( code == 2 ? op::GT : ( code == 10 ? op::GE : op::LE ) ) ) );
+
+			if ( code != 8 && code != 6 && code != 4 && code != 2 && code != 10 && code != 12 )
+				return k.make ( op::INTRINSIC, 1, -1, -1, I_FLAGS );
+
+			return k.binary ( relation, left, right, size, relation == op::EQ || relation == op::NE ? 0 : sign );
+
+		}
 		case dcond::TEST: return k.binary ( op::NE, k.binary ( op::AND, left, right, size ), k.constant ( 0, size ), size );
 		case dcond::NOTEST: return k.binary ( op::EQ, k.binary ( op::AND, left, right, size ), k.constant ( 0, size ), size );
 		default: return k.make ( op::INTRINSIC, 1, -1, -1, I_FLAGS );
@@ -1228,6 +1245,35 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 
 	}
 
+	if ( ( rule->kind == dop::STM || rule->kind == dop::LM ) && ins.count == 3 && ins.ops [ 0 ].kind == dkind::REG && ins.ops [ 1 ].kind == dkind::REG && ins.ops [ 2 ].kind == dkind::MEM ) {
+
+		int32_t limit = cpu->register_count;
+		int32_t step_index = 0;
+
+		for ( int32_t r = ins.ops [ 0 ].reg, n = 0; n < limit; r = ( r + 1 ) % limit, n++ ) {
+
+			doperand slot = ins.ops [ 2 ];
+
+			slot.value += static_cast < int64_t > ( step_index ) * width ( );
+			step_index++;
+
+			if ( rule->kind == dop::STM ) {
+
+				if ( r != cpu->stack )
+					deposit ( place_of ( slot ), width ( ), gpr ( r ), ins.address );
+
+			} else if ( r != cpu->stack )
+				set_gpr ( r, fetch ( place_of ( slot ), width ( ), 0 ) );
+
+			if ( r == ins.ops [ 1 ].reg )
+				break;
+
+		}
+
+		return;
+
+	}
+
 	if ( rule->kind == dop::PEA && ins.count == 1 && ins.ops [ 0 ].kind == dkind::MEM ) {
 
 		int32_t address = place_address ( place_of ( ins.ops [ 0 ] ) );
@@ -1391,6 +1437,7 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 		test_right = value_of ( ins.ops [ 2 ], size );
 		test_size = size;
 		test_result = -1;
+		test_sign = cpu->compare_signs ? 1 : -1;
 
 		if ( ins.ops [ 0 ].kind == dkind::REG && ins.ops [ 0 ].reg == cpu->zero )
 			return;
@@ -1553,6 +1600,7 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 					test_right = k.constant ( 0, size );
 					test_size = size;
 					test_result = -1;
+					test_sign = cpu->compare_signs ? 1 : -1;
 
 				}
 

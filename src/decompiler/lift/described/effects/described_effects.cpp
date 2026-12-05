@@ -107,6 +107,31 @@ void decompiler::described_effects ( const dcpu& cpu, const dins& ins, uint64_t&
 
 	}
 
+	if ( ( rule->kind == dop::STM || rule->kind == dop::LM ) && ins.count == 3 && ins.ops [ 0 ].kind == dkind::REG && ins.ops [ 1 ].kind == dkind::REG ) {
+
+		uint64_t range = 0;
+		int32_t limit = cpu.register_count > 0 ? cpu.register_count : 16;
+
+		for ( int32_t r = ins.ops [ 0 ].reg, n = 0; n < limit; r = ( r + 1 ) % limit, n++ ) {
+
+			range |= described_bit ( cpu, r );
+
+			if ( r == ins.ops [ 1 ].reg )
+				break;
+
+		}
+
+		use = reg_of ( 2 );
+
+		if ( rule->kind == dop::STM )
+			use |= range;
+		else
+			def = range;
+
+		return;
+
+	}
+
 	switch ( rule->form ) {
 
 		case dform::TWO:

@@ -386,6 +386,26 @@ bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t 
 			open--;
 
 		int32_t base = open >= 0 ? described_register ( cpu, text + open + 1, length - open - 2 ) : -1;
+		int32_t index = -1;
+
+		if ( base < 0 && open >= 0 ) {
+
+			int32_t comma = open + 1;
+
+			while ( comma < length - 1 && text [ comma ] != ',' )
+				comma++;
+
+			if ( comma < length - 1 ) {
+
+				index = described_register ( cpu, text + open + 1, comma - open - 1 );
+				base = described_register ( cpu, text + comma + 1, length - comma - 2 );
+
+				if ( index < 0 )
+					base = -1;
+
+			}
+
+		}
 
 		if ( base >= 0 ) {
 
@@ -405,6 +425,7 @@ bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t 
 
 			out.kind = dkind::MEM;
 			out.reg = base;
+			out.index = index;
 			out.value = value;
 
 			return true;

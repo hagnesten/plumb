@@ -53,6 +53,12 @@ namespace decompiler {
 
 	extern const arm32_case m68k_sample_cases [ ];
 
+	extern const uint8_t s390x_sample_bytes [ ];
+
+	extern const uint64_t s390x_sample_functions [ ];
+
+	extern const arm32_case s390x_sample_cases [ ];
+
 	extern const arm32_sample described_samples [ ];
 
 	extern const int32_t described_sample_count;

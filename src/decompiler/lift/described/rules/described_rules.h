@@ -56,6 +56,8 @@ namespace decompiler {
 		LINK,
 		UNLK,
 		MOVEM,
+		STM,
+		LM,
 
 	};
 
@@ -90,6 +92,7 @@ namespace decompiler {
 		PLUS,
 		FLAG,
 		NOFLAG,
+		MASKED,
 
 	};
 
@@ -139,6 +142,7 @@ namespace decompiler {
 		bool alu_flags;
 		bool window_save;
 		int8_t stack_arguments;
+		bool compare_signs;
 
 	};
 
@@ -183,6 +187,10 @@ namespace decompiler {
 	extern const drule m68k_rules [ ];
 
 	extern const int32_t m68k_rule_count;
+
+	extern const drule s390x_rules [ ];
+
+	extern const int32_t s390x_rule_count;
 
 	extern const dcpu described_cpus [ ];
 
