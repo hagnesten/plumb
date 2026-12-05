@@ -113,6 +113,19 @@
     <ClCompile Include="src\fitting\address\address.cpp" />
     <ClCompile Include="src\fitting\guess\guess.cpp" />
     <ClCompile Include="src\fitting\export\export.cpp" />
+    <ClCompile Include="src\loader\images\images.cpp" />
+    <ClCompile Include="src\loader\pe_resources\pe_resources.cpp" />
+    <ClCompile Include="src\procinfo\model\model.cpp" />
+    <ClCompile Include="src\procinfo\native\native.cpp" />
+    <ClCompile Include="src\procinfo\processes\processes.cpp" />
+    <ClCompile Include="src\procinfo\threads\threads.cpp" />
+    <ClCompile Include="src\procinfo\modules\modules.cpp" />
+    <ClCompile Include="src\procinfo\memory\memory.cpp" />
+    <ClCompile Include="src\procinfo\handles\handles.cpp" />
+    <ClCompile Include="src\procinfo\environment\environment.cpp" />
+    <ClCompile Include="src\procinfo\tests\tests.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="src\fitting\tests\tests.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
     </ClCompile>
@@ -824,6 +837,17 @@
     <ClInclude Include="src\fitting\guess\guess.h" />
     <ClInclude Include="src\fitting\export\export.h" />
     <ClInclude Include="src\fitting\tests\tests.h" />
+    <ClInclude Include="src\loader\images\images.h" />
+    <ClInclude Include="src\loader\pe_resources\pe_resources.h" />
+    <ClInclude Include="src\procinfo\model\model.h" />
+    <ClInclude Include="src\procinfo\native\native.h" />
+    <ClInclude Include="src\procinfo\processes\processes.h" />
+    <ClInclude Include="src\procinfo\threads\threads.h" />
+    <ClInclude Include="src\procinfo\modules\modules.h" />
+    <ClInclude Include="src\procinfo\memory\memory.h" />
+    <ClInclude Include="src\procinfo\handles\handles.h" />
+    <ClInclude Include="src\procinfo\environment\environment.h" />
+    <ClInclude Include="src\procinfo\tests\tests.h" />
     <ClInclude Include="src\loader\dex\dex.h" />
     <ClInclude Include="src\loader\dexdebug\dexdebug.h" />
     <ClInclude Include="src\loader\dexvalues\dexvalues.h" />

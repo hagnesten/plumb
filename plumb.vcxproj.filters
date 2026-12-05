@@ -184,6 +184,42 @@
     <Filter Include="src\fitting\export">
       <UniqueIdentifier>{9A69D5C5-E0BD-409A-B401-EE1D77F01E3B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\images">
+      <UniqueIdentifier>{DD02C84F-B7DC-4DD8-8BA0-231C2DD0D296}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\pe_resources">
+      <UniqueIdentifier>{27118A0F-F02E-4E92-8967-49C0934BB668}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\procinfo">
+      <UniqueIdentifier>{61B99CAE-AD1E-4CD5-A013-D24F4FC25438}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\procinfo\model">
+      <UniqueIdentifier>{42F4D918-56A5-41E2-AE56-B9B7595F708E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\procinfo\native">
+      <UniqueIdentifier>{FB9D4DF6-C8C1-4789-BF6B-4DB44562A4BE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\procinfo\processes">
+      <UniqueIdentifier>{D7AAF11A-88DD-46D4-9A93-FF7702E78CCA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\procinfo\threads">
+      <UniqueIdentifier>{10E5E8C8-58B5-4C3E-9951-B11B6DB14AAC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\procinfo\modules">
+      <UniqueIdentifier>{FEFAF552-2FF1-4FB5-968B-7D88C3A4012E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\procinfo\memory">
+      <UniqueIdentifier>{D1E66741-4768-4474-BC88-97F698F28C80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\procinfo\handles">
+      <UniqueIdentifier>{A8697EAC-E0F4-4D60-8B58-BBDDF13B9CF5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\procinfo\environment">
+      <UniqueIdentifier>{D00A82EC-02DE-4C21-92AC-0B1EA33D50F4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\procinfo\tests">
+      <UniqueIdentifier>{BAB5C4D3-C9DD-463D-B116-916A0BD7AACC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fitting\tests">
       <UniqueIdentifier>{EBEB4A36-00C2-4B34-8D4F-BFA1853CEC4E}</UniqueIdentifier>
     </Filter>
@@ -2427,6 +2463,39 @@
     <ClCompile Include="src\fitting\tests\tests.cpp">
       <Filter>src\fitting\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\images\images.cpp">
+      <Filter>src\loader\images</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\pe_resources\pe_resources.cpp">
+      <Filter>src\loader\pe_resources</Filter>
+    </ClCompile>
+    <ClCompile Include="src\procinfo\model\model.cpp">
+      <Filter>src\procinfo\model</Filter>
+    </ClCompile>
+    <ClCompile Include="src\procinfo\native\native.cpp">
+      <Filter>src\procinfo\native</Filter>
+    </ClCompile>
+    <ClCompile Include="src\procinfo\processes\processes.cpp">
+      <Filter>src\procinfo\processes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\procinfo\threads\threads.cpp">
+      <Filter>src\procinfo\threads</Filter>
+    </ClCompile>
+    <ClCompile Include="src\procinfo\modules\modules.cpp">
+      <Filter>src\procinfo\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\procinfo\memory\memory.cpp">
+      <Filter>src\procinfo\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\procinfo\handles\handles.cpp">
+      <Filter>src\procinfo\handles</Filter>
+    </ClCompile>
+    <ClCompile Include="src\procinfo\environment\environment.cpp">
+      <Filter>src\procinfo\environment</Filter>
+    </ClCompile>
+    <ClCompile Include="src\procinfo\tests\tests.cpp">
+      <Filter>src\procinfo\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\dex\dex.cpp">
       <Filter>src\loader\dex</Filter>
     </ClCompile>
@@ -4282,6 +4351,39 @@
     </ClInclude>
     <ClInclude Include="src\fitting\tests\tests.h">
       <Filter>src\fitting\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\images\images.h">
+      <Filter>src\loader\images</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\pe_resources\pe_resources.h">
+      <Filter>src\loader\pe_resources</Filter>
+    </ClInclude>
+    <ClInclude Include="src\procinfo\model\model.h">
+      <Filter>src\procinfo\model</Filter>
+    </ClInclude>
+    <ClInclude Include="src\procinfo\native\native.h">
+      <Filter>src\procinfo\native</Filter>
+    </ClInclude>
+    <ClInclude Include="src\procinfo\processes\processes.h">
+      <Filter>src\procinfo\processes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\procinfo\threads\threads.h">
+      <Filter>src\procinfo\threads</Filter>
+    </ClInclude>
+    <ClInclude Include="src\procinfo\modules\modules.h">
+      <Filter>src\procinfo\modules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\procinfo\memory\memory.h">
+      <Filter>src\procinfo\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\procinfo\handles\handles.h">
+      <Filter>src\procinfo\handles</Filter>
+    </ClInclude>
+    <ClInclude Include="src\procinfo\environment\environment.h">
+      <Filter>src\procinfo\environment</Filter>
+    </ClInclude>
+    <ClInclude Include="src\procinfo\tests\tests.h">
+      <Filter>src\procinfo\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\dex\dex.h">
       <Filter>src\loader\dex</Filter>

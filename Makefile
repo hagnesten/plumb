@@ -70,6 +70,17 @@ SOURCES = \
 	src/fitting/guess/guess.cpp \
 	src/fitting/export/export.cpp \
 	src/fitting/tests/tests.cpp \
+	src/loader/images/images.cpp \
+	src/loader/pe_resources/pe_resources.cpp \
+	src/procinfo/model/model.cpp \
+	src/procinfo/native/native.cpp \
+	src/procinfo/processes/processes.cpp \
+	src/procinfo/threads/threads.cpp \
+	src/procinfo/modules/modules.cpp \
+	src/procinfo/memory/memory.cpp \
+	src/procinfo/handles/handles.cpp \
+	src/procinfo/environment/environment.cpp \
+	src/procinfo/tests/tests.cpp \
 	src/loader/dex/dex.cpp \
 	src/loader/dexdebug/dexdebug.cpp \
 	src/loader/dexvalues/dexvalues.cpp \
