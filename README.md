@@ -62,7 +62,8 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 - Multithreaded recursive descent from the entry point, exports, TLS callbacks, `.pdata`, data code pointers and prologue scans.
 - Cross-references for calls, jumps, reads, writes and pointers.
 - Switch table recovery on all supported processors.
-- RTTI class recovery with vtables and virtual functions; export as a C++ header.
+- C++ class recovery with vtables, virtual functions and base classes: from MSVC RTTI, from Itanium type info in GCC and Clang builds (including PIE files), and without RTTI from the vtable stores in constructors. Export as a C++ header.
+- Binary diffing: functions of two builds are paired by identical bytes, names, structure, call-graph neighbours, address order and shape similarity; changed pairs open side by side in the Diff view.
 - Library recognition: about 6,000 MSVC CRT/STL functions and 2,312 glibc/libstdc++ functions. Custom signature sets can be learned from any file with symbols.
 - Go pclntab names; Itanium, MSVC and Rust demangling.
 - C header parser with its own preprocessor: all of `windows.h` (311,640 lines) loads in about 0.4 s; layouts match MSVC and GCC on 43,436 checked sizes and offsets.
@@ -72,7 +73,8 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 ## Decompilers
 
 - **C** for x86, x64, ARM64 and 16-bit x86, in Hex-Rays conventions (`__int64 __fastcall`, `_DWORD`, `a1`/`v1`), compared against IDA 8.3 on real binaries.
-- Argument and variable typing from about 900 Windows and CRT prototypes; Linux syscalls and glibc calls named.
+- Argument, variable and structure typing from prebuilt type libraries compiled from `windows.h` and from the glibc and Linux kernel headers; Linux syscalls named.
+- Types found while decompiling a callee are carried to its callers.
 - ARM64 through the same pipeline: AAPCS64, exclusive-access atomics, about 125 NEON operations as ACLE intrinsics.
 - Structured control flow (`if`/`else`, `while`, `do`/`while`, `switch`), with `goto` only where required.
 - Interactive renaming, retyping and prototype editing; structure creation from pointer usage.
@@ -92,6 +94,8 @@ Memory scanner (Ctrl+6). Works on any running process opened from its process li
 - Address list with descriptions, value editing and freezing, saved in the project.
 - Pointer scanning: finds module-relative pointer paths to an address, sorted by depth, with rescans to keep only paths that still resolve.
 
+![Gauge after a scan, with two results in the address list](docs/media/gauge.png)
+
 ## Fitting
 
 Class reconstruction over live memory (Ctrl+5), in the style of ReClass.
@@ -105,13 +109,37 @@ Class reconstruction over live memory (Ctrl+5), in the style of ReClass.
 - Live values with change highlighting; vtable entries named from the symbol table.
 - Export as a C header (with nested-class ordering and size assertions) or directly into the decompiler's structure types.
 
+![Fitting with guessed fields over a live module header](docs/media/fitting.png)
+
+## Process
+
+Process information (Ctrl+7) for any running process or the one under the debugger: processes with icons, paths and architecture; threads with state, start address, TEB and stack; modules with versions and paths; the memory map with protections and owners; handles; heaps; the environment and command line.
+
+![Modules of a running process](docs/media/process.png)
+
 ## Debugger
 
 - Start (F9), step into (F7), step over (F8), step out (Shift+F8), run to cursor (F4), pause (F12), stop (Ctrl+F2).
 - Windows processes and DLLs (x64 and WOW64) and Linux processes through Plumb's own ptrace implementation.
 - GDB remote protocol: any `host:port` in Attach (Ctrl+Alt+P). Register layouts are read from the server, covering x86, x86-64, ARM64, ARM, RISC-V and MIPS.
-- Software breakpoints with conditions, four hardware breakpoints and watchpoints, coverage runs.
-- Registers, call stack, stack view with named return addresses, watch expressions and loaded modules while paused.
+- Software breakpoints by address, name or `module+offset`, with conditions and log messages; four hardware breakpoints and watchpoints; coverage runs.
+- Per-exception rules: break, break when unhandled, pass or handle.
+- Registers, flags, SSE and AVX lanes, all editable while paused; unwound call stack with symbols; run trace to a file.
+- Source view: when the program crashes, the Debugger opens on the source line, read from the PDB of whichever module faulted, the executable or a DLL, or from DWARF on ELF.
+
+![Crash inside a DLL shown at its source line](docs/media/debugger_source.png)
+
+## Binary info
+
+Headers for PE, ELF and Mach-O, sections, imports, exports, relocations, TLS, resources with icons, version info and manifests, certificates, the Rich header, debug directories, an entropy graph, packer and compiler detection, and a rule matcher in the style of YARA.
+
+![Binary info with the DOS and Rich headers](docs/media/binary_info.png)
+
+## Diff
+
+Tools > Compare with file analyzes a second build and pairs its functions with the open file's. The Diff view shows a changed function's two versions side by side, aligned line by line.
+
+![Diff view of a changed function](docs/media/diff.png)
 
 ## Patching
 
@@ -127,7 +155,7 @@ Class reconstruction over live memory (Ctrl+5), in the style of ReClass.
 
 ## Workspace
 
-- Up to 16 tabs in two split panes: listing, graph, C, hex, headers, call graph, Fitting and Gauge.
+- Up to 16 tabs in two split panes: listing, graph, C, hex, binary info, call graph, Fitting, Gauge, Process, Debugger and Diff.
 - Dockable browser: functions, imports, exports, strings, sections, classes, structures, references, search, notes, comparison and inspector.
 - Projects (`.plumb`) store names, comments, bookmarks, number formats, variables, types, prototypes, structures, breakpoints, patches, Fitting classes and the Gauge address list.
 - Undo and redo with a named history (Ctrl+H), command palette (Ctrl+Shift+P), command line.
@@ -137,6 +165,7 @@ Class reconstruction over live memory (Ctrl+5), in the style of ReClass.
 | --- | --- |
 | ![C view](docs/media/pseudocode.png) | ![Graph view](docs/media/graph.png) |
 | ![Recovered classes](docs/media/classes.png) | ![Debugger paused at a breakpoint](docs/media/debugger.png) |
+| ![Classes recovered from Itanium type info](docs/media/classes_itanium.png) | ![Hex view](docs/media/hex_light.png) |
 | ![Call graph](docs/media/calls.png) | ![Patched instruction](docs/media/patch.png) |
 
 ## Scripting
