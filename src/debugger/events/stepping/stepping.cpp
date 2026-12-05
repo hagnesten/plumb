@@ -3,6 +3,7 @@
 #include "debugger/events/publish/publish.h"
 #include "debugger/target/memory/memory.h"
 #include "debugger/events/trace/trace.h"
+#include "debugger/wire/hooks/hooks.h"
 #include "x86/decoder/decoder.h"
 #include <windows.h>
 
@@ -15,6 +16,7 @@ bool debugger::wait_for_order ( HANDLE thread, DWORD thread_id, const wchar_t* n
 		WaitForSingleObject ( wake, 100 );
 		sync_points ( );
 		sync_hardware ( );
+		sync_wire ( );
 
 		if ( apply_writes ( thread ) )
 			publish ( status::PAUSED, thread, thread_id, note );
@@ -81,7 +83,7 @@ bool debugger::step_over ( HANDLE thread, bool trap ) {
 
 	get_registers ( thread, registers );
 
-	if ( read_memory ( registers [ 16 ], bytes, 16 ) && x86::decode ( bytes, 16, registers [ 16 ], wide_target, ins ) && ins.control == x86::flow::CALL ) {
+	if ( peek_code ( registers [ 16 ], bytes, 16 ) && x86::decode ( bytes, 16, registers [ 16 ], wide_target, ins ) && ins.control == x86::flow::CALL ) {
 
 		arm_temporary ( registers [ 16 ] + ins.length, purpose::STEP_OVER );
 
@@ -124,7 +126,7 @@ bool debugger::step_out_next ( HANDLE thread, bool& armed_call ) {
 
 	armed_call = false;
 
-	if ( ++out_steps > 2000000 || !get_registers ( thread, registers ) || !read_memory ( registers [ 16 ], bytes, 16 ) || !x86::decode ( bytes, 16, registers [ 16 ], wide_target, ins ) )
+	if ( ++out_steps > 2000000 || !get_registers ( thread, registers ) || !peek_code ( registers [ 16 ], bytes, 16 ) || !x86::decode ( bytes, 16, registers [ 16 ], wide_target, ins ) )
 		return false;
 
 	if ( ins.control == x86::flow::CALL ) {

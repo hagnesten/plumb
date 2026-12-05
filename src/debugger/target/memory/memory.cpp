@@ -1,6 +1,7 @@
 #include "debugger/target/memory/memory.h"
 #include "debugger/core/state/state.h"
 #include "debugger/remote/session/session.h"
+#include "debugger/wire/hooks/hooks.h"
 #include <windows.h>
 
 bool debugger::read_memory ( uint64_t address, void* out, size_t size ) {
@@ -64,6 +65,15 @@ bool debugger::peek ( uint64_t address, void* out, size_t size ) {
 
 		if ( item.armed && item.address >= address && item.address < address + size )
 			bytes [ item.address - address ] = item.original;
+
+	}
+
+	for ( size_t i = 0; i < size; i++ ) {
+
+		uint8_t original = 0;
+
+		if ( wire_original ( address + i, original ) )
+			bytes [ i ] = original;
 
 	}
 

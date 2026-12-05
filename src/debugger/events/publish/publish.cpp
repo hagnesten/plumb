@@ -3,6 +3,7 @@
 #include "debugger/core/state/state.h"
 #include "debugger/target/memory/memory.h"
 #include "debugger/traps/specs/specs.h"
+#include "debugger/wire/hooks/hooks.h"
 #include <windows.h>
 
 void debugger::publish ( status state, HANDLE thread, DWORD thread_id, const wchar_t* note ) {
@@ -129,6 +130,7 @@ void debugger::finish ( const wchar_t* note ) {
 	threads.clear ( );
 	points.clear ( );
 	cover.clear ( );
+	clear_wire_state ( );
 	process = nullptr;
 	process_id = 0;
 	image_base = 0;

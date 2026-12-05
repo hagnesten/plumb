@@ -16,6 +16,9 @@
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "base/bytes/bytes.h"
+#include "debugger/wire/stub/stub.h"
+#include "debugger/events/writes/writes.h"
+#include "x86/decoder/decoder.h"
 
 void wire::proto_builder::varint ( uint64_t value ) {
 
@@ -386,6 +389,67 @@ int32_t wire::wire_self_test ( wchar_t* report, int32_t room ) {
 		export_json ( left, text );
 		text.push ( 0 );
 		verify ( base::find_text ( reinterpret_cast < const uint8_t* > ( text.data ( ) ), static_cast < uint64_t > ( text.count ( ) ), "\"bytes\":\"6869212100\"" ) >= 0, L"json export has the bytes" );
+
+	}
+
+	{
+
+		base::list < uint8_t > stub;
+		x86::instruction ins;
+		int32_t at = 0;
+		int32_t calls = 0;
+		bool returned = false;
+
+		debugger::build_send_stub ( true, true, 4, 0x7FF812345670ull, 0x2DC, 0x1A0000100ull, 9, stub );
+
+		while ( at < stub.count ( ) && x86::decode ( stub.data ( ) + at, stub.count ( ) - at, static_cast < uint64_t > ( at ), true, ins ) && ins.valid ( ) ) {
+
+			calls += ins.control == x86::flow::CALL ? 1 : 0;
+			returned = ins.control == x86::flow::RETURN;
+			at += ins.length;
+
+		}
+
+		verify ( at == stub.count ( ) && calls == 1 && returned && stub [ 6 ] == 0xDC && stub [ 7 ] == 0x02, L"64-bit resend stub decodes to one call and a return" );
+
+		debugger::build_send_stub ( false, false, 3, 0x6A001000, 0x55, 0x20000, 7, stub );
+		at = 0;
+		calls = 0;
+
+		while ( at < stub.count ( ) && x86::decode ( stub.data ( ) + at, stub.count ( ) - at, static_cast < uint64_t > ( at ), false, ins ) && ins.valid ( ) ) {
+
+			calls += ins.control == x86::flow::CALL ? 1 : 0;
+			returned = ins.control == x86::flow::RETURN;
+			at += ins.length;
+
+		}
+
+		verify ( at == stub.count ( ) && calls == 1 && returned && stub [ stub.count ( ) - 4 ] == 0x0C, L"32-bit cdecl stub cleans its arguments" );
+		verify ( debugger::replay_api ( wire::api::WSA_RECV ) == wire::api::SEND && debugger::replay_api ( wire::api::SSL_READ ) == wire::api::SSL_WRITE && debugger::replay_api ( wire::api::ENCRYPT ) == wire::api::COUNT, L"resend picks the sending call" );
+
+		uint64_t registers [ 18 ] = { };
+		const uint8_t store [ ] = { 0x88, 0x14, 0x08 };
+		const uint8_t vector [ ] = { 0x0F, 0x11, 0x44, 0x24, 0x20 };
+		const uint8_t string [ ] = { 0xF3, 0xAA };
+		const uint8_t load [ ] = { 0x8B, 0x01 };
+		uint64_t address = 0;
+		int32_t size = 0;
+
+		registers [ 0 ] = 0x1000;
+		registers [ 1 ] = 0x22;
+		registers [ 4 ] = 0x5000;
+		registers [ 7 ] = 0x9000;
+
+		verify ( x86::decode ( store, 3, 0x400000, true, ins ) && debugger::write_target ( registers, ins, true, address, size ) && address == 0x1022 && size == 1, L"byte store writes base plus index" );
+		verify ( x86::decode ( vector, 5, 0x400000, true, ins ) && debugger::write_target ( registers, ins, true, address, size ) && address == 0x5020 && size == 16, L"vector store writes sixteen bytes" );
+		verify ( x86::decode ( string, 2, 0x400000, true, ins ) && debugger::write_target ( registers, ins, true, address, size ) && address == 0x9000 && size == 1, L"rep stosb writes at rdi" );
+		verify ( x86::decode ( load, 2, 0x400000, true, ins ) && !debugger::write_target ( registers, ins, true, address, size ), L"a load writes nothing" );
+
+		debugger::clear_writes ( );
+		debugger::note_write ( 0x7000, 4, 0x401234 );
+		debugger::note_write ( 0x7002, 1, 0x405678 );
+		verify ( debugger::writer_of ( 0x7000 ) == 0x401234 && debugger::writer_of ( 0x7002 ) == 0x405678 && debugger::writer_of ( 0x7003 ) == 0x401234 && !debugger::writer_of ( 0x7004 ), L"last writer per byte" );
+		debugger::clear_writes ( );
 
 	}
 

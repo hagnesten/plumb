@@ -6,6 +6,7 @@
 #include "debugger/traps/specs/specs.h"
 #include "debugger/events/faults/faults.h"
 #include "debugger/events/trace/trace.h"
+#include "debugger/wire/hooks/hooks.h"
 #include <windows.h>
 
 void debugger::exception_raised ( const DEBUG_EVENT& event, event_outcome& outcome ) {
@@ -17,7 +18,9 @@ void debugger::exception_raised ( const DEBUG_EVENT& event, event_outcome& outco
 	wchar_t note [ 200 ] = { };
 	bool pause = false;
 
-	if ( code == EXCEPTION_BREAKPOINT || code == 0x4000001F )
+	if ( ( code == EXCEPTION_BREAKPOINT || code == 0x4000001F ) && wire_hit ( at, thread, event.dwThreadId ) )
+		pause = false;
+	else if ( code == EXCEPTION_BREAKPOINT || code == 0x4000001F )
 		pause = breakpoint_hit ( at, thread, note );
 	else if ( code == EXCEPTION_SINGLE_STEP || code == 0x4000001E )
 		pause = single_step ( thread, note );
@@ -183,6 +186,8 @@ bool debugger::temporary_reached ( int32_t hit, uint64_t at, purpose use, HANDLE
 }
 
 bool debugger::single_step ( HANDLE thread, wchar_t* note ) {
+
+	wire_stepped ( thread );
 
 	int32_t watched = hardware_hit ( thread );
 

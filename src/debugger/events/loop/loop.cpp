@@ -5,6 +5,7 @@
 #include "debugger/events/exceptions/exceptions.h"
 #include "debugger/events/lifetime/lifetime.h"
 #include "debugger/events/publish/publish.h"
+#include "debugger/wire/hooks/hooks.h"
 #include <windows.h>
 
 unsigned long __stdcall debugger::run ( void* ) {
@@ -72,6 +73,7 @@ bool debugger::idle_order ( ) {
 	}
 
 	sync_points ( );
+	sync_wire ( );
 
 	return true;
 

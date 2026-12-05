@@ -1,6 +1,7 @@
 #include "debugger/events/lifetime/lifetime.h"
 #include "debugger/core/log/log.h"
 #include "debugger/core/state/state.h"
+#include "debugger/wire/hooks/hooks.h"
 #include <windows.h>
 
 void debugger::process_created ( const DEBUG_EVENT& event ) {
@@ -35,6 +36,8 @@ void debugger::thread_created ( const DEBUG_EVENT& event ) {
 }
 
 void debugger::thread_exited ( unsigned long id ) {
+
+	wire_thread_gone ( id );
 
 	for ( int32_t i = 0; i < threads.count ( ); i++ ) {
 
@@ -71,6 +74,7 @@ void debugger::dll_loaded ( const LOAD_DLL_DEBUG_INFO& info ) {
 	synced_serial = -1;
 	unwind_cache.clear ( );
 	sync_points ( );
+	sync_wire ( );
 
 }
 

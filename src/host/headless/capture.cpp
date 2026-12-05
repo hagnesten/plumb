@@ -24,6 +24,7 @@
 #include "host/self_test/self_test.h"
 #include "host/remote_test/remote_test.h"
 #include "host/gauge_bench/gauge_bench.h"
+#include "host/wire_test/wire_test.h"
 #include "host/listings/listings.h"
 #include "host/bytecode/bytecode.h"
 #include "host/segmented/segmented.h"
@@ -1238,6 +1239,9 @@ bool host::debug_main ( ) {
 		return true;
 
 	if ( gauge_bench_mode ( ) )
+		return true;
+
+	if ( wire_test_mode ( ) )
 		return true;
 
 	if ( psc_mode ( ) )

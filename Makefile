@@ -261,6 +261,9 @@ SOURCES = \
 	src/debugger/events/faults/faults.cpp \
 	src/debugger/target/unwind/unwind.cpp \
 	src/debugger/tests/tests.cpp \
+	src/debugger/events/writes/writes.cpp \
+	src/debugger/wire/queue/queue.cpp \
+	src/debugger/wire/stub/stub.cpp \
 	src/decompiler/abi/abi.cpp \
 	src/demangle/common/common.cpp \
 	src/demangle/demangle/demangle.cpp \
@@ -425,6 +428,7 @@ SOURCES = \
 	src/host/self_test/self_test.cpp \
 	src/host/remote_test/remote_test.cpp \
 	src/host/gauge_bench/gauge_bench.cpp \
+	src/host/wire_test/wire_test.cpp \
 	src/host/screenshots/screenshots.cpp \
 	src/host/x11/display/display.cpp \
 	src/host/x11/launch/launch.cpp \

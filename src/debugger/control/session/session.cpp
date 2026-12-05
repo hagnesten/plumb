@@ -2,6 +2,7 @@
 #include "debugger/core/state/state.h"
 #include "debugger/events/loop/loop.h"
 #include "debugger/remote/session/session.h"
+#include "debugger/wire/hooks/hooks.h"
 #include <windows.h>
 
 bool debugger::launch ( uint32_t id, const wchar_t* path, const wchar_t* arguments, const wchar_t* module, uint64_t entry_rva, bool wide ) {
@@ -56,6 +57,7 @@ bool debugger::launch ( uint32_t id, const wchar_t* path, const wchar_t* argumen
 	hardware_synced = -1;
 	pending = 0;
 	image_base = 0;
+	clear_wire_state ( );
 
 	AcquireSRWLockExclusive ( &lock );
 

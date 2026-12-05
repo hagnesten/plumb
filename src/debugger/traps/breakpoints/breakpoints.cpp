@@ -3,6 +3,7 @@
 #include "debugger/target/memory/memory.h"
 #include "debugger/remote/session/session.h"
 #include "debugger/traps/specs/specs.h"
+#include "debugger/wire/hooks/hooks.h"
 #include <windows.h>
 
 void debugger::arm ( breakpoint& item ) {
@@ -164,6 +165,8 @@ void debugger::sync_points ( ) {
 }
 
 void debugger::release_traps ( ) {
+
+	release_wire ( );
 
 	for ( breakpoint& item : points )
 		disarm ( item );

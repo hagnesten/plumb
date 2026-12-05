@@ -3,6 +3,8 @@
 #include "debugger/core/log/log.h"
 #include "debugger/target/memory/memory.h"
 #include "debugger/remote/session/session.h"
+#include "debugger/events/writes/writes.h"
+#include "debugger/wire/hooks/hooks.h"
 #include "x86/decoder/decoder.h"
 #include "x86/printer/printer.h"
 #include "base/files/files.h"
@@ -28,6 +30,7 @@ void debugger::begin_trace ( void* thread ) {
 
 	trace_done = 0;
 	trace_out.clear ( );
+	clear_writes ( );
 	tracing = true;
 
 	for ( int32_t i = 0; i < 18; i++ )
@@ -49,7 +52,12 @@ void debugger::trace_line ( void* thread ) {
 	get_registers ( thread, registers );
 
 	uint64_t pc = registers [ 16 ];
-	bool decoded = read_memory ( pc, bytes, 16 ) && x86::decode ( bytes, 16, pc, wide_target, ins );
+	bool decoded = peek_code ( pc, bytes, 16 ) && x86::decode ( bytes, 16, pc, wide_target, ins );
+
+	commit_write ( );
+
+	if ( decoded )
+		plan_write ( registers, ins, wide_target );
 
 	line.hex ( pc, 16 ).add ( L"  " );
 
@@ -106,6 +114,7 @@ void debugger::end_trace ( wchar_t* note ) {
 		return;
 
 	tracing = false;
+	commit_write ( );
 
 	bool saved = files::write ( trace_path, trace_out.data ( ), trace_out.count ( ) );
 	wchar_t message [ 700 ] = { };

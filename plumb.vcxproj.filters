@@ -1003,6 +1003,27 @@
     <Filter Include="src\debugger\events\trace">
       <UniqueIdentifier>{8D6254E1-D442-43CC-BAF5-0A6ADBFE3F87}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\debugger\events\writes">
+      <UniqueIdentifier>{3587B504-D227-4AD6-A8DB-9FE9F36F4636}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\wire">
+      <UniqueIdentifier>{DE31EE09-B04F-45DE-99EF-AC7BA29154C9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\wire\exports">
+      <UniqueIdentifier>{59FCB2FF-A036-409D-ADFB-BF3B3D263311}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\wire\hooks">
+      <UniqueIdentifier>{0951D676-393D-4133-AEF2-FE44943BBFD6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\wire\stub">
+      <UniqueIdentifier>{F2905ED2-4B6E-4495-80E7-0CEC7F738FA5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\wire\queue">
+      <UniqueIdentifier>{EC21D6CC-3FCC-470D-AC23-FA185BADF84F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\wire\replay">
+      <UniqueIdentifier>{151D24EE-7E3D-4118-A141-C304A2EC928E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\debugger\tests">
       <UniqueIdentifier>{CD1E534D-C485-4353-9357-948193EE2BB1}</UniqueIdentifier>
     </Filter>
@@ -1677,6 +1698,9 @@
     </Filter>
     <Filter Include="src\host\remote_test">
       <UniqueIdentifier>{6A3D9E52-C8B1-4F07-92E4-5B1F7C3A8D26}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\wire_test">
+      <UniqueIdentifier>{2B076B86-96E8-4EBA-9E98-15D23708C839}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\gauge_bench">
       <UniqueIdentifier>{B9E41C7A-3D25-4F86-A0C2-7E15D9F43B68}</UniqueIdentifier>
@@ -3357,6 +3381,24 @@
     <ClCompile Include="src\debugger\events\trace\trace.cpp">
       <Filter>src\debugger\events\trace</Filter>
     </ClCompile>
+    <ClCompile Include="src\debugger\events\writes\writes.cpp">
+      <Filter>src\debugger\events\writes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\wire\exports\exports.cpp">
+      <Filter>src\debugger\wire\exports</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\wire\stub\stub.cpp">
+      <Filter>src\debugger\wire\stub</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\wire\queue\queue.cpp">
+      <Filter>src\debugger\wire\queue</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\wire\hooks\hooks.cpp">
+      <Filter>src\debugger\wire\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\wire\replay\replay.cpp">
+      <Filter>src\debugger\wire\replay</Filter>
+    </ClCompile>
     <ClCompile Include="src\debugger\tests\tests.cpp">
       <Filter>src\debugger\tests</Filter>
     </ClCompile>
@@ -3941,6 +3983,9 @@
     </ClCompile>
     <ClCompile Include="src\host\remote_test\remote_test.cpp">
       <Filter>src\host\remote_test</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\wire_test\wire_test.cpp">
+      <Filter>src\host\wire_test</Filter>
     </ClCompile>
     <ClCompile Include="src\host\gauge_bench\gauge_bench.cpp">
       <Filter>src\host\gauge_bench</Filter>
@@ -5483,6 +5528,24 @@
     <ClInclude Include="src\debugger\events\trace\trace.h">
       <Filter>src\debugger\events\trace</Filter>
     </ClInclude>
+    <ClInclude Include="src\debugger\events\writes\writes.h">
+      <Filter>src\debugger\events\writes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\wire\exports\exports.h">
+      <Filter>src\debugger\wire\exports</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\wire\stub\stub.h">
+      <Filter>src\debugger\wire\stub</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\wire\queue\queue.h">
+      <Filter>src\debugger\wire\queue</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\wire\hooks\hooks.h">
+      <Filter>src\debugger\wire\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\wire\replay\replay.h">
+      <Filter>src\debugger\wire\replay</Filter>
+    </ClInclude>
     <ClInclude Include="src\debugger\tests\tests.h">
       <Filter>src\debugger\tests</Filter>
     </ClInclude>
@@ -6079,6 +6142,9 @@
     </ClInclude>
     <ClInclude Include="src\host\remote_test\remote_test.h">
       <Filter>src\host\remote_test</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\wire_test\wire_test.h">
+      <Filter>src\host\wire_test</Filter>
     </ClInclude>
     <ClInclude Include="src\host\gauge_bench\gauge_bench.h">
       <Filter>src\host\gauge_bench</Filter>
