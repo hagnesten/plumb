@@ -130,6 +130,22 @@ Process information (Ctrl+7) for any running process or the one under the debugg
 
 ![Crash inside a DLL shown at its source line](docs/media/debugger_source.png)
 
+## Wire
+
+Wire (Ctrl+0, Debug menu) records the network traffic of the program under the debugger. Press Capture, then start or attach.
+
+- Hooks send, recv, sendto, recvfrom, WSASend, WSARecv, SSL_write and SSL_read (exported from an OpenSSL DLL or named in the open file), and EncryptMessage and DecryptMessage, so TLS traffic made through SChannel shows up as plaintext.
+- Each packet has its direction, socket, size and time, the bytes in hex and ASCII, and the call stack. Frames show the module and function, the nearest export inside system DLLs, and the source line from the PDB or DWARF. Double-click a frame or a packet to open its code.
+- Decoders: protobuf without a .proto file, MessagePack, CBOR, BSON, length-prefixed framing, HTTP/1.1 (chunked and gzip bodies) and WebSocket frames (unmasked, permessage-deflate). Protobuf descriptors embedded in the open file are rebuilt into .proto text and used to name fields and enum values.
+- If a run trace (Debugger) covers the code that built a packet, each byte shows which instruction last wrote it.
+- Filter by words such as `out`, `recv`, `size>100`, `socket:1A4`, a format name or any text in the payload.
+- Save keeps the capture next to the binary; Compare with saved lines up the current capture against it and marks packets that changed or appear on only one side. Export writes text or JSON.
+- Resend sends a packet again from inside the process. Click a byte to edit it in place, then Resend edited.
+
+![Wire with a protobuf packet decoded through its recovered schema](docs/media/wire.png)
+
+![Wire comparing two runs](docs/media/wire_compare.png)
+
 ## Binary info
 
 Headers for PE, ELF and Mach-O, sections, imports, exports, relocations, TLS, resources with icons, version info and manifests, certificates, the Rich header, debug directories, an entropy graph, packer and compiler detection, and a rule matcher in the style of YARA.
@@ -225,6 +241,8 @@ Tools: `open_binary`, `binary_info`, `list_functions`, `disassemble`, `decompile
 | Shift+N | Function note | Alt+0 | Notes and bookmarks |
 | Shift+F9 | Coverage run | Shift+F2 | Breakpoint condition |
 | Ctrl+Alt+E | Emulate function | Alt+7 | Structures |
+| Ctrl+7 | Process | Ctrl+8 | Debugger |
+| Ctrl+9 | Diff | Ctrl+0 | Wire |
 
 ## Building
 
