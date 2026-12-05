@@ -416,6 +416,7 @@ bool ui::app::run_script_text ( const wchar_t* source, const wchar_t* label, bas
 
 	bridge.owner = this;
 	engine_ref->jit_enabled = script_jit;
+	engine_ref->echo_result = script_echo;
 	script_capture = capture;
 	script_touched = false;
 	script_lines = 0;

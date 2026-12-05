@@ -414,6 +414,34 @@ bool script::engine::builtin ( const node& at, const wchar_t* name, const value*
 
 	}
 
+	if ( base::same_text ( name, L"__result" ) ) {
+
+		if ( count != 1 || args [ 0 ].type == kind::NONE )
+			return true;
+
+		base::writer shown;
+
+		shown.add ( L"= " );
+
+		if ( args [ 0 ].type == kind::NUMBER ) {
+
+			shown.number ( args [ 0 ].number );
+
+			if ( args [ 0 ].number < 0 || args [ 0 ].number > 9 )
+				shown.add ( L" (0x" ).hex ( static_cast < uint64_t > ( args [ 0 ].number ) ).add ( L")" );
+
+		} else
+			describe ( args [ 0 ], shown );
+
+		flush_output ( );
+
+		if ( current )
+			current->print ( shown.text ( ) );
+
+		return true;
+
+	}
+
 	if ( base::same_text ( name, L"puts" ) ) {
 
 		if ( count != 1 || args [ 0 ].type != kind::TEXT )

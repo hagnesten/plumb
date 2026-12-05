@@ -14,6 +14,7 @@ bool script::digit ( wchar_t c ) {
 }
 
 const script::symbol_spelling script::spellings [ ] = {
+	{ L"===", symbol::EQUAL_EQUAL }, { L"!==", symbol::BANG_EQUAL },
 	{ L"<<=", symbol::SHIFT_LEFT_ASSIGN }, { L">>=", symbol::SHIFT_RIGHT_ASSIGN },
 	{ L"<<", symbol::SHIFT_LEFT }, { L">>", symbol::SHIFT_RIGHT }, { L"<=", symbol::LESS_EQUAL }, { L">=", symbol::GREATER_EQUAL },
 	{ L"==", symbol::EQUAL_EQUAL }, { L"!=", symbol::BANG_EQUAL }, { L"&&", symbol::AND_AND }, { L"||", symbol::PIPE_PIPE },
@@ -333,8 +334,44 @@ bool script::engine::lex ( const wchar_t* source, int32_t file, int32_t depth ) 
 			while ( letter ( *at ) || digit ( *at ) )
 				advance ( );
 
+			int32_t word_length = static_cast < int32_t > ( at - start );
+
 			item.type = token_kind::NAME;
-			item.text = intern ( start, static_cast < int32_t > ( at - start ) );
+
+			auto spelled = [ ] ( const wchar_t* text, int32_t length, const wchar_t* word ) {
+
+				int32_t k = 0;
+
+				while ( k < length && word [ k ] && text [ k ] == word [ k ] )
+					k++;
+
+				return k == length && !word [ k ];
+
+			};
+
+			if ( spelled ( start, word_length, L"console" ) && *at == L'.' ) {
+
+				const wchar_t* member = at + 1;
+				int32_t member_length = 0;
+
+				while ( letter ( member [ member_length ] ) )
+					member_length++;
+
+				bool known = spelled ( member, member_length, L"log" ) || spelled ( member, member_length, L"info" ) || spelled ( member, member_length, L"warn" ) || spelled ( member, member_length, L"error" );
+
+				if ( known ) {
+
+					for ( int32_t k = 0; k <= member_length; k++ )
+						advance ( );
+
+					start = L"print";
+					word_length = 5;
+
+				}
+
+			}
+
+			item.text = intern ( start, word_length );
 
 			if ( item.text < 0 )
 				return lex_error ( item.line, item.column, file, L"The script is too large." );

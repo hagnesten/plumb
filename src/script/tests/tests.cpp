@@ -34,6 +34,10 @@ const script::script_case script::clike_cases [ clike_case_count ] = {
 	  L"var seen = \"top\";\nint main() { printf(\"%s main\\n\", seen); }\n",
 	  L"top main\n" },
 
+	{ L"JavaScript habits",
+	  L"let total = 0;\nfunction add(a, b) { return a + b; }\nfor (let i = 0; i < 4; i++)\n    total = add(total, i);\nconst limit = 7;\nif (total === 6 && total !== limit)\n    console.log(\"six\", total);\n",
+	  L"six 6\n" },
+
 };
 
 bool script::capture_host::call ( engine& owner, const wchar_t* name, const value* args, int32_t count, value& result ) {
@@ -57,12 +61,13 @@ bool script::capture_host::read_file ( const wchar_t* path, const wchar_t* from,
 
 }
 
-bool script::run_case ( const wchar_t* source, bool jit, base::list < wchar_t >& output, base::writer& problem ) {
+bool script::run_case ( const wchar_t* source, bool jit, base::list < wchar_t >& output, base::writer& problem, bool echo ) {
 
 	engine* machine = new engine ( );
 	capture_host sink;
 
 	machine->jit_enabled = jit;
+	machine->echo_result = echo;
 
 	bool ok = machine->load ( source, L"case.psc", sink ) && machine->run ( sink );
 
@@ -126,6 +131,28 @@ int32_t script::self_test ( wchar_t* report, int32_t room ) {
 			notes.add ( L"psc fail function-like macros should be refused\n" );
 
 		}
+
+	}
+
+	const wchar_t* const echo_sources [ ] = { L"len([1, 2, 3]) * 700", L"print(1)", L"var x = 5; x + 1;" };
+	const wchar_t* const echo_expected [ ] = { L"= 2100 (0x834)\n", L"1\n", L"= 6\n" };
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		base::list < wchar_t > output;
+		base::writer problem;
+		bool ok = run_case ( echo_sources [ i ], true, output, problem, true );
+
+		if ( ok && base::same_text ( output.data ( ), echo_expected [ i ] ) ) {
+
+			passed++;
+
+			continue;
+
+		}
+
+		failed++;
+		notes.add ( L"psc fail echo of " ).add ( echo_sources [ i ] ).add ( L": got \"" ).add ( output.data ( ) ).add ( L"\" " ).add ( problem.text ( ) ).add ( L"\n" );
 
 	}
 

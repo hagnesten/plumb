@@ -542,6 +542,46 @@ script::engine::flow script::engine::execute_switch ( const node& at ) {
 
 }
 
+void script::engine::wrap_result ( ) {
+
+	if ( top_level.empty ( ) )
+		return;
+
+	node& last = nodes [ static_cast < size_t > ( top_level [ static_cast < size_t > ( top_level.count ( ) - 1 ) ] ) ];
+
+	if ( last.type != node_kind::EXPR || last.a < 0 )
+		return;
+
+	const node& expression = nodes [ static_cast < size_t > ( last.a ) ];
+
+	if ( expression.type == node_kind::ASSIGN || expression.type == node_kind::PREFIX || expression.type == node_kind::POSTFIX )
+		return;
+
+	if ( expression.type == node_kind::CALL ) {
+
+		const wchar_t* called = texts [ static_cast < size_t > ( expression.text ) ].data ( );
+		const wchar_t* const quiet [ ] = { L"print", L"printf", L"puts", L"putchar", L"msg" };
+
+		for ( const wchar_t* word : quiet ) {
+
+			if ( base::same_text ( called, word ) )
+				return;
+
+		}
+
+	}
+
+	int32_t inner = last.a;
+	int32_t call = make ( node_kind::CALL );
+
+	nodes [ static_cast < size_t > ( call ) ].text = intern ( L"__result", 8 );
+	nodes [ static_cast < size_t > ( call ) ].first = items.count ( );
+	nodes [ static_cast < size_t > ( call ) ].count = 1;
+	items.push ( inner );
+	nodes [ static_cast < size_t > ( top_level [ static_cast < size_t > ( top_level.count ( ) - 1 ) ] ) ].a = call;
+
+}
+
 void script::engine::emit_output ( const wchar_t* chars, int32_t length ) {
 
 	for ( int32_t i = 0; i < length; i++ ) {

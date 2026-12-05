@@ -823,6 +823,7 @@ namespace ui {
 		bool python_aot = false;
 		base::list < wchar_t >* script_capture = nullptr;
 		bool script_touched = false;
+		bool script_echo = false;
 		int32_t script_lines = 0;
 
 		void analysis_finished ( );

@@ -27,11 +27,11 @@ namespace script {
 
 	};
 
-	constexpr int32_t clike_case_count = 7;
+	constexpr int32_t clike_case_count = 8;
 
 	extern const script_case clike_cases [ clike_case_count ];
 
-	bool run_case ( const wchar_t* source, bool jit, base::list < wchar_t >& output, base::writer& problem );
+	bool run_case ( const wchar_t* source, bool jit, base::list < wchar_t >& output, base::writer& problem, bool echo = false );
 
 	int32_t self_test ( wchar_t* report, int32_t room );
 

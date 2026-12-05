@@ -106,7 +106,7 @@ bool script::engine::parse_program ( ) {
 
 	while ( peek ( ).type != token_kind::END ) {
 
-		if ( is_word ( L"func" ) || is_word ( L"static" ) ) {
+		if ( is_word ( L"func" ) || is_word ( L"function" ) || is_word ( L"static" ) ) {
 
 			if ( !parse_function ( ) )
 				return false;
@@ -132,6 +132,9 @@ bool script::engine::parse_program ( ) {
 		top_level.push ( statement );
 
 	}
+
+	if ( echo_result )
+		wrap_result ( );
 
 	return true;
 
@@ -227,7 +230,7 @@ int32_t script::engine::parse_block ( ) {
 
 		}
 
-		if ( is_word ( L"func" ) || is_word ( L"static" ) ) {
+		if ( is_word ( L"func" ) || is_word ( L"function" ) || is_word ( L"static" ) ) {
 
 			parse_error ( L"Functions can only be defined at the top level." );
 
@@ -317,7 +320,7 @@ int32_t script::engine::parse_statement ( ) {
 
 	}
 
-	if ( is_word ( L"var" ) ) {
+	if ( is_word ( L"var" ) || is_word ( L"let" ) ) {
 
 		int32_t group = parse_var ( );
 
@@ -455,7 +458,7 @@ int32_t script::engine::parse_statement ( ) {
 		if ( !expect ( symbol::OPEN_PAREN, L"( after for" ) )
 			return -1;
 
-		if ( is_word ( L"var" ) ) {
+		if ( is_word ( L"var" ) || is_word ( L"let" ) ) {
 
 			start = parse_var ( );
 

@@ -69,6 +69,7 @@ namespace script {
 		bool stopped = false;
 		bool jit_enabled = true;
 		bool jit_used = false;
+		bool echo_result = false;
 
 	private:
 
@@ -143,6 +144,8 @@ namespace script {
 		void emit_output ( const wchar_t* chars, int32_t length );
 
 		void flush_output ( );
+
+		void wrap_result ( );
 
 		bool resolve ( );
 

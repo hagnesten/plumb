@@ -1626,9 +1626,13 @@ void ui::app::run_command_line ( ) {
 
 	} else if ( base::same_text ( word, L"psc" ) ) {
 
-		if ( rest [ 0 ] )
+		if ( rest [ 0 ] ) {
+
+			script_echo = true;
 			run_script_text ( rest, L"command line", nullptr );
-		else
+			script_echo = false;
+
+		} else
 			log ( log_kind::WARN, L"Type Plumb Script after psc, like  psc print(hex(here()))" );
 
 	}
