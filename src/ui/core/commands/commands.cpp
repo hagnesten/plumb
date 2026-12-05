@@ -330,6 +330,34 @@ bool ui::app::checked ( command action ) const {
 
 }
 
+void ui::app::toggle_breakpoint ( uint64_t address ) {
+
+	bool removed = false;
+
+	remember_undo ( );
+
+	for ( int32_t i = 0; i < breakpoints.count ( ); i++ ) {
+
+		if ( breakpoints [ static_cast < size_t > ( i ) ] == address ) {
+
+			breakpoints.remove_at ( static_cast < size_t > ( i ) );
+			removed = true;
+
+			break;
+
+		}
+
+	}
+
+	if ( !removed )
+		breakpoints.push ( address );
+
+	sync_breakpoints ( );
+	changed ( );
+	log ( log_kind::INFO, base::writer ( ).add ( removed ? L"Breakpoint removed at " : L"Breakpoint set at " ).hex ( address ).text ( ) );
+
+}
+
 void ui::app::run ( command action ) {
 
 	if ( !enabled ( action ) ) {
@@ -1020,36 +1048,9 @@ void ui::app::run ( command action ) {
 			log ( log_kind::INFO, L"Stopping the debuggee." );
 			break;
 
-		case command::DEBUG_BREAKPOINT: {
-
-			uint64_t address = now->cursor_address;
-			bool removed = false;
-
-			remember_undo ( );
-
-			for ( int32_t i = 0; i < breakpoints.count ( ); i++ ) {
-
-				if ( breakpoints [ static_cast < size_t > ( i ) ] == address ) {
-
-					breakpoints.remove_at ( static_cast < size_t > ( i ) );
-					removed = true;
-
-					break;
-
-				}
-
-			}
-
-			if ( !removed )
-				breakpoints.push ( address );
-
-			sync_breakpoints ( );
-			changed ( );
-			log ( log_kind::INFO, base::writer ( ).add ( removed ? L"Breakpoint removed at " : L"Breakpoint set at " ).hex ( address ).text ( ) );
-
+		case command::DEBUG_BREAKPOINT:
+			toggle_breakpoint ( now->cursor_address );
 			break;
-
-		}
 
 		case command::TOGGLE_BROWSER:
 			browser_open = !browser_open;

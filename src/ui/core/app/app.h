@@ -443,6 +443,7 @@ namespace ui {
 		bool code_ranged = false;
 		int32_t code_token = -1;
 		uint64_t code_seen = 0;
+		uint64_t code_pc_seen = 0;
 		uint32_t code_seen_revision = 0;
 		scroller code_side;
 		scroller hex_scroll;
@@ -879,6 +880,8 @@ namespace ui {
 		bool is_breakpoint ( uint64_t address ) const;
 
 		void sync_breakpoints ( );
+
+		void toggle_breakpoint ( uint64_t address );
 
 		void poll_debugger ( );
 

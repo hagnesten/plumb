@@ -104,8 +104,9 @@ void ui::app::draw_pseudocode ( math::rect area ) {
 
 	bool gutter = area.w > adv * 40.0f;
 	int32_t number_digits = total >= 10000 ? 5 : ( total >= 1000 ? 4 : 3 );
-	float number_right = area.x + 10.0f + adv * static_cast < float > ( number_digits );
-	float x_base = gutter ? number_right + adv * 2.5f : area.x + 18.0f;
+	float mark_w = 22.0f;
+	float number_right = area.x + mark_w + adv * static_cast < float > ( number_digits );
+	float x_base = gutter ? number_right + adv * 2.5f : area.x + mark_w + 8.0f;
 	float columns = ( area.right ( ) - x_base - 16.0f ) / adv;
 	bool sideways = static_cast < float > ( widest + 2 ) > columns;
 	math::rect text_area ( area.x, area.y, area.w, area.h - ( sideways ? side_bar : 0.0f ) );
@@ -153,6 +154,49 @@ void ui::app::draw_pseudocode ( math::rect area ) {
 
 	};
 
+	int32_t owner_index = db->function_starting ( code->function );
+	uint64_t owner_end = owner_index >= 0 ? db->functions [ static_cast < size_t > ( owner_index ) ].end : 0;
+
+	auto break_address = [ & ] ( int32_t row ) -> uint64_t {
+
+		const decompiler::line& item = code->lines [ static_cast < size_t > ( row ) ];
+		uint64_t best = item.address;
+
+		if ( !item.address )
+			return 0;
+
+		for ( int32_t s = 0; s < item.span_count; s++ ) {
+
+			const decompiler::span& part = code->spans [ static_cast < size_t > ( item.first_span + s ) ];
+
+			if ( ( part.kind != decompiler::syntax::FUNCTION && part.kind != decompiler::syntax::IMPORT ) || !part.target )
+				continue;
+
+			int32_t first_ref = 0;
+			int32_t ref_count = 0;
+			uint64_t nearest = 0;
+
+			db->refs_to ( part.target, first_ref, ref_count );
+
+			for ( int32_t k = 0; k < ref_count; k++ ) {
+
+				const analysis::xref& ref = db->refs [ static_cast < size_t > ( first_ref + k ) ];
+				uint64_t source = db->ref_source ( ref );
+
+				if ( ( ref.type == analysis::ref::CALL || ref.type == analysis::ref::JUMP || ref.type == analysis::ref::READ ) && source >= code->function && source < owner_end && source < item.address && source > nearest )
+					nearest = source;
+
+			}
+
+			if ( nearest && nearest < best )
+				best = nearest;
+
+		}
+
+		return best;
+
+	};
+
 	uint64_t jump = 0;
 	uint64_t open_function = 0;
 
@@ -167,7 +211,14 @@ void ui::app::draw_pseudocode ( math::rect area ) {
 
 		int32_t column = base::clamp ( static_cast < int32_t > ( math::floor ( ( mouse.x - x_text ) / adv + 0.5f ) ), 0, length );
 
-		if ( press_event && over ( text_area ) ) {
+		if ( press_event && over ( text_area ) && mouse.x < area.x + mark_w ) {
+
+			uint64_t address = break_address ( row );
+
+			if ( address && db->is_start ( address ) )
+				toggle_breakpoint ( address );
+
+		} else if ( press_event && over ( text_area ) ) {
 
 			now->code_line = row;
 			now->code_col = column;
@@ -304,6 +355,37 @@ void ui::app::draw_pseudocode ( math::rect area ) {
 	}
 
 	int32_t synced = -1;
+	int32_t paused = -1;
+	int32_t pc_owner = debug_pc ? db->function_at ( debug_pc ) : -1;
+
+	if ( pc_owner >= 0 && db->functions [ static_cast < size_t > ( pc_owner ) ].start == code->function ) {
+
+		uint64_t best = 0;
+
+		for ( int32_t i = 0; i < total; i++ ) {
+
+			uint64_t address = break_address ( i );
+
+			if ( address && address <= debug_pc && ( paused < 0 || address > best ) ) {
+
+				best = address;
+				paused = i;
+
+			}
+
+		}
+
+	}
+
+	if ( paused >= 0 && now->code_pc_seen != debug_pc ) {
+
+		now->code_pc_seen = debug_pc;
+		now->code_line = paused;
+		now->code_anchor = paused;
+		now->code_ranged = false;
+		now->code_scroll.target = base::max ( 0.0f, static_cast < float > ( paused ) - visible * 0.35f );
+
+	}
 
 	if ( follow ) {
 
@@ -348,11 +430,20 @@ void ui::app::draw_pseudocode ( math::rect area ) {
 
 	}
 
-	if ( synced >= 0 && synced != now->code_line ) {
+	if ( synced >= 0 && synced != now->code_line && synced != paused ) {
 
 		float sy = area.y + ( static_cast < float > ( synced ) - offset ) * row_h;
 
 		c.fill ( math::rect ( area.x, sy, area.w, row_h ), 0.0f, ink ( tone::ACCENT_SOFT ) );
+
+	}
+
+	if ( paused >= 0 ) {
+
+		float py = area.y + ( static_cast < float > ( paused ) - offset ) * row_h;
+
+		c.fill ( math::rect ( area.x, py, area.w, row_h ), 0.0f, ink ( tone::WARNING ).fade ( 0.16f ) );
+		c.fill ( math::rect ( area.x + 2.0f, py + row_h * 0.5f - 5.0f, 6.0f, 10.0f ), 1.5f, ink ( tone::WARNING ) );
 
 	}
 
@@ -402,6 +493,21 @@ void ui::app::draw_pseudocode ( math::rect area ) {
 		float y = area.y + static_cast < float > ( k ) * row_h - shift;
 		float cy = y + row_h * 0.5f;
 		float x = x_text + static_cast < float > ( item.indent * metric::code_indent ) * adv;
+		math::rect dot ( area.x + 11.0f, cy - 4.0f, 8.0f, 8.0f );
+		uint64_t marked = breakpoints.empty ( ) ? 0 : break_address ( row );
+		bool first_of_address = marked != 0;
+
+		for ( int32_t earlier = 0; earlier < row && first_of_address; earlier++ )
+			first_of_address = code->lines [ static_cast < size_t > ( earlier ) ].address == 0 || break_address ( earlier ) != marked;
+
+		if ( marked && first_of_address && is_breakpoint ( marked ) )
+			c.fill ( dot, 4.0f, ink ( user_text ( conditions, marked ) ? tone::WARNING : tone::DANGER ) );
+		else if ( item.address && over ( text_area ) && over ( math::rect ( area.x, y, mark_w, row_h ) ) && db->is_start ( item.address ) ) {
+
+			c.fill ( dot, 4.0f, ink ( tone::DANGER ).fade ( 0.35f ) );
+			hand = true;
+
+		}
 
 		if ( gutter ) {
 

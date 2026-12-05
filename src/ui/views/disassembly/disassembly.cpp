@@ -109,7 +109,11 @@ void ui::app::draw_listing ( math::rect area ) {
 		const row_line& line = line_for ( row );
 		int32_t column = column_at ( mouse.x, line );
 
-		if ( press_event && over ( area ) ) {
+		if ( press_event && over ( area ) && mouse.x < area.x + 22.0f && line.instruction && db && analysis_applied && db->is_start ( line.address ) ) {
+
+			toggle_breakpoint ( line.address );
+
+		} else if ( press_event && over ( area ) ) {
 
 			set_cursor_row ( row, false );
 			now->caret_col = column;
@@ -231,6 +235,8 @@ void ui::app::draw_listing ( math::rect area ) {
 
 		if ( line.instruction && !breakpoints.empty ( ) && is_breakpoint ( line.address ) )
 			c.fill ( math::rect ( area.x + 11.0f, cy - 4.0f, 8.0f, 8.0f ), 4.0f, ink ( user_text ( conditions, line.address ) ? tone::WARNING : tone::DANGER ) );
+		else if ( line.instruction && over ( area ) && over ( math::rect ( area.x, y, 22.0f, row_h ) ) )
+			c.fill ( math::rect ( area.x + 11.0f, cy - 4.0f, 8.0f, 8.0f ), 4.0f, ink ( tone::DANGER ).fade ( 0.35f ) );
 
 		if ( ranged && row >= low && row <= high ) {
 
