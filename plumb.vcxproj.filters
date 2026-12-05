@@ -1963,6 +1963,15 @@
     <Filter Include="src\loader\android\tests">
       <UniqueIdentifier>{821BB1E8-A6CA-431E-A49E-5C62D3560398}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\objc">
+      <UniqueIdentifier>{87CD341A-5D67-45C6-8A07-EFFF9ED28960}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\objc\tests">
+      <UniqueIdentifier>{EE1A169D-BCF7-4751-8D59-36B09D9526BD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\objc\runtime">
+      <UniqueIdentifier>{AAD9DA0F-68DD-4BD7-9632-5E297676BBDE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4410,6 +4419,12 @@
     <ClCompile Include="src\loader\android\tests\tests.cpp">
       <Filter>src\loader\android\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\objc\tests\tests.cpp">
+      <Filter>src\loader\objc\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\objc\runtime\runtime.cpp">
+      <Filter>src\loader\objc\runtime</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\core\tests\tests.cpp">
       <Filter>src\loader\core\tests</Filter>
     </ClCompile>
@@ -6634,6 +6649,12 @@
     </ClInclude>
     <ClInclude Include="src\loader\android\tests\tests.h">
       <Filter>src\loader\android\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\objc\tests\tests.h">
+      <Filter>src\loader\objc\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\objc\runtime\runtime.h">
+      <Filter>src\loader\objc\runtime</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\core\tests\tests.h">
       <Filter>src\loader\core\tests</Filter>

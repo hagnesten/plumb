@@ -637,6 +637,8 @@
     <ClCompile Include="src\loader\minidump\tests\tests.cpp" />
     <ClCompile Include="src\loader\core\notes\notes.cpp" />
     <ClCompile Include="src\loader\core\tests\tests.cpp" />
+    <ClCompile Include="src\loader\objc\runtime\runtime.cpp" />
+    <ClCompile Include="src\loader\objc\tests\tests.cpp" />
     <ClCompile Include="src\loader\android\methods\methods.cpp" />
     <ClCompile Include="src\loader\android\oat\oat.cpp" />
     <ClCompile Include="src\loader\android\manifest\manifest.cpp" />
@@ -1449,6 +1451,8 @@
     <ClInclude Include="src\loader\minidump\tests\tests.h" />
     <ClInclude Include="src\loader\core\notes\notes.h" />
     <ClInclude Include="src\loader\core\tests\tests.h" />
+    <ClInclude Include="src\loader\objc\runtime\runtime.h" />
+    <ClInclude Include="src\loader\objc\tests\tests.h" />
     <ClInclude Include="src\loader\android\methods\methods.h" />
     <ClInclude Include="src\loader\android\oat\oat.h" />
     <ClInclude Include="src\loader\android\manifest\manifest.h" />

@@ -1,4 +1,5 @@
 #include "loader/macho/macho.h"
+#include "loader/objc/runtime/runtime.h"
 #include "base/strings/strings.h"
 #include "base/sort/sort.h"
 
@@ -1542,6 +1543,13 @@ bool loader::macho_parse ( binary& file ) {
 
 	if ( encrypted )
 		file.notes.push ( base::text ( L"This image is encrypted, so its code won't disassemble until it's decrypted." ) );
+	else {
+
+		objc_counts counts;
+
+		objc_apply ( file, counts );
+
+	}
 
 	if ( file.arch == machine::UNKNOWN )
 		file.notes.push ( base::text ( L"Plumb can't disassemble this processor yet, so code shows as data." ) );
