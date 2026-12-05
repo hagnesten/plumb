@@ -345,3 +345,5 @@ bool decompiler::round_trip_casts = true;
 bool decompiler::split_fall_first = true;
 
 bool decompiler::plain_register_args = true;
+
+bool decompiler::ex_suffixes = true;
