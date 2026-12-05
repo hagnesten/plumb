@@ -154,7 +154,7 @@ for (var i = 0; i < len(users); i++)
     set_name(users[i], format("allocates_%d", i));
 ```
 
-Scripts run with Alt+F7, rerun with Ctrl+F7, or by dropping the file on the window. See [docs/scripting.md](docs/scripting.md) for the API.
+Scripts run with Alt+F7, rerun with Ctrl+F7, or by dropping the file on the window. See [docs/scripting](docs/scripting/README.md) for the three languages and the API.
 
 ## MCP server
 
