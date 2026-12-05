@@ -370,6 +370,20 @@ namespace ui {
 
 	};
 
+	struct wire_columns {
+
+		float index = 0.0f;
+		float compare = 0.0f;
+		float time = 0.0f;
+		float dir = 0.0f;
+		float call = 0.0f;
+		float socket = 0.0f;
+		float size = 0.0f;
+		float format = 0.0f;
+		float total = 0.0f;
+
+	};
+
 	struct scroller {
 
 		float offset = 0.0f;
@@ -1932,6 +1946,8 @@ namespace ui {
 		void draw_wire_bar ( math::rect area );
 
 		void draw_wire_list ( math::rect area );
+
+		void measure_wire_columns ( wire_columns& out );
 
 		void draw_wire_tree ( math::rect area );
 

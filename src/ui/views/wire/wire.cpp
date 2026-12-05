@@ -70,22 +70,77 @@ void ui::app::draw_wire_bar ( math::rect area ) {
 
 }
 
+void ui::app::measure_wire_columns ( wire_columns& out ) {
+
+	render::canvas& c = canvas;
+	float adv = c.measure ( L"0000000000", render::font::MONO ) * 0.1f;
+	int32_t serial_digits = 1;
+	int32_t socket_digits = 2;
+	int32_t size_digits = 4;
+	int32_t time_digits = 5;
+	float call = c.measure ( L"Call", render::font::SMALL );
+	float format = c.measure ( L"Format", render::font::SMALL );
+
+	for ( int32_t i = 0; i < wire_session.packets.count ( ); i++ ) {
+
+		const wire::packet& item = wire_session.packets [ static_cast < size_t > ( i ) ];
+		base::writer serial;
+		base::writer socket;
+		base::writer size;
+		base::writer time;
+
+		serial.number ( item.serial );
+		socket.hex ( item.socket );
+		size.number ( item.bytes.count ( ) );
+		time.fixed ( item.time, 3 );
+		serial_digits = base::max ( serial_digits, serial.size ( ) );
+		socket_digits = base::max ( socket_digits, socket.size ( ) );
+		size_digits = base::max ( size_digits, size.size ( ) );
+		time_digits = base::max ( time_digits, time.size ( ) );
+
+		float call_w = c.measure ( wire::api_name ( item.call ), render::font::MONO );
+
+		if ( item.replayed )
+			call_w += 6.0f + c.measure ( L"resent", render::font::SMALL );
+
+		call = base::max ( call, call_w );
+
+		if ( i < wire_kinds.count ( ) )
+			format = base::max ( format, c.measure ( wire::format_name ( static_cast < wire::format > ( wire_kinds [ static_cast < size_t > ( i ) ] ) ), render::font::SMALL ) );
+
+	}
+
+	out.index = math::ceil ( adv * static_cast < float > ( base::max ( serial_digits, 1 ) ) ) + wire_column_gap;
+	out.compare = wire_comparing ? math::ceil ( c.measure ( L"only saved", render::font::SMALL ) ) + wire_column_gap : 0.0f;
+	out.time = math::ceil ( adv * static_cast < float > ( time_digits ) ) + wire_column_gap;
+	out.dir = math::ceil ( c.measure ( L"out", render::font::SMALL ) ) + wire_column_gap;
+	out.call = math::ceil ( call ) + wire_column_gap;
+	out.socket = math::ceil ( base::max ( adv * static_cast < float > ( socket_digits ), c.measure ( L"Socket", render::font::SMALL ) ) ) + wire_column_gap;
+	out.size = math::ceil ( base::max ( adv * static_cast < float > ( size_digits ), c.measure ( L"Size", render::font::SMALL ) ) ) + wire_column_gap;
+	out.format = math::ceil ( format ) + wire_column_gap;
+	out.total = 12.0f + out.index + out.compare + out.time + out.dir + out.call + out.socket + out.size + out.format + 16.0f;
+
+}
+
 void ui::app::draw_wire_list ( math::rect area ) {
 
 	render::canvas& c = canvas;
 	float row_h = metric::list_row;
-	float adv = c.measure ( L"0000000000", render::font::MONO ) * 0.1f;
 	math::rect heads ( area.x, area.y, area.w, row_h + 4.0f );
 	math::rect list ( area.x, heads.bottom ( ), area.w, area.bottom ( ) - heads.bottom ( ) );
+	wire_columns columns;
+
+	measure_wire_columns ( columns );
+
 	float x_index = area.x + 12.0f;
-	float x_compare = x_index + adv * 6.0f;
-	float x_time = wire_comparing ? x_compare + adv * 11.0f : x_compare;
-	float x_dir = x_time + adv * 10.0f;
-	float x_call = x_dir + adv * 4.0f;
-	float x_socket = x_call + adv * 15.0f;
-	float x_size = x_socket + adv * 9.0f;
-	float x_kind = x_size + adv * 8.0f;
-	float x_data = x_kind + c.measure ( L"Length-prefixed", render::font::SMALL ) + 14.0f;
+	float x_compare = x_index + columns.index;
+	float x_time = x_compare + columns.compare;
+	float x_dir = x_time + columns.time;
+	float x_call = x_dir + columns.dir;
+	float x_socket = x_call + columns.call;
+	float x_size = x_socket + columns.socket;
+	float x_kind = x_size + columns.size;
+	float x_data = x_kind + columns.format;
 	float hy = heads.center ( ).y;
 
 	wire_refilter ( );
@@ -202,7 +257,7 @@ void ui::app::draw_wire_list ( math::rect area ) {
 		c.text ( size.text ( ), render::font::MONO, math::vec2 ( x_size, ry ), dim );
 
 		if ( index >= 0 && index < wire_kinds.count ( ) )
-			c.text ( wire::format_name ( static_cast < wire::format > ( wire_kinds [ static_cast < size_t > ( index ) ] ) ), render::font::SMALL, math::vec2 ( x_kind, ry ), ink ( tone::TYPE ) );
+			c.text ( wire::format_name ( static_cast < wire::format > ( wire_kinds [ static_cast < size_t > ( index ) ] ) ), render::font::SMALL, math::vec2 ( x_kind, ry ), ink ( tone::TYPE ), render::align::LEFT, list.right ( ) - x_kind - 10.0f );
 
 		if ( x_data < list.right ( ) - 60.0f ) {
 
@@ -590,7 +645,11 @@ void ui::app::draw_wire ( math::rect area ) {
 	draw_wire_bar ( bar );
 
 	math::rect body ( area.x, bar.bottom ( ), area.w, area.bottom ( ) - bar.bottom ( ) );
-	float split = math::floor ( body.w * wire_list_share );
+	wire_columns columns;
+
+	measure_wire_columns ( columns );
+
+	float split = math::floor ( base::min ( base::max ( body.w * wire_list_share, columns.total ), body.w * wire_list_most ) );
 	math::rect left ( body.x, body.y, split, body.h );
 	math::rect right ( body.x + split + 1.0f, body.y, body.w - split - 1.0f, body.h );
 
