@@ -2137,6 +2137,18 @@
     <Filter Include="src\cpus\niosii\tests">
       <UniqueIdentifier>{EB556312-BF68-444A-997B-317FFAB046D2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\cpus\pic">
+      <UniqueIdentifier>{412DCFC6-AF41-46E2-86B7-B3C6B0D29050}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\pic\table">
+      <UniqueIdentifier>{43FFDAED-3B7B-4853-BE12-7D16AAA41FC3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\pic\hooks">
+      <UniqueIdentifier>{ECC78225-1244-416E-9906-FA93DD209764}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\pic\tests">
+      <UniqueIdentifier>{1B1F089B-AF55-40BB-9C18-26E9E3B5243F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4653,6 +4665,15 @@
     <ClCompile Include="src\loader\unreal\tests\tests.cpp">
       <Filter>src\loader\unreal\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\cpus\pic\table\table.cpp">
+      <Filter>src\cpus\pic\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\pic\hooks\hooks.cpp">
+      <Filter>src\cpus\pic\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\pic\tests\tests.cpp">
+      <Filter>src\cpus\pic\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\cpus\niosii\table\table.cpp">
       <Filter>src\cpus\niosii\table</Filter>
     </ClCompile>
@@ -7012,6 +7033,15 @@
     </ClInclude>
     <ClInclude Include="src\loader\unreal\tests\tests.h">
       <Filter>src\loader\unreal\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\pic\table\table.h">
+      <Filter>src\cpus\pic\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\pic\hooks\hooks.h">
+      <Filter>src\cpus\pic\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\pic\tests\tests.h">
+      <Filter>src\cpus\pic\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\cpus\niosii\table\table.h">
       <Filter>src\cpus\niosii\table</Filter>

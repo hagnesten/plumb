@@ -75,6 +75,7 @@ namespace loader {
 		PYTHON,
 		LUA,
 		NIOS2,
+		PIC,
 
 	};
 

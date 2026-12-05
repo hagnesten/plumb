@@ -202,6 +202,9 @@ const wchar_t* loader::binary::machine_name ( ) const {
 		case machine::NIOS2:
 			return L"Nios II";
 
+		case machine::PIC:
+			return L"PIC16";
+
 		case machine::PYTHON:
 			return L"Python";
 
