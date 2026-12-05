@@ -25,6 +25,16 @@ namespace jvm {
 
 	extern const int32_t sample_class_size;
 
+	extern const uint8_t lambda_class [ ];
+
+	extern const int32_t lambda_class_size;
+
+	extern const wchar_t* const lambda_lines [ ];
+
+	extern const int32_t lambda_line_count;
+
+	bool has_line ( const base::list < wchar_t >& text, const base::list < int32_t >& starts, const wchar_t* want );
+
 	constexpr uint64_t test_base = 0x10000;
 
 	void test_put16 ( base::list < uint8_t >& out, uint32_t value );
