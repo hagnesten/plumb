@@ -188,11 +188,87 @@ bool script::engine::lex ( const wchar_t* source, int32_t file, int32_t depth ) 
 			int32_t word_length = static_cast < int32_t > ( at - word );
 			bool include = word_length == 7 && word [ 0 ] == L'i' && word [ 1 ] == L'n' && word [ 2 ] == L'c' && word [ 3 ] == L'l' && word [ 4 ] == L'u' && word [ 5 ] == L'd' && word [ 6 ] == L'e';
 
+			auto word_is = [ & ] ( const wchar_t* name ) {
+
+				int32_t k = 0;
+
+				while ( name [ k ] && k < word_length && word [ k ] == name [ k ] )
+					k++;
+
+				return !name [ k ] && k == word_length;
+
+			};
+
+			if ( word_is ( L"define" ) ) {
+
+				while ( *at == L' ' || *at == L'\t' )
+					advance ( );
+
+				const wchar_t* name_start = at;
+
+				while ( letter ( *at ) || digit ( *at ) )
+					advance ( );
+
+				int32_t name_length = static_cast < int32_t > ( at - name_start );
+
+				if ( !name_length )
+					return lex_error ( item.line, item.column, file, L"#define needs a name." );
+
+				if ( *at == L'(' )
+					return lex_error ( item.line, item.column, file, L"Only simple #define NAME value macros are supported, not function-like ones." );
+
+				base::list < wchar_t > body;
+
+				while ( *at && *at != L'\n' ) {
+
+					body.push ( *at );
+					advance ( );
+
+				}
+
+				body.push ( 0 );
+
+				int32_t before = tokens.count ( );
+
+				if ( !lex ( body.data ( ), file, depth + 1 ) )
+					return false;
+
+				macro_names.push ( intern ( name_start, name_length ) );
+				macro_first.push ( macro_tokens.count ( ) );
+				macro_count.push ( tokens.count ( ) - before );
+
+				for ( int32_t k = before; k < tokens.count ( ); k++ )
+					macro_tokens.push ( tokens [ static_cast < size_t > ( k ) ] );
+
+				tokens.resize ( static_cast < size_t > ( before ) );
+
+				continue;
+
+			}
+
+			if ( word_is ( L"pragma" ) || word_is ( L"ifndef" ) || word_is ( L"ifdef" ) || word_is ( L"endif" ) || word_is ( L"undef" ) || word_is ( L"else" ) || word_is ( L"if" ) || word_is ( L"elif" ) || word_is ( L"line" ) ) {
+
+				while ( *at && *at != L'\n' )
+					advance ( );
+
+				continue;
+
+			}
+
 			if ( !include )
-				return lex_error ( item.line, item.column, file, L"The only directive is #include \"file.psc\"." );
+				return lex_error ( item.line, item.column, file, L"Unknown directive. Plumb Script reads #include, #define, #pragma and include guards." );
 
 			while ( *at == L' ' || *at == L'\t' )
 				advance ( );
+
+			if ( *at == L'<' ) {
+
+				while ( *at && *at != L'\n' )
+					advance ( );
+
+				continue;
+
+			}
 
 			if ( *at != L'"' )
 				return lex_error ( line, column, file, L"#include needs a file name in quotes." );
@@ -263,6 +339,34 @@ bool script::engine::lex ( const wchar_t* source, int32_t file, int32_t depth ) 
 			if ( item.text < 0 )
 				return lex_error ( item.line, item.column, file, L"The script is too large." );
 
+			int32_t macro = -1;
+
+			for ( int32_t k = 0; k < macro_names.count ( ); k++ ) {
+
+				if ( macro_names [ static_cast < size_t > ( k ) ] == item.text )
+					macro = k;
+
+			}
+
+			if ( macro >= 0 ) {
+
+				int32_t first = macro_first [ static_cast < size_t > ( macro ) ];
+
+				for ( int32_t k = 0; k < macro_count [ static_cast < size_t > ( macro ) ]; k++ ) {
+
+					token copied = macro_tokens [ static_cast < size_t > ( first + k ) ];
+
+					copied.line = item.line;
+					copied.column = item.column;
+					copied.file = item.file;
+					tokens.push ( copied );
+
+				}
+
+				continue;
+
+			}
+
 			tokens.push ( item );
 
 			continue;
@@ -321,6 +425,9 @@ bool script::engine::lex ( const wchar_t* source, int32_t file, int32_t depth ) 
 				}
 
 			}
+
+			while ( *at == L'u' || *at == L'U' || *at == L'l' || *at == L'L' )
+				advance ( );
 
 			if ( letter ( *at ) )
 				return lex_error ( line, column, file, L"Unexpected letter right after a number." );

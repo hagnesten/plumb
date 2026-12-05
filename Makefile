@@ -551,6 +551,8 @@ SOURCES = \
 	src/script/lexer/lexer.cpp \
 	src/script/parser/parser.cpp \
 	src/script/resolver/resolver.cpp \
+	src/script/clike/clike.cpp \
+	src/script/tests/tests.cpp \
 	src/ui/core/app/app.cpp \
 	src/ui/core/commands/commands.cpp \
 	src/ui/core/input/input.cpp \

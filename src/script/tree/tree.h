@@ -33,6 +33,9 @@ namespace script {
 		CONTINUE,
 		RETURN,
 		EMPTY,
+		SWITCH,
+		CASE,
+		DEFAULT,
 
 	};
 

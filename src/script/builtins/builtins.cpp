@@ -405,9 +405,60 @@ bool script::engine::builtin ( const node& at, const wchar_t* name, const value*
 		}
 
 		line.push ( 0 );
+		flush_output ( );
 
 		if ( current )
 			current->print ( line.data ( ) );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( name, L"puts" ) ) {
+
+		if ( count != 1 || args [ 0 ].type != kind::TEXT )
+			return runtime_error ( at, L"puts takes one text." );
+
+		emit_output ( text_of ( args [ 0 ] ), text_length ( args [ 0 ] ) );
+		emit_output ( L"\n", 1 );
+		result.type = kind::NUMBER;
+		result.number = 0;
+
+		return true;
+
+	}
+
+	if ( base::same_text ( name, L"putchar" ) ) {
+
+		if ( count != 1 || args [ 0 ].type != kind::NUMBER )
+			return runtime_error ( at, L"putchar takes one character number." );
+
+		wchar_t c = static_cast < wchar_t > ( args [ 0 ].number & 0xFFFF );
+
+		emit_output ( &c, 1 );
+		result = args [ 0 ];
+
+		return true;
+
+	}
+
+	if ( base::same_text ( name, L"array" ) ) {
+
+		if ( count < 1 || count > 2 || args [ 0 ].type != kind::NUMBER || args [ 0 ].number < 0 || args [ 0 ].number > 16777216 )
+			return runtime_error ( at, L"array takes a length from 0 to 16777216 and an optional fill value." );
+
+		value made = list ( );
+		value fill;
+
+		fill.type = kind::NUMBER;
+
+		if ( count == 2 )
+			fill = args [ 1 ];
+
+		for ( int64_t i = 0; i < args [ 0 ].number; i++ )
+			push ( made, fill );
+
+		result = made;
 
 		return true;
 
@@ -428,25 +479,13 @@ bool script::engine::builtin ( const node& at, const wchar_t* name, const value*
 
 		}
 
-		int32_t start = 0;
+		emit_output ( out.data ( ), out.count ( ) );
 
-		out.push ( 0 );
+		if ( base::same_text ( name, L"msg" ) )
+			flush_output ( );
 
-		for ( int32_t i = 0; i < out.count ( ); i++ ) {
-
-			if ( out [ static_cast < size_t > ( i ) ] != L'\n' && out [ static_cast < size_t > ( i ) ] != 0 )
-				continue;
-
-			bool last = out [ static_cast < size_t > ( i ) ] == 0;
-
-			out [ static_cast < size_t > ( i ) ] = 0;
-
-			if ( current && ( !last || i > start ) )
-				current->print ( out.data ( ) + start );
-
-			start = i + 1;
-
-		}
+		result.type = kind::NUMBER;
+		result.number = out.count ( );
 
 		return true;
 

@@ -431,11 +431,13 @@ bool script::engine::run ( host& with ) {
 
 		reinterpret_cast < jit_entry > ( jit_top ) ( this );
 
-		if ( error.set )
-			return false;
+		if ( error.set || stopped ) {
 
-		if ( stopped )
-			return true;
+			flush_output ( );
+
+			return !error.set;
+
+		}
 
 	} else {
 
@@ -443,11 +445,13 @@ bool script::engine::run ( host& with ) {
 
 			execute ( statement );
 
-			if ( error.set )
-				return false;
+			if ( error.set || stopped ) {
 
-			if ( stopped )
-				return true;
+				flush_output ( );
+
+				return !error.set;
+
+			}
 
 		}
 
@@ -469,6 +473,8 @@ bool script::engine::run ( host& with ) {
 		break;
 
 	}
+
+	flush_output ( );
 
 	return !error.set;
 
@@ -1047,10 +1053,17 @@ script::engine::flow script::engine::execute ( int32_t index ) {
 
 		}
 
+		case node_kind::SWITCH:
+			return execute_switch ( at );
+
+		case node_kind::CASE:
+		case node_kind::DEFAULT:
+			return flow::NEXT;
+
 		case node_kind::BREAK:
 		case node_kind::CONTINUE:
 
-			if ( !loops ) {
+			if ( !loops && !( at.type == node_kind::BREAK && switches ) ) {
 
 				runtime_error ( at, at.type == node_kind::BREAK ? L"break is only allowed inside a loop." : L"continue is only allowed inside a loop." );
 

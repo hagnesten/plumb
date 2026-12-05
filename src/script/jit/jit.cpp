@@ -1143,6 +1143,9 @@ bool script::engine::compile ( ) {
 
 	release_jit ( );
 
+	if ( has_switch )
+		return false;
+
 	compiler* builder = new compiler ( *this );
 	base::list < int32_t > starts;
 

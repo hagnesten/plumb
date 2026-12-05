@@ -118,6 +118,32 @@ namespace script {
 
 		int32_t parse_primary ( );
 
+		bool c_type_at ( int32_t ahead ) const;
+
+		int32_t c_type_end ( int32_t ahead ) const;
+
+		bool c_declaration_ahead ( ) const;
+
+		bool c_function_ahead ( ) const;
+
+		bool c_cast_ahead ( int32_t& length ) const;
+
+		int64_t c_type_size ( int32_t start, int32_t end ) const;
+
+		int32_t parse_c_declaration ( );
+
+		int32_t parse_c_initializer ( );
+
+		bool parse_c_function ( );
+
+		int32_t parse_switch ( );
+
+		int32_t parse_sizeof ( );
+
+		void emit_output ( const wchar_t* chars, int32_t length );
+
+		void flush_output ( );
+
 		bool resolve ( );
 
 		bool resolve_node ( int32_t index, base::list < scope_entry >& scope, int32_t& next, int32_t& most, bool top );
@@ -134,6 +160,8 @@ namespace script {
 		};
 
 		flow execute ( int32_t index );
+
+		flow execute_switch ( const node& at );
 
 		value evaluate ( int32_t index );
 
@@ -192,6 +220,13 @@ namespace script {
 		size_t jit_size = 0;
 		uint64_t jit_top = 0;
 		base::list < uint64_t > jit_entries;
+		base::list < wchar_t > partial;
+		base::list < int32_t > macro_names;
+		base::list < int32_t > macro_first;
+		base::list < int32_t > macro_count;
+		base::list < token > macro_tokens;
+		bool has_switch = false;
+		int32_t switches = 0;
 
 		bool compile ( );
 

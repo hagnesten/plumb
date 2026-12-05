@@ -2062,6 +2062,12 @@
     <Filter Include="src\script\resolver">
       <UniqueIdentifier>{3A1A034A-A820-72AC-0616-1F2ADB607645}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\clike">
+      <UniqueIdentifier>{A22628DF-A318-454E-812B-F5A2D64ABFF3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\tests">
+      <UniqueIdentifier>{7486BD53-C4E8-4A8A-B92D-02BD05B9B970}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\tokens">
       <UniqueIdentifier>{1F11547D-52A7-EABC-BC81-E19A297F0F84}</UniqueIdentifier>
     </Filter>
@@ -4089,6 +4095,12 @@
     <ClCompile Include="src\script\resolver\resolver.cpp">
       <Filter>src\script\resolver</Filter>
     </ClCompile>
+    <ClCompile Include="src\script\clike\clike.cpp">
+      <Filter>src\script\clike</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\tests\tests.cpp">
+      <Filter>src\script\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\core\app\app.cpp">
       <Filter>src\ui\core\app</Filter>
     </ClCompile>
@@ -6112,6 +6124,12 @@
     </ClInclude>
     <ClInclude Include="src\script\resolver\resolver.h">
       <Filter>src\script\resolver</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\clike\clike.h">
+      <Filter>src\script\clike</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\tests\tests.h">
+      <Filter>src\script\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\script\tokens\tokens.h">
       <Filter>src\script\tokens</Filter>

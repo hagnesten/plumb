@@ -642,6 +642,8 @@
     <ClCompile Include="src\script\lexer\lexer.cpp" />
     <ClCompile Include="src\script\parser\parser.cpp" />
     <ClCompile Include="src\script\resolver\resolver.cpp" />
+    <ClCompile Include="src\script\clike\clike.cpp" />
+    <ClCompile Include="src\script\tests\tests.cpp" />
     <ClCompile Include="src\ui\core\app\app.cpp" />
     <ClCompile Include="src\ui\core\commands\commands.cpp" />
     <ClCompile Include="src\ui\core\input\input.cpp" />
@@ -1378,6 +1380,8 @@
     <ClInclude Include="src\script\lexer\lexer.h" />
     <ClInclude Include="src\script\parser\parser.h" />
     <ClInclude Include="src\script\resolver\resolver.h" />
+    <ClInclude Include="src\script\clike\clike.h" />
+    <ClInclude Include="src\script\tests\tests.h" />
     <ClInclude Include="src\script\tokens\tokens.h" />
     <ClInclude Include="src\script\tree\tree.h" />
     <ClInclude Include="src\script\values\values.h" />

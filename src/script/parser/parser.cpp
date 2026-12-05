@@ -1,4 +1,5 @@
 #include "script/parser/parser.h"
+#include "script/clike/clike.h"
 #include "base/strings/strings.h"
 
 const wchar_t* const script::reserved [ ] = { L"var", L"func", L"static", L"if", L"else", L"while", L"do", L"for", L"break", L"continue", L"return", L"true", L"false", L"none", L"null" };
@@ -108,6 +109,15 @@ bool script::engine::parse_program ( ) {
 		if ( is_word ( L"func" ) || is_word ( L"static" ) ) {
 
 			if ( !parse_function ( ) )
+				return false;
+
+			continue;
+
+		}
+
+		if ( c_function_ahead ( ) ) {
+
+			if ( !parse_c_function ( ) )
 				return false;
 
 			continue;
@@ -318,6 +328,20 @@ int32_t script::engine::parse_statement ( ) {
 
 	}
 
+	if ( c_declaration_ahead ( ) ) {
+
+		int32_t group = parse_c_declaration ( );
+
+		if ( group < 0 || !expect ( symbol::SEMICOLON, L"; after the declaration" ) )
+			return -1;
+
+		return group;
+
+	}
+
+	if ( is_word ( L"switch" ) && peek ( 1 ).type == token_kind::SYMBOL && peek ( 1 ).mark == symbol::OPEN_PAREN )
+		return parse_switch ( );
+
 	if ( is_word ( L"if" ) ) {
 
 		int32_t made = make ( node_kind::IF );
@@ -434,6 +458,13 @@ int32_t script::engine::parse_statement ( ) {
 		if ( is_word ( L"var" ) ) {
 
 			start = parse_var ( );
+
+			if ( start < 0 )
+				return -1;
+
+		} else if ( c_declaration_ahead ( ) ) {
+
+			start = parse_c_declaration ( );
 
 			if ( start < 0 )
 				return -1;
@@ -704,6 +735,88 @@ int32_t script::engine::parse_binary ( int32_t level ) {
 
 int32_t script::engine::parse_unary ( ) {
 
+	int32_t cast_length = 0;
+
+	if ( c_cast_ahead ( cast_length ) ) {
+
+		bool pointer = false;
+		bool is_unsigned = false;
+		bool explicit_signed = false;
+		bool boolean = false;
+		int64_t size = c_type_size ( position + 1, position + cast_length - 1 );
+
+		for ( int32_t i = 1; i < cast_length - 1; i++ ) {
+
+			const token& item = peek ( i );
+
+			if ( item.type == token_kind::SYMBOL && item.mark == symbol::STAR )
+				pointer = true;
+
+			if ( item.type != token_kind::NAME )
+				continue;
+
+			const c_type_word* word = find_c_type_word ( texts [ static_cast < size_t > ( item.text ) ].data ( ) );
+
+			if ( !word )
+				continue;
+
+			is_unsigned = is_unsigned || word->is_unsigned;
+			explicit_signed = explicit_signed || base::same_text ( word->name, L"signed" );
+			boolean = boolean || base::same_text ( word->name, L"bool" ) || base::same_text ( word->name, L"_Bool" );
+
+		}
+
+		position += cast_length;
+
+		int32_t operand = parse_unary ( );
+
+		if ( operand < 0 || pointer || size >= 8 )
+			return operand;
+
+		if ( boolean ) {
+
+			int32_t inner = make ( node_kind::UNARY );
+			int32_t outer = make ( node_kind::UNARY );
+
+			nodes [ static_cast < size_t > ( inner ) ].mark = symbol::BANG;
+			nodes [ static_cast < size_t > ( inner ) ].a = operand;
+			nodes [ static_cast < size_t > ( outer ) ].mark = symbol::BANG;
+			nodes [ static_cast < size_t > ( outer ) ].a = inner;
+
+			return outer;
+
+		}
+
+		int64_t bits = size * 8;
+		int32_t mask = make ( node_kind::NUMBER );
+		int32_t masked = make ( node_kind::BINARY );
+
+		nodes [ static_cast < size_t > ( mask ) ].number = static_cast < int64_t > ( ( 1ull << bits ) - 1 );
+		nodes [ static_cast < size_t > ( masked ) ].mark = symbol::AMPERSAND;
+		nodes [ static_cast < size_t > ( masked ) ].a = operand;
+		nodes [ static_cast < size_t > ( masked ) ].b = mask;
+
+		if ( is_unsigned && !explicit_signed )
+			return masked;
+
+		int32_t sign = make ( node_kind::NUMBER );
+		int32_t sign_again = make ( node_kind::NUMBER );
+		int32_t flipped = make ( node_kind::BINARY );
+		int32_t extended = make ( node_kind::BINARY );
+
+		nodes [ static_cast < size_t > ( sign ) ].number = static_cast < int64_t > ( 1ull << ( bits - 1 ) );
+		nodes [ static_cast < size_t > ( sign_again ) ].number = static_cast < int64_t > ( 1ull << ( bits - 1 ) );
+		nodes [ static_cast < size_t > ( flipped ) ].mark = symbol::CARET;
+		nodes [ static_cast < size_t > ( flipped ) ].a = masked;
+		nodes [ static_cast < size_t > ( flipped ) ].b = sign;
+		nodes [ static_cast < size_t > ( extended ) ].mark = symbol::MINUS;
+		nodes [ static_cast < size_t > ( extended ) ].a = flipped;
+		nodes [ static_cast < size_t > ( extended ) ].b = sign_again;
+
+		return extended;
+
+	}
+
 	const token& next = peek ( );
 
 	if ( next.type == token_kind::SYMBOL && ( next.mark == symbol::MINUS || next.mark == symbol::PLUS || next.mark == symbol::BANG || next.mark == symbol::TILDE ) ) {
@@ -885,6 +998,19 @@ int32_t script::engine::parse_primary ( ) {
 	if ( next.type == token_kind::NAME ) {
 
 		const wchar_t* word = texts [ static_cast < size_t > ( next.text ) ].data ( );
+
+		if ( base::same_text ( word, L"sizeof" ) && peek ( 1 ).type == token_kind::SYMBOL && peek ( 1 ).mark == symbol::OPEN_PAREN )
+			return parse_sizeof ( );
+
+		if ( base::same_text ( word, L"NULL" ) ) {
+
+			int32_t made = make ( node_kind::NUMBER );
+
+			position++;
+
+			return made;
+
+		}
 
 		if ( base::same_text ( word, L"true" ) || base::same_text ( word, L"false" ) ) {
 
