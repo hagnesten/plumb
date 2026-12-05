@@ -30,4 +30,6 @@ namespace ui {
 
 	const wchar_t* command_keys ( command action );
 
+	void short_label ( const wchar_t* label, wchar_t* out, int32_t room );
+
 }

@@ -18,6 +18,12 @@ namespace ui {
 
 	constexpr int32_t menu_count = 9;
 
+	constexpr float menu_text_inset = 28.0f;
+
+	constexpr float menu_right_inset = 22.0f;
+
+	constexpr float menu_keys_gap = 40.0f;
+
 	extern float menu_x [ menu_count ];
 
 	extern float menu_w [ menu_count ];

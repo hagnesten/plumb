@@ -237,6 +237,13 @@ void ui::app::draw_settings ( ) {
 	if ( settings_check ( make_id ( "settings_light" ), math::rect ( left, y, column, 24.0f ), L"Light theme", light ) )
 		set_theme ( !light );
 
+	y += 32.0f;
+	section_heading ( math::rect ( left, y, column, 20.0f ), L"DEBUGGER", nullptr );
+	y += 24.0f;
+
+	if ( settings_check ( make_id ( "settings_debug_line" ), math::rect ( left, y, column, 24.0f ), L"Highlight the line where the debugger stopped", debug_line_highlight ) )
+		debug_line_highlight = !debug_line_highlight;
+
 	float right = left + column + 32.0f;
 	float right_w = box.right ( ) - 28.0f - right;
 	float top = box.y + 62.0f;

@@ -209,7 +209,7 @@ void ui::app::draw_browser ( ) {
 
 	bool sortable = browsing == panel::FUNCTIONS || browsing == panel::EXPORTS || browsing == panel::STRINGS || browsing == panel::SECTIONS;
 	bool middle_right = browsing == panel::FUNCTIONS;
-	float middle_x = browsing == panel::FUNCTIONS ? x + inner_w - 64.0f : ( browsing == panel::SECTIONS ? x + 106.0f : ( browsing == panel::REFERENCES || browsing == panel::NOTES ? x + 60.0f : ( browsing == panel::COMPARE ? x + 72.0f : x + 100.0f ) ) );
+	float middle_x = browsing == panel::FUNCTIONS ? x + inner_w - 64.0f : ( browsing == panel::SECTIONS ? x + 106.0f : ( browsing == panel::REFERENCES ? x + 84.0f : ( browsing == panel::NOTES ? x + 60.0f : ( browsing == panel::COMPARE ? x + 72.0f : x + 100.0f ) ) ) );
 	float right_x = x + inner_w - 10.0f;
 	float spots [ 3 ] = { x + 10.0f, middle_x, right_x };
 	render::align aligns [ 3 ] = { render::align::LEFT, middle_right ? render::align::RIGHT : render::align::LEFT, render::align::RIGHT };
@@ -295,7 +295,7 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 		if ( which == panel::REFERENCES )
 			empty = analysis_applied ? L"Nothing references this address." : L"Waiting for analysis.";
 		else if ( which == panel::CLASSES )
-			empty = analysis_applied ? L"No MSVC RTTI in this image." : L"Waiting for analysis.";
+			empty = analysis_applied ? L"No C++ classes found: no RTTI, Itanium type info or vtables stored by constructors." : L"Waiting for analysis.";
 		else if ( which == panel::SEARCH )
 			empty = search_query.empty ( ) ? L"No search yet." : L"No matches.";
 		else if ( which == panel::COMPARE && !filters [ slot ].length )
@@ -303,7 +303,7 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 		else if ( which == panel::NOTES && !filters [ slot ].length )
 			empty = L"Shift+N notes a function, ; comments, Ctrl+D bookmarks.";
 
-		c.text ( empty, render::font::UI, math::vec2 ( area.x + 10.0f, area.y + 16.0f ), ink ( tone::INK_FAINT ) );
+		c.paragraph ( empty, render::font::UI, math::vec2 ( area.x + 10.0f, area.y + 8.0f ), area.w - 20.0f, ink ( tone::INK_FAINT ) );
 
 		return;
 
@@ -858,7 +858,7 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 						label.hex ( source );
 
 					c.text ( analysis::ref_name ( item.type ), render::font::TINY, math::vec2 ( row.x + 8.0f, cy ), ink ( kind_tone ) );
-					c.text ( label.text ( ), render::font::MONO_SMALL, math::vec2 ( row.x + 58.0f, cy ), ink ( tone::INK ), render::align::LEFT, row.w - 66.0f );
+					c.text ( label.text ( ), render::font::MONO_SMALL, math::vec2 ( row.x + 82.0f, cy ), ink ( tone::INK ), render::align::LEFT, row.w - 90.0f );
 
 					break;
 

@@ -225,7 +225,9 @@ void ui::app::draw_listing ( math::rect area ) {
 
 		if ( line.instruction && debug_pc && line.address == debug_pc ) {
 
-			c.fill ( math::rect ( area.x, y, area.w, row_h ), 0.0f, ink ( tone::WARNING ).fade ( 0.16f ) );
+			if ( debug_line_highlight )
+				c.fill ( math::rect ( area.x, y, area.w, row_h ), 0.0f, ink ( tone::WARNING ).fade ( 0.16f ) );
+
 			c.fill ( math::rect ( area.x + 2.0f, cy - 5.0f, 6.0f, 10.0f ), 1.5f, ink ( tone::WARNING ) );
 
 		}
@@ -233,9 +235,14 @@ void ui::app::draw_listing ( math::rect area ) {
 		if ( line.instruction && !coverage.empty ( ) && is_covered ( line.address ) )
 			c.fill ( math::rect ( area.x + 3.0f, y, 3.0f, row_h ), 0.0f, ink ( tone::SUCCESS ).fade ( 0.7f ) );
 
+		bool gutter_hot = line.instruction && over ( area ) && over ( math::rect ( area.x, y, 22.0f, row_h ) );
+
+		if ( gutter_hot )
+			hand = true;
+
 		if ( line.instruction && !breakpoints.empty ( ) && is_breakpoint ( line.address ) )
-			c.fill ( math::rect ( area.x + 11.0f, cy - 4.0f, 8.0f, 8.0f ), 4.0f, ink ( user_text ( conditions, line.address ) ? tone::WARNING : tone::DANGER ) );
-		else if ( line.instruction && over ( area ) && over ( math::rect ( area.x, y, 22.0f, row_h ) ) )
+			c.fill ( gutter_hot ? math::rect ( area.x + 10.0f, cy - 5.0f, 10.0f, 10.0f ) : math::rect ( area.x + 11.0f, cy - 4.0f, 8.0f, 8.0f ), gutter_hot ? 5.0f : 4.0f, ink ( user_text ( conditions, line.address ) ? tone::WARNING : tone::DANGER ) );
+		else if ( gutter_hot )
 			c.fill ( math::rect ( area.x + 11.0f, cy - 4.0f, 8.0f, 8.0f ), 4.0f, ink ( tone::DANGER ).fade ( 0.35f ) );
 
 		if ( ranged && row >= low && row <= high ) {

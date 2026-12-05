@@ -1,6 +1,8 @@
 #include "ui/shell/dialogs/dialogs/dialogs.h"
 #include "ui/core/app/app.h"
+#include "ui/shell/frame/title/title.h"
 #include "ui/style/icons/icons.h"
+#include "base/strings/strings.h"
 #include "base/utf8/utf8.h"
 #include "platform/files/files.h"
 #include "platform/desktop/desktop.h"
@@ -29,7 +31,7 @@ void ui::app::draw_dialogs ( ) {
 	c.fill ( math::rect ( 0.0f, 0.0f, w, h ), 0.0f, ink ( tone::SHADOW ).fade ( 0.45f * show ) );
 
 	bool about = about_show >= keys_show;
-	float box_w = about ? 460.0f : 700.0f;
+	float box_w = about ? 540.0f : 700.0f;
 	float box_h = about ? 260.0f : base::min ( h - 60.0f, 640.0f );
 	math::rect box ( w * 0.5f - box_w * 0.5f, h * 0.5f - box_h * 0.5f, box_w, box_h );
 
@@ -53,13 +55,13 @@ void ui::app::draw_dialogs ( ) {
 
 		draw_brand ( math::vec2 ( box.x + 44.0f, box.y + 50.0f ), 40.0f );
 		c.text ( L"Plumb 0.3", render::font::HEADING, math::vec2 ( box.x + 76.0f, box.y + 42.0f ), ink ( tone::INK ) );
-		c.text ( L"Disassembler, decompiler and debugger for Windows executables", render::font::SMALL, math::vec2 ( box.x + 76.0f, box.y + 62.0f ), ink ( tone::INK_SOFT ) );
+		c.text ( L"Disassembler, decompiler, debugger and memory tools", render::font::SMALL, math::vec2 ( box.x + 76.0f, box.y + 62.0f ), ink ( tone::INK_SOFT ) );
 
 		const wchar_t* lines [ ] = {
-			L"x86 and x86-64 decoding, including AVX-512",
-			L"Functions, references, switch tables and RTTI on every core",
-			L"Text, graph and C views with editable names, types and prototypes",
-			L"Debugger, assembler and patching, call graph and signatures"
+			L"PE, ELF, Mach-O, .NET, Java, DEX and WebAssembly; x86, ARM and more",
+			L"C, C# and Java decompilers with editable names, types and structures",
+			L"Debugger with source lines, Gauge, Fitting and the Process view",
+			L"C++ class recovery, binary diffing, IDA and Ghidra interop"
 		};
 
 		for ( int32_t i = 0; i < 4; i++ ) {
@@ -72,38 +74,163 @@ void ui::app::draw_dialogs ( ) {
 		}
 
 		c.fill ( math::rect ( box.x + 28.0f, box.bottom ( ) - 46.0f, box.w - 56.0f, 1.0f ), 0.0f, ink ( tone::LINE ) );
-		c.text ( L"No C runtime, no dependencies. Direct3D 11 and DirectWrite. Windows 10 and 11.", render::font::SMALL, math::vec2 ( box.x + 28.0f, box.bottom ( ) - 24.0f ), ink ( tone::INK_FAINT ) );
+		c.text ( L"No C runtime, no dependencies. Windows 10 and 11, and Linux.", render::font::SMALL, math::vec2 ( box.x + 28.0f, box.bottom ( ) - 24.0f ), ink ( tone::INK_FAINT ) );
 
 	} else {
 
-		c.text ( L"Keyboard shortcuts", render::font::HEADING, math::vec2 ( box.x + 28.0f, box.y + 30.0f ), ink ( tone::INK ) );
+		draw_shortcuts ( box );
 
-		const command order [ ] = {
-			command::OPEN, command::PALETTE, command::GO_ADDRESS, command::GO_ENTRY, command::BACK, command::FORWARD, command::FOLLOW,
-			command::TOGGLE_GRAPH, command::VIEW_PSEUDOCODE, command::SWAP_VIEW, command::VIEW_LISTING, command::VIEW_HEX, command::SPLIT,
-			command::CLOSE_TAB, command::NEXT_TAB, command::RENAME, command::SET_TYPE, command::COMMENT, command::BOOKMARK, command::NUMBER_RADIX, command::NUMBER_CHAR, command::HIDE_CASTS, command::COLLAPSE_LOCALS, command::SHOW_REFERENCES,
-			command::MAKE_SIGNATURE, command::FIND_SIGNATURE, command::SEARCH_ALL, command::ASSEMBLE, command::PATCH_BYTES, command::REVERT_PATCH, command::XOR_DECODE, command::VIEW_CALLS,
-			command::COPY, command::COPY_FUNCTION, command::FIND, command::SHOW_FUNCTIONS, command::SAVE_PROJECT, command::UNDO,
-			command::DEBUG_RUN, command::DEBUG_STEP_INTO, command::DEBUG_STEP_OVER, command::DEBUG_BREAKPOINT, command::DEBUG_STOP,
-			command::TOGGLE_BROWSER, command::TOGGLE_INSPECTOR, command::TOGGLE_OUTPUT, command::THEME, command::CLOSE
-		};
-		int32_t total = static_cast < int32_t > ( sizeof ( order ) / sizeof ( order [ 0 ] ) );
-		int32_t half = ( total + 1 ) / 2;
-		float column = ( box.w - 56.0f - 32.0f ) * 0.5f;
+	}
 
-		for ( int32_t i = 0; i < total; i++ ) {
+	c.pop ( );
 
-			float cx = box.x + 28.0f + ( i < half ? 0.0f : column + 32.0f );
-			float cy = box.y + 70.0f + static_cast < float > ( i < half ? i : i - half ) * base::min ( 27.0f, ( box.h - 96.0f ) / static_cast < float > ( half ) );
+}
 
-			c.text ( command_label ( order [ i ] ), render::font::UI, math::vec2 ( cx, cy ), ink ( tone::INK ), render::align::LEFT, column - 110.0f );
-			key_cap ( math::vec2 ( cx + column, cy ), command_keys ( order [ i ] ), ink ( tone::INK_SOFT ), true );
+void ui::app::draw_shortcuts ( math::rect box ) {
+
+	render::canvas& c = canvas;
+	float left = box.x + 28.0f;
+	float right = box.right ( ) - 28.0f;
+	float row_h = 26.0f;
+
+	c.text ( L"Keyboard shortcuts", render::font::HEADING, math::vec2 ( left, box.y + 30.0f ), ink ( tone::INK ) );
+	text_field ( make_id ( "keys_filter" ), keys_filter, math::rect ( left, box.y + 52.0f, right - left, metric::field ), L"Search commands and keys, like debugger or Ctrl+8", icons::SEARCH, render::font::UI );
+
+	wchar_t wanted [ 260 ];
+
+	base::copy_text ( keys_filter.text, wanted, base::min ( keys_filter.length + 1, 260 ) );
+	wanted [ base::min ( keys_filter.length, 259 ) ] = 0;
+
+	int32_t wanted_length = base::text_length ( wanted );
+
+	auto find_in = [ & ] ( const wchar_t* text ) -> int32_t {
+
+		if ( !wanted_length )
+			return 0;
+
+		for ( int32_t i = 0; text [ i ]; i++ ) {
+
+			int32_t k = 0;
+
+			while ( k < wanted_length && text [ i + k ] && base::fold_case ( text [ i + k ] ) == base::fold_case ( wanted [ k ] ) )
+				k++;
+
+			if ( k == wanted_length )
+				return i;
+
+		}
+
+		return -1;
+
+	};
+
+	static const wchar_t* const group_names [ menu_count + 1 ] = { L"FILE", L"EDIT", L"JUMP", L"VIEW", L"WINDOW", L"TOOLS", L"PATCH", L"DEBUG", L"HELP", L"GENERAL" };
+	int32_t group_of [ static_cast < int32_t > ( command::COUNT ) ];
+
+	for ( int32_t a = 0; a < static_cast < int32_t > ( command::COUNT ); a++ )
+		group_of [ a ] = menu_count;
+
+	for ( int32_t m = menu_count - 1; m >= 0; m-- ) {
+
+		for ( int32_t i = 0; i < menus [ m ].count; i++ ) {
+
+			if ( menus [ m ].items [ i ] != command::COUNT )
+				group_of [ static_cast < int32_t > ( menus [ m ].items [ i ] ) ] = m;
 
 		}
 
 	}
 
-	c.pop ( );
+	base::list < int32_t > rows;
+
+	for ( int32_t g = 0; g <= menu_count; g++ ) {
+
+		bool heading = false;
+
+		for ( int32_t a = 0; a < static_cast < int32_t > ( command::COUNT ); a++ ) {
+
+			command action = static_cast < command > ( a );
+
+			if ( group_of [ a ] != g || !command_keys ( action ) [ 0 ] )
+				continue;
+
+			if ( find_in ( command_label ( action ) ) < 0 && find_in ( command_keys ( action ) ) < 0 )
+				continue;
+
+			if ( !heading ) {
+
+				rows.push ( -1 - g );
+				heading = true;
+
+			}
+
+			rows.push ( a );
+
+		}
+
+	}
+
+	math::rect list ( box.x, box.y + 52.0f + metric::field + 12.0f, box.w, box.bottom ( ) - ( box.y + 52.0f + metric::field + 12.0f ) - 14.0f );
+	uint64_t list_id = make_id ( "keys_list" );
+
+	scroll_region ( list_id, list );
+	keys_scroll.target -= take_wheel ( list_id ) * row_h * 3.0f;
+	glide ( keys_scroll, static_cast < float > ( rows.count ( ) ) * row_h - list.h + 8.0f );
+
+	c.push_clip ( list );
+
+	if ( rows.empty ( ) )
+		c.text ( L"No command matches.", render::font::UI, math::vec2 ( left, list.y + 14.0f ), ink ( tone::INK_FAINT ) );
+
+	for ( int32_t r = 0; r < rows.count ( ); r++ ) {
+
+		float y = list.y + static_cast < float > ( r ) * row_h - base::max ( keys_scroll.shown, 0.0f );
+
+		if ( y + row_h < list.y || y > list.bottom ( ) )
+			continue;
+
+		int32_t value = rows [ static_cast < size_t > ( r ) ];
+		float cy = y + row_h * 0.5f;
+
+		if ( value < 0 ) {
+
+			c.text ( group_names [ -1 - value ], render::font::SMALL_STRONG, math::vec2 ( left, cy + 3.0f ), ink ( tone::INK_FAINT ) );
+
+			continue;
+
+		}
+
+		command action = static_cast < command > ( value );
+		const wchar_t* label = command_label ( action );
+		const wchar_t* keys = command_keys ( action );
+		float keys_w = c.measure ( keys, render::font::SMALL ) + 16.0f;
+		float label_room = right - left - keys_w - 24.0f;
+		int32_t at = wanted_length ? find_in ( label ) : -1;
+
+		if ( at >= 0 ) {
+
+			wchar_t prefix [ 260 ];
+			wchar_t match [ 260 ];
+
+			base::copy_text ( label, prefix, at + 1 );
+			prefix [ at ] = 0;
+			base::copy_text ( label + at, match, wanted_length + 1 );
+			match [ wanted_length ] = 0;
+
+			float mx = left + c.measure ( prefix, render::font::UI );
+			float mw = c.measure ( match, render::font::UI );
+
+			if ( mx - left < label_room )
+				c.fill ( math::rect ( math::floor ( mx ) - 1.0f, y + 4.0f, math::ceil ( base::min ( mw, label_room - ( mx - left ) ) ) + 2.0f, row_h - 8.0f ), 2.0f, ink ( tone::ACCENT ).fade ( 0.3f ) );
+
+		}
+
+		c.text ( label, render::font::UI, math::vec2 ( left, cy ), ink ( tone::INK ), render::align::LEFT, label_room );
+		key_cap ( math::vec2 ( right, cy ), keys, wanted_length && find_in ( keys ) >= 0 ? ink ( tone::ACCENT ) : ink ( tone::INK_SOFT ), true );
+
+	}
+
+	c.pop_clip ( );
 
 }
 

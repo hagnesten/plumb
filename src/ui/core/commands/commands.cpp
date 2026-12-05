@@ -26,7 +26,7 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"New disassembly tab", L"Ctrl+1" },
 	{ L"Decompile function", L"F5" },
 	{ L"New hex tab", L"Ctrl+2" },
-	{ L"New headers tab", L"Ctrl+3" },
+	{ L"Binary info", L"Ctrl+3" },
 	{ L"Switch between C and disassembly", L"Tab" },
 	{ L"Graph or text view", L"Space" },
 	{ L"Split view", L"Ctrl+\\" },
@@ -37,7 +37,7 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Exports", L"Alt+3" },
 	{ L"Strings", L"Alt+4" },
 	{ L"Sections", L"Alt+5" },
-	{ L"Classes from RTTI", L"Alt+6" },
+	{ L"Classes", L"Alt+6" },
 	{ L"Structures", L"Alt+7" },
 	{ L"References", L"X" },
 	{ L"Search results", L"Alt+9" },
@@ -114,12 +114,29 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Gauge: scan memory, freeze values and find pointer paths", L"Ctrl+6" },
 	{ L"Process: threads, modules, memory map, handles and environment", L"Ctrl+7" },
 	{ L"Debugger: registers, call stack, breakpoints, exceptions and run trace", L"Ctrl+8" },
-	{ L"Diff: compare a changed function side by side", L"" }
+	{ L"Diff: compare a changed function side by side", L"Ctrl+9" }
 };
 
 const wchar_t* ui::command_label ( command action ) {
 
 	return commands [ static_cast < int32_t > ( action ) ].label;
+
+}
+
+void ui::short_label ( const wchar_t* label, wchar_t* out, int32_t room ) {
+
+	int32_t length = 0;
+
+	for ( const wchar_t* at = label; *at && length < room - 1; at++ ) {
+
+		if ( at [ 0 ] == L':' && at [ 1 ] == L' ' )
+			break;
+
+		out [ length++ ] = *at;
+
+	}
+
+	out [ length ] = 0;
 
 }
 
@@ -1561,6 +1578,9 @@ void ui::app::run ( command action ) {
 
 		case command::SHORTCUTS:
 			keys_open = true;
+			keys_filter = field ( );
+			keys_scroll = scroller ( );
+			focus_field ( make_id ( "keys_filter" ), keys_filter, true );
 			break;
 
 		case command::ABOUT:

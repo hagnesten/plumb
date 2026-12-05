@@ -103,7 +103,7 @@ void ui::app::draw_pseudocode ( math::rect area ) {
 		now->code_anchor = now->code_line;
 
 	bool gutter = area.w > adv * 40.0f;
-	int32_t number_digits = total >= 10000 ? 5 : ( total >= 1000 ? 4 : 3 );
+	int32_t number_digits = total >= 10000 ? 5 : ( total >= 1000 ? 4 : ( total >= 100 ? 3 : 2 ) );
 	float mark_w = 22.0f;
 	float number_right = area.x + mark_w + adv * static_cast < float > ( number_digits );
 	float x_base = gutter ? number_right + adv * 2.5f : area.x + mark_w + 8.0f;
@@ -442,7 +442,9 @@ void ui::app::draw_pseudocode ( math::rect area ) {
 
 		float py = area.y + ( static_cast < float > ( paused ) - offset ) * row_h;
 
-		c.fill ( math::rect ( area.x, py, area.w, row_h ), 0.0f, ink ( tone::WARNING ).fade ( 0.16f ) );
+		if ( debug_line_highlight )
+			c.fill ( math::rect ( area.x, py, area.w, row_h ), 0.0f, ink ( tone::WARNING ).fade ( 0.16f ) );
+
 		c.fill ( math::rect ( area.x + 2.0f, py + row_h * 0.5f - 5.0f, 6.0f, 10.0f ), 1.5f, ink ( tone::WARNING ) );
 
 	}
@@ -493,21 +495,24 @@ void ui::app::draw_pseudocode ( math::rect area ) {
 		float y = area.y + static_cast < float > ( k ) * row_h - shift;
 		float cy = y + row_h * 0.5f;
 		float x = x_text + static_cast < float > ( item.indent * metric::code_indent ) * adv;
-		math::rect dot ( area.x + 11.0f, cy - 4.0f, 8.0f, 8.0f );
+		float number_left = gutter ? number_right - adv * static_cast < float > ( number_digits ) : x_base;
+		float dot_center = math::floor ( ( area.x + 8.0f + number_left ) * 0.5f + 0.5f );
+		math::rect dot ( dot_center - 4.0f, cy - 4.0f, 8.0f, 8.0f );
 		uint64_t marked = breakpoints.empty ( ) ? 0 : break_address ( row );
 		bool first_of_address = marked != 0;
 
 		for ( int32_t earlier = 0; earlier < row && first_of_address; earlier++ )
 			first_of_address = code->lines [ static_cast < size_t > ( earlier ) ].address == 0 || break_address ( earlier ) != marked;
 
-		if ( marked && first_of_address && is_breakpoint ( marked ) )
-			c.fill ( dot, 4.0f, ink ( user_text ( conditions, marked ) ? tone::WARNING : tone::DANGER ) );
-		else if ( item.address && over ( text_area ) && over ( math::rect ( area.x, y, mark_w, row_h ) ) && db->is_start ( item.address ) ) {
+		bool gutter_hot = item.address && over ( text_area ) && over ( math::rect ( area.x, y, mark_w, row_h ) ) && db->is_start ( break_address ( row ) );
 
-			c.fill ( dot, 4.0f, ink ( tone::DANGER ).fade ( 0.35f ) );
+		if ( gutter_hot )
 			hand = true;
 
-		}
+		if ( marked && first_of_address && is_breakpoint ( marked ) )
+			c.fill ( gutter_hot ? math::rect ( dot.x - 1.0f, dot.y - 1.0f, 10.0f, 10.0f ) : dot, gutter_hot ? 5.0f : 4.0f, ink ( user_text ( conditions, marked ) ? tone::WARNING : tone::DANGER ) );
+		else if ( gutter_hot )
+			c.fill ( dot, 4.0f, ink ( tone::DANGER ).fade ( 0.35f ) );
 
 		if ( gutter ) {
 

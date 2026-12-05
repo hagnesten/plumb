@@ -25,6 +25,7 @@ const ui::script_setting ui::script_settings [ ] = {
 	{ L"index_pointers", &app::c_index_pointers, true },
 	{ L"name_virtuals", &app::name_virtuals, true },
 	{ L"show_bytes", &app::show_bytes, false },
+	{ L"debug_line_highlight", &app::debug_line_highlight, false },
 	{ L"autosave", &app::autosave, false },
 	{ L"jit", &app::script_jit, false },
 	{ L"python_jit", &app::python_jit, false },

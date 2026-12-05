@@ -194,7 +194,7 @@ void ui::app::draw_diff ( math::rect area ) {
 
 	if ( diff_pick < 0 || !other_db ) {
 
-		const wchar_t* hint = other_db ? L"Pick a changed function in Compare to see both versions side by side." : L"Compare with another build first (Tools, Compare with file), then pick a changed function.";
+		const wchar_t* hint = other_db ? L"Pick a changed function in Compare to see both versions side by side." : L"Compare with another build first (Tools > Compare with another build), then pick a changed function in the Compare panel.";
 
 		c.text ( hint, render::font::SMALL, list.center ( ), ink ( tone::INK_FAINT ), render::align::CENTER );
 

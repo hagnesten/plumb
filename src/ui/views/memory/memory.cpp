@@ -1220,24 +1220,51 @@ void ui::app::draw_fit_types ( math::rect area ) {
 	if ( owner >= 0 )
 		picked = static_cast < int32_t > ( fit.classes [ static_cast < size_t > ( owner ) ].nodes [ static_cast < size_t > ( first ) ].type );
 
+	float pad = 4.0f;
+	float gap = 1.0f;
+	float caption_gap = 5.0f;
+	float group_gap = 10.0f;
+	float needed = 0.0f;
+
+	for ( const fit_type_group& group : fit_type_groups ) {
+
+		needed += math::ceil ( c.measure ( group.caption, render::font::SMALL ) ) + caption_gap + group_gap;
+
+		for ( int32_t i = 0; i < group.count; i++ )
+			needed += math::ceil ( c.measure ( group.labels [ i ], render::font::SMALL ) ) + pad * 2.0f + gap;
+
+	}
+
+	if ( needed > area.w - 20.0f ) {
+
+		pad = 3.0f;
+		gap = 0.0f;
+		caption_gap = 4.0f;
+		group_gap = 8.0f;
+
+	}
+
 	for ( const fit_type_group& group : fit_type_groups ) {
 
 		c.text ( group.caption, render::font::SMALL, math::vec2 ( x, area.center ( ).y ), ink ( tone::INK_FAINT ) );
-		x += c.measure ( group.caption, render::font::SMALL ) + 3.0f;
+		x += math::ceil ( c.measure ( group.caption, render::font::SMALL ) ) + caption_gap;
 
 		for ( int32_t i = 0; i < group.count; i++ ) {
 
 			int32_t kind_index = group.first + i;
-			float w = c.measure ( group.labels [ i ], render::font::SMALL ) + 9.0f;
+			float w = math::ceil ( c.measure ( group.labels [ i ], render::font::SMALL ) ) + pad * 2.0f;
+
+			if ( x + w > area.right ( ) - 8.0f )
+				return;
 
 			if ( gauge_chip ( make_id ( "fit_type", kind_index ), math::rect ( x, area.y + 2.0f, w, row - 4.0f ), group.labels [ i ], picked == kind_index, owner >= 0 ) )
 				fit_retype ( static_cast < fitting::kind > ( kind_index ) );
 
-			x += w;
+			x += w + gap;
 
 		}
 
-		x += 8.0f;
+		x += group_gap - gap;
 
 	}
 

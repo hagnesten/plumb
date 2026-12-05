@@ -903,6 +903,7 @@ void ui::app::save_settings ( ) {
 	}
 	put_line ( out, "autosave", autosave ? L"1" : L"0" );
 	put_line ( out, "opcode_bytes", show_bytes ? L"1" : L"0" );
+	put_line ( out, "debug_line_highlight", debug_line_highlight ? L"1" : L"0" );
 	value.clear ( );
 	value.number ( static_cast < int64_t > ( dock_size [ 0 ] ) ).add ( L',' ).number ( static_cast < int64_t > ( dock_size [ 1 ] ) ).add ( L',' ).number ( static_cast < int64_t > ( dock_size [ 2 ] ) );
 	put_line ( out, "dock_sizes", value.text ( ) );
@@ -1097,6 +1098,8 @@ void ui::app::load_settings ( ) {
 			autosave = value [ 0 ] == L'1';
 		else if ( named ( "opcode_bytes" ) )
 			show_bytes = value [ 0 ] == L'1';
+		else if ( named ( "debug_line_highlight" ) )
+			debug_line_highlight = value [ 0 ] == L'1';
 		else if ( named ( "dock_sizes" ) || named ( "docks" ) ) {
 
 			const wchar_t* at = value;

@@ -344,7 +344,11 @@ void ui::app::process_refresh ( bool force ) {
 
 	base::writer line;
 
-	line.grouped ( static_cast < uint64_t > ( proc_order.count ( ) ) ).add ( L" " ).add ( process_tab_names [ proc_tab ] ).add ( L", read in " ).fixed ( ( base::seconds ( ) - started ) * 1000.0, 0 ).add ( L" ms" );
+	static const wchar_t* const one [ 7 ] = { L"process", L"thread", L"module", L"region", L"handle", L"heap", L"variable" };
+	static const wchar_t* const many [ 7 ] = { L"processes", L"threads", L"modules", L"regions", L"handles", L"heaps", L"variables" };
+	int32_t found = proc_order.count ( );
+
+	line.grouped ( static_cast < uint64_t > ( found ) ).add ( L" " ).add ( found == 1 ? one [ proc_tab ] : many [ proc_tab ] ).add ( L", read in " ).fixed ( ( base::seconds ( ) - started ) * 1000.0, 0 ).add ( L" ms" );
 	proc_status.set ( line.text ( ) );
 
 }
@@ -487,6 +491,12 @@ void ui::app::draw_process ( math::rect area ) {
 
 	}
 
+	static const wchar_t* const hints [ 7 ] = { L"Double-click a process to inspect it", L"Double-click a thread to see where it started", L"Double-click a module to open it in Fitting", L"Double-click a region to open it in Fitting", L"", L"", L"" };
+	float hint_x = x + gw + 18.0f;
+
+	if ( hints [ proc_tab ] [ 0 ] && bar.right ( ) - 14.0f - hint_x > 60.0f )
+		c.text ( hints [ proc_tab ], render::font::SMALL, math::vec2 ( bar.right ( ) - 14.0f, bar.center ( ).y ), ink ( tone::INK_FAINT ), render::align::RIGHT, bar.right ( ) - 14.0f - hint_x );
+
 	const process_layout& layout = process_layouts [ proc_tab ];
 	float positions [ process_cells ] = { };
 	float cx = list.x + ( proc_tab == 0 ? 36.0f : 14.0f );
@@ -529,6 +539,30 @@ void ui::app::draw_process ( math::rect area ) {
 				pending = base::max ( pending, 2 );
 
 				return;
+
+			} else if ( proc_tab == 1 ) {
+
+				uint64_t start = proc_threads [ static_cast < size_t > ( row ) ].start;
+				bool shown = false;
+
+				for ( const procinfo::module_row& item : proc_modules ) {
+
+					if ( start >= item.base && start - item.base < item.size && file.loaded ( ) && base::compare_folded ( item.name.get ( ), file.name.get ( ) ) == 0 ) {
+
+						go ( start - item.base + file.base, true );
+						show_view ( view::LISTING, start - item.base + file.base );
+						shown = true;
+
+					}
+
+				}
+
+				if ( !shown && start && gauge_ready ( ) ) {
+
+					memory_go ( start, true );
+					open_document ( view::MEMORY, focused_pane, now->cursor_address );
+
+				}
 
 			} else if ( ( proc_tab == 2 || proc_tab == 3 ) && gauge_ready ( ) ) {
 

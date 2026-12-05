@@ -1,5 +1,6 @@
 #include "ui/shell/frame/title/title.h"
 #include "ui/core/app/app.h"
+#include "ui/core/commands/commands.h"
 #include "ui/style/icons/icons.h"
 #include "base/utf8/utf8.h"
 #include "platform/files/files.h"
@@ -146,11 +147,27 @@ void ui::app::draw_menu ( ) {
 
 	const menu_spec& spec = context ? code_menu : menus [ menu_open ];
 	float row_h = metric::menu_row;
-	float width_menu = 270.0f;
 	float height_menu = 6.0f;
+	float widest_label = 0.0f;
+	float widest_keys = 0.0f;
+	wchar_t label [ 200 ];
 
-	for ( int32_t i = 0; i < spec.count; i++ )
+	for ( int32_t i = 0; i < spec.count; i++ ) {
+
 		height_menu += spec.items [ i ] == command::COUNT ? 7.0f : row_h;
+
+		if ( spec.items [ i ] == command::COUNT )
+			continue;
+
+		short_label ( command_label ( spec.items [ i ] ), label, 200 );
+		widest_label = base::max ( widest_label, c.measure ( label, render::font::UI ) );
+		widest_keys = base::max ( widest_keys, c.measure ( command_keys ( spec.items [ i ] ), render::font::SMALL ) );
+
+	}
+
+	float width_menu = math::floor ( 3.0f + menu_text_inset + widest_label + ( widest_keys > 0.0f ? menu_keys_gap + widest_keys : 0.0f ) + menu_right_inset + 3.0f + 0.5f );
+
+	width_menu = base::min ( base::max ( width_menu, 180.0f ), w - 8.0f );
 
 	math::rect area ( context ? 0.0f : menu_x [ menu_open ], title_area.bottom ( ) - 1.0f, width_menu, height_menu );
 
@@ -208,8 +225,9 @@ void ui::app::draw_menu ( ) {
 		if ( checked ( action ) )
 			c.icon ( icons::CHECK, math::vec2 ( row.x + 13.0f, row.center ( ).y ), 10.0f, ink ( tone::INK ) );
 
-		c.text ( command_label ( action ), render::font::UI, math::vec2 ( row.x + 28.0f, row.center ( ).y ), text );
-		c.text ( command_keys ( action ), render::font::SMALL, math::vec2 ( row.right ( ) - 10.0f, row.center ( ).y ), ink ( tone::INK_FAINT ), render::align::RIGHT );
+		short_label ( command_label ( action ), label, 200 );
+		c.text ( label, render::font::UI, math::vec2 ( row.x + menu_text_inset, row.center ( ).y ), text );
+		c.text ( command_keys ( action ), render::font::SMALL, math::vec2 ( row.right ( ) - menu_right_inset, row.center ( ).y ), ink ( tone::INK_FAINT ), render::align::RIGHT );
 
 		if ( clicked && !ran ) {
 

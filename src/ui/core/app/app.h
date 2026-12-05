@@ -1253,6 +1253,8 @@ namespace ui {
 		bool about_open = false;
 		float about_show = 0.0f;
 		bool keys_open = false;
+		field keys_filter;
+		scroller keys_scroll;
 		bool settings_open = false;
 		float settings_show = 0.0f;
 		wchar_t font_names [ 3 ] [ 64 ] = { };
@@ -1350,6 +1352,7 @@ namespace ui {
 		row_columns listing_cols;
 		base::list < row_line > row_cache;
 		bool show_bytes = false;
+		bool debug_line_highlight = true;
 		base::text project_file;
 		bool autosave = false;
 		bool dirty = false;
@@ -2060,6 +2063,8 @@ namespace ui {
 		void section_heading ( math::rect area, const wchar_t* text, const wchar_t* detail );
 
 		void key_cap ( math::vec2 at, const wchar_t* keys, render::color tint, bool right );
+
+		void draw_shortcuts ( math::rect box );
 
 	};
 
