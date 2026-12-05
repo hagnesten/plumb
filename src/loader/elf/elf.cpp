@@ -238,6 +238,42 @@ bool loader::elf_jump_slot ( uint16_t code, uint32_t type ) {
 
 }
 
+bool loader::elf_irelative ( uint16_t code, uint32_t type ) {
+
+	switch ( code ) {
+
+		case 3:
+			return type == 42;
+
+		case 62:
+			return type == 37;
+
+		case 40:
+			return type == 160;
+
+		case 183:
+			return type == 1032;
+
+		case 243:
+			return type == 58;
+
+		case 8:
+		case 10:
+			return type == 128;
+
+		case 20:
+			return type == 248;
+
+		case 21:
+			return type == 248;
+
+		default:
+			return false;
+
+	}
+
+}
+
 bool loader::elf_data_slot ( uint16_t code, uint32_t type ) {
 
 	switch ( code ) {
@@ -917,7 +953,7 @@ bool loader::binary::parse_elf ( ) {
 
 			elf_symbol sym;
 
-			if ( !read_symbol ( symbols, symbol_index, sym ) || sym.index != 0 )
+			if ( !read_symbol ( symbols, symbol_index, sym ) || ( sym.index != 0 && !elf_jump_slot ( elf_machine, relocation ) ) )
 				continue;
 
 			wchar_t text [ 256 ];
@@ -925,9 +961,9 @@ bool loader::binary::parse_elf ( ) {
 			if ( !copy_name ( strings, strings_size, sym.name, text, 256 ) )
 				continue;
 
-			int32_t owner = -1;
+			int32_t owner = sym.index != 0 ? module_index ( L"(this file)" ) : -1;
 
-			if ( versym_section >= 0 ) {
+			if ( owner < 0 && versym_section >= 0 ) {
 
 				const elf_section_header& versions = shdrs [ static_cast < size_t > ( versym_section ) ];
 				uint16_t version = static_cast < uint16_t > ( r.u16 ( versions.offset + symbol_index * 2 ) & 0x7FFF );
@@ -1290,6 +1326,88 @@ bool loader::binary::parse_elf ( ) {
 				item.address = address;
 
 			}
+
+		}
+
+	}
+
+	base::list < import > resolved;
+
+	for ( int32_t i = 0; i < shdrs.count ( ); i++ ) {
+
+		const elf_section_header& relocations = shdrs [ static_cast < size_t > ( i ) ];
+
+		if ( relocations.type != 4 )
+			continue;
+
+		uint64_t step = relocations.entry_size ? relocations.entry_size : ( r.wide ? 24 : 12 );
+
+		for ( uint64_t at = relocations.offset; at + step <= relocations.offset + relocations.size && at + step <= size; at += step ) {
+
+			uint64_t info = r.word ( at + ( r.wide ? 8 : 4 ) );
+			uint32_t relocation = static_cast < uint32_t > ( r.wide ? info & 0xFFFFFFFFull : info & 0xFF );
+
+			if ( !elf_irelative ( elf_machine, relocation ) )
+				continue;
+
+			uint64_t where = r.word ( at );
+			uint64_t resolver = r.word ( at + ( r.wide ? 16 : 8 ) );
+			const symbol* named = nullptr;
+
+			for ( const symbol& item : functions ) {
+
+				if ( item.address == resolver )
+					named = &item;
+
+			}
+
+			if ( !named || !named->name.get ( ) )
+				continue;
+
+			bool seen = false;
+
+			for ( const import& existing : imports )
+				seen = seen || existing.slot == where;
+
+			if ( seen )
+				continue;
+
+			import& made = resolved.emplace ( );
+
+			made.name.set ( named->name.get ( ) );
+			made.slot = where;
+
+		}
+
+	}
+
+	if ( !resolved.empty ( ) ) {
+
+		int32_t owner_index = -1;
+
+		for ( int32_t m = 0; m < modules.count ( ); m++ ) {
+
+			if ( base::same_text ( modules [ static_cast < size_t > ( m ) ].name.get ( ), L"(this file)" ) && modules [ static_cast < size_t > ( m ) ].first + modules [ static_cast < size_t > ( m ) ].count == imports.count ( ) )
+				owner_index = m;
+
+		}
+
+		if ( owner_index < 0 ) {
+
+			module& owner = modules.emplace ( );
+
+			owner.name.set ( L"(this file)" );
+			owner.first = imports.count ( );
+			owner.count = 0;
+			owner_index = modules.count ( ) - 1;
+
+		}
+
+		for ( import& item : resolved ) {
+
+			item.owner = owner_index;
+			imports.push ( base::move ( item ) );
+			modules [ static_cast < size_t > ( owner_index ) ].count++;
 
 		}
 

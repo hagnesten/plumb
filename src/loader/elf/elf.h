@@ -66,4 +66,6 @@ namespace loader {
 
 	bool elf_data_slot ( uint16_t code, uint32_t type );
 
+	bool elf_irelative ( uint16_t code, uint32_t type );
+
 }
