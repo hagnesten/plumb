@@ -890,7 +890,7 @@ int32_t decompiler::emitter::branch ( int32_t block, int32_t stop, const frame& 
 		else_part = taken;
 		negated = true;
 
-	} else if ( ending_fall_first && follow < 0 && !chained && other >= 0 && taken >= 0 && other != taken && item.condition >= 0 && ( negative_test ( item.condition ) || ( split_fall_first && apart ( taken, other ) ) ) && !emitted [ static_cast < size_t > ( other ) ] && !emitted [ static_cast < size_t > ( taken ) ] && !exit_block ( taken ) && b.code [ static_cast < size_t > ( taken ) ].end != term::RETURN ) {
+	} else if ( ending_fall_first && follow < 0 && !chained && other >= 0 && taken >= 0 && other != taken && item.condition >= 0 && ( negative_test ( item.condition ) || ( split_fall_first && b.exprs [ static_cast < size_t > ( item.condition ) ].kind != op::LOR && b.exprs [ static_cast < size_t > ( item.condition ) ].kind != op::LAND && apart ( taken, other ) ) ) && !emitted [ static_cast < size_t > ( other ) ] && !emitted [ static_cast < size_t > ( taken ) ] && !exit_block ( taken ) && b.code [ static_cast < size_t > ( taken ) ].end != term::RETURN ) {
 
 		then_part = other;
 		else_part = taken;
