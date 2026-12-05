@@ -5,3 +5,6 @@ linux-armhf: 248 files, 190 structs, 46 unions, 61 enums, 364 typedefs, 2411 fun
 linux-riscv64: 248 files, 192 structs, 46 unions, 60 enums, 367 typedefs, 2839 functions, 0 problems, saved
 linux-arm64: 256 files, 204 structs, 46 unions, 60 enums, 390 typedefs, 2999 functions, 0 problems, saved
 android-arm64: 187 files, 204 structs, 20 unions, 15 enums, 286 typedefs, 1106 functions, 0 problems, saved
+windows-ddk-x64: 60 files, 2374 structs, 492 unions, 380 enums, 6528 typedefs, 3473 functions, 0 problems, saved
+macos-arm64: 357 files, 409 structs, 19 unions, 34 enums, 881 typedefs, 1649 functions, 0 problems, saved
+macos-x64: 358 files, 423 structs, 24 unions, 34 enums, 873 typedefs, 1660 functions, 0 problems, saved
