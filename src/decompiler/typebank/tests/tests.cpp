@@ -184,6 +184,93 @@ void decompiler::test_bank_coverage ( gauge::test_tally& tally ) {
 
 }
 
+void decompiler::test_bank_driver ( gauge::test_tally& tally ) {
+
+	bool loaded = use_library ( typelib::target_kind::WINDOWS_DRIVER_X64 );
+
+	bank_verify ( tally, loaded, L"windows-ddk-x64 library loads" );
+
+	if ( !loaded )
+		return;
+
+	const type_bank* bank = active_bank ( );
+
+	tally.notes.add ( L"typebank windows-ddk-x64: " ).number ( bank->prototypes.count ( ) ).add ( L" prototypes, " ).number ( bank->members.count ( ) ).add ( L" members, " ).number ( bank->db.types.count ( ) ).add ( L" types\n" );
+
+	const wchar_t* create = api_prototype ( L"IoCreateDevice" );
+
+	bank_verify ( tally, create && base::same_text ( create, L"NTSTATUS __cdecl IoCreateDevice(PDRIVER_OBJECT DriverObject, ULONG DeviceExtensionSize, PUNICODE_STRING DeviceName, ULONG DeviceType, ULONG DeviceCharacteristics, BOOLEAN Exclusive, PDEVICE_OBJECT *DeviceObject)" ), L"IoCreateDevice prototype" );
+	bank_verify ( tally, import_arguments ( L"IofCompleteRequest" ) == 2 && api_prototype ( L"ZwCreateFile" ) && api_prototype ( L"ExAllocatePool2" ) && api_prototype ( L"ObReferenceObjectByHandle" ) && api_prototype ( L"PsSetCreateProcessNotifyRoutineEx" ), L"ntoskrnl functions" );
+	bank_verify ( tally, api_prototype ( L"FltRegisterFilter" ) && api_prototype ( L"WskRegister" ) && api_prototype ( L"AuxKlibInitialize" ) && api_prototype ( L"RtlStringCbPrintfW" ), L"filter manager, WSK, aux_klib and strsafe" );
+	bank_verify ( tally, api_prototype ( L"CreateFileW" ) == nullptr, L"no user-mode names in the driver library" );
+
+	int32_t index = -1;
+	const builtin_field* status = builtin_field_at ( L"_IRP", 48, index, 4 );
+	const builtin_field* information = builtin_field_at ( L"_IRP", 56, index, 8 );
+	const builtin_field* location = builtin_field_at ( L"_IRP", 184, index, 8 );
+
+	bank_verify ( tally, status && base::same_text ( status->name, L"IoStatus.Status" ), L"IRP status member" );
+	bank_verify ( tally, information && base::same_text ( information->name, L"IoStatus.Information" ), L"IRP information member" );
+	bank_verify ( tally, location && base::same_text ( location->name, L"Tail.Overlay.CurrentStackLocation" ) && location->pointee && base::same_text ( location->pointee, L"_IO_STACK_LOCATION" ), L"IRP current stack location" );
+
+	const builtin_field* outer = builtin_field_at ( L"_IRP", 48, index );
+
+	bank_verify ( tally, outer && base::same_text ( outer->name, L"IoStatus" ), L"sizeless lookup keeps the outer member" );
+
+	const builtin_field* major = builtin_field_at ( L"_DRIVER_OBJECT", 0x70 + 14 * 8, index, 8 );
+
+	bank_verify ( tally, major && base::same_text ( major->name, L"MajorFunction" ) && index == 14, L"DRIVER_OBJECT dispatch table" );
+
+	const builtin_field* extension = builtin_field_at ( L"_DEVICE_OBJECT", 0x40, index, 8 );
+
+	bank_verify ( tally, extension && base::same_text ( extension->name, L"DeviceExtension" ), L"DEVICE_OBJECT extension" );
+
+	wchar_t pointee [ 48 ];
+
+	bank_verify ( tally, bank_pointer_alias ( L"PIRP", pointee, 48 ) && base::same_text ( pointee, L"_IRP" ) && !bank_pointer_alias ( L"ULONG", pointee, 48 ), L"pointer typedefs resolve to records" );
+	bank_verify ( tally, slot_struct_at ( slot_struct_for ( L"PUNICODE_STRING" ) ) && slot_struct_at ( slot_struct_for ( L"PUNICODE_STRING" ) )->size == 16, L"UNICODE_STRING shape" );
+
+}
+
+void decompiler::test_bank_macos ( gauge::test_tally& tally ) {
+
+	const typelib::target_kind kinds [ 2 ] = { typelib::target_kind::MACOS_X64, typelib::target_kind::MACOS_ARM64 };
+	const wchar_t* labels [ 2 ] = { L"macos-x64", L"macos-arm64" };
+	const wchar_t* states [ 2 ] = { L"__darwin_x86_thread_state64", L"__darwin_arm_thread_state64" };
+	const int32_t program_counter [ 2 ] = { 128, 256 };
+	const wchar_t* counter_names [ 2 ] = { L"__rip", L"__pc" };
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		bool loaded = use_library ( kinds [ i ] );
+
+		bank_verify ( tally, loaded, labels [ i ] );
+
+		if ( !loaded )
+			continue;
+
+		int32_t index = -1;
+		const builtin_field* size = builtin_field_at ( L"stat", 96, index );
+		const builtin_field* micro = builtin_field_at ( L"timeval", 8, index );
+		const builtin_field* counter = builtin_field_at ( states [ i ], program_counter [ i ], index );
+		const builtin_field* other = builtin_field_at ( states [ 1 - i ], program_counter [ 1 - i ], index );
+		int32_t attr = slot_struct_for ( L"pthread_attr_t *" );
+
+		bank_verify ( tally, size && base::same_text ( size->name, L"st_size" ), labels [ i ] );
+		bank_verify ( tally, micro && base::same_text ( micro->name, L"tv_usec" ), labels [ i ] );
+		bank_verify ( tally, slot_struct_at ( attr ) && slot_struct_at ( attr )->size == 64, labels [ i ] );
+		bank_verify ( tally, counter && base::same_text ( counter->name, counter_names [ i ] ) && !other, labels [ i ] );
+		bank_verify ( tally, api_prototype ( L"sysctlbyname" ) && api_prototype ( L"dispatch_async_f" ) && api_prototype ( L"_NSGetExecutablePath" ) && api_prototype ( L"kevent" ) && api_prototype ( L"os_unfair_lock_lock" ) && api_prototype ( L"malloc_zone_malloc" ), labels [ i ] );
+		bank_verify ( tally, import_arguments ( L"pthread_create" ) == 4 && api_prototype ( L"stat$INODE64" ) && api_prototype ( L"CreateFileW" ) == nullptr && api_prototype ( L"__system_property_get" ) == nullptr, labels [ i ] );
+
+	}
+
+	use_library ( typelib::target_kind::LINUX_X64 );
+
+	bank_verify ( tally, api_prototype ( L"sysctlbyname" ) == nullptr, L"no Darwin names on glibc" );
+
+}
+
 int32_t decompiler::bank_self_test ( wchar_t* report, int32_t room ) {
 
 	gauge::test_tally tally;
@@ -192,6 +279,8 @@ int32_t decompiler::bank_self_test ( wchar_t* report, int32_t room ) {
 	test_bank_linux ( tally );
 	test_bank_cross ( tally );
 	test_bank_coverage ( tally );
+	test_bank_driver ( tally );
+	test_bank_macos ( tally );
 	drop_library ( );
 
 	base::writer line;

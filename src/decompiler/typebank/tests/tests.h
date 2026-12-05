@@ -24,6 +24,10 @@ namespace decompiler {
 
 	void test_bank_coverage ( gauge::test_tally& tally );
 
+	void test_bank_driver ( gauge::test_tally& tally );
+
+	void test_bank_macos ( gauge::test_tally& tally );
+
 	int32_t bank_self_test ( wchar_t* report, int32_t room );
 
 }
