@@ -54,6 +54,7 @@
 #include "script/tests/tests.h"
 #include "decompiler/interproc/tests/tests.h"
 #include "analysis/diff/tests/tests.h"
+#include "analysis/classes/tests/tests.h"
 #include "host/headless/capture.h"
 
 bool host::self_test_mode ( ) {
@@ -431,6 +432,13 @@ bool host::self_test_mode ( ) {
 	out.push ( '\n' );
 	report [ 0 ] = 0;
 	failed += analysis::diff_self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += analysis::classes_self_test ( report.data ( ), report.count ( ) );
 
 	for ( int32_t i = 0; report [ i ]; i++ )
 		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );

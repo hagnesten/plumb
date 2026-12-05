@@ -1105,6 +1105,21 @@
     <Filter Include="src\analysis\diff\lines">
       <UniqueIdentifier>{0E5A7C31-92B4-4D6F-8C1A-57F3E2B9D046}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\analysis\classes">
+      <UniqueIdentifier>{3C8B1F62-7D4E-4A90-B5E2-91F0A6D37C18}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\classes\reader">
+      <UniqueIdentifier>{A41E7B23-5C96-4F08-8D3B-6E2F9C1A0B74}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\classes\itanium">
+      <UniqueIdentifier>{5D2F8C14-B7A3-4E61-9F0C-38E7A2D5B946}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\classes\vtables">
+      <UniqueIdentifier>{E8A63D51-2C7F-4B94-A1D6-7F3B0E9C2485}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\classes\tests">
+      <UniqueIdentifier>{94C0B7E2-6F1D-4835-BA27-C5E8D3F14A60}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\analysis\diff\tests">
       <UniqueIdentifier>{4D7F2A91-6C3E-4B58-9E1D-72A0C5F83B16}</UniqueIdentifier>
     </Filter>
@@ -3318,6 +3333,18 @@
     <ClCompile Include="src\analysis\diff\lines\lines.cpp">
       <Filter>src\analysis\diff\lines</Filter>
     </ClCompile>
+    <ClCompile Include="src\analysis\classes\reader\reader.cpp">
+      <Filter>src\analysis\classes\reader</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\classes\itanium\itanium.cpp">
+      <Filter>src\analysis\classes\itanium</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\classes\vtables\vtables.cpp">
+      <Filter>src\analysis\classes\vtables</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\classes\tests\tests.cpp">
+      <Filter>src\analysis\classes\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\analysis\diff\tests\tests.cpp">
       <Filter>src\analysis\diff\tests</Filter>
     </ClCompile>
@@ -5356,6 +5383,18 @@
     </ClInclude>
     <ClInclude Include="src\analysis\diff\lines\lines.h">
       <Filter>src\analysis\diff\lines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\classes\reader\reader.h">
+      <Filter>src\analysis\classes\reader</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\classes\itanium\itanium.h">
+      <Filter>src\analysis\classes\itanium</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\classes\vtables\vtables.h">
+      <Filter>src\analysis\classes\vtables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\classes\tests\tests.h">
+      <Filter>src\analysis\classes\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\analysis\diff\tests\tests.h">
       <Filter>src\analysis\diff\tests</Filter>

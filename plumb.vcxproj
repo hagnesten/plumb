@@ -66,6 +66,10 @@
     <ClCompile Include="src\analysis\diff\features\features.cpp" />
     <ClCompile Include="src\analysis\diff\match\match.cpp" />
     <ClCompile Include="src\analysis\diff\lines\lines.cpp" />
+    <ClCompile Include="src\analysis\classes\reader\reader.cpp" />
+    <ClCompile Include="src\analysis\classes\itanium\itanium.cpp" />
+    <ClCompile Include="src\analysis\classes\vtables\vtables.cpp" />
+    <ClCompile Include="src\analysis\classes\tests\tests.cpp" />
     <ClCompile Include="src\analysis\diff\tests\tests.cpp" />
     <ClCompile Include="src\analysis\interrupts\interrupts.cpp" />
     <ClCompile Include="src\analysis\real\pointers\pointers.cpp" />
@@ -799,6 +803,10 @@
     <ClInclude Include="src\analysis\diff\features\features.h" />
     <ClInclude Include="src\analysis\diff\match\match.h" />
     <ClInclude Include="src\analysis\diff\lines\lines.h" />
+    <ClInclude Include="src\analysis\classes\reader\reader.h" />
+    <ClInclude Include="src\analysis\classes\itanium\itanium.h" />
+    <ClInclude Include="src\analysis\classes\vtables\vtables.h" />
+    <ClInclude Include="src\analysis\classes\tests\tests.h" />
     <ClInclude Include="src\analysis\diff\tests\tests.h" />
     <ClInclude Include="src\analysis\interrupts\interrupts.h" />
     <ClInclude Include="src\analysis\real\pointers\pointers.h" />

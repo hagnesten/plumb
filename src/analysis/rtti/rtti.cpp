@@ -1,4 +1,6 @@
 #include "analysis/rtti/rtti.h"
+#include "analysis/classes/itanium/itanium.h"
+#include "analysis/classes/vtables/vtables.h"
 
 void analysis::demangle ( const char* mangled, wchar_t* out, int32_t room ) {
 
@@ -341,9 +343,18 @@ void analysis::database::find_classes ( ) {
 
 	}
 
+	class_reader reader;
+
+	reader.load ( *this );
+	find_itanium_classes ( *this, reader );
+	find_constructor_classes ( *this, reader );
+
 	for ( int32_t c = 0; c < classes.count ( ); c++ ) {
 
 		class_info& item = classes [ static_cast < size_t > ( c ) ];
+
+		if ( item.source != class_source::MSVC_RTTI )
+			continue;
 
 		for ( int32_t other = 0; other < classes.count ( ); other++ ) {
 
@@ -364,7 +375,7 @@ void analysis::database::find_classes ( ) {
 
 			uint64_t entry = 0;
 
-			if ( !read_pointer ( item.vtable + static_cast < uint64_t > ( k ) * pointer, entry ) || function_starting ( entry ) < 0 )
+			if ( !reader.read_pointer ( item.vtable + static_cast < uint64_t > ( k ) * pointer, entry ) || function_starting ( entry ) < 0 )
 				continue;
 
 			virtual_slot slot;

@@ -160,6 +160,14 @@ namespace analysis {
 
 	};
 
+	enum class class_source : uint8_t {
+
+		MSVC_RTTI,
+		ITANIUM_RTTI,
+		CONSTRUCTOR,
+
+	};
+
 	struct class_info {
 
 		base::text name;
@@ -169,6 +177,7 @@ namespace analysis {
 		int32_t offset = 0;
 		int32_t first_base = 0;
 		int32_t base_count = 0;
+		class_source source = class_source::MSVC_RTTI;
 
 	};
 

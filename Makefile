@@ -17,6 +17,10 @@ SOURCES = \
 	src/analysis/diff/features/features.cpp \
 	src/analysis/diff/match/match.cpp \
 	src/analysis/diff/lines/lines.cpp \
+	src/analysis/classes/reader/reader.cpp \
+	src/analysis/classes/itanium/itanium.cpp \
+	src/analysis/classes/vtables/vtables.cpp \
+	src/analysis/classes/tests/tests.cpp \
 	src/analysis/diff/tests/tests.cpp \
 	src/analysis/interrupts/interrupts.cpp \
 	src/analysis/real/pointers/pointers.cpp \
