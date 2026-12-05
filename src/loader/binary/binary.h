@@ -77,6 +77,7 @@ namespace loader {
 		NIOS2,
 		PIC,
 		V850,
+		M32R,
 
 	};
 

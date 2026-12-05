@@ -2161,6 +2161,18 @@
     <Filter Include="src\cpus\v850\tests">
       <UniqueIdentifier>{7F8B52F3-14B8-47B0-A506-4221BBAF258F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\cpus\m32r">
+      <UniqueIdentifier>{10B7C6DB-F524-42EE-8658-6B8433ABD192}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\m32r\table">
+      <UniqueIdentifier>{2B808285-9256-4B92-91A7-0CA498C763AE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\m32r\hooks">
+      <UniqueIdentifier>{2AC86B28-6E50-4569-B6F4-F5D4804892AE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\m32r\tests">
+      <UniqueIdentifier>{DDC5AF38-74D2-4343-94C9-6C6C2A1C6675}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4677,6 +4689,15 @@
     <ClCompile Include="src\loader\unreal\tests\tests.cpp">
       <Filter>src\loader\unreal\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\cpus\m32r\table\table.cpp">
+      <Filter>src\cpus\m32r\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\m32r\hooks\hooks.cpp">
+      <Filter>src\cpus\m32r\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\m32r\tests\tests.cpp">
+      <Filter>src\cpus\m32r\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\cpus\v850\table\table.cpp">
       <Filter>src\cpus\v850\table</Filter>
     </ClCompile>
@@ -7054,6 +7075,15 @@
     </ClInclude>
     <ClInclude Include="src\loader\unreal\tests\tests.h">
       <Filter>src\loader\unreal\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\m32r\table\table.h">
+      <Filter>src\cpus\m32r\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\m32r\hooks\hooks.h">
+      <Filter>src\cpus\m32r\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\m32r\tests\tests.h">
+      <Filter>src\cpus\m32r\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\cpus\v850\table\table.h">
       <Filter>src\cpus\v850\table</Filter>

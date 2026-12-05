@@ -14,6 +14,7 @@
 #include "cpus/niosii/table/table.h"
 #include "cpus/pic/table/table.h"
 #include "cpus/v850/table/table.h"
+#include "cpus/m32r/table/table.h"
 
 const isa::description* cpus::described ( loader::machine arch ) {
 
@@ -72,6 +73,9 @@ const isa::description* cpus::described ( loader::machine arch ) {
 
 		case loader::machine::V850:
 			return &v850::cpu;
+
+		case loader::machine::M32R:
+			return &m32r::cpu;
 
 		default:
 			return nullptr;

@@ -78,7 +78,8 @@ const loader::raw_machine_name loader::raw_machine_names [ ] = {
 	{ L"pic16", machine::PIC, false, false, false, 0 },
 	{ L"pic", machine::PIC, false, false, false, 0 },
 	{ L"v850", machine::V850, false, false, false, 0 },
-	{ L"rh850", machine::V850, false, false, false, 0 }
+	{ L"rh850", machine::V850, false, false, false, 0 },
+	{ L"m32r", machine::M32R, false, true, false, 0 }
 };
 
 const int32_t loader::raw_machine_count = static_cast < int32_t > ( sizeof ( raw_machine_names ) / sizeof ( raw_machine_names [ 0 ] ) );

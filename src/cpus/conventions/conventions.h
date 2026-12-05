@@ -33,6 +33,8 @@ namespace cpus {
 
 	extern const isa::calling_convention v850_abi;
 
+	extern const isa::calling_convention m32r_abi;
+
 	const isa::calling_convention* convention_for ( loader::machine arch );
 
 }

@@ -120,6 +120,10 @@ loader::machine loader::elf_machine_of ( uint16_t code ) {
 		case 0x9080:
 			return machine::V850;
 
+		case 88:
+		case 0x9041:
+			return machine::M32R;
+
 		default:
 			return machine::UNKNOWN;
 
