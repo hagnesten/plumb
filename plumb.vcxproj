@@ -648,6 +648,9 @@
     <ClCompile Include="src\loader\unreal\detect\detect.cpp" />
     <ClCompile Include="src\loader\unreal\objects\objects.cpp" />
     <ClCompile Include="src\loader\unreal\tests\tests.cpp" />
+    <ClCompile Include="src\cpus\niosii\table\table.cpp" />
+    <ClCompile Include="src\cpus\niosii\hooks\hooks.cpp" />
+    <ClCompile Include="src\cpus\niosii\tests\tests.cpp" />
     <ClCompile Include="src\isa\convention\convention.cpp" />
     <ClCompile Include="src\cpus\conventions\conventions.cpp" />
     <ClCompile Include="src\cpus\arguments\arguments.cpp" />
@@ -1502,6 +1505,9 @@
     <ClInclude Include="src\loader\unreal\detect\detect.h" />
     <ClInclude Include="src\loader\unreal\objects\objects.h" />
     <ClInclude Include="src\loader\unreal\tests\tests.h" />
+    <ClInclude Include="src\cpus\niosii\table\table.h" />
+    <ClInclude Include="src\cpus\niosii\hooks\hooks.h" />
+    <ClInclude Include="src\cpus\niosii\tests\tests.h" />
     <ClInclude Include="src\isa\convention\convention.h" />
     <ClInclude Include="src\cpus\conventions\conventions.h" />
     <ClInclude Include="src\cpus\arguments\arguments.h" />

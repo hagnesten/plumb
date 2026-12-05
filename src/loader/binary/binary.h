@@ -74,6 +74,7 @@ namespace loader {
 		LOONGARCH,
 		PYTHON,
 		LUA,
+		NIOS2,
 
 	};
 

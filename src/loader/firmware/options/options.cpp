@@ -72,7 +72,9 @@ const loader::raw_machine_name loader::raw_machine_names [ ] = {
 	{ L"esp32", machine::XTENSA, false, false, false, 0 },
 	{ L"esp8266", machine::XTENSA, false, false, false, 0 },
 	{ L"loongarch64", machine::LOONGARCH, true, false, false, 0 },
-	{ L"la64", machine::LOONGARCH, true, false, false, 0 }
+	{ L"la64", machine::LOONGARCH, true, false, false, 0 },
+	{ L"nios2", machine::NIOS2, false, false, false, 0 },
+	{ L"niosii", machine::NIOS2, false, false, false, 0 }
 };
 
 const int32_t loader::raw_machine_count = static_cast < int32_t > ( sizeof ( raw_machine_names ) / sizeof ( raw_machine_names [ 0 ] ) );

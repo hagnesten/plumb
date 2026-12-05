@@ -33,6 +33,11 @@ static const char* const xtensa_slots [ ] = { "a2", "a3", "a4", "a5", "a6", "a7"
 static const isa::argument_register loongarch_registers [ ] = { { "$a0", 0 }, { "$a1", 1 }, { "$a2", 2 }, { "$a3", 3 }, { "$a4", 4 }, { "$a5", 5 }, { "$a6", 6 }, { "$a7", 7 } };
 static const char* const loongarch_slots [ ] = { "$a0", "$a1", "$a2", "$a3", "$a4", "$a5", "$a6", "$a7" };
 
+static const isa::argument_register nios2_registers [ ] = { { "r4", 0 }, { "r5", 1 }, { "r6", 2 }, { "r7", 3 } };
+static const char* const nios2_slots [ ] = { "r4", "r5", "r6", "r7" };
+
+const isa::calling_convention cpus::nios2_abi = { "Nios II", nios2_registers, 4, nios2_slots, 4, "r2", true };
+
 const isa::calling_convention cpus::avr_gcc = { "avr-gcc", avr_registers, 18, avr_slots, 9, "r24", true };
 
 const isa::calling_convention cpus::sdcc_8051 = { "SDCC", i8051_registers, 10, i8051_slots, 4, "dpl", true };
@@ -75,6 +80,7 @@ const isa::calling_convention* cpus::convention_for ( loader::machine arch ) {
 		case loader::machine::SPARC: return &sparc_abi;
 		case loader::machine::XTENSA: return &xtensa_abi;
 		case loader::machine::LOONGARCH: return &loongarch_abi;
+		case loader::machine::NIOS2: return &nios2_abi;
 		default: return nullptr;
 
 	}

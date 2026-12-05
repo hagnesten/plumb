@@ -29,6 +29,8 @@ namespace cpus {
 
 	extern const isa::calling_convention loongarch_abi;
 
+	extern const isa::calling_convention nios2_abi;
+
 	const isa::calling_convention* convention_for ( loader::machine arch );
 
 }

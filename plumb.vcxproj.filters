@@ -2125,6 +2125,18 @@
     <Filter Include="src\ui\listing\conventions">
       <UniqueIdentifier>{9CA6782D-9EEE-49A5-BAA1-54FBE2954CF0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\cpus\niosii">
+      <UniqueIdentifier>{2420F39F-C5C7-4809-A28B-F409202A83F7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\niosii\table">
+      <UniqueIdentifier>{FB280043-8B59-461B-9203-C82A7634E098}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\niosii\hooks">
+      <UniqueIdentifier>{B1D202DA-83A1-4F1F-91FD-D8C37CFFF591}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\cpus\niosii\tests">
+      <UniqueIdentifier>{EB556312-BF68-444A-997B-317FFAB046D2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4641,6 +4653,15 @@
     <ClCompile Include="src\loader\unreal\tests\tests.cpp">
       <Filter>src\loader\unreal\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\cpus\niosii\table\table.cpp">
+      <Filter>src\cpus\niosii\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\niosii\hooks\hooks.cpp">
+      <Filter>src\cpus\niosii\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\cpus\niosii\tests\tests.cpp">
+      <Filter>src\cpus\niosii\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\isa\convention\convention.cpp">
       <Filter>src\isa\convention</Filter>
     </ClCompile>
@@ -6991,6 +7012,15 @@
     </ClInclude>
     <ClInclude Include="src\loader\unreal\tests\tests.h">
       <Filter>src\loader\unreal\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\niosii\table\table.h">
+      <Filter>src\cpus\niosii\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\niosii\hooks\hooks.h">
+      <Filter>src\cpus\niosii\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\cpus\niosii\tests\tests.h">
+      <Filter>src\cpus\niosii\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\isa\convention\convention.h">
       <Filter>src\isa\convention</Filter>

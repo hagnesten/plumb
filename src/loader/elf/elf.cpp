@@ -113,6 +113,9 @@ loader::machine loader::elf_machine_of ( uint16_t code ) {
 		case 258:
 			return machine::LOONGARCH;
 
+		case 113:
+			return machine::NIOS2;
+
 		default:
 			return machine::UNKNOWN;
 
@@ -141,6 +144,13 @@ const wchar_t* loader::elf_machine_name ( uint16_t code ) {
 		case 40: return L"ARM";
 		case 42: return L"SuperH";
 		case 43: return L"SPARC V9";
+		case 44: return L"TriCore";
+		case 45: return L"ARC";
+		case 87: return L"V850";
+		case 88: return L"M32R";
+		case 93: return L"ARCompact";
+		case 113: return L"Nios II";
+		case 195: return L"ARCv2";
 		case 50: return L"IA-64";
 		case 62: return L"x86-64";
 		case 83: return L"AVR";

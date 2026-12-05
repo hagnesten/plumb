@@ -11,6 +11,7 @@
 #include "cpus/sparc/table/table.h"
 #include "cpus/xtensa/table/table.h"
 #include "cpus/loongarch/table/table.h"
+#include "cpus/niosii/table/table.h"
 
 const isa::description* cpus::described ( loader::machine arch ) {
 
@@ -60,6 +61,9 @@ const isa::description* cpus::described ( loader::machine arch ) {
 
 		case loader::machine::LOONGARCH:
 			return &loongarch::cpu;
+
+		case loader::machine::NIOS2:
+			return &niosii::cpu;
 
 		default:
 			return nullptr;

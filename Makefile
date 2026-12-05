@@ -506,6 +506,9 @@ SOURCES = \
 	src/loader/unreal/detect/detect.cpp \
 	src/loader/unreal/objects/objects.cpp \
 	src/loader/unreal/tests/tests.cpp \
+	src/cpus/niosii/table/table.cpp \
+	src/cpus/niosii/hooks/hooks.cpp \
+	src/cpus/niosii/tests/tests.cpp \
 	src/isa/convention/convention.cpp \
 	src/cpus/conventions/conventions.cpp \
 	src/cpus/arguments/arguments.cpp \

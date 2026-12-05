@@ -199,6 +199,9 @@ const wchar_t* loader::binary::machine_name ( ) const {
 		case machine::LOONGARCH:
 			return L"LoongArch64";
 
+		case machine::NIOS2:
+			return L"Nios II";
+
 		case machine::PYTHON:
 			return L"Python";
 
