@@ -13,6 +13,7 @@ namespace decompiler {
 		const wchar_t* name;
 		const wchar_t* type;
 		const wchar_t* pointee;
+		bool record;
 
 	};
 
@@ -34,7 +35,7 @@ namespace decompiler {
 
 	};
 
-	const builtin_field* builtin_field_at ( const wchar_t* owner, int64_t offset, int32_t& index );
+	const builtin_field* builtin_field_at ( const wchar_t* owner, int64_t offset, int32_t& index, int32_t wanted = 0 );
 
 	int32_t slot_struct_for ( const wchar_t* pointer_type );
 

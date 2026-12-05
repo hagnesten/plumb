@@ -252,7 +252,7 @@ void decompiler::flatten_record ( type_bank& bank, int32_t record, int64_t base,
 
 }
 
-void decompiler::collect_members ( type_bank& bank, int32_t record, int64_t base, const char* owner ) {
+void decompiler::collect_members ( type_bank& bank, int32_t record, int64_t base, const char* owner, const char* prefix, int32_t depth ) {
 
 	const typelib::store& db = bank.db;
 	const typelib::type_entry& entry = db.types [ static_cast < size_t > ( record ) ];
@@ -269,11 +269,16 @@ void decompiler::collect_members ( type_bank& bank, int32_t record, int64_t base
 		if ( !item.name ) {
 
 			if ( stripped >= 0 && db.is_record ( stripped ) )
-				collect_members ( bank, stripped, base + item.offset, owner );
+				collect_members ( bank, stripped, base + item.offset, owner, prefix, depth );
 
 			continue;
 
 		}
+
+		base::list < char > member_name;
+
+		typelib::append_text ( member_name, prefix );
+		typelib::append_text ( member_name, db.name_of ( item.name ) );
 
 		builtin_field& member = bank.members.emplace ( );
 		base::list < char > type_name;
@@ -313,10 +318,19 @@ void decompiler::collect_members ( type_bank& bank, int32_t record, int64_t base
 		member.offset = static_cast < int32_t > ( base + item.offset );
 		member.size = static_cast < int32_t > ( size > 0 ? size : 1 );
 		member.count = count;
+		member.record = count == 1 && stripped >= 0 && db.is_record ( stripped );
 		bank.member_texts.push ( bank_intern ( bank, owner ) );
-		bank.member_texts.push ( bank_intern ( bank, db.name_of ( item.name ) ) );
+		bank.member_texts.push ( bank_intern ( bank, member_name.data ( ), member_name.count ( ) ) );
 		bank.member_texts.push ( bank_intern ( bank, type_name.data ( ), type_name.count ( ) ) );
 		bank.member_texts.push ( pointee );
+
+		if ( depth < 3 && count == 1 && stripped >= 0 && db.is_record ( stripped ) ) {
+
+			member_name.push ( '.' );
+			member_name.push ( 0 );
+			collect_members ( bank, stripped, base + item.offset, owner, member_name.data ( ), depth + 1 );
+
+		}
 
 	}
 
@@ -380,7 +394,7 @@ bool decompiler::finish_bank ( type_bank& bank ) {
 		bank_range& member_range = bank.member_ranges.emplace ( );
 
 		member_range.first = bank.members.count ( );
-		collect_members ( bank, type, 0, entry.name ? db.name_of ( entry.name ) : "" );
+		collect_members ( bank, type, 0, entry.name ? db.name_of ( entry.name ) : "", "", 0 );
 		member_range.count = bank.members.count ( ) - member_range.first;
 		bank.member_of_type [ static_cast < size_t > ( type ) ] = bank.member_ranges.count ( ) - 1;
 
@@ -680,6 +694,37 @@ int32_t decompiler::bank_record ( const wchar_t* name, bool pointer, int32_t* al
 
 }
 
+bool decompiler::bank_pointer_alias ( const wchar_t* name, wchar_t* pointee, int32_t room ) {
+
+	const type_bank* bank = current_bank;
+
+	if ( !bank || !name )
+		return false;
+
+	for ( const wchar_t* at = name; *at; at++ ) {
+
+		if ( *at == L' ' || *at == L'*' )
+			return false;
+
+	}
+
+	int32_t record = bank_record ( name, true );
+
+	if ( record < 0 || !bank->db.types [ static_cast < size_t > ( record ) ].name )
+		return false;
+
+	const char* text = bank->db.name_of ( bank->db.types [ static_cast < size_t > ( record ) ].name );
+	int32_t k = 0;
+
+	for ( ; text [ k ] && k < room - 1; k++ )
+		pointee [ k ] = static_cast < wchar_t > ( static_cast < uint8_t > ( text [ k ] ) );
+
+	pointee [ k ] = 0;
+
+	return !text [ k ];
+
+}
+
 int32_t decompiler::bank_shape_for ( const wchar_t* pointer_type ) {
 
 	int32_t alias = -1;
@@ -706,7 +751,51 @@ const decompiler::slot_struct* decompiler::bank_shape ( int32_t kind ) {
 
 }
 
-const decompiler::builtin_field* decompiler::bank_member ( const wchar_t* owner, int64_t offset, int32_t& index ) {
+bool decompiler::member_inside ( const builtin_field& item, const builtin_field& outer ) {
+
+	int32_t k = 0;
+
+	while ( outer.name [ k ] && outer.name [ k ] == item.name [ k ] )
+		k++;
+
+	return !outer.name [ k ] && item.name [ k ] == L'.';
+
+}
+
+bool decompiler::member_siblings ( const builtin_field& a, const builtin_field& b ) {
+
+	int32_t last_a = -1;
+	int32_t last_b = -1;
+
+	for ( int32_t i = 0; a.name [ i ]; i++ ) {
+
+		if ( a.name [ i ] == L'.' )
+			last_a = i;
+
+	}
+
+	for ( int32_t i = 0; b.name [ i ]; i++ ) {
+
+		if ( b.name [ i ] == L'.' )
+			last_b = i;
+
+	}
+
+	if ( last_a != last_b )
+		return false;
+
+	for ( int32_t i = 0; i < last_a; i++ ) {
+
+		if ( a.name [ i ] != b.name [ i ] )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+const decompiler::builtin_field* decompiler::bank_member ( const wchar_t* owner, int64_t offset, int32_t& index, int32_t wanted ) {
 
 	const type_bank* bank = current_bank;
 	int32_t record = bank_record ( owner, false );
@@ -720,6 +809,8 @@ const decompiler::builtin_field* decompiler::bank_member ( const wchar_t* owner,
 		return nullptr;
 
 	const bank_range& range = bank->member_ranges [ static_cast < size_t > ( slot ) ];
+	const builtin_field* best = nullptr;
+	const builtin_field* path = nullptr;
 
 	for ( int32_t i = 0; i < range.count; i++ ) {
 
@@ -729,16 +820,51 @@ const decompiler::builtin_field* decompiler::bank_member ( const wchar_t* owner,
 			continue;
 
 		int64_t delta = offset - item.offset;
+		bool whole = delta % item.size == 0;
 
-		if ( delta % item.size )
-			return nullptr;
+		if ( !path ) {
 
-		index = static_cast < int32_t > ( delta / item.size );
+			if ( !wanted && !whole )
+				return nullptr;
 
-		return &item;
+			path = &item;
+			best = whole ? &item : nullptr;
+			index = static_cast < int32_t > ( delta / item.size );
+
+			if ( !wanted )
+				return best;
+
+			continue;
+
+		}
+
+		bool open = !best || best->size != wanted || best->record;
+
+		if ( member_inside ( item, *path ) && open ) {
+
+			path = &item;
+
+			if ( whole ) {
+
+				best = &item;
+				index = static_cast < int32_t > ( delta / item.size );
+
+			}
+
+			continue;
+
+		}
+
+		if ( whole && item.size == wanted && member_siblings ( item, *path ) && ( !best || best->size != wanted || ( best->record && !item.record ) ) ) {
+
+			path = &item;
+			best = &item;
+			index = static_cast < int32_t > ( delta / item.size );
+
+		}
 
 	}
 
-	return nullptr;
+	return best;
 
 }

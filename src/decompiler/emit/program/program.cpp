@@ -232,7 +232,7 @@ bool decompiler::emit ( builder& b ) {
 				continue;
 
 			int32_t slot = 0;
-			const builtin_field* known = builtin_field_at ( b.var_structs [ static_cast < size_t > ( base_var ) ].get ( ), offset, slot );
+			const builtin_field* known = builtin_field_at ( b.var_structs [ static_cast < size_t > ( base_var ) ].get ( ), offset, slot, 8 );
 
 			if ( !known || !known->pointee || known->count != 1 )
 				continue;
@@ -244,8 +244,26 @@ bool decompiler::emit ( builder& b ) {
 			if ( v < body_emitter.element.count ( ) )
 				body_emitter.element [ static_cast < size_t > ( v ) ] = 0;
 
-			if ( v < b.call_names.count ( ) && b.call_names [ static_cast < size_t > ( v ) ].empty ( ) && v != body_emitter.result_var )
-				b.call_names [ static_cast < size_t > ( v ) ].set ( known->name );
+			if ( v < b.call_names.count ( ) && b.call_names [ static_cast < size_t > ( v ) ].empty ( ) && v != body_emitter.result_var ) {
+
+				const wchar_t* leaf = known->name;
+
+				for ( const wchar_t* at = known->name; *at; at++ ) {
+
+					if ( *at == L'.' )
+						leaf = at + 1;
+
+				}
+
+				bool taken = false;
+
+				for ( const base::text& other : b.call_names )
+					taken = taken || ( !other.empty ( ) && base::same_text ( other.get ( ), leaf ) );
+
+				if ( !taken )
+					b.call_names [ static_cast < size_t > ( v ) ].set ( leaf );
+
+			}
 
 			typed = true;
 

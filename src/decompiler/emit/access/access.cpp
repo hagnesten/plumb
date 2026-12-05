@@ -777,7 +777,7 @@ const wchar_t* decompiler::emitter::expr_struct ( int32_t e, int32_t depth ) con
 		return nullptr;
 
 	int32_t slot = 0;
-	const builtin_field* known = builtin_field_at ( owner, field, slot );
+	const builtin_field* known = builtin_field_at ( owner, field, slot, 8 );
 
 	return known && known->count == 1 && known->size == 8 ? known->pointee : nullptr;
 
@@ -1055,7 +1055,7 @@ void decompiler::emitter::lvalue_or_load ( const expr& item, int32_t parent ) {
 		if ( owner ) {
 
 			int32_t slot = 0;
-			const builtin_field* known = builtin_field_at ( owner, field, slot );
+			const builtin_field* known = builtin_field_at ( owner, field, slot, item.size );
 			const wchar_t* field_name = known && known->size == item.size ? known->name : nullptr;
 			int32_t count = known ? known->count : 1;
 
@@ -1134,7 +1134,7 @@ void decompiler::emitter::lvalue_or_load ( const expr& item, int32_t parent ) {
 		}
 
 		int32_t slot = 0;
-		const builtin_field* known = win_structs ? builtin_field_at ( b.var_structs [ static_cast < size_t > ( var ) ].get ( ), offset, slot ) : nullptr;
+		const builtin_field* known = win_structs ? builtin_field_at ( b.var_structs [ static_cast < size_t > ( var ) ].get ( ), offset, slot, item.size ) : nullptr;
 
 		if ( known ) {
 

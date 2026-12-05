@@ -1,9 +1,9 @@
 #include "decompiler/winstructs/winstructs.h"
 #include "decompiler/typebank/bank/bank.h"
 
-const decompiler::builtin_field* decompiler::builtin_field_at ( const wchar_t* owner, int64_t offset, int32_t& index ) {
+const decompiler::builtin_field* decompiler::builtin_field_at ( const wchar_t* owner, int64_t offset, int32_t& index, int32_t wanted ) {
 
-	return bank_member ( owner, offset, index );
+	return bank_member ( owner, offset, index, wanted );
 
 }
 

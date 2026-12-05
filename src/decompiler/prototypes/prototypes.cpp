@@ -1,5 +1,6 @@
 #include "decompiler/prototypes/prototypes.h"
 #include "decompiler/builder/builder.h"
+#include "decompiler/typebank/bank/bank.h"
 #include "base/strings/strings.h"
 
 const decompiler::named_type decompiler::known_types [ ] = {
@@ -281,6 +282,14 @@ bool decompiler::parse_tokens ( const token_list& tokens, int32_t from, int32_t 
 		out.size = pointer_size;
 		out.bits = 0;
 		out.custom = true;
+
+		if ( custom_word && bank_pointer_alias ( custom_word, out.pointee, 48 ) ) {
+
+			out.bits = POINTER | UNSIGNED;
+			out.pointer = true;
+			out.custom = false;
+
+		}
 
 		return true;
 

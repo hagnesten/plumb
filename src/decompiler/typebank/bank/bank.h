@@ -58,7 +58,7 @@ namespace decompiler {
 
 	void flatten_record ( type_bank& bank, int32_t record, int64_t base, const char* prefix, int32_t depth );
 
-	void collect_members ( type_bank& bank, int32_t record, int64_t base, const char* owner );
+	void collect_members ( type_bank& bank, int32_t record, int64_t base, const char* owner, const char* prefix, int32_t depth );
 
 	bool finish_bank ( type_bank& bank );
 
@@ -78,11 +78,17 @@ namespace decompiler {
 
 	int32_t bank_record ( const wchar_t* name, bool pointer, int32_t* alias = nullptr );
 
+	bool bank_pointer_alias ( const wchar_t* name, wchar_t* pointee, int32_t room );
+
 	int32_t bank_shape_for ( const wchar_t* pointer_type );
 
 	const slot_struct* bank_shape ( int32_t kind );
 
-	const builtin_field* bank_member ( const wchar_t* owner, int64_t offset, int32_t& index );
+	bool member_inside ( const builtin_field& item, const builtin_field& outer );
+
+	bool member_siblings ( const builtin_field& a, const builtin_field& b );
+
+	const builtin_field* bank_member ( const wchar_t* owner, int64_t offset, int32_t& index, int32_t wanted = 0 );
 
 	int32_t compare_wide ( const wchar_t* a, const wchar_t* b, int32_t b_length );
 
