@@ -121,6 +121,25 @@ void decompiler::name_from_calls ( builder& b, int32_t result_var ) {
 		if ( !rest || !base::is_identifier ( rest ) || !rest [ 1 ] )
 			continue;
 
+		wchar_t trimmed [ 80 ];
+		int32_t length = 0;
+
+		while ( rest [ length ] && length < 79 ) {
+
+			trimmed [ length ] = rest [ length ];
+			length++;
+
+		}
+
+		trimmed [ length ] = 0;
+
+		if ( ex_suffixes && length > 4 && trimmed [ length - 3 ] == L'E' && trimmed [ length - 2 ] == L'x' && ( trimmed [ length - 1 ] == L'W' || trimmed [ length - 1 ] == L'A' ) ) {
+
+			trimmed [ length - 3 ] = 0;
+			rest = trimmed;
+
+		}
+
 		wchar_t chosen [ 80 ];
 
 		if ( !unique_name ( taken, rest, chosen ) )
@@ -300,6 +319,9 @@ void decompiler::name_from_calls ( builder& b, int32_t result_var ) {
 			if ( plain_register_params && !address && b.vars [ static_cast < size_t > ( v ) ].kind == var_kind::PARAMETER && b.vars [ static_cast < size_t > ( v ) ].position >= 0 && b.vars [ static_cast < size_t > ( v ) ].position < 4 )
 				continue;
 
+			if ( plain_register_args && !address && b.vars [ static_cast < size_t > ( v ) ].kind == var_kind::REGISTER )
+				continue;
+
 			bool only_constants = b.vars [ static_cast < size_t > ( v ) ].kind != var_kind::PARAMETER;
 			bool any_write = false;
 			bool call_result = false;
@@ -344,7 +366,7 @@ void decompiler::name_from_calls ( builder& b, int32_t result_var ) {
 
 			if ( address ) {
 
-				if ( rest [ 0 ] == L'l' && rest [ 1 ] == L'p' && rest [ 2 ] >= L'A' && rest [ 2 ] <= L'Z' )
+				if ( rest [ 0 ] == L'l' && rest [ 1 ] == L'p' && ( ( rest [ 2 ] >= L'A' && rest [ 2 ] <= L'Z' ) || ( ex_suffixes && rest [ 2 ] >= L'a' && rest [ 2 ] <= L'z' ) ) )
 					rest += 2;
 				else if ( !keep_p_prefix && rest [ 0 ] == L'p' && rest [ 1 ] >= L'A' && rest [ 1 ] <= L'Z' )
 					rest += 1;

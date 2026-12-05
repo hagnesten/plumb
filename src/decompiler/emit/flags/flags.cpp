@@ -341,3 +341,27 @@ bool decompiler::widened_truncations = true;
 bool decompiler::typed_wide_literals = true;
 
 bool decompiler::round_trip_casts = true;
+
+bool decompiler::split_fall_first = true;
+
+bool decompiler::plain_register_args = true;
+
+bool decompiler::ex_suffixes = true;
+
+bool decompiler::tail_falls_first = true;
+
+bool decompiler::kept_pointee_const = true;
+
+bool decompiler::raw_byte_selectors = true;
+
+bool decompiler::unsigned_minus_one = true;
+
+bool decompiler::unsigned_masks = true;
+
+bool decompiler::global_arg_casts = true;
+
+bool decompiler::entered_guards = true;
+
+bool decompiler::interlocked_constants = true;
+
+bool decompiler::teb_types = true;

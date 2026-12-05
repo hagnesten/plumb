@@ -163,6 +163,10 @@ namespace decompiler {
 
 		bool derived_narrow_param ( uint64_t target, int32_t index );
 
+		bool derived_integer_param ( uint64_t target, int32_t index );
+
+		bool named_data_pointer ( uint64_t address );
+
 		bool callee_unsigned ( uint64_t target, int32_t index );
 
 		bool no_return ( const expr& call );
@@ -224,6 +228,8 @@ namespace decompiler {
 		bool void_element_load ( int32_t e ) const;
 
 		bool typed_value ( int32_t e ) const;
+
+		bool void_pointer_var ( int32_t v ) const;
 
 		void pointer_cast ( int32_t v, bool twice = false );
 
@@ -372,6 +378,8 @@ namespace decompiler {
 		bool deferred ( int32_t target, int32_t from );
 
 		bool branch_fed ( int32_t block ) const;
+		bool apart ( int32_t first, int32_t second );
+		bool entered_inside ( int32_t start, int32_t stop, int32_t from );
 
 		bool negative_test ( int32_t condition ) const;
 

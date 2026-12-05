@@ -419,5 +419,17 @@ namespace decompiler {
 	extern bool typed_wide_literals;
 
 	extern bool round_trip_casts;
+	extern bool split_fall_first;
+	extern bool plain_register_args;
+	extern bool ex_suffixes;
+	extern bool tail_falls_first;
+	extern bool kept_pointee_const;
+	extern bool raw_byte_selectors;
+	extern bool unsigned_minus_one;
+	extern bool unsigned_masks;
+	extern bool global_arg_casts;
+	extern bool entered_guards;
+	extern bool interlocked_constants;
+	extern bool teb_types;
 
 }

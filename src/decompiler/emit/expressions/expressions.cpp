@@ -923,8 +923,7 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 
 				}
 
-				bool unsigned_slot = passed.kind == op::CONST && passed.value < -9 && passed.size <= 4 && callee_unsigned ( target, i );
-
+				bool unsigned_slot = passed.kind == op::CONST && passed.value < ( unsigned_minus_one ? 0 : -9 ) && passed.size <= 4 && callee_unsigned ( target, i );
 				bare_unsigned = unsigned_slot;
 
 				if ( inferred_unsigned && passed.kind == op::CONST && !( passed.bits & POINTER ) && passed.value > 0 && target && b.long_mode && i < 4 && ( callee_unsigned ( target, i ), !shape_ok ) && callee_parameter_type ( *b.db, *b.file, b.names, target, i, param_type, 64 ) && base::same_text ( param_type, L"unsigned __int64" ) ) {
@@ -1014,6 +1013,11 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 					out.put ( L"(" );
 					out.put ( param_type, syntax::TYPE );
 					out.put ( L")" );
+					value ( argument, 14 );
+
+				} else if ( global_arg_casts && b.long_mode && !no_casts && target && passed.kind == op::CONST && ( passed.bits & POINTER ) && !( passed.bits & FLOATING ) && ( callee_unsigned ( target, i ), !shape_ok ) && derived_integer_param ( target, i ) && named_data_pointer ( static_cast < uint64_t > ( passed.value ) ) ) {
+
+					out.put ( L"(__int64)" );
 					value ( argument, 14 );
 
 				} else {
@@ -1172,6 +1176,54 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 						out.put ( passed.size == 4 ? L"unsigned int" : L"unsigned __int64", syntax::TYPE );
 						out.put ( L" *)" );
 						value ( passed.a, 14 );
+
+						continue;
+
+					}
+
+				}
+
+				if ( interlocked_constants && i > 0 && b.exprs [ static_cast < size_t > ( argument ) ].kind == op::CONST && !( b.exprs [ static_cast < size_t > ( argument ) ].bits & ( POINTER | FLOATING ) ) && base::starts_with ( called, base::text_length ( called ), L"_Interlocked" ) ) {
+
+					int64_t amount = b.exprs [ static_cast < size_t > ( argument ) ].value;
+
+					if ( wide ) {
+
+						number ( amount, 8, !simple_constant ( amount ), false );
+
+						continue;
+
+					}
+
+					if ( amount > 0 && base::same_text ( called, L"_InterlockedExchangeAdd" ) ) {
+
+						number ( amount, 4, amount > 9, true );
+
+						continue;
+
+					}
+
+				}
+
+				if ( interlocked_constants && wide && i > 0 && b.exprs [ static_cast < size_t > ( argument ) ].kind == op::VAR && base::starts_with ( called, base::text_length ( called ), L"_Interlocked" ) ) {
+
+					wchar_t held [ 96 ];
+					int32_t v = static_cast < int32_t > ( b.exprs [ static_cast < size_t > ( argument ) ].value );
+					bool pointer_var = false;
+
+					if ( v >= 0 && var_type_text ( v, held, 90 ) ) {
+
+						for ( int32_t k = 0; held [ k ]; k++ )
+							pointer_var = pointer_var || held [ k ] == L'*';
+
+						pointer_var = pointer_var || base::same_text ( held, L"PVOID" ) || base::same_text ( held, L"LPVOID" ) || base::same_text ( held, L"HANDLE" );
+
+					}
+
+					if ( pointer_var ) {
+
+						out.put ( L"(signed __int64)", syntax::TYPE );
+						value ( argument, 14 );
 
 						continue;
 
@@ -1597,10 +1649,12 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 				const expr& stored = b.exprs [ static_cast < size_t > ( item.b ) ];
 				const expr& target_var = b.exprs [ static_cast < size_t > ( item.a ) ];
 
+				bool narrowed_call = store_untruncate && target_var.kind == op::LOAD && stored.kind == op::CAST && stored.size == target_var.size && stored.a >= 0 && b.exprs [ static_cast < size_t > ( stored.a ) ].kind == op::CALL && !( ( stored.bits | target_var.bits ) & FLOATING );
+
 				if ( stored.kind == op::CONST && !( stored.bits & POINTER ) && target_var.size == 8 && b.long_mode )
 					number ( stored.value, 8, !simple_constant ( stored.value ), false );
 				else
-					value ( item.b, 2 );
+					value ( narrowed_call ? stored.a : item.b, 2 );
 
 			}
 

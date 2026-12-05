@@ -56,8 +56,12 @@ bool decompiler::pointee_of ( const wchar_t* type, wchar_t* out, int32_t room ) 
 		return false;
 
 	int32_t start = 0;
+	bool inner_pointer = false;
 
-	if ( length > 6 && type [ 0 ] == L'c' && type [ 1 ] == L'o' && type [ 2 ] == L'n' && type [ 3 ] == L's' && type [ 4 ] == L't' && type [ 5 ] == L' ' )
+	for ( int32_t i = 0; i < length && kept_pointee_const; i++ )
+		inner_pointer = inner_pointer || type [ i ] == L'*';
+
+	if ( !inner_pointer && length > 6 && type [ 0 ] == L'c' && type [ 1 ] == L'o' && type [ 2 ] == L'n' && type [ 3 ] == L's' && type [ 4 ] == L't' && type [ 5 ] == L' ' )
 		start = 6;
 
 	int32_t k = 0;
@@ -113,6 +117,9 @@ void decompiler::infer_call_types ( builder& b, base::list < base::text >& out )
 	bool cached_ok = false;
 	bool cached_derived = false;
 	c_prototype* shape = new c_prototype ( );
+	base::list < uint8_t > held;
+
+	held.fill ( b.vars.size ( ), 0 );
 
 	auto load = [ & ] ( uint64_t target ) {
 
@@ -232,8 +239,25 @@ void decompiler::infer_call_types ( builder& b, base::list < base::text >& out )
 				wchar_t inner [ 64 ];
 				int64_t target_var = passed.a < 0 ? passed.value : b.exprs [ static_cast < size_t > ( passed.a ) ].value;
 
-				if ( pointee_of ( shape->types [ i ], inner, 64 ) )
+				if ( pointee_of ( shape->types [ i ], inner, 64 ) ) {
+
+					bool fresh = target_var >= 0 && target_var < out.count ( ) && out [ static_cast < size_t > ( target_var ) ].empty ( );
+
 					offer ( static_cast < int32_t > ( target_var ), inner, true );
+
+					for ( int32_t k = 0; fresh && kept_pointee_const && inner [ k ]; k++ ) {
+
+						if ( inner [ k ] == L'*' ) {
+
+							held [ static_cast < size_t > ( target_var ) ] = 1;
+
+							break;
+
+						}
+
+					}
+
+				}
 
 			}
 			else if ( loaded_params && passed.kind == op::LOAD && passed.size == 8 && passed.a >= 0 && b.exprs [ static_cast < size_t > ( passed.a ) ].kind == op::VAR && b.vars [ static_cast < size_t > ( b.exprs [ static_cast < size_t > ( passed.a ) ].value ) ].kind == var_kind::PARAMETER && b.long_mode ) {
@@ -301,6 +325,36 @@ void decompiler::infer_call_types ( builder& b, base::list < base::text >& out )
 
 	}
 
+	for ( const statement& item : b.statements ) {
+
+		if ( !teb_types || item.kind != stmt::ASSIGN || item.left < 0 || item.right < 0 || b.exprs [ static_cast < size_t > ( item.left ) ].kind != op::VAR )
+			continue;
+
+		const expr& right = b.exprs [ static_cast < size_t > ( item.right ) ];
+
+		if ( right.kind == op::INTRINSIC && right.size == 8 && base::starts_with ( intrinsic_name ( static_cast < int32_t > ( right.value ) ), base::text_length ( intrinsic_name ( static_cast < int32_t > ( right.value ) ) ), L"_Interlocked" ) ) {
+
+			offer ( static_cast < int32_t > ( b.exprs [ static_cast < size_t > ( item.left ) ].value ), L"signed __int64" );
+
+			continue;
+
+		}
+
+		if ( right.kind != op::LOAD || right.a < 0 || right.size != 8 )
+			continue;
+
+		const expr& where = b.exprs [ static_cast < size_t > ( right.a ) ];
+		int32_t root = where.kind == op::ADD ? where.a : right.a;
+		int64_t field = where.kind == op::ADD && where.b >= 0 && b.exprs [ static_cast < size_t > ( where.b ) ].kind == op::CONST ? b.exprs [ static_cast < size_t > ( where.b ) ].value : 0;
+
+		if ( root < 0 || b.exprs [ static_cast < size_t > ( root ) ].kind != op::INTRINSIC || b.exprs [ static_cast < size_t > ( root ) ].arg_count != 0 || !base::same_text ( intrinsic_name ( static_cast < int32_t > ( b.exprs [ static_cast < size_t > ( root ) ].value ) ), L"NtCurrentTeb" ) )
+			continue;
+
+		if ( field >= 8 && field <= 40 && field % 8 == 0 )
+			offer ( static_cast < int32_t > ( b.exprs [ static_cast < size_t > ( item.left ) ].value ), L"PVOID" );
+
+	}
+
 	for ( int32_t round = 0; round < 4; round++ ) {
 
 		bool moved = false;
@@ -336,7 +390,7 @@ void decompiler::infer_call_types ( builder& b, base::list < base::text >& out )
 			int32_t into = static_cast < int32_t > ( left.value );
 			int32_t from = static_cast < int32_t > ( right.value );
 
-			if ( into < 0 || from < 0 || into >= out.count ( ) || from >= out.count ( ) )
+			if ( into < 0 || from < 0 || into >= out.count ( ) || from >= out.count ( ) || held [ static_cast < size_t > ( into ) ] || held [ static_cast < size_t > ( from ) ] )
 				continue;
 
 			if ( out [ static_cast < size_t > ( into ) ].empty ( ) && !out [ static_cast < size_t > ( from ) ].empty ( ) && b.vars [ static_cast < size_t > ( into ) ].size == b.vars [ static_cast < size_t > ( from ) ].size ) {

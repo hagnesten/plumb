@@ -445,11 +445,14 @@ void decompiler::builder::inline_temps ( ) {
 
 		for ( int32_t v = 0; v < total && copy_fixed; v++ ) {
 
-			if ( !plain ( v ) || defs [ static_cast < size_t > ( v ) ] != 1 || single [ static_cast < size_t > ( v ) ] < 0 || returned [ static_cast < size_t > ( v ) ] )
+			if ( !plain ( v ) || defs [ static_cast < size_t > ( v ) ] != 1 || single [ static_cast < size_t > ( v ) ] < 0 )
 				continue;
 
 			statement& line = statements [ static_cast < size_t > ( single [ static_cast < size_t > ( v ) ] ) ];
 			const expr source = exprs [ static_cast < size_t > ( line.right ) ];
+
+			if ( returned [ static_cast < size_t > ( v ) ] && !( returned_param_copies && vars [ static_cast < size_t > ( v ) ].family != result_family ( ) && source.kind == op::VAR && source.value >= 0 && source.value < total && source.value != v && vars [ static_cast < size_t > ( source.value ) ].kind == var_kind::PARAMETER && fixed ( source.value ) ) )
+				continue;
 
 			bool va_copy = source.kind == op::ADDRESS && source.a < 0 && va_var >= 0 && source.value == va_var && !returned [ static_cast < size_t > ( v ) ];
 

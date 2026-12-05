@@ -277,10 +277,12 @@ void decompiler::builder::merge_conditions ( ) {
 
 					const statement& line = statements [ static_cast < size_t > ( assigned ) ];
 
-					if ( line.kind != stmt::ASSIGN || line.left < 0 || line.right < 0 || exprs [ static_cast < size_t > ( line.left ) ].kind != op::VAR )
+					bool stored = comma_stores && line.kind == stmt::STORE && line.left >= 0 && line.right >= 0 && exprs [ static_cast < size_t > ( line.left ) ].kind == op::LOAD && has_call ( *this, line.right, 0 );
+
+					if ( !stored && ( line.kind != stmt::ASSIGN || line.left < 0 || line.right < 0 || exprs [ static_cast < size_t > ( line.left ) ].kind != op::VAR ) )
 						continue;
 
-					int64_t v = exprs [ static_cast < size_t > ( line.left ) ].value;
+					int64_t v = stored ? -1 : exprs [ static_cast < size_t > ( line.left ) ].value;
 					int32_t joined = side == 0 ? head.taken : head.other;
 					int32_t rest = next.taken == joined ? next.other : ( next.other == joined ? next.taken : -1 );
 
@@ -337,31 +339,43 @@ void decompiler::builder::merge_conditions ( ) {
 							continue;
 
 					}
-					base::list < int32_t > seen;
 
-					seen.fill ( vars.size ( ), 0 );
-					count_vars ( *this, next.condition, seen, 0 );
+					if ( stored ) {
 
-					if ( v < 0 || v >= seen.count ( ) || seen [ static_cast < size_t > ( v ) ] < 1 || ( seen [ static_cast < size_t > ( v ) ] != 1 && !comma_uses ) )
-						continue;
+						int32_t setter = make ( op::SET, exprs [ static_cast < size_t > ( line.left ) ].size, line.left, line.right, 1 );
 
-					bool direct = seen [ static_cast < size_t > ( v ) ] == 1 && tests_directly ( *this, next.condition, v );
+						exprs [ static_cast < size_t > ( setter ) ].c = next.condition;
+						next.condition = setter;
 
-					if ( !direct && !comma_uses )
-						continue;
+					} else {
 
-					if ( !vars [ static_cast < size_t > ( v ) ].born )
-						vars [ static_cast < size_t > ( v ) ].born = line.origin ? line.origin : line.address;
+						base::list < int32_t > seen;
 
-					if ( !direct )
-						next.condition = comma_test ( *this, next.condition, v, line.left, line.right );
-					else if ( exprs [ static_cast < size_t > ( line.right ) ].kind == op::CALL )
-						next.condition = comma_test ( *this, explicit_test ( *this, next.condition, v ), v, line.left, line.right );
-					else {
+						seen.fill ( vars.size ( ), 0 );
+						count_vars ( *this, next.condition, seen, 0 );
 
-						int32_t setter = make ( op::SET, exprs [ static_cast < size_t > ( line.left ) ].size, line.left, line.right );
+						if ( v < 0 || v >= seen.count ( ) || seen [ static_cast < size_t > ( v ) ] < 1 || ( seen [ static_cast < size_t > ( v ) ] != 1 && !comma_uses ) )
+							continue;
 
-						next.condition = substitute ( *this, explicit_test ( *this, next.condition, v ), v, setter, 0 );
+						bool direct = seen [ static_cast < size_t > ( v ) ] == 1 && tests_directly ( *this, next.condition, v );
+
+						if ( !direct && !comma_uses )
+							continue;
+
+						if ( !vars [ static_cast < size_t > ( v ) ].born )
+							vars [ static_cast < size_t > ( v ) ].born = line.origin ? line.origin : line.address;
+
+						if ( !direct )
+							next.condition = comma_test ( *this, next.condition, v, line.left, line.right );
+						else if ( exprs [ static_cast < size_t > ( line.right ) ].kind == op::CALL )
+							next.condition = comma_test ( *this, explicit_test ( *this, next.condition, v ), v, line.left, line.right );
+						else {
+
+							int32_t setter = make ( op::SET, exprs [ static_cast < size_t > ( line.left ) ].size, line.left, line.right );
+
+							next.condition = substitute ( *this, explicit_test ( *this, next.condition, v ), v, setter, 0 );
+
+						}
 
 					}
 

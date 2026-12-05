@@ -152,6 +152,7 @@ namespace decompiler {
 	extern bool stack_param_copies;
 	extern bool ghost_sinks;
 	extern bool copy_fixed;
+	extern bool returned_param_copies;
 	extern bool copy_into;
 	extern bool calls_forward;
 	extern bool swap_copies;
@@ -183,6 +184,7 @@ namespace decompiler {
 	extern bool sign_pointers;
 	extern bool assign_in_tests;
 	extern bool comma_uses;
+	extern bool comma_stores;
 	extern bool guard_defs;
 
 	extern int32_t cast_param_ghosts;
@@ -236,4 +238,6 @@ namespace decompiler {
 	extern bool truncated_param_copies;
 
 	extern bool crowded_merges;
+
+	extern bool derived_call_widths;
 }
