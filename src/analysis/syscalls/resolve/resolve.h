@@ -11,7 +11,16 @@ namespace analysis {
 		freebsd,
 		openbsd,
 		netbsd,
-		darwin
+		darwin,
+		windows
+
+	};
+
+	enum class abi_width : uint8_t {
+
+		narrow,
+		n32,
+		wide
 
 	};
 
@@ -38,7 +47,11 @@ namespace analysis {
 
 	const wchar_t* system_label ( system os );
 
-	const wchar_t* syscall_name ( system os, loader::machine arch, int64_t number, bool& mach );
+	abi_width binary_width ( const loader::binary& file );
+
+	const wchar_t* syscall_name ( system os, loader::machine arch, int64_t number, bool& mach, abi_width width = abi_width::wide );
+
+	const wchar_t* linux_syscall_name ( loader::machine arch, int64_t number, abi_width width );
 
 	void describe_syscall ( const syscall_site& site, base::writer& out );
 

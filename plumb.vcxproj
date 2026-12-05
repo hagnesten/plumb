@@ -648,6 +648,9 @@
     <ClCompile Include="src\loader\unreal\detect\detect.cpp" />
     <ClCompile Include="src\loader\unreal\objects\objects.cpp" />
     <ClCompile Include="src\loader\unreal\tests\tests.cpp" />
+    <ClCompile Include="src\analysis\syscalls\linux\linux.cpp" />
+    <ClCompile Include="src\analysis\syscalls\windows\windows.cpp" />
+    <ClCompile Include="src\analysis\syscalls\words\words.cpp" />
     <ClCompile Include="src\bytecode\python\python.cpp" />
     <ClCompile Include="src\bytecode\lua\lua.cpp" />
     <ClCompile Include="src\loader\script\model\model.cpp" />
@@ -1490,6 +1493,9 @@
     <ClInclude Include="src\loader\unreal\detect\detect.h" />
     <ClInclude Include="src\loader\unreal\objects\objects.h" />
     <ClInclude Include="src\loader\unreal\tests\tests.h" />
+    <ClInclude Include="src\analysis\syscalls\linux\linux.h" />
+    <ClInclude Include="src\analysis\syscalls\windows\windows.h" />
+    <ClInclude Include="src\analysis\syscalls\words\words.h" />
     <ClInclude Include="src\bytecode\instruction\instruction.h" />
     <ClInclude Include="src\bytecode\python\python.h" />
     <ClInclude Include="src\bytecode\lua\lua.h" />

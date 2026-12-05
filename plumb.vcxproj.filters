@@ -2089,6 +2089,15 @@
     <Filter Include="src\loader\script\tests">
       <UniqueIdentifier>{E4E57813-F73E-447E-ADBD-EE9635F733AD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\analysis\syscalls\linux">
+      <UniqueIdentifier>{777AB70A-17FC-4DAD-9145-4B16B98791AD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\syscalls\windows">
+      <UniqueIdentifier>{A3C26A37-2945-4369-8B00-56CD6946AA2F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\syscalls\words">
+      <UniqueIdentifier>{85BAFB38-598A-440A-8D42-A3A4508B3231}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4605,6 +4614,15 @@
     <ClCompile Include="src\loader\unreal\tests\tests.cpp">
       <Filter>src\loader\unreal\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\analysis\syscalls\linux\linux.cpp">
+      <Filter>src\analysis\syscalls\linux</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\syscalls\windows\windows.cpp">
+      <Filter>src\analysis\syscalls\windows</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\syscalls\words\words.cpp">
+      <Filter>src\analysis\syscalls\words</Filter>
+    </ClCompile>
     <ClCompile Include="src\bytecode\python\python.cpp">
       <Filter>src\bytecode\python</Filter>
     </ClCompile>
@@ -6919,6 +6937,15 @@
     </ClInclude>
     <ClInclude Include="src\loader\unreal\tests\tests.h">
       <Filter>src\loader\unreal\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\syscalls\linux\linux.h">
+      <Filter>src\analysis\syscalls\linux</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\syscalls\windows\windows.h">
+      <Filter>src\analysis\syscalls\windows</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\syscalls\words\words.h">
+      <Filter>src\analysis\syscalls\words</Filter>
     </ClInclude>
     <ClInclude Include="src\bytecode\instruction\instruction.h">
       <Filter>src\bytecode\instruction</Filter>

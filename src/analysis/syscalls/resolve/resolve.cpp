@@ -1,5 +1,8 @@
 #include "analysis/syscalls/resolve/resolve.h"
 #include "analysis/syscalls/tables/tables.h"
+#include "analysis/syscalls/linux/linux.h"
+#include "analysis/syscalls/windows/windows.h"
+#include "analysis/syscalls/words/words.h"
 #include "decompiler/lift/syscalls/syscalls.h"
 #include "base/strings/strings.h"
 
@@ -51,6 +54,9 @@ analysis::system analysis::binary_system ( const loader::binary& file ) {
 	if ( file.type == loader::format::MACHO32 || file.type == loader::format::MACHO64 )
 		return system::darwin;
 
+	if ( file.type == loader::format::PE32 || file.type == loader::format::PE64 )
+		return system::windows;
+
 	if ( file.type != loader::format::ELF32 && file.type != loader::format::ELF64 )
 		return system::unknown;
 
@@ -80,17 +86,79 @@ const wchar_t* analysis::system_label ( system os ) {
 		case system::openbsd: return L"OpenBSD";
 		case system::netbsd: return L"NetBSD";
 		case system::darwin: return L"Darwin";
+		case system::windows: return L"Windows";
 		default: return L"";
 
 	}
 
 }
 
-const wchar_t* analysis::syscall_name ( system os, loader::machine arch, int64_t number, bool& mach ) {
+analysis::abi_width analysis::binary_width ( const loader::binary& file ) {
+
+	if ( file.type == loader::format::ELF64 || file.type == loader::format::PE64 || file.type == loader::format::MACHO64 )
+		return abi_width::wide;
+
+	if ( file.type == loader::format::ELF32 && file.arch == loader::machine::MIPS && file.size > 40 ) {
+
+		bool big = file.data [ 5 ] == 2;
+		uint32_t flags = big ? ( static_cast < uint32_t > ( file.data [ 36 ] ) << 24 ) | ( file.data [ 37 ] << 16 ) | ( file.data [ 38 ] << 8 ) | file.data [ 39 ] : ( static_cast < uint32_t > ( file.data [ 39 ] ) << 24 ) | ( file.data [ 38 ] << 16 ) | ( file.data [ 37 ] << 8 ) | file.data [ 36 ];
+
+		if ( flags & 0x20 )
+			return abi_width::n32;
+
+	}
+
+	return abi_width::narrow;
+
+}
+
+const wchar_t* analysis::linux_syscall_name ( loader::machine arch, int64_t number, abi_width width ) {
+
+	const decompiler::syscall_entry* entry = nullptr;
+
+	switch ( arch ) {
+
+		case loader::machine::X64: entry = decompiler::linux_syscall ( number, true ); break;
+		case loader::machine::X86: entry = decompiler::linux_syscall ( number, false ); break;
+		case loader::machine::ARM64: entry = decompiler::arm64_syscall ( number ); break;
+		case loader::machine::ARM: return syscall_lookup ( linux_arm_calls, linux_arm_count, number );
+		case loader::machine::RISCV: return width == abi_width::wide ? syscall_lookup ( linux_riscv64_calls, linux_riscv64_count, number ) : syscall_lookup ( linux_riscv32_calls, linux_riscv32_count, number );
+		case loader::machine::PPC: return width == abi_width::wide ? syscall_lookup ( linux_ppc64_calls, linux_ppc64_count, number ) : syscall_lookup ( linux_ppc32_calls, linux_ppc32_count, number );
+
+		case loader::machine::MIPS:
+
+			if ( width == abi_width::wide )
+				return syscall_lookup ( linux_mips_n64_calls, linux_mips_n64_count, number );
+
+			if ( width == abi_width::n32 )
+				return syscall_lookup ( linux_mips_n32_calls, linux_mips_n32_count, number );
+
+			return syscall_lookup ( linux_mips_o32_calls, linux_mips_o32_count, number );
+
+		case loader::machine::LOONGARCH: {
+
+			const wchar_t* name = syscall_lookup ( linux_riscv64_calls, linux_riscv64_count, number );
+
+			return name && !base::contains_folded ( name, L"riscv" ) ? name : nullptr;
+
+		}
+
+		default: return nullptr;
+
+	}
+
+	return entry ? entry->name : nullptr;
+
+}
+
+const wchar_t* analysis::syscall_name ( system os, loader::machine arch, int64_t number, bool& mach, abi_width width ) {
 
 	mach = false;
 
 	switch ( os ) {
+
+		case system::windows:
+			return windows_syscall ( windows_host_syscalls ( ), number );
 
 		case system::darwin: {
 
@@ -142,20 +210,8 @@ const wchar_t* analysis::syscall_name ( system os, loader::machine arch, int64_t
 
 		}
 
-		case system::linux: {
-
-			const decompiler::syscall_entry* entry = nullptr;
-
-			if ( arch == loader::machine::X64 )
-				entry = decompiler::linux_syscall ( number, true );
-			else if ( arch == loader::machine::X86 )
-				entry = decompiler::linux_syscall ( number, false );
-			else if ( arch == loader::machine::ARM64 )
-				entry = decompiler::arm64_syscall ( number );
-
-			return entry ? entry->name : nullptr;
-
-		}
+		case system::linux:
+			return linux_syscall_name ( arch, number, width );
 
 		default:
 			return nullptr;
@@ -271,7 +327,19 @@ void analysis::scan_arm64_syscalls ( const database& db, system os, uint64_t sta
 
 		if ( base::same_text ( ins.name, "svc" ) ) {
 
-			if ( regs.known [ number_reg ] ) {
+			if ( os == system::windows && first.type == arm64::kind::IMM && first.value ) {
+
+				syscall_site site;
+
+				site.address = at;
+				site.number = first.value;
+				site.os = os;
+				site.name = syscall_name ( os, loader::machine::ARM64, site.number, site.mach );
+
+				if ( site.name )
+					out.push ( site );
+
+			} else if ( regs.known [ number_reg ] ) {
 
 				syscall_site site;
 
@@ -331,6 +399,8 @@ int32_t analysis::find_syscalls ( const database& db, base::list < syscall_site 
 		return 0;
 
 	system os = binary_system ( *db.file );
+	abi_width width = binary_width ( *db.file );
+	loader::machine arch = db.file->arch;
 
 	if ( os == system::unknown )
 		return 0;
@@ -339,8 +409,18 @@ int32_t analysis::find_syscalls ( const database& db, base::list < syscall_site 
 
 		if ( db.arm )
 			scan_arm64_syscalls ( db, os, info.start, info.end, out );
-		else if ( db.cpu == isa::X86 )
+		else if ( db.cpu == isa::X86 && ( arch == loader::machine::X86 || arch == loader::machine::X64 ) )
 			scan_x86_syscalls ( db, os, info.start, info.end, out );
+		else if ( arch == loader::machine::ARM )
+			scan_arm32_syscalls ( db, os, info.start, info.end, out );
+		else if ( arch == loader::machine::RISCV )
+			scan_riscv_syscalls ( db, os, width, info.start, info.end, out );
+		else if ( arch == loader::machine::MIPS )
+			scan_mips_syscalls ( db, os, width, info.start, info.end, out );
+		else if ( arch == loader::machine::PPC )
+			scan_ppc_syscalls ( db, os, width, info.start, info.end, out );
+		else if ( arch == loader::machine::LOONGARCH )
+			scan_loongarch_syscalls ( db, os, info.start, info.end, out );
 
 	}
 

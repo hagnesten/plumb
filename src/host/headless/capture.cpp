@@ -2,6 +2,7 @@
 
 #include "host/headless/capture.h"
 #include "ui/core/app/app.h"
+#include "analysis/syscalls/resolve/resolve.h"
 #include "x86/instruction/instruction.h"
 #include "x86/decoder/decoder.h"
 #include "x86/printer/printer.h"
@@ -632,6 +633,23 @@ bool host::analyze_mode ( ) {
 
 			line.clear ( );
 			line.add ( L"symbol " ).hex ( item.address ).add ( L" " ).add ( item.name.get ( ) );
+			append ( out, line );
+
+		}
+
+	}
+
+	if ( argument ( L"--syscalls" ) ) {
+
+		base::list < analysis::syscall_site > sites;
+
+		analysis::find_syscalls ( *db, sites );
+
+		for ( const analysis::syscall_site& site : sites ) {
+
+			line.clear ( );
+			line.add ( L"syscall " ).hex ( site.address ).add ( L" " ).number ( site.number ).add ( L" " );
+			analysis::describe_syscall ( site, line );
 			append ( out, line );
 
 		}
