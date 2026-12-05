@@ -120,11 +120,16 @@ int32_t typelib::windows_sdk_includes ( base::list < base::text >& out ) {
 
 }
 
-void typelib::linux_includes ( const wchar_t* root, base::list < base::text >& out, bool arm64 ) {
+void typelib::linux_includes ( const wchar_t* root, base::list < base::text >& out, const char* triplet ) {
 
 	base::list < wchar_t > joined;
 	base::list < wchar_t > gcc;
 	base::list < wchar_t > newest;
+	wchar_t name [ 64 ] = { };
+	wchar_t path [ 96 ] = { };
+
+	for ( int32_t i = 0; triplet [ i ] && i < 63; i++ )
+		name [ i ] = static_cast < wchar_t > ( triplet [ i ] );
 
 	auto add = [ & ] ( const wchar_t* folder ) {
 
@@ -133,20 +138,49 @@ void typelib::linux_includes ( const wchar_t* root, base::list < base::text >& o
 
 	};
 
-	join_wide ( root, arm64 ? L"usr/lib/gcc/aarch64-linux-gnu" : L"usr/lib/gcc/x86_64-linux-gnu", gcc );
+	auto make = [ & ] ( const wchar_t* head, const wchar_t* tail ) {
 
-	if ( newest_folder ( gcc.data ( ), newest, true ) ) {
+		int32_t n = 0;
 
-		join_wide ( newest.data ( ), L"include", joined );
-		add ( joined.data ( ) );
+		for ( const wchar_t* at = head; *at && n < 95; at++ )
+			path [ n++ ] = *at;
+
+		for ( const wchar_t* at = name; *at && n < 95; at++ )
+			path [ n++ ] = *at;
+
+		for ( const wchar_t* at = tail; *at && n < 95; at++ )
+			path [ n++ ] = *at;
+
+		path [ n ] = 0;
+
+		return path;
+
+	};
+
+	const wchar_t* compilers [ 2 ] = { L"usr/lib/gcc/", L"usr/lib/gcc-cross/" };
+
+	for ( const wchar_t* compiler : compilers ) {
+
+		join_wide ( root, make ( compiler, L"" ), gcc );
+
+		if ( newest_folder ( gcc.data ( ), newest, true ) ) {
+
+			join_wide ( newest.data ( ), L"include", joined );
+			add ( joined.data ( ) );
+
+			break;
+
+		}
 
 	}
 
 	join_wide ( root, L"usr/local/include", joined );
 	add ( joined.data ( ) );
-	join_wide ( root, arm64 ? L"usr/include/aarch64-linux-gnu" : L"usr/include/x86_64-linux-gnu", joined );
+	join_wide ( root, make ( L"usr/include/", L"" ), joined );
 	add ( joined.data ( ) );
 	join_wide ( root, L"usr/include", joined );
+	add ( joined.data ( ) );
+	join_wide ( root, make ( L"usr/", L"/include" ), joined );
 	add ( joined.data ( ) );
 
 }

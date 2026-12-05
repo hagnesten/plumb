@@ -2,8 +2,19 @@
 
 #include "base/types/types.h"
 #include "gauge/tests/tests.h"
+#include "typelib/targets/targets.h"
 
 namespace decompiler {
+
+	struct bank_cross_case {
+
+		typelib::target_kind kind;
+		const wchar_t* label;
+		int32_t size_offset;
+
+	};
+
+	void test_bank_cross ( gauge::test_tally& tally );
 
 	void bank_verify ( gauge::test_tally& tally, bool ok, const wchar_t* what );
 

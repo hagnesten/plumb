@@ -10,6 +10,6 @@ namespace typelib {
 
 	int32_t windows_sdk_includes ( base::list < base::text >& out );
 
-	void linux_includes ( const wchar_t* root, base::list < base::text >& out, bool arm64 = false );
+	void linux_includes ( const wchar_t* root, base::list < base::text >& out, const char* triplet );
 
 }

@@ -110,6 +110,48 @@ void decompiler::test_bank_linux ( gauge::test_tally& tally ) {
 
 }
 
+void decompiler::test_bank_cross ( gauge::test_tally& tally ) {
+
+	const bank_cross_case cases [ 3 ] = {
+		{ typelib::target_kind::LINUX_ARM64, L"linux-arm64", 48 },
+		{ typelib::target_kind::LINUX_ARMHF, L"linux-armhf", 44 },
+		{ typelib::target_kind::LINUX_RISCV64, L"linux-riscv64", 48 },
+	};
+
+	for ( const bank_cross_case& item : cases ) {
+
+		bool loaded = use_library ( item.kind );
+		int32_t index = -1;
+
+		bank_verify ( tally, loaded, item.label );
+
+		if ( !loaded )
+			continue;
+
+		const builtin_field* mode = builtin_field_at ( L"stat", 16, index );
+		const builtin_field* size = builtin_field_at ( L"stat", item.size_offset, index );
+
+		bank_verify ( tally, mode && base::same_text ( mode->name, L"st_mode" ), item.label );
+		bank_verify ( tally, size && base::same_text ( size->name, L"st_size" ), item.label );
+		bank_verify ( tally, api_prototype ( L"pthread_create" ) && api_prototype ( L"getaddrinfo" ) && import_arguments ( L"read" ) == 3, item.label );
+
+	}
+
+	bool android = use_library ( typelib::target_kind::ANDROID_ARM64 );
+
+	bank_verify ( tally, android && api_prototype ( L"__system_property_get" ) && api_prototype ( L"pthread_create" ), L"android-arm64 bionic functions" );
+
+	use_library ( typelib::target_kind::LINUX_X64 );
+
+	bank_verify ( tally, api_prototype ( L"__system_property_get" ) == nullptr, L"no bionic names on glibc" );
+
+	int32_t index = -1;
+	const builtin_field* nlink = builtin_field_at ( L"stat", 16, index );
+
+	bank_verify ( tally, nlink && base::same_text ( nlink->name, L"st_nlink" ), L"x64 stat keeps st_nlink at 16" );
+
+}
+
 void decompiler::test_bank_coverage ( gauge::test_tally& tally ) {
 
 	const wchar_t* const names [ ] = {
@@ -148,6 +190,7 @@ int32_t decompiler::bank_self_test ( wchar_t* report, int32_t room ) {
 
 	test_bank_windows ( tally );
 	test_bank_linux ( tally );
+	test_bank_cross ( tally );
 	test_bank_coverage ( tally );
 	drop_library ( );
 

@@ -527,7 +527,7 @@ int32_t typelib::linux_stress ( const wchar_t* root, test_sink& sink, const wcha
 	build_options options;
 
 	options.target = target_kind::LINUX_X64;
-	linux_includes ( root, options.includes );
+	linux_includes ( root, options.includes, target_triplet ( target_kind::LINUX_X64 ) );
 
 	if ( options.includes.empty ( ) ) {
 

@@ -175,6 +175,21 @@ void typelib::store::seed ( ) {
 	set_typedef ( names.intern ( "__int128_t" ), new_typedef ( names.intern ( "__int128_t" ), builtin ( basic::INT128 ) ) );
 	set_typedef ( names.intern ( "__uint128_t" ), new_typedef ( names.intern ( "__uint128_t" ), builtin ( basic::UNSIGNED_INT128 ) ) );
 
+	if ( info.kind == target_kind::LINUX_ARM64 || info.kind == target_kind::ANDROID_ARM64 || info.kind == target_kind::MACOS_ARM64 ) {
+
+		const char* singles [ 2 ] = { "__Float32x4_t", "__SVFloat32_t" };
+		const char* doubles [ 2 ] = { "__Float64x2_t", "__SVFloat64_t" };
+
+		for ( const char* name : singles )
+			set_typedef ( names.intern ( name ), new_typedef ( names.intern ( name ), array_of ( builtin ( basic::SINGLE_FLOAT ), 4 ) ) );
+
+		for ( const char* name : doubles )
+			set_typedef ( names.intern ( name ), new_typedef ( names.intern ( name ), array_of ( builtin ( basic::DOUBLE_FLOAT ), 2 ) ) );
+
+		set_typedef ( names.intern ( "__SVBool_t" ), new_typedef ( names.intern ( "__SVBool_t" ), array_of ( builtin ( basic::UNSIGNED_CHAR ), 2 ) ) );
+
+	}
+
 }
 
 int32_t typelib::store::builtin ( basic kind ) {

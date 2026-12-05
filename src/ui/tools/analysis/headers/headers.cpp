@@ -561,7 +561,7 @@ bool ui::app::load_header ( const wchar_t* path, const base::list < base::text >
 	if ( options.target == typelib::target_kind::WINDOWS_X64 || options.target == typelib::target_kind::WINDOWS_X86 )
 		typelib::windows_sdk_includes ( options.includes );
 	else if ( folders.empty ( ) )
-		typelib::linux_includes ( L"/", options.includes );
+		typelib::linux_includes ( L"/", options.includes, typelib::target_triplet ( options.target ) );
 
 	typelib::store library;
 	typelib::report problems;

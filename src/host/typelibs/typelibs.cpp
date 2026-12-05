@@ -175,6 +175,106 @@ const char host::linux_library_source [ ] =
 	"int __snprintf_chk(char *str, size_t maxlen, int flag, size_t slen, const char *format, ...);\n"
 	"int __vfprintf_chk(FILE *stream, int flag, const char *format, va_list ap);\n";
 
+const char host::android_library_source [ ] =
+	"#include <stdio.h>\n"
+	"#include <stdlib.h>\n"
+	"#include <string.h>\n"
+	"#include <strings.h>\n"
+	"#include <unistd.h>\n"
+	"#include <fcntl.h>\n"
+	"#include <errno.h>\n"
+	"#include <ctype.h>\n"
+	"#include <wchar.h>\n"
+	"#include <locale.h>\n"
+	"#include <time.h>\n"
+	"#include <math.h>\n"
+	"#include <setjmp.h>\n"
+	"#include <signal.h>\n"
+	"#include <dlfcn.h>\n"
+	"#include <dirent.h>\n"
+	"#include <getopt.h>\n"
+	"#include <sched.h>\n"
+	"#include <pthread.h>\n"
+	"#include <semaphore.h>\n"
+	"#include <termios.h>\n"
+	"#include <poll.h>\n"
+	"#include <netdb.h>\n"
+	"#include <sys/types.h>\n"
+	"#include <sys/stat.h>\n"
+	"#include <sys/mman.h>\n"
+	"#include <sys/socket.h>\n"
+	"#include <sys/select.h>\n"
+	"#include <sys/epoll.h>\n"
+	"#include <sys/time.h>\n"
+	"#include <sys/wait.h>\n"
+	"#include <sys/ioctl.h>\n"
+	"#include <sys/uio.h>\n"
+	"#include <sys/resource.h>\n"
+	"#include <sys/utsname.h>\n"
+	"#include <sys/ptrace.h>\n"
+	"#include <sys/syscall.h>\n"
+	"#include <sys/prctl.h>\n"
+	"#include <sys/system_properties.h>\n"
+	"#include <netinet/in.h>\n"
+	"#include <netinet/tcp.h>\n"
+	"#include <arpa/inet.h>\n"
+	"#include <elf.h>\n"
+	"#include <link.h>\n"
+	"#include <assert.h>\n"
+	"#include <stdarg.h>\n"
+	"#include <android/api-level.h>\n"
+	"#include <android/dlext.h>\n"
+	"void __libc_init(void *raw_args, void (*onexit)(void), int (*slingshot)(int, char **, char **), void *structors);\n"
+	"void __stack_chk_fail(void);\n"
+	"int __cxa_atexit(void (*func)(void *), void *arg, void *dso_handle);\n"
+	"void __cxa_finalize(void *dso_handle);\n";
+
+const char host::macos_library_source [ ] =
+	"#include <stdio.h>\n"
+	"#include <stdlib.h>\n"
+	"#include <string.h>\n"
+	"#include <strings.h>\n"
+	"#include <unistd.h>\n"
+	"#include <fcntl.h>\n"
+	"#include <errno.h>\n"
+	"#include <ctype.h>\n"
+	"#include <wchar.h>\n"
+	"#include <locale.h>\n"
+	"#include <time.h>\n"
+	"#include <math.h>\n"
+	"#include <setjmp.h>\n"
+	"#include <signal.h>\n"
+	"#include <dlfcn.h>\n"
+	"#include <dirent.h>\n"
+	"#include <getopt.h>\n"
+	"#include <sched.h>\n"
+	"#include <pthread.h>\n"
+	"#include <termios.h>\n"
+	"#include <poll.h>\n"
+	"#include <netdb.h>\n"
+	"#include <sys/types.h>\n"
+	"#include <sys/stat.h>\n"
+	"#include <sys/mman.h>\n"
+	"#include <sys/socket.h>\n"
+	"#include <sys/select.h>\n"
+	"#include <sys/time.h>\n"
+	"#include <sys/wait.h>\n"
+	"#include <sys/ioctl.h>\n"
+	"#include <sys/uio.h>\n"
+	"#include <sys/resource.h>\n"
+	"#include <sys/utsname.h>\n"
+	"#include <sys/sysctl.h>\n"
+	"#include <netinet/in.h>\n"
+	"#include <arpa/inet.h>\n"
+	"#include <assert.h>\n"
+	"#include <stdarg.h>\n"
+	"void __stack_chk_fail(void);\n"
+	"int __cxa_atexit(void (*func)(void *), void *arg, void *dso_handle);\n";
+
+const char host::driver_library_source [ ] =
+	"#include <ntifs.h>\n"
+	"#include <ntstrsafe.h>\n";
+
 bool host::build_one_library ( typelib::target_kind target, const char* source, const wchar_t* root, const wchar_t* folder, base::list < char >& log ) {
 
 	typelib::build_options options;
@@ -198,8 +298,37 @@ bool host::build_one_library ( typelib::target_kind target, const char* source, 
 
 		}
 
+	} else if ( target == typelib::target_kind::WINDOWS_DRIVER_X64 ) {
+
+		base::writer km;
+
+		km.add ( root ).add ( L"\\km" );
+		options.includes.emplace ( ).set ( km.text ( ) );
+		km.clear ( );
+		km.add ( root ).add ( L"\\km\\crt" );
+		options.includes.emplace ( ).set ( km.text ( ) );
+		km.clear ( );
+		km.add ( root ).add ( L"\\shared" );
+		options.includes.emplace ( ).set ( km.text ( ) );
+
+	} else if ( target == typelib::target_kind::MACOS_ARM64 ) {
+
+		base::writer include;
+
+		include.add ( root ).add ( L"\\usr\\include" );
+		options.includes.emplace ( ).set ( include.text ( ) );
+
 	} else
-		typelib::linux_includes ( root, options.includes, target == typelib::target_kind::LINUX_ARM64 );
+		typelib::linux_includes ( root, options.includes, typelib::target_triplet ( target ) );
+
+	if ( target != typelib::target_kind::WINDOWS_X64 && target != typelib::target_kind::WINDOWS_X86 && target != typelib::target_kind::WINDOWS_DRIVER_X64 ) {
+
+		base::writer compiler;
+
+		compiler.add ( folder ).add ( L"\\compiler" );
+		options.includes.emplace ( ).set ( compiler.text ( ) );
+
+	}
 
 	typelib::build_text ( source, base::text_length ( source ), options, db, problems, result );
 
@@ -324,22 +453,113 @@ bool host::typelibs_mode ( ) {
 		return false;
 
 	const wchar_t* linux_root = argument ( L"--linux-root" );
-	const wchar_t* arm_root = argument ( L"--arm64-root" );
+	const wchar_t* cross_root = argument ( L"--cross-root" );
+	const wchar_t* android_root = argument ( L"--android-root" );
+	const wchar_t* macos_root = argument ( L"--macos-root" );
+	const wchar_t* driver_root = argument ( L"--ddk-root" );
+	const wchar_t* only = argument ( L"--only" );
 	base::list < char > log;
 
-	build_one_library ( typelib::target_kind::WINDOWS_X64, windows_library_source, nullptr, folder, log );
-	build_one_library ( typelib::target_kind::WINDOWS_X86, windows_library_source, nullptr, folder, log );
+	auto wanted = [ & ] ( typelib::target_kind kind ) {
 
-	if ( linux_root )
+		if ( !only )
+			return true;
+
+		const char* name = typelib::target_names [ static_cast < int32_t > ( kind ) ];
+		int32_t k = 0;
+
+		while ( name [ k ] && only [ k ] && static_cast < wchar_t > ( name [ k ] ) == only [ k ] )
+			k++;
+
+		return !name [ k ] && !only [ k ];
+
+	};
+
+	if ( wanted ( typelib::target_kind::WINDOWS_X64 ) )
+		build_one_library ( typelib::target_kind::WINDOWS_X64, windows_library_source, nullptr, folder, log );
+
+	if ( wanted ( typelib::target_kind::WINDOWS_X86 ) )
+		build_one_library ( typelib::target_kind::WINDOWS_X86, windows_library_source, nullptr, folder, log );
+
+	if ( linux_root && wanted ( typelib::target_kind::LINUX_X64 ) )
 		build_one_library ( typelib::target_kind::LINUX_X64, linux_library_source, linux_root, folder, log );
 
-	if ( arm_root )
-		build_one_library ( typelib::target_kind::LINUX_ARM64, linux_library_source, arm_root, folder, log );
+	if ( cross_root ) {
+
+		const typelib::target_kind crosses [ 3 ] = { typelib::target_kind::LINUX_ARM64, typelib::target_kind::LINUX_ARMHF, typelib::target_kind::LINUX_RISCV64 };
+
+		for ( typelib::target_kind kind : crosses ) {
+
+			if ( wanted ( kind ) )
+				build_one_library ( kind, linux_library_source, cross_root, folder, log );
+
+		}
+
+	}
+
+	if ( android_root && wanted ( typelib::target_kind::ANDROID_ARM64 ) )
+		build_one_library ( typelib::target_kind::ANDROID_ARM64, android_library_source, android_root, folder, log );
+
+	if ( macos_root && wanted ( typelib::target_kind::MACOS_ARM64 ) )
+		build_one_library ( typelib::target_kind::MACOS_ARM64, macos_library_source, macos_root, folder, log );
+
+	if ( driver_root && wanted ( typelib::target_kind::WINDOWS_DRIVER_X64 ) )
+		build_one_library ( typelib::target_kind::WINDOWS_DRIVER_X64, driver_library_source, driver_root, folder, log );
 
 	base::writer path;
 
 	path.add ( folder ).add ( L"\\build.txt" );
-	files::write ( path.text ( ), log.data ( ), log.count ( ) );
+
+	if ( only ) {
+
+		base::list < char > previous;
+		base::list < char > merged;
+
+		files::read ( path.text ( ), previous );
+		previous.push ( '\n' );
+
+		int32_t start = 0;
+
+		for ( int32_t i = 0; i < previous.count ( ); i++ ) {
+
+			if ( previous [ static_cast < size_t > ( i ) ] != '\n' )
+				continue;
+
+			bool same = true;
+			int32_t k = 0;
+
+			for ( ; only [ k ]; k++ ) {
+
+				if ( start + k >= i || previous [ static_cast < size_t > ( start + k ) ] != static_cast < char > ( only [ k ] ) ) {
+
+					same = false;
+
+					break;
+
+				}
+
+			}
+
+			same = same && start + k < i && previous [ static_cast < size_t > ( start + k ) ] == ':';
+
+			if ( !same && i > start ) {
+
+				for ( int32_t j = start; j <= i; j++ )
+					merged.push ( previous [ static_cast < size_t > ( j ) ] );
+
+			}
+
+			start = i + 1;
+
+		}
+
+		for ( char c : log )
+			merged.push ( c );
+
+		files::write ( path.text ( ), merged.data ( ), merged.count ( ) );
+
+	} else
+		files::write ( path.text ( ), log.data ( ), log.count ( ) );
 
 	return true;
 

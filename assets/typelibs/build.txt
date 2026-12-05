@@ -1,3 +1,7 @@
 windows-x64: 255 files, 5083 structs, 360 unions, 872 enums, 11382 typedefs, 16827 functions, 0 problems, saved
 windows-x86: 256 files, 5082 structs, 356 unions, 871 enums, 11388 typedefs, 16608 functions, 0 problems, saved
 linux-x64: 249 files, 198 structs, 47 unions, 61 enums, 367 typedefs, 2849 functions, 0 problems, saved
+linux-armhf: 248 files, 190 structs, 46 unions, 61 enums, 364 typedefs, 2411 functions, 0 problems, saved
+linux-riscv64: 248 files, 192 structs, 46 unions, 60 enums, 367 typedefs, 2839 functions, 0 problems, saved
+linux-arm64: 256 files, 204 structs, 46 unions, 60 enums, 390 typedefs, 2999 functions, 0 problems, saved
+android-arm64: 187 files, 204 structs, 20 unions, 15 enums, 286 typedefs, 1106 functions, 0 problems, saved

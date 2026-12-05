@@ -1,7 +1,7 @@
 #include "typelib/targets/targets.h"
 
 const char* const typelib::target_names [ static_cast < int32_t > ( target_kind::COUNT ) ] = {
-	"windows-x86", "windows-x64", "linux-x64", "linux-arm64"
+	"windows-x86", "windows-x64", "linux-x64", "linux-arm64", "linux-armhf", "linux-riscv64", "android-arm64", "macos-arm64", "windows-ddk-x64"
 };
 
 const char typelib::windows_common_defines [ ] =
@@ -174,6 +174,213 @@ const char typelib::linux_arm64_defines [ ] =
 	"#define __WCHAR_MAX__ 0xffffffffU\n"
 	"#define __WCHAR_MIN__ 0U\n";
 
+const char typelib::linux_armhf_defines [ ] =
+	"#undef __LP64__\n"
+	"#undef _LP64\n"
+	"#undef __SIZEOF_INT128__\n"
+	"#undef __SIZEOF_LONG__\n"
+	"#define __SIZEOF_LONG__ 4\n"
+	"#undef __SIZEOF_POINTER__\n"
+	"#define __SIZEOF_POINTER__ 4\n"
+	"#undef __SIZEOF_LONG_DOUBLE__\n"
+	"#define __SIZEOF_LONG_DOUBLE__ 8\n"
+	"#undef __SIZEOF_SIZE_T__\n"
+	"#define __SIZEOF_SIZE_T__ 4\n"
+	"#undef __SIZEOF_PTRDIFF_T__\n"
+	"#define __SIZEOF_PTRDIFF_T__ 4\n"
+	"#undef __SIZE_TYPE__\n"
+	"#define __SIZE_TYPE__ unsigned int\n"
+	"#undef __PTRDIFF_TYPE__\n"
+	"#define __PTRDIFF_TYPE__ int\n"
+	"#undef __INTMAX_TYPE__\n"
+	"#define __INTMAX_TYPE__ long long int\n"
+	"#undef __UINTMAX_TYPE__\n"
+	"#define __UINTMAX_TYPE__ long long unsigned int\n"
+	"#undef __INT64_TYPE__\n"
+	"#define __INT64_TYPE__ long long int\n"
+	"#undef __UINT64_TYPE__\n"
+	"#define __UINT64_TYPE__ long long unsigned int\n"
+	"#undef __INTPTR_TYPE__\n"
+	"#define __INTPTR_TYPE__ int\n"
+	"#undef __UINTPTR_TYPE__\n"
+	"#define __UINTPTR_TYPE__ unsigned int\n"
+	"#undef __LONG_MAX__\n"
+	"#define __LONG_MAX__ 0x7fffffffL\n"
+	"#undef __INTMAX_MAX__\n"
+	"#define __INTMAX_MAX__ 0x7fffffffffffffffLL\n"
+	"#undef __UINTMAX_MAX__\n"
+	"#define __UINTMAX_MAX__ 0xffffffffffffffffULL\n"
+	"#undef __SIZE_MAX__\n"
+	"#define __SIZE_MAX__ 0xffffffffU\n"
+	"#undef __PTRDIFF_MAX__\n"
+	"#define __PTRDIFF_MAX__ 0x7fffffff\n"
+	"#undef __INTPTR_MAX__\n"
+	"#define __INTPTR_MAX__ 0x7fffffff\n"
+	"#undef __UINTPTR_MAX__\n"
+	"#define __UINTPTR_MAX__ 0xffffffffU\n"
+	"#undef __INT64_MAX__\n"
+	"#define __INT64_MAX__ 0x7fffffffffffffffLL\n"
+	"#undef __UINT64_MAX__\n"
+	"#define __UINT64_MAX__ 0xffffffffffffffffULL\n"
+	"#undef __INT64_C\n"
+	"#define __INT64_C(c) c ## LL\n"
+	"#undef __UINT64_C\n"
+	"#define __UINT64_C(c) c ## ULL\n"
+	"#undef __INTMAX_C\n"
+	"#define __INTMAX_C(c) c ## LL\n"
+	"#undef __UINTMAX_C\n"
+	"#define __UINTMAX_C(c) c ## ULL\n"
+	"#undef __LONG_WIDTH__\n"
+	"#define __LONG_WIDTH__ 32\n"
+	"#undef __PTRDIFF_WIDTH__\n"
+	"#define __PTRDIFF_WIDTH__ 32\n"
+	"#undef __SIZE_WIDTH__\n"
+	"#define __SIZE_WIDTH__ 32\n"
+	"#undef __INTPTR_WIDTH__\n"
+	"#define __INTPTR_WIDTH__ 32\n"
+	"#undef __BIGGEST_ALIGNMENT__\n"
+	"#define __BIGGEST_ALIGNMENT__ 8\n"
+	"#define __arm__ 1\n"
+	"#define __ARM_ARCH 7\n"
+	"#define __ARM_ARCH_7A__ 1\n"
+	"#define __ARM_ARCH_PROFILE 65\n"
+	"#define __ARM_EABI__ 1\n"
+	"#define __ARM_PCS_VFP 1\n"
+	"#define __VFP_FP__ 1\n"
+	"#define __ARM_FP 12\n"
+	"#define __ARMEL__ 1\n"
+	"#define __ARM_SIZEOF_WCHAR_T 4\n"
+	"#define __ARM_SIZEOF_MINIMAL_ENUM 4\n"
+	"#define __CHAR_UNSIGNED__ 1\n"
+	"#define __WCHAR_TYPE__ unsigned int\n"
+	"#define __WCHAR_MAX__ 0xffffffffU\n"
+	"#define __WCHAR_MIN__ 0U\n";
+
+const char typelib::linux_riscv64_defines [ ] =
+	"#define __riscv 1\n"
+	"#define __riscv_xlen 64\n"
+	"#define __riscv_flen 64\n"
+	"#define __riscv_float_abi_double 1\n"
+	"#define __riscv_atomic 1\n"
+	"#define __riscv_mul 1\n"
+	"#define __riscv_div 1\n"
+	"#define __riscv_muldiv 1\n"
+	"#define __riscv_fdiv 1\n"
+	"#define __riscv_fsqrt 1\n"
+	"#define __riscv_compressed 1\n"
+	"#define __riscv_cmodel_medany 1\n"
+	"#define __CHAR_UNSIGNED__ 1\n"
+	"#define __WCHAR_TYPE__ int\n"
+	"#define __WCHAR_MAX__ 0x7fffffff\n"
+	"#define __WCHAR_MIN__ (-__WCHAR_MAX__ - 1)\n";
+
+const char typelib::android_defines [ ] =
+	"#define __ANDROID__ 1\n"
+	"#define __ANDROID_API__ 35\n"
+	"#define __ANDROID_MIN_SDK_VERSION__ 35\n"
+	"#define __clang__ 1\n"
+	"#define __clang_major__ 19\n"
+	"#define __clang_minor__ 0\n"
+	"#define __clang_patchlevel__ 0\n"
+	"#define _Nonnull\n"
+	"#define _Nullable\n"
+	"#define _Null_unspecified\n"
+	"#define _Nullable_result\n";
+
+const char typelib::macos_arm64_defines [ ] =
+	"#define __APPLE__ 1\n"
+	"#define __APPLE_CC__ 6000\n"
+	"#define __MACH__ 1\n"
+	"#define __clang__ 1\n"
+	"#define __clang_major__ 17\n"
+	"#define __clang_minor__ 0\n"
+	"#define __clang_patchlevel__ 0\n"
+	"#define __GNUC__ 4\n"
+	"#define __GNUC_MINOR__ 2\n"
+	"#define __GNUC_PATCHLEVEL__ 1\n"
+	"#define __STDC__ 1\n"
+	"#define __STDC_VERSION__ 201710L\n"
+	"#define __STDC_HOSTED__ 1\n"
+	"#define __aarch64__ 1\n"
+	"#define __arm64__ 1\n"
+	"#define __arm64 1\n"
+	"#define __AARCH64EL__ 1\n"
+	"#define __LP64__ 1\n"
+	"#define _LP64 1\n"
+	"#define __CHAR_BIT__ 8\n"
+	"#define __ORDER_LITTLE_ENDIAN__ 1234\n"
+	"#define __ORDER_BIG_ENDIAN__ 4321\n"
+	"#define __BYTE_ORDER__ __ORDER_LITTLE_ENDIAN__\n"
+	"#define __LITTLE_ENDIAN__ 1\n"
+	"#define __SIZEOF_INT__ 4\n"
+	"#define __SIZEOF_LONG__ 8\n"
+	"#define __SIZEOF_LONG_LONG__ 8\n"
+	"#define __SIZEOF_SHORT__ 2\n"
+	"#define __SIZEOF_POINTER__ 8\n"
+	"#define __SIZEOF_FLOAT__ 4\n"
+	"#define __SIZEOF_DOUBLE__ 8\n"
+	"#define __SIZEOF_LONG_DOUBLE__ 8\n"
+	"#define __SIZEOF_SIZE_T__ 8\n"
+	"#define __SIZEOF_WCHAR_T__ 4\n"
+	"#define __SIZEOF_WINT_T__ 4\n"
+	"#define __SIZEOF_PTRDIFF_T__ 8\n"
+	"#define __SIZEOF_INT128__ 16\n"
+	"#define __SIZE_TYPE__ long unsigned int\n"
+	"#define __PTRDIFF_TYPE__ long int\n"
+	"#define __WCHAR_TYPE__ int\n"
+	"#define __WINT_TYPE__ int\n"
+	"#define __INTMAX_TYPE__ long int\n"
+	"#define __UINTMAX_TYPE__ long unsigned int\n"
+	"#define __INT8_TYPE__ signed char\n"
+	"#define __INT16_TYPE__ short\n"
+	"#define __INT32_TYPE__ int\n"
+	"#define __INT64_TYPE__ long long int\n"
+	"#define __UINT8_TYPE__ unsigned char\n"
+	"#define __UINT16_TYPE__ unsigned short\n"
+	"#define __UINT32_TYPE__ unsigned int\n"
+	"#define __UINT64_TYPE__ long long unsigned int\n"
+	"#define __INTPTR_TYPE__ long int\n"
+	"#define __UINTPTR_TYPE__ long unsigned int\n"
+	"#define __WCHAR_MAX__ 2147483647\n"
+	"#define __WCHAR_MIN__ (-2147483647-1)\n"
+	"#define __SCHAR_MAX__ 127\n"
+	"#define __SHRT_MAX__ 32767\n"
+	"#define __INT_MAX__ 2147483647\n"
+	"#define __LONG_MAX__ 9223372036854775807L\n"
+	"#define __LONG_LONG_MAX__ 9223372036854775807LL\n"
+	"#define __USER_LABEL_PREFIX__ _\n"
+	"#define __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ 140000\n"
+	"#define __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ 140000\n"
+	"#define __DYNAMIC__ 1\n"
+	"#define __PIC__ 2\n"
+	"#define _Nonnull\n"
+	"#define _Nullable\n"
+	"#define _Null_unspecified\n"
+	"#define _Nullable_result\n";
+
+const char typelib::windows_driver_defines [ ] =
+	"#define _AMD64_ 1\n"
+	"#define _KERNEL_MODE 1\n"
+	"#define NTDDI_VERSION 0x0A000010\n"
+	"#define _WIN32_WINNT 0x0A00\n"
+	"#define WINVER 0x0A00\n"
+	"#define POOL_NX_OPTIN 1\n";
+
+const char* typelib::target_triplet ( target_kind kind ) {
+
+	switch ( kind ) {
+
+		case target_kind::LINUX_X64: return "x86_64-linux-gnu";
+		case target_kind::LINUX_ARM64: return "aarch64-linux-gnu";
+		case target_kind::LINUX_ARMHF: return "arm-linux-gnueabihf";
+		case target_kind::LINUX_RISCV64: return "riscv64-linux-gnu";
+		case target_kind::ANDROID_ARM64: return "aarch64-linux-android";
+		default: return "";
+
+	}
+
+}
+
 typelib::target_info typelib::target_details ( target_kind kind ) {
 
 	target_info out;
@@ -211,6 +418,7 @@ typelib::target_info typelib::target_details ( target_kind kind ) {
 			break;
 
 		case target_kind::LINUX_ARM64:
+		case target_kind::ANDROID_ARM64:
 
 			out.msvc = false;
 			out.pointer_size = 8;
@@ -221,6 +429,49 @@ typelib::target_info typelib::target_details ( target_kind kind ) {
 			out.wchar_signed = false;
 			out.char_signed = false;
 			out.va_list_size = 32;
+			out.va_list_align = 8;
+			break;
+
+		case target_kind::LINUX_ARMHF:
+
+			out.msvc = false;
+			out.pointer_size = 4;
+			out.long_size = 4;
+			out.long_double_size = 8;
+			out.long_double_align = 8;
+			out.wchar_size = 4;
+			out.wchar_signed = false;
+			out.char_signed = false;
+			out.max_align = 8;
+			out.va_list_size = 4;
+			out.va_list_align = 4;
+			break;
+
+		case target_kind::LINUX_RISCV64:
+
+			out.msvc = false;
+			out.pointer_size = 8;
+			out.long_size = 8;
+			out.long_double_size = 16;
+			out.long_double_align = 16;
+			out.wchar_size = 4;
+			out.wchar_signed = true;
+			out.char_signed = false;
+			out.va_list_size = 8;
+			out.va_list_align = 8;
+			break;
+
+		case target_kind::MACOS_ARM64:
+
+			out.msvc = false;
+			out.pointer_size = 8;
+			out.long_size = 8;
+			out.long_double_size = 8;
+			out.long_double_align = 8;
+			out.wchar_size = 4;
+			out.wchar_signed = true;
+			out.char_signed = true;
+			out.va_list_size = 8;
 			out.va_list_align = 8;
 			break;
 
@@ -271,6 +522,37 @@ void typelib::predefined_text ( target_kind kind, base::list < char >& out ) {
 
 			put ( linux_common_defines );
 			put ( linux_arm64_defines );
+			break;
+
+		case target_kind::LINUX_ARMHF:
+
+			put ( linux_common_defines );
+			put ( linux_armhf_defines );
+			break;
+
+		case target_kind::LINUX_RISCV64:
+
+			put ( linux_common_defines );
+			put ( linux_riscv64_defines );
+			break;
+
+		case target_kind::ANDROID_ARM64:
+
+			put ( linux_common_defines );
+			put ( linux_arm64_defines );
+			put ( android_defines );
+			break;
+
+		case target_kind::MACOS_ARM64:
+
+			put ( macos_arm64_defines );
+			break;
+
+		case target_kind::WINDOWS_DRIVER_X64:
+
+			put ( windows_common_defines );
+			put ( windows_x64_defines );
+			put ( windows_driver_defines );
 			break;
 
 		default:

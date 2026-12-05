@@ -11,6 +11,11 @@ namespace typelib {
 		WINDOWS_X64,
 		LINUX_X64,
 		LINUX_ARM64,
+		LINUX_ARMHF,
+		LINUX_RISCV64,
+		ANDROID_ARM64,
+		MACOS_ARM64,
+		WINDOWS_DRIVER_X64,
 		COUNT,
 
 	};
@@ -47,6 +52,18 @@ namespace typelib {
 	extern const char linux_x64_defines [ ];
 
 	extern const char linux_arm64_defines [ ];
+
+	extern const char linux_armhf_defines [ ];
+
+	extern const char linux_riscv64_defines [ ];
+
+	extern const char android_defines [ ];
+
+	extern const char macos_arm64_defines [ ];
+
+	extern const char windows_driver_defines [ ];
+
+	const char* target_triplet ( target_kind kind );
 
 	void predefined_text ( target_kind kind, base::list < char >& out );
 

@@ -1,4 +1,5 @@
 #include "ui/core/session/session.h"
+#include "analysis/libraries/libraries.h"
 #include "ui/core/app/app.h"
 #include "ui/style/icons/icons.h"
 #include "base/files/files.h"
@@ -521,19 +522,15 @@ uint32_t ui::analysis_entry ( void* parameter ) {
 
 void ui::app::choose_library ( ) {
 
-	bool unix_like = file.type == loader::format::ELF32 || file.type == loader::format::ELF64 || file.type == loader::format::MACHO32 || file.type == loader::format::MACHO64;
-	typelib::target_kind target = typelib::target_kind::WINDOWS_X64;
+	typelib::target_kind order [ 3 ];
+	int32_t count = analysis::library_order ( file, order, 3 );
 
-	if ( unix_like )
-		target = file.arch == loader::machine::ARM64 ? typelib::target_kind::LINUX_ARM64 : typelib::target_kind::LINUX_X64;
-	else if ( file.arch == loader::machine::X86 )
-		target = typelib::target_kind::WINDOWS_X86;
+	for ( int32_t i = 0; i < count; i++ ) {
 
-	if ( decompiler::use_library ( target ) )
-		return;
+		if ( decompiler::use_library ( order [ i ] ) )
+			return;
 
-	if ( target == typelib::target_kind::LINUX_ARM64 )
-		decompiler::use_library ( typelib::target_kind::LINUX_X64 );
+	}
 
 }
 
