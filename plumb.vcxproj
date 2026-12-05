@@ -423,6 +423,10 @@
     <ClCompile Include="src\demangle\itanium\printer\printer.cpp" />
     <ClCompile Include="src\demangle\microsoft\demangler\demangler.cpp" />
     <ClCompile Include="src\demangle\rust\demangler\demangler.cpp" />
+    <ClCompile Include="src\demangle\swift\nodes\nodes.cpp" />
+    <ClCompile Include="src\demangle\swift\parser\parser.cpp" />
+    <ClCompile Include="src\demangle\swift\printer\printer.cpp" />
+    <ClCompile Include="src\demangle\swift\demangler\demangler.cpp" />
     <ClCompile Include="src\demangle\rust\parser\parser.cpp" />
     <ClCompile Include="src\demangle\microsoft\parser\parser.cpp" />
     <ClCompile Include="src\demangle\microsoft\printer\printer.cpp" />
@@ -1233,6 +1237,10 @@
     <ClInclude Include="src\demangle\itanium\printer\printer.h" />
     <ClInclude Include="src\demangle\microsoft\demangler\demangler.h" />
     <ClInclude Include="src\demangle\rust\demangler\demangler.h" />
+    <ClInclude Include="src\demangle\swift\nodes\nodes.h" />
+    <ClInclude Include="src\demangle\swift\parser\parser.h" />
+    <ClInclude Include="src\demangle\swift\printer\printer.h" />
+    <ClInclude Include="src\demangle\swift\demangler\demangler.h" />
     <ClInclude Include="src\demangle\rust\parser\parser.h" />
     <ClInclude Include="src\demangle\microsoft\nodes\nodes.h" />
     <ClInclude Include="src\demangle\microsoft\parser\parser.h" />

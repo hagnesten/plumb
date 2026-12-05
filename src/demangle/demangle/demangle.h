@@ -9,7 +9,8 @@ namespace demangle {
 		none,
 		itanium,
 		microsoft,
-		rust
+		rust,
+		swift
 
 	};
 

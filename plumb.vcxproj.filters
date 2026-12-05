@@ -1093,6 +1093,21 @@
     <Filter Include="src\demangle\rust">
       <UniqueIdentifier>{4E2B7C91-3A6D-4F58-9C17-B8D2E5A60F13}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\demangle\swift">
+      <UniqueIdentifier>{6E2A29D0-A0C2-4464-B797-3C65553E9B90}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\swift\nodes">
+      <UniqueIdentifier>{C56B7F4D-11A0-4222-B806-CA47E78A943D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\swift\parser">
+      <UniqueIdentifier>{B0E3EAC7-CC41-437B-8F97-34C4D484BCCE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\swift\printer">
+      <UniqueIdentifier>{41DA6F44-F8A2-4507-8EDB-5CF4BB645819}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\demangle\swift\demangler">
+      <UniqueIdentifier>{7ADC9078-3B82-4E53-B347-F48BA5E14308}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\demangle\rust\demangler">
       <UniqueIdentifier>{A7D35F28-61C4-4B9E-8E02-5F1C93B4D7A6}</UniqueIdentifier>
     </Filter>
@@ -3522,6 +3537,18 @@
     <ClCompile Include="src\demangle\microsoft\demangler\demangler.cpp">
       <Filter>src\demangle\microsoft\demangler</Filter>
     </ClCompile>
+    <ClCompile Include="src\demangle\swift\nodes\nodes.cpp">
+      <Filter>src\demangle\swift\nodes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\demangle\swift\parser\parser.cpp">
+      <Filter>src\demangle\swift\parser</Filter>
+    </ClCompile>
+    <ClCompile Include="src\demangle\swift\printer\printer.cpp">
+      <Filter>src\demangle\swift\printer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\demangle\swift\demangler\demangler.cpp">
+      <Filter>src\demangle\swift\demangler</Filter>
+    </ClCompile>
     <ClCompile Include="src\demangle\rust\demangler\demangler.cpp">
       <Filter>src\demangle\rust\demangler</Filter>
     </ClCompile>
@@ -5737,6 +5764,18 @@
     </ClInclude>
     <ClInclude Include="src\demangle\microsoft\demangler\demangler.h">
       <Filter>src\demangle\microsoft\demangler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\swift\nodes\nodes.h">
+      <Filter>src\demangle\swift\nodes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\swift\parser\parser.h">
+      <Filter>src\demangle\swift\parser</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\swift\printer\printer.h">
+      <Filter>src\demangle\swift\printer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\demangle\swift\demangler\demangler.h">
+      <Filter>src\demangle\swift\demangler</Filter>
     </ClInclude>
     <ClInclude Include="src\demangle\rust\demangler\demangler.h">
       <Filter>src\demangle\rust\demangler</Filter>

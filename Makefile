@@ -279,6 +279,10 @@ SOURCES = \
 	src/demangle/microsoft/parser/parser.cpp \
 	src/demangle/microsoft/printer/printer.cpp \
 	src/demangle/rust/demangler/demangler.cpp \
+	src/demangle/swift/nodes/nodes.cpp \
+	src/demangle/swift/parser/parser.cpp \
+	src/demangle/swift/printer/printer.cpp \
+	src/demangle/swift/demangler/demangler.cpp \
 	src/demangle/rust/parser/parser.cpp \
 	src/demangle/tests/tests.cpp \
 	src/decompiler/apis/apis.cpp \
