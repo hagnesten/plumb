@@ -489,7 +489,7 @@ bool decompiler::described_machine::arithmetic ( const dins& ins ) {
 
 	if ( rule->form == dform::TWO && ins.count == 2 && rule->kind == dop::HIGH && ins.ops [ 1 ].kind == dkind::IMM ) {
 
-		int64_t value = static_cast < int64_t > ( static_cast < int32_t > ( static_cast < uint32_t > ( ins.ops [ 1 ].value ) << 12 ) );
+		int64_t value = static_cast < int64_t > ( static_cast < int32_t > ( static_cast < uint32_t > ( ins.ops [ 1 ].value ) << ( rule->size & 31 ) ) );
 
 		set_gpr ( target, k.constant ( value, w ) );
 
@@ -607,7 +607,18 @@ bool decompiler::described_machine::arithmetic ( const dins& ins ) {
 
 	if ( rule->kind == dop::SET ) {
 
-		op test = rule->cond == dcond::LE ? op::LE : ( rule->cond == dcond::EQ ? op::EQ : ( rule->cond == dcond::NE ? op::NE : op::LT ) );
+		op test = op::LT;
+
+		switch ( rule->cond ) {
+
+			case dcond::LE: test = op::LE; break;
+			case dcond::GT: test = op::GT; break;
+			case dcond::GE: test = op::GE; break;
+			case dcond::EQ: test = op::EQ; break;
+			case dcond::NE: test = op::NE; break;
+			default: break;
+
+		}
 
 		set_gpr ( target, k.cast ( k.binary ( test, left, right, size, sign ), w, UNSIGNED ) );
 

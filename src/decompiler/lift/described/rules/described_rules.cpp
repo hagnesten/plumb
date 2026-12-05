@@ -1,6 +1,7 @@
 #include "decompiler/lift/described/rules/described_rules.h"
 #include "cpus/ebpf/table/table.h"
 #include "cpus/loongarch/table/table.h"
+#include "cpus/niosii/table/table.h"
 
 const decompiler::drule decompiler::ebpf_rules [ ] = {
 	{ "add", dop::ADD, dform::TWO, 8 }, { "add32", dop::ADD, dform::TWO, 4 },
@@ -114,7 +115,7 @@ const decompiler::drule decompiler::loongarch_rules [ ] = {
 	{ "sltu", dop::SET, dform::THREE, 8, dcond::LT }, { "sltui", dop::SET, dform::THREE, 8, dcond::LT },
 	{ "ext.w.b", dop::MOVE, dform::TWO, 1, dcond::ALWAYS, true }, { "ext.w.h", dop::MOVE, dform::TWO, 2, dcond::ALWAYS, true },
 	{ "bstrpick.w", dop::EXTRACT, dform::THREE, 4 }, { "bstrpick.d", dop::EXTRACT, dform::THREE, 8 },
-	{ "lu12i.w", dop::HIGH, dform::TWO, 4 },
+	{ "lu12i.w", dop::HIGH, dform::TWO, 12 },
 	{ "revb.d", dop::SWAP, dform::TWO, 8 }, { "revb.2w", dop::SWAP, dform::TWO, 4 },
 	{ "ld.b", dop::LOAD, dform::MEMORY_LOAD, 1, dcond::ALWAYS, true }, { "ld.h", dop::LOAD, dform::MEMORY_LOAD, 2, dcond::ALWAYS, true },
 	{ "ld.w", dop::LOAD, dform::MEMORY_LOAD, 4, dcond::ALWAYS, true }, { "ld.d", dop::LOAD, dform::MEMORY_LOAD, 8 },
@@ -140,9 +141,48 @@ const decompiler::drule decompiler::loongarch_rules [ ] = {
 
 const int32_t decompiler::loongarch_rule_count = static_cast < int32_t > ( sizeof ( loongarch_rules ) / sizeof ( loongarch_rules [ 0 ] ) );
 
+const decompiler::drule decompiler::nios2_rules [ ] = {
+	{ "mov", dop::MOVE, dform::TWO, 4 }, { "movi", dop::MOVE, dform::TWO, 4 }, { "movui", dop::MOVE, dform::TWO, 4 },
+	{ "movhi", dop::HIGH, dform::TWO, 16 },
+	{ "add", dop::ADD, dform::THREE, 4 }, { "addi", dop::ADD, dform::THREE, 4 },
+	{ "sub", dop::SUB, dform::THREE, 4 },
+	{ "mul", dop::MUL, dform::THREE, 4 }, { "muli", dop::MUL, dform::THREE, 4 },
+	{ "div", dop::DIV, dform::THREE, 4, dcond::ALWAYS, true }, { "divu", dop::DIV, dform::THREE, 4 },
+	{ "and", dop::AND, dform::THREE, 4 }, { "andi", dop::AND, dform::THREE, 4 },
+	{ "or", dop::OR, dform::THREE, 4 }, { "ori", dop::OR, dform::THREE, 4 },
+	{ "xor", dop::XOR, dform::THREE, 4 }, { "xori", dop::XOR, dform::THREE, 4 },
+	{ "nor", dop::NOR, dform::THREE, 4 },
+	{ "sll", dop::SHL, dform::THREE, 4 }, { "slli", dop::SHL, dform::THREE, 4 },
+	{ "srl", dop::SHR, dform::THREE, 4 }, { "srli", dop::SHR, dform::THREE, 4 },
+	{ "sra", dop::SAR, dform::THREE, 4, dcond::ALWAYS, true }, { "srai", dop::SAR, dform::THREE, 4, dcond::ALWAYS, true },
+	{ "cmplt", dop::SET, dform::THREE, 4, dcond::LT, true }, { "cmplti", dop::SET, dform::THREE, 4, dcond::LT, true },
+	{ "cmpltu", dop::SET, dform::THREE, 4, dcond::LT }, { "cmpltui", dop::SET, dform::THREE, 4, dcond::LT },
+	{ "cmpge", dop::SET, dform::THREE, 4, dcond::GE, true }, { "cmpgei", dop::SET, dform::THREE, 4, dcond::GE, true },
+	{ "cmpgeu", dop::SET, dform::THREE, 4, dcond::GE }, { "cmpgeui", dop::SET, dform::THREE, 4, dcond::GE },
+	{ "cmpeq", dop::SET, dform::THREE, 4, dcond::EQ }, { "cmpeqi", dop::SET, dform::THREE, 4, dcond::EQ },
+	{ "cmpne", dop::SET, dform::THREE, 4, dcond::NE }, { "cmpnei", dop::SET, dform::THREE, 4, dcond::NE },
+	{ "ldb", dop::LOAD, dform::MEMORY_LOAD, 1, dcond::ALWAYS, true }, { "ldbu", dop::LOAD, dform::MEMORY_LOAD, 1 },
+	{ "ldh", dop::LOAD, dform::MEMORY_LOAD, 2, dcond::ALWAYS, true }, { "ldhu", dop::LOAD, dform::MEMORY_LOAD, 2 },
+	{ "ldw", dop::LOAD, dform::MEMORY_LOAD, 4 },
+	{ "ldbio", dop::LOAD, dform::MEMORY_LOAD, 1, dcond::ALWAYS, true }, { "ldbuio", dop::LOAD, dform::MEMORY_LOAD, 1 },
+	{ "ldhio", dop::LOAD, dform::MEMORY_LOAD, 2, dcond::ALWAYS, true }, { "ldhuio", dop::LOAD, dform::MEMORY_LOAD, 2 },
+	{ "ldwio", dop::LOAD, dform::MEMORY_LOAD, 4 },
+	{ "stb", dop::STORE, dform::MEMORY_STORE, 1 }, { "sth", dop::STORE, dform::MEMORY_STORE, 2 }, { "stw", dop::STORE, dform::MEMORY_STORE, 4 },
+	{ "stbio", dop::STORE, dform::MEMORY_STORE, 1 }, { "sthio", dop::STORE, dform::MEMORY_STORE, 2 }, { "stwio", dop::STORE, dform::MEMORY_STORE, 4 },
+	{ "beq", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::EQ }, { "bne", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::NE },
+	{ "blt", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::LT, true }, { "bge", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::GE, true },
+	{ "bltu", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::LT }, { "bgeu", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::GE },
+	{ "br", dop::JUMP, dform::TARGET, 4 }, { "jmp", dop::JUMP, dform::TARGET, 4 },
+	{ "call", dop::CALL, dform::TARGET, 4 }, { "callr", dop::CALL, dform::TARGET, 4 },
+	{ "ret", dop::RETURN, dform::NONE, 4 }, { "nop", dop::NOP, dform::NONE, 4 },
+};
+
+const int32_t decompiler::nios2_rule_count = static_cast < int32_t > ( sizeof ( nios2_rules ) / sizeof ( nios2_rules [ 0 ] ) );
+
 const decompiler::dcpu decompiler::described_cpus [ ] = {
 	{ "ebpf", ebpf_rules, ebpf_rule_count, cpus::ebpf::registers, 11, 10, 0, 1, 5, -1, 8, 0x3C0, 0x3F, ebpf_helpers, ebpf_helper_count, false },
 	{ "loongarch64", loongarch_rules, loongarch_rule_count, cpus::loongarch::registers, 32, 3, 4, 4, 8, 0, 8, 0xFFC00002ull, 0x1FFFF2ull, nullptr, 0, true },
+	{ "nios2", nios2_rules, nios2_rule_count, cpus::niosii::registers, 32, 27, 2, 4, 4, 0, 4, 0x90FF0000ull, 0x8000FFFEull, nullptr, 0, false },
 };
 
 const int32_t decompiler::described_cpu_count = static_cast < int32_t > ( sizeof ( described_cpus ) / sizeof ( described_cpus [ 0 ] ) );

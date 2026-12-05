@@ -58,6 +58,41 @@ bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t 
 
 	}
 
+	if ( text [ length - 1 ] == ')' ) {
+
+		int32_t open = length - 2;
+
+		while ( open >= 0 && text [ open ] != '(' )
+			open--;
+
+		int32_t base = open >= 0 ? described_register ( cpu, text + open + 1, length - open - 2 ) : -1;
+
+		if ( base >= 0 ) {
+
+			char number [ 32 ];
+			int32_t n = 0;
+			int64_t value = 0;
+
+			for ( int32_t i = 0; i < open && n < 31; i++ )
+				number [ n++ ] = text [ i ];
+
+			number [ n ] = 0;
+
+			const char* at = number;
+
+			if ( n && ( !::isa::take_value ( at, value ) || *at ) )
+				return false;
+
+			out.kind = dkind::MEM;
+			out.reg = base;
+			out.value = value;
+
+			return true;
+
+		}
+
+	}
+
 	int32_t reg = described_register ( cpu, text, length );
 
 	if ( reg >= 0 ) {
@@ -171,6 +206,15 @@ bool decompiler::described_parse ( const dcpu& cpu, const ::isa::instruction& in
 		}
 
 		out.count = 2;
+
+	}
+
+	if ( rule && rule->form == dform::MEMORY_STORE && out.count == 2 && out.ops [ 0 ].kind != dkind::MEM && out.ops [ 1 ].kind == dkind::MEM ) {
+
+		doperand value = out.ops [ 0 ];
+
+		out.ops [ 0 ] = out.ops [ 1 ];
+		out.ops [ 1 ] = value;
 
 	}
 

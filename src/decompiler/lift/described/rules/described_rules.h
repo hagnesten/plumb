@@ -125,6 +125,10 @@ namespace decompiler {
 
 	extern const int32_t loongarch_rule_count;
 
+	extern const drule nios2_rules [ ];
+
+	extern const int32_t nios2_rule_count;
+
 	extern const dcpu described_cpus [ ];
 
 	extern const int32_t described_cpu_count;

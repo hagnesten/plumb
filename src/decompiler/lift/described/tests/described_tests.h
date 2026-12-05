@@ -17,6 +17,12 @@ namespace decompiler {
 
 	extern const arm32_case loongarch_sample_cases [ ];
 
+	extern const uint8_t nios2_sample_bytes [ ];
+
+	extern const uint64_t nios2_sample_functions [ ];
+
+	extern const arm32_case nios2_sample_cases [ ];
+
 	extern const arm32_sample described_samples [ ];
 
 	extern const int32_t described_sample_count;
