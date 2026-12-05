@@ -761,6 +761,9 @@ bool loader::binary::parse_elf ( ) {
 
 		};
 
+		base::list < uint64_t > riscv_high_places;
+		base::list < uint64_t > riscv_high_values;
+
 		for ( const elf_section_header& relocations : shdrs ) {
 
 			if ( ( relocations.type != 4 && relocations.type != 9 ) || relocations.info >= static_cast < uint32_t > ( shdrs.count ( ) ) || relocations.link >= static_cast < uint32_t > ( shdrs.count ( ) ) )
@@ -899,6 +902,100 @@ bool loader::binary::parse_elf ( ) {
 						uint32_t new_second = ( second & 0x8F00 ) | ( ( ( half >> 8 ) & 7 ) << 12 ) | ( half & 0xFF );
 
 						put32 ( file_at, new_first | ( new_second << 16 ) );
+
+					}
+
+				} else if ( elf_machine == 243 && file_at + 2 <= size ) {
+
+					uint32_t word = file_at + 4 <= size ? r.u32 ( file_at ) : r.u16 ( file_at );
+					uint64_t offset = relative;
+
+					auto put16 = [ & ] ( uint64_t at, uint32_t value ) {
+
+						if ( at + 2 <= size ) {
+
+							bytes [ at ] = static_cast < uint8_t > ( value );
+							bytes [ at + 1 ] = static_cast < uint8_t > ( value >> 8 );
+
+						}
+
+					};
+
+					auto u_type = [ & ] ( uint32_t code, uint64_t value ) {
+
+						return ( code & 0xFFF ) | static_cast < uint32_t > ( ( ( value + 0x800 ) >> 12 ) << 12 );
+
+					};
+
+					auto i_type = [ & ] ( uint32_t code, uint64_t value ) {
+
+						return ( code & 0xFFFFF ) | static_cast < uint32_t > ( ( value & 0xFFF ) << 20 );
+
+					};
+
+					auto s_type = [ & ] ( uint32_t code, uint64_t value ) {
+
+						return ( code & 0x01FFF07F ) | static_cast < uint32_t > ( ( ( value >> 5 ) & 0x7F ) << 25 ) | static_cast < uint32_t > ( ( value & 0x1F ) << 7 );
+
+					};
+
+					if ( relocation == 1 )
+						put32 ( file_at, absolute );
+					else if ( relocation == 2 )
+						put64 ( file_at, absolute );
+					else if ( relocation == 16 ) {
+
+						uint32_t b = ( word & 0x01FFF07F ) | static_cast < uint32_t > ( ( ( offset >> 12 ) & 1 ) << 31 ) | static_cast < uint32_t > ( ( ( offset >> 5 ) & 0x3F ) << 25 ) | static_cast < uint32_t > ( ( ( offset >> 1 ) & 0xF ) << 8 ) | static_cast < uint32_t > ( ( ( offset >> 11 ) & 1 ) << 7 );
+
+						put32 ( file_at, b );
+
+					} else if ( relocation == 17 ) {
+
+						uint32_t j = ( word & 0xFFF ) | static_cast < uint32_t > ( ( ( offset >> 20 ) & 1 ) << 31 ) | static_cast < uint32_t > ( ( ( offset >> 1 ) & 0x3FF ) << 21 ) | static_cast < uint32_t > ( ( ( offset >> 11 ) & 1 ) << 20 ) | static_cast < uint32_t > ( ( ( offset >> 12 ) & 0xFF ) << 12 );
+
+						put32 ( file_at, j );
+
+					} else if ( ( relocation == 18 || relocation == 19 ) && file_at + 8 <= size ) {
+
+						put32 ( file_at, u_type ( word, offset ) );
+						put32 ( file_at + 4, i_type ( r.u32 ( file_at + 4 ), offset ) );
+
+					} else if ( relocation == 23 || relocation == 20 || relocation == 21 ) {
+
+						put32 ( file_at, u_type ( word, offset ) );
+						riscv_high_places.push ( place );
+						riscv_high_values.push ( offset );
+
+					} else if ( relocation == 24 || relocation == 25 ) {
+
+						uint64_t low = 0;
+
+						for ( int32_t q = 0; q < riscv_high_places.count ( ); q++ ) {
+
+							if ( riscv_high_places [ static_cast < size_t > ( q ) ] == value )
+								low = riscv_high_values [ static_cast < size_t > ( q ) ];
+
+						}
+
+						put32 ( file_at, relocation == 24 ? i_type ( word, low ) : s_type ( word, low ) );
+
+					} else if ( relocation == 26 )
+						put32 ( file_at, u_type ( word, absolute ) );
+					else if ( relocation == 27 )
+						put32 ( file_at, i_type ( word, absolute ) );
+					else if ( relocation == 28 )
+						put32 ( file_at, s_type ( word, absolute ) );
+					else if ( relocation == 44 ) {
+
+						uint32_t c = ( word & 0xE383 ) | static_cast < uint32_t > ( ( ( offset >> 8 ) & 1 ) << 12 ) | static_cast < uint32_t > ( ( ( offset >> 3 ) & 3 ) << 10 ) | static_cast < uint32_t > ( ( ( offset >> 6 ) & 3 ) << 5 ) | static_cast < uint32_t > ( ( ( offset >> 1 ) & 3 ) << 3 ) | static_cast < uint32_t > ( ( ( offset >> 5 ) & 1 ) << 2 );
+
+						put16 ( file_at, c );
+
+					} else if ( relocation == 45 ) {
+
+						uint32_t c = ( word & 0xE003 ) | static_cast < uint32_t > ( ( ( offset >> 11 ) & 1 ) << 12 ) | static_cast < uint32_t > ( ( ( offset >> 4 ) & 1 ) << 11 ) | static_cast < uint32_t > ( ( ( offset >> 8 ) & 3 ) << 9 ) | static_cast < uint32_t > ( ( ( offset >> 10 ) & 1 ) << 8 ) | static_cast < uint32_t > ( ( ( offset >> 6 ) & 1 ) << 7 ) | static_cast < uint32_t > ( ( ( offset >> 7 ) & 1 ) << 6 ) | static_cast < uint32_t > ( ( ( offset >> 1 ) & 7 ) << 3 ) | static_cast < uint32_t > ( ( ( offset >> 5 ) & 1 ) << 2 );
+
+						put16 ( file_at, c );
 
 					}
 
