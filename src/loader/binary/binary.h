@@ -34,6 +34,10 @@ namespace loader {
 		ATARI_PRG,
 		GENESIS,
 		ESP_IMAGE,
+		UEFI_TE,
+		UEFI_VOLUME,
+		UBOOT_IMAGE,
+		DEVICE_TREE,
 
 	};
 
@@ -291,6 +295,7 @@ namespace loader {
 		base::list < uint8_t > java_image;
 		crash_image* crash = nullptr;
 		bool wide_layout = false;
+		bool big_layout = false;
 
 	private:
 

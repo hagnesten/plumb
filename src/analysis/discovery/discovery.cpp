@@ -1256,11 +1256,11 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 	}
 
 	bool loose = source.freestanding ( );
-	bool arm_file = source.arch == loader::machine::ARM64 && ( source.type == loader::format::PE64 || source.type == loader::format::ELF64 || source.type == loader::format::MACHO64 || loose );
-	bool elf_file = source.type == loader::format::ELF32 || source.type == loader::format::ELF64;
 	bool image_file = loader::firmware_format ( source.type );
+	bool arm_file = source.arch == loader::machine::ARM64 && ( source.type == loader::format::PE64 || source.type == loader::format::ELF64 || source.type == loader::format::MACHO64 || loose || image_file );
+	bool elf_file = source.type == loader::format::ELF32 || source.type == loader::format::ELF64;
 	bool described_file = described_machine ( source.arch ) && ( elf_file || source.type == loader::format::RAW || source.type == loader::format::INTEL_HEX || source.type == loader::format::SREC || image_file );
-	bool risc_file = ( source.arch == loader::machine::ARM && ( source.type == loader::format::ELF32 || source.type == loader::format::PE32 || loose ) ) || ( ( source.arch == loader::machine::RISCV || source.arch == loader::machine::MIPS || source.arch == loader::machine::PPC ) && ( elf_file || loose || image_file ) ) || described_file;
+	bool risc_file = ( source.arch == loader::machine::ARM && ( source.type == loader::format::ELF32 || source.type == loader::format::PE32 || loose || image_file ) ) || ( ( source.arch == loader::machine::RISCV || source.arch == loader::machine::MIPS || source.arch == loader::machine::PPC ) && ( elf_file || loose || image_file ) ) || described_file;
 
 	if ( ( source.type != loader::format::PE32 && source.type != loader::format::PE64 && source.type != loader::format::ELF32 && source.type != loader::format::ELF64 && source.type != loader::format::MACHO32 && source.type != loader::format::MACHO64 && !loader::dos_format ( source.type ) && !described_file && !image_file && !loose ) ||( source.arch != loader::machine::X86 && source.arch != loader::machine::X64 && !arm_file && !risc_file ) ) {
 

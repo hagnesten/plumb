@@ -13,6 +13,7 @@
 #include "loader/minidump/dump/dump.h"
 #include "loader/kernel/unpack/unpack.h"
 #include "loader/dyld/cache/cache.h"
+#include "loader/uefi/image/image.h"
 #include "platform/files/files.h"
 
 const wchar_t* loader::directory_names [ 16 ] = { L"Export", L"Import", L"Resource", L"Exception", L"Security", L"Base relocation", L"Debug", L"Architecture", L"Global pointer", L"TLS", L"Load config", L"Bound import", L"IAT", L"Delay import", L"CLR runtime", L"Reserved" };
@@ -278,6 +279,18 @@ const wchar_t* loader::binary::format_name ( ) const {
 
 		case format::ESP_IMAGE:
 			return L"Espressif firmware image";
+
+		case format::UEFI_TE:
+			return L"UEFI terse executable";
+
+		case format::UEFI_VOLUME:
+			return L"UEFI firmware";
+
+		case format::UBOOT_IMAGE:
+			return L"U-Boot image";
+
+		case format::DEVICE_TREE:
+			return L"Device tree";
 
 		default:
 			return L"None";
@@ -791,11 +804,14 @@ bool loader::binary::parse_pe ( ) {
 
 		symbol& start = functions.emplace ( );
 
-		start.name.set ( dll ? L"DllEntryPoint" : L"start" );
+		start.name.set ( subsystem >= 10 && subsystem <= 13 ? L"_ModuleEntryPoint" : ( dll ? L"DllEntryPoint" : L"start" ) );
 		start.address = entry;
 		start.type = symbol_kind::ENTRY;
 
 	}
+
+	if ( const wchar_t* efi = efi_subsystem ( subsystem ) )
+		note ( base::writer ( ).add ( efi ).add ( L" for " ).add ( machine_name ( ) ).add ( L"." ).text ( ) );
 
 	read_imports ( );
 	read_exports ( );
@@ -1172,7 +1188,7 @@ const loader::symbol* loader::binary::label_at ( uint64_t address ) const {
 
 bool loader::binary::big_endian ( ) const {
 
-	return elf_big || type == format::AMIGA_HUNK || type == format::ATARI_PRG || type == format::GENESIS;
+	return elf_big || big_layout || type == format::AMIGA_HUNK || type == format::ATARI_PRG || type == format::GENESIS;
 
 }
 

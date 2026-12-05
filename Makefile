@@ -503,6 +503,12 @@ SOURCES = \
 	src/loader/minidump/tests/tests.cpp \
 	src/loader/core/notes/notes.cpp \
 	src/loader/core/tests/tests.cpp \
+	src/base/lzma/lzma.cpp \
+	src/loader/uefi/image/image.cpp \
+	src/loader/uefi/volume/volume.cpp \
+	src/loader/uefi/tests/tests.cpp \
+	src/loader/uboot/image/image.cpp \
+	src/loader/devicetree/fdt/fdt.cpp \
 	src/loader/dyld/cache/cache.cpp \
 	src/loader/dyld/tests/tests.cpp \
 	src/loader/objc/runtime/runtime.cpp \

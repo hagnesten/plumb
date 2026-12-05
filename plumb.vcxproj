@@ -645,6 +645,12 @@
     <ClCompile Include="src\loader\minidump\tests\tests.cpp" />
     <ClCompile Include="src\loader\core\notes\notes.cpp" />
     <ClCompile Include="src\loader\core\tests\tests.cpp" />
+    <ClCompile Include="src\base\lzma\lzma.cpp" />
+    <ClCompile Include="src\loader\uefi\image\image.cpp" />
+    <ClCompile Include="src\loader\uefi\volume\volume.cpp" />
+    <ClCompile Include="src\loader\uefi\tests\tests.cpp" />
+    <ClCompile Include="src\loader\uboot\image\image.cpp" />
+    <ClCompile Include="src\loader\devicetree\fdt\fdt.cpp" />
     <ClCompile Include="src\loader\dyld\cache\cache.cpp" />
     <ClCompile Include="src\loader\dyld\tests\tests.cpp" />
     <ClCompile Include="src\loader\objc\runtime\runtime.cpp" />
@@ -1469,6 +1475,12 @@
     <ClInclude Include="src\loader\minidump\tests\tests.h" />
     <ClInclude Include="src\loader\core\notes\notes.h" />
     <ClInclude Include="src\loader\core\tests\tests.h" />
+    <ClInclude Include="src\base\lzma\lzma.h" />
+    <ClInclude Include="src\loader\uefi\image\image.h" />
+    <ClInclude Include="src\loader\uefi\volume\volume.h" />
+    <ClInclude Include="src\loader\uefi\tests\tests.h" />
+    <ClInclude Include="src\loader\uboot\image\image.h" />
+    <ClInclude Include="src\loader\devicetree\fdt\fdt.h" />
     <ClInclude Include="src\loader\dyld\cache\cache.h" />
     <ClInclude Include="src\loader\dyld\tests\tests.h" />
     <ClInclude Include="src\loader\objc\runtime\runtime.h" />

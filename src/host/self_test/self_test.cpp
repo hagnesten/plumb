@@ -33,6 +33,7 @@
 #include "loader/android/tests/tests.h"
 #include "loader/objc/tests/tests.h"
 #include "loader/dyld/tests/tests.h"
+#include "loader/uefi/tests/tests.h"
 #include "loader/crash/checks/checks.h"
 #include "loader/firmware/tests/tests.h"
 #include "debugger/remote/packets/packets.h"
@@ -295,6 +296,13 @@ bool host::self_test_mode ( ) {
 	out.push ( '\n' );
 	report [ 0 ] = 0;
 	failed += loader::dyld_self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += loader::uefi_self_test ( report.data ( ), report.count ( ) );
 
 	for ( int32_t i = 0; report [ i ]; i++ )
 		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );

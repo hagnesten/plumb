@@ -2011,6 +2011,33 @@
     <Filter Include="src\loader\dyld\tests">
       <UniqueIdentifier>{D2C8457F-33E7-488A-91DC-55AF86C88EA5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\lzma">
+      <UniqueIdentifier>{CCF21E90-A9AA-4848-AA04-57C2AD8BB39C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\uefi">
+      <UniqueIdentifier>{066011B5-5989-4047-97FD-EEC61510C309}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\uefi\image">
+      <UniqueIdentifier>{5909E80A-6605-4858-9DA7-BCA3FC7BD2A9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\uefi\volume">
+      <UniqueIdentifier>{2B585CDF-CBA6-482C-86F5-3DB27D343B59}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\uefi\tests">
+      <UniqueIdentifier>{55617BCB-2D51-476D-98CD-3305B0A478EA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\uboot">
+      <UniqueIdentifier>{91E5EB39-C0D1-44EE-8B14-D4E45D6AF23A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\uboot\image">
+      <UniqueIdentifier>{03EA9088-BEE1-4A07-BB20-56806CC90CE8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\devicetree">
+      <UniqueIdentifier>{4206E5DC-28D8-4C81-892A-F9154CAB149B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\devicetree\fdt">
+      <UniqueIdentifier>{9AFC615B-0187-4BC2-8865-52438A330F30}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4494,6 +4521,24 @@
     <ClCompile Include="src\loader\dyld\tests\tests.cpp">
       <Filter>src\loader\dyld\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\base\lzma\lzma.cpp">
+      <Filter>src\base\lzma</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\uefi\image\image.cpp">
+      <Filter>src\loader\uefi\image</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\uefi\volume\volume.cpp">
+      <Filter>src\loader\uefi\volume</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\uefi\tests\tests.cpp">
+      <Filter>src\loader\uefi\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\uboot\image\image.cpp">
+      <Filter>src\loader\uboot\image</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\devicetree\fdt\fdt.cpp">
+      <Filter>src\loader\devicetree\fdt</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\core\tests\tests.cpp">
       <Filter>src\loader\core\tests</Filter>
     </ClCompile>
@@ -6754,6 +6799,24 @@
     </ClInclude>
     <ClInclude Include="src\loader\dyld\tests\tests.h">
       <Filter>src\loader\dyld\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\lzma\lzma.h">
+      <Filter>src\base\lzma</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\uefi\image\image.h">
+      <Filter>src\loader\uefi\image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\uefi\volume\volume.h">
+      <Filter>src\loader\uefi\volume</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\uefi\tests\tests.h">
+      <Filter>src\loader\uefi\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\uboot\image\image.h">
+      <Filter>src\loader\uboot\image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\devicetree\fdt\fdt.h">
+      <Filter>src\loader\devicetree\fdt</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\core\tests\tests.h">
       <Filter>src\loader\core\tests</Filter>

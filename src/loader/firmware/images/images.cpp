@@ -4,16 +4,19 @@
 #include "loader/sega/genesis/genesis.h"
 #include "loader/espressif/image/image.h"
 #include "loader/crash/image/image.h"
+#include "loader/uefi/volume/volume.h"
+#include "loader/uboot/image/image.h"
+#include "loader/devicetree/fdt/fdt.h"
 
 bool loader::firmware_parse ( binary& file ) {
 
-	return hunk_parse ( file ) || prg_parse ( file ) || esp_parse ( file ) || genesis_parse ( file );
+	return hunk_parse ( file ) || prg_parse ( file ) || esp_parse ( file ) || genesis_parse ( file ) || uefi_te_parse ( file ) || uboot_parse ( file ) || fdt_parse ( file ) || uefi_volume_parse ( file );
 
 }
 
 bool loader::firmware_format ( format type ) {
 
-	return type == format::AMIGA_HUNK || type == format::ATARI_PRG || type == format::GENESIS || type == format::ESP_IMAGE;
+	return type == format::AMIGA_HUNK || type == format::ATARI_PRG || type == format::GENESIS || type == format::ESP_IMAGE || type == format::UEFI_TE || type == format::UEFI_VOLUME || type == format::UBOOT_IMAGE || type == format::DEVICE_TREE;
 
 }
 

@@ -11,6 +11,7 @@
 #include "loader/crash/pdb/pdb.h"
 #include "loader/crash/unwind/walk/walk.h"
 #include "loader/idb/header/header.h"
+#include "loader/firmware/images/images.h"
 #include "base/utf8/utf8.h"
 #include "platform/files/files.h"
 #include "platform/threads/threads.h"
@@ -1468,10 +1469,12 @@ bool ui::app::open_file ( const wchar_t* path ) {
 	if ( module_pdbs )
 		log ( log_kind::GOOD, base::writer ( ).add ( L"Module symbols: " ).add ( module_symbols.text ( ) ).text ( ) );
 
-	if ( ( file.arch == loader::machine::ARM && ( file.type == loader::format::ELF32 || file.type == loader::format::PE32 ) ) || ( ( file.arch == loader::machine::RISCV || file.arch == loader::machine::MIPS || file.arch == loader::machine::PPC ) && ( file.type == loader::format::ELF32 || file.type == loader::format::ELF64 ) ) )
+	bool firmware = loader::firmware_format ( file.type );
+
+	if ( ( file.arch == loader::machine::ARM && ( file.type == loader::format::ELF32 || file.type == loader::format::PE32 || firmware ) ) || ( ( file.arch == loader::machine::RISCV || file.arch == loader::machine::MIPS || file.arch == loader::machine::PPC ) && ( file.type == loader::format::ELF32 || file.type == loader::format::ELF64 || firmware ) ) )
 		log ( log_kind::INFO, base::writer ( ).add ( file.machine_name ( ) ).add ( L" code is disassembled and analyzed. The decompiler doesn't handle it yet." ).text ( ) );
 	else if ( file.arch == loader::machine::ARM || file.arch == loader::machine::RISCV || file.arch == loader::machine::MIPS || file.arch == loader::machine::PPC )
-		log ( log_kind::WARN, base::writer ( ).add ( L"This is a " ).add ( file.machine_name ( ) ).add ( L" image in a container Plumb doesn't analyze for it yet, so code is shown as bytes." ).text ( ) );
+		log ( log_kind::WARN, base::writer ( ).add ( L"Plumb doesn't analyze " ).add ( file.machine_name ( ) ).add ( L" code in this container yet, so it's shown as bytes." ).text ( ) );
 	else if ( file.arch == loader::machine::ARM64 )
 		log ( log_kind::INFO, L"ARM64 code is disassembled, analyzed and decompiled to C." );
 	else if ( file.arch == loader::machine::CIL || file.arch == loader::machine::JVM )
