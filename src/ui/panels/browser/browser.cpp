@@ -640,14 +640,50 @@ void ui::app::draw_browser_rows ( panel which, math::rect area ) {
 
 					file.string_text ( item, preview, 120 );
 
-					if ( file.address_of ( item.offset, address ) )
+					bool mapped = file.address_of ( item.offset, address );
+					int32_t first_ref = 0;
+					int32_t ref_count = 0;
+
+					if ( mapped )
 						where.hex ( address, wide ? 9 : 8 );
 					else
 						where.add ( L"@" ).hex ( item.offset );
 
+					if ( mapped && db && analysis_applied )
+						db->refs_to ( address, first_ref, ref_count );
+
 					c.text ( item.wide ? L"W" : L"A", render::font::TINY, math::vec2 ( row.x + 8.0f, cy ), item.wide ? ink ( tone::NAME ) : ink ( tone::INK_FAINT ) );
-					c.text ( preview, render::font::MONO_SMALL, math::vec2 ( row.x + 24.0f, cy ), ink ( tone::INK ), render::align::LEFT, row.w - 104.0f );
+					c.text ( preview, render::font::MONO_SMALL, math::vec2 ( row.x + 24.0f, cy ), ink ( tone::INK ), render::align::LEFT, row.w - ( ref_count ? 136.0f : 104.0f ) );
 					c.text ( where.text ( ), render::font::MONO_SMALL, math::vec2 ( row.right ( ) - 8.0f, cy ), ink ( tone::ADDRESS ), render::align::RIGHT );
+
+					if ( ref_count ) {
+
+						base::writer refs;
+						math::rect chip ( row.right ( ) - 112.0f, row.y + 2.0f, 30.0f, row.h - 4.0f );
+						uint64_t chip_id = make_id ( "string_refs", value );
+						widget& chip_state = state ( chip_id );
+
+						refs.number ( ref_count ).add ( L'\x00D7' );
+
+						if ( interact ( chip_id, chip, chip_state ) ) {
+
+							reference_target = address;
+							references_for = ~0ull;
+							browsing = panel::REFERENCES;
+							browser_open = true;
+
+						}
+
+						if ( chip_state.hover > 0.5f ) {
+
+							c.fill ( chip, metric::radius, ink ( tone::HOVER ) );
+							wanted_cursor = pointer::HAND;
+
+						}
+
+						c.text ( refs.text ( ), render::font::SMALL, math::vec2 ( chip.right ( ) - 4.0f, cy ), ink ( tone::ACCENT ), render::align::RIGHT );
+
+					}
 
 					break;
 
