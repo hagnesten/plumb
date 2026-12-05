@@ -1606,6 +1606,9 @@ void ui::app::function_name ( int32_t index, wchar_t* out, int32_t room ) const 
 	for ( int32_t i = 0; ordinal_only && i < 8; i++ )
 		ordinal_only = exported [ i ] == L"Ordinal_" [ i ];
 
+	if ( exported && item.start == file.entry && base::same_text ( exported, L"start" ) )
+		ordinal_only = true;
+
 	if ( exported && !ordinal_only ) {
 
 		if ( !demangled_name ( exported, out, room ) )
@@ -2078,6 +2081,14 @@ bool ui::app::symbol_name ( uint64_t address, bool code, wchar_t* out, int32_t r
 		if ( owner >= 0 ) {
 
 			function_name ( owner, out, room );
+
+			return true;
+
+		}
+
+		if ( const wchar_t* known = learned.empty ( ) ? nullptr : learned_name ( address ) ) {
+
+			base::copy_text ( known, out, room );
 
 			return true;
 

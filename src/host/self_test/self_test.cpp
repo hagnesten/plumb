@@ -59,6 +59,7 @@
 #include "ui/tools/editing/itemtests/itemtests.h"
 #include "ui/core/statustests/statustests.h"
 #include "wire/tests/tests.h"
+#include "analysis/drivers/tests/tests.h"
 #include "host/headless/capture.h"
 
 bool host::self_test_mode ( ) {
@@ -471,6 +472,13 @@ bool host::self_test_mode ( ) {
 	out.push ( '\n' );
 	report [ 0 ] = 0;
 	failed += wire::wire_self_test ( report.data ( ), report.count ( ) );
+
+	for ( int32_t i = 0; report [ i ]; i++ )
+		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+	out.push ( '\n' );
+	report [ 0 ] = 0;
+	failed += analysis::drivers_self_test ( report.data ( ), report.count ( ) );
 
 	for ( int32_t i = 0; report [ i ]; i++ )
 		out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );

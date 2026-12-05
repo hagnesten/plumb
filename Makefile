@@ -46,6 +46,10 @@ SOURCES = \
 	src/analysis/classes/itanium/itanium.cpp \
 	src/analysis/classes/vtables/vtables.cpp \
 	src/analysis/classes/tests/tests.cpp \
+	src/analysis/drivers/names/names.cpp \
+	src/analysis/drivers/report/report.cpp \
+	src/analysis/drivers/tests/tests.cpp \
+	src/ui/tools/analysis/driver/driver.cpp \
 	src/analysis/diff/tests/tests.cpp \
 	src/analysis/interrupts/interrupts.cpp \
 	src/analysis/real/pointers/pointers.cpp \

@@ -1243,6 +1243,21 @@
     <Filter Include="src\analysis\classes\vtables">
       <UniqueIdentifier>{E8A63D51-2C7F-4B94-A1D6-7F3B0E9C2485}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\analysis\drivers">
+      <UniqueIdentifier>{22E8869C-D026-47A1-B4B7-C510C8BE0793}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\drivers\names">
+      <UniqueIdentifier>{0144EE7A-1BD8-42E1-B06B-1FDFD051E7BD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\drivers\report">
+      <UniqueIdentifier>{1F44B62C-9C4C-4CDF-B97F-3C4B454D3E8E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\analysis\drivers\tests">
+      <UniqueIdentifier>{9D448773-4619-469B-8FC3-B35BB1B08BEB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\analysis\driver">
+      <UniqueIdentifier>{C7416DCE-D8CB-414F-99BB-22F769D412DF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\analysis\classes\tests">
       <UniqueIdentifier>{94C0B7E2-6F1D-4835-BA27-C5E8D3F14A60}</UniqueIdentifier>
     </Filter>
@@ -3594,6 +3609,18 @@
     <ClCompile Include="src\analysis\classes\vtables\vtables.cpp">
       <Filter>src\analysis\classes\vtables</Filter>
     </ClCompile>
+    <ClCompile Include="src\analysis\drivers\names\names.cpp">
+      <Filter>src\analysis\drivers\names</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\drivers\report\report.cpp">
+      <Filter>src\analysis\drivers\report</Filter>
+    </ClCompile>
+    <ClCompile Include="src\analysis\drivers\tests\tests.cpp">
+      <Filter>src\analysis\drivers\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\analysis\driver\driver.cpp">
+      <Filter>src\ui\tools\analysis\driver</Filter>
+    </ClCompile>
     <ClCompile Include="src\analysis\classes\tests\tests.cpp">
       <Filter>src\analysis\classes\tests</Filter>
     </ClCompile>
@@ -5767,6 +5794,18 @@
     </ClInclude>
     <ClInclude Include="src\analysis\classes\vtables\vtables.h">
       <Filter>src\analysis\classes\vtables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\drivers\names\names.h">
+      <Filter>src\analysis\drivers\names</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\drivers\report\report.h">
+      <Filter>src\analysis\drivers\report</Filter>
+    </ClInclude>
+    <ClInclude Include="src\analysis\drivers\tests\tests.h">
+      <Filter>src\analysis\drivers\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\analysis\driver\driver.h">
+      <Filter>src\ui\tools\analysis\driver</Filter>
     </ClInclude>
     <ClInclude Include="src\analysis\classes\tests\tests.h">
       <Filter>src\analysis\classes\tests</Filter>

@@ -35,6 +35,7 @@
 #include "ui/tools/editing/items/items.h"
 #include "inspect/rules/rules.h"
 #include "ui/core/status/status.h"
+#include "analysis/drivers/report/report.h"
 #include "wire/capture/model/model.h"
 #include "wire/capture/diff/diff.h"
 #include "wire/decode/tree/tree.h"
@@ -1022,6 +1023,8 @@ namespace ui {
 
 		void apply_library ( );
 
+		void apply_driver ( );
+
 		void read_library ( base::list < library_entry >& out ) const;
 
 		void library_file ( base::writer& out ) const;
@@ -1413,6 +1416,7 @@ namespace ui {
 		base::list < user_name > notes;
 		uint32_t annotation_revision = 1;
 		base::list < user_name > learned;
+		analysis::driver_report driver_info;
 		base::list < uint64_t > coverage;
 		base::list < uint64_t > coverage_blocks;
 		int32_t coverage_functions = 0;

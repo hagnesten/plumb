@@ -298,4 +298,14 @@ void ui::app::apply_library ( ) {
 	if ( from_user > 0 )
 		log ( log_kind::GOOD, base::writer ( ).add ( L"Named " ).grouped ( static_cast < uint64_t > ( from_user ) ).add ( from_user == 1 ? L" function" : L" functions" ).add ( L" from the name library." ).text ( ) );
 
+	apply_driver ( );
+
+	if ( driver_info.driver ) {
+
+		names_revision++;
+		code_cache.clear ( );
+		refresh_filter ( panel::FUNCTIONS );
+
+	}
+
 }
