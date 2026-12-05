@@ -560,6 +560,22 @@ bool ui::app::script_core ( script_context& call ) {
 
 	}
 
+	if ( call.is ( L"file_notes" ) ) {
+
+		if ( !call.takes ( 0, 0 ) )
+			return true;
+
+		script::value made = call.list ( );
+
+		for ( const base::text& item : file.notes )
+			call.push_text ( made, item.get ( ) );
+
+		call.give_list ( made );
+
+		return true;
+
+	}
+
 	if ( call.is ( L"sections" ) ) {
 
 		if ( !call.takes ( 0, 0 ) )
