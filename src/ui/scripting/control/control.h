@@ -14,7 +14,7 @@ namespace ui {
 
 	extern const script_setting script_settings [ ];
 
-	extern const wchar_t* view_words [ ];
+	extern const wchar_t* view_words [ static_cast < int32_t > ( view::COUNT ) ];
 
 	const wchar_t* state_word ( debugger::status value );
 

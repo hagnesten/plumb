@@ -369,13 +369,15 @@ int32_t wire::wire_self_test ( wchar_t* report, int32_t room ) {
 		left.packets [ 0 ].stack [ 0 ] = 0x140001234;
 		left.packets [ 0 ].depth = 1;
 		left.packets [ 0 ].writers.push ( 0x140005678 );
+		left.packets [ 0 ].places.emplace ( ).set ( L"game.exe+1234 net::send_login" );
+		left.packets [ 0 ].sources.emplace ( ).set ( L"net.cpp:40" );
 		left.packets [ 1 ].time = 1.25;
 
 		base::list < char > blob;
 		capture back;
 
 		serialize_capture ( left, blob );
-		verify ( parse_capture ( blob.data ( ), blob.count ( ), back ) && back.packets.count ( ) == 4 && back.packets [ 0 ].stack [ 0 ] == 0x140001234 && back.packets [ 0 ].writers.count ( ) == 1 && back.packets [ 1 ].time == 1.25 && back.packets [ 1 ].call == api::RECV && base::same_text ( back.name.get ( ), L"session one" ), L"capture save and load" );
+		verify ( parse_capture ( blob.data ( ), blob.count ( ), back ) && back.packets.count ( ) == 4 && back.packets [ 0 ].stack [ 0 ] == 0x140001234 && back.packets [ 0 ].writers.count ( ) == 1 && back.packets [ 0 ].places.count ( ) == 1 && base::same_text ( back.packets [ 0 ].places [ 0 ].get ( ), L"game.exe+1234 net::send_login" ) && base::same_text ( back.packets [ 0 ].sources [ 0 ].get ( ), L"net.cpp:40" ) && back.packets [ 1 ].time == 1.25 && back.packets [ 1 ].call == api::RECV && base::same_text ( back.name.get ( ), L"session one" ), L"capture save and load" );
 
 		blob.pop ( );
 		verify ( !parse_capture ( blob.data ( ), blob.count ( ), back ), L"truncated capture is refused" );

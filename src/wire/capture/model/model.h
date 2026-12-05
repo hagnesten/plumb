@@ -45,6 +45,8 @@ namespace wire {
 		int32_t depth = 0;
 		base::list < uint8_t > bytes;
 		base::list < uint64_t > writers;
+		base::list < base::text > places;
+		base::list < base::text > sources;
 
 	};
 

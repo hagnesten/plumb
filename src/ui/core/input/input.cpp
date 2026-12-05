@@ -604,6 +604,10 @@ void ui::app::handle_keys ( ) {
 					run ( command::VIEW_DIFF );
 					break;
 
+				case '0':
+					run ( command::VIEW_WIRE );
+					break;
+
 				case keys::OEM_5:
 					run ( command::SPLIT );
 					break;
@@ -674,6 +678,9 @@ void ui::app::handle_keys ( ) {
 			continue;
 
 		if ( showing == view::GAUGE && !key_control && !key_alt && gauge_key ( code ) )
+			continue;
+
+		if ( showing == view::WIRE && !key_control && !key_alt && wire_key ( code ) )
 			continue;
 
 		if ( showing == view::HEX && file.size && !key_control && !key_alt ) {

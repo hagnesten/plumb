@@ -249,6 +249,7 @@ SOURCES = \
 	src/debugger/ptrace/session/session.cpp \
 	src/debugger/ptrace/state/state.cpp \
 	src/debugger/ptrace/traps/traps.cpp \
+	src/debugger/ptrace/wire/wire.cpp \
 	src/debugger/remote/packets/packets.cpp \
 	src/debugger/remote/session/session.cpp \
 	src/debugger/target/slots/slots.cpp \
@@ -602,6 +603,8 @@ SOURCES = \
 	src/ui/core/session/session.cpp \
 	src/ui/core/settings/settings.cpp \
 	src/ui/core/status/status.cpp \
+	src/ui/views/wire/wire.cpp \
+	src/ui/tools/wire/actions/actions.cpp \
 	src/ui/listing/arm64/arm64.cpp \
 	src/ui/listing/listing/listing.cpp \
 	src/ui/listing/machine/machine.cpp \

@@ -114,7 +114,8 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Gauge: scan memory, freeze values and find pointer paths", L"Ctrl+6" },
 	{ L"Process: threads, modules, memory map, handles and environment", L"Ctrl+7" },
 	{ L"Debugger: registers, call stack, breakpoints, exceptions and run trace", L"Ctrl+8" },
-	{ L"Diff: compare a changed function side by side", L"Ctrl+9" }
+	{ L"Diff: compare a changed function side by side", L"Ctrl+9" },
+	{ L"Wire: capture, decode, compare and resend network packets", L"Ctrl+0" }
 };
 
 const wchar_t* ui::command_label ( command action ) {
@@ -237,6 +238,7 @@ bool ui::app::enabled ( command action ) const {
 		case command::VIEW_PROCESS:
 		case command::VIEW_DEBUGGER:
 		case command::VIEW_DIFF:
+		case command::VIEW_WIRE:
 		case command::EXPORT_IDC:
 		case command::EXPORT_GHIDRA:
 		case command::IMPORT_NAMES:
@@ -613,6 +615,10 @@ void ui::app::run ( command action ) {
 
 		case command::VIEW_DEBUGGER:
 			open_document ( view::DEBUGGER, focused_pane, now->cursor_address );
+			break;
+
+		case command::VIEW_WIRE:
+			show_view ( view::WIRE, now->cursor_address );
 			break;
 
 		case command::VIEW_DIFF:

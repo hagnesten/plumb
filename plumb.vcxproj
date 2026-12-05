@@ -295,6 +295,7 @@
     <ClCompile Include="src\debugger\ptrace\session\session.cpp" />
     <ClCompile Include="src\debugger\ptrace\state\state.cpp" />
     <ClCompile Include="src\debugger\ptrace\traps\traps.cpp" />
+    <ClCompile Include="src\debugger\ptrace\wire\wire.cpp" />
     <ClCompile Include="src\host\x11\launch\launch.cpp" />
     <ClCompile Include="src\host\x11\display\display.cpp" />
     <ClCompile Include="src\render\software\software.cpp" />
@@ -696,6 +697,8 @@
     <ClCompile Include="src\ui\core\session\session.cpp" />
     <ClCompile Include="src\ui\core\settings\settings.cpp" />
     <ClCompile Include="src\ui\core\status\status.cpp" />
+    <ClCompile Include="src\ui\views\wire\wire.cpp" />
+    <ClCompile Include="src\ui\tools\wire\actions\actions.cpp" />
     <ClCompile Include="src\ui\listing\arm64\arm64.cpp" />
     <ClCompile Include="src\ui\listing\listing\listing.cpp" />
     <ClCompile Include="src\ui\listing\machine\machine.cpp" />
@@ -826,6 +829,8 @@
     <ClInclude Include="src\ui\core\settings\settings.h" />
     <ClInclude Include="src\ui\core\session\session.h" />
     <ClInclude Include="src\ui\core\status\status.h" />
+    <ClInclude Include="src\ui\views\wire\wire.h" />
+    <ClInclude Include="src\ui\tools\wire\actions\actions.h" />
     <ClInclude Include="src\ui\core\input\input.h" />
     <ClInclude Include="src\ui\core\commands\commands.h" />
     <ClInclude Include="src\analysis\arm32\arm32.h" />
@@ -1068,6 +1073,7 @@
     <ClInclude Include="src\debugger\ptrace\session\session.h" />
     <ClInclude Include="src\debugger\ptrace\state\state.h" />
     <ClInclude Include="src\debugger\ptrace\traps\traps.h" />
+    <ClInclude Include="src\debugger\ptrace\wire\wire.h" />
     <ClInclude Include="src\host\x11\launch\launch.h" />
     <ClInclude Include="src\host\x11\display\display.h" />
     <ClInclude Include="src\render\software\software.h" />

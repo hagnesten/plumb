@@ -300,6 +300,10 @@ double ui::app::wake_after ( ) const {
 	consider ( view_shown ( view::GAUGE ) ? gauge_status.remaining ( now_time ) : -1.0 );
 	consider ( view_shown ( view::MEMORY ) ? fit_status.remaining ( now_time ) : -1.0 );
 	consider ( view_shown ( view::PROCESS ) ? proc_status.remaining ( now_time ) : -1.0 );
+	consider ( view_shown ( view::WIRE ) ? wire_status.remaining ( now_time ) : -1.0 );
+
+	if ( wire_on && view_shown ( view::WIRE ) )
+		consider ( 0.25 );
 
 	if ( best > 0.0 )
 		return best;
@@ -1029,6 +1033,7 @@ void ui::app::frame ( double seconds ) {
 
 	poll_debugger ( );
 	gauge_tick ( );
+	wire_tick ( );
 
 	select_state ( current_document ( ) );
 	handle_keys ( );

@@ -69,6 +69,15 @@ void wire::serialize_capture ( const capture& source, base::list < char >& out )
 		for ( uint64_t writer : item.writers )
 			put_u64 ( out, writer );
 
+		put_u32 ( out, static_cast < uint32_t > ( item.places.count ( ) ) );
+
+		for ( int32_t i = 0; i < item.places.count ( ); i++ ) {
+
+			put_text ( out, item.places [ static_cast < size_t > ( i ) ].get ( ) );
+			put_text ( out, i < item.sources.count ( ) ? item.sources [ static_cast < size_t > ( i ) ].get ( ) : L"" );
+
+		}
+
 	}
 
 }
@@ -177,6 +186,29 @@ bool wire::parse_capture ( const char* data, int32_t size, capture& out ) {
 		for ( uint32_t i = 0; i < writers; i++ )
 			item.writers.push ( u64 ( ) );
 
+		uint32_t places = u32 ( );
+
+		if ( !ok || places > wire::packet_stack )
+			return false;
+
+		for ( uint32_t i = 0; i < places * 2 && ok; i++ ) {
+
+			uint32_t length = u32 ( );
+
+			if ( !ok || length > 4096 || at + static_cast < int32_t > ( length ) * 2 > size )
+				return false;
+
+			base::list < wchar_t > chars;
+
+			for ( uint32_t k = 0; k < length; k++ )
+				chars.push ( static_cast < wchar_t > ( static_cast < uint8_t > ( data [ at + k * 2 ] ) | ( static_cast < uint8_t > ( data [ at + k * 2 + 1 ] ) << 8 ) ) );
+
+			chars.push ( 0 );
+			at += static_cast < int32_t > ( length ) * 2;
+			( i & 1 ? item.sources.emplace ( ) : item.places.emplace ( ) ).set ( chars.data ( ) );
+
+		}
+
 	}
 
 	return ok && at == size;
@@ -213,10 +245,18 @@ void wire::describe_packet ( const packet& item, base::list < char >& out ) {
 	for ( int32_t i = 0; i < item.depth; i++ ) {
 
 		line.clear ( );
-		line.add ( L"    at 0x" ).hex ( item.stack [ i ] ).add ( L"\n" );
+		line.add ( L"    at 0x" ).hex ( item.stack [ i ] );
+
+		if ( i < item.places.count ( ) && !item.places [ static_cast < size_t > ( i ) ].empty ( ) )
+			line.add ( L"  " ).add ( item.places [ static_cast < size_t > ( i ) ].get ( ) );
+
+		if ( i < item.sources.count ( ) && !item.sources [ static_cast < size_t > ( i ) ].empty ( ) )
+			line.add ( L"  " ).add ( item.sources [ static_cast < size_t > ( i ) ].get ( ) );
+
+		line.add ( L"\n" );
 
 		for ( const wchar_t* c = line.text ( ); *c; c++ )
-			out.push ( static_cast < char > ( *c ) );
+			out.push ( static_cast < char > ( *c < 128 ? *c : '?' ) );
 
 	}
 

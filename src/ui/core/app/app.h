@@ -35,6 +35,10 @@
 #include "ui/tools/editing/items/items.h"
 #include "inspect/rules/rules.h"
 #include "ui/core/status/status.h"
+#include "wire/capture/model/model.h"
+#include "wire/capture/diff/diff.h"
+#include "wire/decode/tree/tree.h"
+#include "wire/schema/model/model.h"
 #include "loader/pe_resources/pe_resources.h"
 #include "base/text/text.h"
 #include "base/writer/writer.h"
@@ -100,6 +104,7 @@ namespace ui {
 		PROCESS,
 		DEBUGGER,
 		DIFF,
+		WIRE,
 		COUNT,
 
 	};
@@ -282,6 +287,7 @@ namespace ui {
 		VIEW_PROCESS,
 		VIEW_DEBUGGER,
 		VIEW_DIFF,
+		VIEW_WIRE,
 		COUNT,
 
 	};
@@ -1560,6 +1566,35 @@ namespace ui {
 		scroller gauge_scroll;
 		scroller watch_scroll;
 		status_line gauge_status;
+		wire::capture wire_session;
+		wire::capture wire_other;
+		base::list < wire::packet_pair > wire_pairs;
+		base::list < uint8_t > wire_kinds;
+		base::list < int32_t > wire_shown;
+		int32_t wire_shown_packets = -1;
+		uint32_t wire_shown_filter = 0;
+		int32_t wire_shown_other = -1;
+		int32_t wire_pick = -1;
+		int32_t wire_node = -1;
+		int32_t wire_frame = -1;
+		bool wire_on = false;
+		bool wire_comparing = false;
+		wire::format wire_forced = wire::format::COUNT;
+		wire::proto_schema wire_schema;
+		bool wire_schema_scanned = false;
+		wire::decoded wire_tree;
+		int32_t wire_tree_packet = -1;
+		int32_t wire_tree_forced = -1;
+		base::list < uint8_t > wire_edit;
+		int32_t wire_edit_packet = -1;
+		int32_t wire_cursor = -1;
+		bool wire_low_nibble = false;
+		field wire_filter;
+		scroller wire_scroll;
+		scroller wire_tree_scroll;
+		scroller wire_hex_scroll;
+		scroller wire_stack_scroll;
+		status_line wire_status;
 		double gauge_freeze_at = 0.0;
 		double gauge_modules_at = -10.0;
 
@@ -1891,6 +1926,50 @@ namespace ui {
 		void gauge_tick ( );
 
 		bool gauge_key ( uint32_t code );
+
+		void draw_wire ( math::rect area );
+
+		void draw_wire_bar ( math::rect area );
+
+		void draw_wire_list ( math::rect area );
+
+		void draw_wire_tree ( math::rect area );
+
+		void draw_wire_hex ( math::rect area );
+
+		void draw_wire_stack ( math::rect area );
+
+		void wire_tick ( );
+
+		void wire_toggle ( );
+
+		void wire_clear ( );
+
+		void wire_add ( wire::packet& item );
+
+		void wire_path ( const wchar_t* suffix, base::writer& out );
+
+		void wire_save ( );
+
+		void wire_compare ( );
+
+		void wire_export ( bool json );
+
+		void wire_resend ( bool edited );
+
+		bool wire_key ( uint32_t code );
+
+		bool wire_matches ( int32_t index, const wchar_t* filter );
+
+		void wire_refilter ( );
+
+		void wire_decode_pick ( );
+
+		const wire::packet* wire_picked ( );
+
+		int32_t wire_pair_of ( int32_t index );
+
+		void wire_jump ( uint64_t address );
 
 		void begin_watch_edit ( int32_t row, int32_t column );
 

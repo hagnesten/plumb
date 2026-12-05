@@ -694,6 +694,9 @@
     <Filter Include="src\debugger\ptrace\state">
       <UniqueIdentifier>{5E1A7C92-0B3D-4F6E-8A2C-9D4B1E7F3A13}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\debugger\ptrace\wire">
+      <UniqueIdentifier>{648171E9-DFB9-4278-ACCE-9E37C8089C08}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\debugger\ptrace\traps">
       <UniqueIdentifier>{5E1A7C92-0B3D-4F6E-8A2C-9D4B1E7F3A14}</UniqueIdentifier>
     </Filter>
@@ -2260,6 +2263,15 @@
     <Filter Include="src\ui\core\session">
       <UniqueIdentifier>{62D01086-53CF-A226-70CB-22C4B53ACF83}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\tools\wire">
+      <UniqueIdentifier>{3D5AFECE-739A-4266-B696-1A56B4CBA757}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\wire\actions">
+      <UniqueIdentifier>{6FF9CBA2-9E19-4B10-9993-42F99D0B8634}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\wire">
+      <UniqueIdentifier>{265255E3-D94A-4814-B490-E1E9C79E4A36}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\core\status">
       <UniqueIdentifier>{4E7A2C19-8B3D-4F6E-A915-C2D7B08E3F51}</UniqueIdentifier>
     </Filter>
@@ -3140,6 +3152,9 @@
     </ClCompile>
     <ClCompile Include="src\debugger\ptrace\state\state.cpp">
       <Filter>src\debugger\ptrace\state</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\ptrace\wire\wire.cpp">
+      <Filter>src\debugger\ptrace\wire</Filter>
     </ClCompile>
     <ClCompile Include="src\debugger\ptrace\traps\traps.cpp">
       <Filter>src\debugger\ptrace\traps</Filter>
@@ -4422,6 +4437,12 @@
     <ClCompile Include="src\ui\core\session\session.cpp">
       <Filter>src\ui\core\session</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\views\wire\wire.cpp">
+      <Filter>src\ui\views\wire</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\wire\actions\actions.cpp">
+      <Filter>src\ui\tools\wire\actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\core\status\status.cpp">
       <Filter>src\ui\core\status</Filter>
     </ClCompile>
@@ -5251,6 +5272,9 @@
     </ClInclude>
     <ClInclude Include="src\debugger\ptrace\state\state.h">
       <Filter>src\debugger\ptrace\state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\ptrace\wire\wire.h">
+      <Filter>src\debugger\ptrace\wire</Filter>
     </ClInclude>
     <ClInclude Include="src\debugger\ptrace\traps\traps.h">
       <Filter>src\debugger\ptrace\traps</Filter>
@@ -6604,6 +6628,12 @@
     </ClInclude>
     <ClInclude Include="src\ui\core\session\session.h">
       <Filter>src\ui\core\session</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\wire\wire.h">
+      <Filter>src\ui\views\wire</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\wire\actions\actions.h">
+      <Filter>src\ui\tools\wire\actions</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\core\status\status.h">
       <Filter>src\ui\core\status</Filter>

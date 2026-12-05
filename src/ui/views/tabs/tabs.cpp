@@ -6,9 +6,9 @@
 #include "decompiler/managed/types/types.h"
 #include "loader/dos/segments/segments.h"
 
-const wchar_t* ui::view_titles [ static_cast < int32_t > ( view::COUNT ) ] = { L"Disassembly", L"Graph", L"C", L"Hex", L"Binary info", L"Calls", L"Fitting", L"Gauge", L"Process", L"Debugger", L"Diff" };
+const wchar_t* ui::view_titles [ static_cast < int32_t > ( view::COUNT ) ] = { L"Disassembly", L"Graph", L"C", L"Hex", L"Binary info", L"Calls", L"Fitting", L"Gauge", L"Process", L"Debugger", L"Diff", L"Wire" };
 
-const uint32_t ui::view_glyphs [ static_cast < int32_t > ( view::COUNT ) ] = { icons::CODE, icons::BRANCH, icons::FORM, icons::CHIP, icons::INFO, icons::LAYERS, icons::GRID, icons::GAUGE, icons::PROCESS, icons::BOLT, icons::TILES };
+const uint32_t ui::view_glyphs [ static_cast < int32_t > ( view::COUNT ) ] = { icons::CODE, icons::BRANCH, icons::FORM, icons::CHIP, icons::INFO, icons::LAYERS, icons::GRID, icons::GAUGE, icons::PROCESS, icons::BOLT, icons::TILES, icons::NETWORK };
 
 void ui::app::draw_zoomed ( math::rect body, float zoom, int32_t kind ) {
 
@@ -329,6 +329,10 @@ void ui::app::draw_document ( int32_t index ) {
 
 		case view::DIFF:
 			draw_diff ( item.body );
+			break;
+
+		case view::WIRE:
+			draw_wire ( item.body );
 			break;
 
 		default:
