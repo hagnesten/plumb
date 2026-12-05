@@ -30,6 +30,8 @@ namespace decompiler {
 
 	uint64_t ppc_rotate_mask ( uint32_t first, uint32_t last );
 
+	int32_t ppc_field_writer ( const ppc::instruction& ins, uint32_t field );
+
 	struct ppc_machine : machine {
 
 		bool wide = false;
@@ -40,6 +42,8 @@ namespace decompiler {
 		bool call_void = false;
 		bool call_float = false;
 		ppc_fields fields;
+		int32_t join_var = -1;
+		uint32_t join_bit = 32;
 		int32_t carry = -1;
 		uint32_t link_regs = 0;
 		base::list < int64_t > link_slots;

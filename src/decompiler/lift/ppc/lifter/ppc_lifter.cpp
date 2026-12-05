@@ -45,6 +45,8 @@ uint64_t decompiler::ppc_call_uses ( builder& b, const ppc::instruction& ins, ui
 	if ( !direct )
 		return written & arguments;
 
+	direct = ppc_global_entry ( *b.db, direct );
+
 	uint64_t slot = ppc_stub_slot ( *b.db, direct );
 	wchar_t name [ 200 ];
 	const wchar_t* declared = b.names->prototype ( slot ? slot : direct );
@@ -389,6 +391,81 @@ bool decompiler::builder::lift_ppc ( ) {
 	for ( const analysis::edge& link : graph.edges )
 		code [ static_cast < size_t > ( link.to ) ].preds++;
 
+	base::list < int32_t > joined;
+	base::list < uint32_t > joined_bit;
+
+	joined.fill ( static_cast < size_t > ( count ), -1 );
+	joined_bit.fill ( static_cast < size_t > ( count ), 32 );
+
+	auto field_ready = [ & ] ( auto& self, int32_t block, uint32_t field, int32_t depth ) -> bool {
+
+		const base::list < ppc::instruction >& list = listings [ static_cast < size_t > ( block ) ];
+
+		for ( int32_t i = list.count ( ) - 1; i >= 0; i-- ) {
+
+			int32_t writes = ppc_field_writer ( list [ static_cast < size_t > ( i ) ], field );
+
+			if ( writes )
+				return writes == 1;
+
+		}
+
+		if ( depth >= 4 || code [ static_cast < size_t > ( block ) ].preds != 1 )
+			return false;
+
+		for ( const analysis::edge& link : graph.edges ) {
+
+			if ( link.to == block )
+				return link.from != block && self ( self, link.from, field, depth + 1 );
+
+		}
+
+		return false;
+
+	};
+
+	for ( int32_t i = 1; i < count; i++ ) {
+
+		const base::list < ppc::instruction >& list = listings [ static_cast < size_t > ( i ) ];
+
+		if ( list.empty ( ) || code [ static_cast < size_t > ( i ) ].preds < 2 )
+			continue;
+
+		const ppc::instruction& last = list.back ( );
+		uint32_t bo = ( last.code >> 21 ) & 31;
+		uint32_t bi = ( last.code >> 16 ) & 31;
+
+		if ( ( last.code >> 26 ) != 16 || !( bo & 4 ) || ( bo & 16 ) )
+			continue;
+
+		bool neutral = true;
+
+		for ( int32_t k = 0; k + 1 < list.count ( ) && neutral; k++ )
+			neutral = ppc_field_writer ( list [ static_cast < size_t > ( k ) ], bi >> 2 ) == 0;
+
+		bool ready = neutral;
+
+		for ( const analysis::edge& link : graph.edges ) {
+
+			if ( ready && link.to == i )
+				ready = link.from != i && field_ready ( field_ready, link.from, bi >> 2, 0 );
+
+		}
+
+		if ( !ready )
+			continue;
+
+		variable& made = vars.emplace ( );
+
+		made.kind = var_kind::REGISTER;
+		made.size = 1;
+		made.flags = true;
+		made.offset = 100 + ( bi >> 2 );
+		joined [ static_cast < size_t > ( i ) ] = vars.count ( ) - 1;
+		joined_bit [ static_cast < size_t > ( i ) ] = bi;
+
+	}
+
 	write_at.clear ( );
 	write_regs.clear ( );
 
@@ -445,6 +522,8 @@ bool decompiler::builder::lift_ppc ( ) {
 		state->start_block ( );
 		state->delta = out_block.delta;
 		state->fields = fields_known [ static_cast < size_t > ( index ) ] ? entry_fields [ static_cast < size_t > ( index ) ] : ppc_fields ( );
+		state->join_var = joined [ static_cast < size_t > ( index ) ];
+		state->join_bit = joined_bit [ static_cast < size_t > ( index ) ];
 		out_block.first = statements.count ( );
 		out_block.reachable = true;
 
@@ -542,9 +621,10 @@ bool decompiler::builder::lift_ppc ( ) {
 
 			}
 
-			if ( out_block.taken < 0 || out_block.other < 0 ) {
+			if ( out_block.taken < 0 || out_block.other < 0 || out_block.taken == out_block.other ) {
 
 				out_block.end = term::FALL;
+				out_block.condition = -1;
 				out_block.taken = out_block.taken < 0 ? out_block.other : out_block.taken;
 
 			}
@@ -579,6 +659,22 @@ bool decompiler::builder::lift_ppc ( ) {
 
 			out_block.end = term::FALL;
 			out_block.taken = graph.edges [ static_cast < size_t > ( item.first_out ) ].to;
+
+		}
+
+		for ( int32_t e = 0; e < item.out_count; e++ ) {
+
+			int32_t to = graph.edges [ static_cast < size_t > ( item.first_out + e ) ].to;
+
+			if ( to != index && joined [ static_cast < size_t > ( to ) ] >= 0 ) {
+
+				int32_t saved = state->join_var;
+
+				state->join_var = -1;
+				state->emit ( stmt::ASSIGN, var_expr ( joined [ static_cast < size_t > ( to ) ], 1 ), state->field_test ( joined_bit [ static_cast < size_t > ( to ) ], true ), item.last );
+				state->join_var = saved;
+
+			}
 
 		}
 

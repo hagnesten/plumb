@@ -996,8 +996,16 @@ int32_t analysis::ppc_stub_import ( const engine& e, uint64_t start ) {
 
 	const database& db = *e.db;
 	uint64_t candidates [ 2 ] = { 0, 0 };
+	bool wide = db.xlen == 64;
+	uint32_t pointer_reg = wide ? 2 : 30;
+
+	if ( wide )
+		candidates [ 0 ] = db.gp;
 
 	for ( const loader::section& item : e.file->sections ) {
+
+		if ( wide )
+			break;
 
 		if ( base::same_text ( item.name, L".got" ) )
 			candidates [ 0 ] = item.address;
@@ -1015,8 +1023,8 @@ int32_t analysis::ppc_stub_import ( const engine& e, uint64_t start ) {
 		uint64_t at = start;
 
 		machine_entry ( db, regs, start, true );
-		machine_set ( regs, 30, pointer, true );
-		machine_point ( regs, 30, true );
+		machine_set ( regs, pointer_reg, pointer, true );
+		machine_point ( regs, pointer_reg, true );
 
 		for ( int32_t k = 0; k < 6; k++ ) {
 

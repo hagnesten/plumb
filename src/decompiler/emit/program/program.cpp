@@ -697,7 +697,10 @@ bool decompiler::emit ( builder& b ) {
 			int64_t code = item.offset;
 			const wchar_t* flag = code == 2 || code == 3 ? L" // cf" : ( code == 8 || code == 9 ? ( b.arm64 ? L" // nf" : L" // sf" ) : ( code == 0 || code == 1 ? ( b.arm64 ? L" // vf" : L" // of" ) : L" // zf" ) );
 
-			head.out.put ( flag, syntax::COMMENT );
+			if ( code >= 100 && code < 108 )
+				head.out.put ( base::writer ( ).add ( L" // cr" ).number ( code - 100 ).text ( ), syntax::COMMENT );
+			else
+				head.out.put ( flag, syntax::COMMENT );
 
 		} else if ( item.kind == var_kind::STACK ) {
 

@@ -1260,7 +1260,7 @@ int32_t decompiler::machine::read ( const x86::instruction& ins, int32_t index, 
 			int32_t made = b->constant ( item.value, item.size ? item.size : 4 );
 			uint64_t value = static_cast < uint64_t > ( item.value ) & ( b->long_mode ? ~0ull : 0xFFFFFFFFull );
 
-			if ( item.size >= 4 && b->file->section_at ( value ) > 0 )
+			if ( item.size >= 4 && value >= 0x1000 && b->file->section_at ( value ) > 0 )
 				b->exprs [ static_cast < size_t > ( made ) ].bits |= POINTER;
 
 			return made;

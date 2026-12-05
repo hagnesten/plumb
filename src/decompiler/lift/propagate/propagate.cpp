@@ -126,7 +126,7 @@ void decompiler::builder::propagate ( ) {
 
 		uint64_t value = static_cast < uint64_t > ( node.value ) & ( long_mode ? ~0ull : 0xFFFFFFFFull );
 
-		if ( value >= low && value < high && ( value == file->base || file->section_at ( value ) > 0 ) )
+		if ( value >= low && value < high && value >= 0x1000 && ( value == file->base || file->section_at ( value ) > 0 ) )
 			node.bits |= POINTER;
 
 	}

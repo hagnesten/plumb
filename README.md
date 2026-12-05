@@ -8,7 +8,7 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 
 | Area | Coverage |
 | --- | --- |
-| Decompilation to C | x86, x64, ARM64, 16-bit x86 |
+| Decompilation to C | x86, x64, ARM64, PowerPC 32/64, 16-bit x86, WebAssembly |
 | Decompilation to C# | .NET assemblies (Manifold) |
 | Decompilation to Java | `.class`, `.jar`, DEX |
 | Disassembly | x86/x64 including AVX-512, AMX and APX; ARM64; ARM/Thumb-2; RISC-V; MIPS; PowerPC; 8051; AVR; 6502/65C02/65816; Z80; SM83; MSP430; eBPF; 68k; SuperH; SPARC; Xtensa; LoongArch; s390x; ARCv2; Hexagon with HVX and duplex packets; TriCore 1.6.2; Nios II; PIC16; V850; M32R; CIL, JVM, Dalvik, WebAssembly, Python `.pyc` and Lua/LuaJIT bytecode |
@@ -57,7 +57,8 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 | --- | --- | --- | --- | --- | --- |
 | x86, x86-64, 16-bit x86 | native | yes | yes | Win64, System V, cdecl/stdcall/fastcall/thiscall | yes |
 | ARM64 | native | | yes | AAPCS64 | yes |
-| ARM32/Thumb-2, RISC-V, MIPS, PowerPC | native | | yes | system calls only | |
+| PowerPC 32/64 | native | | yes | SysV, ELFv1, ELFv2 | yes |
+| ARM32/Thumb-2, RISC-V, MIPS | native | | yes | system calls only | |
 | 8051, AVR, 6502/65C02/65816, Z80, SM83, MSP430, eBPF | table | yes | yes | yes | |
 | 68000/68020, SuperH, SPARC V8/V9, Xtensa, LoongArch, s390x | table | yes | yes | yes | |
 | ARCv2, Hexagon, TriCore, Nios II, PIC16, V850, M32R | table | yes | yes | yes | |
@@ -106,6 +107,7 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 - System calls named at their call sites: Linux on x86, ARM, ARM64, RISC-V, MIPS (o32, n32, n64) and PowerPC; BSD, Darwin and Mach; Windows NT from `ntdll` and `win32u` stubs.
 - Types found while decompiling a callee are carried to its callers.
 - ARM64 through the same pipeline: AAPCS64, exclusive-access atomics, about 125 NEON operations as ACLE intrinsics.
+- PowerPC 32- and 64-bit through the same pipeline: SysV, ELFv1 descriptors and ELFv2 local entry points, condition-register fields carried across blocks, PLT call stubs named after their imports.
 - Structured control flow (`if`/`else`, `while`, `do`/`while`, `switch`), with `goto` only where required.
 - Interactive renaming, retyping and prototype editing; structure creation from pointer usage.
 - **C#** for .NET: exception handling, loops, `switch`, `foreach`, `using`, `lock`, lambdas, `async`/`await`, iterators, properties, events and full types. All 25,315 methods of mscorlib decompile.

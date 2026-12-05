@@ -28,6 +28,47 @@ void decompiler::ppc_machine::start_block ( ) {
 	reset ( );
 	carry = -1;
 	link_regs = 0;
+	join_var = -1;
+	join_bit = 32;
+
+}
+
+int32_t decompiler::ppc_field_writer ( const ppc::instruction& ins, uint32_t field ) {
+
+	uint32_t code = ins.code;
+	uint32_t primary = code >> 26;
+	uint32_t xo = ( code >> 1 ) & 0x3FF;
+	uint32_t target = ( code >> 23 ) & 7;
+	bool linked = ( code & 1 ) != 0;
+
+	if ( ins.control == ppc::flow::CALL || ( ( primary == 18 || primary == 16 ) && linked ) || ( primary == 19 && ( xo == 16 || xo == 528 || xo == 560 ) && linked ) )
+		return field == 2 || field == 3 || field == 4 ? 0 : 2;
+
+	if ( primary == 10 || primary == 11 )
+		return target == field ? 1 : 0;
+
+	if ( primary == 31 && ( xo == 0 || xo == 32 || xo == 192 || xo == 224 || xo == 128 ) )
+		return target == field ? 1 : 0;
+
+	if ( primary == 63 && ( xo == 0 || xo == 32 || xo == 64 || xo == 128 || xo == 160 ) )
+		return target == field ? 1 : 0;
+
+	if ( primary == 19 && xo != 16 && xo != 528 && xo != 560 && xo != 150 && xo != 18 && xo != 50 && xo != 82 && xo != 274 )
+		return ( ( code >> 23 ) & 7 ) == field ? 2 : 0;
+
+	if ( primary == 31 && ( xo == 144 || xo == 512 || xo == 576 ) )
+		return 2;
+
+	if ( primary == 4 )
+		return field == 6 ? 2 : 0;
+
+	if ( field == 0 && ( primary == 28 || primary == 29 || ( ( primary == 31 || primary == 30 || primary == 21 || primary == 20 || primary == 23 ) && ( code & 1 ) ) ) )
+		return 1;
+
+	if ( field == 1 && ( primary == 63 || primary == 59 ) && ( code & 1 ) )
+		return 2;
+
+	return 0;
 
 }
 
@@ -479,6 +520,14 @@ int32_t decompiler::ppc_machine::field_test ( uint32_t bit, bool sense ) {
 	uint8_t size = fields.size [ field ];
 	int32_t made = -1;
 
+	if ( ( !kind || a < 0 ) && join_var >= 0 && bit == join_bit ) {
+
+		made = k.var_expr ( join_var, 1 );
+
+		return sense ? made : k.make ( op::LNOT, 1, made, -1 );
+
+	}
+
 	if ( !kind || a < 0 )
 		made = k.make ( op::INTRINSIC, 1, -1, -1, I_FLAGS );
 	else if ( kind == 4 ) {
@@ -598,6 +647,8 @@ int32_t decompiler::ppc_machine::call ( const ppc::instruction& ins, uint64_t ta
 		}
 
 	}
+
+	direct = ppc_global_entry ( *k.db, direct );
 
 	if ( direct && k.db->function_starting ( direct ) >= 0 ) {
 

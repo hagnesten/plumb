@@ -1563,7 +1563,7 @@ int32_t analysis::machine_thunk ( const engine& e, uint64_t start ) {
 	machine_regs regs;
 	uint64_t at = start;
 
-	if ( db.cpu == isa::PPC && db.xlen == 32 ) {
+	if ( db.cpu == isa::PPC && ( db.xlen == 32 || db.gp ) ) {
 
 		int32_t found = ppc_stub_import ( e, start );
 

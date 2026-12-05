@@ -24,6 +24,8 @@ namespace decompiler {
 
 	bool ppc_decode_at ( const analysis::database& db, uint64_t address, ppc::instruction& out );
 
+	uint64_t ppc_global_entry ( const analysis::database& db, uint64_t address );
+
 	uint64_t ppc_entry_live ( const analysis::database& db, uint64_t function );
 
 	int32_t ppc_result ( const analysis::database& db, uint64_t function );

@@ -87,6 +87,17 @@ bool decompiler::ppc_decode_at ( const analysis::database& db, uint64_t address,
 
 }
 
+uint64_t decompiler::ppc_global_entry ( const analysis::database& db, uint64_t address ) {
+
+	ppc::instruction setup;
+
+	if ( !address || db.xlen != 64 || db.function_starting ( address ) >= 0 || db.function_starting ( address - 8 ) < 0 )
+		return address;
+
+	return ppc_decode_at ( db, address - 8, setup ) && ( setup.code >> 16 ) == 0x3C4C ? address - 8 : address;
+
+}
+
 uint64_t decompiler::ppc_entry_live ( const analysis::database& db, uint64_t function ) {
 
 	analysis::function_graph graph;
@@ -96,16 +107,28 @@ uint64_t decompiler::ppc_entry_live ( const analysis::database& db, uint64_t fun
 	if ( !analysis::build_graph ( db, function, graph ) || graph.blocks.empty ( ) )
 		return ~0ull;
 
-	uint64_t live = 0;
-	uint64_t defined = 0;
+	int32_t count = graph.blocks.count ( );
+	base::list < uint64_t > uses;
+	base::list < uint64_t > defs;
+	base::list < uint64_t > live_in;
 	int32_t steps = 0;
+	int32_t entry = -1;
 
-	for ( const analysis::block& item : graph.blocks ) {
+	uses.fill ( static_cast < size_t > ( count ), 0 );
+	defs.fill ( static_cast < size_t > ( count ), 0 );
+	live_in.fill ( static_cast < size_t > ( count ), 0 );
 
+	for ( int32_t b = 0; b < count; b++ ) {
+
+		const analysis::block& item = graph.blocks [ static_cast < size_t > ( b ) ];
 		uint64_t at = item.start;
-		uint64_t local = defined;
+		uint64_t& used = uses [ static_cast < size_t > ( b ) ];
+		uint64_t& made = defs [ static_cast < size_t > ( b ) ];
 
-		while ( at < item.end && steps < 4000 ) {
+		if ( item.start == function )
+			entry = b;
+
+		while ( at < item.end && steps < 20000 ) {
 
 			ppc::instruction ins;
 
@@ -117,22 +140,51 @@ uint64_t decompiler::ppc_entry_live ( const analysis::database& db, uint64_t fun
 
 			ppc_effects ( ins, wide, use, def );
 
-			if ( ppc_is_call ( ins ) )
-				break;
+			if ( ppc_is_call ( ins ) ) {
 
-			live |= use & ~local & arguments;
-			local |= def;
+				use &= ~arguments;
+				def |= arguments;
+
+			}
+
+			used |= use & ~made;
+			made |= def;
 			at += ins.length;
 			steps++;
 
 		}
 
-		if ( item.start == function )
-			defined = local;
+	}
+
+	if ( entry < 0 )
+		return ~0ull;
+
+	for ( bool changed = true; changed; ) {
+
+		changed = false;
+
+		for ( int32_t b = count - 1; b >= 0; b-- ) {
+
+			const analysis::block& item = graph.blocks [ static_cast < size_t > ( b ) ];
+			uint64_t out = 0;
+
+			for ( int32_t e = 0; e < item.out_count; e++ )
+				out |= live_in [ static_cast < size_t > ( graph.edges [ static_cast < size_t > ( item.first_out + e ) ].to ) ];
+
+			uint64_t in = uses [ static_cast < size_t > ( b ) ] | ( out & ~defs [ static_cast < size_t > ( b ) ] );
+
+			if ( in != live_in [ static_cast < size_t > ( b ) ] ) {
+
+				live_in [ static_cast < size_t > ( b ) ] = in;
+				changed = true;
+
+			}
+
+		}
 
 	}
 
-	return live;
+	return live_in [ static_cast < size_t > ( entry ) ] & arguments;
 
 }
 
