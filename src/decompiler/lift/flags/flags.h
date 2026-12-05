@@ -152,6 +152,7 @@ namespace decompiler {
 	extern bool stack_param_copies;
 	extern bool ghost_sinks;
 	extern bool copy_fixed;
+	extern bool returned_param_copies;
 	extern bool copy_into;
 	extern bool calls_forward;
 	extern bool swap_copies;

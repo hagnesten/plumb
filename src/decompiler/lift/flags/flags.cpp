@@ -138,6 +138,7 @@ bool decompiler::ghost_forwards = false;
 bool decompiler::stack_param_copies = true;
 bool decompiler::ghost_sinks = false;
 bool decompiler::copy_fixed = true;
+bool decompiler::returned_param_copies = true;
 bool decompiler::copy_into = true;
 bool decompiler::calls_forward = true;
 bool decompiler::swap_copies = true;
