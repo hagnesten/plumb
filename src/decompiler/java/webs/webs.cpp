@@ -1,6 +1,7 @@
 #include "decompiler/java/webs/webs.h"
 #include "decompiler/java/types/types.h"
 #include "decompiler/java/flow/flow.h"
+#include "base/strings/strings.h"
 
 int32_t decompiler::java::find_root ( method_state& state, int32_t def ) {
 
@@ -819,6 +820,69 @@ void decompiler::java::name_variables ( method_state& state ) {
 			taken.push ( item.name );
 
 		}
+
+	}
+
+}
+
+bool decompiler::java::name_visible ( const method_state& state, const wchar_t* text, int32_t skip ) {
+
+	for ( int32_t i = 0; i < state.variables.count ( ); i++ ) {
+
+		const variable_info& item = state.variables [ static_cast < size_t > ( i ) ];
+
+		if ( i != skip && item.name >= 0 && base::same_text ( text_at ( state, item.name ), text ) )
+			return true;
+
+	}
+
+	return state.outer && name_visible ( *state.outer, text, -1 );
+
+}
+
+void decompiler::java::separate_lambda_names ( method_state& state ) {
+
+	for ( method_state* child : state.children ) {
+
+		for ( int32_t i = 0; i < child->variables.count ( ); i++ ) {
+
+			variable_info& item = child->variables [ static_cast < size_t > ( i ) ];
+
+			if ( item.self || item.name < 0 || ( item.parameter && item.param_index < child->captured ) )
+				continue;
+
+			if ( !name_visible ( state, text_at ( *child, item.name ), -1 ) )
+				continue;
+
+			const wchar_t* old = text_at ( *child, item.name );
+			int32_t keep = 0;
+			base::writer stem;
+			base::writer shown;
+
+			while ( old [ keep ] )
+				keep++;
+
+			while ( keep > 1 && old [ keep - 1 ] >= L'0' && old [ keep - 1 ] <= L'9' )
+				keep--;
+
+			for ( int32_t c = 0; c < keep; c++ )
+				stem.add ( old [ c ] );
+
+			for ( int32_t k = 2; k < 10000; k++ ) {
+
+				shown.clear ( );
+				shown.add ( stem.text ( ) ).number ( k );
+
+				if ( !name_visible ( *child, shown.text ( ), i ) )
+					break;
+
+			}
+
+			item.name = add_text ( *child, shown.text ( ) );
+
+		}
+
+		separate_lambda_names ( *child );
 
 	}
 

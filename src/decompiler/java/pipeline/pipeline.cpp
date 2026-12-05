@@ -32,6 +32,9 @@ bool decompiler::java::run_method ( method_state& state ) {
 
 	refine ( state );
 
+	if ( !state.nesting )
+		separate_lambda_names ( state );
+
 	return !state.failed;
 
 }
