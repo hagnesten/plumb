@@ -38,6 +38,8 @@ namespace isa {
 
 	bool reads_only ( const char* name );
 
+	bool saves_registers ( const char* name );
+
 	void note_operand ( const calling_convention& cc, const char* text, bool write, argument_scan& scan );
 
 	void scan_algebraic ( const calling_convention& cc, const instruction& ins, argument_scan& scan );

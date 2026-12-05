@@ -296,7 +296,7 @@ void ui::format_machine ( const analysis::machine_ins& ins, token_line& line, co
 
 		}
 
-		if ( algebraic && ins.direct && ins.target && put_inline_target ( ins, text, size, word, line, owner ) )
+		if ( ( algebraic || ( ins.cpu == analysis::isa::DESCRIBED && ins.control != x86::flow::NONE ) ) && ins.direct && ins.target && put_inline_target ( ins, text, size, word, line, owner ) )
 			continue;
 
 		machine_tokens ( text, size, word, line );

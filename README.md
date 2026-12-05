@@ -34,6 +34,8 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 
 ![16-bit boot sector with named BIOS calls](docs/media/dos.png)
 
+![Hexagon listing with inline call targets, inferred arguments and a named system call](docs/media/hexagon.png)
+
 ## Disassembly
 
 - Table-driven x86/x86-64 decoder for legacy, VEX and EVEX encodings, including AVX-512 (FP16, BF16, VNNI, VBMI, IFMA), AMX, AVX-VNNI, AVX-IFMA, SHA/SHA512, SM3/SM4, GFNI, VAES, Key Locker, CET, TSX, SGX, VMX, SVM, SEV-SNP, TDX, FRED, 3DNow!, FMA4 and SSE4a. Real-mode code with segment overrides and far pointers.

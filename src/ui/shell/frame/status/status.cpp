@@ -58,7 +58,7 @@ void ui::app::draw_status ( ) {
 			}
 
 		} else
-			state_text.add ( L"No x86 code to analyze" );
+			state_text.add ( L"No code to analyze" );
 
 		c.fill ( math::rect ( x - 8.0f, area.y + 6.0f, 1.0f, area.h - 12.0f ), 0.0f, ink ( tone::LINE ) );
 		x += c.text ( state_text.text ( ), render::font::SMALL, math::vec2 ( x, cy ), ink ( tone::INK_FAINT ), render::align::LEFT, w * 0.5f ) + 16.0f;

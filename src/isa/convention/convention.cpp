@@ -53,6 +53,21 @@ bool isa::reads_only ( const char* name ) {
 
 }
 
+bool isa::saves_registers ( const char* name ) {
+
+	static const char* const saves [ ] = { "stm", "save", "movem", "pushm", "enter" };
+
+	for ( const char* save : saves ) {
+
+		if ( starts ( name, save ) )
+			return true;
+
+	}
+
+	return false;
+
+}
+
 void isa::note_operand ( const calling_convention& cc, const char* text, bool write, argument_scan& scan ) {
 
 	bool memory = false;
@@ -141,6 +156,9 @@ void isa::scan_instruction ( const calling_convention& cc, const instruction& in
 		return;
 
 	}
+
+	if ( saves_registers ( ins.name ) )
+		return;
 
 	int32_t count = operand_count ( ins );
 	bool control = ins.control != flow::NONE;

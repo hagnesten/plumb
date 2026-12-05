@@ -713,7 +713,7 @@ void ui::app::analysis_finished ( ) {
 	base::writer line;
 
 	if ( db->maps.empty ( ) )
-		line.add ( L"No x86 code to analyze in this image." );
+		line.add ( L"No code to analyze in this image." );
 	else
 		line.add ( L"Analyzed " ).grouped ( db->decoded ).add ( L" instructions into " ).grouped ( static_cast < uint64_t > ( db->functions.count ( ) ) ).add ( L" functions in " ).fixed ( db->seconds * 1000.0, 1 ).add ( L" ms on " ).number ( db->threads ).add ( db->threads == 1 ? L" thread" : L" threads" );
 
