@@ -424,6 +424,13 @@ SOURCES = \
 	src/decompiler/lift/mips/machine/mips_machine.cpp \
 	src/decompiler/lift/mips/lifter/mips_lifter.cpp \
 	src/decompiler/lift/mips/tests/mips_tests.cpp \
+	src/decompiler/lift/described/rules/described_rules.cpp \
+	src/decompiler/lift/described/operands/described_operands.cpp \
+	src/decompiler/lift/described/effects/described_effects.cpp \
+	src/decompiler/lift/described/callees/described_callees.cpp \
+	src/decompiler/lift/described/machine/described_machine.cpp \
+	src/decompiler/lift/described/lifter/described_lifter.cpp \
+	src/decompiler/lift/described/tests/described_tests.cpp \
 	src/decompiler/lift/arm32/effects/arm32_effects.cpp \
 	src/decompiler/lift/arm32/callees/arm32_callees.cpp \
 	src/decompiler/lift/arm32/machine/arm32_machine.cpp \

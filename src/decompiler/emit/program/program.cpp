@@ -648,6 +648,12 @@ bool decompiler::emit ( builder& b ) {
 
 				note.add ( which == 0 ? L"es" : ( which == 1 ? L"cs" : ( which == 2 ? L"ss" : ( which == 3 ? L"ds" : ( which == 4 ? L"fs" : L"gs" ) ) ) ) );
 
+			} else if ( b.described ) {
+
+				if ( item.family >= 0 && item.family < b.described_name_count && b.described_names )
+					for ( const char* p = b.described_names [ item.family ]; *p; p++ )
+						note.add ( static_cast < wchar_t > ( *p ) );
+
 			} else if ( b.mips ) {
 
 				static const wchar_t* const integer_names [ 32 ] = { L"zero", L"at", L"v0", L"v1", L"a0", L"a1", L"a2", L"a3", L"t0", L"t1", L"t2", L"t3", L"t4", L"t5", L"t6", L"t7", L"s0", L"s1", L"s2", L"s3", L"s4", L"s5", L"s6", L"s7", L"t8", L"t9", L"k0", L"k1", L"gp", L"sp", L"fp", L"ra" };
@@ -757,7 +763,17 @@ bool decompiler::emit ( builder& b ) {
 				note.add ( L" // [bp" ).add ( item.offset + 2 < 0 ? L"-" : L"+" ).hex ( static_cast < uint64_t > ( item.offset + 2 < 0 ? -( item.offset + 2 ) : item.offset + 2 ) ).add ( L"h]" );
 			else if ( b.ppc )
 				note.add ( L" // [r1+" ).hex ( static_cast < uint64_t > ( from_rsp < 0 ? 0 : from_rsp ) ).add ( L"h]" );
-			else if ( b.arm32 || b.riscv || b.mips )
+			else if ( b.described ) {
+
+				note.add ( L" // [" );
+
+				if ( b.described_names && b.described_stack >= 0 && b.described_stack < b.described_name_count )
+					for ( const char* p = b.described_names [ b.described_stack ]; *p; p++ )
+						note.add ( static_cast < wchar_t > ( *p ) );
+
+				note.add ( item.offset < 0 ? L"-" : L"+" ).hex ( static_cast < uint64_t > ( item.offset < 0 ? -item.offset : item.offset ) ).add ( L"h]" );
+
+			} else if ( b.arm32 || b.riscv || b.mips )
 				note.add ( L" // [sp+" ).hex ( static_cast < uint64_t > ( from_rsp < 0 ? 0 : from_rsp ) ).add ( L"h]" );
 			else if ( b.arm64 ) {
 

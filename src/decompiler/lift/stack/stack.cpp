@@ -391,6 +391,18 @@ int32_t decompiler::builder::stack_var ( int64_t offset, uint8_t size ) {
 
 	}
 
+	if ( described ) {
+
+		variable& item = vars.emplace ( );
+
+		item.kind = var_kind::STACK;
+		item.offset = offset;
+		item.size = size;
+
+		return vars.count ( ) - 1;
+
+	}
+
 	if ( riscv ) {
 
 		variable& item = vars.emplace ( );

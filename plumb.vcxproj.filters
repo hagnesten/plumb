@@ -1756,6 +1756,30 @@
     <Filter Include="src\decompiler\lift\mips\tests">
       <UniqueIdentifier>{534ECDFC-58FF-4579-BF87-4A842892789B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\decompiler\lift\described">
+      <UniqueIdentifier>{3377FD47-F180-451C-B146-8319D3A65272}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\described\rules">
+      <UniqueIdentifier>{07C0B0A4-F31E-4472-A1E1-D76DC22D8D49}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\described\operands">
+      <UniqueIdentifier>{B2B7195D-3510-4004-A970-98327BA449D3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\described\effects">
+      <UniqueIdentifier>{8B97AD97-CA5E-47F9-BE8D-B136375945D4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\described\callees">
+      <UniqueIdentifier>{49566F99-A779-4EBF-B71D-22340E2A9874}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\described\machine">
+      <UniqueIdentifier>{796AC60A-D8ED-4CCF-9A15-20280FEE1393}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\described\lifter">
+      <UniqueIdentifier>{42D4ED07-4038-4E78-AA91-9931A2224C84}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\described\tests">
+      <UniqueIdentifier>{E507A5F9-2A5B-41D7-8CC7-E6D3383838E6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler\lift\ppc\lifter">
       <UniqueIdentifier>{18BB2155-B51E-442B-852C-7366808BB8EA}</UniqueIdentifier>
     </Filter>
@@ -4425,6 +4449,27 @@
     <ClCompile Include="src\decompiler\lift\mips\tests\mips_tests.cpp">
       <Filter>src\decompiler\lift\mips\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\decompiler\lift\described\rules\described_rules.cpp">
+      <Filter>src\decompiler\lift\described\rules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\described\operands\described_operands.cpp">
+      <Filter>src\decompiler\lift\described\operands</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\described\effects\described_effects.cpp">
+      <Filter>src\decompiler\lift\described\effects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\described\callees\described_callees.cpp">
+      <Filter>src\decompiler\lift\described\callees</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\described\machine\described_machine.cpp">
+      <Filter>src\decompiler\lift\described\machine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\described\lifter\described_lifter.cpp">
+      <Filter>src\decompiler\lift\described\lifter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\described\tests\described_tests.cpp">
+      <Filter>src\decompiler\lift\described\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\lift\arm32\effects\arm32_effects.cpp">
       <Filter>src\decompiler\lift\arm32\effects</Filter>
     </ClCompile>
@@ -6892,6 +6937,27 @@
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\mips\tests\mips_tests.h">
       <Filter>src\decompiler\lift\mips\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\described\rules\described_rules.h">
+      <Filter>src\decompiler\lift\described\rules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\described\operands\described_operands.h">
+      <Filter>src\decompiler\lift\described\operands</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\described\effects\described_effects.h">
+      <Filter>src\decompiler\lift\described\effects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\described\callees\described_callees.h">
+      <Filter>src\decompiler\lift\described\callees</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\described\machine\described_machine.h">
+      <Filter>src\decompiler\lift\described\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\described\lifter\described_lifter.h">
+      <Filter>src\decompiler\lift\described\lifter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\described\tests\described_tests.h">
+      <Filter>src\decompiler\lift\described\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\arm32\effects\arm32_effects.h">
       <Filter>src\decompiler\lift\arm32\effects</Filter>

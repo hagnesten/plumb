@@ -1,0 +1,152 @@
+#include "decompiler/lift/described/operands/described_operands.h"
+#include "isa/words/words.h"
+
+bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t length, doperand& out ) {
+
+	while ( length > 0 && *text == ' ' ) {
+
+		text++;
+		length--;
+
+	}
+
+	while ( length > 0 && text [ length - 1 ] == ' ' )
+		length--;
+
+	out = doperand ( );
+
+	if ( length <= 0 )
+		return false;
+
+	if ( text [ 0 ] == '[' && text [ length - 1 ] == ']' ) {
+
+		int32_t k = 1;
+
+		while ( k < length - 1 && text [ k ] != '+' && text [ k ] != '-' && text [ k ] != ']' )
+			k++;
+
+		int32_t reg = described_register ( cpu, text + 1, k - 1 );
+
+		if ( reg < 0 )
+			return false;
+
+		out.kind = dkind::MEM;
+		out.reg = reg;
+
+		if ( k < length - 1 ) {
+
+			bool negative = text [ k ] == '-';
+			char number [ 32 ];
+			int32_t n = 0;
+
+			for ( int32_t i = k + 1; i < length - 1 && n < 31; i++ )
+				number [ n++ ] = text [ i ];
+
+			number [ n ] = 0;
+
+			const char* at = number;
+			int64_t value = 0;
+
+			if ( !::isa::take_value ( at, value ) || *at )
+				return false;
+
+			out.value = negative ? -value : value;
+
+		}
+
+		return true;
+
+	}
+
+	int32_t reg = described_register ( cpu, text, length );
+
+	if ( reg >= 0 ) {
+
+		out.kind = dkind::REG;
+		out.reg = reg;
+
+		return true;
+
+	}
+
+	char number [ 32 ];
+	int32_t n = 0;
+
+	for ( int32_t i = 0; i < length && n < 31; i++ )
+		number [ n++ ] = text [ i ];
+
+	number [ n ] = 0;
+
+	const char* at = number;
+	int64_t value = 0;
+
+	if ( n < length || !::isa::take_value ( at, value ) || *at ) {
+
+		out.kind = dkind::OTHER;
+
+		return true;
+
+	}
+
+	out.kind = dkind::IMM;
+	out.value = value;
+
+	return true;
+
+}
+
+bool decompiler::described_parse ( const dcpu& cpu, const ::isa::instruction& ins, dins& out ) {
+
+	char text [ 160 ];
+	int32_t total = ::isa::instruction_text ( ins, text, 160 );
+	int32_t start = 0;
+
+	out = dins ( );
+	out.raw = ins;
+	out.address = ins.address;
+	out.length = ins.length;
+	out.control = ins.control;
+	out.direct = ins.direct;
+	out.target = ins.target;
+	out.rule = described_rule ( cpu, ins.name );
+
+	while ( ins.name [ start ] && start < total )
+		start++;
+
+	while ( start < total && text [ start ] == ' ' )
+		start++;
+
+	int32_t depth = 0;
+	int32_t piece = start;
+
+	for ( int32_t i = start; i <= total; i++ ) {
+
+		char c = i < total ? text [ i ] : ',';
+
+		if ( c == '[' || c == '(' )
+			depth++;
+		else if ( c == ']' || c == ')' )
+			depth--;
+
+		if ( c != ',' || depth > 0 )
+			continue;
+
+		if ( i > piece ) {
+
+			if ( out.count >= described_operand_room )
+				return false;
+
+			described_operand ( cpu, text + piece, i - piece, out.ops [ out.count ] );
+
+			if ( out.ops [ out.count ].kind != dkind::NONE )
+				out.count++;
+
+		}
+
+		piece = i + 1;
+
+	}
+
+	return true;
+
+}

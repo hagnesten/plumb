@@ -1,0 +1,132 @@
+#pragma once
+
+#include "base/types/types.h"
+
+namespace decompiler {
+
+	enum class dop : uint8_t {
+
+		OTHER,
+		MOVE,
+		LOAD,
+		STORE,
+		ADD,
+		SUB,
+		AND,
+		OR,
+		XOR,
+		SHL,
+		SHR,
+		SAR,
+		MUL,
+		DIV,
+		MOD,
+		NEG,
+		NOT,
+		SWAP,
+		BRANCH,
+		JUMP,
+		CALL,
+		RETURN,
+		NOP,
+		XADD,
+		XCHG,
+		CMPXCHG,
+		SET,
+
+	};
+
+	enum class dform : uint8_t {
+
+		NONE,
+		TWO,
+		THREE,
+		UNARY,
+		MEMORY_LOAD,
+		MEMORY_STORE,
+		COMPARE_BRANCH,
+		ZERO_BRANCH,
+		TARGET,
+
+	};
+
+	enum class dcond : uint8_t {
+
+		ALWAYS,
+		EQ,
+		NE,
+		LT,
+		LE,
+		GT,
+		GE,
+		TEST,
+
+	};
+
+	struct drule {
+
+		const char* name;
+		dop kind;
+		dform form;
+		uint8_t size;
+		dcond cond;
+		bool sign;
+		bool fetch;
+
+	};
+
+	struct dhelper {
+
+		int32_t number;
+		const wchar_t* name;
+		int8_t count;
+
+	};
+
+	struct dcpu {
+
+		const char* cpu;
+		const drule* rules;
+		int32_t count;
+		const char* const* registers;
+		int32_t register_count;
+		int8_t stack;
+		int8_t result;
+		int8_t first_argument;
+		int8_t arguments;
+		int8_t zero;
+		uint8_t width;
+		uint64_t saved;
+		uint64_t clobbered;
+		const dhelper* helpers;
+		int32_t helper_count;
+
+	};
+
+	constexpr int32_t described_helper_base = 70000;
+
+	constexpr int32_t described_helper_limit = 512;
+
+	extern const drule ebpf_rules [ ];
+
+	extern const int32_t ebpf_rule_count;
+
+	extern const dhelper ebpf_helpers [ ];
+
+	extern const int32_t ebpf_helper_count;
+
+	extern const dcpu described_cpus [ ];
+
+	extern const int32_t described_cpu_count;
+
+	const dcpu* described_rules_for ( const char* name );
+
+	const drule* described_rule ( const dcpu& cpu, const char* mnemonic );
+
+	int32_t described_register ( const dcpu& cpu, const char* text, int32_t length );
+
+	const dhelper* described_helper ( const dcpu& cpu, int64_t number, int32_t& id );
+
+	const wchar_t* described_helper_name ( int32_t id );
+
+}

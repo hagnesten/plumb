@@ -576,6 +576,13 @@
     <ClCompile Include="src\decompiler\lift\mips\machine\mips_machine.cpp" />
     <ClCompile Include="src\decompiler\lift\mips\lifter\mips_lifter.cpp" />
     <ClCompile Include="src\decompiler\lift\mips\tests\mips_tests.cpp" />
+    <ClCompile Include="src\decompiler\lift\described\rules\described_rules.cpp" />
+    <ClCompile Include="src\decompiler\lift\described\operands\described_operands.cpp" />
+    <ClCompile Include="src\decompiler\lift\described\effects\described_effects.cpp" />
+    <ClCompile Include="src\decompiler\lift\described\callees\described_callees.cpp" />
+    <ClCompile Include="src\decompiler\lift\described\machine\described_machine.cpp" />
+    <ClCompile Include="src\decompiler\lift\described\lifter\described_lifter.cpp" />
+    <ClCompile Include="src\decompiler\lift\described\tests\described_tests.cpp" />
     <ClCompile Include="src\decompiler\lift\arm32\effects\arm32_effects.cpp" />
     <ClCompile Include="src\decompiler\lift\arm32\callees\arm32_callees.cpp" />
     <ClCompile Include="src\decompiler\lift\arm32\machine\arm32_machine.cpp" />
@@ -1470,6 +1477,13 @@
     <ClInclude Include="src\decompiler\lift\mips\machine\mips_machine.h" />
     <ClInclude Include="src\decompiler\lift\mips\lifter\mips_lifter.h" />
     <ClInclude Include="src\decompiler\lift\mips\tests\mips_tests.h" />
+    <ClInclude Include="src\decompiler\lift\described\rules\described_rules.h" />
+    <ClInclude Include="src\decompiler\lift\described\operands\described_operands.h" />
+    <ClInclude Include="src\decompiler\lift\described\effects\described_effects.h" />
+    <ClInclude Include="src\decompiler\lift\described\callees\described_callees.h" />
+    <ClInclude Include="src\decompiler\lift\described\machine\described_machine.h" />
+    <ClInclude Include="src\decompiler\lift\described\lifter\described_lifter.h" />
+    <ClInclude Include="src\decompiler\lift\described\tests\described_tests.h" />
     <ClInclude Include="src\decompiler\lift\arm32\effects\arm32_effects.h" />
     <ClInclude Include="src\decompiler\lift\arm32\callees\arm32_callees.h" />
     <ClInclude Include="src\decompiler\lift\arm32\machine\arm32_machine.h" />

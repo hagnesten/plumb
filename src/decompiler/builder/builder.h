@@ -215,6 +215,13 @@ namespace decompiler {
 		bool riscv = false;
 		bool mips = false;
 		bool mips_wide = false;
+		bool described = false;
+		uint64_t described_general = 0;
+		uint64_t described_saved = 0;
+		uint64_t described_spoiled = 0;
+		const char* const* described_names = nullptr;
+		int32_t described_name_count = 0;
+		int32_t described_stack = -1;
 		uint64_t pinned [ 32 ] = { };
 		uint8_t ppc_abi = 0;
 		uint64_t function = 0;
@@ -418,6 +425,8 @@ namespace decompiler {
 		bool lift_riscv ( );
 
 		bool lift_mips ( );
+
+		bool lift_described ( );
 
 		bool sixteen = false;
 		bool far_function = false;

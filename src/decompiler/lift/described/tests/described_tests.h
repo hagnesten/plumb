@@ -1,0 +1,20 @@
+#pragma once
+
+#include "base/types/types.h"
+#include "decompiler/lift/arm32/tests/arm32_tests.h"
+
+namespace decompiler {
+
+	extern const uint8_t ebpf_sample_bytes [ ];
+
+	extern const uint64_t ebpf_sample_functions [ ];
+
+	extern const arm32_case ebpf_sample_cases [ ];
+
+	extern const arm32_sample described_samples [ ];
+
+	extern const int32_t described_sample_count;
+
+	int32_t described_self_test ( wchar_t* report, int32_t room );
+
+}

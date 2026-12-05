@@ -999,7 +999,33 @@ bool loader::binary::parse_elf ( ) {
 
 					}
 
-				} else if ( elf_machine == 183 && file_at + 4 <= size ) {
+				} else if ( elf_machine == 247 && file_at + 8 <= size ) {
+
+					int64_t imm = static_cast < int32_t > ( r.u32 ( file_at + 4 ) );
+					uint8_t opcode = bytes [ file_at ];
+
+					if ( relocation == 10 && opcode == 0x85 ) {
+
+						uint64_t target = value + static_cast < uint64_t > ( ( imm + 1 ) * 8 );
+
+						put32 ( file_at + 4, static_cast < uint64_t > ( static_cast < int64_t > ( target - place - 8 ) / 8 ) );
+						bytes [ file_at + 1 ] = static_cast < uint8_t > ( ( bytes [ file_at + 1 ] & 0x0F ) | 0x10 );
+
+					} else if ( relocation == 1 && opcode == 0x18 && file_at + 16 <= size ) {
+
+						uint64_t full = value + static_cast < uint64_t > ( with_addend ? addend : imm );
+
+						put32 ( file_at + 4, full );
+						put32 ( file_at + 12, full >> 32 );
+
+					} else if ( relocation == 2 )
+						put64 ( file_at, value + static_cast < uint64_t > ( with_addend ? addend : static_cast < int64_t > ( r.u64 ( file_at ) ) ) );
+					else if ( relocation == 3 )
+						put32 ( file_at, value + static_cast < uint64_t > ( with_addend ? addend : static_cast < int32_t > ( r.u32 ( file_at ) ) ) );
+
+				} else if ( elf_machine == 247 && relocation == 3 && file_at + 4 <= size )
+					put32 ( file_at, value + static_cast < uint64_t > ( with_addend ? addend : static_cast < int32_t > ( r.u32 ( file_at ) ) ) );
+				else if ( elf_machine == 183 && file_at + 4 <= size ) {
 
 					uint32_t word = r.u32 ( file_at );
 					uint64_t low = absolute & 0xFFF;
