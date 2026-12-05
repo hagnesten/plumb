@@ -8,7 +8,7 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 
 | Area | Coverage |
 | --- | --- |
-| Decompilation to C | x86, x64, ARM64, ARM32/Thumb-2, RISC-V 32/64, MIPS 32/64, PowerPC 32/64, 16-bit x86, WebAssembly, eBPF, LoongArch64, Nios II, Xtensa, MSP430, SuperH, SPARC V8 |
+| Decompilation to C | x86, x64, ARM64, ARM32/Thumb-2, RISC-V 32/64, MIPS 32/64, PowerPC 32/64, 16-bit x86, WebAssembly, eBPF, LoongArch64, Nios II, Xtensa, MSP430, SuperH, SPARC V8, 68k |
 | Decompilation to C# | .NET assemblies (Manifold) |
 | Decompilation to Java | `.class`, `.jar`, DEX |
 | Disassembly | x86/x64 including AVX-512, AMX and APX; ARM64; ARM/Thumb-2; RISC-V; MIPS; PowerPC; 8051; AVR; 6502/65C02/65816; Z80; SM83; MSP430; eBPF; 68k; SuperH; SPARC; Xtensa; LoongArch; s390x; ARCv2; Hexagon with HVX and duplex packets; TriCore 1.6.2; Nios II; PIC16; V850; M32R; CIL, JVM, Dalvik, WebAssembly, Python `.pyc` and Lua/LuaJIT bytecode |
@@ -61,9 +61,9 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 | ARM32/Thumb-2 | native | | yes | AAPCS, hard and soft float | yes |
 | RISC-V 32/64 | native | | yes | LP64D, ILP32D | yes |
 | MIPS 32/64 | native | | yes | o32, n32, n64 | yes |
-| eBPF, LoongArch64, Nios II, Xtensa, MSP430, SuperH, SPARC V8 | table | yes | yes | yes | yes |
+| eBPF, LoongArch64, Nios II, Xtensa, MSP430, SuperH, SPARC V8, 68k | table | yes | yes | yes | yes |
 | 8051, AVR, 6502/65C02/65816, Z80, SM83 | table | yes | yes | yes | |
-| 68000/68020, SPARC V9, s390x | table | yes | yes | yes | |
+| ColdFire, SPARC V9, s390x | table | yes | yes | yes | |
 | ARCv2, Hexagon, TriCore, PIC16, V850, M32R | table | yes | yes | yes | |
 | CIL, JVM, Dalvik | native | | | | C#, Java |
 | WebAssembly | native | | yes | | yes |
@@ -150,6 +150,10 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 - SPARC V8 through the same tables: register windows (`save` moves arguments to `%i0`-`%i5`, `restore` in the return delay slot writes the caller's result), delay slots and annulled branches, `%icc` from `cmp`, `tst` and the `cc` ALU forms, `sethi`/`or` constants.
 
 ![SPARC call through register windows decompiled to C](docs/media/sparc.png)
+
+- 68000-68040 through the same tables: stack-passed arguments (pushes before `bsr`/`jsr` become call arguments, `(4,sp)` and `(8,a6)` become parameters), `link`/`unlk` frames, `movem` and single-register saves, `lea`/`pea`, `(an)+` and `-(an)` addressing, and condition codes set by `move`, `tst`, `cmp` and arithmetic.
+
+![68k loop with a link frame decompiled to C](docs/media/m68k.png)
 - Structured control flow (`if`/`else`, `while`, `do`/`while`, `switch`), with `goto` only where required.
 - Interactive renaming, retyping and prototype editing; structure creation from pointer usage.
 - **C#** for .NET: exception handling, loops, `switch`, `foreach`, `using`, `lock`, lambdas, `async`/`await`, iterators, properties, events and full types. All 25,315 methods of mscorlib decompile.

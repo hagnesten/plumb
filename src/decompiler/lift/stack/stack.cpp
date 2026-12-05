@@ -394,10 +394,19 @@ int32_t decompiler::builder::stack_var ( int64_t offset, uint8_t size ) {
 	if ( described ) {
 
 		variable& item = vars.emplace ( );
+		int64_t unit = long_mode ? 8 : 4;
 
 		item.kind = var_kind::STACK;
 		item.offset = offset;
 		item.size = size;
+
+		if ( described_stack_arguments > 0 && offset >= described_stack_arguments && ( ( offset - described_stack_arguments ) % unit ) == 0 ) {
+
+			item.kind = var_kind::PARAMETER;
+			item.position = static_cast < int32_t > ( ( offset - described_stack_arguments ) / unit );
+			params = base::max ( params, item.position + 1 );
+
+		}
 
 		return vars.count ( ) - 1;
 

@@ -135,7 +135,36 @@ void decompiler::described_effects ( const dcpu& cpu, const dins& ins, uint64_t&
 			break;
 
 		case dform::PAIR:
+
 			use = reg_of ( 0 ) | reg_of ( 1 );
+
+			if ( rule->kind == dop::LINK )
+				def = reg_of ( 0 );
+
+			if ( rule->kind == dop::MOVEM && ins.count == 2 ) {
+
+				int32_t list = ins.ops [ 0 ].kind == dkind::LIST ? 0 : 1;
+				int32_t memory = 1 - list;
+				uint64_t mask = 0;
+
+				for ( int32_t r = 0; r < 64; r++ ) {
+
+					if ( ( static_cast < uint64_t > ( ins.ops [ list ].value ) >> r ) & 1 )
+						mask |= described_bit ( cpu, r );
+
+				}
+
+				if ( ins.ops [ list ].kind == dkind::LIST && ins.ops [ memory ].kind == dkind::MEM ) {
+
+					if ( list == 0 )
+						use |= mask;
+					else
+						def |= mask;
+
+				}
+
+			}
+
 			break;
 
 		case dform::UNARY:

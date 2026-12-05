@@ -192,9 +192,19 @@ bool decompiler::described_machine::memory_target ( const dins& ins ) {
 		return false;
 
 	value = narrowed ( value, size );
+
+	int32_t before = b->statements.count ( );
+
 	deposit ( where, size, value, ins.address );
 
-	if ( cpu->alu_flags && rule->kind != dop::MOVE ) {
+	if ( cpu->stack_arguments > 0 && ins.ops [ 0 ].pre && ins.ops [ 0 ].reg == cpu->stack && b->statements.count ( ) > before ) {
+
+		pushes.push ( value );
+		push_stmts.push ( b->statements.count ( ) - 1 );
+
+	}
+
+	if ( ( cpu->alu_flags && rule->kind != dop::MOVE ) || rule->flags ) {
 
 		test_left = value;
 		test_right = b->constant ( 0, size );
@@ -686,6 +696,30 @@ int32_t decompiler::described_machine::call ( const dins& ins ) {
 	int32_t first = k.args.count ( );
 	int32_t highest = -1;
 
+	if ( cpu->stack_arguments > 0 ) {
+
+		int32_t taken = 0;
+
+		for ( int32_t i = pushes.count ( ) - 1; i >= 0; i-- ) {
+
+			k.args.push ( pushes [ static_cast < size_t > ( i ) ] );
+			taken++;
+
+			if ( push_stmts [ static_cast < size_t > ( i ) ] >= 0 )
+				k.statements [ static_cast < size_t > ( push_stmts [ static_cast < size_t > ( i ) ] ) ].kind = stmt::NOP;
+
+		}
+
+		pushes.clear ( );
+		push_stmts.clear ( );
+		k.exprs [ static_cast < size_t > ( made ) ].first_arg = first;
+		k.exprs [ static_cast < size_t > ( made ) ].arg_count = taken;
+		k.deepen ( made );
+
+		return made;
+
+	}
+
 	for ( int32_t p = 0; p < cpu->arguments; p++ ) {
 
 		if ( call_mask & described_bit ( *cpu, cpu->first_argument + described_window ( *cpu, ins ) + p ) )
@@ -1169,6 +1203,142 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 	if ( rule->kind == dop::NOP && rule->form != dform::NONE ) {
 
 		advance_posts ( ins );
+
+		return;
+
+	}
+
+	if ( rule->kind == dop::LEA && ins.count == 2 && ins.ops [ 0 ].kind == dkind::REG && ins.ops [ 1 ].kind == dkind::MEM ) {
+
+		int32_t address = place_address ( place_of ( ins.ops [ 1 ] ) );
+		const expr& held = k.exprs [ static_cast < size_t > ( address ) ];
+
+		if ( ins.ops [ 0 ].reg == cpu->stack ) {
+
+			if ( held.kind == op::ADDRESS && held.a < 0 && held.value >= 0 && k.vars [ static_cast < size_t > ( held.value ) ].kind != var_kind::REGISTER )
+				delta = k.vars [ static_cast < size_t > ( held.value ) ].offset;
+
+			return;
+
+		}
+
+		set_gpr ( ins.ops [ 0 ].reg, address );
+
+		return;
+
+	}
+
+	if ( rule->kind == dop::PEA && ins.count == 1 && ins.ops [ 0 ].kind == dkind::MEM ) {
+
+		int32_t address = place_address ( place_of ( ins.ops [ 0 ] ) );
+		dplace slot;
+		int32_t before = k.statements.count ( );
+
+		delta -= width ( );
+		slot.stack = true;
+		slot.slot = delta;
+		deposit ( slot, width ( ), address, ins.address );
+
+		if ( cpu->stack_arguments > 0 && k.statements.count ( ) > before ) {
+
+			pushes.push ( address );
+			push_stmts.push ( k.statements.count ( ) - 1 );
+
+		}
+
+		return;
+
+	}
+
+	if ( rule->kind == dop::LINK && ins.count == 2 && ins.ops [ 0 ].kind == dkind::REG && ins.ops [ 1 ].kind == dkind::IMM ) {
+
+		dplace slot;
+
+		delta -= width ( );
+		slot.stack = true;
+		slot.slot = delta;
+		deposit ( slot, width ( ), gpr ( ins.ops [ 0 ].reg ), ins.address );
+		regs [ ins.ops [ 0 ].reg ] = k.make ( op::ADDRESS, width ( ), -1, -1, k.stack_var ( delta, unsized_addresses ? 0 : width ( ) ), POINTER );
+		reg_at [ ins.ops [ 0 ].reg ] = now;
+		reads [ ins.ops [ 0 ].reg ] = 0;
+		delta += ins.ops [ 1 ].value;
+
+		return;
+
+	}
+
+	if ( rule->kind == dop::UNLK && ins.count == 1 && ins.ops [ 0 ].kind == dkind::REG ) {
+
+		int64_t offset = 0;
+		dplace slot;
+
+		if ( stack_of ( ins.ops [ 0 ].reg, offset ) )
+			delta = offset;
+
+		slot.stack = true;
+		slot.slot = delta;
+
+		int32_t value = fetch ( slot, width ( ), 0 );
+
+		delta += width ( );
+		regs [ ins.ops [ 0 ].reg ] = -1;
+		set_gpr ( ins.ops [ 0 ].reg, value );
+
+		return;
+
+	}
+
+	if ( rule->kind == dop::MOVEM && ins.count == 2 ) {
+
+		int32_t list = ins.ops [ 0 ].kind == dkind::LIST ? 0 : ( ins.ops [ 1 ].kind == dkind::LIST ? 1 : -1 );
+		const doperand& memory = ins.ops [ 1 - ( list < 0 ? 0 : list ) ];
+		uint8_t size = rule->size && rule->size < width ( ) ? rule->size : width ( );
+
+		if ( list >= 0 && memory.kind == dkind::MEM && memory.reg == cpu->stack && ( memory.pre || memory.post ) ) {
+
+			uint64_t mask = static_cast < uint64_t > ( ins.ops [ list ].value );
+			dplace slot;
+
+			slot.stack = true;
+
+			if ( memory.pre ) {
+
+				delta += size;
+
+				for ( int32_t r = 63; r >= 0; r-- ) {
+
+					if ( !( ( mask >> r ) & 1 ) )
+						continue;
+
+					delta -= size;
+					slot.slot = delta;
+					deposit ( slot, size, gpr ( r ), ins.address );
+
+				}
+
+			} else {
+
+				for ( int32_t r = 0; r < 64; r++ ) {
+
+					if ( !( ( mask >> r ) & 1 ) )
+						continue;
+
+					slot.slot = delta;
+
+					int32_t value = fetch ( slot, size, 0 );
+
+					delta += size;
+					set_gpr ( r, value );
+
+				}
+
+			}
+
+			return;
+
+		}
+
+		opaque ( ins, def );
 
 		return;
 

@@ -51,6 +51,11 @@ namespace decompiler {
 		SAVE,
 		RESTORE,
 		CLEAR,
+		LEA,
+		PEA,
+		LINK,
+		UNLK,
+		MOVEM,
 
 	};
 
@@ -133,6 +138,7 @@ namespace decompiler {
 		bool hash_immediates;
 		bool alu_flags;
 		bool window_save;
+		int8_t stack_arguments;
 
 	};
 
@@ -171,6 +177,12 @@ namespace decompiler {
 	extern const drule sparc_rules [ ];
 
 	extern const int32_t sparc_rule_count;
+
+	extern const char* const m68k_registers [ 16 ];
+
+	extern const drule m68k_rules [ ];
+
+	extern const int32_t m68k_rule_count;
 
 	extern const dcpu described_cpus [ ];
 

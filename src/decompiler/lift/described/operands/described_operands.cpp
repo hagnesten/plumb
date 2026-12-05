@@ -18,6 +18,186 @@ bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t 
 	if ( length <= 0 )
 		return false;
 
+	if ( text [ 0 ] == '-' && length > 3 && text [ 1 ] == '(' && text [ length - 1 ] == ')' ) {
+
+		int32_t reg = described_register ( cpu, text + 2, length - 3 );
+
+		if ( reg < 0 )
+			return false;
+
+		out.kind = dkind::MEM;
+		out.reg = reg;
+		out.pre = true;
+
+		return true;
+
+	}
+
+	if ( text [ 0 ] == '(' && length > 2 ) {
+
+		int32_t close = 1;
+
+		while ( close < length && text [ close ] != ')' )
+			close++;
+
+		if ( close >= length )
+			return false;
+
+		const char* tail = text + close + 1;
+		int32_t tail_length = length - close - 1;
+		int32_t comma = 1;
+
+		while ( comma < close && text [ comma ] != ',' )
+			comma++;
+
+		if ( comma == close ) {
+
+			int32_t reg = described_register ( cpu, text + 1, close - 1 );
+
+			if ( reg >= 0 && ( tail_length == 0 || ( tail_length == 1 && tail [ 0 ] == '+' ) ) ) {
+
+				out.kind = dkind::MEM;
+				out.reg = reg;
+				out.post = tail_length == 1;
+
+				return true;
+
+			}
+
+			char number [ 32 ];
+			int32_t n = 0;
+			int64_t value = 0;
+
+			for ( int32_t i = 1; i < close && n < 31; i++ )
+				number [ n++ ] = text [ i ];
+
+			number [ n ] = 0;
+
+			const char* at = number;
+
+			if ( ::isa::take_value ( at, value ) && !*at ) {
+
+				out.kind = dkind::MEM;
+				out.reg = -1;
+				out.value = value;
+
+				return true;
+
+			}
+
+			out.kind = dkind::OTHER;
+
+			return true;
+
+		}
+
+		int32_t second = comma + 1;
+		int32_t second_end = second;
+
+		while ( second_end < close && text [ second_end ] != ',' )
+			second_end++;
+
+		if ( second_end != close || tail_length ) {
+
+			out.kind = dkind::OTHER;
+
+			return true;
+
+		}
+
+		char number [ 32 ];
+		int32_t n = 0;
+		int64_t value = 0;
+
+		for ( int32_t i = 1; i < comma && n < 31; i++ )
+			number [ n++ ] = text [ i ];
+
+		number [ n ] = 0;
+
+		const char* at = number;
+
+		if ( !::isa::take_value ( at, value ) || *at ) {
+
+			out.kind = dkind::OTHER;
+
+			return true;
+
+		}
+
+		if ( close - second == 2 && text [ second ] == 'p' && text [ second + 1 ] == 'c' ) {
+
+			out.kind = dkind::MEM;
+			out.reg = -1;
+			out.value = value;
+			out.hashed = true;
+
+			return true;
+
+		}
+
+		int32_t base = described_register ( cpu, text + second, close - second );
+
+		if ( base < 0 ) {
+
+			out.kind = dkind::OTHER;
+
+			return true;
+
+		}
+
+		out.kind = dkind::MEM;
+		out.reg = base;
+		out.value = value;
+
+		return true;
+
+	}
+
+	if ( length > 1 ) {
+
+		uint64_t mask = 0;
+		int32_t piece = 0;
+		bool listed = true;
+		bool separated = false;
+
+		for ( int32_t i = 0; i <= length && listed; i++ ) {
+
+			if ( i < length && text [ i ] != '/' )
+				continue;
+
+			int32_t dash = piece;
+
+			while ( dash < i && text [ dash ] != '-' )
+				dash++;
+
+			int32_t first = described_register ( cpu, text + piece, dash - piece );
+			int32_t last = dash < i ? described_register ( cpu, text + dash + 1, i - dash - 1 ) : first;
+
+			if ( first < 0 || last < first )
+				listed = false;
+			else {
+
+				for ( int32_t r = first; r <= last && r < 64; r++ )
+					mask |= 1ull << r;
+
+			}
+
+			separated = separated || dash < i || i < length;
+			piece = i + 1;
+
+		}
+
+		if ( listed && separated ) {
+
+			out.kind = dkind::LIST;
+			out.value = static_cast < int64_t > ( mask );
+
+			return true;
+
+		}
+
+	}
+
 	if ( text [ 0 ] == '@' && length > 3 && text [ 1 ] == '(' && text [ length - 1 ] == ')' ) {
 
 		int32_t comma = 2;
@@ -302,6 +482,18 @@ bool decompiler::described_parse ( const dcpu& cpu, const ::isa::instruction& in
 
 		if ( ins.name [ n ] == ',' )
 			out.rule = described_rule ( cpu, bare );
+
+		int32_t dot = n - 1;
+
+		while ( !out.rule && dot > 0 && bare [ dot ] != '.' )
+			dot--;
+
+		if ( !out.rule && dot > 0 && ( ins.control == ::isa::flow::BRANCH || ins.control == ::isa::flow::JUMP || ins.control == ::isa::flow::CALL ) ) {
+
+			bare [ dot ] = 0;
+			out.rule = described_rule ( cpu, bare );
+
+		}
 
 	}
 

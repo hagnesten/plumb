@@ -104,6 +104,7 @@ bool decompiler::decompile ( const analysis::database& db, uint64_t function, na
 		b->described_names = table->registers;
 		b->described_name_count = table->register_count;
 		b->described_stack = table->stack;
+		b->described_stack_arguments = table->stack_arguments;
 
 	}
 	b->ppc = ppc;

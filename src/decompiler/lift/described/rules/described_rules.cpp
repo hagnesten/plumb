@@ -317,6 +317,46 @@ const decompiler::drule decompiler::sparc_rules [ ] = {
 
 const int32_t decompiler::sparc_rule_count = static_cast < int32_t > ( sizeof ( sparc_rules ) / sizeof ( sparc_rules [ 0 ] ) );
 
+const char* const decompiler::m68k_registers [ 16 ] = { "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "a0", "a1", "a2", "a3", "a4", "a5", "a6", "sp" };
+
+const decompiler::drule decompiler::m68k_rules [ ] = {
+	{ "move.l", dop::MOVE, dform::TWO, 4, dcond::ALWAYS, false, false, 0, true }, { "move.w", dop::MOVE, dform::TWO, 2, dcond::ALWAYS, false, false, 0, true },
+	{ "move.b", dop::MOVE, dform::TWO, 1, dcond::ALWAYS, false, false, 0, true }, { "moveq.l", dop::MOVE, dform::TWO, 4, dcond::ALWAYS, false, false, 0, true },
+	{ "movea.l", dop::MOVE, dform::TWO, 4 }, { "movea.w", dop::MOVE, dform::TWO, 2, dcond::ALWAYS, true },
+	{ "add.l", dop::ADD, dform::TWO, 4 }, { "add.w", dop::ADD, dform::TWO, 2 }, { "add.b", dop::ADD, dform::TWO, 1 },
+	{ "adda.l", dop::ADD, dform::TWO, 4 }, { "addq.l", dop::ADD, dform::TWO, 4 }, { "addq.w", dop::ADD, dform::TWO, 2 }, { "addi.l", dop::ADD, dform::TWO, 4 },
+	{ "sub.l", dop::SUB, dform::TWO, 4 }, { "sub.w", dop::SUB, dform::TWO, 2 }, { "sub.b", dop::SUB, dform::TWO, 1 },
+	{ "suba.l", dop::SUB, dform::TWO, 4 }, { "subq.l", dop::SUB, dform::TWO, 4 }, { "subq.w", dop::SUB, dform::TWO, 2 }, { "subi.l", dop::SUB, dform::TWO, 4 },
+	{ "and.l", dop::AND, dform::TWO, 4 }, { "andi.l", dop::AND, dform::TWO, 4 }, { "and.b", dop::AND, dform::TWO, 1 },
+	{ "or.l", dop::OR, dform::TWO, 4 }, { "ori.l", dop::OR, dform::TWO, 4 }, { "or.b", dop::OR, dform::TWO, 1 },
+	{ "eor.l", dop::XOR, dform::TWO, 4 }, { "eori.l", dop::XOR, dform::TWO, 4 },
+	{ "lsl.l", dop::SHL, dform::TWO, 4 }, { "asl.l", dop::SHL, dform::TWO, 4 },
+	{ "lsr.l", dop::SHR, dform::TWO, 4 }, { "asr.l", dop::SAR, dform::TWO, 4, dcond::ALWAYS, true },
+	{ "muls.l", dop::MUL, dform::TWO, 4 }, { "mulu.l", dop::MUL, dform::TWO, 4 },
+	{ "divs.l", dop::DIV, dform::TWO, 4, dcond::ALWAYS, true }, { "divu.l", dop::DIV, dform::TWO, 4 },
+	{ "neg.l", dop::NEG, dform::UNARY, 4 }, { "not.l", dop::NOT, dform::UNARY, 4 },
+	{ "clr.l", dop::CLEAR, dform::UNARY, 4 }, { "clr.w", dop::CLEAR, dform::UNARY, 2 }, { "clr.b", dop::CLEAR, dform::UNARY, 1 },
+	{ "ext.w", dop::MOVE, dform::UNARY, 1, dcond::ALWAYS, true }, { "ext.l", dop::MOVE, dform::UNARY, 2, dcond::ALWAYS, true },
+	{ "extb.l", dop::MOVE, dform::UNARY, 1, dcond::ALWAYS, true },
+	{ "cmp.l", dop::CMP, dform::TWO, 4 }, { "cmp.w", dop::CMP, dform::TWO, 2 }, { "cmp.b", dop::CMP, dform::TWO, 1 },
+	{ "cmpa.l", dop::CMP, dform::TWO, 4 }, { "cmpi.l", dop::CMP, dform::TWO, 4 }, { "cmpi.w", dop::CMP, dform::TWO, 2 }, { "cmpi.b", dop::CMP, dform::TWO, 1 },
+	{ "tst.l", dop::CMP, dform::UNARY, 4 }, { "tst.w", dop::CMP, dform::UNARY, 2 }, { "tst.b", dop::CMP, dform::UNARY, 1 },
+	{ "lea.l", dop::LEA, dform::TWO, 4 }, { "pea.l", dop::PEA, dform::UNARY, 4 },
+	{ "link.w", dop::LINK, dform::PAIR, 4 }, { "link.l", dop::LINK, dform::PAIR, 4 }, { "unlk", dop::UNLK, dform::UNARY, 4 },
+	{ "movem.l", dop::MOVEM, dform::PAIR, 4 },
+	{ "beq", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::EQ }, { "bne", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::NE },
+	{ "bgt", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::GT, true }, { "bge", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::GE, true },
+	{ "blt", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::LT, true }, { "ble", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::LE, true },
+	{ "bhi", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::GT }, { "bls", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::LE },
+	{ "bcc", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::GE }, { "bcs", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::LT },
+	{ "bmi", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::MINUS }, { "bpl", dop::BRANCH, dform::FLAG_BRANCH, 4, dcond::PLUS },
+	{ "bra", dop::JUMP, dform::TARGET, 4 }, { "jmp", dop::JUMP, dform::TARGET, 4 },
+	{ "bsr", dop::CALL, dform::TARGET, 4 }, { "jsr", dop::CALL, dform::TARGET, 4 },
+	{ "rts", dop::RETURN, dform::NONE, 4 }, { "nop", dop::NOP, dform::NONE, 4 },
+};
+
+const int32_t decompiler::m68k_rule_count = static_cast < int32_t > ( sizeof ( m68k_rules ) / sizeof ( m68k_rules [ 0 ] ) );
+
 const decompiler::dcpu decompiler::described_cpus [ ] = {
 	{ "ebpf", ebpf_rules, ebpf_rule_count, cpus::ebpf::registers, 11, 10, 0, 1, 5, -1, 8, 0x3C0, 0x3F, ebpf_helpers, ebpf_helper_count, false, false },
 	{ "loongarch64", loongarch_rules, loongarch_rule_count, cpus::loongarch::registers, 32, 3, 4, 4, 8, 0, 8, 0xFFC00002ull, 0x1FFFF2ull, nullptr, 0, true, false },
@@ -324,6 +364,11 @@ const decompiler::dcpu decompiler::described_cpus [ ] = {
 	{ "xtensa", xtensa_rules, xtensa_rule_count, cpus::xtensa::registers, 16, 1, 2, 2, 6, -1, 4, 0xF001ull, 0x0FFDull, nullptr, 0, false, true },
 	{ "msp430", msp430_rules, msp430_rule_count, cpus::msp430::registers, 16, 1, 12, 12, 4, 3, 2, 0x7F0ull, 0xF800ull, nullptr, 0, false, false, true, true, true },
 	{ "sparc", sparc_rules, sparc_rule_count, cpus::sparc::registers, 32, 14, 8, 8, 6, 0, 4, 0xFFFF0000ull, 0xFFFEull, nullptr, 0, false, false, true, false, false, true },
+	{ "68000", m68k_rules, m68k_rule_count, m68k_registers, 16, 15, 0, 0, 0, -1, 4, 0x7CFCull, 0x303ull, nullptr, 0, false, false, true, true, true, false, 4 },
+	{ "68010", m68k_rules, m68k_rule_count, m68k_registers, 16, 15, 0, 0, 0, -1, 4, 0x7CFCull, 0x303ull, nullptr, 0, false, false, true, true, true, false, 4 },
+	{ "68020", m68k_rules, m68k_rule_count, m68k_registers, 16, 15, 0, 0, 0, -1, 4, 0x7CFCull, 0x303ull, nullptr, 0, false, false, true, true, true, false, 4 },
+	{ "68030", m68k_rules, m68k_rule_count, m68k_registers, 16, 15, 0, 0, 0, -1, 4, 0x7CFCull, 0x303ull, nullptr, 0, false, false, true, true, true, false, 4 },
+	{ "68040", m68k_rules, m68k_rule_count, m68k_registers, 16, 15, 0, 0, 0, -1, 4, 0x7CFCull, 0x303ull, nullptr, 0, false, false, true, true, true, false, 4 },
 	{ "sh4", superh_rules, superh_rule_count, cpus::superh::registers, 16, 15, 0, 4, 4, -1, 4, 0x7F00ull, 0xFFull, nullptr, 0, false, false, true, true, false },
 	{ "sh4eb", superh_rules, superh_rule_count, cpus::superh::registers, 16, 15, 0, 4, 4, -1, 4, 0x7F00ull, 0xFFull, nullptr, 0, false, false, true, true, false },
 	{ "sh2", superh_rules, superh_rule_count, cpus::superh::registers, 16, 15, 0, 4, 4, -1, 4, 0x7F00ull, 0xFFull, nullptr, 0, false, false, true, true, false },

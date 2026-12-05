@@ -222,6 +222,7 @@ namespace decompiler {
 		const char* const* described_names = nullptr;
 		int32_t described_name_count = 0;
 		int32_t described_stack = -1;
+		int32_t described_stack_arguments = 0;
 		uint64_t pinned [ 32 ] = { };
 		uint8_t ppc_abi = 0;
 		uint64_t function = 0;

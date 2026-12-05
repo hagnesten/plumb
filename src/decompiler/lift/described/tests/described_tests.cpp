@@ -181,7 +181,26 @@ const decompiler::arm32_case decompiler::sparc_sample_cases [ ] = {
 	{ 0x10060, L"return 305420152;" },
 };
 
+const uint8_t decompiler::m68k_sample_bytes [ ] = {
+	0x20, 0x2F, 0x00, 0x04, 0x22, 0x2F, 0x00, 0x08, 0xB0, 0x81, 0x6C, 0x02, 0x20, 0x01, 0x4E, 0x75,
+	0x4E, 0x56, 0x00, 0x00, 0x2F, 0x02, 0x70, 0x00, 0x20, 0x6E, 0x00, 0x08, 0x22, 0x2E, 0x00, 0x0C,
+	0x67, 0x0A, 0x74, 0x00, 0x14, 0x18, 0xD0, 0x82, 0x53, 0x81, 0x66, 0xF6, 0x24, 0x1F, 0x4E, 0x5E,
+	0x4E, 0x75, 0x20, 0x2F, 0x00, 0x04, 0x2F, 0x3C, 0x00, 0x00, 0x00, 0x07, 0x2F, 0x00, 0x61, 0x00,
+	0xFF, 0xC0, 0x50, 0x8F, 0xD0, 0xAF, 0x00, 0x04, 0x4E, 0x75, 0x20, 0x3C, 0x12, 0x34, 0x56, 0x78,
+	0x4E, 0x75
+};
+
+const uint64_t decompiler::m68k_sample_functions [ ] = { 0x10000, 0x10010, 0x10032, 0x1004A };
+
+const decompiler::arm32_case decompiler::m68k_sample_cases [ ] = {
+	{ 0x10000, L"if ( a1 < a2 )" },
+	{ 0x10010, L"result += *(unsigned __int8 *)a1;" },
+	{ 0x10032, L"return sub_10000(a1, 7) + a1;" },
+	{ 0x1004A, L"return 305419896;" },
+};
+
 const decompiler::arm32_sample decompiler::described_samples [ ] = {
+	{ m68k_sample_bytes, static_cast < int32_t > ( sizeof ( m68k_sample_bytes ) ), L"68020 0x10000", m68k_sample_functions, static_cast < int32_t > ( sizeof ( m68k_sample_functions ) / sizeof ( m68k_sample_functions [ 0 ] ) ), m68k_sample_cases, static_cast < int32_t > ( sizeof ( m68k_sample_cases ) / sizeof ( m68k_sample_cases [ 0 ] ) ), L"68k" },
 	{ sparc_sample_bytes, static_cast < int32_t > ( sizeof ( sparc_sample_bytes ) ), L"sparc 0x10000", sparc_sample_functions, static_cast < int32_t > ( sizeof ( sparc_sample_functions ) / sizeof ( sparc_sample_functions [ 0 ] ) ), sparc_sample_cases, static_cast < int32_t > ( sizeof ( sparc_sample_cases ) / sizeof ( sparc_sample_cases [ 0 ] ) ), L"SPARC" },
 	{ superh_sample_bytes, static_cast < int32_t > ( sizeof ( superh_sample_bytes ) ), L"sh4 0x1000", superh_sample_functions, static_cast < int32_t > ( sizeof ( superh_sample_functions ) / sizeof ( superh_sample_functions [ 0 ] ) ), superh_sample_cases, static_cast < int32_t > ( sizeof ( superh_sample_cases ) / sizeof ( superh_sample_cases [ 0 ] ) ), L"SuperH" },
 	{ msp430_sample_bytes, static_cast < int32_t > ( sizeof ( msp430_sample_bytes ) ), L"msp430 0xC000", msp430_sample_functions, static_cast < int32_t > ( sizeof ( msp430_sample_functions ) / sizeof ( msp430_sample_functions [ 0 ] ) ), msp430_sample_cases, static_cast < int32_t > ( sizeof ( msp430_sample_cases ) / sizeof ( msp430_sample_cases [ 0 ] ) ), L"MSP430" },

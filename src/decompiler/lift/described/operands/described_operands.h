@@ -11,6 +11,7 @@ namespace decompiler {
 		REG,
 		IMM,
 		MEM,
+		LIST,
 		OTHER,
 
 	};
