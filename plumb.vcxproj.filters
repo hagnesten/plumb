@@ -952,6 +952,24 @@
     <Filter Include="src\debugger\traps\hardware">
       <UniqueIdentifier>{529ADDBE-1A19-C215-28B3-D85751A4C7B4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\debugger\traps\specs">
+      <UniqueIdentifier>{415E88FF-82B2-4CFF-B497-D8CBFA8823AA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\target\unwind">
+      <UniqueIdentifier>{10036649-E217-4B5A-B569-3082A4F9AC70}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\target\context">
+      <UniqueIdentifier>{1FEFB6DD-886F-4E88-9916-D64CE98C1FAC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\events\faults">
+      <UniqueIdentifier>{D250C41E-F807-4E4F-8C55-8C1FC8D87732}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\events\trace">
+      <UniqueIdentifier>{8D6254E1-D442-43CC-BAF5-0A6ADBFE3F87}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\tests">
+      <UniqueIdentifier>{CD1E534D-C485-4353-9357-948193EE2BB1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler">
       <UniqueIdentifier>{EF8C6F0E-1C64-D179-FF2A-F98674406B58}</UniqueIdentifier>
     </Filter>
@@ -3087,6 +3105,24 @@
     <ClCompile Include="src\debugger\traps\hardware\hardware.cpp">
       <Filter>src\debugger\traps\hardware</Filter>
     </ClCompile>
+    <ClCompile Include="src\debugger\traps\specs\specs.cpp">
+      <Filter>src\debugger\traps\specs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\target\unwind\unwind.cpp">
+      <Filter>src\debugger\target\unwind</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\target\context\context.cpp">
+      <Filter>src\debugger\target\context</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\events\faults\faults.cpp">
+      <Filter>src\debugger\events\faults</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\events\trace\trace.cpp">
+      <Filter>src\debugger\events\trace</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\tests\tests.cpp">
+      <Filter>src\debugger\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\apis\apis.cpp">
       <Filter>src\decompiler\apis</Filter>
     </ClCompile>
@@ -5017,6 +5053,24 @@
     </ClInclude>
     <ClInclude Include="src\debugger\traps\hardware\hardware.h">
       <Filter>src\debugger\traps\hardware</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\traps\specs\specs.h">
+      <Filter>src\debugger\traps\specs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\target\unwind\unwind.h">
+      <Filter>src\debugger\target\unwind</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\target\context\context.h">
+      <Filter>src\debugger\target\context</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\events\faults\faults.h">
+      <Filter>src\debugger\events\faults</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\events\trace\trace.h">
+      <Filter>src\debugger\events\trace</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\tests\tests.h">
+      <Filter>src\debugger\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\apis\apis.h">
       <Filter>src\decompiler\apis</Filter>

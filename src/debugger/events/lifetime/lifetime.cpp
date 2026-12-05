@@ -68,6 +68,10 @@ void debugger::dll_loaded ( const LOAD_DLL_DEBUG_INFO& info ) {
 	if ( wanted_one && !image_base )
 		module_ready ( base );
 
+	synced_serial = -1;
+	unwind_cache.clear ( );
+	sync_points ( );
+
 }
 
 void debugger::dll_unloaded ( const UNLOAD_DLL_DEBUG_INFO& info ) {

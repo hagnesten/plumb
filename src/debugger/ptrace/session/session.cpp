@@ -214,6 +214,38 @@ void debugger::log_text ( const wchar_t* text ) {
 
 }
 
+bool debugger::features_supported ( ) {
+
+	return false;
+
+}
+
+bool debugger::write_register ( int32_t index, uint64_t value ) {
+
+	return false;
+
+}
+
+bool debugger::write_vector ( int32_t index, const uint8_t* bytes, int32_t size ) {
+
+	return false;
+
+}
+
+void debugger::set_point_specs ( const point_spec* specs, int32_t count ) {
+
+}
+
+void debugger::set_exception_rules ( const exception_rule* rules, int32_t count ) {
+
+}
+
+bool debugger::start_trace ( int64_t steps, const wchar_t* path ) {
+
+	return false;
+
+}
+
 bool debugger::take_log ( wchar_t* out, int32_t room ) {
 
 	if ( remote::take_log ( out, room ) )

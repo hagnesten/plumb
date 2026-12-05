@@ -134,6 +134,12 @@ debugger::snapshot debugger::read ( ) {
 
 }
 
+bool debugger::features_supported ( ) {
+
+	return !remote::engaged ( );
+
+}
+
 bool debugger::active ( ) {
 
 	snapshot value = read ( );

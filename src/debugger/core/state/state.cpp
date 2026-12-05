@@ -78,3 +78,25 @@ bool debugger::resume_flag = false;
 long debugger::synced_serial = -1;
 
 long debugger::hardware_synced = -1;
+
+base::list < debugger::point_spec > debugger::specs;
+
+base::list < debugger::exception_rule > debugger::fault_rules;
+
+base::list < debugger::register_write > debugger::writes;
+
+base::list < debugger::unwind_module > debugger::unwind_cache;
+
+bool debugger::tracing = false;
+
+int64_t debugger::trace_left = 0;
+
+int64_t debugger::trace_done = 0;
+
+int64_t debugger::trace_wanted = 0;
+
+wchar_t debugger::trace_path [ 600 ];
+
+base::list < char > debugger::trace_out;
+
+uint64_t debugger::trace_prior [ 18 ];

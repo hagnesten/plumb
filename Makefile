@@ -213,6 +213,9 @@ SOURCES = \
 	src/debugger/remote/maps/maps.cpp \
 	src/debugger/remote/control/control.cpp \
 	src/debugger/traps/conditions/conditions.cpp \
+	src/debugger/events/faults/faults.cpp \
+	src/debugger/target/unwind/unwind.cpp \
+	src/debugger/tests/tests.cpp \
 	src/decompiler/abi/abi.cpp \
 	src/demangle/common/common.cpp \
 	src/demangle/demangle/demangle.cpp \

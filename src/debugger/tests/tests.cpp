@@ -1,0 +1,203 @@
+#include "debugger/tests/tests.h"
+#include "debugger/target/unwind/unwind.h"
+#include "debugger/traps/conditions/conditions.h"
+#include "debugger/events/faults/faults.h"
+#include "base/strings/strings.h"
+
+void debugger::confirm ( gauge::test_tally& tally, bool ok, const wchar_t* what ) {
+
+	if ( ok ) {
+
+		tally.passed++;
+
+		return;
+
+	}
+
+	tally.failed++;
+	tally.notes.add ( L"debugger fail " ).add ( what ).add ( L"\n" );
+
+}
+
+void debugger::test_unwind ( gauge::test_tally& tally ) {
+
+	gauge::fake_memory memory;
+	uint64_t base = 0x140000000ull;
+
+	gauge::fake_add ( memory, base, 0x3000, false, true );
+	gauge::fake_add ( memory, 0x20000, 0x1000, true, false );
+
+	for ( gauge::fake_area& area : memory.areas ) {
+
+		for ( int32_t i = 0; i < area.bytes.count ( ); i++ )
+			area.bytes [ static_cast < size_t > ( i ) ] = 0;
+
+	}
+
+	auto put8 = [ & ] ( uint64_t at, uint8_t value ) { gauge::fake_put ( memory, at, &value, 1 ); };
+	auto put16 = [ & ] ( uint64_t at, uint16_t value ) { gauge::fake_put ( memory, at, &value, 2 ); };
+	auto put32 = [ & ] ( uint64_t at, uint32_t value ) { gauge::fake_put ( memory, at, &value, 4 ); };
+	auto put64 = [ & ] ( uint64_t at, uint64_t value ) { gauge::fake_put ( memory, at, &value, 8 ); };
+
+	put8 ( base, 'M' );
+	put8 ( base + 1, 'Z' );
+	put32 ( base + 0x3C, 0x80 );
+	put8 ( base + 0x80, 'P' );
+	put8 ( base + 0x81, 'E' );
+	put16 ( base + 0x80 + 24, 0x20B );
+	put32 ( base + 0x80 + 24 + 112 + 24, 0x2800 );
+	put32 ( base + 0x80 + 24 + 112 + 28, 24 );
+
+	put32 ( base + 0x2800, 0x1000 );
+	put32 ( base + 0x2804, 0x1100 );
+	put32 ( base + 0x2808, 0x2000 );
+	put32 ( base + 0x280C, 0x1200 );
+	put32 ( base + 0x2810, 0x1300 );
+	put32 ( base + 0x2814, 0x2100 );
+
+	put8 ( base + 0x2000, 1 );
+	put8 ( base + 0x2001, 8 );
+	put8 ( base + 0x2002, 3 );
+	put8 ( base + 0x2003, 0 );
+	put8 ( base + 0x2004, 8 );
+	put8 ( base + 0x2005, static_cast < uint8_t > ( 2 | ( 3 << 4 ) ) );
+	put8 ( base + 0x2006, 4 );
+	put8 ( base + 0x2007, static_cast < uint8_t > ( 0 | ( 3 << 4 ) ) );
+	put8 ( base + 0x2008, 1 );
+	put8 ( base + 0x2009, static_cast < uint8_t > ( 0 | ( 5 << 4 ) ) );
+
+	put8 ( base + 0x2100, 1 );
+	put8 ( base + 0x2101, 8 );
+	put8 ( base + 0x2102, 3 );
+	put8 ( base + 0x2103, 5 );
+	put8 ( base + 0x2104, 8 );
+	put8 ( base + 0x2105, 3 );
+	put8 ( base + 0x2106, 4 );
+	put8 ( base + 0x2107, static_cast < uint8_t > ( 2 | ( 1 << 4 ) ) );
+	put8 ( base + 0x2108, 1 );
+	put8 ( base + 0x2109, static_cast < uint8_t > ( 0 | ( 5 << 4 ) ) );
+
+	put64 ( 0x20010, 0x20090 );
+	put64 ( 0x20018, base + 0x1050 );
+	put64 ( 0x20040, 0xB0B0 );
+	put64 ( 0x20048, 0x200F0 );
+	put64 ( 0x20050, 0x7FF000123456ull );
+
+	unwind_reader reader;
+	base::list < unwind_module > modules;
+	unwind_module& image = modules.emplace ( );
+
+	reader.context = &memory;
+	reader.read = gauge::fake_read;
+	image.base = base;
+	image.size = 0x3000;
+
+	confirm ( tally, load_unwind_table ( reader, image ) && image.table.count ( ) == 24, L"read the exception directory" );
+
+	uint32_t begin = 0;
+	uint32_t end = 0;
+	uint32_t info = 0;
+
+	confirm ( tally, find_function ( image, 0x1250, begin, end, info ) && begin == 0x1200 && info == 0x2100, L"find a function by address" );
+	confirm ( tally, !find_function ( image, 0x1150, begin, end, info ), L"gap between functions" );
+
+	uint64_t registers [ unwind_registers ] = { };
+
+	registers [ 4 ] = 0x20000;
+	registers [ 5 ] = 0x20000;
+
+	stack_frame frames [ 8 ];
+	int32_t count = walk_stack ( reader, modules, base + 0x1250, registers, frames, 8 );
+
+	confirm ( tally, count >= 3 && frames [ 1 ].pc == base + 0x1050 && frames [ 2 ].pc == 0x7FF000123456ull, L"unwind through a frame pointer and pushes" );
+	confirm ( tally, count >= 3 && frames [ 1 ].sp == 0x20020 && frames [ 2 ].sp == 0x20058, L"stack pointers after each unwind" );
+
+	uint64_t state [ unwind_registers ] = { };
+	uint64_t pc = base + 0x1250;
+	bool tables = false;
+
+	state [ 4 ] = 0x20000;
+	state [ 5 ] = 0x20000;
+	unwind_step ( reader, modules, state, pc, tables );
+	unwind_step ( reader, modules, state, pc, tables );
+	confirm ( tally, state [ 3 ] == 0xB0B0 && state [ 5 ] == 0x200F0 && tables, L"callee-saved registers come back" );
+
+	uint64_t partial [ unwind_registers ] = { };
+
+	partial [ 4 ] = 0x20100;
+	put64 ( 0x20100, 0x5555 );
+	put64 ( 0x20108, 0x7FF000999999ull );
+	pc = base + 0x1002;
+	unwind_step ( reader, modules, partial, pc, tables );
+	confirm ( tally, pc == 0x7FF000999999ull && partial [ 5 ] == 0x5555 && partial [ 4 ] == 0x20110, L"unwind inside a prologue only undoes what ran" );
+
+	uint64_t leaf [ unwind_registers ] = { };
+
+	leaf [ 4 ] = 0x20200;
+	put64 ( 0x20200, base + 0x1060 );
+	pc = base + 0x1180;
+	unwind_step ( reader, modules, leaf, pc, tables );
+	confirm ( tally, pc == base + 0x1060 && leaf [ 4 ] == 0x20208 && !tables, L"leaf functions pop the return address" );
+
+	stack_frame chain [ 4 ];
+
+	put32 ( 0x20300, 0x20320 );
+	put32 ( 0x20304, 0x401234 );
+	put32 ( 0x20320, 0 );
+	put32 ( 0x20324, 0x405678 );
+	count = walk_frames32 ( reader, 0x401000, 0x202F0, 0x20300, chain, 4 );
+	confirm ( tally, count == 3 && chain [ 1 ].pc == 0x401234 && chain [ 2 ].pc == 0x405678, L"32-bit frame chain" );
+
+}
+
+void debugger::test_logs ( gauge::test_tally& tally ) {
+
+	gauge::fake_memory memory;
+
+	gauge::fake_add ( memory, 0x30000, 0x100, true, false );
+
+	uint64_t stored = 0xDEADBEEF;
+
+	gauge::fake_put ( memory, 0x30010, &stored, 8 );
+
+	uint64_t registers [ 18 ] = { };
+
+	registers [ 0 ] = 42;
+	registers [ 4 ] = 0x30008;
+	registers [ 16 ] = 0x140001000ull;
+
+	base::writer line;
+
+	format_log ( L"rax={rax:d} top={[rsp+8]} pc={pc} bad={zz}", registers, register_set::X86, true, gauge::fake_read, &memory, line );
+	confirm ( tally, base::same_text ( line.text ( ), L"rax=42 top=0xDEADBEEF pc=0x140001000 bad={?}" ), L"logging breakpoint text" );
+
+	bool valid = false;
+
+	confirm ( tally, test_condition ( L"rax == 0x2A", registers, true, valid ) && valid, L"condition holds" );
+	confirm ( tally, !test_condition ( L"rax > 100", registers, true, valid ) && valid, L"condition fails" );
+
+}
+
+void debugger::test_faults ( gauge::test_tally& tally ) {
+
+	confirm ( tally, base::same_text ( fault_label ( 0xC0000005u ), L"Access violation" ), L"fault names" );
+	confirm ( tally, default_mode ( 0x406D1388u ) == fault_mode::PASS && default_mode ( 0xE06D7363u ) == fault_mode::SECOND_CHANCE && default_mode ( 0x12345678u ) == fault_mode::BREAK, L"default fault modes" );
+
+}
+
+int32_t debugger::self_test ( wchar_t* report, int32_t room ) {
+
+	gauge::test_tally tally;
+
+	test_unwind ( tally );
+	test_logs ( tally );
+	test_faults ( tally );
+
+	base::writer line;
+
+	line.add ( tally.notes.text ( ) ).add ( L"debugger: " ).number ( tally.passed ).add ( L" passed, " ).number ( tally.failed ).add ( L" failed" );
+	base::copy_text ( line.text ( ), report, room );
+
+	return tally.failed;
+
+}

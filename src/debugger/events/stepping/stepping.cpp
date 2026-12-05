@@ -2,6 +2,7 @@
 #include "debugger/core/state/state.h"
 #include "debugger/events/publish/publish.h"
 #include "debugger/target/memory/memory.h"
+#include "debugger/events/trace/trace.h"
 #include "x86/decoder/decoder.h"
 #include <windows.h>
 
@@ -14,6 +15,9 @@ bool debugger::wait_for_order ( HANDLE thread, DWORD thread_id, const wchar_t* n
 		WaitForSingleObject ( wake, 100 );
 		sync_points ( );
 		sync_hardware ( );
+
+		if ( apply_writes ( thread ) )
+			publish ( status::PAUSED, thread, thread_id, note );
 
 		long value = InterlockedExchange ( &pending, 0 );
 
@@ -47,6 +51,11 @@ void debugger::resume ( HANDLE thread, order value ) {
 
 		trap = true;
 		stepping = true;
+
+	} else if ( value == order::TRACE ) {
+
+		begin_trace ( thread );
+		trap = true;
 
 	} else if ( value == order::STEP_OVER )
 		trap = step_over ( thread, trap );

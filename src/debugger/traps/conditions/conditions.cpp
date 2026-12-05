@@ -99,6 +99,169 @@ bool debugger::parse_value ( const wchar_t*& at, uint64_t& value ) {
 
 }
 
+bool debugger::log_value ( const wchar_t*& at, const uint64_t* registers, register_set set, bool wide, log_reader read, void* context, uint64_t& value, int32_t depth ) {
+
+	value = 0;
+
+	if ( depth > 8 )
+		return false;
+
+	uint64_t total = 0;
+	bool first = true;
+	bool negative = false;
+
+	for ( ;; ) {
+
+		while ( *at == L' ' )
+			at++;
+
+		uint64_t term = 0;
+
+		if ( *at == L'[' ) {
+
+			at++;
+
+			uint64_t inner = 0;
+
+			if ( !log_value ( at, registers, set, wide, read, context, inner, depth + 1 ) )
+				return false;
+
+			while ( *at == L' ' )
+				at++;
+
+			if ( *at != L']' )
+				return false;
+
+			at++;
+
+			uint64_t loaded = 0;
+
+			if ( !read || !read ( context, inner, &loaded, wide ? 8 : 4 ) )
+				return false;
+
+			term = loaded;
+
+		} else if ( *at >= L'0' && *at <= L'9' ) {
+
+			const wchar_t* start = at;
+			bool any = false;
+			bool hex = at [ 0 ] == L'0' && ( at [ 1 ] == L'x' || at [ 1 ] == L'X' );
+
+			if ( hex )
+				at += 2;
+
+			while ( ( *at >= L'0' && *at <= L'9' ) || ( *at >= L'a' && *at <= L'f' ) || ( *at >= L'A' && *at <= L'F' ) ) {
+
+				wchar_t c = *at++;
+
+				term = term * 16 + static_cast < uint64_t > ( c <= L'9' ? c - L'0' : ( c >= L'a' ? c - L'a' + 10 : c - L'A' + 10 ) );
+				any = true;
+
+			}
+
+			if ( !any ) {
+
+				at = start;
+
+				return false;
+
+			}
+
+		} else {
+
+			wchar_t name [ 16 ];
+			int32_t length = 0;
+
+			while ( length < 15 && ( ( *at >= L'a' && *at <= L'z' ) || ( *at >= L'A' && *at <= L'Z' ) || ( *at >= L'0' && *at <= L'9' ) ) )
+				name [ length++ ] = static_cast < wchar_t > ( *at >= L'a' && *at <= L'z' ? *at - 32 : *at ), at++;
+
+			name [ length ] = 0;
+
+			if ( !length )
+				return false;
+
+			int32_t found = set_register_find ( set, wide, name );
+
+			if ( found < 0 && base::same_text ( name, L"PC" ) && set == register_set::X86 )
+				found = 16;
+
+			if ( found < 0 )
+				return false;
+
+			term = registers [ found ];
+
+		}
+
+		total = first ? term : ( negative ? total - term : total + term );
+		first = false;
+
+		while ( *at == L' ' )
+			at++;
+
+		if ( *at != L'+' && *at != L'-' )
+			break;
+
+		negative = *at == L'-';
+		at++;
+
+	}
+
+	value = total;
+
+	return true;
+
+}
+
+void debugger::format_log ( const wchar_t* text, const uint64_t* registers, register_set set, bool wide, log_reader read, void* context, base::writer& out ) {
+
+	for ( const wchar_t* at = text; at && *at; ) {
+
+		if ( *at != L'{' ) {
+
+			out.add ( *at++ );
+
+			continue;
+
+		}
+
+		at++;
+
+		uint64_t value = 0;
+		bool decimal = false;
+		bool ok = log_value ( at, registers, set, wide, read, context, value, 0 );
+
+		if ( ok && at [ 0 ] == L':' && ( at [ 1 ] == L'd' || at [ 1 ] == L'x' ) ) {
+
+			decimal = at [ 1 ] == L'd';
+			at += 2;
+
+		}
+
+		if ( !ok || *at != L'}' ) {
+
+			while ( *at && *at != L'}' )
+				at++;
+
+			if ( *at )
+				at++;
+
+			out.add ( L"{?}" );
+
+			continue;
+
+		}
+
+		at++;
+
+		if ( decimal )
+			out.number ( static_cast < int64_t > ( value ) );
+		else
+			out.add ( L"0x" ).hex ( value );
+
+	}
+
+}
+
 bool debugger::test_condition ( const wchar_t* text, const uint64_t* registers, bool wide, bool& valid ) {
 
 	return test_condition ( text, registers, register_set::X86, wide, valid );

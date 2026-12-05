@@ -8,4 +8,6 @@ namespace debugger {
 
 	void finish ( const wchar_t* note );
 
+	void build_frames ( snapshot& value );
+
 }

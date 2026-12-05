@@ -360,6 +360,14 @@
     <ClCompile Include="src\debugger\traps\conditions\conditions.cpp" />
     <ClCompile Include="src\debugger\traps\coverage\coverage.cpp" />
     <ClCompile Include="src\debugger\traps\hardware\hardware.cpp" />
+    <ClCompile Include="src\debugger\traps\specs\specs.cpp" />
+    <ClCompile Include="src\debugger\target\unwind\unwind.cpp" />
+    <ClCompile Include="src\debugger\target\context\context.cpp" />
+    <ClCompile Include="src\debugger\events\faults\faults.cpp" />
+    <ClCompile Include="src\debugger\events\trace\trace.cpp" />
+    <ClCompile Include="src\debugger\tests\tests.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)'!='Debug'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="src\decompiler\apis\apis.cpp" />
     <ClCompile Include="src\decompiler\abi\abi.cpp" />
     <ClCompile Include="src\demangle\common\common.cpp" />
@@ -1083,6 +1091,12 @@
     <ClInclude Include="src\debugger\traps\conditions\conditions.h" />
     <ClInclude Include="src\debugger\traps\coverage\coverage.h" />
     <ClInclude Include="src\debugger\traps\hardware\hardware.h" />
+    <ClInclude Include="src\debugger\traps\specs\specs.h" />
+    <ClInclude Include="src\debugger\target\unwind\unwind.h" />
+    <ClInclude Include="src\debugger\target\context\context.h" />
+    <ClInclude Include="src\debugger\events\faults\faults.h" />
+    <ClInclude Include="src\debugger\events\trace\trace.h" />
+    <ClInclude Include="src\debugger\tests\tests.h" />
     <ClInclude Include="src\decompiler\apis\apis.h" />
     <ClInclude Include="src\decompiler\abi\abi.h" />
     <ClInclude Include="src\demangle\common\common.h" />

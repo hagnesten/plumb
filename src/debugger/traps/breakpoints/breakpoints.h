@@ -20,6 +20,7 @@ namespace debugger {
 		uint8_t original = 0;
 		bool armed = false;
 		bool temporary = false;
+		int32_t spec = -1;
 		purpose use = purpose::USER;
 
 	};

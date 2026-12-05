@@ -7,6 +7,8 @@
 #include "debugger/traps/conditions/conditions.h"
 #include "debugger/traps/coverage/coverage.h"
 #include "debugger/traps/hardware/hardware.h"
+#include "debugger/target/context/context.h"
+#include "debugger/target/unwind/unwind.h"
 #include "base/list/list.h"
 #include "base/text/text.h"
 
@@ -91,5 +93,27 @@ namespace debugger {
 	extern long synced_serial;
 
 	extern long hardware_synced;
+
+	extern base::list < point_spec > specs;
+
+	extern base::list < exception_rule > fault_rules;
+
+	extern base::list < register_write > writes;
+
+	extern base::list < unwind_module > unwind_cache;
+
+	extern bool tracing;
+
+	extern int64_t trace_left;
+
+	extern int64_t trace_done;
+
+	extern int64_t trace_wanted;
+
+	extern wchar_t trace_path [ 600 ];
+
+	extern base::list < char > trace_out;
+
+	extern uint64_t trace_prior [ 18 ];
 
 }

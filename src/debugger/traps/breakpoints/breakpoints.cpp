@@ -2,6 +2,7 @@
 #include "debugger/core/state/state.h"
 #include "debugger/target/memory/memory.h"
 #include "debugger/remote/session/session.h"
+#include "debugger/traps/specs/specs.h"
 #include <windows.h>
 
 void debugger::arm ( breakpoint& item ) {
@@ -101,12 +102,18 @@ void debugger::sync_points ( ) {
 
 	synced_serial = serial;
 
-	base::list < uint64_t > copy;
+	base::list < spec_address > copy;
 
+	resolve_specs ( copy );
 	AcquireSRWLockShared ( &lock );
 
-	for ( uint64_t rva : wanted )
-		copy.push ( image_base + rva );
+	for ( uint64_t rva : wanted ) {
+
+		spec_address& made = copy.emplace ( );
+
+		made.address = image_base + rva;
+
+	}
 
 	ReleaseSRWLockShared ( &lock );
 
@@ -115,9 +122,9 @@ void debugger::sync_points ( ) {
 		breakpoint& item = points [ static_cast < size_t > ( i ) ];
 		bool keep = item.temporary;
 
-		for ( uint64_t address : copy ) {
+		for ( const spec_address& want : copy ) {
 
-			if ( address == item.address )
+			if ( want.address == item.address && want.spec == item.spec )
 				keep = true;
 
 		}
@@ -134,21 +141,22 @@ void debugger::sync_points ( ) {
 
 	}
 
-	for ( uint64_t address : copy ) {
+	for ( const spec_address& want : copy ) {
 
 		bool present = false;
 
 		for ( const breakpoint& item : points )
-			present = present || ( item.address == address && !item.temporary );
+			present = present || ( item.address == want.address && item.spec == want.spec && !item.temporary );
 
 		if ( present )
 			continue;
 
 		breakpoint& item = points.emplace ( );
 
-		item.address = address;
+		item.address = want.address;
+		item.spec = want.spec;
 
-		if ( address != reinsert )
+		if ( want.address != reinsert )
 			arm ( item );
 
 	}

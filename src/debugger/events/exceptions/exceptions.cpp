@@ -3,6 +3,9 @@
 #include "debugger/core/state/state.h"
 #include "debugger/events/stepping/stepping.h"
 #include "debugger/target/memory/memory.h"
+#include "debugger/traps/specs/specs.h"
+#include "debugger/events/faults/faults.h"
+#include "debugger/events/trace/trace.h"
 #include <windows.h>
 
 void debugger::exception_raised ( const DEBUG_EVENT& event, event_outcome& outcome ) {
@@ -20,8 +23,29 @@ void debugger::exception_raised ( const DEBUG_EVENT& event, event_outcome& outco
 		pause = single_step ( thread, note );
 	else {
 
-		pause = fault ( code, event.u.Exception.dwFirstChance != 0, note );
-		outcome.reply = DBG_EXCEPTION_NOT_HANDLED;
+		bool first_chance = event.u.Exception.dwFirstChance != 0;
+		fault_mode mode = rule_for ( code );
+
+		outcome.reply = mode == fault_mode::HANDLE ? DBG_CONTINUE : DBG_EXCEPTION_NOT_HANDLED;
+
+		if ( mode == fault_mode::PASS || mode == fault_mode::HANDLE || ( mode == fault_mode::SECOND_CHANCE && first_chance ) ) {
+
+			if ( mode != fault_mode::PASS ) {
+
+				wchar_t line [ 200 ] = { };
+				int32_t write_at = 0;
+
+				append_text ( line, write_at, fault_label ( code ) );
+				append_text ( line, write_at, mode == fault_mode::HANDLE ? L" handled by the debugger at " : L" passed to the program at " );
+				append_number ( line, write_at, at, true );
+				log_text ( line );
+
+			}
+
+			pause = false;
+
+		} else
+			pause = fault ( code, first_chance, note );
 
 	}
 
@@ -42,6 +66,28 @@ bool debugger::breakpoint_hit ( uint64_t at, HANDLE thread, wchar_t* note ) {
 		adjust ( thread, true, at, false );
 
 		return false;
+
+	}
+
+	if ( hit >= 0 && points [ static_cast < size_t > ( hit ) ].armed && !points [ static_cast < size_t > ( hit ) ].temporary && points [ static_cast < size_t > ( hit ) ].spec >= 0 ) {
+
+		if ( !spec_reached ( points [ static_cast < size_t > ( hit ) ].spec, at, thread, note ) ) {
+
+			disarm ( points [ static_cast < size_t > ( hit ) ] );
+			adjust ( thread, true, at, true );
+			reinsert = at;
+
+			return false;
+
+		}
+
+		adjust ( thread, true, at, false );
+		disarm ( points [ static_cast < size_t > ( hit ) ] );
+		reinsert = at;
+		stepping_out = false;
+		end_trace ( nullptr );
+
+		return true;
 
 	}
 
@@ -82,6 +128,7 @@ bool debugger::point_reached ( int32_t hit, uint64_t at, HANDLE thread, wchar_t*
 	reinsert = at;
 	stepping_out = false;
 	lstrcpyW ( note, L"Breakpoint hit" );
+	end_trace ( nullptr );
 
 	return true;
 
@@ -150,8 +197,16 @@ bool debugger::single_step ( HANDLE thread, wchar_t* note ) {
 
 	}
 
-	if ( watched >= 0 )
+	if ( watched >= 0 ) {
+
+		end_trace ( nullptr );
+
 		return watch_hit ( watched, thread, note );
+
+	}
+
+	if ( tracing )
+		return trace_step ( thread, note );
 
 	if ( stepping_out )
 		return step_out_step ( thread, note );
@@ -225,6 +280,7 @@ bool debugger::fault ( DWORD code, bool first_chance, wchar_t* note ) {
 
 	stepping_out = false;
 	log_text ( note );
+	end_trace ( nullptr );
 
 	return true;
 
