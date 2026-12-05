@@ -1675,6 +1675,12 @@
     <Filter Include="src\decompiler\wasm\intrinsics">
       <UniqueIdentifier>{6442AFB4-9E72-44D2-9BA7-737F3265BF77}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\decompiler\wasm\frame">
+      <UniqueIdentifier>{5B0E7C2A-3D41-4F8E-9A16-2C7D4E81B903}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\wasm\tests">
+      <UniqueIdentifier>{A7D3F1C8-62B5-4E09-8C3A-91E5B4D2F607}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler\lift\x86_16\services">
       <UniqueIdentifier>{AF16E5DA-9425-402C-8E39-EE67B2EE7C81}</UniqueIdentifier>
     </Filter>
@@ -4395,6 +4401,12 @@
     <ClCompile Include="src\decompiler\wasm\intrinsics\wasm_intrinsics.cpp">
       <Filter>src\decompiler\wasm\intrinsics</Filter>
     </ClCompile>
+    <ClCompile Include="src\decompiler\wasm\frame\wasm_frame.cpp">
+      <Filter>src\decompiler\wasm\frame</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\wasm\tests\wasm_tests.cpp">
+      <Filter>src\decompiler\wasm\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\lift\x86_16\tests\real16_tests.cpp">
       <Filter>src\decompiler\lift\x86_16\tests</Filter>
     </ClCompile>
@@ -6883,6 +6895,12 @@
     </ClInclude>
     <ClInclude Include="src\decompiler\wasm\intrinsics\wasm_intrinsics.h">
       <Filter>src\decompiler\wasm\intrinsics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\wasm\frame\wasm_frame.h">
+      <Filter>src\decompiler\wasm\frame</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\wasm\tests\wasm_tests.h">
+      <Filter>src\decompiler\wasm\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\x86_16\tests\real16_tests.h">
       <Filter>src\decompiler\lift\x86_16\tests</Filter>

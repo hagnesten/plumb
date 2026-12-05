@@ -1,5 +1,7 @@
 #include "decompiler/wasm/lifter/wasm_lifter.h"
 #include "decompiler/wasm/intrinsics/wasm_intrinsics.h"
+#include "decompiler/wasm/frame/wasm_frame.h"
+#include "decompiler/lift/constants/constants.h"
 #include "decompiler/lift/intrinsics/intrinsics.h"
 #include "analysis/machine/machine.h"
 #include "loader/wasm/wasm.h"
@@ -253,6 +255,9 @@ int32_t decompiler::wasm_lift::truth ( int32_t e ) {
 	if ( ( item.kind >= op::EQ && item.kind <= op::LOR ) || item.kind == op::LNOT )
 		return e;
 
+	if ( item.kind == op::CAST && !( item.bits & FLOATING ) && wasm_boolean ( *b, item.a ) )
+		return truth ( item.a );
+
 	return b->binary ( op::NE, e, b->constant ( 0, item.size ), item.size );
 
 }
@@ -298,7 +303,7 @@ int32_t decompiler::wasm_lift::call ( const wasm::instruction& ins, int32_t resu
 		target = pop ( );
 		pops--;
 
-		if ( ins.opcode == 0x11 || ins.opcode == 0x13 ) {
+		if ( ( ins.opcode == 0x11 || ins.opcode == 0x13 ) && ins.operands [ 1 ].index ) {
 
 			int32_t pair [ 2 ] = { b->constant ( ins.operands [ 1 ].index, 4 ), target };
 
@@ -412,6 +417,16 @@ bool decompiler::wasm_lift::numeric ( const wasm::instruction& ins ) {
 
 		}
 
+		const expr& mask = b->exprs [ static_cast < size_t > ( right ) ];
+
+		if ( index == 7 && mask.kind == op::CONST && mask.value == 1 && wasm_boolean ( *b, left ) ) {
+
+			push ( left );
+
+			return true;
+
+		}
+
 		push ( b->binary ( kinds [ index ], left, right, size, signs [ index ] ) );
 
 		return true;
@@ -451,6 +466,14 @@ bool decompiler::wasm_lift::numeric ( const wasm::instruction& ins ) {
 
 		uint8_t size = code == 0x50 ? 8 : 4;
 		int32_t value = pop ( );
+
+		if ( wasm_boolean ( *b, value ) ) {
+
+			push ( b->negate ( truth ( value ) ) );
+
+			return true;
+
+		}
 
 		push ( b->binary ( op::EQ, value, b->constant ( 0, size ), size ) );
 
@@ -976,6 +999,294 @@ bool decompiler::wasm_lift::step ( const wasm::instruction& ins ) {
 
 }
 
+bool decompiler::wasm_boolean ( const builder& b, int32_t e ) {
+
+	if ( e < 0 )
+		return false;
+
+	const expr& item = b.exprs [ static_cast < size_t > ( e ) ];
+
+	if ( ( item.kind >= op::EQ && item.kind <= op::LOR ) || item.kind == op::LNOT )
+		return true;
+
+	return item.kind == op::CAST && !( item.bits & FLOATING ) && wasm_boolean ( b, item.a );
+
+}
+
+void decompiler::wasm_tidy_conditions ( builder& b ) {
+
+	for ( int32_t i = 0; i < b.code.count ( ) && i < b.graph.blocks.count ( ); i++ ) {
+
+		block_code& item = b.code [ static_cast < size_t > ( i ) ];
+
+		if ( item.end != term::SWITCH || item.selector < 0 )
+			continue;
+
+		const expr node = b.exprs [ static_cast < size_t > ( item.selector ) ];
+
+		if ( node.kind != op::ADD || node.a < 0 || node.b < 0 || ( node.bits & FLOATING ) || b.exprs [ static_cast < size_t > ( node.b ) ].kind != op::CONST )
+			continue;
+
+		int64_t bias = truncate ( b.exprs [ static_cast < size_t > ( node.b ) ].value, node.size );
+		const analysis::block& shape = b.graph.blocks [ static_cast < size_t > ( i ) ];
+
+		if ( bias < -0x10000 || bias > 0x10000 )
+			continue;
+
+		for ( int32_t e = 0; e < shape.out_count; e++ ) {
+
+			analysis::edge& link = b.graph.edges [ static_cast < size_t > ( shape.first_out + e ) ];
+
+			if ( link.kind == analysis::edge_kind::CASE )
+				link.value = static_cast < int32_t > ( link.value - bias );
+
+		}
+
+		item.selector = node.a;
+
+	}
+
+	for ( block_code& item : b.code ) {
+
+		if ( item.condition < 0 )
+			continue;
+
+		const expr node = b.exprs [ static_cast < size_t > ( item.condition ) ];
+
+		if ( ( node.kind == op::LAND || node.kind == op::LOR ) && node.a >= 0 && node.b >= 0 && b.same ( node.a, node.b ) )
+			item.condition = node.a;
+
+	}
+
+}
+
+void decompiler::wasm_data::gather ( int32_t pointer ) {
+
+	for ( int32_t i = 0; i < image->global_addresses.count ( ); i++ ) {
+
+		if ( i == pointer || i >= image->global_known.count ( ) || i >= image->global_names.count ( ) || i >= image->global_types.count ( ) || !image->global_known [ static_cast < size_t > ( i ) ] )
+			continue;
+
+		const wchar_t* name = image->global_names [ static_cast < size_t > ( i ) ].get ( );
+
+		if ( !name [ 0 ] || ( name [ 0 ] == L'_' && name [ 1 ] == L'_' ) )
+			continue;
+
+		uint64_t at = image->global_types [ static_cast < size_t > ( i ) ];
+		int64_t code = 0;
+		int64_t heap = 0;
+
+		if ( !wasm::read_typed ( image->data, image->size, at, code, heap ) || code != -0x01 || at >= image->size || image->data [ at ] != 0 )
+			continue;
+
+		values.push ( image->global_values [ static_cast < size_t > ( i ) ] );
+		places.push ( image->global_addresses [ static_cast < size_t > ( i ) ] );
+
+	}
+
+}
+
+int32_t decompiler::wasm_data::global_at ( int64_t value ) const {
+
+	for ( int32_t i = 0; i < values.count ( ); i++ ) {
+
+		if ( values [ static_cast < size_t > ( i ) ] == value )
+			return i;
+
+	}
+
+	return -1;
+
+}
+
+bool decompiler::wasm_data::string_at ( int64_t value, uint64_t& place ) const {
+
+	for ( const loader::wasm_segment& item : image->segments ) {
+
+		if ( !item.active || value < 0 || static_cast < uint64_t > ( value ) < item.memory || static_cast < uint64_t > ( value ) >= item.memory + item.size )
+			continue;
+
+		uint64_t start = item.file + ( static_cast < uint64_t > ( value ) - item.memory );
+		uint64_t end = item.file + item.size;
+		int32_t length = 0;
+
+		if ( end > image->size )
+			return false;
+
+		for ( uint64_t at = start; at < end; at++ ) {
+
+			uint8_t c = image->data [ at ];
+
+			if ( !c ) {
+
+				bool opened = start == item.file || !image->data [ start - 1 ];
+
+				if ( length < 2 || ( length < 4 && !opened ) )
+					return false;
+
+				place = start;
+
+				return true;
+
+			}
+
+			if ( ( c < 0x20 || c > 0x7E ) && c != '\n' && c != '\r' && c != '\t' )
+				return false;
+
+			length++;
+
+		}
+
+		return false;
+
+	}
+
+	return false;
+
+}
+
+int32_t decompiler::wasm_data::value ( int32_t e ) {
+
+	if ( e < 0 )
+		return e;
+
+	const expr item = b->exprs [ static_cast < size_t > ( e ) ];
+	uint64_t place = 0;
+
+	if ( item.kind == op::CONST && ( item.size == 4 || item.size == 8 ) && !( item.bits & FLOATING ) ) {
+
+		int32_t found = global_at ( item.value );
+
+		if ( found >= 0 )
+			return b->make ( op::ADDRESS, item.size, b->make ( op::GLOBAL, 4, -1, -1, static_cast < int64_t > ( places [ static_cast < size_t > ( found ) ] ), 0 ), -1, 0, POINTER );
+
+		if ( string_at ( item.value, place ) )
+			return b->make ( op::TEXT, item.size, -1, -1, static_cast < int64_t > ( place ), POINTER );
+
+	}
+
+	return walk ( e );
+
+}
+
+int32_t decompiler::wasm_data::walk ( int32_t e ) {
+
+	if ( e < 0 || e >= limit )
+		return e;
+
+	if ( done [ static_cast < size_t > ( e ) ] != -2 )
+		return done [ static_cast < size_t > ( e ) ];
+
+	expr item = b->exprs [ static_cast < size_t > ( e ) ];
+	int32_t made = e;
+
+	if ( item.kind == op::LOAD && item.a >= 0 && b->exprs [ static_cast < size_t > ( item.a ) ].kind == op::CONST && global_at ( b->exprs [ static_cast < size_t > ( item.a ) ].value ) >= 0 )
+		made = b->make ( op::GLOBAL, item.size, -1, -1, static_cast < int64_t > ( places [ static_cast < size_t > ( global_at ( b->exprs [ static_cast < size_t > ( item.a ) ].value ) ) ] ), static_cast < uint8_t > ( item.bits & FLOATING ) );
+	else {
+
+		bool values_inside = item.kind == op::CALL || item.kind == op::INTRINSIC;
+		int32_t a = walk ( item.a );
+		int32_t right = item.kind == op::TERNARY ? value ( item.b ) : walk ( item.b );
+		int32_t c = item.kind == op::TERNARY ? value ( item.c ) : walk ( item.c );
+		bool changed = a != item.a || right != item.b || c != item.c;
+		base::list < int32_t > list;
+
+		for ( int32_t i = 0; i < item.arg_count; i++ ) {
+
+			int32_t original = b->args [ static_cast < size_t > ( item.first_arg + i ) ];
+			int32_t fresh = values_inside ? value ( original ) : walk ( original );
+
+			list.push ( fresh );
+
+			if ( fresh != original )
+				changed = true;
+
+		}
+
+		if ( changed ) {
+
+			item.a = a;
+			item.b = right;
+			item.c = c;
+
+			if ( item.arg_count ) {
+
+				item.first_arg = b->args.count ( );
+
+				for ( int32_t one : list )
+					b->args.push ( one );
+
+			}
+
+			b->exprs.push ( item );
+			made = b->exprs.count ( ) - 1;
+			b->deepen ( made );
+
+		}
+
+	}
+
+	done [ static_cast < size_t > ( e ) ] = made;
+
+	return made;
+
+}
+
+void decompiler::wasm_data::apply ( ) {
+
+	limit = b->exprs.count ( );
+	done.fill ( static_cast < size_t > ( limit ), -2 );
+
+	for ( block_code& block : b->code ) {
+
+		for ( int32_t s = block.first; s < block.first + block.count && s < b->statements.count ( ); s++ ) {
+
+			statement& line = b->statements [ static_cast < size_t > ( s ) ];
+
+			if ( line.kind == stmt::NOP || line.kind == stmt::ASM )
+				continue;
+
+			if ( line.kind == stmt::EXPR ) {
+
+				line.right = walk ( line.right );
+
+				continue;
+
+			}
+
+			if ( line.left >= 0 && line.kind == stmt::STORE ) {
+
+				const expr target = b->exprs [ static_cast < size_t > ( line.left ) ];
+
+				if ( target.kind == op::LOAD && target.a >= 0 && b->exprs [ static_cast < size_t > ( target.a ) ].kind == op::CONST && global_at ( b->exprs [ static_cast < size_t > ( target.a ) ].value ) >= 0 ) {
+
+					line.kind = stmt::ASSIGN;
+					line.left = walk ( line.left );
+
+				} else if ( target.kind == op::LOAD ) {
+
+					int32_t where = walk ( target.a );
+
+					if ( where != target.a )
+						line.left = b->make ( op::LOAD, target.size, where, -1, 0, target.bits );
+
+				}
+
+			} else if ( line.left >= 0 && b->exprs [ static_cast < size_t > ( line.left ) ].kind != op::VAR )
+				line.left = walk ( line.left );
+
+			line.right = value ( line.right );
+
+		}
+
+		block.condition = walk ( block.condition );
+		block.selector = walk ( block.selector );
+		block.returned = value ( block.returned );
+
+	}
+
+}
+
 void decompiler::wasm_drop_handlers ( builder& b ) {
 
 	base::list < analysis::edge > kept;
@@ -1086,6 +1397,8 @@ bool decompiler::builder::lift_wasm ( ) {
 	base::list < int32_t > order;
 	base::list < uint8_t > seen;
 	base::list < base::list < uint8_t > > entries;
+	int32_t zero_first = 0;
+	int32_t zero_count = 0;
 
 	seen.fill ( static_cast < size_t > ( count ), 0 );
 	entries.resize ( static_cast < size_t > ( count ) );
@@ -1166,6 +1479,7 @@ bool decompiler::builder::lift_wasm ( ) {
 		if ( !block_index ) {
 
 			state.now = function;
+			zero_first = statements.count ( );
 
 			for ( int32_t i = heights.params; i < state.locals.count ( ); i++ ) {
 
@@ -1176,6 +1490,8 @@ bool decompiler::builder::lift_wasm ( ) {
 				state.emit ( stmt::ASSIGN, var_expr ( var, 0 ), zero );
 
 			}
+
+			zero_count = statements.count ( ) - zero_first;
 
 		}
 
@@ -1415,8 +1731,23 @@ bool decompiler::builder::lift_wasm ( ) {
 
 	wasm_rough = state.rough;
 
+	wasm_drop_zeroes ( *this, zero_first, zero_count );
+	wasm_shadow_frame ( *this, image );
+
+	wasm_data data;
+
+	data.b = this;
+	data.image = &image;
+	data.gather ( wasm_stack_global ( image ) );
+	data.apply ( );
 	prune ( );
+	split_webs ( );
+	fold_constants ( );
+	inline_temps ( );
+	prune ( );
+	fold_constant_trees ( *this );
 	merge_conditions ( );
+	wasm_tidy_conditions ( *this );
 
 	return true;
 

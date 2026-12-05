@@ -64,7 +64,34 @@ namespace decompiler {
 
 	};
 
+	struct wasm_data {
+
+		builder* b = nullptr;
+		const loader::wasm_image* image = nullptr;
+		base::list < int64_t > values;
+		base::list < uint64_t > places;
+		base::list < int32_t > done;
+		int32_t limit = 0;
+
+		void gather ( int32_t pointer );
+
+		int32_t global_at ( int64_t value ) const;
+
+		bool string_at ( int64_t value, uint64_t& place ) const;
+
+		int32_t walk ( int32_t e );
+
+		int32_t value ( int32_t e );
+
+		void apply ( );
+
+	};
+
 	wasm_value wasm_class_value ( int32_t kind );
+
+	bool wasm_boolean ( const builder& b, int32_t e );
+
+	void wasm_tidy_conditions ( builder& b );
 
 	void wasm_drop_handlers ( builder& b );
 

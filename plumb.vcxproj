@@ -593,6 +593,8 @@
     <ClCompile Include="src\decompiler\wasm\stack\wasm_stack.cpp" />
     <ClCompile Include="src\decompiler\wasm\lifter\wasm_lifter.cpp" />
     <ClCompile Include="src\decompiler\wasm\intrinsics\wasm_intrinsics.cpp" />
+    <ClCompile Include="src\decompiler\wasm\frame\wasm_frame.cpp" />
+    <ClCompile Include="src\decompiler\wasm\tests\wasm_tests.cpp" />
     <ClCompile Include="src\decompiler\lift\x86_16\tests\real16_tests.cpp" />
     <ClCompile Include="src\decompiler\lift\arm64\neon\arm64_neon.cpp" />
     <ClCompile Include="src\decompiler\lift\arm64\canary\arm64_canary.cpp" />
@@ -1494,6 +1496,8 @@
     <ClInclude Include="src\decompiler\wasm\stack\wasm_stack.h" />
     <ClInclude Include="src\decompiler\wasm\lifter\wasm_lifter.h" />
     <ClInclude Include="src\decompiler\wasm\intrinsics\wasm_intrinsics.h" />
+    <ClInclude Include="src\decompiler\wasm\frame\wasm_frame.h" />
+    <ClInclude Include="src\decompiler\wasm\tests\wasm_tests.h" />
     <ClInclude Include="src\decompiler\lift\x86_16\tests\real16_tests.h" />
     <ClInclude Include="src\decompiler\lift\arm64\neon\arm64_neon.h" />
     <ClInclude Include="src\decompiler\lift\arm64\canary\arm64_canary.h" />

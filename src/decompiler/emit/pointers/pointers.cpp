@@ -8,6 +8,12 @@
 #include "base/sort/sort.h"
 #include "base/clock/clock.h"
 
+uint8_t decompiler::pointer_width ( const builder& b ) {
+
+	return b.file && b.file->wasm ? 4 : 8;
+
+}
+
 void decompiler::flow_pointers ( builder& b, base::list < uint8_t >& element ) {
 
 	int32_t total = b.vars.count ( );
@@ -45,7 +51,7 @@ void decompiler::flow_pointers ( builder& b, base::list < uint8_t >& element ) {
 
 		parent [ static_cast < size_t > ( v ) ] = v;
 
-		if ( item.size != 8 || ( item.bits & FLOATING ) || item.flags || item.cookie || item.kind == var_kind::STACK || ( v < b.var_types.count ( ) && !b.var_types [ static_cast < size_t > ( v ) ].empty ( ) ) || ( v < b.var_structs.count ( ) && !b.var_structs [ static_cast < size_t > ( v ) ].empty ( ) ) )
+		if ( item.size != pointer_width ( b ) || ( item.bits & FLOATING ) || item.flags || item.cookie || item.kind == var_kind::STACK || ( v < b.var_types.count ( ) && !b.var_types [ static_cast < size_t > ( v ) ].empty ( ) ) || ( v < b.var_structs.count ( ) && !b.var_structs [ static_cast < size_t > ( v ) ].empty ( ) ) )
 			bad [ static_cast < size_t > ( v ) ] = 1;
 
 	}
@@ -57,7 +63,7 @@ void decompiler::flow_pointers ( builder& b, base::list < uint8_t >& element ) {
 
 		int64_t v = b.exprs [ static_cast < size_t > ( e ) ].value;
 
-		return v >= 0 && v < total && b.exprs [ static_cast < size_t > ( e ) ].size == 8 ? static_cast < int32_t > ( v ) : -1;
+		return v >= 0 && v < total && b.exprs [ static_cast < size_t > ( e ) ].size == pointer_width ( b ) ? static_cast < int32_t > ( v ) : -1;
 
 	};
 
@@ -791,7 +797,7 @@ void decompiler::typed_pointers ( builder& b, base::list < uint8_t >& element ) 
 
 		const variable& item = b.vars [ static_cast < size_t > ( v ) ];
 
-		if ( ( item.kind != var_kind::PARAMETER && !( typed_locals && item.kind == var_kind::REGISTER && !item.flags && !item.cookie ) ) || item.size != 8 || ( item.bits & FLOATING ) || ( v < b.var_types.count ( ) && !b.var_types [ static_cast < size_t > ( v ) ].empty ( ) ) )
+		if ( ( item.kind != var_kind::PARAMETER && !( typed_locals && item.kind == var_kind::REGISTER && !item.flags && !item.cookie ) ) || item.size != pointer_width ( b ) || ( item.bits & FLOATING ) || ( v < b.var_types.count ( ) && !b.var_types [ static_cast < size_t > ( v ) ].empty ( ) ) )
 			bad [ static_cast < size_t > ( v ) ] = 1;
 
 	}

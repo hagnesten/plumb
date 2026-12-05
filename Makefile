@@ -441,6 +441,8 @@ SOURCES = \
 	src/decompiler/wasm/stack/wasm_stack.cpp \
 	src/decompiler/wasm/lifter/wasm_lifter.cpp \
 	src/decompiler/wasm/intrinsics/wasm_intrinsics.cpp \
+	src/decompiler/wasm/frame/wasm_frame.cpp \
+	src/decompiler/wasm/tests/wasm_tests.cpp \
 	src/decompiler/lift/x86_16/tests/real16_tests.cpp \
 	src/decompiler/lift/arm64/neon/arm64_neon.cpp \
 	src/decompiler/lift/arm64/canary/arm64_canary.cpp \
