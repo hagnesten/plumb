@@ -6,6 +6,7 @@
 #include "debugger/ptrace/events/events.h"
 #include "debugger/ptrace/state/state.h"
 #include "debugger/remote/session/session.h"
+#include "debugger/remote/target/target.h"
 #include "platform/files/files.h"
 #include "platform/threads/threads.h"
 #include "base/strings/strings.h"
@@ -221,6 +222,9 @@ bool debugger::features_supported ( ) {
 }
 
 bool debugger::write_register ( int32_t index, uint64_t value ) {
+
+	if ( remote::engaged ( ) )
+		return remote::write_register ( index, value );
 
 	return false;
 

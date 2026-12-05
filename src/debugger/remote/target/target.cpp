@@ -239,6 +239,108 @@ bool debugger::remote::read_registers ( uint64_t* values ) {
 
 }
 
+bool debugger::remote::register_place ( int32_t slot, int32_t& number, int32_t& size, int32_t& offset ) {
+
+	number = -1;
+
+	if ( !state.layout.empty ( ) ) {
+
+		for ( const remote_register& item : state.layout ) {
+
+			if ( item.slot == slot && item.bits >= 8 && item.bits <= 64 ) {
+
+				number = item.number;
+				size = item.bits / 8;
+				offset = item.offset;
+
+			}
+
+		}
+
+		return number >= 0;
+
+	}
+
+	int32_t count = state.wide ? 18 : 10;
+
+	for ( int32_t r = 0; r < count; r++ ) {
+
+		if ( gpr_slot ( r, state.wide ) != slot )
+			continue;
+
+		number = r;
+		size = state.wide && r < 17 ? 8 : 4;
+		offset = state.wide ? r * 8 : r * 4;
+
+	}
+
+	return number >= 0;
+
+}
+
+bool debugger::remote::write_register ( int32_t slot, uint64_t value ) {
+
+	int32_t number = -1;
+	int32_t size = 0;
+	int32_t offset = 0;
+
+	if ( !state.paused || !state.link.connected ( ) || slot < 0 || slot >= register_room || !register_place ( slot, number, size, offset ) )
+		return false;
+
+	uint8_t bytes [ 8 ] = { };
+
+	for ( int32_t i = 0; i < size; i++ )
+		bytes [ state.big ? size - 1 - i : i ] = static_cast < uint8_t > ( value >> ( i * 8 ) );
+
+	base::list < char > body;
+	base::list < char > reply;
+
+	add_text ( body, "P" );
+	add_hex ( body, static_cast < uint64_t > ( number ) );
+	body.push ( '=' );
+	add_bytes_hex ( body, bytes, size );
+
+	bool written = exchange ( body, reply ) && reply_ok ( reply );
+
+	if ( !written && reply.empty ( ) ) {
+
+		base::list < char > all;
+
+		if ( !exchange ( "g", all ) || reply_error ( all ) )
+			return false;
+
+		uint8_t raw [ 4096 ];
+		int32_t made = decode_hex_bytes ( all.data ( ), all.count ( ), raw, sizeof ( raw ) );
+
+		if ( offset + size > made )
+			return false;
+
+		for ( int32_t i = 0; i < size; i++ )
+			raw [ offset + i ] = bytes [ i ];
+
+		body.clear ( );
+		add_text ( body, "G" );
+		add_bytes_hex ( body, raw, made );
+		written = exchange ( body, reply ) && reply_ok ( reply );
+
+	}
+
+	if ( !written )
+		return false;
+
+	state.guard.enter ( );
+	state.published.registers [ slot ] = value;
+
+	if ( slot == pc_slot ( ) )
+		state.published.pc = value;
+
+	state.published.serial++;
+	state.guard.leave ( );
+
+	return true;
+
+}
+
 void debugger::remote::publish ( status value, const wchar_t* note ) {
 
 	uint64_t registers [ register_room ] = { };

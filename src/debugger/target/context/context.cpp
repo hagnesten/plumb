@@ -1,6 +1,7 @@
 #include "debugger/target/context/context.h"
 #include "debugger/core/state/state.h"
 #include "debugger/remote/session/session.h"
+#include "debugger/remote/target/target.h"
 #include <windows.h>
 
 bool debugger::read_vectors ( void* thread, snapshot& out ) {
@@ -219,7 +220,10 @@ bool debugger::apply_writes ( void* thread ) {
 
 bool debugger::write_register ( int32_t index, uint64_t value ) {
 
-	if ( remote::engaged ( ) || !active ( ) )
+	if ( remote::engaged ( ) )
+		return remote::write_register ( index, value );
+
+	if ( !active ( ) )
 		return false;
 
 	AcquireSRWLockExclusive ( &lock );

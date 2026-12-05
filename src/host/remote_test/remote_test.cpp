@@ -139,6 +139,12 @@ bool host::remote_test_mode ( ) {
 	debugger::regions ( regions );
 	remote_report ( out, L"modules and regions", now, failures, modules.count ( ) == 1 && regions.count ( ) == 2 );
 
+	int32_t first_slot = debugger::set_register_find ( expected, true, arm ? L"x1" : L"rbx" );
+	bool register_ok = first_slot >= 0 && debugger::write_register ( first_slot, 0x1234ABCDull );
+
+	now = remote_order ( debugger::order::STEP_INTO );
+	remote_report ( out, L"register write", now, failures, register_ok && now.registers [ first_slot ] == 0x1234ABCDull );
+
 	debugger::set_breakpoints ( nullptr, 0 );
 	debugger::set_condition ( entry_rva + 0x10, L"" );
 	now = remote_order ( debugger::order::CONTINUE );

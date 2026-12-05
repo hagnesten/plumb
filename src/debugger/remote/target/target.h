@@ -31,6 +31,10 @@ namespace debugger::remote {
 
 	bool read_registers ( uint64_t* values );
 
+	bool register_place ( int32_t slot, int32_t& number, int32_t& size, int32_t& offset );
+
+	bool write_register ( int32_t slot, uint64_t value );
+
 	void publish ( status value, const wchar_t* note );
 
 	void finish ( const wchar_t* note, uint32_t code );
