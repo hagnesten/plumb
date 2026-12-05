@@ -212,6 +212,7 @@ namespace decompiler {
 		bool arm64 = false;
 		bool ppc = false;
 		bool arm32 = false;
+		bool riscv = false;
 		uint8_t ppc_abi = 0;
 		uint64_t function = 0;
 		base::list < expr > exprs;
@@ -410,6 +411,8 @@ namespace decompiler {
 		bool lift_ppc ( );
 
 		bool lift_arm32 ( );
+
+		bool lift_riscv ( );
 
 		bool sixteen = false;
 		bool far_function = false;

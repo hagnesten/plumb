@@ -1720,6 +1720,24 @@
     <Filter Include="src\decompiler\lift\arm32\tests">
       <UniqueIdentifier>{C7F68503-95BD-40B7-8599-3D1EB7BC6A51}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\decompiler\lift\riscv">
+      <UniqueIdentifier>{22258FD3-9731-401F-9C26-07AB1F161597}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\riscv\effects">
+      <UniqueIdentifier>{26A81375-0470-495E-97AB-EF7E06AA25F2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\riscv\callees">
+      <UniqueIdentifier>{8C8A4E3F-53DB-4DCE-8340-0E9516A1EAB6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\riscv\machine">
+      <UniqueIdentifier>{D3FCD639-AE75-4168-8F58-10E60643165A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\riscv\lifter">
+      <UniqueIdentifier>{73FD7364-EE53-41DC-9E58-3B8335ABAB5A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\decompiler\lift\riscv\tests">
+      <UniqueIdentifier>{AA047526-D427-4279-933D-C0F277D6367A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler\lift\ppc\lifter">
       <UniqueIdentifier>{18BB2155-B51E-442B-852C-7366808BB8EA}</UniqueIdentifier>
     </Filter>
@@ -4359,6 +4377,21 @@
     <ClCompile Include="src\decompiler\lift\arm32\tests\arm32_tests.cpp">
       <Filter>src\decompiler\lift\arm32\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\decompiler\lift\riscv\effects\riscv_effects.cpp">
+      <Filter>src\decompiler\lift\riscv\effects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\riscv\callees\riscv_callees.cpp">
+      <Filter>src\decompiler\lift\riscv\callees</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\riscv\machine\riscv_machine.cpp">
+      <Filter>src\decompiler\lift\riscv\machine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\riscv\lifter\riscv_lifter.cpp">
+      <Filter>src\decompiler\lift\riscv\lifter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\decompiler\lift\riscv\tests\riscv_tests.cpp">
+      <Filter>src\decompiler\lift\riscv\tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\lift\arm32\effects\arm32_effects.cpp">
       <Filter>src\decompiler\lift\arm32\effects</Filter>
     </ClCompile>
@@ -6796,6 +6829,21 @@
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\arm32\tests\arm32_tests.h">
       <Filter>src\decompiler\lift\arm32\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\riscv\effects\riscv_effects.h">
+      <Filter>src\decompiler\lift\riscv\effects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\riscv\callees\riscv_callees.h">
+      <Filter>src\decompiler\lift\riscv\callees</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\riscv\machine\riscv_machine.h">
+      <Filter>src\decompiler\lift\riscv\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\riscv\lifter\riscv_lifter.h">
+      <Filter>src\decompiler\lift\riscv\lifter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\riscv\tests\riscv_tests.h">
+      <Filter>src\decompiler\lift\riscv\tests</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\arm32\effects\arm32_effects.h">
       <Filter>src\decompiler\lift\arm32\effects</Filter>

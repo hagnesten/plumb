@@ -1468,7 +1468,7 @@ bool ui::app::open_file ( const wchar_t* path ) {
 
 	bool firmware = loader::firmware_format ( file.type );
 
-	bool lifted = file.arch == loader::machine::ARM || file.arch == loader::machine::PPC;
+	bool lifted = file.arch == loader::machine::ARM || file.arch == loader::machine::PPC || file.arch == loader::machine::RISCV;
 
 	if ( ( file.arch == loader::machine::ARM && ( file.type == loader::format::ELF32 || file.type == loader::format::PE32 || firmware ) ) || ( ( file.arch == loader::machine::RISCV || file.arch == loader::machine::MIPS || file.arch == loader::machine::PPC ) && ( file.type == loader::format::ELF32 || file.type == loader::format::ELF64 || firmware ) ) )
 		log ( log_kind::INFO, base::writer ( ).add ( file.machine_name ( ) ).add ( lifted ? L" code is disassembled, analyzed and decompiled to C." : L" code is disassembled and analyzed. The decompiler doesn't handle it yet." ).text ( ) );

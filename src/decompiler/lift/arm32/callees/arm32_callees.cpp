@@ -160,6 +160,76 @@ int32_t decompiler::arm32_result ( const analysis::database& db, uint64_t functi
 	if ( !analysis::build_graph ( db, function, graph ) )
 		return 1;
 
+	int32_t count = graph.blocks.count ( );
+	base::list < int32_t > writer;
+
+	writer.fill ( static_cast < size_t > ( count ), 0 );
+
+	for ( int32_t b = 0; b < count; b++ ) {
+
+		const analysis::block& item = graph.blocks [ static_cast < size_t > ( b ) ];
+
+		for ( uint64_t at = item.start; at < item.end; ) {
+
+			arm32::instruction ins;
+
+			if ( !arm32_decode_at ( db, at, ins ) )
+				break;
+
+			a32 kind = arm32_kind ( ins );
+			uint64_t u = 0;
+			uint64_t d = 0;
+
+			arm32_effects ( ins, kind, u, d );
+
+			if ( arm32_is_call ( kind ) || ( d & 1 ) )
+				writer [ static_cast < size_t > ( b ) ] = 1;
+			else if ( hard && ( d & ( 1ull << 32 ) ) )
+				writer [ static_cast < size_t > ( b ) ] = ( d & ( 1ull << 33 ) ) ? 3 : 2;
+
+			at += ins.length;
+
+		}
+
+	}
+
+	auto inherited = [ & ] ( auto& self, int32_t block, int32_t depth ) -> int32_t {
+
+		if ( writer [ static_cast < size_t > ( block ) ] || depth > 6 )
+			return writer [ static_cast < size_t > ( block ) ];
+
+		int32_t found = 0;
+
+		for ( const analysis::edge& link : graph.edges ) {
+
+			if ( link.to == block && link.from != block && !found )
+				found = self ( self, link.from, depth + 1 );
+
+		}
+
+		return found;
+
+	};
+
+	for ( int32_t b = 0; b < count; b++ ) {
+
+		const analysis::block& item = graph.blocks [ static_cast < size_t > ( b ) ];
+
+		if ( !item.returns || writer [ static_cast < size_t > ( b ) ] )
+			continue;
+
+		int32_t found = inherited ( inherited, b, 0 );
+
+		if ( found >= 2 ) {
+
+			real = true;
+			wide = wide || found == 3;
+
+		} else if ( found == 1 )
+			integer = true;
+
+	}
+
 	for ( const analysis::block& item : graph.blocks ) {
 
 		uint64_t at = item.start;

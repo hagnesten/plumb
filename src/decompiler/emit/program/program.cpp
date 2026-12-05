@@ -648,6 +648,16 @@ bool decompiler::emit ( builder& b ) {
 
 				note.add ( which == 0 ? L"es" : ( which == 1 ? L"cs" : ( which == 2 ? L"ss" : ( which == 3 ? L"ds" : ( which == 4 ? L"fs" : L"gs" ) ) ) ) );
 
+			} else if ( b.riscv ) {
+
+				static const wchar_t* const integer_names [ 32 ] = { L"zero", L"ra", L"sp", L"gp", L"tp", L"t0", L"t1", L"t2", L"s0", L"s1", L"a0", L"a1", L"a2", L"a3", L"a4", L"a5", L"a6", L"a7", L"s2", L"s3", L"s4", L"s5", L"s6", L"s7", L"s8", L"s9", L"s10", L"s11", L"t3", L"t4", L"t5", L"t6" };
+				static const wchar_t* const float_names [ 32 ] = { L"ft0", L"ft1", L"ft2", L"ft3", L"ft4", L"ft5", L"ft6", L"ft7", L"fs0", L"fs1", L"fa0", L"fa1", L"fa2", L"fa3", L"fa4", L"fa5", L"fa6", L"fa7", L"fs2", L"fs3", L"fs4", L"fs5", L"fs6", L"fs7", L"fs8", L"fs9", L"fs10", L"fs11", L"ft8", L"ft9", L"ft10", L"ft11" };
+
+				if ( item.family >= 32 && item.family < 64 )
+					note.add ( float_names [ item.family - 32 ] );
+				else if ( item.family >= 0 && item.family < 32 )
+					note.add ( integer_names [ item.family ] );
+
 			} else if ( b.arm32 ) {
 
 				if ( b.vector_family ( item.family ) ) {
@@ -735,7 +745,7 @@ bool decompiler::emit ( builder& b ) {
 				note.add ( L" // [bp" ).add ( item.offset + 2 < 0 ? L"-" : L"+" ).hex ( static_cast < uint64_t > ( item.offset + 2 < 0 ? -( item.offset + 2 ) : item.offset + 2 ) ).add ( L"h]" );
 			else if ( b.ppc )
 				note.add ( L" // [r1+" ).hex ( static_cast < uint64_t > ( from_rsp < 0 ? 0 : from_rsp ) ).add ( L"h]" );
-			else if ( b.arm32 )
+			else if ( b.arm32 || b.riscv )
 				note.add ( L" // [sp+" ).hex ( static_cast < uint64_t > ( from_rsp < 0 ? 0 : from_rsp ) ).add ( L"h]" );
 			else if ( b.arm64 ) {
 

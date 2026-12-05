@@ -414,6 +414,11 @@ SOURCES = \
 	src/decompiler/lift/ppc/lifter/ppc_lifter.cpp \
 	src/decompiler/lift/ppc/vectors/ppc_vectors.cpp \
 	src/decompiler/lift/arm32/tests/arm32_tests.cpp \
+	src/decompiler/lift/riscv/effects/riscv_effects.cpp \
+	src/decompiler/lift/riscv/callees/riscv_callees.cpp \
+	src/decompiler/lift/riscv/machine/riscv_machine.cpp \
+	src/decompiler/lift/riscv/lifter/riscv_lifter.cpp \
+	src/decompiler/lift/riscv/tests/riscv_tests.cpp \
 	src/decompiler/lift/arm32/effects/arm32_effects.cpp \
 	src/decompiler/lift/arm32/callees/arm32_callees.cpp \
 	src/decompiler/lift/arm32/machine/arm32_machine.cpp \

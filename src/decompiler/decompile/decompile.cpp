@@ -38,8 +38,9 @@ bool decompiler::decompile ( const analysis::database& db, uint64_t function, na
 	bool wasm = db.cpu == analysis::isa::WASM && db.file && db.file->wasm;
 	bool ppc = db.cpu == analysis::isa::PPC && db.file;
 	bool arm32 = db.cpu == analysis::isa::ARM32 && db.file;
+	bool riscv = db.cpu == analysis::isa::RISCV && db.file;
 
-	if ( ( db.arm || db.risc ( ) || db.managed ( ) ) && !arm64 && !wasm && !ppc && !arm32 ) {
+	if ( ( db.arm || db.risc ( ) || db.managed ( ) ) && !arm64 && !wasm && !ppc && !arm32 && !riscv ) {
 
 		const wchar_t* message = db.cpu == analysis::isa::ARM32 ? L"// The decompiler doesn't handle 32-bit ARM yet." : ( db.cpu == analysis::isa::RISCV ? L"// The decompiler doesn't handle RISC-V yet." : L"// The decompiler doesn't handle MIPS yet." );
 		message = db.cpu == analysis::isa::PPC ? L"// The decompiler doesn't handle PowerPC yet." : message;
@@ -79,18 +80,19 @@ bool decompiler::decompile ( const analysis::database& db, uint64_t function, na
 	b->file = db.file;
 	b->names = &names;
 	b->out = &out;
-	b->long_mode = ( db.long_mode && !arm32 ) || arm64 || ( ppc && db.xlen == 64 );
-	b->system_v = b->long_mode && db.file && db.file->system_v ( ) && !ppc;
-	b->arm64 = arm64 || ppc || arm32;
+	b->long_mode = ( db.long_mode && !arm32 && !riscv ) || arm64 || ( ( ppc || riscv ) && db.xlen == 64 );
+	b->system_v = b->long_mode && db.file && db.file->system_v ( ) && !ppc && !riscv;
+	b->arm64 = arm64 || ppc || arm32 || riscv;
 	b->ppc = ppc;
 	b->arm32 = arm32;
+	b->riscv = riscv;
 	b->ppc_abi = ppc ? ppc_convention ( db ) : 0;
 	b->sixteen = db.sixteen;
 	b->function = function;
 
 	use_abi ( b->system_v );
 
-	const wchar_t* located = arm64 || ppc || arm32 || b->system_v ? nullptr : names.prototype ( function );
+	const wchar_t* located = arm64 || ppc || arm32 || riscv || b->system_v ? nullptr : names.prototype ( function );
 
 	if ( located && has_locations ( located ) ) {
 
@@ -100,7 +102,7 @@ bool decompiler::decompile ( const analysis::database& db, uint64_t function, na
 
 	}
 
-	bool ok = wasm ? b->lift_wasm ( ) : ( db.sixteen ? b->lift_real16 ( ) : ( arm64 ? b->lift_arm64 ( ) : ( ppc ? b->lift_ppc ( ) : ( arm32 ? b->lift_arm32 ( ) : b->lift ( ) ) ) ) );
+	bool ok = wasm ? b->lift_wasm ( ) : ( db.sixteen ? b->lift_real16 ( ) : ( arm64 ? b->lift_arm64 ( ) : ( ppc ? b->lift_ppc ( ) : ( arm32 ? b->lift_arm32 ( ) : ( riscv ? b->lift_riscv ( ) : b->lift ( ) ) ) ) ) );
 
 	if ( ok ) {
 

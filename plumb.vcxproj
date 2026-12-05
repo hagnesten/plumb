@@ -566,6 +566,11 @@
     <ClCompile Include="src\decompiler\lift\ppc\lifter\ppc_lifter.cpp" />
     <ClCompile Include="src\decompiler\lift\ppc\vectors\ppc_vectors.cpp" />
     <ClCompile Include="src\decompiler\lift\arm32\tests\arm32_tests.cpp" />
+    <ClCompile Include="src\decompiler\lift\riscv\effects\riscv_effects.cpp" />
+    <ClCompile Include="src\decompiler\lift\riscv\callees\riscv_callees.cpp" />
+    <ClCompile Include="src\decompiler\lift\riscv\machine\riscv_machine.cpp" />
+    <ClCompile Include="src\decompiler\lift\riscv\lifter\riscv_lifter.cpp" />
+    <ClCompile Include="src\decompiler\lift\riscv\tests\riscv_tests.cpp" />
     <ClCompile Include="src\decompiler\lift\arm32\effects\arm32_effects.cpp" />
     <ClCompile Include="src\decompiler\lift\arm32\callees\arm32_callees.cpp" />
     <ClCompile Include="src\decompiler\lift\arm32\machine\arm32_machine.cpp" />
@@ -1450,6 +1455,11 @@
     <ClInclude Include="src\decompiler\lift\ppc\lifter\ppc_lifter.h" />
     <ClInclude Include="src\decompiler\lift\ppc\vectors\ppc_vectors.h" />
     <ClInclude Include="src\decompiler\lift\arm32\tests\arm32_tests.h" />
+    <ClInclude Include="src\decompiler\lift\riscv\effects\riscv_effects.h" />
+    <ClInclude Include="src\decompiler\lift\riscv\callees\riscv_callees.h" />
+    <ClInclude Include="src\decompiler\lift\riscv\machine\riscv_machine.h" />
+    <ClInclude Include="src\decompiler\lift\riscv\lifter\riscv_lifter.h" />
+    <ClInclude Include="src\decompiler\lift\riscv\tests\riscv_tests.h" />
     <ClInclude Include="src\decompiler\lift\arm32\effects\arm32_effects.h" />
     <ClInclude Include="src\decompiler\lift\arm32\callees\arm32_callees.h" />
     <ClInclude Include="src\decompiler\lift\arm32\machine\arm32_machine.h" />
