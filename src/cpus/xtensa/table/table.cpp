@@ -215,7 +215,7 @@ const isa::entry cpus::xtensa::entries [ ] = {
 	{ "1111 0110 rrrr ssss ........", "bgeui", "%As, %Gr, %kt", isa::flow::BRANCH, isa::HOOKED },
 	{ "bbbb 0111 011b ssss ........", "bbci", "%As, %ub, %kt", isa::flow::BRANCH, isa::HOOKED },
 	{ "bbbb 0111 111b ssss ........", "bbsi", "%As, %ub, %kt", isa::flow::BRANCH, isa::HOOKED },
-	{ "tttt 0111 rrrr ssss ........", "%Ir", "%As, %At, %kt", isa::flow::BRANCH, isa::HOOKED },
+	{ "uuuu 0111 rrrr ssss ........", "%Ir", "%As, %Au, %kt", isa::flow::BRANCH, isa::HOOKED },
 	{ "tttt 1000 rrrr ssss", "l32i.n", "%At, %As, %u4r" },
 	{ "tttt 1001 rrrr ssss", "s32i.n", "%At, %As, %u4r", isa::flow::NONE, isa::WRITES },
 	{ "tttt 1010 rrrr ssss", "add.n", "%Ar, %As, %At" },
