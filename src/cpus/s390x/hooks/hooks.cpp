@@ -283,3 +283,296 @@ bool cpus::s390x::opens ( const isa::description& cpu, const uint8_t* bytes, siz
 	return size >= 6 && bytes [ 0 ] == 0xEB && bytes [ 5 ] == 0x24 && ( bytes [ 2 ] >> 4 ) == 15;
 
 }
+
+int32_t cpus::s390x::split_operands ( const char* text, int32_t* starts, int32_t* ends, int32_t room ) {
+
+	int32_t count = 0;
+	int32_t depth = 0;
+	int32_t piece = 0;
+
+	for ( int32_t i = 0; ; i++ ) {
+
+		char c = text [ i ];
+
+		if ( c == '(' )
+			depth++;
+		else if ( c == ')' )
+			depth--;
+
+		if ( c && ( c != ',' || depth > 0 ) )
+			continue;
+
+		int32_t from = piece;
+		int32_t to = i;
+
+		while ( from < to && text [ from ] == ' ' )
+			from++;
+
+		while ( to > from && text [ to - 1 ] == ' ' )
+			to--;
+
+		if ( to > from ) {
+
+			if ( count >= room )
+				return -1;
+
+			starts [ count ] = from;
+			ends [ count ] = to;
+			count++;
+
+		}
+
+		if ( !c )
+			break;
+
+		piece = i + 1;
+
+	}
+
+	return count;
+
+}
+
+bool cpus::s390x::bind_address ( isa::assembly_state& state, const isa::placeholder& item, const char* text, int32_t length ) {
+
+	bool second = ( item.variant & 8 ) != 0;
+	int32_t at = 0;
+	int64_t displacement = 0;
+	int64_t first = -1;
+	int64_t last = -1;
+	bool first_register = false;
+
+	if ( !isa::parse_assembly_number ( text, at, displacement ) )
+		displacement = 0;
+
+	if ( at < length && text [ at ] == '(' ) {
+
+		int32_t close = at + 1;
+
+		while ( close < length && text [ close ] != ')' )
+			close++;
+
+		if ( close != length - 1 )
+			return false;
+
+		int32_t cursor = at + 1;
+
+		for ( int32_t part = 0; part < 2 && cursor < close; part++ ) {
+
+			int64_t number = -1;
+			bool named = false;
+
+			if ( text [ cursor ] == '%' && text [ cursor + 1 ] == 'r' ) {
+
+				int32_t inner = cursor + 2;
+
+				if ( !isa::parse_assembly_number ( text, inner, number ) )
+					return false;
+
+				named = true;
+				cursor = inner;
+
+			} else if ( !isa::parse_assembly_number ( text, cursor, number ) )
+				return false;
+
+			if ( part == 0 ) {
+
+				first = number;
+				first_register = named;
+
+			} else
+				last = number;
+
+			if ( cursor < close && text [ cursor ] == ',' )
+				cursor++;
+
+		}
+
+		if ( cursor != close )
+			return false;
+
+	} else if ( at != length )
+		return false;
+
+	int64_t index = 0;
+	int64_t base = 0;
+	int64_t span = 0;
+
+	if ( item.variant & 2 ) {
+
+		if ( first < 1 || first_register )
+			return false;
+
+		span = first - 1;
+		base = last < 0 ? 0 : last;
+
+	} else if ( last >= 0 ) {
+
+		if ( !( item.variant & 1 ) )
+			return false;
+
+		index = first;
+		base = last;
+
+	} else
+		base = first < 0 ? 0 : first;
+
+	if ( item.variant & 4 ) {
+
+		if ( displacement < -524288 || displacement > 524287 )
+			return false;
+
+		if ( !isa::bind_field ( state, second ? 'v' : 'u', ( displacement >> 12 ) & 0xFF ) )
+			return false;
+
+	} else if ( displacement < 0 || displacement > 0xFFF )
+		return false;
+
+	if ( !isa::bind_field ( state, item.letter, displacement & 0xFFF ) || !isa::bind_field ( state, second ? 'g' : 'b', base ) )
+		return false;
+
+	if ( ( item.variant & 1 ) && !isa::bind_field ( state, second ? 'y' : 'x', index ) )
+		return false;
+
+	if ( ( item.variant & 2 ) && !isa::bind_field ( state, second ? 'm' : 'l', span ) )
+		return false;
+
+	return true;
+
+}
+
+bool cpus::s390x::special ( const isa::description& cpu, const char* text, uint64_t address, isa::assembled& out ) {
+
+	int32_t name_end = 0;
+
+	while ( text [ name_end ] == ' ' )
+		name_end++;
+
+	int32_t name_start = name_end;
+
+	while ( text [ name_end ] && text [ name_end ] != ' ' )
+		name_end++;
+
+	int32_t name_length = name_end - name_start;
+	const char* operands = text + name_end;
+	int32_t starts [ 8 ];
+	int32_t ends [ 8 ];
+	int32_t count = split_operands ( operands, starts, ends, 8 );
+
+	if ( name_length <= 0 || count < 0 )
+		return false;
+
+	for ( int32_t row = 0; row < cpu.count; row++ ) {
+
+		const isa::entry& item = cpu.entries [ row ];
+		bool hooked = false;
+		int32_t n = 0;
+
+		if ( !item.name || !item.syntax )
+			continue;
+
+		while ( n < name_length && item.name [ n ] && item.name [ n ] == text [ name_start + n ] )
+			n++;
+
+		if ( n != name_length || item.name [ n ] )
+			continue;
+
+		for ( int32_t i = 0; item.syntax [ i ]; i++ ) {
+
+			if ( item.syntax [ i ] == '%' && item.syntax [ i + 1 ] == 'h' && item.syntax [ i + 2 ] >= '0' && item.syntax [ i + 2 ] <= '8' )
+				hooked = true;
+
+		}
+
+		int32_t template_starts [ 8 ];
+		int32_t template_ends [ 8 ];
+
+		if ( !hooked || split_operands ( item.syntax, template_starts, template_ends, 8 ) != count )
+			continue;
+
+		isa::assembly_state state;
+		bool fits = true;
+
+		state.cpu = &cpu;
+		state.form = &cpu.cache->entries [ row ];
+		state.row = row;
+		state.address = address;
+		state.next = address + static_cast < uint64_t > ( state.form->units * isa::unit_bytes ( cpu ) );
+
+		for ( int32_t k = 0; k < count && fits; k++ ) {
+
+			isa::placeholder slot;
+
+			if ( !isa::scan_placeholder ( item.syntax, template_starts [ k ], slot ) || slot.end != template_ends [ k ] ) {
+
+				fits = false;
+
+				break;
+
+			}
+
+			const char* piece = operands + starts [ k ];
+			int32_t length = ends [ k ] - starts [ k ];
+
+			if ( slot.style == 'h' ) {
+
+				fits = bind_address ( state, slot, piece, length );
+
+				continue;
+
+			}
+
+			if ( isa::table_style ( slot.style ) ) {
+
+				const char* const* names = cpu.tables [ slot.style - 'A' ].names;
+				int32_t found = -1;
+
+				for ( int32_t r = 0; r < cpu.tables [ slot.style - 'A' ].count && found < 0; r++ ) {
+
+					const char* candidate = names [ r ];
+					int32_t c = 0;
+
+					while ( candidate && c < length && candidate [ c ] == piece [ c ] )
+						c++;
+
+					if ( candidate && c == length && !candidate [ c ] )
+						found = r;
+
+				}
+
+				fits = found >= 0 && isa::bind_field ( state, slot.letter, found );
+
+				continue;
+
+			}
+
+			int32_t at = 0;
+			int64_t value = 0;
+
+			fits = isa::parse_assembly_number ( piece, at, value ) && at == length && isa::bind_placeholder ( state, slot, value );
+
+		}
+
+		if ( !fits )
+			continue;
+
+		uint32_t units [ isa::entry_units ] = { };
+
+		for ( int32_t u = 0; u < state.form->units; u++ )
+			units [ u ] = state.form->match [ u ];
+
+		for ( int32_t slot = 0; slot < state.form->field_count; slot++ ) {
+
+			if ( state.bound [ slot ] )
+				isa::place_field ( cpu, *state.form, slot, static_cast < uint64_t > ( state.values [ slot ] ), units );
+
+		}
+
+		if ( isa::verify_assembly ( state, row, units, out ) )
+			return true;
+
+	}
+
+	return false;
+
+}

@@ -2302,4 +2302,5 @@ const isa::description cpus::s390x::cpu = {
 	.track = track,
 	.opens = opens,
 	.clobbered = 0x403F,
+	.special = special,
 };

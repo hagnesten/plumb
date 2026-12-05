@@ -13,6 +13,8 @@ const isa::text_case cpus::s390x::text_cases [ ] = {
 	{ "C0 E5 00 00 00 10", L"brasl %r14, 0x1020" },
 	{ "C0 10 FF FF FF FF", L"larl %r1, 0xffe" },
 	{ "0A 05", L"svc 5" },
+	{ "E3 10 FF F8 FF 04", L"lg %r1, -0x8(%r15)" },
+	{ "EB CF F1 00 00 04", L"lmg %r12, %r15, 0x100(%r15)" },
 };
 
 const int32_t cpus::s390x::text_case_count = sizeof ( text_cases ) / sizeof ( text_cases [ 0 ] );
