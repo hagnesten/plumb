@@ -184,6 +184,7 @@ namespace decompiler {
 	extern bool sign_pointers;
 	extern bool assign_in_tests;
 	extern bool comma_uses;
+	extern bool comma_stores;
 	extern bool guard_defs;
 
 	extern int32_t cast_param_ghosts;

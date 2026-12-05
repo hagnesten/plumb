@@ -1597,10 +1597,12 @@ void decompiler::emitter::value_body ( int32_t index, int32_t parent, bool hex_h
 				const expr& stored = b.exprs [ static_cast < size_t > ( item.b ) ];
 				const expr& target_var = b.exprs [ static_cast < size_t > ( item.a ) ];
 
+				bool narrowed_call = store_untruncate && target_var.kind == op::LOAD && stored.kind == op::CAST && stored.size == target_var.size && stored.a >= 0 && b.exprs [ static_cast < size_t > ( stored.a ) ].kind == op::CALL && !( ( stored.bits | target_var.bits ) & FLOATING );
+
 				if ( stored.kind == op::CONST && !( stored.bits & POINTER ) && target_var.size == 8 && b.long_mode )
 					number ( stored.value, 8, !simple_constant ( stored.value ), false );
 				else
-					value ( item.b, 2 );
+					value ( narrowed_call ? stored.a : item.b, 2 );
 
 			}
 

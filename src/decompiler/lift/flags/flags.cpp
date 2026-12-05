@@ -170,6 +170,7 @@ bool decompiler::inline_switches = true;
 bool decompiler::sign_pointers = true;
 bool decompiler::assign_in_tests = true;
 bool decompiler::comma_uses = true;
+bool decompiler::comma_stores = true;
 bool decompiler::guard_defs = true;
 int32_t decompiler::cast_param_ghosts = 2;
 bool decompiler::dead_copy_params = true;
