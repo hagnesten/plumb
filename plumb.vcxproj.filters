@@ -2050,6 +2050,18 @@
     <Filter Include="src\loader\il2cpp\binding">
       <UniqueIdentifier>{A1F44BBB-BDB4-49DA-BBB1-F8F184DDF91A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\loader\unreal">
+      <UniqueIdentifier>{61648FE9-87FA-4356-8CE4-84E4461F61AF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\unreal\objects">
+      <UniqueIdentifier>{F6B06B95-2921-4624-9FA9-24248049CB0A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\unreal\tests">
+      <UniqueIdentifier>{292350ED-1DC5-478C-8F49-B75CFE51A32A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\unreal\detect">
+      <UniqueIdentifier>{2C9CFFB3-50CB-41D3-B685-CF17E3B3E799}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\loader\core\tests">
       <UniqueIdentifier>{27A167C8-3F40-4B7E-8E4D-8DE20F77EF12}</UniqueIdentifier>
     </Filter>
@@ -4560,6 +4572,15 @@
     <ClCompile Include="src\loader\il2cpp\binding\binding.cpp">
       <Filter>src\loader\il2cpp\binding</Filter>
     </ClCompile>
+    <ClCompile Include="src\loader\unreal\objects\objects.cpp">
+      <Filter>src\loader\unreal\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\unreal\tests\tests.cpp">
+      <Filter>src\loader\unreal\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\unreal\detect\detect.cpp">
+      <Filter>src\loader\unreal\detect</Filter>
+    </ClCompile>
     <ClCompile Include="src\loader\core\tests\tests.cpp">
       <Filter>src\loader\core\tests</Filter>
     </ClCompile>
@@ -6847,6 +6868,15 @@
     </ClInclude>
     <ClInclude Include="src\loader\il2cpp\binding\binding.h">
       <Filter>src\loader\il2cpp\binding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\unreal\objects\objects.h">
+      <Filter>src\loader\unreal\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\unreal\tests\tests.h">
+      <Filter>src\loader\unreal\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\unreal\detect\detect.h">
+      <Filter>src\loader\unreal\detect</Filter>
     </ClInclude>
     <ClInclude Include="src\loader\core\tests\tests.h">
       <Filter>src\loader\core\tests</Filter>

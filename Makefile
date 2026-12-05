@@ -503,6 +503,9 @@ SOURCES = \
 	src/loader/minidump/tests/tests.cpp \
 	src/loader/core/notes/notes.cpp \
 	src/loader/core/tests/tests.cpp \
+	src/loader/unreal/detect/detect.cpp \
+	src/loader/unreal/objects/objects.cpp \
+	src/loader/unreal/tests/tests.cpp \
 	src/loader/il2cpp/metadata/metadata.cpp \
 	src/loader/il2cpp/binding/binding.cpp \
 	src/loader/il2cpp/tests/tests.cpp \
