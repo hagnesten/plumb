@@ -161,7 +161,28 @@ const decompiler::arm32_case decompiler::superh_sample_cases [ ] = {
 	{ 0x101C, L"return sub_1000(a1, 7) + a1;" },
 };
 
+const uint8_t decompiler::sparc_sample_bytes [ ] = {
+	0x80, 0xA2, 0x00, 0x09, 0x16, 0x80, 0x00, 0x03, 0x01, 0x00, 0x00, 0x00, 0x90, 0x10, 0x00, 0x09,
+	0x81, 0xC3, 0xE0, 0x08, 0x01, 0x00, 0x00, 0x00, 0x94, 0x10, 0x00, 0x00, 0x80, 0xA2, 0x60, 0x00,
+	0x04, 0x80, 0x00, 0x07, 0x01, 0x00, 0x00, 0x00, 0xD6, 0x0A, 0x00, 0x00, 0x94, 0x02, 0x80, 0x0B,
+	0x92, 0xA2, 0x60, 0x01, 0x12, 0xBF, 0xFF, 0xFD, 0x90, 0x02, 0x20, 0x01, 0x81, 0xC3, 0xE0, 0x08,
+	0x90, 0x10, 0x00, 0x0A, 0x9D, 0xE3, 0xBF, 0xA0, 0x90, 0x10, 0x00, 0x18, 0x7F, 0xFF, 0xFF, 0xED,
+	0x92, 0x10, 0x20, 0x07, 0xB0, 0x02, 0x00, 0x18, 0x81, 0xC7, 0xE0, 0x08, 0x81, 0xE8, 0x00, 0x00,
+	0x11, 0x04, 0x8D, 0x15, 0x90, 0x12, 0x23, 0x78, 0x81, 0xC3, 0xE0, 0x08, 0x01, 0x00, 0x00, 0x00
+};
+
+const uint64_t decompiler::sparc_sample_functions [ ] = { 0x10000, 0x10018, 0x10044, 0x10060 };
+
+const decompiler::arm32_case decompiler::sparc_sample_cases [ ] = {
+	{ 0x10000, L"if ( a1 < a2 )" },
+	{ 0x10018, L"v2 += *(unsigned __int8 *)a1++;" },
+	{ 0x10018, L"while ( a2 );" },
+	{ 0x10044, L"return sub_10000(a1, 7) + a1;" },
+	{ 0x10060, L"return 305420152;" },
+};
+
 const decompiler::arm32_sample decompiler::described_samples [ ] = {
+	{ sparc_sample_bytes, static_cast < int32_t > ( sizeof ( sparc_sample_bytes ) ), L"sparc 0x10000", sparc_sample_functions, static_cast < int32_t > ( sizeof ( sparc_sample_functions ) / sizeof ( sparc_sample_functions [ 0 ] ) ), sparc_sample_cases, static_cast < int32_t > ( sizeof ( sparc_sample_cases ) / sizeof ( sparc_sample_cases [ 0 ] ) ), L"SPARC" },
 	{ superh_sample_bytes, static_cast < int32_t > ( sizeof ( superh_sample_bytes ) ), L"sh4 0x1000", superh_sample_functions, static_cast < int32_t > ( sizeof ( superh_sample_functions ) / sizeof ( superh_sample_functions [ 0 ] ) ), superh_sample_cases, static_cast < int32_t > ( sizeof ( superh_sample_cases ) / sizeof ( superh_sample_cases [ 0 ] ) ), L"SuperH" },
 	{ msp430_sample_bytes, static_cast < int32_t > ( sizeof ( msp430_sample_bytes ) ), L"msp430 0xC000", msp430_sample_functions, static_cast < int32_t > ( sizeof ( msp430_sample_functions ) / sizeof ( msp430_sample_functions [ 0 ] ) ), msp430_sample_cases, static_cast < int32_t > ( sizeof ( msp430_sample_cases ) / sizeof ( msp430_sample_cases [ 0 ] ) ), L"MSP430" },
 	{ xtensa_sample_bytes, static_cast < int32_t > ( sizeof ( xtensa_sample_bytes ) ), L"xtensa 0x1000", xtensa_sample_functions, static_cast < int32_t > ( sizeof ( xtensa_sample_functions ) / sizeof ( xtensa_sample_functions [ 0 ] ) ), xtensa_sample_cases, static_cast < int32_t > ( sizeof ( xtensa_sample_cases ) / sizeof ( xtensa_sample_cases [ 0 ] ) ), L"Xtensa" },

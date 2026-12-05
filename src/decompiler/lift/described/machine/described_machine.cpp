@@ -10,6 +10,7 @@ void decompiler::described_machine::start_block ( ) {
 	test_right = -1;
 	test_size = 0;
 	test_expr = -1;
+	test_result = -1;
 
 }
 
@@ -60,7 +61,7 @@ bool decompiler::described_machine::compare ( const dins& ins ) {
 	builder& k = *b;
 	const drule* rule = ins.rule;
 
-	if ( ins.count != 2 && !( ins.count == 1 && rule->cond != dcond::ALWAYS ) )
+	if ( ins.count != 2 && ins.count != 1 )
 		return false;
 
 	uint8_t size = rule->size && rule->size < width ( ) ? rule->size : width ( );
@@ -111,6 +112,7 @@ bool decompiler::described_machine::compare ( const dins& ins ) {
 	test_left = left;
 	test_right = right;
 	test_size = size;
+	test_result = -1;
 	advance_posts ( ins );
 
 	return true;
@@ -197,6 +199,7 @@ bool decompiler::described_machine::memory_target ( const dins& ins ) {
 		test_left = value;
 		test_right = b->constant ( 0, size );
 		test_size = size;
+		test_result = -1;
 
 	}
 
@@ -573,8 +576,8 @@ int32_t decompiler::described_machine::branch_test ( const dins& ins ) {
 
 		switch ( rule->cond ) {
 
-			case dcond::EQ: return k.binary ( op::EQ, left, right, size );
-			case dcond::NE: return k.binary ( op::NE, left, right, size );
+			case dcond::EQ: return test_result >= 0 ? k.binary ( op::EQ, test_result, k.constant ( 0, size ), size ) : k.binary ( op::EQ, left, right, size );
+			case dcond::NE: return test_result >= 0 ? k.binary ( op::NE, test_result, k.constant ( 0, size ), size ) : k.binary ( op::NE, left, right, size );
 			case dcond::LT: return k.binary ( op::LT, left, right, size, flag_sign );
 			case dcond::LE: return k.binary ( op::LE, left, right, size, flag_sign );
 			case dcond::GT: return k.binary ( op::GT, left, right, size, flag_sign );
@@ -872,6 +875,10 @@ bool decompiler::described_machine::arithmetic ( const dins& ins ) {
 			case dop::NOP:
 				return true;
 
+			case dop::CLEAR:
+				value = k.constant ( 0, w );
+				break;
+
 			case dop::MOVE:
 				value = widen ( narrowed ( gpr ( target ), size ), rule->sign );
 				break;
@@ -1167,6 +1174,72 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 
 	}
 
+	if ( rule->kind == dop::SAVE ) {
+
+		int32_t frame_reg = cpu->stack + 16;
+		int64_t amount = ins.count == 3 && ins.ops [ 2 ].kind == dkind::IMM ? ins.ops [ 2 ].value : 0;
+
+		if ( frame_reg < machine_slots ) {
+
+			regs [ frame_reg ] = k.make ( op::ADDRESS, width ( ), -1, -1, k.stack_var ( delta, unsized_addresses ? 0 : width ( ) ), POINTER );
+			reg_at [ frame_reg ] = now;
+			reads [ frame_reg ] = 0;
+
+		}
+
+		delta += amount;
+
+		return;
+
+	}
+
+	if ( rule->kind == dop::RESTORE ) {
+
+		if ( ins.count == 3 && ins.ops [ 0 ].kind == dkind::REG ) {
+
+			int32_t left = value_of ( ins.ops [ 1 ], width ( ) );
+			int32_t right = value_of ( ins.ops [ 2 ], width ( ) );
+			int32_t target = ins.ops [ 0 ].reg;
+
+			if ( target >= 8 && target < 16 )
+				target += 16;
+
+			if ( left >= 0 && right >= 0 )
+				set_gpr ( target, k.binary ( op::ADD, left, right, width ( ) ) );
+
+		}
+
+		return;
+
+	}
+
+	if ( rule->flags && rule->kind == dop::SUB && rule->form == dform::THREE && ins.count == 3 ) {
+
+		uint8_t size = rule->size && rule->size < width ( ) ? rule->size : width ( );
+
+		test_left = value_of ( ins.ops [ 1 ], size );
+		test_right = value_of ( ins.ops [ 2 ], size );
+		test_size = size;
+		test_result = -1;
+
+		if ( ins.ops [ 0 ].kind == dkind::REG && ins.ops [ 0 ].reg == cpu->zero )
+			return;
+
+		if ( arithmetic ( ins ) ) {
+
+			if ( ins.ops [ 0 ].kind == dkind::REG )
+				test_result = narrowed ( gpr ( ins.ops [ 0 ].reg ), size );
+
+			return;
+
+		}
+
+		opaque ( ins, def );
+
+		return;
+
+	}
+
 	if ( rule->kind == dop::DT && ins.count == 1 && ins.ops [ 0 ].kind == dkind::REG ) {
 
 		uint8_t size = width ( );
@@ -1302,13 +1375,14 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 
 				bool sets = rule->kind != dop::MOVE && rule->kind != dop::NOP && rule->kind != dop::SWAP && rule->kind != dop::HIGH;
 
-				if ( cpu->alu_flags && sets && ins.count > 0 && ins.ops [ 0 ].kind == dkind::REG ) {
+				if ( ( ( cpu->alu_flags && sets ) || rule->flags ) && ins.count > 0 && ins.ops [ 0 ].kind == dkind::REG ) {
 
 					uint8_t size = rule->size && rule->size < width ( ) ? rule->size : width ( );
 
 					test_left = narrowed ( gpr ( ins.ops [ 0 ].reg ), size );
 					test_right = k.constant ( 0, size );
 					test_size = size;
+					test_result = -1;
 
 				}
 

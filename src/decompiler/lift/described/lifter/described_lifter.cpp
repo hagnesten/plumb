@@ -104,8 +104,9 @@ bool decompiler::builder::lift_described ( ) {
 	base::list < uint64_t > defs;
 	base::list < uint64_t > live_in;
 	base::list < uint64_t > live_out;
-	uint64_t returned = described_bit ( cpu, cpu.result );
-	uint64_t arguments = described_arguments ( cpu );
+	const dcpu own = described_frame ( *db, cpu, function );
+	uint64_t returned = described_bit ( own, own.result );
+	uint64_t arguments = described_arguments ( own );
 	bool produced = described_result ( *db, cpu, function );
 
 	listings.resize ( static_cast < size_t > ( count ) );
@@ -146,6 +147,14 @@ bool decompiler::builder::lift_described ( ) {
 
 			if ( !list [ static_cast < size_t > ( k ) ].raw.delay || list [ static_cast < size_t > ( k ) ].control == ::isa::flow::NONE )
 				continue;
+
+			if ( list [ static_cast < size_t > ( k ) ].raw.annulled ) {
+
+				list.remove_at ( static_cast < size_t > ( k + 1 ) );
+
+				continue;
+
+			}
 
 			dins* held = new dins ( list [ static_cast < size_t > ( k ) ] );
 
@@ -242,16 +251,16 @@ bool decompiler::builder::lift_described ( ) {
 
 	int32_t integers = 0;
 
-	for ( int32_t i = 0; i < cpu.arguments; i++ ) {
+	for ( int32_t i = 0; i < own.arguments; i++ ) {
 
-		if ( entry_live & described_bit ( cpu, cpu.first_argument + i ) )
+		if ( entry_live & described_bit ( own, own.first_argument + i ) )
 			integers = i + 1;
 
 	}
 
 	for ( int32_t i = 0; i < integers; i++ ) {
 
-		int32_t var = register_var ( cpu.first_argument + i );
+		int32_t var = register_var ( own.first_argument + i );
 
 		vars [ static_cast < size_t > ( var ) ].kind = var_kind::PARAMETER;
 		vars [ static_cast < size_t > ( var ) ].position = i;
@@ -347,7 +356,7 @@ bool decompiler::builder::lift_described ( ) {
 		if ( ( list.empty ( ) && item.returns ) || ( last && described_is_return ( *last ) ) ) {
 
 			out_block.end = term::RETURN;
-			out_block.returned = produced ? state->gpr ( cpu.result ) : -1;
+			out_block.returned = produced ? state->gpr ( own.result ) : -1;
 
 		} else if ( last && last->control == ::isa::flow::BRANCH ) {
 

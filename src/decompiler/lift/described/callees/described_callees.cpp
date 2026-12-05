@@ -23,10 +23,57 @@ bool decompiler::described_decode_at ( const analysis::database& db, const dcpu&
 
 }
 
-uint64_t decompiler::described_entry_live ( const analysis::database& db, const dcpu& cpu, uint64_t function ) {
+decompiler::dcpu decompiler::described_frame ( const analysis::database& db, const dcpu& cpu, uint64_t function ) {
+
+	dcpu own = cpu;
+
+	if ( !cpu.window_save )
+		return own;
+
+	uint64_t at = function;
+
+	for ( int32_t i = 0; i < 6; i++ ) {
+
+		dins* ins = new dins ( );
+
+		if ( !described_decode_at ( db, cpu, at, *ins ) ) {
+
+			delete ins;
+
+			break;
+
+		}
+
+		bool saves = ins->rule && ins->rule->kind == dop::SAVE;
+		bool stops = ins->control != ::isa::flow::NONE;
+
+		at += ins->length;
+		delete ins;
+
+		if ( saves ) {
+
+			own.first_argument = static_cast < int8_t > ( own.first_argument + 16 );
+			own.result = static_cast < int8_t > ( own.result + 16 );
+
+			break;
+
+		}
+
+		if ( stops )
+			break;
+
+	}
+
+	return own;
+
+}
+
+uint64_t decompiler::described_entry_live ( const analysis::database& db, const dcpu& base_cpu, uint64_t function ) {
 
 	analysis::function_graph graph;
+	const dcpu cpu = described_frame ( db, base_cpu, function );
 	uint64_t arguments = described_arguments ( cpu );
+	int32_t shift = cpu.first_argument - base_cpu.first_argument;
 
 	if ( !analysis::build_graph ( db, function, graph ) || graph.blocks.empty ( ) )
 		return ~0ull;
@@ -113,14 +160,15 @@ uint64_t decompiler::described_entry_live ( const analysis::database& db, const 
 
 	}
 
-	return live_in [ static_cast < size_t > ( entry ) ] & arguments;
+	return ( live_in [ static_cast < size_t > ( entry ) ] & arguments ) >> shift;
 
 }
 
 bool decompiler::described_result ( const analysis::database& db, const dcpu& cpu, uint64_t function ) {
 
 	analysis::function_graph graph;
-	uint64_t result = described_bit ( cpu, cpu.result );
+	const dcpu own = described_frame ( db, cpu, function );
+	uint64_t result = described_bit ( cpu, own.result );
 
 	if ( !analysis::build_graph ( db, function, graph ) )
 		return true;

@@ -122,13 +122,27 @@ void decompiler::described_effects ( const dcpu& cpu, const dins& ins, uint64_t&
 			break;
 
 		case dform::THREE:
+
 			use = reg_of ( 1 ) | reg_of ( 2 );
 			def = reg_of ( 0 );
+
+			if ( rule->kind == dop::SAVE )
+				def |= described_bit ( cpu, cpu.stack + 16 );
+
+			if ( rule->kind == dop::RESTORE && ins.count > 0 && ins.ops [ 0 ].kind == dkind::REG && ins.ops [ 0 ].reg >= 8 && ins.ops [ 0 ].reg < 16 )
+				def = described_bit ( cpu, ins.ops [ 0 ].reg + 16 );
+
+			break;
+
+		case dform::PAIR:
+			use = reg_of ( 0 ) | reg_of ( 1 );
 			break;
 
 		case dform::UNARY:
 
-			if ( rule->kind == dop::PUSH )
+			if ( rule->kind == dop::CLEAR )
+				def = reg_of ( 0 );
+			else if ( rule->kind == dop::PUSH )
 				use = reg_of ( 0 );
 			else if ( rule->kind == dop::POP )
 				def = reg_of ( 0 );

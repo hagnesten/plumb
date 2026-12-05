@@ -120,6 +120,30 @@ bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t 
 
 	}
 
+	if ( length > 5 && text [ 0 ] == '%' && ( text [ 1 ] == 'h' || text [ 1 ] == 'l' ) && text [ 3 ] == '(' && text [ length - 1 ] == ')' ) {
+
+		char number [ 32 ];
+		int32_t n = 0;
+		int64_t value = 0;
+
+		for ( int32_t i = 4; i < length - 1 && n < 31; i++ )
+			number [ n++ ] = text [ i ];
+
+		number [ n ] = 0;
+
+		const char* at = number;
+
+		if ( !::isa::take_value ( at, value ) || *at )
+			return false;
+
+		out.kind = dkind::IMM;
+		out.value = text [ 1 ] == 'l' ? ( value & 0x3FF ) : value;
+		out.hashed = true;
+
+		return true;
+
+	}
+
 	if ( text [ 0 ] == '[' && text [ length - 1 ] == ']' ) {
 
 		int32_t k = 1;
@@ -134,6 +158,20 @@ bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t 
 
 		out.kind = dkind::MEM;
 		out.reg = reg;
+
+		if ( k < length - 1 && text [ k ] == '+' ) {
+
+			int32_t second = described_register ( cpu, text + k + 1, length - k - 2 );
+
+			if ( second >= 0 ) {
+
+				out.index = second;
+
+				return true;
+
+			}
+
+		}
 
 		if ( k < length - 1 ) {
 
@@ -248,6 +286,25 @@ bool decompiler::described_parse ( const dcpu& cpu, const ::isa::instruction& in
 	out.target = ins.target;
 	out.rule = described_rule ( cpu, ins.name );
 
+	if ( !out.rule ) {
+
+		char bare [ ::isa::name_room ];
+		int32_t n = 0;
+
+		while ( ins.name [ n ] && ins.name [ n ] != ',' && n < ::isa::name_room - 1 ) {
+
+			bare [ n ] = ins.name [ n ];
+			n++;
+
+		}
+
+		bare [ n ] = 0;
+
+		if ( ins.name [ n ] == ',' )
+			out.rule = described_rule ( cpu, bare );
+
+	}
+
 	while ( ins.name [ start ] && start < total )
 		start++;
 
@@ -299,6 +356,26 @@ bool decompiler::described_parse ( const dcpu& cpu, const ::isa::instruction& in
 			}
 
 		}
+
+	}
+
+	if ( cpu.destination_last && rule && rule->form == dform::MEMORY_LOAD && out.count == 2 && out.ops [ 0 ].kind == dkind::MEM && out.ops [ 1 ].kind == dkind::REG ) {
+
+		doperand first = out.ops [ 0 ];
+
+		out.ops [ 0 ] = out.ops [ 1 ];
+		out.ops [ 1 ] = first;
+
+	}
+
+	if ( cpu.destination_last && rule && rule->form == dform::THREE && out.count >= 3 ) {
+
+		doperand last = out.ops [ out.count - 1 ];
+
+		for ( int32_t i = out.count - 1; i > 0; i-- )
+			out.ops [ i ] = out.ops [ i - 1 ];
+
+		out.ops [ 0 ] = last;
 
 	}
 

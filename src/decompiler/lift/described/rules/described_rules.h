@@ -48,6 +48,9 @@ namespace decompiler {
 		POP,
 		DT,
 		MOVT,
+		SAVE,
+		RESTORE,
+		CLEAR,
 
 	};
 
@@ -63,6 +66,7 @@ namespace decompiler {
 		ZERO_BRANCH,
 		TARGET,
 		FLAG_BRANCH,
+		PAIR,
 
 	};
 
@@ -94,6 +98,7 @@ namespace decompiler {
 		bool sign;
 		bool fetch;
 		uint8_t amount;
+		bool flags;
 
 	};
 
@@ -127,6 +132,7 @@ namespace decompiler {
 		bool destination_last;
 		bool hash_immediates;
 		bool alu_flags;
+		bool window_save;
 
 	};
 
@@ -161,6 +167,10 @@ namespace decompiler {
 	extern const drule superh_rules [ ];
 
 	extern const int32_t superh_rule_count;
+
+	extern const drule sparc_rules [ ];
+
+	extern const int32_t sparc_rule_count;
 
 	extern const dcpu described_cpus [ ];
 
