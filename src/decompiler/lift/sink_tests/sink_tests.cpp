@@ -29,6 +29,9 @@ void decompiler::builder::sink_into_tests ( ) {
 
 	for ( const block_code& item : code ) {
 
+		if ( !item.reachable )
+			continue;
+
 		count_vars ( *this, item.condition, uses, 0 );
 		count_vars ( *this, item.selector, uses, 0 );
 		count_vars ( *this, item.returned, uses, 0 );
