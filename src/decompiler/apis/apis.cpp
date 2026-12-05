@@ -36,7 +36,7 @@ const wchar_t* decompiler::api_prototype ( const wchar_t* name ) {
 
 	int32_t length = 0;
 
-	while ( name [ length ] && name [ length ] != L'@' )
+	while ( name [ length ] && name [ length ] != L'@' && !( name [ length ] == L'$' && name [ length + 1 ] >= L'A' && name [ length + 1 ] <= L'Z' ) )
 		length++;
 
 	if ( !length )
