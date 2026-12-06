@@ -263,6 +263,7 @@ Tap (Ctrl+Alt+T, Debug menu) answers "what touches this address" for a program r
 
 - Every access is recorded without stopping: the instruction that did it, found by decoding the bytes before the trap and checking the address it computes against the watched one, with its write and read counts, the value at the last hit, the thread and the disassembly. Hits are marked verified when the instruction's address matches, and inferred when a load overwrote its own base register.
 - Rows are named from the PDB or symbols (`entities::player::take_damage+1`), sorted by hit count, and Enter or a double-click opens the instruction in the listing or C view.
+- Selecting a row shows all sixteen general registers and the flags as they were at that instruction's last hit.
 - Include reads also catches loads and compares; with it off only writes are shown.
 - Sizes of 1, 2, 4 and 8 bytes are watched; an unaligned address is narrowed to the largest aligned size.
 

@@ -6,6 +6,8 @@
 #include "x86/decoder/decoder.h"
 #include "x86/printer/printer.h"
 
+const wchar_t* const ui::tap_register_names [ 16 ] = { L"RAX", L"RCX", L"RDX", L"RBX", L"RSP", L"RBP", L"RSI", L"RDI", L"R8", L"R9", L"R10", L"R11", L"R12", L"R13", L"R14", L"R15" };
+
 void ui::app::draw_tap ( math::rect area ) {
 
 	render::canvas& c = canvas;
@@ -76,8 +78,19 @@ void ui::app::draw_tap ( math::rect area ) {
 
 	}
 
+	const debugger::tap_writer* chosen = nullptr;
+
+	for ( const debugger::tap_writer& item : tap_rows ) {
+
+		if ( item.pc == tap_pick_pc )
+			chosen = &item;
+
+	}
+
+	float strip_h = chosen ? row_h * 5.0f + 10.0f : 0.0f;
 	math::rect heads ( area.x, bar.bottom ( ), area.w, row_h + 4.0f );
-	math::rect list ( area.x, heads.bottom ( ), area.w, area.bottom ( ) - heads.bottom ( ) );
+	math::rect list ( area.x, heads.bottom ( ), area.w, base::max ( area.bottom ( ) - heads.bottom ( ) - strip_h, row_h * 2.0f ) );
+	math::rect strip ( area.x, list.bottom ( ), area.w, area.bottom ( ) - list.bottom ( ) );
 	bool wide = list.w >= 1000.0f;
 	float gap = adv * 2.0f;
 	float w_pc = adv * 10.0f;
@@ -181,5 +194,30 @@ void ui::app::draw_tap ( math::rect area ) {
 
 	c.pop_clip ( );
 	draw_scrollbar ( make_id ( "tap_bar" ), list, tap_scroll, static_cast < float > ( total ) + 1.0f, list.h / row_h );
+
+	if ( !chosen )
+		return;
+
+	float column = math::floor ( ( strip.w - 24.0f ) / 4.0f );
+
+	c.fill ( strip, 0.0f, ink ( tone::PANEL ) );
+	c.fill ( math::rect ( strip.x, strip.y, strip.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
+
+	base::writer caption;
+
+	caption.add ( L"Registers at the last hit, thread " ).number ( static_cast < int32_t > ( chosen->thread ) ).add ( L", flags 0x" ).hex ( chosen->flags );
+	c.text ( caption.text ( ), render::font::SMALL, math::vec2 ( strip.x + 12.0f, strip.y + row_h * 0.5f + 3.0f ), ink ( tone::INK_FAINT ) );
+
+	for ( int32_t i = 0; i < 16; i++ ) {
+
+		float cx = strip.x + 12.0f + static_cast < float > ( i % 4 ) * column;
+		float cy = strip.y + row_h * ( 1.5f + static_cast < float > ( i / 4 ) ) + 5.0f;
+		base::writer value;
+
+		value.hex ( chosen->registers [ i ], 16 );
+		c.text ( tap_register_names [ i ], render::font::MONO, math::vec2 ( cx, cy ), ink ( tone::INK_SOFT ) );
+		c.text ( value.text ( ), render::font::MONO, math::vec2 ( cx + adv * 4.0f, cy ), ink ( tone::NUMBER ), render::align::LEFT, column - adv * 4.0f - 8.0f );
+
+	}
 
 }
