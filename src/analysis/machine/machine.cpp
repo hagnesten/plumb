@@ -943,7 +943,7 @@ void analysis::machine_offer ( worker& w, uint64_t value ) {
 
 	machine_hint ( db, code, thumb );
 	w.taken.push ( code );
-	w.calls.push ( code );
+	w.guesses.push ( code );
 
 }
 

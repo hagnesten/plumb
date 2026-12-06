@@ -34,6 +34,7 @@ namespace analysis {
 		base::list < xref > refs;
 		base::list < uint64_t > calls;
 		base::list < uint64_t > taken;
+		base::list < uint64_t > guesses;
 		base::list < jump_table > found;
 		base::list < uint64_t > stack;
 		x86::instruction ring [ 24 ];
@@ -153,6 +154,8 @@ namespace analysis {
 
 	void data_refs ( worker& w, const x86::instruction& ins );
 
+	bool same_memory ( const x86::operand& a, const x86::operand& b );
+
 	bool lea_value ( const x86::instruction& ins, uint64_t& value );
 
 	int32_t find_def ( const worker& w, int32_t before, uint8_t reg );
@@ -169,7 +172,7 @@ namespace analysis {
 
 	uint32_t thread_entry ( void* parameter );
 
-	void run_round ( engine& e, base::list < worker >& workers );
+	void run_round ( engine& e, base::list < worker >& workers, bool single = false );
 
 	void follow_calls ( engine& e, base::list < worker >& workers );
 

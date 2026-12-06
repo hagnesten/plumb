@@ -493,7 +493,7 @@ void analysis::arm_pointer ( worker& w, const arm_regs& regs, uint32_t reg ) {
 		return;
 
 	w.taken.push ( value );
-	w.calls.push ( value );
+	w.guesses.push ( value );
 
 }
 

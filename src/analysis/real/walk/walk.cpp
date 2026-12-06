@@ -111,7 +111,7 @@ void analysis::real_arguments ( worker& w, const x86::instruction& ins, const re
 
 				note_ref ( w, linear, ins.address, ref::ADDRESS );
 				w.taken.push ( linear );
-				w.calls.push ( linear );
+				w.guesses.push ( linear );
 
 			}
 

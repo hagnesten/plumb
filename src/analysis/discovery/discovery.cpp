@@ -180,6 +180,12 @@ void analysis::data_refs ( worker& w, const x86::instruction& ins ) {
 
 }
 
+bool analysis::same_memory ( const x86::operand& a, const x86::operand& b ) {
+
+	return a.type == x86::kind::MEM && b.type == x86::kind::MEM && a.size == b.size && a.base == b.base && a.index == b.index && a.scale == b.scale && a.segment == b.segment && a.value == b.value;
+
+}
+
 bool analysis::lea_value ( const x86::instruction& ins, uint64_t& value ) {
 
 	if ( ins.name != x86::mnemonic::lea || ins.count < 2 || ins.operands [ 0 ].type != x86::kind::REG )
@@ -339,6 +345,7 @@ void analysis::resolve_table ( worker& w, const x86::instruction& jump ) {
 		return;
 
 	uint8_t bound_reg = index_reg;
+	const x86::operand* bound_memory = nullptr;
 	int32_t search_from = load_at;
 	int32_t index_def = find_def ( w, load_at, index_reg );
 
@@ -371,7 +378,8 @@ void analysis::resolve_table ( worker& w, const x86::instruction& jump ) {
 				table.index_table = static_cast < uint32_t > ( memory.value );
 				bound_reg = memory.base;
 
-			}
+			} else if ( memory.index == x86::NONE )
+				bound_memory = &memory;
 
 			search_from = index_def;
 
@@ -390,8 +398,11 @@ void analysis::resolve_table ( worker& w, const x86::instruction& jump ) {
 	for ( int32_t i = search_from - 1; i >= 0 && !bounded; i-- ) {
 
 		const x86::instruction& c = w.ring [ i ];
+		bool compared = c.name == x86::mnemonic::cmp && c.count == 2 && c.operands [ 1 ].type == x86::kind::IMM;
+		bool on_register = compared && c.operands [ 0 ].type == x86::kind::REG && x86::same_family ( c.operands [ 0 ].reg, bound_reg );
+		bool on_memory = compared && bound_memory && c.operands [ 0 ].type == x86::kind::MEM && same_memory ( c.operands [ 0 ], *bound_memory );
 
-		if ( c.name == x86::mnemonic::cmp && c.count == 2 && c.operands [ 0 ].type == x86::kind::REG && x86::same_family ( c.operands [ 0 ].reg, bound_reg ) && c.operands [ 1 ].type == x86::kind::IMM ) {
+		if ( on_register || on_memory ) {
 
 			uint64_t limit = static_cast < uint64_t > ( c.operands [ 1 ].value );
 
@@ -426,6 +437,9 @@ void analysis::resolve_table ( worker& w, const x86::instruction& jump ) {
 		const x86::instruction& d = w.ring [ i ];
 
 		if ( d.count && d.operands [ 0 ].type == x86::kind::REG && x86::same_family ( d.operands [ 0 ].reg, bound_reg ) && ( d.operands [ 0 ].access & x86::WRITE ) && d.name != x86::mnemonic::mov && d.name != x86::mnemonic::movsxd && d.name != x86::mnemonic::movzx )
+			break;
+
+		if ( bound_memory && d.count && d.operands [ 0 ].type == x86::kind::REG && x86::same_family ( d.operands [ 0 ].reg, bound_memory->base ) && ( d.operands [ 0 ].access & x86::WRITE ) )
 			break;
 
 	}
@@ -608,7 +622,7 @@ void analysis::walk ( worker& w, uint64_t seed ) {
 						if ( register_value ( w, w.ring_count - 1, passed [ k ], value ) && db.map_of ( value ) >= 0 ) {
 
 							w.taken.push ( value );
-							w.calls.push ( value );
+							w.guesses.push ( value );
 
 						}
 
@@ -733,7 +747,7 @@ uint32_t analysis::thread_entry ( void* parameter ) {
 
 }
 
-void analysis::run_round ( engine& e, base::list < worker >& workers ) {
+void analysis::run_round ( engine& e, base::list < worker >& workers, bool single ) {
 
 	if ( e.queue.empty ( ) )
 		return;
@@ -749,7 +763,7 @@ void analysis::run_round ( engine& e, base::list < worker >& workers ) {
 
 	void* handles [ 64 ];
 	int32_t count = 0;
-	int32_t wanted = e.queue.count ( ) < 64 ? 1 : workers.count ( );
+	int32_t wanted = single || e.queue.count ( ) < 64 ? 1 : workers.count ( );
 
 	for ( int32_t i = 1; i < wanted; i++ ) {
 
@@ -786,8 +800,35 @@ void analysis::follow_calls ( engine& e, base::list < worker >& workers ) {
 
 		}
 
-		if ( fresh.empty ( ) )
-			break;
+		if ( fresh.empty ( ) ) {
+
+			base::list < uint64_t > guessed;
+
+			for ( worker& w : workers ) {
+
+				for ( uint64_t target : w.guesses ) {
+
+					int32_t index = e.db->map_of ( target );
+
+					if ( index >= 0 && !atomic_test ( e.db->maps [ static_cast < size_t > ( index ) ].covered, target - e.db->maps [ static_cast < size_t > ( index ) ].start ) )
+						guessed.push ( target );
+
+				}
+
+				w.guesses.clear ( );
+
+			}
+
+			if ( guessed.empty ( ) )
+				break;
+
+			unique_addresses ( guessed );
+			e.queue = base::move ( guessed );
+			run_round ( e, workers, true );
+
+			continue;
+
+		}
 
 		unique_addresses ( fresh );
 		e.queue = base::move ( fresh );
@@ -1410,8 +1451,24 @@ bool analysis::database::build ( const loader::binary& source, progress* report 
 
 	scan_pointers ( e, pointer_seeds, false, refs );
 	unique_addresses ( pointer_seeds );
-	e.queue = pointer_seeds;
+
+	base::list < uint64_t > odd_seeds;
+
+	e.queue.clear ( );
+
+	for ( uint64_t value : pointer_seeds ) {
+
+		if ( value & 15 )
+			odd_seeds.push ( value );
+		else
+			e.queue.push ( value );
+
+	}
+
 	run_round ( e, workers );
+	follow_calls ( e, workers );
+	e.queue = base::move ( odd_seeds );
+	run_round ( e, workers, true );
 	follow_calls ( e, workers );
 
 	bool has_pdata = false;
