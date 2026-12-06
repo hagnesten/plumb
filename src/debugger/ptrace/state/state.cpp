@@ -109,14 +109,14 @@ void debugger::trace::publish ( status state, int32_t thread, const wchar_t* not
 
 			if ( inferior.wide ) {
 
-				if ( memory_read ( memory, value.registers [ 7 ], value.stack, sizeof ( value.stack ) ) )
+				if ( memory_read ( memory, value.registers [ 4 ], value.stack, sizeof ( value.stack ) ) )
 					value.stack_count = 64;
 
 			} else {
 
 				uint32_t narrow [ 64 ] = { };
 
-				if ( memory_read ( memory, value.registers [ 7 ] & 0xFFFFFFFFull, narrow, sizeof ( narrow ) ) ) {
+				if ( memory_read ( memory, value.registers [ 4 ] & 0xFFFFFFFFull, narrow, sizeof ( narrow ) ) ) {
 
 					for ( int32_t i = 0; i < 64; i++ )
 						value.stack [ i ] = narrow [ i ];

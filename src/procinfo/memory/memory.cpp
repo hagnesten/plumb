@@ -175,7 +175,7 @@ int32_t procinfo::list_regions ( uint32_t id, base::list < region_row >& out ) {
 			if ( *line_end == ' ' && line_end [ 1 ] != ' ' )
 				spaces++;
 
-			if ( !name && spaces >= 5 && *line_end != ' ' )
+			if ( !name && spaces >= 4 && *line_end != ' ' )
 				name = line_end;
 
 			line_end++;

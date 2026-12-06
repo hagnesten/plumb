@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decompiler/managed/printer/printer.h"
+#include "decompiler/managed/known_enums/known_enums.h"
 
 namespace decompiler::managed {
 
@@ -68,7 +69,7 @@ namespace decompiler::managed {
 
 	bool print_scalar ( base::writer& out, attribute_reader& reader, uint8_t element );
 
-	bool print_enum_value ( const loader::clr::model* owner, int32_t type, base::writer& out, attribute_reader& reader );
+	bool print_enum_value ( const loader::clr::model* owner, int32_t type, const known_enum* known, base::writer& out, attribute_reader& reader );
 
 	bool print_tagged ( const method_state& state, base::writer& out, attribute_reader& reader, const attribute_tag& tag, int32_t depth );
 

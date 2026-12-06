@@ -167,7 +167,7 @@ bool debugger::trace::write_registers ( int32_t thread, const user_registers& in
 
 void debugger::trace::to_snapshot ( const user_registers& in, uint64_t* out ) {
 
-	const int32_t order [ 18 ] = { 10, 5, 11, 12, 13, 14, 4, 19, 9, 8, 7, 6, 3, 2, 1, 0, 16, 18 };
+	const int32_t order [ 18 ] = { 10, 11, 12, 5, 19, 4, 13, 14, 9, 8, 7, 6, 3, 2, 1, 0, 16, 18 };
 
 	for ( int32_t i = 0; i < 18; i++ )
 		out [ i ] = in.value [ order [ i ] ];

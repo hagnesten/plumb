@@ -1372,6 +1372,9 @@
     <Filter Include="src\decompiler\managed\attributes">
       <UniqueIdentifier>{75CDF115-2D2A-448D-A152-81F02FCD403C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\decompiler\managed\known_enums">
+      <UniqueIdentifier>{3B8E2F41-7C1D-4A6E-9F25-D04B6A1C8E73}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler\managed\filters">
       <UniqueIdentifier>{A267421B-8803-482A-88D4-ECF7F6298EE3}</UniqueIdentifier>
     </Filter>
@@ -4116,6 +4119,9 @@
     <ClCompile Include="src\decompiler\managed\attributes\attributes.cpp">
       <Filter>src\decompiler\managed\attributes</Filter>
     </ClCompile>
+    <ClCompile Include="src\decompiler\managed\known_enums\known_enums.cpp">
+      <Filter>src\decompiler\managed\known_enums</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\managed\filters\filters.cpp">
       <Filter>src\decompiler\managed\filters</Filter>
     </ClCompile>
@@ -6616,6 +6622,9 @@
     </ClInclude>
     <ClInclude Include="src\decompiler\managed\attributes\attributes.h">
       <Filter>src\decompiler\managed\attributes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\managed\known_enums\known_enums.h">
+      <Filter>src\decompiler\managed\known_enums</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\managed\filters\filters.h">
       <Filter>src\decompiler\managed\filters</Filter>

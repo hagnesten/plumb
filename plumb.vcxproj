@@ -465,6 +465,7 @@
     <ClCompile Include="src\decompiler\managed\machines\machines.cpp" />
     <ClCompile Include="src\decompiler\managed\strings\strings.cpp" />
     <ClCompile Include="src\decompiler\managed\attributes\attributes.cpp" />
+    <ClCompile Include="src\decompiler\managed\known_enums\known_enums.cpp" />
     <ClCompile Include="src\decompiler\managed\filters\filters.cpp" />
     <ClCompile Include="src\decompiler\managed\corpus\corpus.cpp" />
     <ClCompile Include="src\decompiler\managed\stack\stack.cpp" />
@@ -1370,6 +1371,7 @@
     <ClInclude Include="src\decompiler\managed\machines\machines.h" />
     <ClInclude Include="src\decompiler\managed\strings\strings.h" />
     <ClInclude Include="src\decompiler\managed\attributes\attributes.h" />
+    <ClInclude Include="src\decompiler\managed\known_enums\known_enums.h" />
     <ClInclude Include="src\decompiler\managed\filters\filters.h" />
     <ClInclude Include="src\decompiler\managed\corpus\corpus.h" />
     <ClInclude Include="src\decompiler\managed\stack\stack.h" />

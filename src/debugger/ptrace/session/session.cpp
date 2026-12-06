@@ -12,9 +12,9 @@
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 
-const wchar_t* const debugger::names64 [ ] = { L"RAX", L"RBX", L"RCX", L"RDX", L"RSI", L"RDI", L"RBP", L"RSP", L"R8", L"R9", L"R10", L"R11", L"R12", L"R13", L"R14", L"R15", L"RIP", L"RFLAGS" };
+const wchar_t* const debugger::names64 [ ] = { L"RAX", L"RCX", L"RDX", L"RBX", L"RSP", L"RBP", L"RSI", L"RDI", L"R8", L"R9", L"R10", L"R11", L"R12", L"R13", L"R14", L"R15", L"RIP", L"RFLAGS" };
 
-const wchar_t* const debugger::names32 [ ] = { L"EAX", L"EBX", L"ECX", L"EDX", L"ESI", L"EDI", L"EBP", L"ESP", L"", L"", L"", L"", L"", L"", L"", L"", L"EIP", L"EFLAGS" };
+const wchar_t* const debugger::names32 [ ] = { L"EAX", L"ECX", L"EDX", L"EBX", L"ESP", L"EBP", L"ESI", L"EDI", L"", L"", L"", L"", L"", L"", L"", L"", L"EIP", L"EFLAGS" };
 
 const wchar_t* debugger::register_name ( int32_t index, bool wide ) {
 
@@ -325,7 +325,7 @@ int32_t debugger::regions ( base::list < memory_region >& out ) {
 			if ( *at == ' ' && at [ 1 ] != ' ' )
 				spaces++;
 
-			if ( spaces >= 5 && *at == '/' )
+			if ( spaces >= 4 && *at == '/' )
 				image = true;
 
 			at++;

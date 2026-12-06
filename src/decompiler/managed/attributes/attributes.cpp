@@ -634,7 +634,7 @@ bool decompiler::managed::print_scalar ( base::writer& out, attribute_reader& re
 
 }
 
-bool decompiler::managed::print_enum_value ( const loader::clr::model* owner, int32_t type, base::writer& out, attribute_reader& reader ) {
+bool decompiler::managed::print_enum_value ( const loader::clr::model* owner, int32_t type, const known_enum* known, base::writer& out, attribute_reader& reader ) {
 
 	uint8_t width = owner && type >= 0 ? enum_width ( *owner, type ) : 0x08;
 	int64_t value = 0;
@@ -673,7 +673,7 @@ bool decompiler::managed::print_enum_value ( const loader::clr::model* owner, in
 
 	if ( owner && type >= 0 )
 		enum_value_text ( *owner, type, value, out );
-	else
+	else if ( !known || !known_enum_text ( *known, value, out ) )
 		put_integer ( out, value );
 
 	return true;
@@ -697,8 +697,9 @@ bool decompiler::managed::print_tagged ( const method_state& state, base::writer
 
 		const loader::clr::model* owner = nullptr;
 		int32_t type = tag.type_name ? type_named ( *state.source, tag.type_name, tag.type_length, owner ) : -1;
+		const known_enum* known = owner ? nullptr : find_known_enum_serialized ( tag.type_name, tag.type_length );
 
-		return print_enum_value ( owner, type, out, reader );
+		return print_enum_value ( owner, type, known, out, reader );
 
 	}
 
@@ -792,8 +793,9 @@ bool decompiler::managed::print_element ( const method_state& state, base::write
 			return print_scalar ( out, reader, 0x50 );
 
 		loader::clr::type_handle handle = loader::clr::resolve_type ( *state.source, token, 0 );
+		const known_enum* known = handle.owner ? nullptr : find_known_enum ( type_space ( *state.source, token ), type_simple ( *state.source, token ) );
 
-		return print_enum_value ( handle.owner, handle.type, out, reader );
+		return print_enum_value ( handle.owner, handle.type, known, out, reader );
 
 	}
 

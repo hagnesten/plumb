@@ -312,6 +312,7 @@ SOURCES = \
 	src/decompiler/managed/machines/machines.cpp \
 	src/decompiler/managed/strings/strings.cpp \
 	src/decompiler/managed/attributes/attributes.cpp \
+	src/decompiler/managed/known_enums/known_enums.cpp \
 	src/decompiler/managed/filters/filters.cpp \
 	src/decompiler/managed/corpus/corpus.cpp \
 	src/decompiler/managed/stack/stack.cpp \
