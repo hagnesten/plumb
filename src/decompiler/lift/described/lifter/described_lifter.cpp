@@ -59,20 +59,8 @@ uint64_t decompiler::described_call_mask ( builder& b, const dcpu& cpu, const di
 
 	uint64_t entry = direct == b.function ? b.entry_live : described_entry_live ( *b.db, cpu, direct );
 
-	if ( entry != ~0ull ) {
-
-		int32_t highest = 0;
-
-		for ( int32_t p = 0; p < cpu.arguments; p++ ) {
-
-			if ( entry & described_bit ( cpu, cpu.first_argument + p ) )
-				highest = p + 1;
-
-		}
-
-		entry = described_argument_mask ( cpu, highest );
-
-	}
+	if ( entry != ~0ull )
+		entry = described_used_arguments ( cpu, entry, 0 );
 
 	if ( direct != b.function ) {
 
@@ -249,23 +237,21 @@ bool decompiler::builder::lift_described ( ) {
 
 	}
 
-	int32_t integers = 0;
+	uint64_t taken = described_used_arguments ( own, entry_live, 0 );
+	int32_t position = 0;
 
 	for ( int32_t i = 0; i < own.arguments; i++ ) {
 
-		if ( entry_live & described_bit ( own, own.first_argument + i ) )
-			integers = i + 1;
+		if ( !( taken & described_bit ( own, described_argument ( own, i ) ) ) )
+			continue;
 
-	}
-
-	for ( int32_t i = 0; i < integers; i++ ) {
-
-		int32_t var = register_var ( own.first_argument + i );
+		int32_t var = register_var ( described_argument ( own, i ) );
 
 		vars [ static_cast < size_t > ( var ) ].kind = var_kind::PARAMETER;
-		vars [ static_cast < size_t > ( var ) ].position = i;
+		vars [ static_cast < size_t > ( var ) ].position = position;
 		vars [ static_cast < size_t > ( var ) ].size = cpu.width;
-		params = base::max ( params, i + 1 );
+		position++;
+		params = base::max ( params, position );
 
 	}
 

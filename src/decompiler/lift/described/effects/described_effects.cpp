@@ -20,7 +20,36 @@ uint64_t decompiler::described_argument_mask ( const dcpu& cpu, int32_t count ) 
 	uint64_t mask = 0;
 
 	for ( int32_t i = 0; i < count && i < cpu.arguments; i++ )
-		mask |= described_bit ( cpu, cpu.first_argument + i );
+		mask |= described_bit ( cpu, described_argument ( cpu, i ) );
+
+	return mask;
+
+}
+
+uint64_t decompiler::described_used_arguments ( const dcpu& cpu, uint64_t live, int32_t window ) {
+
+	int32_t first_end = cpu.split ? cpu.split : cpu.arguments;
+	int32_t high_first = 0;
+	int32_t high_second = first_end;
+	uint64_t mask = 0;
+
+	for ( int32_t p = 0; p < cpu.arguments; p++ ) {
+
+		if ( !( live & described_bit ( cpu, described_argument ( cpu, p ) + window ) ) )
+			continue;
+
+		if ( p < first_end )
+			high_first = p + 1;
+		else
+			high_second = p + 1;
+
+	}
+
+	for ( int32_t p = 0; p < high_first; p++ )
+		mask |= described_bit ( cpu, described_argument ( cpu, p ) + window );
+
+	for ( int32_t p = first_end; p < high_second; p++ )
+		mask |= described_bit ( cpu, described_argument ( cpu, p ) + window );
 
 	return mask;
 

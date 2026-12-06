@@ -77,6 +77,18 @@ namespace decompiler {
 
 	extern const arm32_case m32r_sample_cases [ ];
 
+	extern const uint8_t tricore_sample_bytes [ ];
+
+	extern const uint64_t tricore_sample_functions [ ];
+
+	extern const arm32_case tricore_sample_cases [ ];
+
+	extern const uint8_t avr_sample_bytes [ ];
+
+	extern const uint64_t avr_sample_functions [ ];
+
+	extern const arm32_case avr_sample_cases [ ];
+
 	extern const uint8_t sparcv9_sample_bytes [ ];
 
 	extern const uint64_t sparcv9_sample_functions [ ];

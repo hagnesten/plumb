@@ -25,6 +25,7 @@ namespace decompiler {
 		bool hashed = false;
 		bool post = false;
 		bool pre = false;
+		int64_t step = 0;
 
 	};
 

@@ -27,7 +27,14 @@ void decompiler::described_machine::retreat_pres ( const dins& ins ) {
 		if ( item.kind != dkind::MEM || !item.pre || item.reg < 0 )
 			continue;
 
-		if ( item.reg == cpu->stack )
+		if ( item.step ) {
+
+			if ( item.reg == cpu->stack )
+				delta += item.step;
+			else
+				set_gpr ( item.reg, k.binary ( op::ADD, gpr ( item.reg ), k.constant ( item.step, width ( ) ), width ( ) ) );
+
+		} else if ( item.reg == cpu->stack )
 			delta -= size;
 		else
 			set_gpr ( item.reg, k.binary ( op::SUB, gpr ( item.reg ), k.constant ( size, width ( ) ), width ( ) ) );
@@ -48,7 +55,14 @@ void decompiler::described_machine::advance_posts ( const dins& ins ) {
 		if ( item.kind != dkind::MEM || !item.post || item.reg < 0 )
 			continue;
 
-		if ( item.reg == cpu->stack )
+		if ( item.step ) {
+
+			if ( item.reg == cpu->stack )
+				delta += item.step;
+			else
+				set_gpr ( item.reg, k.binary ( op::ADD, gpr ( item.reg ), k.constant ( item.step, width ( ) ), width ( ) ) );
+
+		} else if ( item.reg == cpu->stack )
 			delta += size;
 		else
 			set_gpr ( item.reg, k.binary ( op::ADD, gpr ( item.reg ), k.constant ( size, width ( ) ), width ( ) ) );
@@ -337,7 +351,7 @@ decompiler::dplace decompiler::described_machine::place ( int32_t base, int64_t 
 	int32_t value = gpr ( base );
 	const expr& known = k.exprs [ static_cast < size_t > ( value ) ];
 
-	if ( known.kind == op::CONST && ( ( known.bits & POINTER ) || ( k.file && k.file->section_at ( static_cast < uint64_t > ( known.value + displacement ) & mask ( ) ) >= 0 ) ) ) {
+	if ( known.kind == op::CONST ) {
 
 		out.absolute = true;
 		out.target = static_cast < uint64_t > ( known.value + displacement ) & mask ( );
@@ -711,7 +725,6 @@ int32_t decompiler::described_machine::call ( const dins& ins ) {
 		return -1;
 
 	int32_t first = k.args.count ( );
-	int32_t highest = -1;
 
 	if ( cpu->stack_arguments > 0 ) {
 
@@ -737,17 +750,16 @@ int32_t decompiler::described_machine::call ( const dins& ins ) {
 
 	}
 
-	for ( int32_t p = 0; p < cpu->arguments; p++ ) {
-
-		if ( call_mask & described_bit ( *cpu, cpu->first_argument + described_window ( *cpu, ins ) + p ) )
-			highest = p;
-
-	}
-
+	int32_t window = described_window ( *cpu, ins );
+	uint64_t used = described_used_arguments ( *cpu, call_mask, window );
 	base::list < int32_t > list;
 
-	for ( int32_t p = 0; p <= highest; p++ )
-		list.push ( gpr ( cpu->first_argument + described_window ( *cpu, ins ) + p ) );
+	for ( int32_t p = 0; p < cpu->arguments; p++ ) {
+
+		if ( used & described_bit ( *cpu, described_argument ( *cpu, p ) + window ) )
+			list.push ( gpr ( described_argument ( *cpu, p ) + window ) );
+
+	}
 
 	for ( int32_t value : list )
 		k.args.push ( value );
@@ -847,7 +859,8 @@ bool decompiler::described_machine::arithmetic ( const dins& ins ) {
 
 	if ( rule->form == dform::TWO && ins.count == 2 && rule->kind == dop::HIGH && ins.ops [ 1 ].kind == dkind::IMM ) {
 
-		int64_t value = static_cast < int64_t > ( static_cast < int32_t > ( static_cast < uint32_t > ( ins.ops [ 1 ].value ) << ( rule->size & 31 ) ) );
+		uint32_t shifted = static_cast < uint32_t > ( ins.ops [ 1 ].value ) << ( rule->size & 31 );
+		int64_t value = w <= 4 ? static_cast < int64_t > ( shifted ) : static_cast < int64_t > ( static_cast < int32_t > ( shifted ) );
 
 		set_gpr ( target, k.constant ( value, w ) );
 
@@ -960,6 +973,11 @@ bool decompiler::described_machine::arithmetic ( const dins& ins ) {
 
 			case dop::NOT:
 				value = widen ( k.make ( op::NOT, size, narrowed ( gpr ( target ), size ) ), false );
+				break;
+
+			case dop::ADD:
+			case dop::SUB:
+				value = widen ( k.binary ( rule->kind == dop::ADD ? op::ADD : op::SUB, narrowed ( gpr ( target ), size ), k.constant ( rule->amount ? rule->amount : 1, size ), size ), false );
 				break;
 
 			case dop::SWAP:

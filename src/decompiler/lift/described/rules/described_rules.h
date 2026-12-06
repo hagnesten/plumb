@@ -107,6 +107,7 @@ namespace decompiler {
 		bool fetch;
 		uint8_t amount;
 		bool flags;
+		const char* implied = nullptr;
 
 	};
 
@@ -143,6 +144,11 @@ namespace decompiler {
 		bool window_save;
 		int8_t stack_arguments;
 		bool compare_signs;
+		int8_t argument_step = 0;
+		const char* const* pointers = nullptr;
+		int8_t pointer_base = 0;
+		int8_t split = 0;
+		int8_t second_bank = 0;
 
 	};
 
@@ -182,6 +188,20 @@ namespace decompiler {
 
 	extern const int32_t sparc_rule_count;
 
+	extern const char* const tricore_registers [ 32 ];
+
+	extern const drule tricore_rules [ ];
+
+	extern const int32_t tricore_rule_count;
+
+	extern const char* const avr_registers [ 33 ];
+
+	extern const char* const avr_pointers [ 3 ];
+
+	extern const drule avr_rules [ ];
+
+	extern const int32_t avr_rule_count;
+
 	extern const drule sparcv9_rules [ ];
 
 	extern const int32_t sparcv9_rule_count;
@@ -217,6 +237,8 @@ namespace decompiler {
 	const drule* described_rule ( const dcpu& cpu, const char* mnemonic );
 
 	int32_t described_register ( const dcpu& cpu, const char* text, int32_t length );
+
+	int32_t described_argument ( const dcpu& cpu, int32_t index );
 
 	const dhelper* described_helper ( const dcpu& cpu, int64_t number, int32_t& id );
 

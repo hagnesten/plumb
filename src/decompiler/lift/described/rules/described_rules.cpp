@@ -580,7 +580,79 @@ const decompiler::drule decompiler::m32r_rules [ ] = {
 
 const int32_t decompiler::m32r_rule_count = static_cast < int32_t > ( sizeof ( m32r_rules ) / sizeof ( m32r_rules [ 0 ] ) );
 
+const char* const decompiler::tricore_registers [ 32 ] = {
+	"%d0", "%d1", "%d2", "%d3", "%d4", "%d5", "%d6", "%d7", "%d8", "%d9", "%d10", "%d11", "%d12", "%d13", "%d14", "%d15",
+	"%a0", "%a1", "%a2", "%a3", "%a4", "%a5", "%a6", "%a7", "%a8", "%a9", "%sp", "%a11", "%a12", "%a13", "%a14", "%a15",
+};
+
+const decompiler::drule decompiler::tricore_rules [ ] = {
+	{ "mov", dop::MOVE, dform::TWO, 4 }, { "mov.u", dop::MOVE, dform::TWO, 4 }, { "mov.a", dop::MOVE, dform::TWO, 4 },
+	{ "mov.aa", dop::MOVE, dform::TWO, 4 }, { "mov.d", dop::MOVE, dform::TWO, 4 },
+	{ "movh", dop::HIGH, dform::TWO, 16 }, { "movh.a", dop::HIGH, dform::TWO, 16 },
+	{ "add", dop::ADD, dform::THREE, 4 }, { "addi", dop::ADD, dform::THREE, 4 }, { "add.a", dop::ADD, dform::THREE, 4 },
+	{ "sub", dop::SUB, dform::THREE, 4 }, { "sub.a", dop::SUB, dform::THREE, 4 },
+	{ "and", dop::AND, dform::THREE, 4 }, { "andn", dop::ANDN, dform::THREE, 4 },
+	{ "or", dop::OR, dform::THREE, 4 }, { "xor", dop::XOR, dform::THREE, 4 }, { "not", dop::NOT, dform::UNARY, 4 },
+	{ "mul", dop::MUL, dform::THREE, 4 },
+	{ "ld.w", dop::LOAD, dform::MEMORY_LOAD, 4 }, { "ld.a", dop::LOAD, dform::MEMORY_LOAD, 4 },
+	{ "ld.b", dop::LOAD, dform::MEMORY_LOAD, 1, dcond::ALWAYS, true }, { "ld.bu", dop::LOAD, dform::MEMORY_LOAD, 1 },
+	{ "ld.h", dop::LOAD, dform::MEMORY_LOAD, 2, dcond::ALWAYS, true }, { "ld.hu", dop::LOAD, dform::MEMORY_LOAD, 2 },
+	{ "st.w", dop::STORE, dform::MEMORY_STORE, 4 }, { "st.a", dop::STORE, dform::MEMORY_STORE, 4 },
+	{ "st.b", dop::STORE, dform::MEMORY_STORE, 1 }, { "st.h", dop::STORE, dform::MEMORY_STORE, 2 },
+	{ "lea", dop::LEA, dform::TWO, 4 },
+	{ "jeq", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::EQ }, { "jne", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::NE },
+	{ "jlt", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::LT, true }, { "jge", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::GE, true },
+	{ "jlt.u", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::LT }, { "jge.u", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::GE },
+	{ "jeq.a", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::EQ }, { "jne.a", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::NE },
+	{ "jz", dop::BRANCH, dform::ZERO_BRANCH, 4, dcond::EQ }, { "jnz", dop::BRANCH, dform::ZERO_BRANCH, 4, dcond::NE },
+	{ "jz.a", dop::BRANCH, dform::ZERO_BRANCH, 4, dcond::EQ }, { "jnz.a", dop::BRANCH, dform::ZERO_BRANCH, 4, dcond::NE },
+	{ "jgez", dop::BRANCH, dform::ZERO_BRANCH, 4, dcond::GE, true }, { "jltz", dop::BRANCH, dform::ZERO_BRANCH, 4, dcond::LT, true },
+	{ "jgtz", dop::BRANCH, dform::ZERO_BRANCH, 4, dcond::GT, true }, { "jlez", dop::BRANCH, dform::ZERO_BRANCH, 4, dcond::LE, true },
+	{ "j", dop::JUMP, dform::TARGET, 4 }, { "call", dop::CALL, dform::TARGET, 4 }, { "calli", dop::CALL, dform::TARGET, 4 },
+	{ "fcall", dop::CALL, dform::TARGET, 4 }, { "jl", dop::CALL, dform::TARGET, 4 },
+	{ "ret", dop::RETURN, dform::NONE, 4 }, { "fret", dop::RETURN, dform::NONE, 4 },
+	{ "nop", dop::NOP, dform::NONE, 4 },
+};
+
+const int32_t decompiler::tricore_rule_count = static_cast < int32_t > ( sizeof ( tricore_rules ) / sizeof ( tricore_rules [ 0 ] ) );
+
+const char* const decompiler::avr_registers [ 33 ] = {
+	"r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15",
+	"r16", "r17", "r18", "r19", "r20", "r21", "r22", "r23", "r24", "r25", "r26", "r27", "r28", "r29", "r30", "r31", "sp",
+};
+
+const char* const decompiler::avr_pointers [ 3 ] = { "X", "Y", "Z" };
+
+const decompiler::drule decompiler::avr_rules [ ] = {
+	{ "mov", dop::MOVE, dform::TWO, 1 }, { "movw", dop::MOVE, dform::TWO, 2 }, { "ldi", dop::MOVE, dform::TWO, 1 },
+	{ "add", dop::ADD, dform::TWO, 1 }, { "sub", dop::SUB, dform::TWO, 1 }, { "subi", dop::SUB, dform::TWO, 1 },
+	{ "and", dop::AND, dform::TWO, 1 }, { "andi", dop::AND, dform::TWO, 1 },
+	{ "or", dop::OR, dform::TWO, 1 }, { "ori", dop::OR, dform::TWO, 1 }, { "eor", dop::XOR, dform::TWO, 1 },
+	{ "com", dop::NOT, dform::UNARY, 1 }, { "neg", dop::NEG, dform::UNARY, 1 },
+	{ "inc", dop::ADD, dform::UNARY, 1 }, { "dec", dop::SUB, dform::UNARY, 1 },
+	{ "lsr", dop::SHR, dform::UNARY, 1 }, { "asr", dop::SAR, dform::UNARY, 1, dcond::ALWAYS, true },
+	{ "adiw", dop::ADD, dform::TWO, 2 }, { "sbiw", dop::SUB, dform::TWO, 2 },
+	{ "cp", dop::CMP, dform::TWO, 1 }, { "cpi", dop::CMP, dform::TWO, 1 },
+	{ "breq", dop::BRANCH, dform::FLAG_BRANCH, 1, dcond::EQ }, { "brne", dop::BRANCH, dform::FLAG_BRANCH, 1, dcond::NE },
+	{ "brcs", dop::BRANCH, dform::FLAG_BRANCH, 1, dcond::LT }, { "brcc", dop::BRANCH, dform::FLAG_BRANCH, 1, dcond::GE },
+	{ "brlt", dop::BRANCH, dform::FLAG_BRANCH, 1, dcond::LT, true }, { "brge", dop::BRANCH, dform::FLAG_BRANCH, 1, dcond::GE, true },
+	{ "brmi", dop::BRANCH, dform::FLAG_BRANCH, 1, dcond::MINUS }, { "brpl", dop::BRANCH, dform::FLAG_BRANCH, 1, dcond::PLUS },
+	{ "cpse", dop::BRANCH, dform::COMPARE_BRANCH, 1, dcond::EQ },
+	{ "sbrc", dop::BRANCH, dform::COMPARE_BRANCH, 1, dcond::NOTEST, false, false, 1 }, { "sbrs", dop::BRANCH, dform::COMPARE_BRANCH, 1, dcond::TEST, false, false, 1 },
+	{ "rjmp", dop::JUMP, dform::TARGET, 2 }, { "jmp", dop::JUMP, dform::TARGET, 2 },
+	{ "rcall", dop::CALL, dform::TARGET, 2 }, { "call", dop::CALL, dform::TARGET, 2 },
+	{ "ret", dop::RETURN, dform::NONE, 2 }, { "reti", dop::RETURN, dform::NONE, 2 },
+	{ "ld", dop::LOAD, dform::MEMORY_LOAD, 1 }, { "ldd", dop::LOAD, dform::MEMORY_LOAD, 1 }, { "lds", dop::LOAD, dform::MEMORY_LOAD, 1 },
+	{ "st", dop::STORE, dform::MEMORY_STORE, 1 }, { "std", dop::STORE, dform::MEMORY_STORE, 1 }, { "sts", dop::STORE, dform::MEMORY_STORE, 1 },
+	{ "push", dop::PUSH, dform::UNARY, 1 }, { "pop", dop::POP, dform::UNARY, 1 },
+	{ "nop", dop::NOP, dform::NONE, 2 },
+};
+
+const int32_t decompiler::avr_rule_count = static_cast < int32_t > ( sizeof ( avr_rules ) / sizeof ( avr_rules [ 0 ] ) );
+
 const decompiler::dcpu decompiler::described_cpus [ ] = {
+	{ "avr", avr_rules, avr_rule_count, avr_registers, 33, 32, 24, 24, 4, 1, 2, 0x3003FFFCull, 0xCFFC0001ull, nullptr, 0, false, false, false, false, true, false, 0, false, -2, avr_pointers, 26 },
+	{ "tricore", tricore_rules, tricore_rule_count, tricore_registers, 32, 26, 2, 4, 8, -1, 4, 0xFC00FF00ull, 0x00FC00FFull, nullptr, 0, false, false, false, false, false, false, 0, false, 0, nullptr, 0, 4, 20 },
 	{ "ebpf", ebpf_rules, ebpf_rule_count, cpus::ebpf::registers, 11, 10, 0, 1, 5, -1, 8, 0x3C0, 0x3F, ebpf_helpers, ebpf_helper_count, false, false },
 	{ "loongarch64", loongarch_rules, loongarch_rule_count, cpus::loongarch::registers, 32, 3, 4, 4, 8, 0, 8, 0xFFC00002ull, 0x1FFFF2ull, nullptr, 0, true, false },
 	{ "nios2", nios2_rules, nios2_rule_count, cpus::niosii::registers, 32, 27, 2, 4, 4, 0, 4, 0x90FF0000ull, 0x8000FFFEull, nullptr, 0, false, false },
@@ -651,6 +723,15 @@ const decompiler::drule* decompiler::described_rule ( const dcpu& cpu, const cha
 	}
 
 	return nullptr;
+
+}
+
+int32_t decompiler::described_argument ( const dcpu& cpu, int32_t index ) {
+
+	if ( cpu.split && index >= cpu.split )
+		return cpu.second_bank + index - cpu.split;
+
+	return cpu.first_argument + index * ( cpu.argument_step ? cpu.argument_step : 1 );
 
 }
 

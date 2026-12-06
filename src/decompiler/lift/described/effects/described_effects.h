@@ -10,6 +10,8 @@ namespace decompiler {
 
 	uint64_t described_argument_mask ( const dcpu& cpu, int32_t count );
 
+	uint64_t described_used_arguments ( const dcpu& cpu, uint64_t live, int32_t window );
+
 	bool described_is_call ( const dins& ins );
 
 	bool described_is_return ( const dins& ins );
