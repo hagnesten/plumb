@@ -12,6 +12,7 @@ const isa::text_case cpus::sparc::text_cases [ ] = {
 	{ "30 80 00 04", L"ba,a 0x1010" },
 	{ "12 80 00 04", L"bne 0x1010" },
 	{ "03 04 8D 15", L"sethi %hi(0x12345400), %g1" },
+	{ "21 00 00 0A", L"sethi %hi(0x2800), %l0" },
 	{ "82 10 63 78", L"or %g1, 0x378, %g1" },
 	{ "90 10 00 09", L"mov %o1, %o0" },
 	{ "90 10 20 05", L"mov 0x5, %o0" },

@@ -3,6 +3,12 @@
 
 const isa::text_case cpus::s390x::text_cases [ ] = {
 	{ "1A 12", L"ar %r1, %r2" },
+	{ "E7 00 00 00 00 50", L"vpopctb %v0, %v0" },
+	{ "E7 3E 00 00 08 50", L"vpopctb %v19, %v14" },
+	{ "E7 FF 00 00 0C 50", L"vpopctb %v31, %v31" },
+	{ "07 4A", L"blr %r10" },
+	{ "42 00 0F FF", L"stc %r0, 0xfff" },
+	{ "99 00 10 00", L"trace %r0, %r0, 0x0(%r1)" },
 	{ "5A 01 FF FF", L"a %r0, 0xfff(%r1,%r15)" },
 	{ "5A 00 10 00", L"a %r0, 0x0(%r1)" },
 	{ "E3 10 F0 A0 00 04", L"lg %r1, 0xa0(%r15)" },
