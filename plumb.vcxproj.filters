@@ -3004,6 +3004,18 @@
     <Filter Include="src\ui\tools\tap\actions">
       <UniqueIdentifier>{56495A36-AAF1-4B7C-A229-8FCEA6704AB2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fitting\snapshots">
+      <UniqueIdentifier>{9D9CE569-F69E-4842-94A6-C7DE357E8BFF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\snapshots">
+      <UniqueIdentifier>{DDEF7662-65BE-44F0-A111-385B82FDC615}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\snapshots">
+      <UniqueIdentifier>{E24CDCF1-1CEA-445C-A580-1F9F72DBD862}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\snapshots\actions">
+      <UniqueIdentifier>{16F43C4D-3FA3-4219-9956-A744F01B07BA}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\analysis\arm32\arm32.cpp">
@@ -5498,6 +5510,15 @@
     </ClCompile>
     <ClCompile Include="src\ui\tools\tap\actions\actions.cpp">
       <Filter>src\ui\tools\tap\actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fitting\snapshots\snapshots.cpp">
+      <Filter>src\fitting\snapshots</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\snapshots\snapshots.cpp">
+      <Filter>src\ui\views\snapshots</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\snapshots\actions\actions.cpp">
+      <Filter>src\ui\tools\snapshots\actions</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8086,6 +8107,15 @@
     </ClInclude>
     <ClInclude Include="src\ui\tools\tap\actions\actions.h">
       <Filter>src\ui\tools\tap\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fitting\snapshots\snapshots.h">
+      <Filter>src\fitting\snapshots</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\snapshots\snapshots.h">
+      <Filter>src\ui\views\snapshots</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\snapshots\actions\actions.h">
+      <Filter>src\ui\tools\snapshots\actions</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

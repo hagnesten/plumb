@@ -11,8 +11,6 @@ const wchar_t* const ui::tap_register_names [ 16 ] = { L"RAX", L"RCX", L"RDX", L
 void ui::app::draw_tap ( math::rect area ) {
 
 	render::canvas& c = canvas;
-	float row_h = metric::list_row;
-	float adv = c.measure ( L"0000000000", render::font::MONO ) * 0.1f;
 	math::rect header ( area.x, area.y, area.w, metric::header );
 
 	c.fill ( area, 0.0f, ink ( tone::BASE ) );
@@ -23,7 +21,14 @@ void ui::app::draw_tap ( math::rect area ) {
 
 	base::writer summary;
 
-	if ( tap_state.active ) {
+	if ( tap_mode == 1 ) {
+
+		summary.number ( snap_timeline.items.count ( ) ).add ( snap_timeline.items.count ( ) == 1 ? L" snapshot" : L" snapshots" );
+
+		if ( snap_changes.count ( ) )
+			summary.add ( L", " ).number ( snap_changes.count ( ) ).add ( snap_changes.count ( ) == 1 ? L" field changed" : L" fields changed" );
+
+	} else if ( tap_state.active ) {
 
 		summary.add ( L"Watching 0x" ).hex ( tap_state.address ).add ( L", " ).number ( tap_state.size ).add ( tap_state.size == 1 ? L" byte, " : L" bytes, " ).add ( tap_state.reads ? L"reads and writes" : L"writes" ).add ( L", " ).grouped ( static_cast < uint64_t > ( tap_state.hits ) ).add ( tap_state.hits == 1 ? L" hit" : L" hits" );
 
@@ -40,8 +45,40 @@ void ui::app::draw_tap ( math::rect area ) {
 	if ( !tap_note.empty ( ) )
 		c.text ( tap_note.get ( ), render::font::SMALL, math::vec2 ( header.right ( ) - 14.0f, header.center ( ).y ), ink ( tone::INK_FAINT ).fade ( tap_note.alpha ( base::seconds ( ) ) ), render::align::RIGHT, header.right ( ) - area.x - 64.0f - summary_w - 40.0f );
 
+	math::rect modes ( area.x, header.bottom ( ), area.w, metric::header );
+	float mx = area.x + 10.0f;
+	const wchar_t* mode_labels [ 2 ] = { L"Writers", L"Snapshots" };
+
+	c.fill ( modes, 0.0f, ink ( tone::PANEL ) );
+	c.fill ( math::rect ( modes.x, modes.bottom ( ) - 1.0f, modes.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		float mw = c.measure ( mode_labels [ i ], render::font::SMALL ) + 16.0f;
+
+		if ( gauge_chip ( make_id ( "tap_mode", i ), math::rect ( mx, modes.y + 3.0f, mw, modes.h - 6.0f ), mode_labels [ i ], tap_mode == i, true ) )
+			tap_mode = i;
+
+		mx += mw + 2.0f;
+
+	}
+
+	math::rect body ( area.x, modes.bottom ( ), area.w, area.bottom ( ) - modes.bottom ( ) );
+
+	if ( tap_mode == 1 )
+		draw_snapshots ( body );
+	else
+		draw_tap_writers ( body );
+
+}
+
+void ui::app::draw_tap_writers ( math::rect area ) {
+
+	render::canvas& c = canvas;
+	float row_h = metric::list_row;
+	float adv = c.measure ( L"0000000000", render::font::MONO ) * 0.1f;
 	float chip_h = metric::field - 4.0f;
-	math::rect bar ( area.x, header.bottom ( ), area.w, metric::field + 8.0f );
+	math::rect bar ( area.x, area.y, area.w, metric::field + 8.0f );
 	float x = area.x + 10.0f;
 	float y = bar.y + 4.0f;
 	const wchar_t* stop_label = L"Stop";

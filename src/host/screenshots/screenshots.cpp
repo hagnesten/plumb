@@ -197,6 +197,18 @@ bool host::capture_mode ( ) {
 			step ( 3 );
 
 		}
+		else if ( base::same_text ( command, L"snapptr" ) ) {
+
+			uint64_t global = static_cast < uint64_t > ( reader.number ( ) );
+			int32_t length = static_cast < int32_t > ( reader.number ( ) );
+			uint64_t pointer = 0;
+
+			if ( app->debug_state.image_base && debugger::read_memory ( app->debug_state.image_base + global, &pointer, 8 ) )
+				app->snap_capture ( pointer, length );
+
+			step ( 3 );
+
+		}
 		else if ( base::same_text ( command, L"attach" ) ) {
 
 			uint32_t id = static_cast < uint32_t > ( reader.number ( ) );

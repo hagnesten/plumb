@@ -269,6 +269,14 @@ Tap (Ctrl+Alt+T, Debug menu) answers "what touches this address" for a program r
 
 ![Tap listing every instruction that touches a player's health](docs/media/tap.png)
 
+The Snapshots tab finds fields by what changes. Select a Fitting class instance (or a Gauge address list entry), press Take snapshot, do something in the program, and take another; the list shows every field that changed between two snapshots on the timeline, with its old and new value and change, a suggested type and a suggested name.
+
+- Types come from how the field moved across the whole range: floats that grow or shrink, 8-byte values that look like pointers and move, a few flipping bits as flags, and integers that only count up or down (`count_down_8`, `count_up_10`, `float_18`, `flags_20`, `pointer_28`), each with a short hint such as "counts down, like health, ammo or a timer".
+- Click a snapshot to make it the start and Shift+click for the end; the default is the last two.
+- Apply to Fitting retypes and names those fields in the Fitting class the snapshots came from, as one undo step.
+
+![Snapshots showing health, mana, gold and a position changing](docs/media/snapshots.png)
+
 ## Wire
 
 Wire (Ctrl+0, Debug menu) records the network traffic of the program under the debugger. Press Capture, then start or attach.

@@ -28,6 +28,7 @@
 #include "gauge/watch/watch.h"
 #include "gauge/process/process.h"
 #include "fitting/model/model.h"
+#include "fitting/snapshots/snapshots.h"
 #include "procinfo/model/model.h"
 #include "inspect/report/report.h"
 #include "decompiler/interproc/store/store.h"
@@ -1003,6 +1004,8 @@ namespace ui {
 
 	void tap_start ( uint64_t address, int32_t size );
 
+	void snap_capture ( uint64_t address, int32_t length );
+
 		void close_compare ( );
 
 		void other_name ( int32_t index, wchar_t* out, int32_t room ) const;
@@ -1633,6 +1636,17 @@ namespace ui {
 	status_line tap_note;
 	bool tap_reads = true;
 	double tap_polled = 0.0;
+	int32_t tap_mode = 0;
+	fitting::snapshot_timeline snap_timeline;
+	base::list < fitting::field_change > snap_changes;
+	int32_t snap_first = -1;
+	int32_t snap_last = -1;
+	int32_t snap_pick = -1;
+	int32_t snap_shown_first = -2;
+	int32_t snap_shown_last = -2;
+	int32_t snap_shown_count = -1;
+	scroller snap_list_scroll;
+	scroller snap_change_scroll;
 		double gauge_freeze_at = 0.0;
 		double gauge_modules_at = -10.0;
 
@@ -2002,6 +2016,20 @@ namespace ui {
 		bool wire_key ( uint32_t code );
 
 	void draw_tap ( math::rect area );
+
+	void draw_tap_writers ( math::rect area );
+
+	void draw_snapshots ( math::rect area );
+
+	void snap_take ( );
+
+	void snap_take_at ( uint64_t address, int32_t length, int32_t owner );
+
+	void snap_clear ( );
+
+	void snap_apply ( );
+
+	void snap_refresh ( );
 
 	void tap_tick ( );
 

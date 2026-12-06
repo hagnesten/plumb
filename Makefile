@@ -110,6 +110,7 @@ SOURCES = \
 	src/fitting/values/values.cpp \
 	src/fitting/address/address.cpp \
 	src/fitting/guess/guess.cpp \
+	src/fitting/snapshots/snapshots.cpp \
 	src/fitting/export/export.cpp \
 	src/fitting/tests/tests.cpp \
 	src/loader/images/images.cpp \
@@ -729,6 +730,8 @@ SOURCES = \
 	src/ui/views/wire/wire.cpp \
 	src/ui/tools/wire/actions/actions.cpp \
 	src/ui/tools/tap/actions/actions.cpp \
+	src/ui/tools/snapshots/actions/actions.cpp \
+	src/ui/views/snapshots/snapshots.cpp \
 	src/ui/views/tap/tap.cpp \
 	src/ui/listing/arm64/arm64.cpp \
 	src/ui/listing/listing/listing.cpp \

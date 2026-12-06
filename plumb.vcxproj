@@ -893,6 +893,9 @@
     <ClCompile Include="src\host\tap_test\tap_test.cpp" />
     <ClCompile Include="src\ui\views\tap\tap.cpp" />
     <ClCompile Include="src\ui\tools\tap\actions\actions.cpp" />
+    <ClCompile Include="src\fitting\snapshots\snapshots.cpp" />
+    <ClCompile Include="src\ui\views\snapshots\snapshots.cpp" />
+    <ClCompile Include="src\ui\tools\snapshots\actions\actions.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\ui\views\tabs\tabs.h" />
@@ -1757,6 +1760,9 @@
     <ClInclude Include="src\host\tap_test\tap_test.h" />
     <ClInclude Include="src\ui\views\tap\tap.h" />
     <ClInclude Include="src\ui\tools\tap\actions\actions.h" />
+    <ClInclude Include="src\fitting\snapshots\snapshots.h" />
+    <ClInclude Include="src\ui\views\snapshots\snapshots.h" />
+    <ClInclude Include="src\ui\tools\snapshots\actions\actions.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\plumb.manifest" />
