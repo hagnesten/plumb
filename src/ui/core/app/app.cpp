@@ -305,6 +305,11 @@ double ui::app::wake_after ( ) const {
 	if ( wire_on && view_shown ( view::WIRE ) )
 		consider ( 0.25 );
 
+	if ( tap_state.active || view_shown ( view::TAP ) )
+		consider ( 0.2 );
+
+	consider ( view_shown ( view::TAP ) ? tap_note.remaining ( now_time ) : -1.0 );
+
 	if ( best > 0.0 )
 		return best;
 
@@ -1034,6 +1039,7 @@ void ui::app::frame ( double seconds ) {
 	poll_debugger ( );
 	gauge_tick ( );
 	wire_tick ( );
+	tap_tick ( );
 
 	select_state ( current_document ( ) );
 	handle_keys ( );

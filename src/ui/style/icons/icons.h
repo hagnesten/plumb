@@ -60,5 +60,6 @@ namespace icons {
 	constexpr uint32_t PENCIL = 0xE70F;
 	constexpr uint32_t GAUGE = 0xEC4A;
 	constexpr uint32_t NETWORK = 0xE839;
+	constexpr uint32_t TAP = 0xE9D9;
 
 }

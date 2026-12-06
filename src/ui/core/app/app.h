@@ -22,6 +22,7 @@
 #include "debugger/target/modules/modules.h"
 #include "debugger/target/regions/regions.h"
 #include "debugger/traps/hardware/hardware.h"
+#include "debugger/taps/writers/writers.h"
 #include "gauge/scan/scan.h"
 #include "gauge/pointers/pointers.h"
 #include "gauge/watch/watch.h"
@@ -107,6 +108,7 @@ namespace ui {
 		DEBUGGER,
 		DIFF,
 		WIRE,
+		TAP,
 		COUNT,
 
 	};
@@ -290,6 +292,8 @@ namespace ui {
 		VIEW_DEBUGGER,
 		VIEW_DIFF,
 		VIEW_WIRE,
+		VIEW_TAP,
+		TAP_ADDRESS,
 		RUN_SCRIPT_INTERPRETED,
 		COUNT,
 
@@ -997,6 +1001,8 @@ namespace ui {
 
 		bool gauge_attach ( uint32_t id, const wchar_t* name );
 
+	void tap_start ( uint64_t address, int32_t size );
+
 		void close_compare ( );
 
 		void other_name ( int32_t index, wchar_t* out, int32_t room ) const;
@@ -1620,6 +1626,13 @@ namespace ui {
 		scroller wire_hex_scroll;
 		scroller wire_stack_scroll;
 		status_line wire_status;
+	base::list < debugger::tap_writer > tap_rows;
+	debugger::tap_info tap_state;
+	uint64_t tap_pick_pc = 0;
+	scroller tap_scroll;
+	status_line tap_note;
+	bool tap_reads = true;
+	double tap_polled = 0.0;
 		double gauge_freeze_at = 0.0;
 		double gauge_modules_at = -10.0;
 
@@ -1987,6 +2000,18 @@ namespace ui {
 		void wire_resend ( bool edited );
 
 		bool wire_key ( uint32_t code );
+
+	void draw_tap ( math::rect area );
+
+	void tap_tick ( );
+
+	bool tap_key ( uint32_t code );
+
+	void tap_stop ( );
+
+	void tap_jump ( );
+
+	void tap_from_cursor ( );
 
 		bool wire_matches ( int32_t index, const wchar_t* filter );
 

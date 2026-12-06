@@ -132,8 +132,12 @@ void debugger::set_hardware ( const hardware_point* list, int32_t count ) {
 	remote::set_hardware ( list, count );
 	AcquireSRWLockExclusive ( &lock );
 
-	for ( int32_t i = 0; i < 4; i++ )
-		hardware_wanted [ i ] = i < count ? list [ i ] : hardware_point ( );
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		if ( !hardware_wanted [ i ].tap )
+			hardware_wanted [ i ] = i < count ? list [ i ] : hardware_point ( );
+
+	}
 
 	ReleaseSRWLockExclusive ( &lock );
 	InterlockedIncrement ( &hardware_serial );

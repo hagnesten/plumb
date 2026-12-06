@@ -5,6 +5,7 @@
 #include "base/files/files.h"
 #include "gauge/process/process.h"
 #include "gauge/scan/scan.h"
+#include "debugger/target/memory/memory.h"
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
 #include "base/utf8/utf8.h"
@@ -182,6 +183,18 @@ bool host::capture_mode ( ) {
 
 			app->load_raw ( text );
 			step ( 2 );
+
+		}
+		else if ( base::same_text ( command, L"tapptr" ) ) {
+
+			uint64_t global = static_cast < uint64_t > ( reader.number ( ) );
+			uint64_t offset = static_cast < uint64_t > ( reader.number ( ) );
+			uint64_t pointer = 0;
+
+			if ( app->debug_state.image_base && debugger::read_memory ( app->debug_state.image_base + global, &pointer, 8 ) )
+				app->tap_start ( pointer + offset, 4 );
+
+			step ( 3 );
 
 		}
 		else if ( base::same_text ( command, L"attach" ) ) {

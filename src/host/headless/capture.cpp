@@ -27,6 +27,9 @@
 #include "host/self_test/self_test.h"
 #include "host/remote_test/remote_test.h"
 #include "host/debug_test/debug_test.h"
+#if defined ( _WIN32 )
+#include "host/tap_test/tap_test.h"
+#endif
 #include "host/gauge_bench/gauge_bench.h"
 #include "host/wire_test/wire_test.h"
 #include "host/script_bench/script_bench.h"
@@ -1326,6 +1329,13 @@ bool host::debug_main ( ) {
 
 	if ( debug_test_mode ( ) )
 		return true;
+
+#if defined ( _WIN32 )
+
+	if ( tap_test_mode ( ) )
+		return true;
+
+#endif
 
 	if ( remote_real_mode ( ) )
 		return true;

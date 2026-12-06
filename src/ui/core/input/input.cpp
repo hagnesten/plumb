@@ -448,6 +448,8 @@ void ui::app::handle_keys ( ) {
 				run ( command::REVERT_PATCH );
 			else if ( code == 'X' )
 				run ( command::XOR_DECODE );
+			else if ( code == 'T' )
+				run ( command::VIEW_TAP );
 
 			continue;
 
@@ -684,6 +686,17 @@ void ui::app::handle_keys ( ) {
 
 		if ( showing == view::WIRE && !key_control && !key_alt && wire_key ( code ) )
 			continue;
+
+		if ( showing == view::TAP && !key_control && !key_alt && ( tap_key ( code ) || ( code == 'W' && enabled ( command::TAP_ADDRESS ) && ( run ( command::TAP_ADDRESS ), true ) ) ) )
+			continue;
+
+		if ( ( showing == view::GAUGE || showing == view::MEMORY ) && !key_control && !key_alt && code == 'W' && enabled ( command::TAP_ADDRESS ) ) {
+
+			run ( command::TAP_ADDRESS );
+
+			continue;
+
+		}
 
 		if ( showing == view::HEX && file.size && !key_control && !key_alt ) {
 

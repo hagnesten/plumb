@@ -276,6 +276,8 @@ SOURCES = \
 	src/debugger/target/unwind/unwind.cpp \
 	src/debugger/tests/tests.cpp \
 	src/debugger/events/writes/writes.cpp \
+	src/debugger/taps/finder/finder.cpp \
+	src/debugger/taps/writers/writers.cpp \
 	src/debugger/wire/queue/queue.cpp \
 	src/debugger/wire/stub/stub.cpp \
 	src/decompiler/abi/abi.cpp \
@@ -726,6 +728,8 @@ SOURCES = \
 	src/ui/core/status/status.cpp \
 	src/ui/views/wire/wire.cpp \
 	src/ui/tools/wire/actions/actions.cpp \
+	src/ui/tools/tap/actions/actions.cpp \
+	src/ui/views/tap/tap.cpp \
 	src/ui/listing/arm64/arm64.cpp \
 	src/ui/listing/listing/listing.cpp \
 	src/ui/listing/machine/machine.cpp \

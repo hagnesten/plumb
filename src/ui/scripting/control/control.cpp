@@ -31,7 +31,7 @@ const ui::script_setting ui::script_settings [ ] = {
 
 };
 
-const wchar_t* ui::view_words [ static_cast < int32_t > ( view::COUNT ) ] = { L"listing", L"graph", L"c", L"hex", L"headers", L"calls", L"memory", L"gauge", L"process", L"debugger", L"diff", L"wire" };
+const wchar_t* ui::view_words [ static_cast < int32_t > ( view::COUNT ) ] = { L"listing", L"graph", L"c", L"hex", L"headers", L"calls", L"memory", L"gauge", L"process", L"debugger", L"diff", L"wire", L"tap" };
 
 const wchar_t* ui::state_word ( debugger::status value ) {
 
@@ -846,6 +846,8 @@ bool ui::app::script_control ( script_context& call ) {
 			action = command::VIEW_DIFF;
 		else if ( kind == view::WIRE )
 			action = command::VIEW_WIRE;
+		else if ( kind == view::TAP )
+			action = command::VIEW_TAP;
 
 		if ( !enabled ( action ) ) {
 

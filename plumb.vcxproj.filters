@@ -2983,6 +2983,27 @@
     <Filter Include="src\x86\registers">
       <UniqueIdentifier>{B44882B2-6F05-0078-A074-D90CECC7B159}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\debugger\taps">
+      <UniqueIdentifier>{C061DCF4-B22B-481D-8F3F-A1B9C86AEACB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\taps\finder">
+      <UniqueIdentifier>{DD8A4F0E-9786-4361-B27F-AF94E59BCF9E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\taps\writers">
+      <UniqueIdentifier>{0AF44C95-6E11-4C81-9883-4F892E2774A2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\tap_test">
+      <UniqueIdentifier>{EFCAE9A5-FBBA-4A4D-A513-85A95AB0C421}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\tap">
+      <UniqueIdentifier>{A92842D3-1831-44A0-8CF4-60A32EEB8D63}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\tap">
+      <UniqueIdentifier>{EBC34931-545A-4716-AC03-E371C6EE57DB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\tap\actions">
+      <UniqueIdentifier>{56495A36-AAF1-4B7C-A229-8FCEA6704AB2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\analysis\arm32\arm32.cpp">
@@ -5462,6 +5483,21 @@
     </ClCompile>
     <ClCompile Include="src\x86\registers\registers.cpp">
       <Filter>src\x86\registers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\taps\finder\finder.cpp">
+      <Filter>src\debugger\taps\finder</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\taps\writers\writers.cpp">
+      <Filter>src\debugger\taps\writers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\tap_test\tap_test.cpp">
+      <Filter>src\host\tap_test</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\tap\tap.cpp">
+      <Filter>src\ui\views\tap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\tap\actions\actions.cpp">
+      <Filter>src\ui\tools\tap\actions</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8035,6 +8071,21 @@
     </ClInclude>
     <ClInclude Include="src\x86\registers\registers.h">
       <Filter>src\x86\registers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\taps\finder\finder.h">
+      <Filter>src\debugger\taps\finder</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\taps\writers\writers.h">
+      <Filter>src\debugger\taps\writers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\tap_test\tap_test.h">
+      <Filter>src\host\tap_test</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\tap\tap.h">
+      <Filter>src\ui\views\tap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\tap\actions\actions.h">
+      <Filter>src\ui\tools\tap\actions</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -4,6 +4,7 @@
 #include "debugger/events/stepping/stepping.h"
 #include "debugger/target/memory/memory.h"
 #include "debugger/traps/specs/specs.h"
+#include "debugger/taps/writers/writers.h"
 #include "debugger/events/faults/faults.h"
 #include "debugger/events/trace/trace.h"
 #include "debugger/wire/hooks/hooks.h"
@@ -199,6 +200,15 @@ bool debugger::single_step ( HANDLE thread, wchar_t* note ) {
 			arm ( points [ static_cast < size_t > ( again ) ] );
 
 		reinsert = 0;
+
+	}
+
+	if ( watched >= 0 && hardware [ watched ].tap ) {
+
+		record_tap ( thread );
+		debug_registers ( thread, true );
+
+		watched = -1;
 
 	}
 

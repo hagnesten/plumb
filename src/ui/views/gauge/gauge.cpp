@@ -932,6 +932,12 @@ void ui::app::draw_gauge_watches ( math::rect area ) {
 	if ( gauge_chip ( make_id ( "gauge_pointer" ), math::rect ( bx, bar.y + 3.0f, bw, bar.h - 6.0f ), L"Pointer scan", false, picked_entry && gauge_ready ( ) ) )
 		gauge_pointer_scan ( );
 
+	bw = c.measure ( L"What writes this", render::font::SMALL ) + 16.0f;
+	bx -= bw + 2.0f;
+
+	if ( gauge_chip ( make_id ( "gauge_tap" ), math::rect ( bx, bar.y + 3.0f, bw, bar.h - 6.0f ), L"What writes this", false, picked_entry && debugger::active ( ) ) )
+		tap_from_cursor ( );
+
 	bw = c.measure ( L"Remove", render::font::SMALL ) + 16.0f;
 	bx -= bw + 2.0f;
 

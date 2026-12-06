@@ -257,6 +257,17 @@ Process information (Ctrl+7) for any running process or the one under the debugg
 | ![Linux signal rules](docs/media/linux_signals.png) | ![DWARF source with the current line](docs/media/linux_source.png) |
 | ![C view with a gutter breakpoint](docs/media/linux_cview.png) | ![Run trace settings](docs/media/linux_trace.png) |
 
+## Tap
+
+Tap (Ctrl+Alt+T, Debug menu) answers "what touches this address" for a program running under the debugger on Windows. Pick an entry in Gauge's address list, a result, or a field in Fitting and press W (or the What writes this button); Tap puts one of the four hardware breakpoints on it and keeps the program running.
+
+- Every access is recorded without stopping: the instruction that did it, found by decoding the bytes before the trap and checking the address it computes against the watched one, with its write and read counts, the value at the last hit, the thread and the disassembly. Hits are marked verified when the instruction's address matches, and inferred when a load overwrote its own base register.
+- Rows are named from the PDB or symbols (`entities::player::take_damage+1`), sorted by hit count, and Enter or a double-click opens the instruction in the listing or C view.
+- Include reads also catches loads and compares; with it off only writes are shown.
+- Sizes of 1, 2, 4 and 8 bytes are watched; an unaligned address is narrowed to the largest aligned size.
+
+![Tap listing every instruction that touches a player's health](docs/media/tap.png)
+
 ## Wire
 
 Wire (Ctrl+0, Debug menu) records the network traffic of the program under the debugger. Press Capture, then start or attach.
@@ -386,6 +397,7 @@ Tools: `open_binary`, `binary_info`, `list_functions`, `disassemble`, `decompile
 | Ctrl+Alt+E | Emulate function | Alt+7 | Structures |
 | Ctrl+7 | Process | Ctrl+8 | Debugger |
 | Ctrl+9 | Diff | Ctrl+0 | Wire |
+| Ctrl+Alt+T | Tap | W | What writes this (Gauge, Fitting) |
 
 ## Building
 

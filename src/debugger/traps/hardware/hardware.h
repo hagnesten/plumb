@@ -18,6 +18,7 @@ namespace debugger {
 		watch_kind kind = watch_kind::EXECUTE;
 		int32_t length = 1;
 		bool used = false;
+		bool tap = false;
 
 	};
 

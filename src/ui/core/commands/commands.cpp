@@ -116,6 +116,8 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Debugger: registers, call stack, breakpoints, exceptions and run trace", L"Ctrl+8" },
 	{ L"Diff: compare a changed function side by side", L"Ctrl+9" },
 	{ L"Wire: capture, decode, compare and resend network packets", L"Ctrl+0" },
+	{ L"Tap: see which instructions read and write an address", L"Ctrl+Alt+T" },
+	{ L"What writes this address", L"W" },
 	{ L"Run script file without the JIT", L"Alt+Shift+F7" }
 };
 
@@ -216,6 +218,9 @@ bool ui::app::enabled ( command action ) const {
 		case command::DEBUG_WATCH:
 			return has;
 
+		case command::TAP_ADDRESS:
+			return debugger::active ( ) && ( showing == view::GAUGE || showing == view::MEMORY || showing == view::TAP );
+
 		case command::EMULATE:
 			return analyzed && db->function_at ( showing == view::PSEUDOCODE ? now->function : now->cursor_address ) >= 0 && ( file.arch == loader::machine::X64 || file.arch == loader::machine::X86 );
 
@@ -240,6 +245,7 @@ bool ui::app::enabled ( command action ) const {
 		case command::VIEW_DEBUGGER:
 		case command::VIEW_DIFF:
 		case command::VIEW_WIRE:
+		case command::VIEW_TAP:
 		case command::EXPORT_IDC:
 		case command::EXPORT_GHIDRA:
 		case command::IMPORT_NAMES:
@@ -620,6 +626,14 @@ void ui::app::run ( command action ) {
 
 		case command::VIEW_WIRE:
 			show_view ( view::WIRE, now->cursor_address );
+			break;
+
+		case command::VIEW_TAP:
+			show_view ( view::TAP, now->cursor_address );
+			break;
+
+		case command::TAP_ADDRESS:
+			tap_from_cursor ( );
 			break;
 
 		case command::VIEW_DIFF:

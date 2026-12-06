@@ -4,6 +4,8 @@
 #include "debugger/target/unwind/unwind.h"
 #include "debugger/traps/conditions/conditions.h"
 #include "debugger/events/faults/faults.h"
+#include "debugger/taps/finder/finder.h"
+#include "x86/decoder/decoder.h"
 #include "base/strings/strings.h"
 
 void debugger::confirm ( gauge::test_tally& tally, bool ok, const wchar_t* what ) {
@@ -196,11 +198,59 @@ void debugger::test_faults ( gauge::test_tally& tally ) {
 
 }
 
+void debugger::test_taps ( gauge::test_tally& tally ) {
+
+	uint64_t registers [ 16 ] = { };
+	tap_finding found;
+
+	registers [ 1 ] = 0x4FF8;
+
+	static const uint8_t store [ 4 ] = { 0x48, 0x89, 0x41, 0x08 };
+
+	bool ok = find_accessor ( store, 4, 0x1004, registers, 0x5000, 4, true, found );
+
+	confirm ( tally, ok && found.pc == 0x1000 && found.length == 4 && found.wrote && found.verified, L"tap finds a store through rcx" );
+
+	registers [ 0 ] = 0x4FF8;
+
+	static const uint8_t junk_then_store [ 9 ] = { 0x90, 0x90, 0xC7, 0x40, 0x08, 0x05, 0x00, 0x00, 0x00 };
+
+	found = tap_finding ( );
+	ok = find_accessor ( junk_then_store, 9, 0x2009, registers, 0x5000, 4, true, found );
+
+	confirm ( tally, ok && found.pc == 0x2002 && found.length == 7 && found.wrote && found.verified, L"tap skips a store lookalike in the trailing zero bytes" );
+
+	registers [ 0 ] = 0x1234;
+
+	static const uint8_t load [ 3 ] = { 0x8B, 0x40, 0x08 };
+
+	found = tap_finding ( );
+	ok = find_accessor ( load, 3, 0x3003, registers, 0x5000, 4, false, found );
+
+	confirm ( tally, ok && found.length == 3 && !found.wrote && found.inferred && !found.verified, L"tap infers a load that overwrote its base" );
+
+	static const uint8_t compare [ 4 ] = { 0x83, 0x79, 0x08, 0x00 };
+
+	found = tap_finding ( );
+
+	ok = find_accessor ( compare, 4, 0x4004, registers, 0x5000, 4, true, found );
+
+	confirm ( tally, !ok || ( !found.verified && !found.inferred && found.length != 4 ), L"tap never reports a compare as a verified write" );
+
+	found = tap_finding ( );
+	ok = find_accessor ( compare, 4, 0x4004, registers, 0x5000, 4, false, found );
+
+	confirm ( tally, ok && found.length == 4 && !found.wrote && found.verified, L"tap sees a compare as a read" );
+	confirm ( tally, gpr_number ( x86::RCX ) == 1 && gpr_number ( x86::R9D ) == 9 && gpr_number ( x86::RIP ) == -1, L"gpr numbering" );
+
+}
+
 int32_t debugger::self_test ( wchar_t* report, int32_t room ) {
 
 	gauge::test_tally tally;
 
 	test_unwind ( tally );
+	test_taps ( tally );
 	test_logs ( tally );
 	test_faults ( tally );
 

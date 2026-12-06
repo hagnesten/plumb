@@ -9,6 +9,8 @@ namespace debugger {
 
 	void test_unwind ( gauge::test_tally& tally );
 
+	void test_taps ( gauge::test_tally& tally );
+
 	void test_logs ( gauge::test_tally& tally );
 
 	void test_faults ( gauge::test_tally& tally );
