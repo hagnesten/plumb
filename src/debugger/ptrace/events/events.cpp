@@ -5,6 +5,8 @@
 #include "debugger/ptrace/calls/calls.h"
 #include "debugger/ptrace/state/state.h"
 #include "debugger/ptrace/traps/traps.h"
+#include "debugger/ptrace/signals/signals.h"
+#include "debugger/ptrace/tracing/tracing.h"
 #include "debugger/ptrace/wire/wire.h"
 #include "debugger/wire/queue/queue.h"
 #include "debugger/target/memory/memory.h"
@@ -16,12 +18,6 @@
 #include "base/strings/strings.h"
 #include "base/utf8/utf8.h"
 #include "base/writer/writer.h"
-
-bool debugger::trace::fatal ( int32_t number ) {
-
-	return number == debugger::trace::SIGNAL_ILLEGAL || number == debugger::trace::SIGNAL_ABORT || number == debugger::trace::SIGNAL_BUS || number == debugger::trace::SIGNAL_FLOAT || number == debugger::trace::SIGNAL_SEGMENT || number == 31;
-
-}
 
 void debugger::trace::signal_note ( int32_t number, wchar_t* out ) {
 
@@ -678,7 +674,7 @@ void debugger::trace::continue_thread ( int32_t id ) {
 	if ( !item )
 		return;
 
-	request ( wire_capturing ( ) ? SYSCALL : CONTINUE, id, 0, static_cast < uint64_t > ( item->pending_signal ) );
+	request ( wire_capturing ( ) ? SYSCALL : CONTINUE, id, 0, static_cast < uint64_t > ( deliverable ( item->pending_signal ) ) );
 	item->pending_signal = 0;
 	item->stopped = false;
 
@@ -789,7 +785,9 @@ void debugger::trace::on_stop ( int32_t id, int32_t status, bool hold ) {
 
 	}
 
-	if ( fatal ( number ) ) {
+	signal_action action = action_for ( number );
+
+	if ( action == signal_action::BREAK ) {
 
 		wchar_t note [ 200 ];
 
@@ -803,7 +801,16 @@ void debugger::trace::on_stop ( int32_t id, int32_t status, bool hold ) {
 
 	}
 
-	item->pending_signal = number;
+	if ( action == signal_action::SWALLOW ) {
+
+		base::writer line;
+
+		line.add ( L"Handled " ).add ( signal_name ( number ) ).add ( L" without passing it to the program" );
+		log_line ( line.text ( ) );
+
+	}
+
+	item->pending_signal = action == signal_action::SWALLOW ? 0 : number;
 	continue_thread ( id );
 
 }
@@ -900,7 +907,7 @@ debugger::trace::step_result debugger::trace::step_once ( int32_t id ) {
 	bool shown_running = false;
 	uint64_t began = platform::counter ( );
 
-	request ( SINGLE_STEP, id, 0, static_cast < uint64_t > ( item->pending_signal ) );
+	request ( SINGLE_STEP, id, 0, static_cast < uint64_t > ( deliverable ( item->pending_signal ) ) );
 	item->pending_signal = 0;
 	item->stopped = false;
 
@@ -997,7 +1004,7 @@ debugger::trace::step_result debugger::trace::step_once ( int32_t id ) {
 
 		}
 
-		if ( fatal ( number ) ) {
+		if ( number != SIGNAL_STOP && action_for ( number ) == signal_action::BREAK ) {
 
 			item->pending_signal = number;
 			result = step_result::FAULTED;
@@ -1006,7 +1013,7 @@ debugger::trace::step_result debugger::trace::step_once ( int32_t id ) {
 
 		}
 
-		request ( SINGLE_STEP, id, 0, static_cast < uint64_t > ( number == SIGNAL_STOP ? 0 : number ) );
+		request ( SINGLE_STEP, id, 0, static_cast < uint64_t > ( deliverable ( number ) ) );
 		item->stopped = false;
 
 	}
@@ -1065,6 +1072,14 @@ void debugger::trace::obey ( order value ) {
 			arm_temporary ( bridge.run_target, purpose::RUN_TO );
 
 		continue_like ( id );
+
+		return;
+
+	}
+
+	if ( value == order::TRACE ) {
+
+		run_trace ( id );
 
 		return;
 
@@ -1181,6 +1196,7 @@ uint32_t debugger::trace::worker_main ( void* ) {
 
 			sync_traps ( );
 			sync_hardware ( );
+			apply_changes ( inferior.focus );
 
 			int32_t value = take_order ( );
 

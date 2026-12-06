@@ -123,6 +123,7 @@ bool debugger::launch ( uint32_t id, const wchar_t* path, const wchar_t* argumen
 	trace::bridge.published = snapshot ( );
 	trace::bridge.published.serial = serial + 1;
 	trace::bridge.loaded.clear ( );
+	trace::bridge.changes.clear ( );
 
 #if defined ( __x86_64__ )
 	trace::bridge.published.state = status::RUNNING;
@@ -217,7 +218,11 @@ void debugger::log_text ( const wchar_t* text ) {
 
 bool debugger::features_supported ( ) {
 
+#if defined ( __x86_64__ )
+	return !remote::engaged ( );
+#else
 	return false;
+#endif
 
 }
 
@@ -226,27 +231,35 @@ bool debugger::write_register ( int32_t index, uint64_t value ) {
 	if ( remote::engaged ( ) )
 		return remote::write_register ( index, value );
 
-	return false;
+	if ( !active ( ) || index < 0 || index >= 18 )
+		return false;
+
+	trace::register_change change;
+
+	change.index = index;
+	change.value = value;
+
+	return trace::queue_change ( change );
 
 }
 
 bool debugger::write_vector ( int32_t index, const uint8_t* bytes, int32_t size ) {
 
-	return false;
+	if ( remote::engaged ( ) || !active ( ) || !bytes || size <= 0 || size > 32 )
+		return false;
+
+	trace::register_change change;
+
+	change.index = index;
+	change.vector = true;
+	change.size = size;
+	__builtin_memcpy ( change.bytes, bytes, static_cast < size_t > ( size ) );
+
+	return trace::queue_change ( change );
 
 }
 
 void debugger::set_point_specs ( const point_spec* specs, int32_t count ) {
-
-}
-
-void debugger::set_exception_rules ( const exception_rule* rules, int32_t count ) {
-
-}
-
-bool debugger::start_trace ( int64_t steps, const wchar_t* path ) {
-
-	return false;
 
 }
 
@@ -319,6 +332,7 @@ int32_t debugger::regions ( base::list < memory_region >& out ) {
 		bool executable = at [ 0 ] && at [ 1 ] && at [ 2 ] == 'x';
 		bool image = false;
 		int32_t spaces = 0;
+		wchar_t label [ 16 ] = { };
 
 		while ( *at && *at != '\n' ) {
 
@@ -327,6 +341,17 @@ int32_t debugger::regions ( base::list < memory_region >& out ) {
 
 			if ( spaces >= 4 && *at == '/' )
 				image = true;
+
+			if ( spaces >= 4 && *at == '[' && !label [ 0 ] ) {
+
+				int32_t length = 0;
+
+				for ( const char* c = at + 1; *c && *c != ']' && *c != '\n' && length < 15; c++ )
+					label [ length++ ] = static_cast < wchar_t > ( *c == ':' ? L' ' : *c );
+
+				label [ length ] = 0;
+
+			}
 
 			at++;
 
@@ -345,6 +370,7 @@ int32_t debugger::regions ( base::list < memory_region >& out ) {
 		item.writable = writable;
 		item.executable = executable;
 		item.image = image;
+		base::copy_text ( label, item.name, 16 );
 
 	}
 

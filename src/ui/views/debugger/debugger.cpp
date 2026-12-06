@@ -4,6 +4,8 @@
 #include "debugger/target/slots/slots.h"
 #include "debugger/target/modules/modules.h"
 #include "debugger/events/faults/faults.h"
+#include "debugger/remote/session/session.h"
+#include "debugger/wire/exports/exports.h"
 #include "procinfo/model/model.h"
 #include "base/reals/reals.h"
 #include "base/strings/strings.h"
@@ -13,7 +15,11 @@
 #include "debugger/target/registers/registers.h"
 #endif
 
+#if defined ( __linux__ )
+const wchar_t* const ui::debug_tab_names [ debug_tab_count ] = { L"Registers", L"Call stack", L"Source", L"Breakpoints", L"Signals", L"Run trace" };
+#else
 const wchar_t* const ui::debug_tab_names [ debug_tab_count ] = { L"Registers", L"Call stack", L"Source", L"Breakpoints", L"Exceptions", L"Run trace" };
+#endif
 
 const wchar_t* const ui::debug_kind_names [ 4 ] = { L"Code", L"Write", L"Access", L"Execute" };
 
@@ -382,7 +388,7 @@ void ui::app::debug_start_trace ( ) {
 	if ( debugger::start_trace ( steps, target.text ( ) ) )
 		dbg_status.set ( base::writer ( ).add ( L"Tracing up to " ).grouped ( static_cast < uint64_t > ( steps ) ).add ( L" instructions into " ).add ( target.text ( ) ).text ( ) );
 	else
-		dbg_status.set ( L"Run traces need the Windows debugger." );
+		dbg_status.set ( L"The run trace could not start." );
 
 }
 
@@ -564,6 +570,38 @@ void ui::app::draw_debug_registers ( math::rect area ) {
 
 }
 
+void ui::app::frame_symbol ( uint64_t pc, int32_t row, base::writer& out ) const {
+
+	uint64_t lookup = row ? pc - 1 : pc;
+	uint64_t span = file.high ( ) - file.base;
+
+	if ( db && analysis_applied && debug_state.image_base && lookup >= debug_state.image_base && lookup - debug_state.image_base < span ) {
+
+		int32_t index = db->function_at ( lookup - debug_state.image_base + file.base );
+		wchar_t name [ 200 ];
+
+		if ( index >= 0 && symbol_name ( db->functions [ static_cast < size_t > ( index ) ].start, true, name, 200 ) ) {
+
+			uint64_t offset = pc - debug_state.image_base + file.base - db->functions [ static_cast < size_t > ( index ) ].start;
+
+			out.add ( file.name.get ( ) ).add ( L"!" ).add ( name );
+
+			if ( offset )
+				out.add ( L"+" ).hex ( offset );
+
+			return;
+
+		}
+
+	}
+
+	if ( !debugger::remote::engaged ( ) && debugger::name_frame ( pc, out ) )
+		return;
+
+	describe_pointer ( pc, out );
+
+}
+
 void ui::app::draw_debug_stack ( math::rect area ) {
 
 	render::canvas& c = canvas;
@@ -635,7 +673,7 @@ void ui::app::draw_debug_stack ( math::rect area ) {
 		index.number ( row );
 		pc.hex ( frame.pc, debug_state.wide ? 16 : 8 );
 		sp.hex ( frame.sp, debug_state.wide ? 16 : 8 );
-		describe_pointer ( frame.pc, symbol );
+		frame_symbol ( frame.pc, row, symbol );
 		c.text ( index.text ( ), render::font::MONO, math::vec2 ( x_index, ry ), ink ( tone::INK_FAINT ) );
 		c.text ( pc.text ( ), render::font::MONO, math::vec2 ( x_pc, ry ), ink ( tone::ADDRESS ) );
 		c.text ( sp.text ( ), render::font::MONO, math::vec2 ( x_sp, ry ), ink ( tone::NUMBER ) );
@@ -850,21 +888,26 @@ void ui::app::draw_debug_faults ( math::rect area ) {
 	c.fill ( form, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( form.x, form.bottom ( ) - 1.0f, form.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 
-	bool add = text_field ( make_id ( "dbg_code" ), dbg_code, math::rect ( form.x + 10.0f, form.y + 4.0f, 180.0f, metric::field ), L"Exception code, like C0000005", 0, render::font::MONO );
+	bool signals = debugger::fault_codes_are_signals;
+	bool add = text_field ( make_id ( "dbg_code" ), dbg_code, math::rect ( form.x + 10.0f, form.y + 4.0f, 180.0f, metric::field ), signals ? L"Signal number, like 34" : L"Exception code, like C0000005", 0, render::font::MONO );
 
 	if ( button ( make_id ( "dbg_code_add" ), math::rect ( form.x + 196.0f, form.y + 4.0f, 80.0f, metric::field ), L"Add", 0, false ) || add ) {
 
 		uint64_t code = 0;
+		uint64_t radix = signals ? 10 : 16;
 
 		for ( int32_t i = 0; i < dbg_code.length; i++ ) {
 
 			wchar_t ch = dbg_code.text [ i ];
-			int32_t digit = ch >= L'0' && ch <= L'9' ? ch - L'0' : ( ch >= L'a' && ch <= L'f' ? ch - L'a' + 10 : ( ch >= L'A' && ch <= L'F' ? ch - L'A' + 10 : -1 ) );
+			int32_t digit = ch >= L'0' && ch <= L'9' ? ch - L'0' : ( !signals && ch >= L'a' && ch <= L'f' ? ch - L'a' + 10 : ( !signals && ch >= L'A' && ch <= L'F' ? ch - L'A' + 10 : -1 ) );
 
 			if ( digit >= 0 )
-				code = code * 16 + static_cast < uint64_t > ( digit );
+				code = code * radix + static_cast < uint64_t > ( digit );
 
 		}
+
+		if ( signals && code > 64 )
+			code = 0;
 
 		bool exists = false;
 
@@ -886,7 +929,9 @@ void ui::app::draw_debug_faults ( math::rect area ) {
 
 	}
 
-	c.text ( L"Break stops at once. Second chance stops only if the program does not handle it. Pass hands it to the program. Handle swallows it.", render::font::SMALL, math::vec2 ( form.x + 290.0f, form.center ( ).y ), ink ( tone::INK_FAINT ), render::align::LEFT, form.w - 300.0f );
+	const wchar_t* help = debugger::fault_codes_are_signals ? L"Second chance stops only when no handler would catch it. Handle swallows it." : L"Second chance stops only when the program does not handle it. Handle swallows it.";
+
+	c.text ( help, render::font::SMALL, math::vec2 ( form.x + 290.0f, form.center ( ).y ), ink ( tone::INK_FAINT ), render::align::LEFT, form.w - 300.0f );
 
 	math::rect list ( area.x, form.bottom ( ), area.w, area.bottom ( ) - form.bottom ( ) );
 	base::list < uint32_t > codes;
@@ -911,8 +956,13 @@ void ui::app::draw_debug_faults ( math::rect area ) {
 	float shift = 0.0f;
 	bool doubled = false;
 	float x_code = list.x + 14.0f;
-	float x_name = x_code + adv * 11.0f;
-	float x_modes = x_name + adv * 26.0f;
+	float x_name = x_code + adv * ( debugger::fault_codes_are_signals ? 5.0f : 11.0f );
+	float widest = 0.0f;
+
+	for ( uint32_t code : codes )
+		widest = base::max ( widest, c.measure ( debugger::fault_label ( code ), render::font::UI ) );
+
+	float x_modes = x_name + base::max ( widest + 24.0f, adv * 20.0f );
 
 	gauge_list ( "dbg_faults", list, dbg_scroll, total, first, shift, doubled );
 	c.push_clip ( list );
@@ -937,7 +987,11 @@ void ui::app::draw_debug_faults ( math::rect area ) {
 
 		}
 
-		text.hex ( code, 8 );
+		if ( debugger::fault_codes_are_signals )
+			text.number ( static_cast < int32_t > ( code ) );
+		else
+			text.hex ( code, 8 );
+
 		c.text ( text.text ( ), render::font::MONO, math::vec2 ( x_code, ry ), ink ( tone::NUMBER ) );
 		c.text ( debugger::fault_label ( code ), render::font::UI, math::vec2 ( x_name, ry ), ink ( tone::INK ) );
 
@@ -991,7 +1045,7 @@ void ui::app::draw_debug_trace ( math::rect area ) {
 		debug_start_trace ( );
 
 	y += metric::field + 16.0f;
-	c.paragraph ( L"Single-steps the paused thread and writes one line per instruction: address, bytes, the instruction and every register it changed. It stops after the step count, at a breakpoint or at an exception, and the file lands next to the binary.", render::font::UI, math::vec2 ( x, y ), area.right ( ) - x - 14.0f, ink ( tone::INK_SOFT ) );
+	c.paragraph ( debugger::fault_codes_are_signals ? L"Single-steps the paused thread and writes one line per instruction: address, bytes, the instruction and every register it changed. It stops after the step count, at a breakpoint or at a signal set to Break, and the file lands next to the binary." : L"Single-steps the paused thread and writes one line per instruction: address, bytes, the instruction and every register it changed. It stops after the step count, at a breakpoint or at an exception, and the file lands next to the binary.", render::font::UI, math::vec2 ( x, y ), area.right ( ) - x - 14.0f, ink ( tone::INK_SOFT ) );
 
 	if ( debug_state.trace_left ) {
 

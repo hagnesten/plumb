@@ -1,6 +1,7 @@
 #pragma once
 
 #include "debugger/control/session/session.h"
+#include "debugger/ptrace/vectors/vectors.h"
 #include "debugger/target/modules/modules.h"
 #include "debugger/traps/breakpoints/breakpoints.h"
 #include "debugger/traps/conditions/conditions.h"
@@ -49,8 +50,12 @@ namespace debugger::trace {
 		base::list < uint64_t > cover_hits;
 		base::list < module_info > loaded;
 		base::list < base::text > messages;
+		base::list < register_change > changes;
+		base::list < exception_rule > rules;
 		hardware_point hardware_wanted [ 4 ];
 		uint64_t run_target = 0;
+		int64_t trace_wanted = 0;
+		wchar_t trace_path [ 600 ] = { };
 		volatile int64_t memory = -1;
 		void* worker = nullptr;
 

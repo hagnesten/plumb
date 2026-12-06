@@ -697,6 +697,21 @@
     <Filter Include="src\debugger\ptrace\state">
       <UniqueIdentifier>{5E1A7C92-0B3D-4F6E-8A2C-9D4B1E7F3A13}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\debugger\ptrace\vectors">
+      <UniqueIdentifier>{8C2D4E61-3F7A-4B9C-A1E5-6D0F2B8C4A27}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\ptrace\signals">
+      <UniqueIdentifier>{1F6B3D82-9A4E-4C57-B2D1-7E8C0A5F9B36}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\ptrace\tracing">
+      <UniqueIdentifier>{A93E5C27-4D1B-4E86-8F3A-2B7D9C6E1F45}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\ptrace\frames">
+      <UniqueIdentifier>{5D8A1F63-B2C4-4A97-9E0D-3C6F8B2A7E51}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\ptrace\symbols">
+      <UniqueIdentifier>{E7C04B19-2A5D-4F83-B6E1-9D3A7C5F0B28}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\debugger\ptrace\wire">
       <UniqueIdentifier>{648171E9-DFB9-4278-ACCE-9E37C8089C08}</UniqueIdentifier>
     </Filter>
@@ -1848,6 +1863,9 @@
     </Filter>
     <Filter Include="src\host\remote_test">
       <UniqueIdentifier>{6A3D9E52-C8B1-4F07-92E4-5B1F7C3A8D26}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\debug_test">
+      <UniqueIdentifier>{D47B2A19-6E3C-4F8D-B05A-1C9E7F2D3B84}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\script_bench">
       <UniqueIdentifier>{1C4091F3-3A74-49DF-85A6-514C728CB47C}</UniqueIdentifier>
@@ -3582,6 +3600,21 @@
     <ClCompile Include="src\debugger\ptrace\state\state.cpp">
       <Filter>src\debugger\ptrace\state</Filter>
     </ClCompile>
+    <ClCompile Include="src\debugger\ptrace\vectors\vectors.cpp">
+      <Filter>src\debugger\ptrace\vectors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\ptrace\signals\signals.cpp">
+      <Filter>src\debugger\ptrace\signals</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\ptrace\tracing\tracing.cpp">
+      <Filter>src\debugger\ptrace\tracing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\ptrace\frames\frames.cpp">
+      <Filter>src\debugger\ptrace\frames</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\ptrace\symbols\symbols.cpp">
+      <Filter>src\debugger\ptrace\symbols</Filter>
+    </ClCompile>
     <ClCompile Include="src\debugger\ptrace\wire\wire.cpp">
       <Filter>src\debugger\ptrace\wire</Filter>
     </ClCompile>
@@ -4547,6 +4580,9 @@
     </ClCompile>
     <ClCompile Include="src\host\remote_test\remote_test.cpp">
       <Filter>src\host\remote_test</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\debug_test\debug_test.cpp">
+      <Filter>src\host\debug_test</Filter>
     </ClCompile>
     <ClCompile Include="src\host\script_bench\script_bench.cpp">
       <Filter>src\host\script_bench</Filter>
@@ -6044,6 +6080,21 @@
     <ClInclude Include="src\debugger\ptrace\state\state.h">
       <Filter>src\debugger\ptrace\state</Filter>
     </ClInclude>
+    <ClInclude Include="src\debugger\ptrace\vectors\vectors.h">
+      <Filter>src\debugger\ptrace\vectors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\ptrace\signals\signals.h">
+      <Filter>src\debugger\ptrace\signals</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\ptrace\tracing\tracing.h">
+      <Filter>src\debugger\ptrace\tracing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\ptrace\frames\frames.h">
+      <Filter>src\debugger\ptrace\frames</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\ptrace\symbols\symbols.h">
+      <Filter>src\debugger\ptrace\symbols</Filter>
+    </ClInclude>
     <ClInclude Include="src\debugger\ptrace\wire\wire.h">
       <Filter>src\debugger\ptrace\wire</Filter>
     </ClInclude>
@@ -7057,6 +7108,9 @@
     </ClInclude>
     <ClInclude Include="src\host\remote_test\remote_test.h">
       <Filter>src\host\remote_test</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\debug_test\debug_test.h">
+      <Filter>src\host\debug_test</Filter>
     </ClInclude>
     <ClInclude Include="src\host\script_bench\script_bench.h">
       <Filter>src\host\script_bench</Filter>

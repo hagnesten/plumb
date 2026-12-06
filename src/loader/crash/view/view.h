@@ -9,6 +9,8 @@ namespace loader {
 		const binary* file = nullptr;
 		bool big = false;
 		mutable int32_t last = -1;
+		void* live_context = nullptr;
+		bool ( *live ) ( void* context, uint64_t address, uint8_t* out, uint64_t count ) = nullptr;
 
 		bool bytes ( uint64_t address, uint8_t* out, uint64_t count ) const;
 

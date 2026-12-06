@@ -3,6 +3,7 @@
 #if defined ( __linux__ )
 
 #include "debugger/ptrace/calls/calls.h"
+#include "debugger/ptrace/frames/frames.h"
 #include "base/strings/strings.h"
 #include "base/utf8/utf8.h"
 
@@ -104,6 +105,9 @@ void debugger::trace::publish ( status state, int32_t thread, const wchar_t* not
 		value.pc = value.registers [ 16 ];
 
 		if ( state == status::PAUSED ) {
+
+			read_vectors ( thread, inferior.wide, value );
+			value.frame_count = walk_live ( thread, value.frames, frame_room );
 
 			int64_t memory = bridge.memory;
 

@@ -2,6 +2,9 @@
 
 bool loader::crash_view::bytes ( uint64_t address, uint8_t* out, uint64_t count ) const {
 
+	if ( live )
+		return live ( live_context, address, out, count );
+
 	if ( !file )
 		return false;
 

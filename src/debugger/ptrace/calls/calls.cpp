@@ -165,12 +165,18 @@ bool debugger::trace::write_registers ( int32_t thread, const user_registers& in
 
 }
 
-void debugger::trace::to_snapshot ( const user_registers& in, uint64_t* out ) {
+int32_t debugger::trace::user_slot ( int32_t index ) {
 
 	const int32_t order [ 18 ] = { 10, 11, 12, 5, 19, 4, 13, 14, 9, 8, 7, 6, 3, 2, 1, 0, 16, 18 };
 
+	return index >= 0 && index < 18 ? order [ index ] : -1;
+
+}
+
+void debugger::trace::to_snapshot ( const user_registers& in, uint64_t* out ) {
+
 	for ( int32_t i = 0; i < 18; i++ )
-		out [ i ] = in.value [ order [ i ] ];
+		out [ i ] = in.value [ user_slot ( i ) ];
 
 }
 
@@ -211,6 +217,12 @@ bool debugger::trace::read_registers ( int32_t, user_registers& ) {
 bool debugger::trace::write_registers ( int32_t, const user_registers& ) {
 
 	return false;
+
+}
+
+int32_t debugger::trace::user_slot ( int32_t ) {
+
+	return -1;
 
 }
 

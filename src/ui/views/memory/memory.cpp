@@ -898,6 +898,25 @@ void ui::app::describe_pointer ( uint64_t value, base::writer& out ) const {
 	if ( self->object_name ( value, out ) )
 		return;
 
+	if ( debugger::active ( ) && self->debug_regions_serial != debug_state.serial ) {
+
+		self->debug_regions_serial = debug_state.serial;
+		debugger::regions ( self->debug_regions );
+
+	}
+
+	for ( const debugger::memory_region& item : debug_regions ) {
+
+		if ( value >= item.base && value - item.base < item.size && item.name [ 0 ] ) {
+
+			out.add ( item.name );
+
+			return;
+
+		}
+
+	}
+
 	out.add ( L"heap or stack" );
 
 }

@@ -182,8 +182,17 @@ void debugger::test_logs ( gauge::test_tally& tally ) {
 
 void debugger::test_faults ( gauge::test_tally& tally ) {
 
-	confirm ( tally, base::same_text ( fault_label ( 0xC0000005u ), L"Access violation" ), L"fault names" );
-	confirm ( tally, default_mode ( 0x406D1388u ) == fault_mode::PASS && default_mode ( 0xE06D7363u ) == fault_mode::SECOND_CHANCE && default_mode ( 0x12345678u ) == fault_mode::BREAK, L"default fault modes" );
+	if ( fault_codes_are_signals ) {
+
+		confirm ( tally, base::same_text ( fault_label ( 11 ), L"SIGSEGV: invalid memory access" ) && base::same_text ( fault_label ( 40 ), L"Signal" ), L"fault names" );
+		confirm ( tally, default_mode ( 11 ) == fault_mode::BREAK && default_mode ( 10 ) == fault_mode::PASS && default_mode ( 13 ) == fault_mode::SECOND_CHANCE && default_mode ( 40 ) == fault_mode::PASS && default_mode ( 30 ) == fault_mode::SECOND_CHANCE, L"default fault modes" );
+
+	} else {
+
+		confirm ( tally, base::same_text ( fault_label ( 0xC0000005u ), L"Access violation" ), L"fault names" );
+		confirm ( tally, default_mode ( 0x406D1388u ) == fault_mode::PASS && default_mode ( 0xE06D7363u ) == fault_mode::SECOND_CHANCE && default_mode ( 0x12345678u ) == fault_mode::BREAK, L"default fault modes" );
+
+	}
 
 }
 

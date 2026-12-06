@@ -26,6 +26,7 @@
 #include "loader/firmware/options/options.h"
 #include "host/self_test/self_test.h"
 #include "host/remote_test/remote_test.h"
+#include "host/debug_test/debug_test.h"
 #include "host/gauge_bench/gauge_bench.h"
 #include "host/wire_test/wire_test.h"
 #include "host/script_bench/script_bench.h"
@@ -1321,6 +1322,12 @@ bool host::debug_main ( ) {
 		return true;
 
 	if ( remote_test_mode ( ) )
+		return true;
+
+	if ( debug_test_mode ( ) )
+		return true;
+
+	if ( remote_real_mode ( ) )
 		return true;
 
 	if ( gauge_bench_mode ( ) )

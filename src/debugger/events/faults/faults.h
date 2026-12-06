@@ -19,6 +19,8 @@ namespace debugger {
 
 	extern const wchar_t* const fault_mode_names [ 4 ];
 
+	extern const bool fault_codes_are_signals;
+
 	const wchar_t* fault_label ( uint32_t code );
 
 	fault_mode default_mode ( uint32_t code );

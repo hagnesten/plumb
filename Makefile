@@ -256,6 +256,11 @@ SOURCES = \
 	src/debugger/ptrace/events/events.cpp \
 	src/debugger/ptrace/session/session.cpp \
 	src/debugger/ptrace/state/state.cpp \
+	src/debugger/ptrace/vectors/vectors.cpp \
+	src/debugger/ptrace/signals/signals.cpp \
+	src/debugger/ptrace/tracing/tracing.cpp \
+	src/debugger/ptrace/frames/frames.cpp \
+	src/debugger/ptrace/symbols/symbols.cpp \
 	src/debugger/ptrace/traps/traps.cpp \
 	src/debugger/ptrace/wire/wire.cpp \
 	src/debugger/remote/packets/packets.cpp \
@@ -465,6 +470,7 @@ SOURCES = \
 	src/host/listings/listings.cpp \
 	src/host/self_test/self_test.cpp \
 	src/host/remote_test/remote_test.cpp \
+	src/host/debug_test/debug_test.cpp \
 	src/host/gauge_bench/gauge_bench.cpp \
 	src/host/wire_test/wire_test.cpp \
 	src/host/script_bench/script_bench.cpp \

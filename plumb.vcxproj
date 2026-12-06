@@ -303,6 +303,11 @@
     <ClCompile Include="src\debugger\ptrace\events\events.cpp" />
     <ClCompile Include="src\debugger\ptrace\session\session.cpp" />
     <ClCompile Include="src\debugger\ptrace\state\state.cpp" />
+    <ClCompile Include="src\debugger\ptrace\vectors\vectors.cpp" />
+    <ClCompile Include="src\debugger\ptrace\signals\signals.cpp" />
+    <ClCompile Include="src\debugger\ptrace\tracing\tracing.cpp" />
+    <ClCompile Include="src\debugger\ptrace\frames\frames.cpp" />
+    <ClCompile Include="src\debugger\ptrace\symbols\symbols.cpp" />
     <ClCompile Include="src\debugger\ptrace\traps\traps.cpp" />
     <ClCompile Include="src\debugger\ptrace\wire\wire.cpp" />
     <ClCompile Include="src\host\x11\launch\launch.cpp" />
@@ -608,6 +613,7 @@
     <ClCompile Include="src\host\headless\capture.cpp" />
     <ClCompile Include="src\host\self_test\self_test.cpp" />
     <ClCompile Include="src\host\remote_test\remote_test.cpp" />
+    <ClCompile Include="src\host\debug_test\debug_test.cpp" />
     <ClCompile Include="src\host\gauge_bench\gauge_bench.cpp" />
     <ClCompile Include="src\host\wire_test\wire_test.cpp" />
     <ClCompile Include="src\host\script_bench\script_bench.cpp" />
@@ -1195,6 +1201,11 @@
     <ClInclude Include="src\debugger\ptrace\events\events.h" />
     <ClInclude Include="src\debugger\ptrace\session\session.h" />
     <ClInclude Include="src\debugger\ptrace\state\state.h" />
+    <ClInclude Include="src\debugger\ptrace\vectors\vectors.h" />
+    <ClInclude Include="src\debugger\ptrace\signals\signals.h" />
+    <ClInclude Include="src\debugger\ptrace\tracing\tracing.h" />
+    <ClInclude Include="src\debugger\ptrace\frames\frames.h" />
+    <ClInclude Include="src\debugger\ptrace\symbols\symbols.h" />
     <ClInclude Include="src\debugger\ptrace\traps\traps.h" />
     <ClInclude Include="src\debugger\ptrace\wire\wire.h" />
     <ClInclude Include="src\host\x11\launch\launch.h" />
@@ -1516,6 +1527,7 @@
     <ClInclude Include="src\host\headless\capture.h" />
     <ClInclude Include="src\host\self_test\self_test.h" />
     <ClInclude Include="src\host\remote_test\remote_test.h" />
+    <ClInclude Include="src\host\debug_test\debug_test.h" />
     <ClInclude Include="src\host\gauge_bench\gauge_bench.h" />
     <ClInclude Include="src\host\wire_test\wire_test.h" />
     <ClInclude Include="src\host\script_bench\script_bench.h" />

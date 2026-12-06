@@ -16,6 +16,11 @@ namespace debugger::trace {
 	constexpr long DETACH = 17;
 	constexpr long SET_OPTIONS = 0x4200;
 	constexpr long GET_EVENT = 0x4201;
+	constexpr long GET_FLOATS = 14;
+	constexpr long SET_FLOATS = 15;
+	constexpr long GET_REGISTER_SET = 0x4204;
+	constexpr long SET_REGISTER_SET = 0x4205;
+	constexpr long NOTE_EXTENDED_STATE = 0x202;
 
 	constexpr long OPTION_SYSCALL_GOOD = 0x1;
 	constexpr long OPTION_FORK = 0x2;
@@ -122,6 +127,8 @@ namespace debugger::trace {
 	bool read_registers ( int32_t thread, user_registers& out );
 
 	bool write_registers ( int32_t thread, const user_registers& in );
+
+	int32_t user_slot ( int32_t index );
 
 	void to_snapshot ( const user_registers& in, uint64_t* out );
 

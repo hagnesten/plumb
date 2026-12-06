@@ -20,6 +20,7 @@
 #include "ui/panels/manifold/manifold.h"
 #include "debugger/control/session/session.h"
 #include "debugger/target/modules/modules.h"
+#include "debugger/target/regions/regions.h"
 #include "debugger/traps/hardware/hardware.h"
 #include "gauge/scan/scan.h"
 #include "gauge/pointers/pointers.h"
@@ -1392,6 +1393,8 @@ namespace ui {
 		base::text debug_command;
 		debugger::hardware_point hardware_points [ 4 ];
 		base::list < debugger::module_info > debug_modules;
+		base::list < debugger::memory_region > debug_regions;
+		uint32_t debug_regions_serial = 0;
 		uint32_t modules_seen = 0;
 		int32_t dump_thread = -1;
 		bool c_spaced = false;
@@ -1924,6 +1927,8 @@ namespace ui {
 		int32_t draw_fit_types ( math::rect area, bool draw );
 
 		void describe_pointer ( uint64_t value, base::writer& out ) const;
+
+		void frame_symbol ( uint64_t pc, int32_t row, base::writer& out ) const;
 
 		bool object_name ( uint64_t object, base::writer& out );
 

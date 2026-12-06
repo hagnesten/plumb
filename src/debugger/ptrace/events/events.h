@@ -35,8 +35,6 @@ namespace debugger::trace {
 
 	uint32_t worker_main ( void* argument );
 
-	bool fatal ( int32_t number );
-
 	void signal_note ( int32_t number, wchar_t* out );
 
 	uint64_t pc_of ( int32_t id );

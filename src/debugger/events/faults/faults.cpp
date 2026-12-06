@@ -1,5 +1,32 @@
 #include "debugger/events/faults/faults.h"
 
+#if defined ( __linux__ )
+
+const debugger::fault_name debugger::fault_names [ fault_name_count ] = {
+
+	{ 11, L"SIGSEGV: invalid memory access", fault_mode::BREAK },
+	{ 7, L"SIGBUS: bus error", fault_mode::BREAK },
+	{ 4, L"SIGILL: illegal instruction", fault_mode::BREAK },
+	{ 8, L"SIGFPE: arithmetic error", fault_mode::BREAK },
+	{ 6, L"SIGABRT: abort", fault_mode::BREAK },
+	{ 31, L"SIGSYS: bad system call", fault_mode::BREAK },
+	{ 13, L"SIGPIPE: broken pipe", fault_mode::SECOND_CHANCE },
+	{ 2, L"SIGINT: interrupt", fault_mode::SECOND_CHANCE },
+	{ 15, L"SIGTERM: terminate", fault_mode::SECOND_CHANCE },
+	{ 1, L"SIGHUP: hangup", fault_mode::SECOND_CHANCE },
+	{ 3, L"SIGQUIT: quit", fault_mode::SECOND_CHANCE },
+	{ 10, L"SIGUSR1: user signal 1", fault_mode::PASS },
+	{ 12, L"SIGUSR2: user signal 2", fault_mode::PASS },
+	{ 14, L"SIGALRM: timer", fault_mode::PASS },
+	{ 17, L"SIGCHLD: child changed", fault_mode::PASS },
+	{ 28, L"SIGWINCH: window resized", fault_mode::PASS },
+
+};
+
+const bool debugger::fault_codes_are_signals = true;
+
+#else
+
 const debugger::fault_name debugger::fault_names [ fault_name_count ] = {
 
 	{ 0xC0000005u, L"Access violation", fault_mode::BREAK },
@@ -21,6 +48,10 @@ const debugger::fault_name debugger::fault_names [ fault_name_count ] = {
 
 };
 
+const bool debugger::fault_codes_are_signals = false;
+
+#endif
+
 const wchar_t* const debugger::fault_mode_names [ 4 ] = { L"Break", L"Second chance", L"Pass", L"Handle" };
 
 const wchar_t* debugger::fault_label ( uint32_t code ) {
@@ -32,7 +63,7 @@ const wchar_t* debugger::fault_label ( uint32_t code ) {
 
 	}
 
-	return L"Exception";
+	return fault_codes_are_signals ? L"Signal" : L"Exception";
 
 }
 
@@ -44,6 +75,9 @@ debugger::fault_mode debugger::default_mode ( uint32_t code ) {
 			return item.mode;
 
 	}
+
+	if ( fault_codes_are_signals )
+		return code >= 34 ? fault_mode::PASS : fault_mode::SECOND_CHANCE;
 
 	return fault_mode::BREAK;
 
@@ -85,7 +119,7 @@ void debugger::set_exception_rules ( const exception_rule* rules, int32_t count 
 
 }
 
-#else
+#elif !defined ( __linux__ )
 
 debugger::fault_mode debugger::rule_for ( uint32_t code ) {
 
