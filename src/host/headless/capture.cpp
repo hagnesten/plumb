@@ -32,6 +32,7 @@
 #include "host/call_test/call_test.h"
 #include "host/invoke_test/invoke_test.h"
 #include "host/patch_test/patch_test.h"
+#include "host/protocol_test/protocol_test.h"
 #endif
 #include "host/pointer_test/pointer_test.h"
 #include "host/gauge_bench/gauge_bench.h"
@@ -1346,6 +1347,9 @@ bool host::debug_main ( ) {
 		return true;
 
 	if ( patch_test_mode ( ) )
+		return true;
+
+	if ( protocol_test_mode ( ) )
 		return true;
 
 #endif

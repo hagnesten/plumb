@@ -26,6 +26,8 @@
 #include "debugger/taps/calls/calls.h"
 #include "debugger/taps/invoke/invoke.h"
 #include "debugger/patches/runtime/runtime.h"
+#include "wire/protocol/protocol.h"
+#include "wire/replay/replay.h"
 #include "debugger/taps/arguments/arguments.h"
 #include "gauge/scan/scan.h"
 #include "gauge/pointers/pointers.h"
@@ -1011,6 +1013,7 @@ namespace ui {
 	void snap_capture ( uint64_t address, int32_t length );
 	void trace_capture ( uint64_t rva, const wchar_t* name );
 	void call_capture ( uint64_t rva, uint64_t pointer, const wchar_t* rest );
+	void protocol_capture ( const wchar_t* path, const wchar_t* target );
 
 		void close_compare ( );
 
@@ -1646,6 +1649,18 @@ namespace ui {
 	base::list < debugger::trace_function > trace_items;
 	base::list < debugger::trace_event > trace_log;
 	base::list < int64_t > trace_counts;
+	wire::protocol_report protocol_found;
+	base::list < wire::message_ref > protocol_messages;
+	bool protocol_ready = false;
+	bool protocol_outgoing = true;
+	int32_t protocol_pick = -1;
+	scroller protocol_scroll;
+	field protocol_target;
+	wire::replay_job protocol_job;
+	bool protocol_waiting = false;
+	uint64_t protocol_sequence = 0;
+	int32_t protocol_fuzz = 0;
+	base::list < base::text > protocol_log;
 	base::list < debugger::patch_spec > patch_items;
 	field patch_input;
 	int32_t patch_pick = -1;
@@ -2052,6 +2067,11 @@ namespace ui {
 	void draw_trace ( math::rect area );
 	void draw_call ( math::rect area );
 	void draw_patches ( math::rect area );
+	void draw_protocol ( math::rect area );
+	void protocol_tick ( );
+	void protocol_analyze ( bool outgoing );
+	void protocol_send ( int32_t mode );
+	void protocol_jump ( );
 	void patch_tick ( );
 	void patch_add ( debugger::patch_kind kind );
 	void patch_toggle ( int32_t index );

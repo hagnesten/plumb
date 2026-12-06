@@ -229,6 +229,17 @@ bool host::capture_mode ( ) {
 			step ( 3 );
 
 		}
+		else if ( base::same_text ( command, L"protocol" ) ) {
+
+			wchar_t path [ 400 ];
+			wchar_t server [ 64 ];
+
+			reader.word ( path, 400 );
+			reader.word ( server, 64 );
+			app->protocol_capture ( path, server );
+			step ( 3 );
+
+		}
 		else if ( base::same_text ( command, L"snapptr" ) ) {
 
 			uint64_t global = static_cast < uint64_t > ( reader.number ( ) );

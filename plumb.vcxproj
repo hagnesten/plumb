@@ -914,6 +914,11 @@
     <ClCompile Include="src\ui\views\patches\patches.cpp" />
     <ClCompile Include="src\ui\tools\patches\actions\actions.cpp" />
     <ClCompile Include="src\host\patch_test\patch_test.cpp" />
+    <ClCompile Include="src\wire\protocol\protocol.cpp" />
+    <ClCompile Include="src\host\protocol_test\protocol_test.cpp" />
+    <ClCompile Include="src\wire\replay\replay.cpp" />
+    <ClCompile Include="src\ui\views\protocol\protocol.cpp" />
+    <ClCompile Include="src\ui\tools\protocol\actions\actions.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\ui\views\tabs\tabs.h" />
@@ -1799,6 +1804,11 @@
     <ClInclude Include="src\ui\views\patches\patches.h" />
     <ClInclude Include="src\ui\tools\patches\actions\actions.h" />
     <ClInclude Include="src\host\patch_test\patch_test.h" />
+    <ClInclude Include="src\wire\protocol\protocol.h" />
+    <ClInclude Include="src\host\protocol_test\protocol_test.h" />
+    <ClInclude Include="src\wire\replay\replay.h" />
+    <ClInclude Include="src\ui\views\protocol\protocol.h" />
+    <ClInclude Include="src\ui\tools\protocol\actions\actions.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\plumb.manifest" />

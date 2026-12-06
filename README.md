@@ -322,6 +322,14 @@ Wire (Ctrl+0, Debug menu) records the network traffic of the program under the d
 
 ![Wire comparing two runs](docs/media/wire_compare.png)
 
+The Protocol tab in Tap works out how a game's messages are built from a Wire capture. Analyze sent (or Analyze received) splits each connection's stream into length-prefixed frames, then looks at the first eight bytes of every message for a length field (a value equal to the message size), a sequence field (a value that goes up by one from message to message) and an opcode field (a small set of values that goes with a stable message size).
+
+- Messages are grouped by opcode, with the number of messages, the size range and the code that sent them: the function that called send and the function that called that, down to the call site, so every type points at the line that builds it. Double-click a type or press Show the sending code to open it.
+- Replay connects to the server typed as host:port, sends a message of the chosen type with a fresh sequence number and shows what comes back. Flip a byte changes one payload byte, Bad length makes the frame claim more bytes than it has and Other opcode swaps in an opcode of its own, which shows how the server reacts to each.
+- Fields that are encrypted or compressed will not look like this; the analysis works on the plaintext the process hands to send, or to SSL_write and EncryptMessage.
+
+![Protocol listing the three message types of a game and the replies from its server](docs/media/protocol.png)
+
 ## Binary info
 
 Headers for PE, ELF and Mach-O, sections, imports, exports, relocations, TLS, resources with icons, version info and manifests, certificates, the Rich header, debug directories, an entropy graph, packer and compiler detection, and a rule matcher in the style of YARA.

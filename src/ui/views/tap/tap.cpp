@@ -3,6 +3,7 @@
 #include "ui/views/trace/trace.h"
 #include "ui/views/call/call.h"
 #include "ui/views/patches/patches.h"
+#include "ui/views/protocol/protocol.h"
 #include "ui/style/icons/icons.h"
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
@@ -30,6 +31,13 @@ void ui::app::draw_tap ( math::rect area ) {
 
 		if ( snap_changes.count ( ) )
 			summary.add ( L", " ).number ( snap_changes.count ( ) ).add ( snap_changes.count ( ) == 1 ? L" field changed" : L" fields changed" );
+
+	} else if ( tap_mode == 5 ) {
+
+		if ( protocol_ready )
+			summary.number ( protocol_found.types.count ( ) ).add ( protocol_found.types.count ( ) == 1 ? L" message type, " : L" message types, " ).number ( protocol_found.messages ).add ( protocol_outgoing ? L" messages sent" : L" messages received" );
+		else
+			summary.add ( L"No protocol analyzed" );
 
 	} else if ( tap_mode == 4 ) {
 
@@ -70,12 +78,12 @@ void ui::app::draw_tap ( math::rect area ) {
 
 	math::rect modes ( area.x, header.bottom ( ), area.w, metric::header );
 	float mx = area.x + 10.0f;
-	const wchar_t* mode_labels [ 5 ] = { L"Writers", L"Snapshots", L"Trace", L"Call", L"Patches" };
+	const wchar_t* mode_labels [ 6 ] = { L"Writers", L"Snapshots", L"Trace", L"Call", L"Patches", L"Protocol" };
 
 	c.fill ( modes, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( modes.x, modes.bottom ( ) - 1.0f, modes.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 
-	for ( int32_t i = 0; i < 5; i++ ) {
+	for ( int32_t i = 0; i < 6; i++ ) {
 
 		float mw = c.measure ( mode_labels [ i ], render::font::SMALL ) + 16.0f;
 
@@ -96,6 +104,8 @@ void ui::app::draw_tap ( math::rect area ) {
 		draw_call ( body );
 	else if ( tap_mode == 4 )
 		draw_patches ( body );
+	else if ( tap_mode == 5 )
+		draw_protocol ( body );
 	else
 		draw_tap_writers ( body );
 

@@ -1043,6 +1043,7 @@ void ui::app::frame ( double seconds ) {
 	trace_tick ( );
 	call_tick ( );
 	patch_tick ( );
+	protocol_tick ( );
 
 	select_state ( current_document ( ) );
 	handle_keys ( );

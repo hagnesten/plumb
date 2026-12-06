@@ -35,6 +35,8 @@ SOURCES = \
 	src/wire/decode/http/http.cpp \
 	src/wire/decode/websocket/websocket.cpp \
 	src/wire/decode/framing/framing.cpp \
+	src/wire/protocol/protocol.cpp \
+	src/wire/replay/replay.cpp \
 	src/wire/decode/guess/guess.cpp \
 	src/wire/schema/model/model.cpp \
 	src/wire/schema/descriptors/descriptors.cpp \
@@ -745,9 +747,11 @@ SOURCES = \
 	src/ui/views/trace/trace.cpp \
 	src/ui/views/call/call.cpp \
 	src/ui/views/patches/patches.cpp \
+	src/ui/views/protocol/protocol.cpp \
 	src/ui/tools/trace/actions/actions.cpp \
 	src/ui/tools/call/actions/actions.cpp \
 	src/ui/tools/patches/actions/actions.cpp \
+	src/ui/tools/protocol/actions/actions.cpp \
 	src/ui/listing/arm64/arm64.cpp \
 	src/ui/listing/listing/listing.cpp \
 	src/ui/listing/machine/machine.cpp \

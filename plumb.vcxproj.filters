@@ -3085,6 +3085,24 @@
     <Filter Include="src\host\patch_test">
       <UniqueIdentifier>{15E4C5C3-4388-4314-AC40-47D3D649D9A4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\wire\protocol">
+      <UniqueIdentifier>{26317C67-A0AB-4C6E-A13E-B4D4AC9CB3E9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\protocol_test">
+      <UniqueIdentifier>{E009BB29-9568-4772-A6D3-A65182609F28}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\replay">
+      <UniqueIdentifier>{A59C6F72-9D96-418F-9471-CF09F51D6665}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\protocol">
+      <UniqueIdentifier>{22CF0722-642E-4817-A1C5-93AE4572481D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\protocol">
+      <UniqueIdentifier>{7B6E904E-C29A-4EC4-8090-5482098FC3ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\protocol\actions">
+      <UniqueIdentifier>{64D6D437-30C8-4988-9EB3-C5950E59E58A}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\analysis\arm32\arm32.cpp">
@@ -5642,6 +5660,21 @@
     </ClCompile>
     <ClCompile Include="src\host\patch_test\patch_test.cpp">
       <Filter>src\host\patch_test</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\protocol\protocol.cpp">
+      <Filter>src\wire\protocol</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\protocol_test\protocol_test.cpp">
+      <Filter>src\host\protocol_test</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\replay\replay.cpp">
+      <Filter>src\wire\replay</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\protocol\protocol.cpp">
+      <Filter>src\ui\views\protocol</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\protocol\actions\actions.cpp">
+      <Filter>src\ui\tools\protocol\actions</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8293,6 +8326,21 @@
     </ClInclude>
     <ClInclude Include="src\host\patch_test\patch_test.h">
       <Filter>src\host\patch_test</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\protocol\protocol.h">
+      <Filter>src\wire\protocol</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\protocol_test\protocol_test.h">
+      <Filter>src\host\protocol_test</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\replay\replay.h">
+      <Filter>src\wire\replay</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\protocol\protocol.h">
+      <Filter>src\ui\views\protocol</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\protocol\actions\actions.h">
+      <Filter>src\ui\tools\protocol\actions</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

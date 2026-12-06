@@ -9,6 +9,7 @@
 #include "wire/decode/http/http.h"
 #include "wire/decode/websocket/websocket.h"
 #include "wire/decode/framing/framing.h"
+#include "wire/protocol/protocol.h"
 #include "wire/schema/descriptors/descriptors.h"
 #include "wire/schema/printer/printer.h"
 #include "wire/capture/diff/diff.h"
@@ -315,6 +316,60 @@ int32_t wire::wire_self_test ( wchar_t* report, int32_t room ) {
 		bytes_of ( "hello there, plain words\n", words );
 		decode_any ( words.data ( ), words.count ( ), automatic, picked );
 		verify ( picked.kind == format::TEXT, L"guess keeps plain text as text" );
+
+	}
+
+	{
+
+		capture session;
+		static const uint8_t opcodes [ 12 ] = { 2, 3, 2, 4, 2, 3, 2, 4, 2, 3, 2, 4 };
+
+		for ( int32_t i = 0; i < 12; i++ ) {
+
+			packet& item = session.packets.emplace ( );
+			int32_t payload = opcodes [ i ] == 2 ? 12 : ( opcodes [ i ] == 3 ? 4 + i : 8 );
+			int32_t total = 5 + payload;
+
+			item.serial = i;
+			item.outgoing = true;
+			item.socket = 0x1A4;
+			item.depth = 3;
+			item.stack [ 0 ] = 0x7FF000001000;
+			item.stack [ 1 ] = 0xA000;
+			item.stack [ 2 ] = 0xB000 + opcodes [ i ] * 0x10;
+
+			item.bytes.push ( static_cast < uint8_t > ( total ) );
+			item.bytes.push ( 0 );
+			item.bytes.push ( 0 );
+			item.bytes.push ( 0 );
+			item.bytes.push ( static_cast < uint8_t > ( total ) );
+			item.bytes.push ( 0 );
+			item.bytes.push ( opcodes [ i ] );
+			item.bytes.push ( static_cast < uint8_t > ( 100 + i ) );
+			item.bytes.push ( 0 );
+
+			for ( int32_t k = 0; k < payload; k++ )
+				item.bytes.push ( static_cast < uint8_t > ( 0x40 + k ) );
+
+			item.bytes [ 0 ] = static_cast < uint8_t > ( total );
+
+		}
+
+		protocol_report found;
+
+		verify ( analyze_protocol ( session, true, 0x9000, 0x10000, found ), L"protocol analysis runs" );
+		verify ( found.framed && found.framing == prefix::U32_LITTLE && found.messages == 12, L"protocol finds the 32-bit length framing" );
+		verify ( found.length.found && found.length.offset == 0 && found.length.size == 2 && !found.length.big && found.length.inclusive, L"protocol finds the length field" );
+		verify ( found.sequence.found && found.sequence.offset == 3 && found.sequence.size == 2 && !found.sequence.big, L"protocol finds the sequence field" );
+		verify ( found.opcode.found && found.opcode.offset == 2 && found.opcode.size == 1, L"protocol finds the opcode field" );
+		verify ( found.types.count ( ) == 3 && found.types [ 0 ].opcode == 2 && found.types [ 0 ].count == 6 && found.types [ 1 ].opcode == 3 && found.types [ 1 ].count == 3 && found.types [ 2 ].opcode == 4 && found.types [ 2 ].count == 3, L"protocol groups messages by opcode" );
+		verify ( found.types [ 0 ].min_size == 17 && found.types [ 0 ].max_size == 17 && found.types [ 1 ].min_size < found.types [ 1 ].max_size, L"protocol records the size range of each type" );
+		verify ( found.types [ 0 ].senders.count ( ) == 1 && found.types [ 0 ].senders [ 0 ].address == 0xA000 && found.types [ 0 ].origins.count ( ) == 1 && found.types [ 0 ].origins [ 0 ].address == 0xB020 && found.types [ 2 ].origins [ 0 ].address == 0xB040, L"protocol maps each type to the code that sent it" );
+
+		base::list < uint8_t > made;
+		const uint8_t body [ 17 ] = { 17, 0, 2, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
+
+		verify ( build_message ( found, 4, body, 17, 300, made ) && made.count ( ) == 21 && made [ 0 ] == 17 && made [ 4 ] == 17 && made [ 6 ] == 4 && made [ 7 ] == 44 && made [ 8 ] == 1, L"protocol builds a message with a new opcode and sequence" );
 
 	}
 
