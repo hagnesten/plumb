@@ -1789,6 +1789,9 @@
     <Filter Include="src\decompiler\lift\described\rules">
       <UniqueIdentifier>{07C0B0A4-F31E-4472-A1E1-D76DC22D8D49}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\decompiler\lift\described\assignment">
+      <UniqueIdentifier>{C965A603-1864-48A0-85FD-201A620F22B6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\decompiler\lift\described\operands">
       <UniqueIdentifier>{B2B7195D-3510-4004-A970-98327BA449D3}</UniqueIdentifier>
     </Filter>
@@ -4512,6 +4515,9 @@
     <ClCompile Include="src\decompiler\lift\described\rules\described_rules.cpp">
       <Filter>src\decompiler\lift\described\rules</Filter>
     </ClCompile>
+    <ClCompile Include="src\decompiler\lift\described\assignment\described_assignment.cpp">
+      <Filter>src\decompiler\lift\described\assignment</Filter>
+    </ClCompile>
     <ClCompile Include="src\decompiler\lift\described\operands\described_operands.cpp">
       <Filter>src\decompiler\lift\described\operands</Filter>
     </ClCompile>
@@ -7033,6 +7039,9 @@
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\described\rules\described_rules.h">
       <Filter>src\decompiler\lift\described\rules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\lift\described\assignment\described_assignment.h">
+      <Filter>src\decompiler\lift\described\assignment</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\lift\described\operands\described_operands.h">
       <Filter>src\decompiler\lift\described\operands</Filter>

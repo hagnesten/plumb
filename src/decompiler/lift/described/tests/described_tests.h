@@ -77,6 +77,12 @@ namespace decompiler {
 
 	extern const arm32_case m32r_sample_cases [ ];
 
+	extern const uint8_t hexagon_sample_bytes [ ];
+
+	extern const uint64_t hexagon_sample_functions [ ];
+
+	extern const arm32_case hexagon_sample_cases [ ];
+
 	extern const uint8_t z80_sample_bytes [ ];
 
 	extern const uint64_t z80_sample_functions [ ];

@@ -421,7 +421,30 @@ const decompiler::arm32_case decompiler::m6502_sample_cases [ ] = {
 	{ 0x1016, L"sub_1000(a1, 7) + *(_BYTE *)0x40" },
 };
 
+const uint8_t decompiler::hexagon_sample_bytes [ ] = {
+	0x00, 0xC1, 0x40, 0xF2, 0x04, 0xC0, 0x00, 0x5C, 0x00, 0xC0, 0x61, 0x70, 0x00, 0xC0, 0x9F, 0x52,
+	0x02, 0xC0, 0x00, 0x78, 0x03, 0xC0, 0x80, 0x91, 0x02, 0xC3, 0x02, 0xF3, 0x80, 0xC0, 0x00, 0xB0,
+	0xE1, 0xFF, 0xE1, 0xBF, 0x00, 0xC0, 0x01, 0x75, 0xF6, 0xE0, 0xFF, 0x5C, 0x00, 0xC0, 0x62, 0x70,
+	0x00, 0xC0, 0x9F, 0x52, 0x01, 0xC0, 0x9D, 0xA0, 0x10, 0xC0, 0x60, 0x70, 0xE1, 0xC0, 0x00, 0x78,
+	0xE0, 0xFF, 0xFF, 0x5B, 0x00, 0xD0, 0x00, 0xF3, 0x1E, 0xC0, 0x1E, 0x96, 0x02, 0xC1, 0x80, 0xA1,
+	0x62, 0xC0, 0x20, 0x91, 0x01, 0xC2, 0x00, 0xA1, 0x00, 0xC0, 0x9F, 0x52,
+};
+
+const uint64_t decompiler::hexagon_sample_functions [ ] = { 0x1000, 0x1010, 0x1034, 0x104C };
+
+const decompiler::arm32_case decompiler::hexagon_sample_cases [ ] = {
+	{ 0x1000, L"if ( a1 <= a2 )" },
+	{ 0x1000, L"a1 = a2;" },
+	{ 0x1010, L"v2 += *(_DWORD *)a1;" },
+	{ 0x1010, L"a1 += 4;" },
+	{ 0x1010, L"while ( a2 );" },
+	{ 0x1034, L"return sub_1000(a1, 7) + a1;" },
+	{ 0x104C, L"*(_DWORD *)(a1 + 8) = a2;" },
+	{ 0x104C, L"*(_BYTE *)(a1 + 1) = *(_BYTE *)(a1 + 3);" },
+};
+
 const decompiler::arm32_sample decompiler::described_samples [ ] = {
+	{ hexagon_sample_bytes, static_cast < int32_t > ( sizeof ( hexagon_sample_bytes ) ), L"hexagon 0x1000", hexagon_sample_functions, static_cast < int32_t > ( sizeof ( hexagon_sample_functions ) / sizeof ( hexagon_sample_functions [ 0 ] ) ), hexagon_sample_cases, static_cast < int32_t > ( sizeof ( hexagon_sample_cases ) / sizeof ( hexagon_sample_cases [ 0 ] ) ), L"Hexagon" },
 	{ z80_sample_bytes, static_cast < int32_t > ( sizeof ( z80_sample_bytes ) ), L"z80 0x1000", z80_sample_functions, static_cast < int32_t > ( sizeof ( z80_sample_functions ) / sizeof ( z80_sample_functions [ 0 ] ) ), z80_sample_cases, static_cast < int32_t > ( sizeof ( z80_sample_cases ) / sizeof ( z80_sample_cases [ 0 ] ) ), L"Z80" },
 	{ sm83_sample_bytes, static_cast < int32_t > ( sizeof ( sm83_sample_bytes ) ), L"sm83 0x1000", sm83_sample_functions, static_cast < int32_t > ( sizeof ( sm83_sample_functions ) / sizeof ( sm83_sample_functions [ 0 ] ) ), sm83_sample_cases, static_cast < int32_t > ( sizeof ( sm83_sample_cases ) / sizeof ( sm83_sample_cases [ 0 ] ) ), L"SM83" },
 	{ m6502_sample_bytes, static_cast < int32_t > ( sizeof ( m6502_sample_bytes ) ), L"6502 0x1000", m6502_sample_functions, static_cast < int32_t > ( sizeof ( m6502_sample_functions ) / sizeof ( m6502_sample_functions [ 0 ] ) ), m6502_sample_cases, static_cast < int32_t > ( sizeof ( m6502_sample_cases ) / sizeof ( m6502_sample_cases [ 0 ] ) ), L"6502" },

@@ -584,6 +584,7 @@
     <ClCompile Include="src\decompiler\lift\mips\lifter\mips_lifter.cpp" />
     <ClCompile Include="src\decompiler\lift\mips\tests\mips_tests.cpp" />
     <ClCompile Include="src\decompiler\lift\described\rules\described_rules.cpp" />
+    <ClCompile Include="src\decompiler\lift\described\assignment\described_assignment.cpp" />
     <ClCompile Include="src\decompiler\lift\described\operands\described_operands.cpp" />
     <ClCompile Include="src\decompiler\lift\described\effects\described_effects.cpp" />
     <ClCompile Include="src\decompiler\lift\described\callees\described_callees.cpp" />
@@ -1496,6 +1497,7 @@
     <ClInclude Include="src\decompiler\lift\mips\lifter\mips_lifter.h" />
     <ClInclude Include="src\decompiler\lift\mips\tests\mips_tests.h" />
     <ClInclude Include="src\decompiler\lift\described\rules\described_rules.h" />
+    <ClInclude Include="src\decompiler\lift\described\assignment\described_assignment.h" />
     <ClInclude Include="src\decompiler\lift\described\operands\described_operands.h" />
     <ClInclude Include="src\decompiler\lift\described\effects\described_effects.h" />
     <ClInclude Include="src\decompiler\lift\described\callees\described_callees.h" />

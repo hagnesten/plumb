@@ -152,6 +152,7 @@ namespace decompiler {
 		bool file_registers = false;
 		bool operand_rules = false;
 		bool indexed_suffix = false;
+		bool assignment_syntax = false;
 
 	};
 
@@ -190,6 +191,12 @@ namespace decompiler {
 	extern const drule sparc_rules [ ];
 
 	extern const int32_t sparc_rule_count;
+
+	extern const char* const hexagon_registers [ 36 ];
+
+	extern const drule hexagon_rules [ ];
+
+	extern const int32_t hexagon_rule_count;
 
 	extern const char* const z80_registers [ 13 ];
 

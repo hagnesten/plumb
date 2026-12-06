@@ -431,6 +431,7 @@ SOURCES = \
 	src/decompiler/lift/mips/lifter/mips_lifter.cpp \
 	src/decompiler/lift/mips/tests/mips_tests.cpp \
 	src/decompiler/lift/described/rules/described_rules.cpp \
+	src/decompiler/lift/described/assignment/described_assignment.cpp \
 	src/decompiler/lift/described/operands/described_operands.cpp \
 	src/decompiler/lift/described/effects/described_effects.cpp \
 	src/decompiler/lift/described/callees/described_callees.cpp \

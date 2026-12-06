@@ -663,6 +663,20 @@ int32_t decompiler::described_machine::branch_test ( const dins& ins ) {
 	if ( !rule || ins.count < 1 )
 		return k.make ( op::INTRINSIC, 1, -1, -1, I_FLAGS );
 
+	if ( rule->form == dform::ZERO_BRANCH && rule->kind == dop::BRANCH && ( rule->cond == dcond::EQ || rule->cond == dcond::NE ) && ins.ops [ 0 ].kind == dkind::REG ) {
+
+		int32_t inner = gpr ( ins.ops [ 0 ].reg );
+
+		while ( inner >= 0 && k.exprs [ static_cast < size_t > ( inner ) ].kind == op::CAST )
+			inner = k.exprs [ static_cast < size_t > ( inner ) ].a;
+
+		op made = inner >= 0 ? k.exprs [ static_cast < size_t > ( inner ) ].kind : op::CONST;
+
+		if ( ( made >= op::EQ && made <= op::GE ) || made == op::LNOT )
+			return rule->cond == dcond::NE ? inner : k.negate ( inner );
+
+	}
+
 	uint8_t size = rule->size < width ( ) ? rule->size : width ( );
 	uint8_t sign = rule->sign ? SIGNED : UNSIGNED;
 	int32_t left = value_of ( ins.ops [ 0 ], size );

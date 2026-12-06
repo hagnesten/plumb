@@ -26,6 +26,66 @@ namespace base {
 
 	}
 
+	inline bool starts_with ( const char* text, int32_t length, const char* prefix ) {
+
+		int32_t i = 0;
+
+		for ( ; prefix [ i ]; i++ ) {
+
+			if ( i >= length || text [ i ] != prefix [ i ] )
+				return false;
+
+		}
+
+		return true;
+
+	}
+
+	inline bool append_text ( char* out, int32_t room, int32_t& used, const char* text, int32_t length ) {
+
+		for ( int32_t i = 0; i < length; i++ ) {
+
+			if ( used >= room - 1 )
+				return false;
+
+			out [ used++ ] = text [ i ];
+
+		}
+
+		out [ used ] = 0;
+
+		return true;
+
+	}
+
+	inline bool append_text ( char* out, int32_t room, int32_t& used, const char* text ) {
+
+		int32_t length = 0;
+
+		while ( text [ length ] )
+			length++;
+
+		return append_text ( out, room, used, text, length );
+
+	}
+
+	inline int32_t closing_paren ( const char* text, int32_t length, int32_t open ) {
+
+		int32_t depth = 0;
+
+		for ( int32_t i = open; i < length; i++ ) {
+
+			if ( text [ i ] == '(' )
+				depth++;
+			else if ( text [ i ] == ')' && --depth == 0 )
+				return i;
+
+		}
+
+		return -1;
+
+	}
+
 	inline bool starts_with ( const wchar_t* text, int32_t length, const wchar_t* prefix ) {
 
 		int32_t i = 0;

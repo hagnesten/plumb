@@ -656,6 +656,36 @@ const decompiler::drule decompiler::pic_rules [ ] = {
 
 const int32_t decompiler::pic_rule_count = static_cast < int32_t > ( sizeof ( pic_rules ) / sizeof ( pic_rules [ 0 ] ) );
 
+const char* const decompiler::hexagon_registers [ 36 ] = {
+	"r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15",
+	"r16", "r17", "r18", "r19", "r20", "r21", "r22", "r23", "r24", "r25", "r26", "r27", "r28", "r29", "r30", "r31",
+	"p0", "p1", "p2", "p3",
+};
+
+const decompiler::drule decompiler::hexagon_rules [ ] = {
+	{ "=", dop::MOVE, dform::TWO, 4 },
+	{ "add", dop::ADD, dform::THREE, 4 }, { "sub", dop::SUB, dform::THREE, 4 },
+	{ "and", dop::AND, dform::THREE, 4 }, { "or", dop::OR, dform::THREE, 4 }, { "xor", dop::XOR, dform::THREE, 4 },
+	{ "mpyi", dop::MUL, dform::THREE, 4 }, { "asl", dop::SHL, dform::THREE, 4 }, { "lsr", dop::SHR, dform::THREE, 4 },
+	{ "asr", dop::SAR, dform::THREE, 4, dcond::ALWAYS, true },
+	{ "sxtb", dop::MOVE, dform::TWO, 1, dcond::ALWAYS, true }, { "sxth", dop::MOVE, dform::TWO, 2, dcond::ALWAYS, true },
+	{ "zxtb", dop::MOVE, dform::TWO, 1 }, { "zxth", dop::MOVE, dform::TWO, 2 },
+	{ "memw", dop::LOAD, dform::MEMORY_LOAD, 4 }, { "memb", dop::LOAD, dform::MEMORY_LOAD, 1, dcond::ALWAYS, true },
+	{ "memub", dop::LOAD, dform::MEMORY_LOAD, 1 }, { "memh", dop::LOAD, dform::MEMORY_LOAD, 2, dcond::ALWAYS, true },
+	{ "memuh", dop::LOAD, dform::MEMORY_LOAD, 2 },
+	{ "memw=", dop::STORE, dform::MEMORY_STORE, 4 }, { "memb=", dop::STORE, dform::MEMORY_STORE, 1 }, { "memh=", dop::STORE, dform::MEMORY_STORE, 2 },
+	{ "cmp.eq", dop::SET, dform::THREE, 4, dcond::EQ }, { "cmp.gt", dop::SET, dform::THREE, 4, dcond::GT, true }, { "cmp.gtu", dop::SET, dform::THREE, 4, dcond::GT },
+	{ "if.jump", dop::BRANCH, dform::ZERO_BRANCH, 4, dcond::NE }, { "ifnot.jump", dop::BRANCH, dform::ZERO_BRANCH, 4, dcond::EQ },
+	{ "if.cmp.eq", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::EQ }, { "ifnot.cmp.eq", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::NE },
+	{ "if.cmp.gt", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::GT, true }, { "ifnot.cmp.gt", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::LE, true },
+	{ "if.cmp.gtu", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::GT }, { "ifnot.cmp.gtu", dop::BRANCH, dform::COMPARE_BRANCH, 4, dcond::LE },
+	{ "jump", dop::JUMP, dform::TARGET, 4 }, { "call", dop::CALL, dform::TARGET, 4 },
+	{ "jumpr", dop::RETURN, dform::NONE, 4 }, { "dealloc_return", dop::RETURN, dform::NONE, 4 },
+	{ "allocframe", dop::NOP, dform::NONE, 4 }, { "nop", dop::NOP, dform::NONE, 4 },
+};
+
+const int32_t decompiler::hexagon_rule_count = static_cast < int32_t > ( sizeof ( hexagon_rules ) / sizeof ( hexagon_rules [ 0 ] ) );
+
 const char* const decompiler::z80_registers [ 13 ] = { "a", "b", "c", "d", "e", "h", "l", "bc", "de", "hl", "ix", "iy", "sp" };
 
 const decompiler::drule decompiler::z80_rules [ ] = {
@@ -780,6 +810,7 @@ const decompiler::dcpu decompiler::described_cpus [ ] = {
 	{ "tricore", tricore_rules, tricore_rule_count, tricore_registers, 32, 26, 2, 4, 8, -1, 4, 0xFC00FF00ull, 0x00FC00FFull, nullptr, 0, false, false, false, false, false, false, 0, false, 0, nullptr, 0, 4, 20 },
 	{ "8051", i8051_rules, i8051_rule_count, i8051_registers, 13, 12, 7, 7, 3, -1, 2, 0, 0x0FFFull, nullptr, 0, false, false, false, true, false, false, 0, false, -2, nullptr, 0, 0, 0, false, true },
 	{ "pic16", pic_rules, pic_rule_count, pic_registers, 3, 1, 0, 0, 1, -1, 2, 0, 0x5ull, nullptr, 0, false, false, false, false, false, false, 0, false, 0, nullptr, 0, 0, 0, true, false },
+	{ "hexagon", hexagon_rules, hexagon_rule_count, hexagon_registers, 36, 29, 0, 0, 6, -1, 4, 0x0FFF0000ull, 0xF1000FFFFull, nullptr, 0, false, false, false, false, false, false, 0, false, 0, nullptr, 0, 0, 0, false, false, false, true },
 	{ "z80", z80_rules, z80_rule_count, z80_registers, 13, 12, 0, 0, 2, -1, 2, 0x400ull, 0x0BFFull, nullptr, 0, false, false, false, false, true, false, 0, false, 0, nullptr, 0, 1, 6, false, true },
 	{ "sm83", sm83_rules, sm83_rule_count, sm83_registers, 11, 10, 0, 0, 2, -1, 2, 0, 0x03FFull, nullptr, 0, false, false, false, false, true, false, 0, false, 0, nullptr, 0, 1, 4, false, true },
 	{ "6502", m6502_rules, m6502_rule_count, m6502_registers, 4, 3, 0, 0, 2, -1, 2, 0, 0x7ull, nullptr, 0, false, false, false, true, true, false, 0, false, 0, nullptr, 0, 0, 0, false, false, true },

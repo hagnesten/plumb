@@ -1,4 +1,5 @@
 #include "decompiler/lift/described/operands/described_operands.h"
+#include "decompiler/lift/described/assignment/described_assignment.h"
 #include "isa/words/words.h"
 
 bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t length, doperand& out ) {
@@ -795,6 +796,30 @@ bool decompiler::described_parse ( const dcpu& cpu, const ::isa::instruction& in
 
 	while ( start < total && text [ start ] == ' ' )
 		start++;
+
+	if ( cpu.assignment_syntax ) {
+
+		char key [ 48 ];
+		char body [ 160 ];
+
+		if ( described_assignment ( text, total, key, 48, body, 160 ) ) {
+
+			out.rule = described_rule ( cpu, key );
+			total = 0;
+
+			while ( body [ total ] && total < 159 ) {
+
+				text [ total ] = body [ total ];
+				total++;
+
+			}
+
+			text [ total ] = 0;
+			start = 0;
+
+		}
+
+	}
 
 	int32_t depth = 0;
 	int32_t piece = start;
