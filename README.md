@@ -8,7 +8,7 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 
 | Area | Coverage |
 | --- | --- |
-| Decompilation to C | x86, x64, ARM64, ARM32/Thumb-2, RISC-V 32/64, MIPS 32/64, PowerPC 32/64, 16-bit x86, WebAssembly, eBPF, LoongArch64, Nios II, Xtensa, MSP430, SuperH, SPARC V8, 68k, s390x, ARCv2 |
+| Decompilation to C | x86, x64, ARM64, ARM32/Thumb-2, RISC-V 32/64, MIPS 32/64, PowerPC 32/64, 16-bit x86, WebAssembly, eBPF, LoongArch64, Nios II, Xtensa, MSP430, SuperH, SPARC V8, 68k, s390x, ARCv2, V850 |
 | Decompilation to C# | .NET assemblies (Manifold) |
 | Decompilation to Java | `.class`, `.jar`, DEX |
 | Disassembly | x86/x64 including AVX-512, AMX and APX; ARM64; ARM/Thumb-2; RISC-V; MIPS; PowerPC; 8051; AVR; 6502/65C02/65816; Z80; SM83; MSP430; eBPF; 68k; SuperH; SPARC; Xtensa; LoongArch; s390x; ARCv2; Hexagon with HVX and duplex packets; TriCore 1.6.2; Nios II; PIC16; V850; M32R; CIL, JVM, Dalvik, WebAssembly, Python `.pyc` and Lua/LuaJIT bytecode |
@@ -61,10 +61,10 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 | ARM32/Thumb-2 | native | | yes | AAPCS, hard and soft float | yes |
 | RISC-V 32/64 | native | | yes | LP64D, ILP32D | yes |
 | MIPS 32/64 | native | | yes | o32, n32, n64 | yes |
-| eBPF, LoongArch64, Nios II, Xtensa, MSP430, SuperH, SPARC V8, 68k, s390x, ARCv2 | table | yes | yes | yes | yes |
+| eBPF, LoongArch64, Nios II, Xtensa, MSP430, SuperH, SPARC V8, 68k, s390x, ARCv2, V850 | table | yes | yes | yes | yes |
 | 8051, AVR, 6502/65C02/65816, Z80, SM83 | table | yes | yes | yes | |
 | ColdFire, SPARC V9 | table | yes | yes | yes | |
-| Hexagon, TriCore, PIC16, V850, M32R | table | yes | yes | yes | |
+| Hexagon, TriCore, PIC16, M32R | table | yes | yes | yes | |
 | CIL, JVM, Dalvik | native | | | | C#, Java |
 | WebAssembly | native | | yes | | yes |
 | Python `.pyc`, Lua/LuaJIT | native | | | | |
@@ -164,6 +164,10 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 - ARCv2 through the same tables: 32-bit and `_s` compact forms, `[reg, offset]` and `[reg, reg]` operands, flags from `cmp`, `tst` and `.f` ALU forms feeding `beq`/`bgt`/`bhi` and the `_s` branches, `brCC` compare-and-branch, `push_s`/`pop_s` saves, `bl`/`jl` calls and `j_s [%blink]` returns.
 
 ![ARCv2 loop decompiled to C](docs/media/arc.png)
+
+- V850 through the same tables: source-first operands, `disp[reg]` memory, `movhi`/`movea` constants, condition codes from `cmp`, `tst` and arithmetic feeding `be`/`bgt`/`bh`, `jarl` calls and `jmp [lp]` returns.
+
+![V850 call decompiled to C](docs/media/v850.png)
 - Structured control flow (`if`/`else`, `while`, `do`/`while`, `switch`), with `goto` only where required.
 - Interactive renaming, retyping and prototype editing; structure creation from pointer usage.
 - **C#** for .NET: exception handling, loops, `switch`, `foreach`, `using`, `lock`, lambdas, `async`/`await`, iterators, properties, events and full types. All 25,315 methods of mscorlib decompile.

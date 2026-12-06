@@ -235,7 +235,23 @@ const decompiler::arm32_case decompiler::arc_sample_cases [ ] = {
 	{ 0x10040, L"return sub_10000(a1, 7) + a1;" },
 };
 
+const uint8_t decompiler::v850_sample_bytes [ ] = {
+	0xE7, 0x31, 0xAE, 0x05, 0x07, 0x30, 0x06, 0x50, 0x7F, 0x00, 0x00, 0x52, 0x60, 0x3A, 0xF2, 0x05,
+	0x06, 0x5F, 0x00, 0x00, 0xCB, 0x51, 0x41, 0x32, 0x5F, 0x3A, 0xBA, 0xFD, 0x7F, 0x00, 0x58, 0x1A,
+	0x63, 0xFF, 0x05, 0x00, 0x63, 0xA7, 0x01, 0x00, 0x06, 0xA0, 0x07, 0x3A, 0xBF, 0xFF, 0xD4, 0xFF,
+	0xD4, 0x51, 0x23, 0xA7, 0x01, 0x00, 0x23, 0xFF, 0x05, 0x00, 0x48, 0x1A, 0x7F, 0x00
+};
+
+const uint64_t decompiler::v850_sample_functions [ ] = { 0x10000, 0x1000A, 0x1001E };
+
+const decompiler::arm32_case decompiler::v850_sample_cases [ ] = {
+	{ 0x10000, L"if ( a1 < a2 )" },
+	{ 0x1000A, L"v2 += *(char *)a1++;" },
+	{ 0x1001E, L"return sub_10000(a1, 7) + a1;" },
+};
+
 const decompiler::arm32_sample decompiler::described_samples [ ] = {
+	{ v850_sample_bytes, static_cast < int32_t > ( sizeof ( v850_sample_bytes ) ), L"v850 0x10000", v850_sample_functions, static_cast < int32_t > ( sizeof ( v850_sample_functions ) / sizeof ( v850_sample_functions [ 0 ] ) ), v850_sample_cases, static_cast < int32_t > ( sizeof ( v850_sample_cases ) / sizeof ( v850_sample_cases [ 0 ] ) ), L"V850" },
 	{ arc_sample_bytes, static_cast < int32_t > ( sizeof ( arc_sample_bytes ) ), L"arc 0x10000", arc_sample_functions, static_cast < int32_t > ( sizeof ( arc_sample_functions ) / sizeof ( arc_sample_functions [ 0 ] ) ), arc_sample_cases, static_cast < int32_t > ( sizeof ( arc_sample_cases ) / sizeof ( arc_sample_cases [ 0 ] ) ), L"ARC" },
 	{ s390x_sample_bytes, static_cast < int32_t > ( sizeof ( s390x_sample_bytes ) ), L"s390x 0x10000", s390x_sample_functions, static_cast < int32_t > ( sizeof ( s390x_sample_functions ) / sizeof ( s390x_sample_functions [ 0 ] ) ), s390x_sample_cases, static_cast < int32_t > ( sizeof ( s390x_sample_cases ) / sizeof ( s390x_sample_cases [ 0 ] ) ), L"s390x" },
 	{ m68k_sample_bytes, static_cast < int32_t > ( sizeof ( m68k_sample_bytes ) ), L"68020 0x10000", m68k_sample_functions, static_cast < int32_t > ( sizeof ( m68k_sample_functions ) / sizeof ( m68k_sample_functions [ 0 ] ) ), m68k_sample_cases, static_cast < int32_t > ( sizeof ( m68k_sample_cases ) / sizeof ( m68k_sample_cases [ 0 ] ) ), L"68k" },

@@ -831,6 +831,20 @@ bool decompiler::described_machine::arithmetic ( const dins& ins ) {
 
 	}
 
+	if ( rule->form == dform::THREE && ins.count == 3 && rule->kind == dop::HIGH && ins.ops [ 1 ].kind == dkind::IMM ) {
+
+		int64_t high = static_cast < int64_t > ( static_cast < int32_t > ( static_cast < uint32_t > ( ins.ops [ 1 ].value ) << ( rule->amount & 31 ) ) );
+		int32_t base_value = value_of ( ins.ops [ 2 ], w );
+
+		if ( base_value < 0 )
+			return false;
+
+		set_gpr ( target, k.binary ( op::ADD, base_value, k.constant ( high, w ), w ) );
+
+		return true;
+
+	}
+
 	if ( rule->form == dform::TWO && ins.count == 2 && rule->kind == dop::HIGH && ins.ops [ 1 ].kind == dkind::IMM ) {
 
 		int64_t value = static_cast < int64_t > ( static_cast < int32_t > ( static_cast < uint32_t > ( ins.ops [ 1 ].value ) << ( rule->size & 31 ) ) );

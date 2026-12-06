@@ -324,6 +324,41 @@ bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t 
 
 	}
 
+	if ( text [ 0 ] != '[' && text [ length - 1 ] == ']' ) {
+
+		int32_t open = 0;
+
+		while ( open < length && text [ open ] != '[' )
+			open++;
+
+		int32_t base = open < length ? described_register ( cpu, text + open + 1, length - open - 2 ) : -1;
+
+		if ( base >= 0 ) {
+
+			char number [ 32 ];
+			int32_t n = 0;
+			int64_t value = 0;
+
+			for ( int32_t i = 0; i < open && n < 31; i++ )
+				number [ n++ ] = text [ i ];
+
+			number [ n ] = 0;
+
+			const char* at = number;
+
+			if ( !::isa::take_value ( at, value ) || *at )
+				return false;
+
+			out.kind = dkind::MEM;
+			out.reg = base;
+			out.value = value;
+
+			return true;
+
+		}
+
+	}
+
 	if ( text [ 0 ] == '[' && text [ length - 1 ] == ']' ) {
 
 		int32_t comma = 1;
