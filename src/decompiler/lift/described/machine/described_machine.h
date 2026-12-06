@@ -26,6 +26,9 @@ namespace decompiler {
 		int32_t test_expr = -1;
 		int32_t test_result = -1;
 		int8_t test_sign = -1;
+		int32_t test_reg = -1;
+		int32_t test_source = -1;
+		int32_t test_made = -1;
 
 		void retreat_pres ( const dins& ins );
 

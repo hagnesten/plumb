@@ -107,6 +107,38 @@ bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t 
 
 			}
 
+			int32_t sign_at = 2;
+
+			while ( sign_at < close && text [ sign_at ] != '+' && text [ sign_at ] != '-' )
+				sign_at++;
+
+			int32_t indexed = sign_at < close && tail_length == 0 ? described_register ( cpu, text + 1, sign_at - 1 ) : -1;
+
+			if ( indexed >= 0 ) {
+
+				char offset [ 32 ];
+				int32_t m = 0;
+				int64_t amount = 0;
+
+				for ( int32_t i = sign_at + 1; i < close && m < 31; i++ )
+					offset [ m++ ] = text [ i ];
+
+				offset [ m ] = 0;
+
+				const char* cursor = offset;
+
+				if ( m && ::isa::take_value ( cursor, amount ) && !*cursor ) {
+
+					out.kind = dkind::MEM;
+					out.reg = indexed;
+					out.value = text [ sign_at ] == '-' ? -amount : amount;
+
+					return true;
+
+				}
+
+			}
+
 			char number [ 32 ];
 			int32_t n = 0;
 			int64_t value = 0;
@@ -417,7 +449,8 @@ bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t 
 		int32_t from = 1;
 		int32_t to = close;
 		bool pre = from < to && text [ from ] == '+';
-		bool post = to > from && text [ to - 1 ] == '+';
+		bool post = to > from && ( text [ to - 1 ] == '+' || text [ to - 1 ] == '-' );
+		bool down = post && text [ to - 1 ] == '-';
 
 		if ( pre )
 			from++;
@@ -426,6 +459,42 @@ bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t 
 			to--;
 
 		int32_t base = close < length && to > from ? described_register ( cpu, text + from, to - from ) : -1;
+
+		if ( base < 0 && close == length - 1 && !pre && !post ) {
+
+			char number [ 32 ];
+			int32_t n = 0;
+			int64_t value = 0;
+
+			for ( int32_t i = 1; i < close && n < 31; i++ )
+				number [ n++ ] = text [ i ];
+
+			number [ n ] = 0;
+
+			const char* at = number;
+
+			if ( n && ::isa::take_value ( at, value ) && !*at ) {
+
+				out.kind = dkind::MEM;
+				out.reg = -1;
+				out.value = value;
+
+				return true;
+
+			}
+
+		}
+
+		if ( base >= 0 && down && close == length - 1 ) {
+
+			out.kind = dkind::MEM;
+			out.reg = base;
+			out.post = true;
+			out.step = -1;
+
+			return true;
+
+		}
 
 		if ( base >= 0 && ( close < length - 1 || pre || post ) ) {
 
@@ -786,6 +855,16 @@ bool decompiler::described_parse ( const dcpu& cpu, const ::isa::instruction& in
 
 	const drule* rule = out.rule;
 
+	if ( cpu.indexed_suffix && out.count >= 2 && out.ops [ out.count - 1 ].kind == dkind::REG && out.ops [ out.count - 1 ].reg != cpu.result && ( out.ops [ out.count - 2 ].kind == dkind::IMM || ( out.ops [ out.count - 2 ].kind == dkind::MEM && out.ops [ out.count - 2 ].reg < 0 ) ) && !out.ops [ out.count - 2 ].hashed ) {
+
+		doperand& merged = out.ops [ out.count - 2 ];
+
+		merged.kind = dkind::MEM;
+		merged.reg = out.ops [ out.count - 1 ].reg;
+		out.count--;
+
+	}
+
 	if ( cpu.file_registers && rule && rule->form != dform::TARGET && rule->form != dform::NONE && out.count >= 1 && out.ops [ 0 ].kind == dkind::IMM && ( !rule->implied || rule->implied [ 0 ] == '+' ) ) {
 
 		out.ops [ 0 ].kind = dkind::MEM;
@@ -823,35 +902,46 @@ bool decompiler::described_parse ( const dcpu& cpu, const ::isa::instruction& in
 
 	}
 
-	if ( rule && rule->implied && rule->implied [ 0 ] && out.count < described_operand_room ) {
+	if ( rule && rule->implied && rule->implied [ 0 ] ) {
 
 		bool after = rule->implied [ 0 ] == '+';
 		const char* name = rule->implied + ( after ? 1 : 0 );
-		int32_t length = 0;
+		int32_t slot = 0;
 
-		while ( name [ length ] )
-			length++;
+		while ( *name && out.count < described_operand_room ) {
 
-		int32_t reg = described_register ( cpu, name, length );
+			int32_t length = 0;
 
-		if ( reg >= 0 ) {
+			while ( name [ length ] && name [ length ] != ',' )
+				length++;
 
-			doperand made;
+			int32_t reg = described_register ( cpu, name, length );
 
-			made.kind = dkind::REG;
-			made.reg = reg;
+			if ( reg >= 0 ) {
 
-			if ( !after ) {
+				doperand made;
 
-				for ( int32_t i = out.count; i > 0; i-- )
-					out.ops [ i ] = out.ops [ i - 1 ];
+				made.kind = dkind::REG;
+				made.reg = reg;
 
-				out.ops [ 0 ] = made;
+				if ( !after ) {
 
-			} else
-				out.ops [ out.count ] = made;
+					for ( int32_t i = out.count; i > slot; i-- )
+						out.ops [ i ] = out.ops [ i - 1 ];
 
-			out.count++;
+					out.ops [ slot++ ] = made;
+
+				} else
+					out.ops [ out.count ] = made;
+
+				out.count++;
+
+			}
+
+			name += length;
+
+			if ( *name == ',' )
+				name++;
 
 		}
 
@@ -895,7 +985,7 @@ bool decompiler::described_parse ( const dcpu& cpu, const ::isa::instruction& in
 
 	}
 
-	if ( !cpu.destination_last && rule && rule->form == dform::THREE && rule->kind != dop::HIGH && out.count == 2 && out.ops [ 0 ].kind == dkind::REG && ( out.ops [ 1 ].kind == dkind::REG || out.ops [ 1 ].kind == dkind::IMM ) ) {
+	if ( !cpu.destination_last && rule && rule->form == dform::THREE && rule->kind != dop::HIGH && out.count == 2 && out.ops [ 0 ].kind == dkind::REG && ( out.ops [ 1 ].kind == dkind::REG || out.ops [ 1 ].kind == dkind::IMM || out.ops [ 1 ].kind == dkind::MEM ) ) {
 
 		out.ops [ 2 ] = out.ops [ 1 ];
 		out.ops [ 1 ] = out.ops [ 0 ];

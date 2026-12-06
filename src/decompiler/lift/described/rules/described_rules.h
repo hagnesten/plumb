@@ -151,6 +151,7 @@ namespace decompiler {
 		int8_t second_bank = 0;
 		bool file_registers = false;
 		bool operand_rules = false;
+		bool indexed_suffix = false;
 
 	};
 
@@ -189,6 +190,24 @@ namespace decompiler {
 	extern const drule sparc_rules [ ];
 
 	extern const int32_t sparc_rule_count;
+
+	extern const char* const z80_registers [ 13 ];
+
+	extern const drule z80_rules [ ];
+
+	extern const int32_t z80_rule_count;
+
+	extern const char* const sm83_registers [ 11 ];
+
+	extern const drule sm83_rules [ ];
+
+	extern const int32_t sm83_rule_count;
+
+	extern const char* const m6502_registers [ 4 ];
+
+	extern const drule m6502_rules [ ];
+
+	extern const int32_t m6502_rule_count;
 
 	extern const char* const i8051_registers [ 13 ];
 

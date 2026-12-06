@@ -1244,7 +1244,7 @@ void decompiler::emitter::lvalue_or_load ( const expr& item, int32_t parent ) {
 	out.put ( L"*(", syntax::OPERATOR );
 	type_name ( item.size, item.bits, false, true );
 	out.put ( L" *)" );
-	value ( item.a, 14 );
+	value ( item.a, 14, b.exprs [ static_cast < size_t > ( item.a ) ].kind == op::CONST );
 
 	if ( parent > 14 )
 		out.put ( L")" );
@@ -1295,7 +1295,7 @@ void decompiler::emitter::extended_load ( const expr& item, int32_t parent, uint
 	out.put ( L"*(", syntax::OPERATOR );
 	type_name ( item.size, sign, false );
 	out.put ( L" *)" );
-	value ( item.a, 14 );
+	value ( item.a, 14, b.exprs [ static_cast < size_t > ( item.a ) ].kind == op::CONST );
 
 	if ( parent > 14 )
 		out.put ( L")" );

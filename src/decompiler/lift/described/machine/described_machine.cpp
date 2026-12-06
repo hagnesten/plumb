@@ -12,6 +12,9 @@ void decompiler::described_machine::start_block ( ) {
 	test_expr = -1;
 	test_result = -1;
 	test_sign = cpu->compare_signs ? 1 : -1;
+	test_reg = -1;
+	test_source = -1;
+	test_made = -1;
 
 }
 
@@ -567,6 +570,8 @@ int32_t decompiler::described_machine::value_of ( const doperand& item, uint8_t 
 
 		if ( size == width ( ) && k.file && static_cast < uint64_t > ( value ) >= 0x1000 && k.file->section_at ( static_cast < uint64_t > ( value ) & mask ( ) ) >= 0 )
 			k.exprs [ static_cast < size_t > ( made ) ].bits |= POINTER;
+		else if ( size == width ( ) && size <= 2 && static_cast < uint64_t > ( value ) >= 0x100 )
+			k.exprs [ static_cast < size_t > ( made ) ].value = value;
 
 		return made;
 
@@ -606,6 +611,25 @@ int32_t decompiler::described_machine::branch_test ( const dins& ins ) {
 
 		if ( test_left < 0 || test_right < 0 )
 			return k.make ( op::INTRINSIC, 1, -1, -1, I_FLAGS );
+
+		if ( test_reg >= 0 && test_left == test_made && regs [ test_reg ] == test_source ) {
+
+			int32_t inner = test_source;
+
+			while ( inner >= 0 && k.exprs [ static_cast < size_t > ( inner ) ].kind == op::CAST )
+				inner = k.exprs [ static_cast < size_t > ( inner ) ].a;
+
+			op made = inner >= 0 ? k.exprs [ static_cast < size_t > ( inner ) ].kind : op::CONST;
+
+			if ( made == op::ADD || made == op::SUB ) {
+
+				flush ( wide_live | described_bit ( *cpu, test_reg ) );
+				materialize ( test_reg, now );
+				test_left = narrowed ( gpr ( test_reg ), test_size ? test_size : width ( ) );
+
+			}
+
+		}
 
 		uint8_t size = test_size ? test_size : width ( );
 		uint8_t flag_sign = test_sign >= 0 ? ( test_sign ? SIGNED : UNSIGNED ) : ( rule->sign ? SIGNED : UNSIGNED );
@@ -1014,7 +1038,7 @@ bool decompiler::described_machine::arithmetic ( const dins& ins ) {
 	} else if ( rule->form == dform::THREE && ins.count == 3 ) {
 
 		left = value_of ( ins.ops [ 1 ], size );
-		right = value_of ( ins.ops [ 2 ], w );
+		right = value_of ( ins.ops [ 2 ], ins.ops [ 2 ].kind == dkind::MEM ? size : w );
 
 	} else
 		return false;
@@ -1639,6 +1663,14 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 
 			}
 
+			if ( rule->kind == dop::XOR && rule->form == dform::THREE && ins.count == 3 && ins.ops [ 0 ].kind == dkind::REG && ins.ops [ 1 ].kind == dkind::REG && ins.ops [ 2 ].kind == dkind::REG && ins.ops [ 1 ].reg == ins.ops [ 2 ].reg ) {
+
+				set_gpr ( ins.ops [ 0 ].reg, k.constant ( 0, width ( ) ) );
+
+				return;
+
+			}
+
 			if ( ins.count > 0 && ins.ops [ 0 ].kind == dkind::MEM && ( rule->form == dform::TWO || rule->form == dform::UNARY || ( rule->form == dform::THREE && ins.count == 2 ) ) ) {
 
 				if ( memory_target ( ins ) ) {
@@ -1663,11 +1695,14 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 
 					uint8_t size = rule->size && rule->size < width ( ) ? rule->size : width ( );
 
-					test_left = narrowed ( gpr ( ins.ops [ 0 ].reg ), size );
+					test_source = gpr ( ins.ops [ 0 ].reg );
+					test_left = narrowed ( test_source, size );
 					test_right = k.constant ( 0, size );
 					test_size = size;
 					test_result = -1;
 					test_sign = cpu->compare_signs ? 1 : -1;
+					test_reg = ins.ops [ 0 ].reg;
+					test_made = test_left;
 
 				}
 
