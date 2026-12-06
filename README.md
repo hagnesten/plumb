@@ -8,12 +8,12 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 
 | Area | Coverage |
 | --- | --- |
-| Decompilation to C | x86, x64, ARM64, ARM32/Thumb-2, RISC-V 32/64, MIPS 32/64, PowerPC 32/64, 16-bit x86, WebAssembly, eBPF, LoongArch64, Nios II, Xtensa, MSP430, SuperH, SPARC V8, 68k, s390x, ARCv2, V850, M32R |
+| Decompilation to C | x86, x64, ARM64, ARM32/Thumb-2, RISC-V 32/64, MIPS 32/64, PowerPC 32/64, 16-bit x86, WebAssembly, eBPF, LoongArch64, Nios II, Xtensa, MSP430, SuperH, SPARC V8 and V9, 68k and ColdFire, s390x, ARCv2, V850, M32R, AVR, TriCore, PIC16, 8051, 6502/65C02/65816, Z80, SM83, Hexagon |
 | Decompilation to C# | .NET assemblies (Manifold) |
 | Decompilation to Java | `.class`, `.jar`, DEX |
 | Disassembly | x86/x64 including AVX-512, AMX and APX; ARM64; ARM/Thumb-2; RISC-V; MIPS; PowerPC; 8051; AVR; 6502/65C02/65816; Z80; SM83; MSP430; eBPF; 68k; SuperH; SPARC; Xtensa; LoongArch; s390x; ARCv2; Hexagon with HVX and duplex packets; TriCore 1.6.2; Nios II; PIC16; V850; M32R; CIL, JVM, Dalvik, WebAssembly, Python `.pyc` and Lua/LuaJIT bytecode |
 | File formats | PE, ELF, Mach-O, dyld shared caches, relocatable objects, .NET, `.class`/`.jar`, DEX/APK/OAT/vdex, WebAssembly, UEFI volumes and TE images, U-Boot, device trees and FIT, gzip and bzImage kernels, Intel HEX, S-records, raw images, DOS MZ/COM, boot sectors, NE, LE/LX, Windows minidumps, Linux core files, IDA `.i64`/`.idb`/`.i32` |
-| Debugging | Windows processes, Linux processes (ptrace), GDB remote targets |
+| Debugging | Windows processes, Linux processes (ptrace), GDB remote targets on x86-64, ARM64, ARM, RISC-V, MIPS and PowerPC |
 | Memory tools | Gauge (value and pointer scanning), Fitting (class reconstruction) on any running process |
 | Scripting | Plumb Script, Python and IDC, each with a JIT and interpreter fallback |
 | Interoperability | IDA databases and IDC, Ghidra XML and scripts, MCP |
@@ -62,9 +62,9 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 | RISC-V 32/64 | native | | yes | LP64D, ILP32D | yes |
 | MIPS 32/64 | native | | yes | o32, n32, n64 | yes |
 | eBPF, LoongArch64, Nios II, Xtensa, MSP430, SuperH, SPARC V8, 68k, s390x, ARCv2, V850, M32R | table | yes | yes | yes | yes |
-| 8051, AVR, 6502/65C02/65816, Z80, SM83 | table | yes | yes | yes | |
-| ColdFire, SPARC V9 | table | yes | yes | yes | |
-| Hexagon, TriCore, PIC16 | table | yes | yes | yes | |
+| 8051, AVR, 6502/65C02/65816, Z80, SM83 | table | yes | yes | yes | yes |
+| ColdFire, SPARC V9 | table | yes | yes | yes | yes |
+| Hexagon, TriCore, PIC16 | table | yes | yes | yes | yes |
 | CIL, JVM, Dalvik | native | | | | C#, Java |
 | WebAssembly | native | | yes | | yes |
 | Python `.pyc`, Lua/LuaJIT | native | | | | |
@@ -170,6 +170,24 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 ![V850 call decompiled to C](docs/media/v850.png)
 
 - M32R through the same tables: `@-sp`/`@sp+` pushes and pops, `@(disp, reg)` memory, the condition bit from `cmp`/`cmpu` feeding `bc`/`bnc`, compare-and-branch and branch-on-zero forms, `seth`/`or3` constants.
+- SPARC V9 through the same tables: 64-bit `ldx`/`stx`, `sllx`/`mulx`, `brz`/`brnz`/`brgz` register branches.
+- ColdFire ISA A, B and C through the 68k tables.
+- AVR through the same tables: arguments in r24, r22, r20 and r18, `X`/`Y`/`Z` pointers with post-increment, pre-decrement and `Y+q` displacements, `cp`/`cpi` flags, `sbrc`/`sbrs`/`cpse` skips, `lds`/`sts` absolute memory.
+- TriCore through the same tables: data arguments in d4-d7 and pointer arguments in a4-a7, `[aN]off`, `[aN+]off` and `[+aN]off` addressing, compare-and-jump forms, `movh.a` addresses and the upper context saved by `call`.
+- PIC16 through the same tables: `f, w` and `f, f` destinations turned into register or memory writes, `decfsz`/`incfsz` and `btfsc`/`btfss` skips, `bsf`/`bcf` bit masks, W as argument and result.
+- 8051 through the same tables, with the Keil register convention (r7, r5, r3): direct, `@ri` and `@dptr` memory, `subb` and `cjne` compares, `djnz` loops, `jz`/`jnz` on the accumulator.
+- 6502, 65C02 and 65816 through the same tables: A and X arguments, zero-page and indexed `addr,x` operands, `cmp`/`cpx`/`cpy` and load flags feeding `bne`/`bcs`/`bmi`.
+- Z80 and SM83 (Game Boy) through the same tables: `(ix+d)`, `(hl)`, `[hl+]` and `[hl-]` operands, `jr cc`/`jp cc` conditions, `djnz` and `dec`/`jr nz` loops, `xor a` as zero, 16-bit register pairs.
+- Hexagon through the same tables: `rD = op(...)` assignments, `memw(rS+#off)` loads and stores, `p0 = cmp.gt(...)` predicates feeding `if (p0) jump`, and `allocframe`/`dealloc_return` frames.
+
+| | |
+| --- | --- |
+| ![SPARC V9 loop decompiled to C](docs/media/sparcv9.png) | ![ColdFire loop decompiled to C](docs/media/coldfire.png) |
+| ![AVR loop decompiled to C](docs/media/avr.png) | ![TriCore loop decompiled to C](docs/media/tricore.png) |
+| ![PIC16 loop decompiled to C](docs/media/pic16.png) | ![8051 loop decompiled to C](docs/media/i8051.png) |
+| ![6502 loop decompiled to C](docs/media/m6502.png) | ![Z80 loop decompiled to C](docs/media/z80.png) |
+| ![SM83 loop decompiled to C](docs/media/sm83.png) | ![Hexagon loop decompiled to C](docs/media/hexagon_c.png) |
+
 - Structured control flow (`if`/`else`, `while`, `do`/`while`, `switch`), with `goto` only where required.
 - Interactive renaming, retyping and prototype editing; structure creation from pointer usage.
 - **C#** for .NET: exception handling, loops, `switch`, `foreach`, `using`, `lock`, lambdas, `async`/`await`, iterators, properties, events and full types. All 25,315 methods of mscorlib decompile.
@@ -216,13 +234,28 @@ Process information (Ctrl+7) for any running process or the one under the debugg
 
 - Start (F9), step into (F7), step over (F8), step out (Shift+F8), run to cursor (F4), pause (F12), stop (Ctrl+F2).
 - Windows processes and DLLs (x64 and WOW64) and Linux processes through Plumb's own ptrace implementation.
-- GDB remote protocol: any `host:port` in Attach (Ctrl+Alt+P). Register layouts are read from the server, covering x86, x86-64, ARM64, ARM, RISC-V and MIPS.
+- GDB remote protocol: any `host:port` in Attach (Ctrl+Alt+P). Register layouts are read from the server, covering x86, x86-64, ARM64, ARM, RISC-V, MIPS and PowerPC; tested against `gdbserver` on x86-64 and QEMU user mode for ARM64, ARM, RISC-V, MIPS and PowerPC.
 - Software breakpoints by address, name or `module+offset`, with conditions and log messages; four hardware breakpoints and watchpoints; coverage runs.
 - Per-exception rules: break, break when unhandled, pass or handle.
 - Registers, flags, SSE and AVX lanes, all editable while paused; unwound call stack with symbols; run trace to a file.
 - Source view: when the program crashes, the Debugger opens on the source line, read from the PDB of whichever module faulted, the executable or a DLL, or from DWARF on ELF.
 
 ![Crash inside a DLL shown at its source line](docs/media/debugger_source.png)
+
+### Linux
+
+- Registers from `PTRACE_GETREGS` and the XSAVE area: general registers, flags, MXCSR and all sixteen YMM registers with their float lanes. Any of them can be edited while paused and the change is written back before the thread resumes.
+- Call stacks unwound through `.eh_frame` in the executable and every loaded library, with frames named from the symbol table (`libc.so.6!__libc_start_main+8B`).
+- Signal rules per signal number: break, second chance (stop only when the program has no handler), pass, or handle (swallow). Unlisted signals can be added by number.
+- Source tab and C view from DWARF line tables, with breakpoints set or cleared from the line gutter.
+- Run trace: single-steps the paused thread and writes one line per instruction with the registers it changed, stopping at a breakpoint, at a signal set to Break or after the step count.
+- Register values are labelled with the mapping they point into: the module and symbol, `stack`, `heap`, the file of a mapped library or `anonymous`.
+
+| | |
+| --- | --- |
+| ![Linux registers with YMM lanes](docs/media/linux_registers.png) | ![Linux call stack unwound into libc](docs/media/linux_stack.png) |
+| ![Linux signal rules](docs/media/linux_signals.png) | ![DWARF source with the current line](docs/media/linux_source.png) |
+| ![C view with a gutter breakpoint](docs/media/linux_cview.png) | ![Run trace settings](docs/media/linux_trace.png) |
 
 ## Wire
 
