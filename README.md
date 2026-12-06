@@ -297,6 +297,14 @@ The Call tab runs a function inside the paused program and shows what it returne
 
 ![Call running a gold function twice and showing what it returned](docs/media/call.png)
 
+The Patches tab changes the code of the running program and lets you switch each change on and off. Put the disassembly cursor on an instruction and choose NOP (the whole instruction under the cursor, or the number of bytes typed in the field), Jump (to the address or name in the field), Inject or Bytes. The program has to be paused to apply or toggle a patch.
+
+- Inject assembles the instructions in the field (separated by semicolons) into a cave allocated within 2 GB of the code and puts a 5-byte jump at the cursor. The instructions the jump covers are copied into the cave after the snippet and the cave jumps back; they cannot be moved when they are relative or branch, so Replace lets the snippet stand in for them instead.
+- Toggle (or a double click) puts the original bytes back and applies the patch again later, reusing the same cave. Original bytes are remembered, and a patch is refused when the code there is not what it was made for.
+- Save set and Load set keep patches in a text file next to the program (`patches save <file>` and `patches load <file>` choose another one). Patches are stored by offset, so they apply to the next run or to another build with the same code, and Apply enabled puts the enabled ones back after a restart.
+
+![Patches listing an injection and a NOP applied to the running program](docs/media/patches.png)
+
 ## Wire
 
 Wire (Ctrl+0, Debug menu) records the network traffic of the program under the debugger. Press Capture, then start or attach.

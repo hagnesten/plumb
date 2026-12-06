@@ -7,6 +7,7 @@
 #include "debugger/taps/finder/finder.h"
 #include "debugger/taps/formats/formats.h"
 #include "debugger/taps/arguments/arguments.h"
+#include "debugger/patches/runtime/runtime.h"
 #include "x86/decoder/decoder.h"
 #include "base/strings/strings.h"
 
@@ -300,6 +301,49 @@ void debugger::test_taps ( gauge::test_tally& tally ) {
 
 	confirm ( tally, ok && made.kind == argument_kind::ANSI, L"string for a char pointer parameter is narrow" );
 	confirm ( tally, !build_argument ( L"nonsense", L"int", made, why ), L"a word that is not a number is refused" );
+
+	static const uint8_t prologue [ 16 ] = { 0x48, 0x89, 0x5C, 0x24, 0x08, 0x57, 0x48, 0x83, 0xEC, 0x20, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
+	static const uint8_t relative [ 16 ] = { 0x48, 0x8B, 0x05, 0x10, 0x00, 0x00, 0x00, 0xC3, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
+	static const uint8_t getter [ 16 ] = { 0x8B, 0x41, 0x08, 0xC3, 0xCC, 0xCC, 0xCC, 0xCC, 0xCC, 0xCC, 0xCC, 0xCC, 0xCC, 0xCC, 0xCC, 0xCC };
+
+	patch_plan plan;
+
+	ok = plan_nop ( getter, 16, 0x1000, 0, plan, why );
+
+	confirm ( tally, ok && plan.length == 3 && plan.patched [ 0 ] == 0x90 && plan.patched [ 2 ] == 0x90 && plan.original [ 0 ] == 0x8B, L"nop covers exactly one instruction" );
+
+	ok = plan_jump ( prologue, 16, 0x1000, 0x2000, plan, why );
+
+	confirm ( tally, ok && plan.length == 5 && plan.patched [ 0 ] == 0xE9 && plan.patched [ 1 ] == 0xFB && plan.patched [ 2 ] == 0x0F && plan.patched [ 3 ] == 0 && plan.patched [ 4 ] == 0, L"jump encodes its relative target" );
+	confirm ( tally, !plan_jump ( prologue, 16, 0x1000, 0x1000ull + 0x90000000ull, plan, why ), L"jump refuses a target out of rel32 range" );
+
+	ok = plan_inject ( prologue, 16, 0x1000, 0x3000, L"nop", false, plan, why );
+
+	confirm ( tally, ok && plan.length == 5 && plan.cave_length == 1 + 5 + 5 && plan.cave [ 0 ] == 0x90 && plan.cave [ 1 ] == 0x48 && plan.cave [ 6 ] == 0xE9 && plan.cave [ 7 ] == 0xFA && plan.cave [ 8 ] == 0xDF && plan.cave [ 9 ] == 0xFF && plan.cave [ 10 ] == 0xFF, L"inject copies the moved instructions and jumps back" );
+	confirm ( tally, !plan_inject ( relative, 16, 0x1000, 0x3000, L"nop", false, plan, why ), L"inject refuses to move relative instructions" );
+
+	ok = plan_inject ( relative, 16, 0x1000, 0x3000, L"mov eax, 5; ret", true, plan, why );
+
+	confirm ( tally, ok && plan.cave_length > 5 && plan.cave [ 0 ] == 0xB8 && plan.cave [ 1 ] == 5, L"replace lets the snippet stand in for relative instructions" );
+	confirm ( tally, !plan_inject ( prologue, 16, 0x1000, 0x3000, L"notamnemonic eax", false, plan, why ) && !why.empty ( ), L"inject reports an instruction it cannot assemble" );
+
+	patch_spec spec;
+	patch_spec back;
+	base::writer encoded;
+
+	spec.name.set ( L"fixed gold" );
+	spec.kind = patch_kind::INJECT;
+	spec.rva = 0x1220;
+	spec.snippet.set ( L"mov eax, 7777; ret" );
+	spec.replace = true;
+	spec.enabled = true;
+	spec.original [ 0 ] = 0x01;
+	spec.original [ 1 ] = 0xAB;
+	spec.original_length = 2;
+	format_patch ( spec, encoded );
+
+	confirm ( tally, parse_patch ( encoded.text ( ), back ) && back.kind == patch_kind::INJECT && back.rva == 0x1220 && back.replace && back.enabled && back.original_length == 2 && back.original [ 1 ] == 0xAB && base::same_text ( back.name.get ( ), L"fixed gold" ) && base::same_text ( back.snippet.get ( ), L"mov eax, 7777; ret" ), L"patch lines round-trip" );
+	confirm ( tally, !parse_patch ( L"patch kind=wobble rva=0x10", back ) && !parse_patch ( L"nothing", back ), L"patch lines with unknown kinds are refused" );
 
 	prototype_parts parts;
 

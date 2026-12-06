@@ -1042,6 +1042,7 @@ void ui::app::frame ( double seconds ) {
 	tap_tick ( );
 	trace_tick ( );
 	call_tick ( );
+	patch_tick ( );
 
 	select_state ( current_document ( ) );
 	handle_keys ( );

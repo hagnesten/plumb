@@ -909,6 +909,11 @@
     <ClCompile Include="src\debugger\taps\arguments\arguments.cpp" />
     <ClCompile Include="src\ui\views\call\call.cpp" />
     <ClCompile Include="src\ui\tools\call\actions\actions.cpp" />
+    <ClCompile Include="src\debugger\patches\plan\plan.cpp" />
+    <ClCompile Include="src\debugger\patches\runtime\runtime.cpp" />
+    <ClCompile Include="src\ui\views\patches\patches.cpp" />
+    <ClCompile Include="src\ui\tools\patches\actions\actions.cpp" />
+    <ClCompile Include="src\host\patch_test\patch_test.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\ui\views\tabs\tabs.h" />
@@ -1789,6 +1794,11 @@
     <ClInclude Include="src\debugger\taps\arguments\arguments.h" />
     <ClInclude Include="src\ui\views\call\call.h" />
     <ClInclude Include="src\ui\tools\call\actions\actions.h" />
+    <ClInclude Include="src\debugger\patches\plan\plan.h" />
+    <ClInclude Include="src\debugger\patches\runtime\runtime.h" />
+    <ClInclude Include="src\ui\views\patches\patches.h" />
+    <ClInclude Include="src\ui\tools\patches\actions\actions.h" />
+    <ClInclude Include="src\host\patch_test\patch_test.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\plumb.manifest" />

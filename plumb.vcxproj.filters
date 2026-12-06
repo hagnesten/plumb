@@ -3064,6 +3064,27 @@
     <Filter Include="src\ui\tools\call\actions">
       <UniqueIdentifier>{E9754085-0C7A-4EA8-AFC3-F8B531B84F41}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\debugger\patches">
+      <UniqueIdentifier>{C1F42627-8E66-4526-BDA6-EF3FB7E92FAB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\patches\plan">
+      <UniqueIdentifier>{C416B904-BF94-4EFC-99E3-A6796EF170D0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\patches\runtime">
+      <UniqueIdentifier>{8F4D9568-D7C6-48F6-BC7A-72828711CD92}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\patches">
+      <UniqueIdentifier>{D5260A91-E3F3-4D41-9D33-FF324BA86586}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\patches">
+      <UniqueIdentifier>{AE9D5B54-2688-4F0B-993E-76FC4B89B51C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\patches\actions">
+      <UniqueIdentifier>{0C1D60DF-F32B-419E-9052-5F82B8B66693}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\patch_test">
+      <UniqueIdentifier>{15E4C5C3-4388-4314-AC40-47D3D649D9A4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\analysis\arm32\arm32.cpp">
@@ -5606,6 +5627,21 @@
     </ClCompile>
     <ClCompile Include="src\ui\tools\call\actions\actions.cpp">
       <Filter>src\ui\tools\call\actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\patches\plan\plan.cpp">
+      <Filter>src\debugger\patches\plan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\patches\runtime\runtime.cpp">
+      <Filter>src\debugger\patches\runtime</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\patches\patches.cpp">
+      <Filter>src\ui\views\patches</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\patches\actions\actions.cpp">
+      <Filter>src\ui\tools\patches\actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\patch_test\patch_test.cpp">
+      <Filter>src\host\patch_test</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8242,6 +8278,21 @@
     </ClInclude>
     <ClInclude Include="src\ui\tools\call\actions\actions.h">
       <Filter>src\ui\tools\call\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\patches\plan\plan.h">
+      <Filter>src\debugger\patches\plan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\patches\runtime\runtime.h">
+      <Filter>src\debugger\patches\runtime</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\patches\patches.h">
+      <Filter>src\ui\views\patches</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\patches\actions\actions.h">
+      <Filter>src\ui\tools\patches\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\patch_test\patch_test.h">
+      <Filter>src\host\patch_test</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

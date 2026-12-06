@@ -25,6 +25,7 @@
 #include "debugger/taps/writers/writers.h"
 #include "debugger/taps/calls/calls.h"
 #include "debugger/taps/invoke/invoke.h"
+#include "debugger/patches/runtime/runtime.h"
 #include "debugger/taps/arguments/arguments.h"
 #include "gauge/scan/scan.h"
 #include "gauge/pointers/pointers.h"
@@ -1645,6 +1646,12 @@ namespace ui {
 	base::list < debugger::trace_function > trace_items;
 	base::list < debugger::trace_event > trace_log;
 	base::list < int64_t > trace_counts;
+	base::list < debugger::patch_spec > patch_items;
+	field patch_input;
+	int32_t patch_pick = -1;
+	bool patch_replace = false;
+	uint64_t patch_image = 0;
+	scroller patch_scroll;
 	field call_input;
 	uint64_t call_target = 0;
 	base::text call_name;
@@ -2044,6 +2051,16 @@ namespace ui {
 	void draw_tap_writers ( math::rect area );
 	void draw_trace ( math::rect area );
 	void draw_call ( math::rect area );
+	void draw_patches ( math::rect area );
+	void patch_tick ( );
+	void patch_add ( debugger::patch_kind kind );
+	void patch_toggle ( int32_t index );
+	void patch_remove ( );
+	void patch_apply_all ( );
+	void patch_command ( const wchar_t* rest );
+	bool patch_save ( const wchar_t* path );
+	bool patch_load ( const wchar_t* path );
+	void patch_default_path ( wchar_t* out, int32_t room ) const;
 	void call_tick ( );
 	void call_select ( uint64_t file_address );
 	void call_use_cursor ( );

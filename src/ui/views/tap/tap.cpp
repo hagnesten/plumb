@@ -2,6 +2,7 @@
 #include "ui/views/wire/wire.h"
 #include "ui/views/trace/trace.h"
 #include "ui/views/call/call.h"
+#include "ui/views/patches/patches.h"
 #include "ui/style/icons/icons.h"
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
@@ -29,6 +30,15 @@ void ui::app::draw_tap ( math::rect area ) {
 
 		if ( snap_changes.count ( ) )
 			summary.add ( L", " ).number ( snap_changes.count ( ) ).add ( snap_changes.count ( ) == 1 ? L" field changed" : L" fields changed" );
+
+	} else if ( tap_mode == 4 ) {
+
+		int32_t on = 0;
+
+		for ( const debugger::patch_spec& item : patch_items )
+			on += item.applied ? 1 : 0;
+
+		summary.number ( patch_items.count ( ) ).add ( patch_items.count ( ) == 1 ? L" patch, " : L" patches, " ).number ( on ).add ( L" applied" );
 
 	} else if ( tap_mode == 3 ) {
 
@@ -60,12 +70,12 @@ void ui::app::draw_tap ( math::rect area ) {
 
 	math::rect modes ( area.x, header.bottom ( ), area.w, metric::header );
 	float mx = area.x + 10.0f;
-	const wchar_t* mode_labels [ 4 ] = { L"Writers", L"Snapshots", L"Trace", L"Call" };
+	const wchar_t* mode_labels [ 5 ] = { L"Writers", L"Snapshots", L"Trace", L"Call", L"Patches" };
 
 	c.fill ( modes, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( modes.x, modes.bottom ( ) - 1.0f, modes.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 
-	for ( int32_t i = 0; i < 4; i++ ) {
+	for ( int32_t i = 0; i < 5; i++ ) {
 
 		float mw = c.measure ( mode_labels [ i ], render::font::SMALL ) + 16.0f;
 
@@ -84,6 +94,8 @@ void ui::app::draw_tap ( math::rect area ) {
 		draw_trace ( body );
 	else if ( tap_mode == 3 )
 		draw_call ( body );
+	else if ( tap_mode == 4 )
+		draw_patches ( body );
 	else
 		draw_tap_writers ( body );
 
