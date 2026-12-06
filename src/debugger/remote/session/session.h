@@ -43,6 +43,7 @@ namespace debugger::remote {
 
 		platform::lock guard;
 		platform::lock wire;
+		volatile int32_t wanting = 0;
 		connection link;
 		snapshot published;
 		volatile int32_t pending = 0;

@@ -8,6 +8,7 @@
 #include "arm32/decoder/decoder.h"
 #include "riscv/decoder/decoder.h"
 #include "mips/decoder/decoder.h"
+#include "ppc/decoder/decoder.h"
 
 int32_t debugger::remote::take_order ( ) {
 
@@ -210,6 +211,25 @@ bool debugger::remote::classify_at ( uint64_t pc, step_shape& out ) {
 			out.kind = ins.control == mips::flow::CALL ? step_kind::CALL : ( ins.control == mips::flow::RETURN ? step_kind::RETURN : step_kind::OTHER );
 			out.length = 4;
 			out.after = ins.resume ( );
+
+			return true;
+
+		}
+
+		case register_set::PPC: {
+
+			ppc::instruction ins;
+			ppc::variant mode;
+
+			mode.wide = state.wide;
+			mode.big = state.big;
+
+			if ( !ppc::decode ( bytes, 16, pc, ins, mode ) )
+				return false;
+
+			out.kind = ins.control == ppc::flow::CALL ? step_kind::CALL : ( ins.control == ppc::flow::RETURN ? step_kind::RETURN : step_kind::OTHER );
+			out.length = 4;
+			out.after = pc + 4;
 
 			return true;
 

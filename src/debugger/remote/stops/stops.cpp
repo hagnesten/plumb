@@ -81,7 +81,9 @@ debugger::remote::stop_info debugger::remote::parse_stop ( const base::list < ch
 		return info;
 
 	info.stopped = true;
-	info.signal = static_cast < int32_t > ( field_hex ( reply, at ) );
+
+	for ( int32_t digits = 0; digits < 2 && at < reply.count ( ) && hex_digit ( reply [ static_cast < size_t > ( at ) ] ) >= 0; digits++, at++ )
+		info.signal = info.signal * 16 + hex_digit ( reply [ static_cast < size_t > ( at ) ] );
 
 	while ( kind == 'T' && at < reply.count ( ) ) {
 

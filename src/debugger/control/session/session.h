@@ -37,6 +37,7 @@ namespace debugger {
 		ARM,
 		RISCV,
 		MIPS,
+		PPC,
 
 	};
 

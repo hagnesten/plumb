@@ -47,6 +47,8 @@ namespace debugger::remote {
 
 	void detect_architecture ( );
 
+	void guess_from_image ( );
+
 	bool handshake ( );
 
 }

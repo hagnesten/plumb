@@ -11,7 +11,9 @@ void debugger::remote::terminate ( base::list < char >& text ) {
 
 bool debugger::remote::exchange ( const base::list < char >& body, base::list < char >& reply, int32_t timeout_ms ) {
 
+	__atomic_add_fetch ( &state.wanting, 1, __ATOMIC_SEQ_CST );
 	state.wire.enter ( );
+	__atomic_sub_fetch ( &state.wanting, 1, __ATOMIC_SEQ_CST );
 
 	bool ok = state.link.send ( body.data ( ), body.count ( ) ) && state.link.receive ( reply, timeout_ms );
 

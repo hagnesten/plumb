@@ -314,20 +314,22 @@ uint64_t debugger::remote::base_from_auxv ( ) {
 
 	int32_t width = state.wide ? 8 : 4;
 
+	if ( state.layout.empty ( ) && reply.count ( ) > width ) {
+
+		const uint8_t* first = reinterpret_cast < const uint8_t* > ( reply.data ( ) + 1 );
+
+		if ( read_value ( first, width, state.big ) > 64 && read_value ( first, width, !state.big ) <= 64 )
+			state.big = !state.big;
+
+	}
+
 	for ( int32_t at = 1; at + 2 * width <= reply.count ( ); at += 2 * width ) {
 
-		uint64_t key = 0;
-		uint64_t value = 0;
-
-		for ( int32_t b = width - 1; b >= 0; b-- ) {
-
-			key = ( key << 8 ) | static_cast < uint8_t > ( reply [ static_cast < size_t > ( at + b ) ] );
-			value = ( value << 8 ) | static_cast < uint8_t > ( reply [ static_cast < size_t > ( at + width + b ) ] );
-
-		}
+		uint64_t key = read_value ( reinterpret_cast < const uint8_t* > ( reply.data ( ) + at ), width, state.big );
+		uint64_t value = read_value ( reinterpret_cast < const uint8_t* > ( reply.data ( ) + at + width ), width, state.big );
 
 		if ( key == 9 && value > state.entry_rva )
-			return value - state.entry_rva;
+			return ( value - state.entry_rva ) & ~0xFFFull;
 
 		if ( key == 0 )
 			break;
@@ -464,6 +466,11 @@ void debugger::remote::choose_set ( const char* architecture ) {
 		state.set = register_set::MIPS;
 		state.wide = contains_bytes ( architecture, "64" );
 
+	} else if ( contains_bytes ( architecture, "powerpc" ) || contains_bytes ( architecture, "rs6000" ) ) {
+
+		state.set = register_set::PPC;
+		state.wide = contains_bytes ( architecture, "64" );
+
 	} else if ( contains_bytes ( architecture, "arm" ) ) {
 
 		state.set = register_set::ARM;
@@ -579,6 +586,59 @@ void debugger::remote::finish_layout ( ) {
 		offset += ( item.bits + 7 ) / 8;
 
 	}
+
+}
+
+void debugger::remote::guess_from_image ( ) {
+
+	if ( !state.layout.empty ( ) || !state.image_base )
+		return;
+
+	uint8_t header [ 64 ] = { };
+
+	if ( !read_raw ( state.image_base, header, 64 ) || header [ 0 ] != 0x7F || header [ 1 ] != 'E' || header [ 2 ] != 'L' || header [ 3 ] != 'F' )
+		return;
+
+	bool wide = header [ 4 ] == 2;
+	bool big = header [ 5 ] == 2;
+	uint32_t machine = big ? ( static_cast < uint32_t > ( header [ 0x12 ] ) << 8 ) | header [ 0x13 ] : header [ 0x12 ] | ( static_cast < uint32_t > ( header [ 0x13 ] ) << 8 );
+
+	if ( machine != 8 && machine != 10 )
+		return;
+
+	state.set = register_set::MIPS;
+	state.wide = wide;
+	state.big = big;
+
+	const char* tail [ 6 ] = { "sr", "lo", "hi", "bad", "cause", "pc" };
+
+	for ( int32_t i = 0; i < 38; i++ ) {
+
+		remote_register& item = state.layout.emplace ( );
+		int32_t k = 0;
+
+		if ( i < 32 ) {
+
+			item.name [ k++ ] = 'r';
+
+			if ( i >= 10 )
+				item.name [ k++ ] = static_cast < char > ( '0' + i / 10 );
+
+			item.name [ k++ ] = static_cast < char > ( '0' + i % 10 );
+
+		} else {
+
+			for ( const char* at = tail [ i - 32 ]; *at; at++ )
+				item.name [ k++ ] = *at;
+
+		}
+
+		item.number = i;
+		item.bits = wide ? 64 : 32;
+
+	}
+
+	finish_layout ( );
 
 }
 

@@ -22,6 +22,8 @@ namespace debugger {
 
 	extern const wchar_t* const mips_register_names [ 38 ];
 
+	extern const wchar_t* const ppc_register_names [ 38 ];
+
 	int32_t set_register_rows ( register_set set, bool wide );
 
 	int32_t set_register_index ( register_set set, bool wide, int32_t row );

@@ -4,6 +4,7 @@
 #include "debugger/remote/points/points.h"
 #include "debugger/remote/maps/maps.h"
 #include "debugger/remote/control/control.h"
+#include "platform/clock/clock.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 
@@ -236,6 +237,7 @@ uint32_t debugger::remote::worker_main ( void* ) {
 	if ( !state.image_base )
 		state.image_base = base_from_auxv ( );
 
+	guess_from_image ( );
 	describe_connection ( );
 	sync_points ( );
 
@@ -257,6 +259,14 @@ uint32_t debugger::remote::worker_main ( void* ) {
 		if ( value ) {
 
 			obey ( value );
+
+			continue;
+
+		}
+
+		if ( __atomic_load_n ( &state.wanting, __ATOMIC_ACQUIRE ) > 0 ) {
+
+			platform::sleep ( 1 );
 
 			continue;
 

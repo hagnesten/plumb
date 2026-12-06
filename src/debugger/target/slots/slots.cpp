@@ -12,6 +12,8 @@ const wchar_t* const debugger::arm_register_names [ 17 ] = { L"R0", L"R1", L"R2"
 
 const wchar_t* const debugger::riscv_register_names [ 33 ] = { L"ZERO", L"RA", L"SP", L"GP", L"TP", L"T0", L"T1", L"T2", L"FP", L"S1", L"A0", L"A1", L"A2", L"A3", L"A4", L"A5", L"A6", L"A7", L"S2", L"S3", L"S4", L"S5", L"S6", L"S7", L"S8", L"S9", L"S10", L"S11", L"T3", L"T4", L"T5", L"T6", L"PC" };
 
+const wchar_t* const debugger::ppc_register_names [ 38 ] = { L"R0", L"R1", L"R2", L"R3", L"R4", L"R5", L"R6", L"R7", L"R8", L"R9", L"R10", L"R11", L"R12", L"R13", L"R14", L"R15", L"R16", L"R17", L"R18", L"R19", L"R20", L"R21", L"R22", L"R23", L"R24", L"R25", L"R26", L"R27", L"R28", L"R29", L"R30", L"R31", L"PC", L"MSR", L"CR", L"LR", L"CTR", L"XER" };
+
 const wchar_t* const debugger::mips_register_names [ 38 ] = { L"R0", L"R1", L"R2", L"R3", L"R4", L"R5", L"R6", L"R7", L"R8", L"R9", L"R10", L"R11", L"R12", L"R13", L"R14", L"R15", L"R16", L"R17", L"R18", L"R19", L"R20", L"R21", L"R22", L"R23", L"R24", L"R25", L"R26", L"R27", L"R28", L"R29", L"R30", L"R31", L"STATUS", L"LO", L"HI", L"BADVADDR", L"CAUSE", L"PC" };
 
 int32_t debugger::register_slot ( const wchar_t* name, bool wide ) {
@@ -51,6 +53,7 @@ int32_t debugger::set_register_rows ( register_set set, bool wide ) {
 		case register_set::ARM: return 17;
 		case register_set::RISCV: return 33;
 		case register_set::MIPS: return 38;
+		case register_set::PPC: return 38;
 		default: return wide ? 18 : 10;
 
 	}
@@ -77,6 +80,7 @@ const wchar_t* debugger::set_register_name ( register_set set, bool wide, int32_
 		case register_set::ARM: return slot < 17 ? arm_register_names [ slot ] : L"";
 		case register_set::RISCV: return slot < 33 ? riscv_register_names [ slot ] : L"";
 		case register_set::MIPS: return slot < 38 ? mips_register_names [ slot ] : L"";
+		case register_set::PPC: return slot < 38 ? ppc_register_names [ slot ] : L"";
 		default: return slot < 18 ? register_name ( slot, wide ) : L"";
 
 	}
@@ -120,6 +124,9 @@ int32_t debugger::set_register_find ( register_set set, bool wide, const wchar_t
 	if ( set == register_set::ARM && base::compare_folded ( name, L"r15" ) == 0 )
 		return 15;
 
+	if ( set == register_set::PPC && base::compare_folded ( name, L"sp" ) == 0 )
+		return 1;
+
 	if ( set == register_set::MIPS && base::compare_folded ( name, L"sr" ) == 0 )
 		return 32;
 
@@ -141,6 +148,7 @@ int32_t debugger::set_stack_slot ( register_set set, bool wide ) {
 		case register_set::ARM: return 13;
 		case register_set::RISCV: return 2;
 		case register_set::MIPS: return 29;
+		case register_set::PPC: return 1;
 		default: return stack_slot ( wide );
 
 	}
@@ -155,6 +163,7 @@ int32_t debugger::set_program_slot ( register_set set, bool wide ) {
 		case register_set::ARM: return 15;
 		case register_set::RISCV: return 32;
 		case register_set::MIPS: return 37;
+		case register_set::PPC: return 32;
 		default: return program_slot ( wide );
 
 	}
