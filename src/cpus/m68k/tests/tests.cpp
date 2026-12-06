@@ -48,6 +48,41 @@ const isa::text_case cpus::m68k::base_invalid [ ] = {
 
 const int32_t cpus::m68k::base_invalid_count = sizeof ( base_invalid ) / sizeof ( base_invalid [ 0 ] );
 
+const isa::text_case cpus::m68k::llvm_cases [ ] = {
+	{ "D2 7A 14 46", L"add.w (0x2448,pc), d1" },
+	{ "DB FA 15 19", L"adda.l (0x251b,pc), a5" },
+	{ "8C AB 98 37", L"or.l (-0x67c9,a3), d6" },
+	{ "24 7A 80 00", L"movea.l (0xffff9002,pc), a2" },
+	{ "2A 7B 88 80", L"movea.l (0xf82,pc,a0.l), a5" },
+	{ "26 3B 28 81", L"move.l (0xf83,pc,d2.l), d3" },
+	{ "61 00 0F 01", L"bsr.w 0x1f03" },
+	{ "61 FF 00 0F 00 01", L"bsr.l 0xf1003" },
+	{ "41 FB 01 30 00 01 00 04", L"lea.l (0x11006,pc,d0.w), a0" },
+	{ "41 FB 09 70 00 01 11 70", L"lea.l (0x12172,pc), a0" },
+	{ "0C B9 03 01 18 53 00 01 00 00", L"cmpi.l #0x3011853, (0x10000).l" },
+	{ "2A 79 F0 00 00 00", L"movea.l (0xf0000000).l, a5" },
+	{ "57 C0", L"seq.b d0" },
+	{ "40 8A", nullptr },
+	{ "C6 49", nullptr },
+	{ "C4 89", nullptr },
+	{ "84 48", nullptr },
+	{ "80 88", nullptr },
+	{ "07 08", nullptr },
+};
+
+const int32_t cpus::m68k::llvm_case_count = sizeof ( llvm_cases ) / sizeof ( llvm_cases [ 0 ] );
+
+const isa::text_case cpus::m68k::llvm_base_invalid [ ] = {
+	{ "61 FF 00 0F 00 01", nullptr },
+	{ "41 FB 01 30 00 01 00 04", nullptr },
+	{ "41 FB 09 70 00 01 11 70", nullptr },
+	{ "40 8A", nullptr },
+	{ "C6 49", nullptr },
+	{ "07 08", nullptr },
+};
+
+const int32_t cpus::m68k::llvm_base_invalid_count = sizeof ( llvm_base_invalid ) / sizeof ( llvm_base_invalid [ 0 ] );
+
 const isa::flow_case cpus::m68k::flow_cases [ ] = {
 	{ "4E 75", isa::flow::RETURN, 0, false },
 	{ "60 FE", isa::flow::JUMP, 0x1000, false },
@@ -71,6 +106,9 @@ int32_t cpus::m68k::self_test ( wchar_t* report, int32_t room ) {
 	isa::run_text_cases ( m68040, base_cases, base_case_count, 0x1000, result );
 	isa::run_text_cases ( m68030, wide_cases, wide_case_count, 0x1000, result );
 	isa::run_text_cases ( m68000, base_invalid, base_invalid_count, 0x1000, result );
+	isa::run_text_cases ( m68020, llvm_cases, llvm_case_count, 0x1000, result );
+	isa::run_text_cases ( m68040, llvm_cases, llvm_case_count, 0x1000, result );
+	isa::run_text_cases ( m68000, llvm_base_invalid, llvm_base_invalid_count, 0x1000, result );
 	isa::run_text_cases ( coldfire_c, coldfire_cases, coldfire_case_count, 0x1000, result );
 	isa::run_flow_cases ( m68000, flow_cases, flow_case_count, 0x1000, result );
 	isa::run_sweep ( m68000, 0x68000, 200000, result );
