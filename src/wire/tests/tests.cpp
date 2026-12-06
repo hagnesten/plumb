@@ -10,6 +10,9 @@
 #include "wire/decode/websocket/websocket.h"
 #include "wire/decode/framing/framing.h"
 #include "wire/protocol/protocol.h"
+#include "wire/crypt/recover/recover.h"
+#include "wire/crypt/automatic/automatic.h"
+#include "wire/crypt/routines/routines.h"
 #include "wire/schema/descriptors/descriptors.h"
 #include "wire/schema/printer/printer.h"
 #include "wire/capture/diff/diff.h"
@@ -316,6 +319,401 @@ int32_t wire::wire_self_test ( wchar_t* report, int32_t room ) {
 		bytes_of ( "hello there, plain words\n", words );
 		decode_any ( words.data ( ), words.count ( ), automatic, picked );
 		verify ( picked.kind == format::TEXT, L"guess keeps plain text as text" );
+
+	}
+
+	{
+
+		auto from_hex = [ ] ( const char* text, uint8_t* out ) {
+
+			int32_t count = 0;
+
+			for ( int32_t i = 0; text [ i ] && text [ i + 1 ]; i += 2 ) {
+
+				int32_t high = base::hex_value ( text [ i ] );
+				int32_t low = base::hex_value ( text [ i + 1 ] );
+
+				out [ count++ ] = static_cast < uint8_t > ( high * 16 + low );
+
+			}
+
+			return count;
+
+		};
+
+		uint8_t key16 [ 16 ];
+		uint8_t key32 [ 32 ];
+		uint8_t plain [ 16 ];
+		uint8_t want [ 16 ];
+		uint8_t got [ 16 ];
+		aes_key schedule;
+
+		from_hex ( "000102030405060708090a0b0c0d0e0f", key16 );
+		from_hex ( "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f", key32 );
+		from_hex ( "00112233445566778899aabbccddeeff", plain );
+
+		verify ( aes_expand ( key16, 16, schedule ), L"aes expands a 128-bit key" );
+		aes_encrypt_block ( schedule, plain, got );
+		from_hex ( "69c4e0d86a7b0430d8cdb78070b4c55a", want );
+
+		bool same = true;
+
+		for ( int32_t i = 0; i < 16; i++ )
+			same = same && got [ i ] == want [ i ];
+
+		verify ( same, L"aes-128 matches the standard vector" );
+		aes_decrypt_block ( schedule, want, got );
+		same = true;
+
+		for ( int32_t i = 0; i < 16; i++ )
+			same = same && got [ i ] == plain [ i ];
+
+		verify ( same, L"aes-128 decrypts the standard vector" );
+		aes_expand ( key32, 32, schedule );
+		aes_encrypt_block ( schedule, plain, got );
+		from_hex ( "8ea2b7ca516745bfeafc49904b496089", want );
+		same = true;
+
+		for ( int32_t i = 0; i < 16; i++ )
+			same = same && got [ i ] == want [ i ];
+
+		verify ( same, L"aes-256 matches the standard vector" );
+
+		uint8_t zero16 [ 16 ] = { };
+		uint8_t zero12 [ 12 ] = { };
+		uint8_t sealed [ 16 ];
+		uint8_t tag [ 16 ];
+		uint8_t wanted_tag [ 16 ];
+		aes_key zero_key;
+
+		aes_expand ( zero16, 16, zero_key );
+		aes_gcm_seal ( zero_key, zero12, zero16, 16, sealed, tag );
+		from_hex ( "0388dace60b6a392f328c2b971b2fe78", want );
+		from_hex ( "ab6e47d42cec13bdf53a67b21257bddf", wanted_tag );
+		same = true;
+
+		for ( int32_t i = 0; i < 16; i++ )
+			same = same && sealed [ i ] == want [ i ] && tag [ i ] == wanted_tag [ i ];
+
+		verify ( same, L"aes-gcm matches the standard vector" );
+		verify ( aes_gcm_open ( zero_key, zero12, sealed, 16, tag, got ) && got [ 0 ] == 0, L"aes-gcm opens its own message" );
+		sealed [ 3 ] ^= 1;
+		verify ( !aes_gcm_open ( zero_key, zero12, sealed, 16, tag, got ), L"aes-gcm refuses a changed message" );
+
+		uint8_t chacha_nonce [ 12 ];
+		uint8_t block [ 64 ];
+		uint8_t first [ 16 ];
+
+		from_hex ( "000000090000004a00000000", chacha_nonce );
+		chacha_block ( key32, 1, chacha_nonce, block );
+		from_hex ( "10f1e7e4d13b5915500fdd1fa32071c4", first );
+		same = true;
+
+		for ( int32_t i = 0; i < 16; i++ )
+			same = same && block [ i ] == first [ i ];
+
+		verify ( same, L"chacha20 block matches the standard vector" );
+
+		uint8_t poly_key [ 32 ];
+		uint8_t poly_tag [ 16 ];
+		uint8_t poly_want [ 16 ];
+		const char* poly_text = "Cryptographic Forum Research Group";
+
+		from_hex ( "85d6be7857556d337f4452fe42d506a80103808afb0db2fd4abff6af4149f51b", poly_key );
+		poly1305_tag ( poly_key, reinterpret_cast < const uint8_t* > ( poly_text ), 34, poly_tag );
+		from_hex ( "a8061dc1305136c6c22b8baf0c0127a9", poly_want );
+		same = true;
+
+		for ( int32_t i = 0; i < 16; i++ )
+			same = same && poly_tag [ i ] == poly_want [ i ];
+
+		verify ( same, L"poly1305 matches the standard vector" );
+
+		uint8_t digest [ 32 ];
+		uint8_t digest_want [ 32 ];
+
+		sha256 ( reinterpret_cast < const uint8_t* > ( "abc" ), 3, digest );
+		from_hex ( "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", digest_want );
+		same = true;
+
+		for ( int32_t i = 0; i < 32; i++ )
+			same = same && digest [ i ] == digest_want [ i ];
+
+		verify ( same, L"sha-256 matches the standard vector" );
+
+		rc4_context rc4;
+		uint8_t rc4_data [ 9 ] = { 'P', 'l', 'a', 'i', 'n', 't', 'e', 'x', 't' };
+		uint8_t rc4_want [ 9 ];
+
+		rc4_start ( rc4, reinterpret_cast < const uint8_t* > ( "Key" ), 3 );
+		rc4_apply ( rc4, rc4_data, 9 );
+		from_hex ( "bbf316e8d940af0ad3", rc4_want );
+		same = true;
+
+		for ( int32_t i = 0; i < 9; i++ )
+			same = same && rc4_data [ i ] == rc4_want [ i ];
+
+		verify ( same, L"rc4 matches the standard vector" );
+
+	}
+
+	{
+
+		uint32_t seed = 12345;
+		auto next = [ & ] ( ) {
+
+			seed = seed * 1664525u + 1013904223u;
+
+			return static_cast < uint8_t > ( seed >> 24 );
+
+		};
+
+		for ( int32_t kind_index = 1; kind_index <= 5; kind_index++ ) {
+
+			cipher_kind kind = static_cast < cipher_kind > ( kind_index );
+			int32_t key_length = kind == cipher_kind::AES_GCM || kind == cipher_kind::CHACHA_POLY ? 32 : ( kind == cipher_kind::XOR_ROLLING ? 8 : 16 );
+			uint8_t key [ 32 ];
+			base::list < message_ref > frames;
+			base::list < memory_block > image;
+			uint64_t position = 0;
+			rc4_context stream;
+			aes_key schedule;
+
+			for ( int32_t i = 0; i < key_length; i++ )
+				key [ i ] = next ( );
+
+			if ( kind == cipher_kind::RC4 )
+				rc4_start ( stream, key, key_length );
+
+			if ( kind == cipher_kind::AES_GCM || kind == cipher_kind::AES_CBC )
+				aes_expand ( key, key_length, schedule );
+
+			for ( int32_t i = 0; i < 12; i++ ) {
+
+				uint8_t message [ 24 ];
+				int32_t size = 17 + ( i % 3 ) * 3;
+				message_ref& frame = frames.emplace ( );
+
+				message [ 0 ] = static_cast < uint8_t > ( size );
+				message [ 1 ] = 0;
+				message [ 2 ] = static_cast < uint8_t > ( 2 + i % 3 );
+				message [ 3 ] = static_cast < uint8_t > ( i );
+				message [ 4 ] = 0;
+
+				for ( int32_t k = 5; k < size; k++ )
+					message [ k ] = static_cast < uint8_t > ( k * 3 );
+
+				frame.stream = 0;
+				frame.order = i;
+
+				if ( kind == cipher_kind::AES_GCM ) {
+
+					uint8_t nonce [ 12 ];
+					uint8_t body [ 24 ];
+					uint8_t tag_out [ 16 ];
+
+					for ( int32_t k = 0; k < 12; k++ )
+						nonce [ k ] = next ( );
+
+					aes_gcm_seal ( schedule, nonce, message, size, body, tag_out );
+
+					for ( int32_t k = 0; k < 12; k++ )
+						frame.bytes.push ( nonce [ k ] );
+
+					for ( int32_t k = 0; k < size; k++ )
+						frame.bytes.push ( body [ k ] );
+
+					for ( int32_t k = 0; k < 16; k++ )
+						frame.bytes.push ( tag_out [ k ] );
+
+				} else if ( kind == cipher_kind::CHACHA_POLY ) {
+
+					uint8_t nonce [ 12 ];
+					uint8_t body [ 24 ];
+					uint8_t tag_out [ 16 ];
+
+					for ( int32_t k = 0; k < 12; k++ )
+						nonce [ k ] = next ( );
+
+					chacha_poly_seal ( key, nonce, message, size, body, tag_out );
+
+					for ( int32_t k = 0; k < 12; k++ )
+						frame.bytes.push ( nonce [ k ] );
+
+					for ( int32_t k = 0; k < size; k++ )
+						frame.bytes.push ( body [ k ] );
+
+					for ( int32_t k = 0; k < 16; k++ )
+						frame.bytes.push ( tag_out [ k ] );
+
+				} else if ( kind == cipher_kind::AES_CBC ) {
+
+					uint8_t iv [ 16 ];
+					uint8_t body [ 48 ];
+
+					for ( int32_t k = 0; k < 16; k++ )
+						iv [ k ] = next ( );
+
+					int32_t produced = aes_cbc_encrypt ( schedule, iv, message, size, body );
+
+					for ( int32_t k = 0; k < 16; k++ )
+						frame.bytes.push ( iv [ k ] );
+
+					for ( int32_t k = 0; k < produced; k++ )
+						frame.bytes.push ( body [ k ] );
+
+				} else {
+
+					uint8_t body [ 24 ];
+
+					if ( kind == cipher_kind::RC4 ) {
+
+						for ( int32_t k = 0; k < size; k++ )
+							body [ k ] = message [ k ];
+
+						rc4_apply ( stream, body, size );
+
+					} else
+						xor_rolling ( key, key_length, position, message, body, size );
+
+					position += static_cast < uint64_t > ( size );
+
+					for ( int32_t k = 0; k < size; k++ )
+						frame.bytes.push ( body [ k ] );
+
+				}
+
+			}
+
+			for ( int32_t b = 0; b < 2; b++ ) {
+
+				memory_block& block = image.emplace ( );
+
+				block.address = 0x10000 + static_cast < uint64_t > ( b ) * 0x10000;
+
+				for ( int32_t i = 0; i < 3000; i++ )
+					block.bytes.push ( ( i % 7 ) == 0 ? 0 : next ( ) );
+
+			}
+
+			for ( int32_t i = 0; i < key_length; i++ )
+				image [ 1 ].bytes [ static_cast < size_t > ( 1000 + 1 + i ) ] = key [ i ];
+
+			base::list < cipher_key > found;
+
+			recover_keys ( frames, 0, image, found );
+
+			bool right = false;
+
+			for ( const cipher_key& item : found )
+				right = right || ( item.kind == kind && item.length == key_length && item.bytes [ 0 ] == key [ 0 ] && item.bytes [ key_length - 1 ] == key [ key_length - 1 ] && item.first == 0 && item.last == 11 && item.source == 0x20000 + 1001 );
+
+			verify ( right, cipher_name ( kind ) );
+
+			base::list < base::list < uint8_t > > opened;
+			base::list < int32_t > covered;
+			int32_t done = decrypt_all ( found, frames, opened, covered );
+			bool whole = done == 12;
+
+			for ( int32_t i = 0; whole && i < 12; i++ )
+				whole = opened [ static_cast < size_t > ( i ) ].count ( ) == 17 + ( i % 3 ) * 3 && opened [ static_cast < size_t > ( i ) ] [ 3 ] == static_cast < uint8_t > ( i );
+
+			verify ( whole, base::writer ( ).add ( L"recovered key decrypts every frame: " ).add ( cipher_name ( kind ) ).add ( L" done " ).number ( done ).text ( ) );
+
+		}
+
+		cipher_key shown;
+		cipher_key parsed;
+		base::writer encoded;
+
+		shown.kind = cipher_kind::CHACHA_POLY;
+		shown.length = 32;
+		shown.first = 4;
+		shown.last = 40;
+		shown.generation = 3;
+		shown.source = 0x1F40;
+
+		for ( int32_t i = 0; i < 32; i++ )
+			shown.bytes [ i ] = static_cast < uint8_t > ( i * 7 );
+
+		format_key ( shown, encoded );
+
+		verify ( parse_key ( encoded.text ( ), parsed ) && parsed.kind == shown.kind && parsed.length == 32 && parsed.first == 4 && parsed.last == 40 && parsed.generation == 3 && parsed.source == 0x1F40 && parsed.bytes [ 31 ] == shown.bytes [ 31 ], L"a recovered key survives being written and read back" );
+
+		base::list < uint8_t > haystack;
+		base::list < crypto_hit > hits;
+
+		for ( int32_t i = 0; i < 64; i++ )
+			haystack.push ( 0x11 );
+
+		const uint8_t sigma_bytes [ 16 ] = { 0x65, 0x78, 0x70, 0x61, 0x6E, 0x64, 0x20, 0x33, 0x32, 0x2D, 0x62, 0x79, 0x74, 0x65, 0x20, 0x6B };
+
+		for ( int32_t i = 0; i < 16; i++ )
+			haystack.push ( sigma_bytes [ i ] );
+
+		for ( int32_t i = 0; i < 16; i++ )
+			haystack.push ( 0x22 );
+
+		const uint8_t sha_bytes [ 8 ] = { 0x98, 0x2F, 0x8A, 0x42, 0x91, 0x44, 0x37, 0x71 };
+
+		for ( int32_t i = 0; i < 8; i++ )
+			haystack.push ( sha_bytes [ i ] );
+
+		find_crypto_constants ( haystack.data ( ), haystack.count ( ), hits );
+
+		verify ( hits.count ( ) == 2 && hits [ 0 ].offset == 64 && hits [ 0 ].hint == routine_hint::CHACHA && hits [ 1 ].offset == 96 && hits [ 1 ].hint == routine_hint::SHA256, L"crypto constants are found in a byte image" );
+
+		routine_hint hint = routine_hint::CHACHA;
+
+		verify ( crypto_import_name ( L"BCryptEncrypt", hint ) && hint == routine_hint::CNG_CALL && crypto_import_name ( L"SSL_write", hint ) && hint == routine_hint::TLS_CALL && !crypto_import_name ( L"printf", hint ), L"crypto import names are recognised" );
+
+		uint8_t first_key [ 16 ];
+		uint8_t second_key [ 16 ];
+		aes_key first_schedule;
+		aes_key second_schedule;
+		base::list < message_ref > frames;
+
+		for ( int32_t i = 0; i < 16; i++ )
+			first_key [ i ] = next ( );
+
+		derive_key ( first_key, 16, 0, second_key );
+		aes_expand ( first_key, 16, first_schedule );
+		aes_expand ( second_key, 16, second_schedule );
+
+		for ( int32_t i = 0; i < 6; i++ ) {
+
+			uint8_t iv [ 16 ];
+			uint8_t message [ 17 ] = { 17, 0, 2, static_cast < uint8_t > ( i ), 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
+			uint8_t body [ 48 ];
+			message_ref& frame = frames.emplace ( );
+
+			for ( int32_t k = 0; k < 16; k++ )
+				iv [ k ] = next ( );
+
+			int32_t produced = aes_cbc_encrypt ( i < 3 ? first_schedule : second_schedule, iv, message, 17, body );
+
+			for ( int32_t k = 0; k < 16; k++ )
+				frame.bytes.push ( iv [ k ] );
+
+			for ( int32_t k = 0; k < produced; k++ )
+				frame.bytes.push ( body [ k ] );
+
+		}
+
+		cipher_key first;
+		cipher_key second;
+
+		first.kind = cipher_kind::AES_CBC;
+		first.length = 16;
+		first.first = 0;
+		first.last = 2;
+
+		for ( int32_t i = 0; i < 16; i++ )
+			first.bytes [ i ] = first_key [ i ];
+
+		verify ( ratchet_key ( first, frames, 3, 8, second ) && second.generation == 1 && second.bytes [ 0 ] == second_key [ 0 ] && second.first == 3, L"a hash ratchet is followed to the next key" );
+		extend_key ( second, frames, 0 );
+		verify ( second.first == 3 && second.last == 5, L"the next key covers the frames after the rotation" );
 
 	}
 

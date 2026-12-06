@@ -36,6 +36,12 @@ SOURCES = \
 	src/wire/decode/websocket/websocket.cpp \
 	src/wire/decode/framing/framing.cpp \
 	src/wire/protocol/protocol.cpp \
+	src/wire/crypt/aes/aes.cpp \
+	src/wire/crypt/chacha/chacha.cpp \
+	src/wire/crypt/stream/stream.cpp \
+	src/wire/crypt/recover/recover.cpp \
+	src/wire/crypt/automatic/automatic.cpp \
+	src/wire/crypt/routines/routines.cpp \
 	src/wire/replay/replay.cpp \
 	src/wire/decode/guess/guess.cpp \
 	src/wire/schema/model/model.cpp \
@@ -286,6 +292,7 @@ SOURCES = \
 	src/debugger/taps/invoke/invoke.cpp \
 	src/debugger/patches/plan/plan.cpp \
 	src/debugger/patches/runtime/runtime.cpp \
+	src/debugger/target/images/images.cpp \
 	src/debugger/taps/arguments/arguments.cpp \
 	src/debugger/taps/formats/formats.cpp \
 	src/debugger/wire/queue/queue.cpp \
@@ -748,10 +755,12 @@ SOURCES = \
 	src/ui/views/call/call.cpp \
 	src/ui/views/patches/patches.cpp \
 	src/ui/views/protocol/protocol.cpp \
+	src/ui/views/decrypt/decrypt.cpp \
 	src/ui/tools/trace/actions/actions.cpp \
 	src/ui/tools/call/actions/actions.cpp \
 	src/ui/tools/patches/actions/actions.cpp \
 	src/ui/tools/protocol/actions/actions.cpp \
+	src/ui/tools/decrypt/actions/actions.cpp \
 	src/ui/listing/arm64/arm64.cpp \
 	src/ui/listing/listing/listing.cpp \
 	src/ui/listing/machine/machine.cpp \

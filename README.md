@@ -330,6 +330,17 @@ The Protocol tab in Tap works out how a game's messages are built from a Wire ca
 
 ![Protocol listing the three message types of a game and the replies from its server](docs/media/protocol.png)
 
+The Decrypt tab recovers the keys of an encrypted game connection from the running process and decrypts the Wire capture with them. Capture the traffic, then press Find keys while the program runs (it pauses the program for a moment, reads its writable memory and resumes it).
+
+- Every window of memory that looks like a key (8, 16 or 32 bytes with enough different byte values) is tried against the captured messages as AES-128/256-GCM (the tag must verify), AES-CBC (the padding and the plaintext must make sense), ChaCha20-Poly1305 (the tag must verify), RC4 and a rolling XOR. The ciphers are written out in the source, so nothing is handed to the system. A key that fits is checked against every other message of the stream, so one pause is enough for all earlier and later messages of that key.
+- Nonces and IVs are read from the messages themselves (12 or 16 bytes in front of the ciphertext, a 16-byte tag at the end for the AEAD modes), and the rolling XOR and RC4 positions follow the stream from the message where the key starts.
+- Key rotation is followed in two ways. When the next key is a SHA-256 hash of the previous key and a counter, it is derived for the following messages without pausing again. Otherwise, with Decrypt as it arrives turned on, the program is paused again whenever three messages in a row cannot be decrypted, and memory is searched for the new key.
+- Find the routine lists code in the open file that looks like encryption: ChaCha20, AES, SHA and MD5 constants, a pair of 256-step loops like an RC4 key schedule, and the functions that call the system crypto API (`BCryptEncrypt`, `BCryptGenerateSymmetricKey` and friends), each with the function it sits in.
+- Decrypted messages feed straight back into Protocol, so the length, opcode and sequence fields of an encrypted game are found the same way as for a plain one.
+- Traffic that goes through TLS is already plaintext in Wire when the program uses SChannel (`EncryptMessage`, `DecryptMessage`) or OpenSSL (`SSL_write`, `SSL_read`).
+
+![Decrypt showing the keys recovered from a game that rotates its AES-GCM key every six messages, and its decrypted messages](docs/media/decrypt.png)
+
 ## Binary info
 
 Headers for PE, ELF and Mach-O, sections, imports, exports, relocations, TLS, resources with icons, version info and manifests, certificates, the Rich header, debug directories, an entropy graph, packer and compiler detection, and a rule matcher in the style of YARA.

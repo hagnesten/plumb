@@ -3103,6 +3103,42 @@
     <Filter Include="src\ui\tools\protocol\actions">
       <UniqueIdentifier>{64D6D437-30C8-4988-9EB3-C5950E59E58A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\wire\crypt">
+      <UniqueIdentifier>{33E7C5E7-0502-4DA7-A2ED-57827C3566A0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\crypt\aes">
+      <UniqueIdentifier>{854FB1D4-4C16-4C6B-AC49-D503D5574F34}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\crypt\chacha">
+      <UniqueIdentifier>{ECFF2A55-9003-404C-8853-205C9D8E267D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\crypt\stream">
+      <UniqueIdentifier>{CEFF022C-3F0F-4521-AB56-B4BFD9E7EA34}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\crypt\recover">
+      <UniqueIdentifier>{8BEE609E-13CC-46D8-B677-3F98D3F28C12}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\crypt\automatic">
+      <UniqueIdentifier>{EE63C411-B0DF-4FA0-827B-27D7EC697F04}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\crypt_test">
+      <UniqueIdentifier>{505DDC28-8CA2-4B22-8B40-5AF5DC3E399A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\target\images">
+      <UniqueIdentifier>{91F16E71-9F88-45A2-9AA0-F1E750AC2AF2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\wire\crypt\routines">
+      <UniqueIdentifier>{143D10CB-E8E8-4136-955D-2A5D82E1E13C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\decrypt">
+      <UniqueIdentifier>{18833D21-6B31-4BB0-97A5-5B384C210E5B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\decrypt">
+      <UniqueIdentifier>{7541721A-A452-42E2-B1F1-BDF7582B022C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\decrypt\actions">
+      <UniqueIdentifier>{5344F6BD-5A0B-451B-8D11-78F5F85BB03D}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\analysis\arm32\arm32.cpp">
@@ -5675,6 +5711,36 @@
     </ClCompile>
     <ClCompile Include="src\ui\tools\protocol\actions\actions.cpp">
       <Filter>src\ui\tools\protocol\actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\crypt\aes\aes.cpp">
+      <Filter>src\wire\crypt\aes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\crypt\chacha\chacha.cpp">
+      <Filter>src\wire\crypt\chacha</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\crypt\stream\stream.cpp">
+      <Filter>src\wire\crypt\stream</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\crypt\recover\recover.cpp">
+      <Filter>src\wire\crypt\recover</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\crypt\automatic\automatic.cpp">
+      <Filter>src\wire\crypt\automatic</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\crypt_test\crypt_test.cpp">
+      <Filter>src\host\crypt_test</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\target\images\images.cpp">
+      <Filter>src\debugger\target\images</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wire\crypt\routines\routines.cpp">
+      <Filter>src\wire\crypt\routines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\decrypt\decrypt.cpp">
+      <Filter>src\ui\views\decrypt</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\decrypt\actions\actions.cpp">
+      <Filter>src\ui\tools\decrypt\actions</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8341,6 +8407,36 @@
     </ClInclude>
     <ClInclude Include="src\ui\tools\protocol\actions\actions.h">
       <Filter>src\ui\tools\protocol\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\crypt\aes\aes.h">
+      <Filter>src\wire\crypt\aes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\crypt\chacha\chacha.h">
+      <Filter>src\wire\crypt\chacha</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\crypt\stream\stream.h">
+      <Filter>src\wire\crypt\stream</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\crypt\recover\recover.h">
+      <Filter>src\wire\crypt\recover</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\crypt\automatic\automatic.h">
+      <Filter>src\wire\crypt\automatic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\crypt_test\crypt_test.h">
+      <Filter>src\host\crypt_test</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\target\images\images.h">
+      <Filter>src\debugger\target\images</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wire\crypt\routines\routines.h">
+      <Filter>src\wire\crypt\routines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\decrypt\decrypt.h">
+      <Filter>src\ui\views\decrypt</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\decrypt\actions\actions.h">
+      <Filter>src\ui\tools\decrypt\actions</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -28,6 +28,8 @@
 #include "debugger/patches/runtime/runtime.h"
 #include "wire/protocol/protocol.h"
 #include "wire/replay/replay.h"
+#include "wire/crypt/automatic/automatic.h"
+#include "wire/crypt/routines/routines.h"
 #include "debugger/taps/arguments/arguments.h"
 #include "gauge/scan/scan.h"
 #include "gauge/pointers/pointers.h"
@@ -1014,6 +1016,7 @@ namespace ui {
 	void trace_capture ( uint64_t rva, const wchar_t* name );
 	void call_capture ( uint64_t rva, uint64_t pointer, const wchar_t* rest );
 	void protocol_capture ( const wchar_t* path, const wchar_t* target );
+	void decrypt_capture ( const wchar_t* path, const wchar_t* keys );
 
 		void close_compare ( );
 
@@ -1649,6 +1652,19 @@ namespace ui {
 	base::list < debugger::trace_function > trace_items;
 	base::list < debugger::trace_event > trace_log;
 	base::list < int64_t > trace_counts;
+	wire::decryptor decrypt_state [ 2 ];
+	base::list < wire::message_ref > decrypt_frames [ 2 ];
+	base::list < base::list < uint8_t > > decrypt_plain [ 2 ];
+	base::list < int32_t > decrypt_covered [ 2 ];
+	base::list < uint64_t > decrypt_routine_at;
+	base::list < base::text > decrypt_routine_note;
+	bool decrypt_auto = false;
+	int32_t decrypt_phase = 0;
+	int32_t decrypt_side = 0;
+	int32_t decrypt_pick = -1;
+	double decrypt_polled = 0.0;
+	scroller decrypt_scroll;
+	scroller decrypt_routine_scroll;
 	wire::protocol_report protocol_found;
 	base::list < wire::message_ref > protocol_messages;
 	bool protocol_ready = false;
@@ -2068,6 +2084,13 @@ namespace ui {
 	void draw_call ( math::rect area );
 	void draw_patches ( math::rect area );
 	void draw_protocol ( math::rect area );
+	void draw_decrypt ( math::rect area );
+	void decrypt_refresh ( );
+	void decrypt_recover ( );
+	void decrypt_begin ( );
+	void decrypt_tick ( );
+	void decrypt_routines ( );
+	void decrypt_jump ( );
 	void protocol_tick ( );
 	void protocol_analyze ( bool outgoing );
 	void protocol_send ( int32_t mode );

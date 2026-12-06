@@ -1044,6 +1044,7 @@ void ui::app::frame ( double seconds ) {
 	call_tick ( );
 	patch_tick ( );
 	protocol_tick ( );
+	decrypt_tick ( );
 
 	select_state ( current_document ( ) );
 	handle_keys ( );

@@ -919,6 +919,16 @@
     <ClCompile Include="src\wire\replay\replay.cpp" />
     <ClCompile Include="src\ui\views\protocol\protocol.cpp" />
     <ClCompile Include="src\ui\tools\protocol\actions\actions.cpp" />
+    <ClCompile Include="src\wire\crypt\aes\aes.cpp" />
+    <ClCompile Include="src\wire\crypt\chacha\chacha.cpp" />
+    <ClCompile Include="src\wire\crypt\stream\stream.cpp" />
+    <ClCompile Include="src\wire\crypt\recover\recover.cpp" />
+    <ClCompile Include="src\wire\crypt\automatic\automatic.cpp" />
+    <ClCompile Include="src\host\crypt_test\crypt_test.cpp" />
+    <ClCompile Include="src\debugger\target\images\images.cpp" />
+    <ClCompile Include="src\wire\crypt\routines\routines.cpp" />
+    <ClCompile Include="src\ui\views\decrypt\decrypt.cpp" />
+    <ClCompile Include="src\ui\tools\decrypt\actions\actions.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\ui\views\tabs\tabs.h" />
@@ -1809,6 +1819,16 @@
     <ClInclude Include="src\wire\replay\replay.h" />
     <ClInclude Include="src\ui\views\protocol\protocol.h" />
     <ClInclude Include="src\ui\tools\protocol\actions\actions.h" />
+    <ClInclude Include="src\wire\crypt\aes\aes.h" />
+    <ClInclude Include="src\wire\crypt\chacha\chacha.h" />
+    <ClInclude Include="src\wire\crypt\stream\stream.h" />
+    <ClInclude Include="src\wire\crypt\recover\recover.h" />
+    <ClInclude Include="src\wire\crypt\automatic\automatic.h" />
+    <ClInclude Include="src\host\crypt_test\crypt_test.h" />
+    <ClInclude Include="src\debugger\target\images\images.h" />
+    <ClInclude Include="src\wire\crypt\routines\routines.h" />
+    <ClInclude Include="src\ui\views\decrypt\decrypt.h" />
+    <ClInclude Include="src\ui\tools\decrypt\actions\actions.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\plumb.manifest" />
