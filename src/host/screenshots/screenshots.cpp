@@ -207,6 +207,28 @@ bool host::capture_mode ( ) {
 			step ( 3 );
 
 		}
+		else if ( base::same_text ( command, L"callptr" ) ) {
+
+			uint64_t global = static_cast < uint64_t > ( reader.number ( ) );
+			uint64_t rva = static_cast < uint64_t > ( reader.number ( ) );
+			wchar_t rest [ 100 ];
+			uint64_t pointer = 0;
+
+			reader.word ( rest, 100 );
+
+			for ( int32_t i = 0; rest [ i ]; i++ ) {
+
+				if ( rest [ i ] == L'|' )
+					rest [ i ] = L' ';
+
+			}
+
+			if ( app->debug_state.image_base && debugger::read_memory ( app->debug_state.image_base + global, &pointer, 8 ) )
+				app->call_capture ( rva, pointer, rest );
+
+			step ( 3 );
+
+		}
 		else if ( base::same_text ( command, L"snapptr" ) ) {
 
 			uint64_t global = static_cast < uint64_t > ( reader.number ( ) );

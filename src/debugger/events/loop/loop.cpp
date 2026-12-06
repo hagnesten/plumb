@@ -6,6 +6,7 @@
 #include "debugger/events/lifetime/lifetime.h"
 #include "debugger/events/publish/publish.h"
 #include "debugger/wire/hooks/hooks.h"
+#include "debugger/taps/invoke/invoke.h"
 #include <windows.h>
 
 unsigned long __stdcall debugger::run ( void* ) {
@@ -135,6 +136,9 @@ void debugger::report_exit ( unsigned long exit_code ) {
 
 	wchar_t note [ 80 ] = { };
 	int32_t at = 0;
+
+	if ( call_running ( ) )
+		finish_call ( false, 1, 0, 0, L"The program ended during the call" );
 
 	append_text ( note, at, L"Process exited with code " );
 	append_number ( note, at, exit_code, false );

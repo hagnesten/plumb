@@ -904,6 +904,11 @@
     <ClCompile Include="src\debugger\taps\formats\formats.cpp" />
     <ClCompile Include="src\ui\tools\trace\actions\actions.cpp" />
     <ClCompile Include="src\ui\views\trace\trace.cpp" />
+    <ClCompile Include="src\debugger\taps\invoke\invoke.cpp" />
+    <ClCompile Include="src\host\invoke_test\invoke_test.cpp" />
+    <ClCompile Include="src\debugger\taps\arguments\arguments.cpp" />
+    <ClCompile Include="src\ui\views\call\call.cpp" />
+    <ClCompile Include="src\ui\tools\call\actions\actions.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\ui\views\tabs\tabs.h" />
@@ -1779,6 +1784,11 @@
     <ClInclude Include="src\debugger\taps\formats\formats.h" />
     <ClInclude Include="src\ui\tools\trace\actions\actions.h" />
     <ClInclude Include="src\ui\views\trace\trace.h" />
+    <ClInclude Include="src\debugger\taps\invoke\invoke.h" />
+    <ClInclude Include="src\host\invoke_test\invoke_test.h" />
+    <ClInclude Include="src\debugger\taps\arguments\arguments.h" />
+    <ClInclude Include="src\ui\views\call\call.h" />
+    <ClInclude Include="src\ui\tools\call\actions\actions.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\plumb.manifest" />

@@ -6,6 +6,7 @@
 #include "debugger/events/faults/faults.h"
 #include "debugger/taps/finder/finder.h"
 #include "debugger/taps/formats/formats.h"
+#include "debugger/taps/arguments/arguments.h"
 #include "x86/decoder/decoder.h"
 #include "base/strings/strings.h"
 
@@ -259,6 +260,54 @@ void debugger::test_taps ( gauge::test_tally& tally ) {
 	ok = trace_from_prototype ( L"void tick ( int a, int b, int c, int d, int e )", name, arguments, result );
 
 	confirm ( tally, ok && base::same_text ( arguments.get ( ), L"a={rcx:d}, b={rdx:d}, c={r8:d}, d={r9:d}" ) && result.empty ( ), L"trace stops at four register arguments and skips void results" );
+
+	call_line line;
+	base::text why;
+
+	ok = split_call_line ( L"game_hit 0x1F40 5 \"two words\" L\"wide\" thread 77", line, why );
+
+	confirm ( tally, ok && line.thread == 0 && line.arguments.count ( ) == 6, L"thread after arguments is read as an argument" );
+
+	ok = split_call_line ( L"game_hit thread 77 0x1F40 5 \"two words\" L\"wide\"", line, why );
+
+	confirm ( tally, ok && line.thread == 77 && line.arguments.count ( ) == 4 && base::same_text ( line.function.get ( ), L"game_hit" ) && base::same_text ( line.arguments [ 2 ].get ( ), L"\"two words\"" ) && base::same_text ( line.arguments [ 3 ].get ( ), L"L\"wide\"" ), L"call line splits thread, numbers and quoted strings" );
+
+	confirm ( tally, !split_call_line ( L"f \"open", line, why ), L"call line rejects an unterminated string" );
+
+	call_argument made;
+
+	ok = build_argument ( L"0x1F40", L"struct entity*", made, why );
+
+	confirm ( tally, ok && made.kind == argument_kind::INTEGER && made.bits == 0x1F40, L"pointer argument from hex" );
+
+	ok = build_argument ( L"-3", L"int", made, why );
+
+	confirm ( tally, ok && static_cast < int32_t > ( made.bits ) == -3, L"negative integer argument" );
+
+	ok = build_argument ( L"1.5", L"float scale", made, why );
+
+	confirm ( tally, ok && made.kind == argument_kind::SINGLE && made.bits == 0x3FC00000, L"float argument keeps its single precision bits" );
+
+	ok = build_argument ( L"2.5", L"double", made, why );
+
+	confirm ( tally, ok && made.kind == argument_kind::DOUBLE && made.bits == 0x4004000000000000ull, L"double argument keeps its bits" );
+
+	ok = build_argument ( L"\"name\"", L"const wchar_t*", made, why );
+
+	confirm ( tally, ok && made.kind == argument_kind::WIDE && base::same_text ( made.text.get ( ), L"name" ), L"string for a wide pointer parameter is wide" );
+
+	ok = build_argument ( L"\"name\"", L"const char*", made, why );
+
+	confirm ( tally, ok && made.kind == argument_kind::ANSI, L"string for a char pointer parameter is narrow" );
+	confirm ( tally, !build_argument ( L"nonsense", L"int", made, why ), L"a word that is not a number is refused" );
+
+	prototype_parts parts;
+
+	ok = split_prototype ( L"float __fastcall scale ( struct entity* target, int count, float factor )", parts );
+
+	bool single = false;
+
+	confirm ( tally, ok && parts.count == 3 && base::same_text ( parts.names [ 0 ].get ( ), L"target" ) && base::same_text ( parts.names [ 2 ].get ( ), L"factor" ) && real_result_type ( parts.result.get ( ), single ) && single, L"prototype splits into typed parameters and a float result" );
 
 }
 

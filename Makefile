@@ -281,6 +281,8 @@ SOURCES = \
 	src/debugger/taps/finder/finder.cpp \
 	src/debugger/taps/writers/writers.cpp \
 	src/debugger/taps/calls/calls.cpp \
+	src/debugger/taps/invoke/invoke.cpp \
+	src/debugger/taps/arguments/arguments.cpp \
 	src/debugger/taps/formats/formats.cpp \
 	src/debugger/wire/queue/queue.cpp \
 	src/debugger/wire/stub/stub.cpp \
@@ -739,7 +741,9 @@ SOURCES = \
 	src/ui/views/snapshots/snapshots.cpp \
 	src/ui/views/tap/tap.cpp \
 	src/ui/views/trace/trace.cpp \
+	src/ui/views/call/call.cpp \
 	src/ui/tools/trace/actions/actions.cpp \
+	src/ui/tools/call/actions/actions.cpp \
 	src/ui/listing/arm64/arm64.cpp \
 	src/ui/listing/listing/listing.cpp \
 	src/ui/listing/machine/machine.cpp \

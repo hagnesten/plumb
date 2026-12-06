@@ -3046,6 +3046,24 @@
     <Filter Include="src\ui\views\trace">
       <UniqueIdentifier>{3E2B4A31-7D98-4EAB-ACB7-44A288A7F23C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\debugger\taps\invoke">
+      <UniqueIdentifier>{79B32DA2-0CFA-4580-83EF-9A43F44A3A1A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\invoke_test">
+      <UniqueIdentifier>{2F198A89-E5F4-4051-8F32-7C6A99A0039E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\taps\arguments">
+      <UniqueIdentifier>{A56B1E61-D208-48BD-8A00-9BEC00985C29}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\call">
+      <UniqueIdentifier>{448637CC-7F7D-42BA-8130-F1A345606D27}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\call">
+      <UniqueIdentifier>{75696E9B-0AAF-47F0-BD58-BBA55A391BC0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\call\actions">
+      <UniqueIdentifier>{E9754085-0C7A-4EA8-AFC3-F8B531B84F41}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\analysis\arm32\arm32.cpp">
@@ -5573,6 +5591,21 @@
     </ClCompile>
     <ClCompile Include="src\ui\views\trace\trace.cpp">
       <Filter>src\ui\views\trace</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\taps\invoke\invoke.cpp">
+      <Filter>src\debugger\taps\invoke</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\invoke_test\invoke_test.cpp">
+      <Filter>src\host\invoke_test</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\taps\arguments\arguments.cpp">
+      <Filter>src\debugger\taps\arguments</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\call\call.cpp">
+      <Filter>src\ui\views\call</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\call\actions\actions.cpp">
+      <Filter>src\ui\tools\call\actions</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8194,6 +8227,21 @@
     </ClInclude>
     <ClInclude Include="src\ui\views\trace\trace.h">
       <Filter>src\ui\views\trace</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\taps\invoke\invoke.h">
+      <Filter>src\debugger\taps\invoke</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\invoke_test\invoke_test.h">
+      <Filter>src\host\invoke_test</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\taps\arguments\arguments.h">
+      <Filter>src\debugger\taps\arguments</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\call\call.h">
+      <Filter>src\ui\views\call</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\call\actions\actions.h">
+      <Filter>src\ui\tools\call\actions</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

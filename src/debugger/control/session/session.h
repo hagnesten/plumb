@@ -27,6 +27,7 @@ namespace debugger {
 		RUN_TO,
 		DETACH,
 		TRACE,
+		CALL,
 
 	};
 

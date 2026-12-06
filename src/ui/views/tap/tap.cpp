@@ -1,6 +1,7 @@
 #include "ui/views/tap/tap.h"
 #include "ui/views/wire/wire.h"
 #include "ui/views/trace/trace.h"
+#include "ui/views/call/call.h"
 #include "ui/style/icons/icons.h"
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
@@ -29,6 +30,13 @@ void ui::app::draw_tap ( math::rect area ) {
 		if ( snap_changes.count ( ) )
 			summary.add ( L", " ).number ( snap_changes.count ( ) ).add ( snap_changes.count ( ) == 1 ? L" field changed" : L" fields changed" );
 
+	} else if ( tap_mode == 3 ) {
+
+		summary.number ( call_lines.count ( ) ).add ( call_lines.count ( ) == 1 ? L" call made" : L" calls made" );
+
+		if ( call_waiting )
+			summary.add ( L", waiting for the return" );
+
 	} else if ( tap_mode == 2 ) {
 
 		summary.number ( trace_items.count ( ) ).add ( trace_items.count ( ) == 1 ? L" function traced, " : L" functions traced, " ).grouped ( static_cast < uint64_t > ( trace_log.count ( ) ) ).add ( L" calls logged" );
@@ -52,12 +60,12 @@ void ui::app::draw_tap ( math::rect area ) {
 
 	math::rect modes ( area.x, header.bottom ( ), area.w, metric::header );
 	float mx = area.x + 10.0f;
-	const wchar_t* mode_labels [ 3 ] = { L"Writers", L"Snapshots", L"Trace" };
+	const wchar_t* mode_labels [ 4 ] = { L"Writers", L"Snapshots", L"Trace", L"Call" };
 
 	c.fill ( modes, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( modes.x, modes.bottom ( ) - 1.0f, modes.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 
-	for ( int32_t i = 0; i < 3; i++ ) {
+	for ( int32_t i = 0; i < 4; i++ ) {
 
 		float mw = c.measure ( mode_labels [ i ], render::font::SMALL ) + 16.0f;
 
@@ -74,6 +82,8 @@ void ui::app::draw_tap ( math::rect area ) {
 		draw_snapshots ( body );
 	else if ( tap_mode == 2 )
 		draw_trace ( body );
+	else if ( tap_mode == 3 )
+		draw_call ( body );
 	else
 		draw_tap_writers ( body );
 

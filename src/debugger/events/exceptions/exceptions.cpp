@@ -6,6 +6,7 @@
 #include "debugger/traps/specs/specs.h"
 #include "debugger/taps/writers/writers.h"
 #include "debugger/taps/calls/calls.h"
+#include "debugger/taps/invoke/invoke.h"
 #include "debugger/events/faults/faults.h"
 #include "debugger/events/trace/trace.h"
 #include "debugger/wire/hooks/hooks.h"
@@ -19,6 +20,37 @@ void debugger::exception_raised ( const DEBUG_EVENT& event, event_outcome& outco
 	HANDLE thread = thread_handle ( event.dwThreadId );
 	wchar_t note [ 200 ] = { };
 	bool pause = false;
+
+	bool trap_code = code == EXCEPTION_BREAKPOINT || code == 0x4000001F || code == EXCEPTION_SINGLE_STEP || code == 0x4000001E;
+
+	bool in_call = !trap_code && event.dwThreadId == call_thread && call_running ( );
+
+	if ( in_call && event.u.Exception.dwFirstChance != 0 ) {
+
+		outcome.reply = DBG_EXCEPTION_NOT_HANDLED;
+
+		return;
+
+	}
+
+	if ( in_call ) {
+
+		int32_t write_at = 0;
+		uint64_t address = code == EXCEPTION_ACCESS_VIOLATION && record.NumberParameters > 1 ? static_cast < uint64_t > ( record.ExceptionInformation [ 1 ] ) : 0;
+
+		append_text ( note, write_at, L"The called function crashed with exception " );
+		append_number ( note, write_at, code, true );
+		append_text ( note, write_at, L" at " );
+		append_number ( note, write_at, at, true );
+		drop_call_return ( );
+		finish_call ( false, code, at, address, note );
+		log_text ( note );
+		outcome.reply = DBG_CONTINUE;
+		outcome.detach = wait_for_order ( thread, event.dwThreadId, note );
+
+		return;
+
+	}
 
 	if ( ( code == EXCEPTION_BREAKPOINT || code == 0x4000001F ) && wire_hit ( at, thread, event.dwThreadId ) )
 		pause = false;
@@ -169,6 +201,15 @@ bool debugger::temporary_reached ( int32_t hit, uint64_t at, purpose use, HANDLE
 
 	if ( user_here )
 		reinsert = at;
+
+	if ( use == purpose::CALL_RETURN && call_running ( ) ) {
+
+		finish_call ( true, 0, 0, 0, L"The call returned" );
+		lstrcpyW ( note, L"The call returned" );
+
+		return true;
+
+	}
 
 	if ( use == purpose::TRACE_RETURN ) {
 

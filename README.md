@@ -289,6 +289,14 @@ The Trace tab logs every call to chosen functions without writing code. Put the 
 
 ![Trace logging calls to a damage function and a gold function](docs/media/trace.png)
 
+The Call tab runs a function inside the paused program and shows what it returned. Put the cursor in a function, choose Use the cursor function, type the arguments and press Call, or use `call <function> [thread <id>] <arguments>` in the command bar (`.` means the cursor function).
+
+- Arguments are typed from the function's prototype when there is one: hex and decimal numbers for integers and pointers (`this` is simply the first argument), decimal numbers for `float` and `double` parameters, and `"text"` or `L"text"` for strings, which are placed in the program's memory for the call and freed afterwards. Without a prototype everything is passed as a plain number.
+- The call runs on the thread that is stopped, or on the thread named after `thread`. Every other thread stays frozen until the function returns, then the original registers are put back, so the program carries on exactly where it was.
+- The return value is shown in hex and decimal, or as a number for `float` and `double` results. If the function raises an unhandled exception the call is reported as crashed with the exception and address, the registers are restored and the program is left running; Cancel gives up on a call that does not return.
+
+![Call running a gold function twice and showing what it returned](docs/media/call.png)
+
 ## Wire
 
 Wire (Ctrl+0, Debug menu) records the network traffic of the program under the debugger. Press Capture, then start or attach.

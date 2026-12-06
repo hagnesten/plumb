@@ -24,6 +24,8 @@
 #include "debugger/traps/hardware/hardware.h"
 #include "debugger/taps/writers/writers.h"
 #include "debugger/taps/calls/calls.h"
+#include "debugger/taps/invoke/invoke.h"
+#include "debugger/taps/arguments/arguments.h"
 #include "gauge/scan/scan.h"
 #include "gauge/pointers/pointers.h"
 #include "gauge/watch/watch.h"
@@ -1007,6 +1009,7 @@ namespace ui {
 
 	void snap_capture ( uint64_t address, int32_t length );
 	void trace_capture ( uint64_t rva, const wchar_t* name );
+	void call_capture ( uint64_t rva, uint64_t pointer, const wchar_t* rest );
 
 		void close_compare ( );
 
@@ -1642,6 +1645,17 @@ namespace ui {
 	base::list < debugger::trace_function > trace_items;
 	base::list < debugger::trace_event > trace_log;
 	base::list < int64_t > trace_counts;
+	field call_input;
+	uint64_t call_target = 0;
+	base::text call_name;
+	base::text call_signature;
+	debugger::prototype_parts call_parts;
+	bool call_typed = false;
+	bool call_waiting = false;
+	debugger::call_request call_sent;
+	base::list < base::text > call_lines;
+	base::list < int32_t > call_marks;
+	scroller call_scroll;
 	uint64_t trace_after = 0;
 	int32_t trace_pick = -1;
 	double trace_polled = 0.0;
@@ -2029,6 +2043,15 @@ namespace ui {
 
 	void draw_tap_writers ( math::rect area );
 	void draw_trace ( math::rect area );
+	void draw_call ( math::rect area );
+	void call_tick ( );
+	void call_select ( uint64_t file_address );
+	void call_use_cursor ( );
+	void call_run ( );
+	void call_command ( const wchar_t* rest );
+	bool call_issue ( const debugger::call_line& line );
+	void call_abort ( );
+	void call_clear ( );
 	void trace_tick ( );
 	bool trace_add ( uint64_t start );
 	void trace_add_cursor ( );
