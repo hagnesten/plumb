@@ -60,6 +60,20 @@ int32_t decompiler::call_arguments ( builder& b, const x86::instruction& ins ) {
 
 }
 
+bool decompiler::transparent_call ( builder& b, const x86::instruction& ins ) {
+
+	if ( ins.name != mnemonic::call || !ins.direct ( ) || !b.names )
+		return false;
+
+	wchar_t name [ 200 ];
+
+	if ( !b.names->name ( ins.target ( ), true, name, 200 ) )
+		return false;
+
+	return base::same_text ( name, L"__fentry__" ) || base::same_text ( name, L"mcount" ) || base::same_text ( name, L"_mcount" ) || base::same_text ( name, L"__mcount" );
+
+}
+
 int32_t decompiler::builder::result_family ( ) const {
 
 	int32_t family = user_located ? prototype.result_place.family : 0;
@@ -538,7 +552,9 @@ bool decompiler::builder::lift ( ) {
 			if ( !db->decode ( at, ins ) )
 				break;
 
-			list.push ( ins );
+			if ( !transparent_call ( *this, ins ) )
+				list.push ( ins );
+
 			at = ins.next ( );
 
 		}

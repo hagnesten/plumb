@@ -19,6 +19,8 @@ namespace decompiler {
 
 	bool cookie_check ( const base::list < x86::instruction >& list, int32_t index );
 
+	bool transparent_call ( builder& b, const x86::instruction& ins );
+
 	void annotate ( builder& b, const base::list < x86::instruction >& list, base::list < uint32_t >& uses, base::list < uint32_t >& defs );
 
 	bool memory_value ( const builder& b, int32_t e, int32_t depth );
