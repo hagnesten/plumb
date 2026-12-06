@@ -73,6 +73,7 @@ bool debugger::idle_order ( ) {
 	}
 
 	sync_points ( );
+	sync_hardware ( );
 	sync_wire ( );
 
 	return true;
