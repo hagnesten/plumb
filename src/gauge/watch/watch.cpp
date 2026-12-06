@@ -219,6 +219,9 @@ void gauge::watch_line ( const watch_entry& entry, base::writer& out ) {
 	} else
 		out.add ( L"-" );
 
+	if ( entry.pointer && !entry.anchors.empty ( ) )
+		out.add ( L" @anchors=" ).add ( entry.anchors.get ( ) );
+
 	if ( !entry.description.empty ( ) )
 		out.add ( L" " ).add ( entry.description.get ( ) );
 
@@ -362,6 +365,27 @@ bool gauge::watch_parse ( uint64_t address, const wchar_t* rest, watch_entry& en
 
 		if ( !entry.path.depth )
 			return false;
+
+	}
+
+	if ( at [ 0 ] == L'@' && at [ 1 ] == L'a' && at [ 2 ] == L'n' && at [ 3 ] == L'c' && at [ 4 ] == L'h' && at [ 5 ] == L'o' && at [ 6 ] == L'r' && at [ 7 ] == L's' && at [ 8 ] == L'=' ) {
+
+		const wchar_t* start = at + 9;
+
+		at = start;
+
+		while ( *at && *at != L' ' )
+			at++;
+
+		base::writer data;
+
+		for ( const wchar_t* c = start; c < at; c++ )
+			data.add ( *c );
+
+		entry.anchors.set ( data.text ( ) );
+
+		if ( *at == L' ' )
+			at++;
 
 	}
 

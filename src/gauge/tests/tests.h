@@ -64,6 +64,10 @@ namespace gauge {
 
 	void test_objects ( test_tally& tally );
 
+	void test_anchors ( test_tally& tally );
+
+	void gauge_entry_anchor_line ( test_tally& tally, const wchar_t* anchors );
+
 	int32_t self_test ( wchar_t* report, int32_t room );
 
 }

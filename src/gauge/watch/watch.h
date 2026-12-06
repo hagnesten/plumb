@@ -19,6 +19,7 @@ namespace gauge {
 		uint64_t address = 0;
 		bool pointer = false;
 		pointer_path path;
+		base::text anchors;
 		value_type type = value_type::DWORD;
 		int32_t length = 0;
 		bool hex = false;

@@ -6,6 +6,7 @@
 #include "gauge/pointers/pointers.h"
 #include "gauge/watch/watch.h"
 #include "gauge/objects/objects.h"
+#include "gauge/anchors/anchors.h"
 #include "base/strings/strings.h"
 
 gauge::fake_area& gauge::fake_add ( fake_memory& memory, uint64_t base, uint64_t size, bool writable, bool image ) {
@@ -723,10 +724,81 @@ void gauge::test_objects ( test_tally& tally ) {
 
 }
 
+void gauge::test_anchors ( test_tally& tally ) {
+
+	anchor_set set;
+
+	set.count = 2;
+	set.items [ 0 ].length = 9;
+	set.items [ 1 ].length = 6;
+
+	for ( int32_t a = 0; a < 2; a++ ) {
+
+		for ( int32_t i = 0; i < set.items [ a ].length; i++ ) {
+
+			set.items [ a ].bytes [ i ] = static_cast < uint8_t > ( 0x40 + a * 16 + i );
+			set.items [ a ].fixed [ i ] = i == 3 || i == 4 ? 0 : 1;
+
+		}
+
+	}
+
+	set.items [ 0 ].slot_count = 2;
+	set.items [ 0 ].slots [ 0 ] = anchor_slot { slot_kind::RIP, 3, 4, 7, 0, -1 };
+	set.items [ 0 ].slots [ 1 ] = anchor_slot { slot_kind::DISPLACEMENT, 8, 1, 9, 0, 0 };
+	set.items [ 1 ].slot_count = 1;
+	set.items [ 1 ].slots [ 0 ] = anchor_slot { slot_kind::DISPLACEMENT, 4, 4, 6, 0, 1 };
+
+	base::writer text;
+	anchor_set back;
+
+	format_anchors ( set, text );
+
+	bool parsed = parse_anchors ( text.text ( ), back );
+	base::writer again;
+
+	format_anchors ( back, again );
+	check ( tally, parsed && back.count == 2 && base::same_text ( text.text ( ), again.text ( ) ), L"anchors survive their saved text" );
+	check ( tally, back.items [ 0 ].slots [ 0 ].role == -1 && back.items [ 0 ].slots [ 1 ].role == 0 && back.items [ 1 ].slots [ 0 ].role == 1 && back.items [ 0 ].slots [ 0 ].type == slot_kind::RIP, L"anchor slots keep their role and kind" );
+	check ( tally, back.items [ 0 ].fixed [ 3 ] == 0 && back.items [ 0 ].fixed [ 0 ] == 1 && back.items [ 1 ].bytes [ 5 ] == 0x55, L"anchor bytes and wildcards are kept" );
+
+	anchor_set bad;
+
+	check ( tally, !parse_anchors ( L"9,ZZ", bad ) && !parse_anchors ( L"", bad ), L"bad anchor text is refused" );
+
+	analysis::pattern find;
+
+	anchor_pattern ( set.items [ 0 ], find );
+	check ( tally, find.bytes.count ( ) == 9 && find.mask.count ( ) == 9, L"anchor makes a pattern" );
+
+	gauge_entry_anchor_line ( tally, text.text ( ) );
+
+}
+
+void gauge::gauge_entry_anchor_line ( test_tally& tally, const wchar_t* anchors ) {
+
+	watch_entry entry;
+
+	watch_parse ( 0, L"dword 4 1 - game.exe 7DD10,8 @anchors=9,404142434445464748,111001111 health points", entry );
+	check ( tally, entry.pointer && entry.path.offset == 0x7DD10 && entry.path.offsets [ 0 ] == 8 && !entry.anchors.empty ( ) && base::same_text ( entry.description.get ( ), L"health points" ), L"a watch line with anchors keeps its description" );
+
+	base::writer line;
+
+	watch_line ( entry, line );
+	check ( tally, base::compare_folded ( line.text ( ), L"dword 4 1 - game.exe 7DD10,8 @anchors=9,404142434445464748,111001111 health points" ) == 0, L"a watch line with anchors is written back the same" );
+
+	watch_entry plain;
+
+	watch_parse ( 0, L"dword 4 1 - game.exe 7DD10,8 health points", plain );
+	check ( tally, plain.anchors.empty ( ) && base::same_text ( plain.description.get ( ), L"health points" ), L"an old watch line still reads" );
+
+}
+
 int32_t gauge::self_test ( wchar_t* report, int32_t room ) {
 
 	test_tally tally;
 
+	test_anchors ( tally );
 	test_objects ( tally );
 
 	test_values ( tally );
