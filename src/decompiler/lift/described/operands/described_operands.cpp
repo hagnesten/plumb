@@ -758,7 +758,70 @@ bool decompiler::described_parse ( const dcpu& cpu, const ::isa::instruction& in
 
 	}
 
+	if ( cpu.operand_rules ) {
+
+		char key [ ::isa::name_room + 16 ];
+		int32_t n = 0;
+
+		while ( ins.name [ n ] && n < ::isa::name_room - 1 ) {
+
+			key [ n ] = ins.name [ n ];
+			n++;
+
+		}
+
+		key [ n++ ] = ' ';
+
+		for ( int32_t i = start; i < total && text [ i ] != ',' && text [ i ] != ' ' && n < ::isa::name_room + 15; i++ )
+			key [ n++ ] = text [ i ];
+
+		key [ n ] = 0;
+
+		const drule* special = described_rule ( cpu, key );
+
+		if ( special )
+			out.rule = special;
+
+	}
+
 	const drule* rule = out.rule;
+
+	if ( cpu.file_registers && rule && rule->form != dform::TARGET && rule->form != dform::NONE && out.count >= 1 && out.ops [ 0 ].kind == dkind::IMM && ( !rule->implied || rule->implied [ 0 ] == '+' ) ) {
+
+		out.ops [ 0 ].kind = dkind::MEM;
+		out.ops [ 0 ].reg = -1;
+
+		bool to_file = out.count == 2 && out.ops [ 1 ].kind == dkind::REG && out.ops [ 1 ].reg != cpu.result;
+		bool to_w = out.count == 2 && out.ops [ 1 ].kind == dkind::REG && out.ops [ 1 ].reg == cpu.result;
+
+		if ( to_file || to_w ) {
+
+			doperand file = out.ops [ 0 ];
+			doperand w;
+
+			w.kind = dkind::REG;
+			w.reg = cpu.result;
+
+			if ( rule->form == dform::THREE && to_file )
+				out.ops [ 1 ] = w;
+			else if ( rule->form == dform::THREE ) {
+
+				out.ops [ 0 ] = w;
+				out.ops [ 1 ] = file;
+				out.ops [ 2 ] = w;
+				out.count = 3;
+
+			} else if ( rule->form == dform::TWO && to_w ) {
+
+				out.ops [ 0 ] = w;
+				out.ops [ 1 ] = file;
+
+			} else if ( to_file && ( rule->form == dform::UNARY || rule->form == dform::ZERO_BRANCH ) )
+				out.count = 1;
+
+		}
+
+	}
 
 	if ( rule && rule->implied && rule->implied [ 0 ] && out.count < described_operand_room ) {
 

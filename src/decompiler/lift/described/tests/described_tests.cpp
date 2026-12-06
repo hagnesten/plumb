@@ -323,7 +323,51 @@ const decompiler::arm32_case decompiler::tricore_sample_cases [ ] = {
 	{ 0x1028, L"*(_DWORD *)0xD0000010 = a1;" },
 };
 
+const uint8_t decompiler::i8051_sample_bytes [ ] = {
+	0xC3, 0xEF, 0x9D, 0x50, 0x02, 0xED, 0xFF, 0x22, 0xEF, 0xF8, 0xE4, 0xFE, 0xED, 0x60, 0x06, 0xE6,
+	0x2E, 0xFE, 0x08, 0xDD, 0xFA, 0xEE, 0xFF, 0x22, 0x8F, 0x30, 0x7D, 0x07, 0x12, 0x10, 0x00, 0xEF,
+	0x25, 0x30, 0xFF, 0x22, 0x90, 0x20, 0x00, 0xEF, 0xF0, 0xF5, 0x40, 0xB4, 0x05, 0x02, 0x05, 0x41,
+	0x22,
+};
+
+const uint64_t decompiler::i8051_sample_functions [ ] = { 0x1000, 0x1008, 0x1018, 0x1024 };
+
+const decompiler::arm32_case decompiler::i8051_sample_cases [ ] = {
+	{ 0x1000, L"if ( (unsigned __int8)a1 < (_BYTE)a2 )" },
+	{ 0x1000, L"a1 = (unsigned __int16)(_BYTE)a2;" },
+	{ 0x1008, L"while ( (_BYTE)a2 )" },
+	{ 0x1008, L"v3 = (unsigned __int16)(*(_BYTE *)v2 + v3);" },
+	{ 0x1008, L"a2 = (unsigned __int16)((_BYTE)a2 - 1);" },
+	{ 0x1018, L"*(_BYTE *)48 = a1;" },
+	{ 0x1018, L"sub_1000(a1, 7) + *(_BYTE *)48" },
+	{ 0x1024, L"*(_BYTE *)0x2000 = a1;" },
+	{ 0x1024, L"if ( (_BYTE)a1 == 5 )" },
+	{ 0x1024, L"++*(_BYTE *)65;" },
+};
+
+const uint8_t decompiler::pic_sample_bytes [ ] = {
+	0x0A, 0x3E, 0x08, 0x00, 0xA0, 0x00, 0xA0, 0x0A, 0x21, 0x08, 0x20, 0x07, 0x08, 0x00, 0xA2, 0x00,
+	0xA3, 0x01, 0x24, 0x08, 0xA3, 0x07, 0xA2, 0x0B, 0x09, 0x28, 0x23, 0x08, 0x08, 0x00, 0xA5, 0x19,
+	0x26, 0x14, 0xA6, 0x13, 0x08, 0x00,
+};
+
+const uint64_t decompiler::pic_sample_functions [ ] = { 0x1000, 0x1004, 0x100E, 0x101E };
+
+const decompiler::arm32_case decompiler::pic_sample_cases [ ] = {
+	{ 0x1000, L"return (unsigned __int16)((_BYTE)a1 + 10);" },
+	{ 0x1004, L"++*(_BYTE *)32;" },
+	{ 0x1004, L"*(_BYTE *)32 + *(_BYTE *)33" },
+	{ 0x100E, L"*(_BYTE *)35 += *(_BYTE *)36;" },
+	{ 0x100E, L"--*(_BYTE *)34;" },
+	{ 0x100E, L"if ( !*(_BYTE *)34 )" },
+	{ 0x101E, L"if ( (*(_BYTE *)37 & 8) != 0 )" },
+	{ 0x101E, L"*(_BYTE *)38 |= 1u;" },
+	{ 0x101E, L"*(_BYTE *)38 &= ~0x80u;" },
+};
+
 const decompiler::arm32_sample decompiler::described_samples [ ] = {
+	{ i8051_sample_bytes, static_cast < int32_t > ( sizeof ( i8051_sample_bytes ) ), L"8051 0x1000", i8051_sample_functions, static_cast < int32_t > ( sizeof ( i8051_sample_functions ) / sizeof ( i8051_sample_functions [ 0 ] ) ), i8051_sample_cases, static_cast < int32_t > ( sizeof ( i8051_sample_cases ) / sizeof ( i8051_sample_cases [ 0 ] ) ), L"8051" },
+	{ pic_sample_bytes, static_cast < int32_t > ( sizeof ( pic_sample_bytes ) ), L"pic16 0x1000", pic_sample_functions, static_cast < int32_t > ( sizeof ( pic_sample_functions ) / sizeof ( pic_sample_functions [ 0 ] ) ), pic_sample_cases, static_cast < int32_t > ( sizeof ( pic_sample_cases ) / sizeof ( pic_sample_cases [ 0 ] ) ), L"PIC16" },
 	{ tricore_sample_bytes, static_cast < int32_t > ( sizeof ( tricore_sample_bytes ) ), L"tricore 0x1000", tricore_sample_functions, static_cast < int32_t > ( sizeof ( tricore_sample_functions ) / sizeof ( tricore_sample_functions [ 0 ] ) ), tricore_sample_cases, static_cast < int32_t > ( sizeof ( tricore_sample_cases ) / sizeof ( tricore_sample_cases [ 0 ] ) ), L"TriCore" },
 	{ avr_sample_bytes, static_cast < int32_t > ( sizeof ( avr_sample_bytes ) ), L"avr 0x1000", avr_sample_functions, static_cast < int32_t > ( sizeof ( avr_sample_functions ) / sizeof ( avr_sample_functions [ 0 ] ) ), avr_sample_cases, static_cast < int32_t > ( sizeof ( avr_sample_cases ) / sizeof ( avr_sample_cases [ 0 ] ) ), L"AVR" },
 	{ m68k_sample_bytes, static_cast < int32_t > ( sizeof ( m68k_sample_bytes ) ), L"cf-isac 0x10000", m68k_sample_functions, static_cast < int32_t > ( sizeof ( m68k_sample_functions ) / sizeof ( m68k_sample_functions [ 0 ] ) ), m68k_sample_cases, static_cast < int32_t > ( sizeof ( m68k_sample_cases ) / sizeof ( m68k_sample_cases [ 0 ] ) ), L"ColdFire" },

@@ -149,6 +149,8 @@ namespace decompiler {
 		int8_t pointer_base = 0;
 		int8_t split = 0;
 		int8_t second_bank = 0;
+		bool file_registers = false;
+		bool operand_rules = false;
 
 	};
 
@@ -187,6 +189,18 @@ namespace decompiler {
 	extern const drule sparc_rules [ ];
 
 	extern const int32_t sparc_rule_count;
+
+	extern const char* const i8051_registers [ 13 ];
+
+	extern const drule i8051_rules [ ];
+
+	extern const int32_t i8051_rule_count;
+
+	extern const char* const pic_registers [ 3 ];
+
+	extern const drule pic_rules [ ];
+
+	extern const int32_t pic_rule_count;
 
 	extern const char* const tricore_registers [ 32 ];
 

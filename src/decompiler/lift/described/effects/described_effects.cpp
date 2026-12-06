@@ -266,7 +266,12 @@ void decompiler::described_effects ( const dcpu& cpu, const dins& ins, uint64_t&
 			break;
 
 		case dform::ZERO_BRANCH:
+
 			use = reg_of ( 0 );
+
+			if ( ( rule->kind == dop::ADD || rule->kind == dop::SUB ) && ins.count > 0 && ins.ops [ 0 ].kind == dkind::REG )
+				def = reg_of ( 0 );
+
 			break;
 
 		case dform::TARGET:

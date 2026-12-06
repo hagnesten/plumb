@@ -77,6 +77,18 @@ namespace decompiler {
 
 	extern const arm32_case m32r_sample_cases [ ];
 
+	extern const uint8_t i8051_sample_bytes [ ];
+
+	extern const uint64_t i8051_sample_functions [ ];
+
+	extern const arm32_case i8051_sample_cases [ ];
+
+	extern const uint8_t pic_sample_bytes [ ];
+
+	extern const uint64_t pic_sample_functions [ ];
+
+	extern const arm32_case pic_sample_cases [ ];
+
 	extern const uint8_t tricore_sample_bytes [ ];
 
 	extern const uint64_t tricore_sample_functions [ ];

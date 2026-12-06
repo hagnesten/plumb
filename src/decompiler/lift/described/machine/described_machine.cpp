@@ -196,6 +196,14 @@ bool decompiler::described_machine::memory_target ( const dins& ins ) {
 	copy->ops [ 0 ].reg = scratch;
 	copy->ops [ 0 ].post = false;
 
+	if ( rule->form == dform::THREE && copy->count == 2 ) {
+
+		copy->ops [ 2 ] = copy->ops [ 1 ];
+		copy->ops [ 1 ] = copy->ops [ 0 ];
+		copy->count = 3;
+
+	}
+
 	bool done = arithmetic ( *copy );
 
 	delete copy;
@@ -1574,8 +1582,33 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 
 		}
 
+		case dform::ZERO_BRANCH: {
+
+			if ( ( rule->kind != dop::ADD && rule->kind != dop::SUB ) || ins.count < 1 )
+				return;
+
+			drule counter = *rule;
+			dins step = ins;
+
+			counter.form = dform::UNARY;
+			step.rule = &counter;
+			step.count = 1;
+			flush ( wide_live );
+
+			if ( step.ops [ 0 ].kind == dkind::MEM ? memory_target ( step ) : arithmetic ( step ) ) {
+
+				if ( step.ops [ 0 ].kind == dkind::REG )
+					materialize ( step.ops [ 0 ].reg, ins.address );
+
+				return;
+
+			}
+
+			break;
+
+		}
+
 		case dform::COMPARE_BRANCH:
-		case dform::ZERO_BRANCH:
 		case dform::FLAG_BRANCH:
 		case dform::TARGET:
 		case dform::NONE:
@@ -1606,7 +1639,7 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 
 			}
 
-			if ( ins.count > 0 && ins.ops [ 0 ].kind == dkind::MEM && ( rule->form == dform::TWO || rule->form == dform::UNARY ) ) {
+			if ( ins.count > 0 && ins.ops [ 0 ].kind == dkind::MEM && ( rule->form == dform::TWO || rule->form == dform::UNARY || ( rule->form == dform::THREE && ins.count == 2 ) ) ) {
 
 				if ( memory_target ( ins ) ) {
 

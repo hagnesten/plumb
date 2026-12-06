@@ -317,7 +317,8 @@ bool decompiler::builder::lift_described ( ) {
 		for ( int32_t i = 0; i < list.count ( ); i++ ) {
 
 			const dins& ins = list [ static_cast < size_t > ( i ) ];
-			bool terminal = i + 1 == list.count ( ) && ins.control != ::isa::flow::NONE && !described_is_call ( ins );
+			bool counting = ins.rule && ins.rule->form == dform::ZERO_BRANCH && ( ins.rule->kind == dop::ADD || ins.rule->kind == dop::SUB );
+			bool terminal = i + 1 == list.count ( ) && ins.control != ::isa::flow::NONE && !described_is_call ( ins ) && !counting;
 
 			state->call_mask = ins_uses [ static_cast < size_t > ( index ) ] [ static_cast < size_t > ( i ) ];
 
