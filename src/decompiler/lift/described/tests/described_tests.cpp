@@ -265,7 +265,29 @@ const decompiler::arm32_case decompiler::m32r_sample_cases [ ] = {
 	{ 0x10024, L"return sub_10000(a1, 7) + a1;" },
 };
 
+const uint8_t decompiler::sparcv9_sample_bytes [ ] = {
+	0x80, 0xA2, 0x00, 0x09, 0x16, 0x68, 0x00, 0x03, 0x01, 0x00, 0x00, 0x00, 0x90, 0x10, 0x00, 0x09,
+	0x81, 0xC3, 0xE0, 0x08, 0x01, 0x00, 0x00, 0x00, 0x94, 0x10, 0x00, 0x00, 0x04, 0xC2, 0x40, 0x07,
+	0x01, 0x00, 0x00, 0x00, 0xD6, 0x0A, 0x00, 0x00, 0x94, 0x02, 0x80, 0x0B, 0x92, 0xA2, 0x60, 0x01,
+	0x12, 0x6F, 0xFF, 0xFD, 0x90, 0x02, 0x20, 0x01, 0x81, 0xC3, 0xE0, 0x08, 0x90, 0x10, 0x00, 0x0A,
+	0x9D, 0xE3, 0xBF, 0x50, 0x90, 0x10, 0x00, 0x18, 0x7F, 0xFF, 0xFF, 0xEE, 0x92, 0x10, 0x20, 0x07,
+	0xB0, 0x02, 0x00, 0x18, 0x81, 0xC7, 0xE0, 0x08, 0x81, 0xE8, 0x00, 0x00, 0xD2, 0x5A, 0x20, 0x08,
+	0x93, 0x2A, 0x70, 0x03, 0x81, 0xC3, 0xE0, 0x08, 0x90, 0x02, 0x40, 0x08
+};
+
+const uint64_t decompiler::sparcv9_sample_functions [ ] = { 0x10000, 0x10018, 0x10040, 0x1005C };
+
+const decompiler::arm32_case decompiler::sparcv9_sample_cases [ ] = {
+	{ 0x10000, L"if ( a1 < a2 )" },
+	{ 0x10018, L"v2 += *a1++;" },
+	{ 0x10018, L"if ( a2 > 0 )" },
+	{ 0x10040, L"return sub_10000(a1, 7i64) + a1;" },
+	{ 0x1005C, L"return a1 + 8 * *(_QWORD *)(a1 + 8);" },
+};
+
 const decompiler::arm32_sample decompiler::described_samples [ ] = {
+	{ m68k_sample_bytes, static_cast < int32_t > ( sizeof ( m68k_sample_bytes ) ), L"cf-isac 0x10000", m68k_sample_functions, static_cast < int32_t > ( sizeof ( m68k_sample_functions ) / sizeof ( m68k_sample_functions [ 0 ] ) ), m68k_sample_cases, static_cast < int32_t > ( sizeof ( m68k_sample_cases ) / sizeof ( m68k_sample_cases [ 0 ] ) ), L"ColdFire" },
+	{ sparcv9_sample_bytes, static_cast < int32_t > ( sizeof ( sparcv9_sample_bytes ) ), L"sparcv9 0x10000", sparcv9_sample_functions, static_cast < int32_t > ( sizeof ( sparcv9_sample_functions ) / sizeof ( sparcv9_sample_functions [ 0 ] ) ), sparcv9_sample_cases, static_cast < int32_t > ( sizeof ( sparcv9_sample_cases ) / sizeof ( sparcv9_sample_cases [ 0 ] ) ), L"SPARC V9" },
 	{ m32r_sample_bytes, static_cast < int32_t > ( sizeof ( m32r_sample_bytes ) ), L"m32r 0x10000", m32r_sample_functions, static_cast < int32_t > ( sizeof ( m32r_sample_functions ) / sizeof ( m32r_sample_functions [ 0 ] ) ), m32r_sample_cases, static_cast < int32_t > ( sizeof ( m32r_sample_cases ) / sizeof ( m32r_sample_cases [ 0 ] ) ), L"M32R" },
 	{ v850_sample_bytes, static_cast < int32_t > ( sizeof ( v850_sample_bytes ) ), L"v850 0x10000", v850_sample_functions, static_cast < int32_t > ( sizeof ( v850_sample_functions ) / sizeof ( v850_sample_functions [ 0 ] ) ), v850_sample_cases, static_cast < int32_t > ( sizeof ( v850_sample_cases ) / sizeof ( v850_sample_cases [ 0 ] ) ), L"V850" },
 	{ arc_sample_bytes, static_cast < int32_t > ( sizeof ( arc_sample_bytes ) ), L"arc 0x10000", arc_sample_functions, static_cast < int32_t > ( sizeof ( arc_sample_functions ) / sizeof ( arc_sample_functions [ 0 ] ) ), arc_sample_cases, static_cast < int32_t > ( sizeof ( arc_sample_cases ) / sizeof ( arc_sample_cases [ 0 ] ) ), L"ARC" },

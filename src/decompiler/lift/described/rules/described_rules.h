@@ -182,6 +182,10 @@ namespace decompiler {
 
 	extern const int32_t sparc_rule_count;
 
+	extern const drule sparcv9_rules [ ];
+
+	extern const int32_t sparcv9_rule_count;
+
 	extern const char* const m68k_registers [ 16 ];
 
 	extern const drule m68k_rules [ ];

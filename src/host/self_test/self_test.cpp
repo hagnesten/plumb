@@ -100,6 +100,21 @@ bool host::self_test_mode ( ) {
 
 	report.resize ( 1 << 20 );
 	report [ 0 ] = 0;
+
+	if ( argument ( L"--described" ) ) {
+
+		failed += decompiler::described_self_test ( report.data ( ), report.count ( ) );
+
+		for ( int32_t i = 0; report [ i ]; i++ )
+			out.push ( static_cast < char > ( report [ i ] < 128 ? report [ i ] : '?' ) );
+
+		append ( out, base::writer ( ).add ( L"\nfailures " ).number ( failed ) );
+		write_text ( target, out );
+
+		return true;
+
+	}
+
 	failed += python::self_test ( report.data ( ), report.count ( ) );
 
 	for ( int32_t i = 0; report [ i ]; i++ )
