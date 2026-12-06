@@ -6,6 +6,7 @@
 #include "fitting/address/address.h"
 #include "fitting/guess/guess.h"
 #include "fitting/export/export.h"
+#include "fitting/snapshots/snapshots.h"
 #include "base/strings/strings.h"
 
 void fitting::expect ( gauge::test_tally& tally, bool ok, const wchar_t* what ) {
@@ -317,10 +318,107 @@ void fitting::test_lines ( gauge::test_tally& tally ) {
 
 }
 
+void fitting::test_snapshots ( gauge::test_tally& tally ) {
+
+	gauge::fake_memory memory;
+	gauge::fake_add ( memory, 0x200000, 0x1000, true, false );
+
+	for ( gauge::fake_area& area : memory.areas ) {
+
+		for ( int32_t i = 0; i < area.bytes.count ( ); i++ )
+			area.bytes [ static_cast < size_t > ( i ) ] = 0;
+
+	}
+
+	gauge::source from = gauge::fake_source ( memory, false );
+	snapshot_timeline line;
+	int32_t health [ 3 ] = { 100, 97, 94 };
+	int32_t gold [ 3 ] = { 250, 255, 260 };
+	float position [ 3 ] = { 1.5f, 2.0f, 2.5f };
+	uint64_t pointer [ 3 ] = { 0x1A2B3C4D50ull, 0x1A2B3C4DA0ull, 0x1A2B3C4E00ull };
+	uint32_t flags [ 3 ] = { 0x1100, 0x1110, 0x1100 };
+	uint32_t state [ 3 ] = { 0, 1, 0 };
+	uint32_t constant = 0xDEADBEEF;
+
+	for ( int32_t step = 0; step < 3; step++ ) {
+
+		gauge::fake_put ( memory, 0x200000, &constant, 4 );
+		gauge::fake_put ( memory, 0x200008, &health [ step ], 4 );
+		gauge::fake_put ( memory, 0x20000C, &gold [ step ], 4 );
+		gauge::fake_put ( memory, 0x200010, &position [ step ], 4 );
+		gauge::fake_put ( memory, 0x200018, &pointer [ step ], 8 );
+		gauge::fake_put ( memory, 0x200020, &flags [ step ], 4 );
+		gauge::fake_put ( memory, 0x200024, &state [ step ], 4 );
+
+		expect ( tally, take_snapshot ( line, from, 0x200000, 64, 0, L"step", static_cast < double > ( step ) ), L"snapshot is taken" );
+
+	}
+
+	base::list < field_change > changes;
+
+	diff_timeline ( line, 0, 2, changes );
+	expect ( tally, changes.count ( ) == 6, L"six fields changed and the constant did not" );
+
+	auto find = [ & ] ( int32_t offset ) -> const field_change* {
+
+		for ( const field_change& item : changes ) {
+
+			if ( item.offset == offset )
+				return &item;
+
+		}
+
+		return nullptr;
+
+	};
+
+	const field_change* count_down = find ( 0x8 );
+	const field_change* count_up = find ( 0xC );
+	const field_change* floating = find ( 0x10 );
+	const field_change* address = find ( 0x18 );
+	const field_change* bits = find ( 0x20 );
+	const field_change* toggled = find ( 0x24 );
+
+	expect ( tally, count_down && count_down->type == kind::INT32 && count_down->steps == 2 && count_down->downs == 2 && count_down->ups == 0, L"a value falling by 3 reads as a count down" );
+	expect ( tally, count_up && count_up->type == kind::INT32 && count_up->ups == 2 && count_up->downs == 0, L"a value rising by 5 reads as a count up" );
+	expect ( tally, floating && floating->type == kind::FLOAT && floating->ups == 2, L"a position that grows is a float" );
+	expect ( tally, address && address->type == kind::POINTER && address->size == 8 && !find ( 0x1C ), L"a moving address is one 8 byte pointer" );
+	expect ( tally, bits && bits->type == kind::HEX32, L"single bit flips read as flags" );
+	expect ( tally, toggled && toggled->type == kind::INT32 && toggled->ups == 1 && toggled->downs == 1, L"a value that goes up and down is a plain int" );
+
+	base::writer before;
+	base::writer after;
+	base::writer delta;
+
+	if ( count_down )
+		describe_change ( *count_down, before, after, delta );
+
+	expect ( tally, base::same_text ( before.text ( ), L"100" ) && base::same_text ( after.text ( ), L"94" ) && base::same_text ( delta.text ( ), L"\x2212" L"6" ), L"change text shows old, new and delta" );
+
+	diff_timeline ( line, 1, 2, changes );
+	expect ( tally, changes.count ( ) == 6 && find ( 0x8 ) && find ( 0x8 )->steps == 1, L"a later pair only sees one step" );
+
+	diff_timeline ( line, 2, 1, changes );
+	expect ( tally, changes.empty ( ), L"a backwards pair is empty" );
+
+	diff_timeline ( line, 0, 2, changes );
+
+	model m;
+	int32_t owner = add_class ( m, L"player", L"0x200000", 64 );
+
+	expect ( tally, apply_changes ( m, owner, changes, 8 ), L"changes apply to a class" );
+
+	int32_t node_index = node_at_offset ( m, owner, 0x10, 8 );
+
+	expect ( tally, node_index >= 0 && m.classes [ static_cast < size_t > ( owner ) ].nodes [ static_cast < size_t > ( node_index ) ].type == kind::FLOAT && m.classes [ static_cast < size_t > ( owner ) ].nodes [ static_cast < size_t > ( node_index ) ].name.get ( ) [ 0 ] == L'f', L"applied field is a named float" );
+
+}
+
 int32_t fitting::self_test ( wchar_t* report, int32_t room ) {
 
 	gauge::test_tally tally;
 
+	test_snapshots ( tally );
 	test_layout ( tally );
 	fitting::test_values ( tally );
 	test_address ( tally );

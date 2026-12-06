@@ -19,6 +19,8 @@ namespace fitting {
 
 	void test_lines ( gauge::test_tally& tally );
 
+	void test_snapshots ( gauge::test_tally& tally );
+
 	int32_t self_test ( wchar_t* report, int32_t room );
 
 }
