@@ -1720,6 +1720,8 @@ void ui::app::run_command_line ( ) {
 		run_query ( rest );
 	else if ( base::same_text ( word, L"compare" ) && file.loaded ( ) )
 		compare_with ( rest );
+	else if ( base::same_text ( word, L"pointers" ) && file.loaded ( ) )
+		pointers_command ( rest );
 	else if ( base::same_text ( word, L"emulate" ) && file.loaded ( ) )
 		emulate_function ( now->cursor_address, rest, nullptr );
 	else if ( base::same_text ( word, L"asm" ) && enabled ( command::ASSEMBLE ) ) {

@@ -30,6 +30,7 @@
 #if defined ( _WIN32 )
 #include "host/tap_test/tap_test.h"
 #endif
+#include "host/pointer_test/pointer_test.h"
 #include "host/gauge_bench/gauge_bench.h"
 #include "host/wire_test/wire_test.h"
 #include "host/script_bench/script_bench.h"
@@ -1336,6 +1337,9 @@ bool host::debug_main ( ) {
 		return true;
 
 #endif
+
+	if ( pointer_test_mode ( ) )
+		return true;
 
 	if ( remote_real_mode ( ) )
 		return true;

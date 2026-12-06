@@ -896,6 +896,9 @@
     <ClCompile Include="src\fitting\snapshots\snapshots.cpp" />
     <ClCompile Include="src\ui\views\snapshots\snapshots.cpp" />
     <ClCompile Include="src\ui\tools\snapshots\actions\actions.cpp" />
+    <ClCompile Include="src\gauge\anchors\anchors.cpp" />
+    <ClCompile Include="src\host\pointer_test\pointer_test.cpp" />
+    <ClCompile Include="src\ui\tools\pointers\actions\actions.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\ui\views\tabs\tabs.h" />
@@ -1763,6 +1766,9 @@
     <ClInclude Include="src\fitting\snapshots\snapshots.h" />
     <ClInclude Include="src\ui\views\snapshots\snapshots.h" />
     <ClInclude Include="src\ui\tools\snapshots\actions\actions.h" />
+    <ClInclude Include="src\gauge\anchors\anchors.h" />
+    <ClInclude Include="src\host\pointer_test\pointer_test.h" />
+    <ClInclude Include="src\ui\tools\pointers\actions\actions.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\plumb.manifest" />

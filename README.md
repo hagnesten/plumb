@@ -206,7 +206,11 @@ Memory scanner (Ctrl+6). Works on any running process opened from its process li
 - Address list with descriptions, value editing and freezing, saved in the project.
 - Pointer scanning: finds module-relative pointer paths to an address, sorted by depth, with rescans to keep only paths that still resolve.
 
+- Update-proof pointers: Anchor ties a pointer path to the code that walks it. Plumb finds the instructions that load the base and read each offset, keeps their bytes with the displacements wildcarded, and saves them with the entry. Open a new build of the program and `pointers update` (or `pointers import <file>` with a file written by `pointers export <file>`) finds that code again and reports the new base and offsets: `player_health : base 0x7DD10 to 0x7F4A0, offset 1 0x8 to 0x34`. Up to three pieces of code are kept per path and must agree; paths whose code is gone or matches twice are reported as broken or ambiguous and left alone.
+
 ![Gauge after a scan, with two results in the address list](docs/media/gauge.png)
+
+![A pointer path to a player's health updated from one build to the next](docs/media/pointers.png)
 
 ## Fitting
 

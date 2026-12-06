@@ -102,6 +102,7 @@ SOURCES = \
 	src/gauge/source/source.cpp \
 	src/gauge/scan/scan.cpp \
 	src/gauge/pointers/pointers.cpp \
+	src/gauge/anchors/anchors.cpp \
 	src/gauge/watch/watch.cpp \
 	src/gauge/live/live.cpp \
 	src/gauge/process/process.cpp \
@@ -475,6 +476,7 @@ SOURCES = \
 	src/host/self_test/self_test.cpp \
 	src/host/remote_test/remote_test.cpp \
 	src/host/debug_test/debug_test.cpp \
+	src/host/pointer_test/pointer_test.cpp \
 	src/host/gauge_bench/gauge_bench.cpp \
 	src/host/wire_test/wire_test.cpp \
 	src/host/script_bench/script_bench.cpp \
@@ -730,6 +732,7 @@ SOURCES = \
 	src/ui/views/wire/wire.cpp \
 	src/ui/tools/wire/actions/actions.cpp \
 	src/ui/tools/tap/actions/actions.cpp \
+	src/ui/tools/pointers/actions/actions.cpp \
 	src/ui/tools/snapshots/actions/actions.cpp \
 	src/ui/views/snapshots/snapshots.cpp \
 	src/ui/views/tap/tap.cpp \

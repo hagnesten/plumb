@@ -3016,6 +3016,18 @@
     <Filter Include="src\ui\tools\snapshots\actions">
       <UniqueIdentifier>{16F43C4D-3FA3-4219-9956-A744F01B07BA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gauge\anchors">
+      <UniqueIdentifier>{E49C3CFD-5D68-471E-8BB3-64BE08E7C6C1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\pointer_test">
+      <UniqueIdentifier>{D0157929-9A67-4D6D-99CC-0A79A5EF826D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\pointers">
+      <UniqueIdentifier>{39E08D20-1682-4B56-893D-7A2EB7F391C7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\pointers\actions">
+      <UniqueIdentifier>{D88AC8C3-885A-478C-940F-8536A0585A3A}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\analysis\arm32\arm32.cpp">
@@ -5519,6 +5531,15 @@
     </ClCompile>
     <ClCompile Include="src\ui\tools\snapshots\actions\actions.cpp">
       <Filter>src\ui\tools\snapshots\actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gauge\anchors\anchors.cpp">
+      <Filter>src\gauge\anchors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\pointer_test\pointer_test.cpp">
+      <Filter>src\host\pointer_test</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\pointers\actions\actions.cpp">
+      <Filter>src\ui\tools\pointers\actions</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8116,6 +8137,15 @@
     </ClInclude>
     <ClInclude Include="src\ui\tools\snapshots\actions\actions.h">
       <Filter>src\ui\tools\snapshots\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gauge\anchors\anchors.h">
+      <Filter>src\gauge\anchors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\pointer_test\pointer_test.h">
+      <Filter>src\host\pointer_test</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\pointers\actions\actions.h">
+      <Filter>src\ui\tools\pointers\actions</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

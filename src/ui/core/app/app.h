@@ -2021,6 +2021,16 @@ namespace ui {
 
 	void draw_snapshots ( math::rect area );
 
+	void pointers_command ( const wchar_t* rest );
+
+	bool pointers_anchor ( );
+
+	void pointers_update ( );
+
+	bool pointers_export ( const wchar_t* path );
+
+	bool pointers_import ( const wchar_t* path );
+
 	void snap_take ( );
 
 	void snap_take_at ( uint64_t address, int32_t length, int32_t owner );

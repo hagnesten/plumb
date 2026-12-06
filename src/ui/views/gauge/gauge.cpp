@@ -916,8 +916,7 @@ void ui::app::draw_gauge_watches ( math::rect area ) {
 
 	c.fill ( bar, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( bar.x, bar.bottom ( ) - 1.0f, bar.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
-	c.text ( L"Address list", render::font::SMALL_STRONG, math::vec2 ( bar.x + 12.0f, bar.center ( ).y ), ink ( tone::INK_SOFT ) );
-
+	float caption_w = c.measure ( L"Address list", render::font::SMALL_STRONG );
 	float bx = bar.right ( ) - 8.0f;
 	float bw = c.measure ( L"Rescan", render::font::SMALL ) + 16.0f;
 
@@ -932,10 +931,16 @@ void ui::app::draw_gauge_watches ( math::rect area ) {
 	if ( gauge_chip ( make_id ( "gauge_pointer" ), math::rect ( bx, bar.y + 3.0f, bw, bar.h - 6.0f ), L"Pointer scan", false, picked_entry && gauge_ready ( ) ) )
 		gauge_pointer_scan ( );
 
-	bw = c.measure ( L"What writes this", render::font::SMALL ) + 16.0f;
+	bw = c.measure ( L"Anchor", render::font::SMALL ) + 16.0f;
 	bx -= bw + 2.0f;
 
-	if ( gauge_chip ( make_id ( "gauge_tap" ), math::rect ( bx, bar.y + 3.0f, bw, bar.h - 6.0f ), L"What writes this", false, picked_entry && debugger::active ( ) ) )
+	if ( gauge_chip ( make_id ( "gauge_anchor" ), math::rect ( bx, bar.y + 3.0f, bw, bar.h - 6.0f ), L"Anchor", false, picked_entry && gauge_entries [ static_cast < size_t > ( watch_pick ) ].pointer && analysis_applied ) )
+		pointers_anchor ( );
+
+	bw = c.measure ( L"Writers", render::font::SMALL ) + 16.0f;
+	bx -= bw + 2.0f;
+
+	if ( gauge_chip ( make_id ( "gauge_tap" ), math::rect ( bx, bar.y + 3.0f, bw, bar.h - 6.0f ), L"Writers", false, picked_entry && debugger::active ( ) ) )
 		tap_from_cursor ( );
 
 	bw = c.measure ( L"Remove", render::font::SMALL ) + 16.0f;
@@ -943,6 +948,9 @@ void ui::app::draw_gauge_watches ( math::rect area ) {
 
 	if ( gauge_chip ( make_id ( "gauge_remove" ), math::rect ( bx, bar.y + 3.0f, bw, bar.h - 6.0f ), L"Remove", false, picked_entry ) )
 		gauge_key ( keys::DELETE_KEY);
+
+	if ( bar.x + 12.0f + caption_w + 10.0f < bx )
+		c.text ( L"Address list", render::font::SMALL_STRONG, math::vec2 ( bar.x + 12.0f, bar.center ( ).y ), ink ( tone::INK_SOFT ) );
 
 	math::rect heads ( area.x, bar.bottom ( ), area.w, row_h );
 	math::rect list ( area.x, heads.bottom ( ), area.w, area.bottom ( ) - heads.bottom ( ) );
