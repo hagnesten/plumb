@@ -200,6 +200,10 @@ namespace decompiler {
 
 	extern const int32_t v850_rule_count;
 
+	extern const drule m32r_rules [ ];
+
+	extern const int32_t m32r_rule_count;
+
 	extern const dcpu described_cpus [ ];
 
 	extern const int32_t described_cpu_count;

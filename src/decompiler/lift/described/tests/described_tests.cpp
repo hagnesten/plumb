@@ -250,7 +250,23 @@ const decompiler::arm32_case decompiler::v850_sample_cases [ ] = {
 	{ 0x1001E, L"return sub_10000(a1, 7) + a1;" },
 };
 
+const uint8_t decompiler::m32r_sample_bytes [ ] = {
+	0x00, 0x41, 0x7D, 0x02, 0x10, 0x81, 0x70, 0x00, 0x1F, 0xCE, 0x70, 0x00, 0x62, 0x00, 0x70, 0x00,
+	0xB0, 0x81, 0x00, 0x04, 0x23, 0x90, 0x02, 0xA3, 0x40, 0x01, 0x41, 0xFF, 0xB0, 0x91, 0xFF, 0xFE,
+	0x10, 0x82, 0x1F, 0xCE, 0x28, 0x7F, 0x2E, 0x7F, 0x18, 0x80, 0x61, 0x07, 0x7E, 0xF5, 0x00, 0xA8,
+	0x2E, 0xEF, 0x28, 0xEF, 0x1F, 0xCE, 0x70, 0x00
+};
+
+const uint64_t decompiler::m32r_sample_functions [ ] = { 0x10000, 0x1000C, 0x10024 };
+
+const decompiler::arm32_case decompiler::m32r_sample_cases [ ] = {
+	{ 0x10000, L"if ( a1 < a2 )" },
+	{ 0x1000C, L"v2 += *(unsigned __int8 *)a1++;" },
+	{ 0x10024, L"return sub_10000(a1, 7) + a1;" },
+};
+
 const decompiler::arm32_sample decompiler::described_samples [ ] = {
+	{ m32r_sample_bytes, static_cast < int32_t > ( sizeof ( m32r_sample_bytes ) ), L"m32r 0x10000", m32r_sample_functions, static_cast < int32_t > ( sizeof ( m32r_sample_functions ) / sizeof ( m32r_sample_functions [ 0 ] ) ), m32r_sample_cases, static_cast < int32_t > ( sizeof ( m32r_sample_cases ) / sizeof ( m32r_sample_cases [ 0 ] ) ), L"M32R" },
 	{ v850_sample_bytes, static_cast < int32_t > ( sizeof ( v850_sample_bytes ) ), L"v850 0x10000", v850_sample_functions, static_cast < int32_t > ( sizeof ( v850_sample_functions ) / sizeof ( v850_sample_functions [ 0 ] ) ), v850_sample_cases, static_cast < int32_t > ( sizeof ( v850_sample_cases ) / sizeof ( v850_sample_cases [ 0 ] ) ), L"V850" },
 	{ arc_sample_bytes, static_cast < int32_t > ( sizeof ( arc_sample_bytes ) ), L"arc 0x10000", arc_sample_functions, static_cast < int32_t > ( sizeof ( arc_sample_functions ) / sizeof ( arc_sample_functions [ 0 ] ) ), arc_sample_cases, static_cast < int32_t > ( sizeof ( arc_sample_cases ) / sizeof ( arc_sample_cases [ 0 ] ) ), L"ARC" },
 	{ s390x_sample_bytes, static_cast < int32_t > ( sizeof ( s390x_sample_bytes ) ), L"s390x 0x10000", s390x_sample_functions, static_cast < int32_t > ( sizeof ( s390x_sample_functions ) / sizeof ( s390x_sample_functions [ 0 ] ) ), s390x_sample_cases, static_cast < int32_t > ( sizeof ( s390x_sample_cases ) / sizeof ( s390x_sample_cases [ 0 ] ) ), L"s390x" },

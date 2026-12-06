@@ -1523,6 +1523,7 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 				value = k.cast ( value, width ( ), rule->sign ? SIGNED : UNSIGNED );
 
 			set_gpr ( ins.ops [ 0 ].reg, value );
+			advance_posts ( ins );
 
 			return;
 
@@ -1549,6 +1550,7 @@ void decompiler::described_machine::step ( const dins& ins, uint64_t live_after,
 				break;
 
 			deposit ( place_of ( ins.ops [ 0 ] ), size, value, ins.address );
+			advance_posts ( ins );
 
 			return;
 

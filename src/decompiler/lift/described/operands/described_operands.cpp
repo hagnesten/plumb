@@ -208,7 +208,12 @@ bool decompiler::described_operand ( const dcpu& cpu, const char* text, int32_t 
 		if ( comma >= length - 1 )
 			return false;
 
-		int32_t base = described_register ( cpu, text + comma + 1, length - comma - 2 );
+		int32_t after = comma + 1;
+
+		while ( after < length - 1 && text [ after ] == ' ' )
+			after++;
+
+		int32_t base = described_register ( cpu, text + after, length - after - 1 );
 		int32_t first = described_register ( cpu, text + 2, comma - 2 );
 
 		if ( base < 0 )
