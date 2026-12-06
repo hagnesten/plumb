@@ -1,5 +1,6 @@
 #include "ui/views/tap/tap.h"
 #include "ui/views/wire/wire.h"
+#include "ui/views/trace/trace.h"
 #include "ui/style/icons/icons.h"
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
@@ -28,6 +29,10 @@ void ui::app::draw_tap ( math::rect area ) {
 		if ( snap_changes.count ( ) )
 			summary.add ( L", " ).number ( snap_changes.count ( ) ).add ( snap_changes.count ( ) == 1 ? L" field changed" : L" fields changed" );
 
+	} else if ( tap_mode == 2 ) {
+
+		summary.number ( trace_items.count ( ) ).add ( trace_items.count ( ) == 1 ? L" function traced, " : L" functions traced, " ).grouped ( static_cast < uint64_t > ( trace_log.count ( ) ) ).add ( L" calls logged" );
+
 	} else if ( tap_state.active ) {
 
 		summary.add ( L"Watching 0x" ).hex ( tap_state.address ).add ( L", " ).number ( tap_state.size ).add ( tap_state.size == 1 ? L" byte, " : L" bytes, " ).add ( tap_state.reads ? L"reads and writes" : L"writes" ).add ( L", " ).grouped ( static_cast < uint64_t > ( tap_state.hits ) ).add ( tap_state.hits == 1 ? L" hit" : L" hits" );
@@ -47,12 +52,12 @@ void ui::app::draw_tap ( math::rect area ) {
 
 	math::rect modes ( area.x, header.bottom ( ), area.w, metric::header );
 	float mx = area.x + 10.0f;
-	const wchar_t* mode_labels [ 2 ] = { L"Writers", L"Snapshots" };
+	const wchar_t* mode_labels [ 3 ] = { L"Writers", L"Snapshots", L"Trace" };
 
 	c.fill ( modes, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( modes.x, modes.bottom ( ) - 1.0f, modes.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 
-	for ( int32_t i = 0; i < 2; i++ ) {
+	for ( int32_t i = 0; i < 3; i++ ) {
 
 		float mw = c.measure ( mode_labels [ i ], render::font::SMALL ) + 16.0f;
 
@@ -67,6 +72,8 @@ void ui::app::draw_tap ( math::rect area ) {
 
 	if ( tap_mode == 1 )
 		draw_snapshots ( body );
+	else if ( tap_mode == 2 )
+		draw_trace ( body );
 	else
 		draw_tap_writers ( body );
 

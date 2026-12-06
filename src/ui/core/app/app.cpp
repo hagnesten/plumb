@@ -1040,6 +1040,7 @@ void ui::app::frame ( double seconds ) {
 	gauge_tick ( );
 	wire_tick ( );
 	tap_tick ( );
+	trace_tick ( );
 
 	select_state ( current_document ( ) );
 	handle_keys ( );

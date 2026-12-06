@@ -281,6 +281,14 @@ The Snapshots tab finds fields by what changes. Select a Fitting class instance 
 
 ![Snapshots showing health, mana, gold and a position changing](docs/media/snapshots.png)
 
+The Trace tab logs every call to chosen functions without writing code. Put the disassembly cursor inside a function, press Trace the cursor function, and let the program run; each call is logged with its arguments and return value, newest first, and the function list shows a call count for each.
+
+- Arguments are formatted from the function's prototype when Plumb has one (pointers in hex, integers in decimal, up to the four register arguments) and fall back to RCX, RDX, R8 and R9 otherwise.
+- Calls are caught by an entry breakpoint that never stops the program and a temporary one at the return address that reads RAX, so the log keeps up with a running game.
+- `trace if <condition>` limits the picked function to calls where the condition holds (for example `trace if r8 > 5`), `trace args <format>` replaces its argument format with tokens such as `hp={rdx:d}`, and `trace add`, `trace remove` and `trace clear` do the rest from the command bar. Sixteen functions can be traced at once and the last 4,000 calls are kept.
+
+![Trace logging calls to a damage function and a gold function](docs/media/trace.png)
+
 ## Wire
 
 Wire (Ctrl+0, Debug menu) records the network traffic of the program under the debugger. Press Capture, then start or attach.

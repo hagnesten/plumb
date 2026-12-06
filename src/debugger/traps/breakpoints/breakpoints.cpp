@@ -1,4 +1,5 @@
 #include "debugger/traps/breakpoints/breakpoints.h"
+#include "debugger/taps/calls/calls.h"
 #include "debugger/core/state/state.h"
 #include "debugger/target/memory/memory.h"
 #include "debugger/remote/session/session.h"
@@ -106,6 +107,7 @@ void debugger::sync_points ( ) {
 	base::list < spec_address > copy;
 
 	resolve_specs ( copy );
+	resolve_calls ( copy );
 	AcquireSRWLockShared ( &lock );
 
 	for ( uint64_t rva : wanted ) {

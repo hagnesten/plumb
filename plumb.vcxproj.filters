@@ -3028,6 +3028,24 @@
     <Filter Include="src\ui\tools\pointers\actions">
       <UniqueIdentifier>{D88AC8C3-885A-478C-940F-8536A0585A3A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\debugger\taps\calls">
+      <UniqueIdentifier>{41FFDCC9-EBDF-4A63-9A26-9CA3E4071D3A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\call_test">
+      <UniqueIdentifier>{A6D6A622-56AA-4655-AACD-D40E818CD77D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\debugger\taps\formats">
+      <UniqueIdentifier>{58B9E5F8-6D46-42C9-98FE-DD8974120251}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\trace">
+      <UniqueIdentifier>{0BD8F236-9459-4F23-918E-92441B50F822}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\trace\actions">
+      <UniqueIdentifier>{E69FFACC-D385-4F83-A700-F93E0467DD07}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\trace">
+      <UniqueIdentifier>{3E2B4A31-7D98-4EAB-ACB7-44A288A7F23C}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\analysis\arm32\arm32.cpp">
@@ -5540,6 +5558,21 @@
     </ClCompile>
     <ClCompile Include="src\ui\tools\pointers\actions\actions.cpp">
       <Filter>src\ui\tools\pointers\actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\taps\calls\calls.cpp">
+      <Filter>src\debugger\taps\calls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\call_test\call_test.cpp">
+      <Filter>src\host\call_test</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debugger\taps\formats\formats.cpp">
+      <Filter>src\debugger\taps\formats</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\trace\actions\actions.cpp">
+      <Filter>src\ui\tools\trace\actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\trace\trace.cpp">
+      <Filter>src\ui\views\trace</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8146,6 +8179,21 @@
     </ClInclude>
     <ClInclude Include="src\ui\tools\pointers\actions\actions.h">
       <Filter>src\ui\tools\pointers\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\taps\calls\calls.h">
+      <Filter>src\debugger\taps\calls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\call_test\call_test.h">
+      <Filter>src\host\call_test</Filter>
+    </ClInclude>
+    <ClInclude Include="src\debugger\taps\formats\formats.h">
+      <Filter>src\debugger\taps\formats</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\trace\actions\actions.h">
+      <Filter>src\ui\tools\trace\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\trace\trace.h">
+      <Filter>src\ui\views\trace</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

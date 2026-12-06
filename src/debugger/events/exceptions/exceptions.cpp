@@ -5,6 +5,7 @@
 #include "debugger/target/memory/memory.h"
 #include "debugger/traps/specs/specs.h"
 #include "debugger/taps/writers/writers.h"
+#include "debugger/taps/calls/calls.h"
 #include "debugger/events/faults/faults.h"
 #include "debugger/events/trace/trace.h"
 #include "debugger/wire/hooks/hooks.h"
@@ -68,6 +69,17 @@ bool debugger::breakpoint_hit ( uint64_t at, HANDLE thread, wchar_t* note ) {
 		write_byte ( at, cover [ static_cast < size_t > ( covered ) ].original );
 		record_cover ( cover [ static_cast < size_t > ( covered ) ] );
 		adjust ( thread, true, at, false );
+
+		return false;
+
+	}
+
+	if ( hit >= 0 && points [ static_cast < size_t > ( hit ) ].armed && !points [ static_cast < size_t > ( hit ) ].temporary && points [ static_cast < size_t > ( hit ) ].spec <= -2 ) {
+
+		trace_entered ( -2 - points [ static_cast < size_t > ( hit ) ].spec, at, thread );
+		disarm ( points [ static_cast < size_t > ( hit ) ] );
+		adjust ( thread, true, at, true );
+		reinsert = at;
 
 		return false;
 
@@ -157,6 +169,14 @@ bool debugger::temporary_reached ( int32_t hit, uint64_t at, purpose use, HANDLE
 
 	if ( user_here )
 		reinsert = at;
+
+	if ( use == purpose::TRACE_RETURN ) {
+
+		trace_returned ( at, thread );
+
+		return false;
+
+	}
 
 	if ( use == purpose::STEP_OUT && stepping_out ) {
 

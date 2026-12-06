@@ -29,6 +29,7 @@
 #include "host/debug_test/debug_test.h"
 #if defined ( _WIN32 )
 #include "host/tap_test/tap_test.h"
+#include "host/call_test/call_test.h"
 #endif
 #include "host/pointer_test/pointer_test.h"
 #include "host/gauge_bench/gauge_bench.h"
@@ -1334,6 +1335,9 @@ bool host::debug_main ( ) {
 #if defined ( _WIN32 )
 
 	if ( tap_test_mode ( ) )
+		return true;
+
+	if ( call_test_mode ( ) )
 		return true;
 
 #endif

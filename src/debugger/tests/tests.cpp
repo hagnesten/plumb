@@ -5,6 +5,7 @@
 #include "debugger/traps/conditions/conditions.h"
 #include "debugger/events/faults/faults.h"
 #include "debugger/taps/finder/finder.h"
+#include "debugger/taps/formats/formats.h"
 #include "x86/decoder/decoder.h"
 #include "base/strings/strings.h"
 
@@ -242,6 +243,22 @@ void debugger::test_taps ( gauge::test_tally& tally ) {
 
 	confirm ( tally, ok && found.length == 4 && !found.wrote && found.verified, L"tap sees a compare as a read" );
 	confirm ( tally, gpr_number ( x86::RCX ) == 1 && gpr_number ( x86::R9D ) == 9 && gpr_number ( x86::RIP ) == -1, L"gpr numbering" );
+
+	base::text name;
+	base::text arguments;
+	base::text result;
+
+	ok = trace_from_prototype ( L"int __fastcall game_hit ( struct entity* attacker, struct entity* target, int amount )", name, arguments, result );
+
+	confirm ( tally, ok && base::same_text ( name.get ( ), L"game_hit" ) && base::same_text ( arguments.get ( ), L"attacker={rcx}, target={rdx}, amount={r8:d}" ) && base::same_text ( result.get ( ), L"{rax:d}" ), L"trace formats typed arguments" );
+
+	ok = trace_from_prototype ( L"void* make ( void )", name, arguments, result );
+
+	confirm ( tally, ok && base::same_text ( name.get ( ), L"make" ) && arguments.empty ( ) && base::same_text ( result.get ( ), L"{rax}" ), L"trace formats a pointer result and no arguments" );
+
+	ok = trace_from_prototype ( L"void tick ( int a, int b, int c, int d, int e )", name, arguments, result );
+
+	confirm ( tally, ok && base::same_text ( arguments.get ( ), L"a={rcx:d}, b={rdx:d}, c={r8:d}, d={r9:d}" ) && result.empty ( ), L"trace stops at four register arguments and skips void results" );
 
 }
 

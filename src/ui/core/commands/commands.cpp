@@ -1722,6 +1722,8 @@ void ui::app::run_command_line ( ) {
 		compare_with ( rest );
 	else if ( base::same_text ( word, L"pointers" ) && file.loaded ( ) )
 		pointers_command ( rest );
+	else if ( base::same_text ( word, L"trace" ) )
+		trace_command ( rest );
 	else if ( base::same_text ( word, L"emulate" ) && file.loaded ( ) )
 		emulate_function ( now->cursor_address, rest, nullptr );
 	else if ( base::same_text ( word, L"asm" ) && enabled ( command::ASSEMBLE ) ) {

@@ -23,6 +23,7 @@
 #include "debugger/target/regions/regions.h"
 #include "debugger/traps/hardware/hardware.h"
 #include "debugger/taps/writers/writers.h"
+#include "debugger/taps/calls/calls.h"
 #include "gauge/scan/scan.h"
 #include "gauge/pointers/pointers.h"
 #include "gauge/watch/watch.h"
@@ -1005,6 +1006,7 @@ namespace ui {
 	void tap_start ( uint64_t address, int32_t size );
 
 	void snap_capture ( uint64_t address, int32_t length );
+	void trace_capture ( uint64_t rva, const wchar_t* name );
 
 		void close_compare ( );
 
@@ -1637,6 +1639,14 @@ namespace ui {
 	bool tap_reads = true;
 	double tap_polled = 0.0;
 	int32_t tap_mode = 0;
+	base::list < debugger::trace_function > trace_items;
+	base::list < debugger::trace_event > trace_log;
+	base::list < int64_t > trace_counts;
+	uint64_t trace_after = 0;
+	int32_t trace_pick = -1;
+	double trace_polled = 0.0;
+	scroller trace_list_scroll;
+	scroller trace_log_scroll;
 	fitting::snapshot_timeline snap_timeline;
 	base::list < fitting::field_change > snap_changes;
 	int32_t snap_first = -1;
@@ -2018,6 +2028,15 @@ namespace ui {
 	void draw_tap ( math::rect area );
 
 	void draw_tap_writers ( math::rect area );
+	void draw_trace ( math::rect area );
+	void trace_tick ( );
+	bool trace_add ( uint64_t start );
+	void trace_add_cursor ( );
+	void trace_add_rva ( uint64_t rva, const wchar_t* name );
+	void trace_remove ( );
+	void trace_clear ( );
+	void trace_command ( const wchar_t* rest );
+	void trace_apply ( );
 
 	void draw_snapshots ( math::rect area );
 

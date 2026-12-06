@@ -11,6 +11,7 @@ namespace debugger {
 		STEP_OVER,
 		RUN_TO,
 		STEP_OUT,
+		TRACE_RETURN,
 
 	};
 

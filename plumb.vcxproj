@@ -899,6 +899,11 @@
     <ClCompile Include="src\gauge\anchors\anchors.cpp" />
     <ClCompile Include="src\host\pointer_test\pointer_test.cpp" />
     <ClCompile Include="src\ui\tools\pointers\actions\actions.cpp" />
+    <ClCompile Include="src\debugger\taps\calls\calls.cpp" />
+    <ClCompile Include="src\host\call_test\call_test.cpp" />
+    <ClCompile Include="src\debugger\taps\formats\formats.cpp" />
+    <ClCompile Include="src\ui\tools\trace\actions\actions.cpp" />
+    <ClCompile Include="src\ui\views\trace\trace.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\ui\views\tabs\tabs.h" />
@@ -1769,6 +1774,11 @@
     <ClInclude Include="src\gauge\anchors\anchors.h" />
     <ClInclude Include="src\host\pointer_test\pointer_test.h" />
     <ClInclude Include="src\ui\tools\pointers\actions\actions.h" />
+    <ClInclude Include="src\debugger\taps\calls\calls.h" />
+    <ClInclude Include="src\host\call_test\call_test.h" />
+    <ClInclude Include="src\debugger\taps\formats\formats.h" />
+    <ClInclude Include="src\ui\tools\trace\actions\actions.h" />
+    <ClInclude Include="src\ui\views\trace\trace.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\plumb.manifest" />

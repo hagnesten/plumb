@@ -197,6 +197,16 @@ bool host::capture_mode ( ) {
 			step ( 3 );
 
 		}
+		else if ( base::same_text ( command, L"traceadd" ) ) {
+
+			uint64_t rva = static_cast < uint64_t > ( reader.number ( ) );
+			wchar_t name [ 100 ];
+
+			reader.word ( name, 100 );
+			app->trace_capture ( rva, name );
+			step ( 3 );
+
+		}
 		else if ( base::same_text ( command, L"snapptr" ) ) {
 
 			uint64_t global = static_cast < uint64_t > ( reader.number ( ) );
