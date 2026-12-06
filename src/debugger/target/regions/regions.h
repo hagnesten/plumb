@@ -11,7 +11,7 @@ namespace debugger {
 		bool writable = false;
 		bool executable = false;
 		bool image = false;
-		wchar_t name [ 16 ] = { };
+		wchar_t name [ 40 ] = { };
 
 	};
 

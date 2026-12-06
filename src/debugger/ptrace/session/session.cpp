@@ -332,21 +332,26 @@ int32_t debugger::regions ( base::list < memory_region >& out ) {
 		bool executable = at [ 0 ] && at [ 1 ] && at [ 2 ] == 'x';
 		bool image = false;
 		int32_t spaces = 0;
-		wchar_t label [ 16 ] = { };
+		wchar_t label [ 40 ] = { };
+		const char* leaf = nullptr;
 
 		while ( *at && *at != '\n' ) {
 
 			if ( *at == ' ' && at [ 1 ] != ' ' )
 				spaces++;
 
-			if ( spaces >= 4 && *at == '/' )
+			if ( spaces >= 4 && *at == '/' ) {
+
 				image = true;
+				leaf = at + 1;
+
+			}
 
 			if ( spaces >= 4 && *at == '[' && !label [ 0 ] ) {
 
 				int32_t length = 0;
 
-				for ( const char* c = at + 1; *c && *c != ']' && *c != '\n' && length < 15; c++ )
+				for ( const char* c = at + 1; *c && *c != ']' && *c != '\n' && length < 39; c++ )
 					label [ length++ ] = static_cast < wchar_t > ( *c == ':' ? L' ' : *c );
 
 				label [ length ] = 0;
@@ -356,6 +361,18 @@ int32_t debugger::regions ( base::list < memory_region >& out ) {
 			at++;
 
 		}
+
+		if ( !label [ 0 ] && leaf ) {
+
+			int32_t length = 0;
+
+			for ( const char* c = leaf; c < at && *c != ' ' && length < 39; c++ )
+				label [ length++ ] = static_cast < wchar_t > ( *c );
+
+			label [ length ] = 0;
+
+		} else if ( !label [ 0 ] )
+			base::copy_text ( L"anonymous", label, 40 );
 
 		if ( *at == '\n' )
 			at++;
@@ -370,7 +387,7 @@ int32_t debugger::regions ( base::list < memory_region >& out ) {
 		item.writable = writable;
 		item.executable = executable;
 		item.image = image;
-		base::copy_text ( label, item.name, 16 );
+		base::copy_text ( label, item.name, 40 );
 
 	}
 

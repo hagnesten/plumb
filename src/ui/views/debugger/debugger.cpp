@@ -536,6 +536,8 @@ void ui::app::draw_debug_registers ( math::rect area ) {
 
 		}
 
+		float room = area.right ( ) - x_note - 16.0f;
+
 		for ( int32_t i = 0; i < 4; i++ ) {
 
 			float lane = 0.0f;
@@ -543,6 +545,9 @@ void ui::app::draw_debug_registers ( math::rect area ) {
 
 			__builtin_memcpy ( &lane, debug_state.vectors [ vector ] + i * 4, 4 );
 			base::real_text ( lane, true, text, 48 );
+
+			if ( ( static_cast < float > ( note.size ( ) + base::text_length ( text ) ) + ( i ? 2.0f : 0.0f ) ) * adv > room )
+				break;
 
 			if ( i )
 				note.add ( L"  " );

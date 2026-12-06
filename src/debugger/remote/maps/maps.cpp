@@ -245,6 +245,24 @@ void debugger::remote::refresh_maps ( ) {
 		region.executable = line.executable;
 		region.image = line.path [ 0 ] == '/';
 
+		const char* region_leaf = line.path [ 0 ] == '[' ? line.path + 1 : line.path;
+		int32_t region_length = 0;
+
+		for ( const char* c = line.path; *c; c++ ) {
+
+			if ( *c == '/' )
+				region_leaf = c + 1;
+
+		}
+
+		for ( ; region_leaf [ region_length ] && region_leaf [ region_length ] != ']' && region_length < 39; region_length++ )
+			region.name [ region_length ] = static_cast < wchar_t > ( static_cast < uint8_t > ( region_leaf [ region_length ] == ':' ? ' ' : region_leaf [ region_length ] ) );
+
+		region.name [ region_length ] = 0;
+
+		if ( !region_length )
+			base::copy_text ( L"anonymous", region.name, 40 );
+
 		if ( line.path [ 0 ] != '/' )
 			continue;
 
