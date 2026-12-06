@@ -15,6 +15,17 @@ const isa::text_case cpus::s390x::text_cases [ ] = {
 	{ "0A 05", L"svc 5" },
 	{ "E3 10 FF F8 FF 04", L"lg %r1, -0x8(%r15)" },
 	{ "EB CF F1 00 00 04", L"lmg %r12, %r15, 0x100(%r15)" },
+	{ "EB 70 88 FF 01 E0", L"locfh %r7, 0x18ff(%r8), 0" },
+	{ "EB 78 88 FF 01 E0", L"locfhe %r7, 0x18ff(%r8)" },
+	{ "B9 E0 00 B3", L"locfhr %r11, %r3, 0" },
+	{ "B9 F0 3E 12", L"selrno %r1, %r2, %r3" },
+	{ "E7 FF F0 B0 FF 8A", L"vstrczbs %v31, %v31, %v31, %v31, 8" },
+	{ "E7 A3 73 E8 24 13", L"vgef %v10, 0x3e8(%v19,%r7), 2" },
+	{ "44 00 0F FF", L"ex 0, 0xfff" },
+	{ "A7 F5 00 08", L"bras %r15, 0x1010" },
+	{ "EC 45 06 07 08 55", L"risbg %r4, %r5, 6, 7, 8" },
+	{ "D9 02 10 00 F0 00", L"mvck 0x0(%r0,%r1), 0x0(%r15), %r2" },
+	{ "47 00 00 00", L"nop" },
 };
 
 const int32_t cpus::s390x::text_case_count = sizeof ( text_cases ) / sizeof ( text_cases [ 0 ] );
@@ -23,6 +34,7 @@ const isa::flow_case cpus::s390x::flow_cases [ ] = {
 	{ "07 FE", isa::flow::RETURN, 0, false },
 	{ "A7 F4 00 08", isa::flow::JUMP, 0x1010, false },
 	{ "C0 E5 00 00 00 10", isa::flow::CALL, 0x1020, false },
+	{ "A7 F5 00 08", isa::flow::CALL, 0x1010, false },
 };
 
 const int32_t cpus::s390x::flow_case_count = sizeof ( flow_cases ) / sizeof ( flow_cases [ 0 ] );

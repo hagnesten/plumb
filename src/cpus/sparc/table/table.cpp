@@ -72,6 +72,7 @@ const isa::entry cpus::sparc::entries [ ] = {
 	{ "10 00000 111100 00000 0 00000000 00000", "save", "" },
 	{ "10 . cccc 111010 00000 1 iiiiiiiiiiiii", "t%Cc", "%xi", isa::flow::NONE, 0, 0, V9 },
 	{ "10 . cccc 111010 sssss 1 iiiiiiiiiiiii", "t%Cc", "%As+%xi", isa::flow::NONE, 0, 0, V9 },
+	{ "10 . cccc 111010 00000 0 00000000 rrrrr", "t%Cc", "%Ar", isa::flow::NONE, 0, 0, V9 },
 	{ "10 . cccc 111010 sssss 0 00000000 rrrrr", "t%Cc", "%As%Rr", isa::flow::NONE, 0, 0, V9 },
 	{ "10 0 cccc 111010 00000 1 xx 0000 iiiiiii", "t%Cc", "%Ix, %xi", isa::flow::NONE, 0, V9 },
 	{ "10 0 cccc 111010 sssss 1 xx 0000 iiiiiii", "t%Cc", "%Ix, %As+%xi", isa::flow::NONE, 0, V9 },
@@ -188,6 +189,20 @@ const isa::entry cpus::sparc::entries [ ] = {
 	{ "11 ddddd 100110 sssss 1 iiiiiiiiiiiii", "stq", "%Ld, [%As%qi]", isa::flow::NONE, isa::WRITES, V9 },
 	{ "11 00000 100101 sssss 0 00000000 rrrrr", "st", "%%fsr, [%As%Rr]", isa::flow::NONE, isa::WRITES },
 	{ "11 00000 100101 sssss 1 iiiiiiiiiiiii", "st", "%%fsr, [%As%qi]", isa::flow::NONE, isa::WRITES },
+	{ "11 ddddd 110000 sssss 0 00000000 rrrrr", "ld", "[%As%Rr], %Sd", isa::flow::NONE, 0, 0, V9 },
+	{ "11 ddddd 110000 sssss 1 iiiiiiiiiiiii", "ld", "[%As%qi], %Sd", isa::flow::NONE, 0, 0, V9 },
+	{ "11 ddddd 110011 sssss 0 00000000 rrrrr", "ldd", "[%As%Rr], %Sd", isa::flow::NONE, 0, 0, V9 },
+	{ "11 ddddd 110011 sssss 1 iiiiiiiiiiiii", "ldd", "[%As%qi], %Sd", isa::flow::NONE, 0, 0, V9 },
+	{ "11 ddddd 110100 sssss 0 00000000 rrrrr", "st", "%Sd, [%As%Rr]", isa::flow::NONE, isa::WRITES, 0, V9 },
+	{ "11 ddddd 110100 sssss 1 iiiiiiiiiiiii", "st", "%Sd, [%As%qi]", isa::flow::NONE, isa::WRITES, 0, V9 },
+	{ "11 ddddd 110111 sssss 0 00000000 rrrrr", "std", "%Sd, [%As%Rr]", isa::flow::NONE, isa::WRITES, 0, V9 },
+	{ "11 ddddd 110111 sssss 1 iiiiiiiiiiiii", "std", "%Sd, [%As%qi]", isa::flow::NONE, isa::WRITES, 0, V9 },
+	{ "11 00000 110001 sssss 0 00000000 rrrrr", "ld", "[%As%Rr], %%csr", isa::flow::NONE, 0, 0, V9 },
+	{ "11 00000 110001 sssss 1 iiiiiiiiiiiii", "ld", "[%As%qi], %%csr", isa::flow::NONE, 0, 0, V9 },
+	{ "11 00000 110101 sssss 0 00000000 rrrrr", "st", "%%csr, [%As%Rr]", isa::flow::NONE, isa::WRITES, 0, V9 },
+	{ "11 00000 110101 sssss 1 iiiiiiiiiiiii", "st", "%%csr, [%As%qi]", isa::flow::NONE, isa::WRITES, 0, V9 },
+	{ "11 00000 110110 sssss 0 00000000 rrrrr", "std", "%%cq, [%As%Rr]", isa::flow::NONE, isa::WRITES, 0, V9 },
+	{ "11 00000 110110 sssss 1 iiiiiiiiiiiii", "std", "%%cq, [%As%qi]", isa::flow::NONE, isa::WRITES, 0, V9 },
 	{ "11 00001 100101 sssss 0 00000000 rrrrr", "stx", "%%fsr, [%As%Rr]", isa::flow::NONE, isa::WRITES, V9 },
 	{ "11 00001 100101 sssss 1 iiiiiiiiiiiii", "stx", "%%fsr, [%As%qi]", isa::flow::NONE, isa::WRITES, V9 },
 	{ "11 ddddd 101101 sssss 0 00000000 rrrrr", "prefetch", "[%As%Rr], %h1d", isa::flow::NONE, 0, V9 },
@@ -415,6 +430,8 @@ const char* const cpus::sparc::shift_names [ 4 ] = { nullptr, "sll", "srl", "sra
 
 const char* const cpus::sparc::index_registers [ 32 ] = { "", "+%g1", "+%g2", "+%g3", "+%g4", "+%g5", "+%g6", "+%g7", "+%o0", "+%o1", "+%o2", "+%o3", "+%o4", "+%o5", "+%sp", "+%o7", "+%l0", "+%l1", "+%l2", "+%l3", "+%l4", "+%l5", "+%l6", "+%l7", "+%i0", "+%i1", "+%i2", "+%i3", "+%i4", "+%i5", "+%fp", "+%i7" };
 
+const char* const cpus::sparc::coprocessor_registers [ 32 ] = { "%c0", "%c1", "%c2", "%c3", "%c4", "%c5", "%c6", "%c7", "%c8", "%c9", "%c10", "%c11", "%c12", "%c13", "%c14", "%c15", "%c16", "%c17", "%c18", "%c19", "%c20", "%c21", "%c22", "%c23", "%c24", "%c25", "%c26", "%c27", "%c28", "%c29", "%c30", "%c31" };
+
 const cpus::sparc::asi_name cpus::sparc::asi_names [ ] = {
 	{ 0x04, "#ASI_N" },
 	{ 0x0C, "#ASI_N_L" },
@@ -453,6 +470,7 @@ const isa::name_table cpus::sparc::tables [ ] = {
 	{ state_names, 32 },
 	{ shift_names, 4 },
 	{ index_registers, 32 },
+	{ coprocessor_registers, 32 },
 };
 
 isa::compiled cpus::sparc::cache;

@@ -61,6 +61,8 @@ namespace cpus::sparc {
 
 	extern const char* const index_registers [ 32 ];
 
+	extern const char* const coprocessor_registers [ 32 ];
+
 	extern const isa::name_table tables [ ];
 
 	extern isa::compiled cache;

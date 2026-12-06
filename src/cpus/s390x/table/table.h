@@ -20,6 +20,8 @@ namespace cpus::s390x {
 
 	extern const char* const float_vectors [ 32 ];
 
+	extern const char* const optional_registers [ 16 ];
+
 	extern const isa::name_table tables [ ];
 
 	extern isa::compiled cache;

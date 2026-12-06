@@ -8,6 +8,10 @@ namespace cpus::sparc {
 
 	extern const int32_t text_case_count;
 
+	extern const isa::text_case narrow_cases [ ];
+
+	extern const int32_t narrow_case_count;
+
 	extern const isa::text_case wide_cases [ ];
 
 	extern const int32_t wide_case_count;

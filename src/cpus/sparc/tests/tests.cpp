@@ -28,6 +28,18 @@ const isa::text_case cpus::sparc::text_cases [ ] = {
 
 const int32_t cpus::sparc::text_case_count = sizeof ( text_cases ) / sizeof ( text_cases [ 0 ] );
 
+const isa::text_case cpus::sparc::narrow_cases [ ] = {
+	{ "D5 86 20 20", L"ld [%i0+0x20], %c10" },
+	{ "D5 BE 00 16", L"std %c10, [%i0+%l6]" },
+	{ "C1 AE 00 16", L"st %csr, [%i0+%l6]" },
+	{ "C1 B0 60 00", L"std %cq, [%g1]" },
+	{ "91 D0 00 1D", L"ta %i5" },
+	{ "B1 48 00 00", L"rd %psr, %i0" },
+	{ "81 CF E0 08", L"rett %i7+0x8" },
+};
+
+const int32_t cpus::sparc::narrow_case_count = sizeof ( narrow_cases ) / sizeof ( narrow_cases [ 0 ] );
+
 const isa::text_case cpus::sparc::wide_cases [ ] = {
 	{ "93 2A 30 20", L"sllx %o0, 0x20, %o1" },
 	{ "D0 5A 20 08", L"ldx [%o0+0x8], %o0" },
@@ -59,6 +71,7 @@ int32_t cpus::sparc::self_test ( wchar_t* report, int32_t room ) {
 
 	isa::check_table ( cpu, result );
 	isa::run_text_cases ( cpu, text_cases, text_case_count, 0x1000, result );
+	isa::run_text_cases ( cpu, narrow_cases, narrow_case_count, 0x1000, result );
 	isa::run_text_cases ( wide, text_cases, text_case_count, 0x1000, result );
 	isa::run_text_cases ( wide, wide_cases, wide_case_count, 0x1000, result );
 	isa::run_flow_cases ( cpu, flow_cases, flow_case_count, 0x1000, result );

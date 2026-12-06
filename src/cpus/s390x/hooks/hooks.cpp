@@ -46,16 +46,82 @@ bool cpus::s390x::hook ( const isa::description& cpu, isa::instruction& out, con
 
 }
 
+char cpus::s390x::relative_letter_for ( const isa::instruction& ins, int64_t value ) {
+
+	char first = 0;
+
+	for ( int32_t i = 0; ins.syntax [ i ]; i++ ) {
+
+		if ( ins.syntax [ i ] != '%' || ins.syntax [ i + 1 ] != 'h' || ins.syntax [ i + 2 ] != '9' )
+			continue;
+
+		char letter = ins.syntax [ i + 3 ];
+		int64_t raw = 0;
+		int32_t width = 0;
+
+		if ( !first )
+			first = letter;
+
+		if ( isa::field ( ins, letter, raw, width ) && raw == value )
+			return letter;
+
+	}
+
+	return first;
+
+}
+
 bool cpus::s390x::print ( const isa::description& cpu, const isa::instruction& ins, int32_t variant, int64_t value, isa::text_line& out ) {
 
 	if ( variant == 9 ) {
 
-		char letter = 0;
+		char letter = relative_letter_for ( ins, value );
 
-		if ( !relative_letter ( ins, letter ) )
+		if ( !letter )
 			return false;
 
 		isa::put_hex ( out, relative_target ( ins, letter ) );
+
+		return true;
+
+	}
+
+	if ( variant == 7 ) {
+
+		isa::put_decimal ( out, static_cast < uint64_t > ( value ) << 2 );
+
+		return true;
+
+	}
+
+	if ( variant == 3 || variant == 6 ) {
+
+		int64_t base = 0;
+		int64_t index = 0;
+		int32_t width = 0;
+
+		isa::field ( ins, 'b', base, width );
+		isa::field ( ins, variant == 3 ? 'v' : 'x', index, width );
+		isa::put_signed ( out, value, false, true );
+		out.put ( L'(' );
+
+		if ( variant == 3 )
+			out.put ( vector_registers [ index & 31 ] );
+		else
+			out.put ( registers [ index & 15 ] );
+
+		if ( variant == 3 || base ) {
+
+			out.put ( L',' );
+
+			if ( base )
+				out.put ( registers [ base & 15 ] );
+			else
+				out.put ( L'0' );
+
+		}
+
+		out.put ( L')' );
 
 		return true;
 
@@ -333,7 +399,73 @@ int32_t cpus::s390x::split_operands ( const char* text, int32_t* starts, int32_t
 
 }
 
+int32_t cpus::s390x::named_register ( const char* text, int32_t length, char prefix, int32_t& at ) {
+
+	if ( at + 2 > length || text [ at ] != '%' || text [ at + 1 ] != prefix )
+		return -1;
+
+	int32_t inner = at + 2;
+	int64_t number = -1;
+
+	if ( !isa::parse_assembly_number ( text, inner, number ) || number < 0 || number > 31 )
+		return -1;
+
+	at = inner;
+
+	return static_cast < int32_t > ( number );
+
+}
+
+bool cpus::s390x::bind_special ( isa::assembly_state& state, const isa::placeholder& item, const char* text, int32_t length ) {
+
+	int32_t at = 0;
+	int64_t displacement = 0;
+
+	if ( item.variant == 7 ) {
+
+		return isa::parse_assembly_number ( text, at, displacement ) && at == length && displacement >= 0 && !( displacement & 3 ) && isa::bind_field ( state, item.letter, displacement >> 2 );
+
+	}
+
+	if ( !isa::parse_assembly_number ( text, at, displacement ) )
+		displacement = 0;
+
+	if ( displacement < 0 || displacement > 0xFFF || at >= length || text [ at ] != '(' )
+		return false;
+
+	at++;
+
+	int32_t index = named_register ( text, length, item.variant == 3 ? 'v' : 'r', at );
+	int32_t base = 0;
+
+	if ( index < 0 || ( item.variant == 6 && index > 15 ) )
+		return false;
+
+	if ( at < length && text [ at ] == ',' ) {
+
+		at++;
+
+		if ( at < length && text [ at ] == '0' )
+			at++;
+		else if ( ( base = named_register ( text, length, 'r', at ) ) < 0 || base > 15 )
+			return false;
+
+	} else if ( item.variant == 3 )
+		return false;
+
+	if ( at != length - 1 || text [ at ] != ')' )
+		return false;
+
+	int64_t slot = item.variant == 3 ? ( index & 15 ) * 2 + ( index >> 4 ) : index;
+
+	return isa::bind_field ( state, item.letter, displacement ) && isa::bind_field ( state, 'b', base ) && isa::bind_field ( state, item.variant == 3 ? 'v' : 'x', slot );
+
+}
+
 bool cpus::s390x::bind_address ( isa::assembly_state& state, const isa::placeholder& item, const char* text, int32_t length ) {
+
+	if ( item.variant == 3 || item.variant == 6 || item.variant == 7 )
+		return bind_special ( state, item, text, length );
 
 	bool second = ( item.variant & 8 ) != 0;
 	int32_t at = 0;
