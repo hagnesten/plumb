@@ -1267,6 +1267,23 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 		item.age = 0.5f;
 		verify ( math::abs ( evaluate_particle_float ( remap, item, 0.0f, random, 100 ) - 12.5f ) < 0.001f, L"a particle input remaps the particle's age into its output range" );
 
+		float noise_low = 1.0f;
+		float noise_high = 0.0f;
+		bool noise_steady = true;
+
+		for ( int32_t n = 0; n < 64; n++ ) {
+
+			float at [ 3 ] = { static_cast < float > ( n ) * 3.7f, static_cast < float > ( n ) * -1.3f, 5.0f };
+			float value = particle_noise ( at, 0.25f, 0.1f, 7u );
+
+			noise_steady = noise_steady && value == particle_noise ( at, 0.25f, 0.1f, 7u );
+			noise_low = base::min ( noise_low, value );
+			noise_high = base::max ( noise_high, value );
+
+		}
+
+		verify ( noise_steady && noise_low >= 0.0f && noise_high <= 1.0f && noise_high - noise_low > 0.2f, L"noise stays in range, repeats for the same point and time, and varies across space" );
+
 		texture_sheet sheet;
 		sheet_sequence& sequence = sheet.sequences.emplace ( );
 
