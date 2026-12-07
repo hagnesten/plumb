@@ -177,6 +177,9 @@ int32_t stage::particle_stage::model_mesh ( const assets::particle_scene& scene,
 
 			int32_t found = -1;
 
+			if ( renderer.off )
+				continue;
+
 			for ( int32_t i = 0; renderer.draw == assets::particle_draw::MODELS && i < model_names.count ( ) && found < 0; i++ )
 				found = !base::compare_folded ( model_names [ static_cast < size_t > ( i ) ].get ( ), renderer.model.get ( ) ) && !models [ static_cast < size_t > ( i ) ].vertices.empty ( ) ? i : -1;
 

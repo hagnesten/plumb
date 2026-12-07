@@ -359,7 +359,65 @@ void particles::editor::editor_apply_visibility ( ) {
 
 		editor_scene.entries [ static_cast < size_t > ( s ) ].hidden = editor_solo >= 0 ? s != editor_solo : muted;
 
+		if ( s >= editor_effect.systems.count ( ) )
+			continue;
+
+		const assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( s ) ].tree;
+		assets::particle_system& system = editor_scene.entries [ static_cast < size_t > ( s ) ].system;
+		base::list < assets::particle_op >* lists [ 4 ] = { &system.pre_emission, &system.emitters, &system.initializers, &system.operators };
+
+		for ( int32_t k = 0; k < editor_section_count; k++ ) {
+
+			int32_t list = assets::tree_child ( tree, tree.root, editor_section_keys [ k ] );
+			int32_t count = list >= 0 ? tree.items [ static_cast < size_t > ( list ) ].children.count ( ) : 0;
+			bool solo_here = false;
+
+			for ( int32_t i = 0; i < count; i++ )
+				solo_here = solo_here || tree.items [ static_cast < size_t > ( tree.items [ static_cast < size_t > ( list ) ].children [ static_cast < size_t > ( i ) ] ) ].id == editor_module_solo;
+
+			for ( int32_t i = 0; i < count; i++ ) {
+
+				uint32_t id = tree.items [ static_cast < size_t > ( tree.items [ static_cast < size_t > ( list ) ].children [ static_cast < size_t > ( i ) ] ) ].id;
+				bool off = ( solo_here && id != editor_module_solo ) || editor_module_is_muted ( id );
+
+				if ( k < 4 && i < lists [ k ]->count ( ) )
+					( *lists [ k ] ) [ static_cast < size_t > ( i ) ].off = off;
+				else if ( k == 4 && i < system.renderers.count ( ) )
+					system.renderers [ static_cast < size_t > ( i ) ].off = off;
+
+			}
+
+		}
+
 	}
+
+}
+
+bool particles::editor::editor_module_is_muted ( uint32_t id ) const {
+
+	for ( uint32_t muted : editor_module_muted )
+		if ( muted == id )
+			return true;
+
+	return false;
+
+}
+
+void particles::editor::editor_module_mute ( uint32_t id ) {
+
+	for ( int32_t i = 0; i < editor_module_muted.count ( ); i++ ) {
+
+		if ( editor_module_muted [ static_cast < size_t > ( i ) ] == id ) {
+
+			editor_module_muted.remove_at ( static_cast < size_t > ( i ) );
+
+			return;
+
+		}
+
+	}
+
+	editor_module_muted.push ( id );
 
 }
 

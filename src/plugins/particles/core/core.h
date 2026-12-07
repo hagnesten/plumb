@@ -178,6 +178,10 @@ namespace particles {
 
 		void editor_lane_record ( );
 
+		bool editor_module_is_muted ( uint32_t id ) const;
+
+		void editor_module_mute ( uint32_t id );
+
 		void editor_onion_tick ( );
 
 		float editor_timeline_end ( ) const;
@@ -461,6 +465,8 @@ namespace particles {
 		stage::scene_frame preview_frame;
 		base::list < base::list < uint16_t > > editor_lane_counts;
 		uint32_t editor_lane_revision = 0;
+		base::list < uint32_t > editor_module_muted;
+		uint32_t editor_module_solo = 0;
 		int32_t editor_overlay = 0;
 		uint32_t editor_highlight_item = 0;
 		double editor_highlight_at = -10.0;

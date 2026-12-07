@@ -391,6 +391,10 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 	for ( int32_t index = 0; index < system.initializers.count ( ); index++ ) {
 
 		const particle_op& op = system.initializers [ static_cast < size_t > ( index ) ];
+
+		if ( op.off )
+			continue;
+
 		double started = base::seconds ( );
 		bool placed = op.kind == particle_kind::INIT_SPHERE || op.kind == particle_kind::INIT_BOX || op.kind == particle_kind::INIT_RING || op.kind == particle_kind::INIT_SNAPSHOT;
 
@@ -963,7 +967,7 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 	for ( const particle_op& op : system.pre_emission ) {
 
-		if ( op.kind != particle_kind::PRE_STOP_AFTER )
+		if ( op.kind != particle_kind::PRE_STOP_AFTER || op.off )
 			continue;
 
 		particle none;
@@ -993,6 +997,9 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 		const particle_op& op = system.emitters [ static_cast < size_t > ( e ) ];
 		particle none;
 		float& carry = instance.carry [ static_cast < size_t > ( e ) ];
+
+		if ( op.off )
+			continue;
 
 		if ( op.kind == particle_kind::EMIT_INSTANT && op.scalars [ 0 ] > 0.0f ) {
 
@@ -1076,7 +1083,7 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 		const particle_op& op = system.operators [ static_cast < size_t > ( o ) ];
 		double started = base::seconds ( );
 
-		for ( int32_t slot = 0; slot < instance.particles.count ( ); slot++ ) {
+		for ( int32_t slot = 0; slot < instance.particles.count ( ) && !op.off; slot++ ) {
 
 			particle& item = instance.particles [ static_cast < size_t > ( slot ) ];
 			float life = base::max ( item.lifetime, 1e-4f );
@@ -2074,7 +2081,7 @@ void assets::set_child_controls ( const particle_system& system, int32_t at, par
 
 	for ( const particle_op& op : system.operators ) {
 
-		if ( op.kind != particle_kind::OP_CHILD_CP && op.kind != particle_kind::OP_CHILD_CPS )
+		if ( op.off || ( op.kind != particle_kind::OP_CHILD_CP && op.kind != particle_kind::OP_CHILD_CPS ) )
 			continue;
 
 		int32_t first = static_cast < int32_t > ( op.scalars [ 0 ] );
@@ -2122,6 +2129,9 @@ void assets::set_child_controls ( const particle_system& system, int32_t at, par
 void assets::run_pre_emission ( const particle_system& system, particle_instance& instance, particle_scene& scene ) {
 
 	for ( const particle_op& op : system.pre_emission ) {
+
+		if ( op.off )
+			continue;
 
 		const float* base_point = instance.local [ op.control ];
 
@@ -2379,7 +2389,7 @@ void assets::particle_quads ( const particle_scene& scene, const float* right, c
 
 			const particle_renderer& renderer = entry.system.renderers [ static_cast < size_t > ( r ) ];
 
-			if ( renderer.draw == particle_draw::MODELS || renderer.draw == particle_draw::OTHER )
+			if ( renderer.draw == particle_draw::MODELS || renderer.draw == particle_draw::OTHER || renderer.off )
 				continue;
 
 			int32_t first = vertices.count ( ) / particle_vertex_floats;

@@ -1040,6 +1040,34 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 	editor_ab.clear ( );
 	editor_ab_showing = false;
 
+	editor_new_template ( static_cast < int32_t > ( effect_template::SMOKE ) );
+
+	assets::kv3_tree& muted_tree = editor_effect.systems [ 0 ].tree;
+	int32_t emitter_list = assets::tree_child ( muted_tree, muted_tree.root, L"m_Emitters" );
+	uint32_t emitter_id = emitter_list >= 0 && !muted_tree.items [ static_cast < size_t > ( emitter_list ) ].children.empty ( ) ? muted_tree.items [ static_cast < size_t > ( muted_tree.items [ static_cast < size_t > ( emitter_list ) ].children [ 0 ] ) ].id : 0;
+	uint32_t muted_revision = editor_effect.revision;
+
+	editor_module_mute ( emitter_id );
+	editor_apply_visibility ( );
+	editor_seek ( 0.6f );
+
+	int32_t muted_live = assets::live_particles ( editor_scene );
+
+	editor_module_mute ( emitter_id );
+	editor_apply_visibility ( );
+	editor_seek ( 0.6f );
+
+	int32_t unmuted_live = assets::live_particles ( editor_scene );
+
+	editor_module_solo = emitter_id;
+	editor_apply_visibility ( );
+
+	bool solo_keeps = !editor_scene.entries [ 0 ].system.emitters [ 0 ].off;
+
+	editor_module_solo = 0;
+	editor_apply_visibility ( );
+	verify ( emitter_id && muted_live == 0 && unmuted_live > 0 && solo_keeps && editor_effect.revision == muted_revision, L"muting a module stops it in the preview without editing the effect, and unmuting brings it back" );
+
 	base::list < wchar_t > reply;
 
 	reply.resize ( 65536 );

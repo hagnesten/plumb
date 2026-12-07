@@ -235,6 +235,7 @@ namespace assets {
 
 		particle_kind kind = particle_kind::UNKNOWN;
 		int32_t node = -1;
+		bool off = false;
 		int32_t control = 0;
 		int32_t field = 3;
 		bool scale_initial = false;
@@ -255,6 +256,7 @@ namespace assets {
 		particle_draw draw = particle_draw::SPRITES;
 		particle_blend blend = particle_blend::ALPHA;
 		int32_t node = -1;
+		bool off = false;
 		base::text texture;
 		float animation_rate = 0.1f;
 		bool fit_lifetime = false;

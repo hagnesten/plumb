@@ -343,15 +343,32 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 			else
 				assets::schema_friendly ( name, friendly );
 
-			if ( row ( id, 8.0f, friendly.text ( ), node.id == editor_item, !known || disabled, editor_category_icon ( owner ? owner->category : assets::schema_category_of ( name, assets::schema_section_names [ s ] ) ), 64.0f ) ) {
+			bool module_muted = editor_module_is_muted ( node.id );
+			bool module_solo = editor_module_solo == node.id;
+
+			if ( row ( id, 8.0f, friendly.text ( ), node.id == editor_item, !known || disabled || module_muted, editor_category_icon ( owner ? owner->category : assets::schema_category_of ( name, assets::schema_section_names [ s ] ) ), 104.0f ) ) {
 
 				editor_item = node.id;
 				editor_inspector_scroll = scroller ( );
 
 			}
 
-			if ( editable && side ( make_id ( "editor_enable", static_cast < int32_t > ( node.id ) ), disabled ? icons::CANCEL : icons::CHECK, disabled ? L"Enable this module" : L"Disable this module", disabled, row_hot ) )
+			if ( editable && side ( make_id ( "editor_enable", static_cast < int32_t > ( node.id ) ), disabled ? icons::CANCEL : icons::CHECK, disabled ? L"Enable this module (saved in the file)" : L"Disable this module (saved in the file)", disabled, row_hot ) )
 				editor_toggle_module ( node.id );
+
+			if ( side ( make_id ( "editor_module_mute", static_cast < int32_t > ( node.id ) ), icons::VIEW, module_muted ? L"Run this module in the preview again" : L"Mute this module in the preview only; the file is not changed", module_muted, row_hot ) ) {
+
+				editor_module_mute ( node.id );
+				redraw ( 2 );
+
+			}
+
+			if ( side ( make_id ( "editor_module_solo", static_cast < int32_t > ( node.id ) ), icons::PIN, module_solo ? L"Run every module of this section again" : L"Solo: run only this module of its section in the preview", module_solo, row_hot ) ) {
+
+				editor_module_solo = module_solo ? 0 : node.id;
+				redraw ( 2 );
+
+			}
 
 			editor_module_warning ( tree, module, s, problem );
 			warn ( make_id ( "editor_module_warning", static_cast < int32_t > ( node.id ) ), problem );
