@@ -720,6 +720,11 @@ void ui::app::draw_assets_model ( math::rect body ) {
 
 	right -= assets_tool_button;
 
+	if ( icon_button ( make_id ( "assets_gltf" ), math::vec2 ( right, bar.center ( ).y ), assets_tool_button, icons::EXPORT, 12.0f, L"Export as glTF (.glb) with textures, skeleton and animations" ) )
+		assets_export_gltf ( );
+
+	right -= assets_tool_button;
+
 	if ( assets_fly )
 		c.fill ( math::rect ( right - assets_tool_button * 0.5f, bar.center ( ).y - assets_tool_button * 0.5f, assets_tool_button, assets_tool_button ), metric::radius, ink ( tone::SELECT ) );
 

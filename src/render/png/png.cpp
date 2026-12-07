@@ -32,7 +32,7 @@ uint32_t render::png_crc ( const uint8_t* data, size_t size, uint32_t crc ) {
 
 }
 
-bool render::write_png ( const wchar_t* path, const uint8_t* bgra, int32_t width, int32_t height ) {
+void render::encode_png ( const uint8_t* bgra, int32_t width, int32_t height, base::list < uint8_t >& out ) {
 
 	base::list < uint8_t > raw;
 	size_t row_bytes = static_cast < size_t > ( width ) * 4 + 1;
@@ -57,7 +57,7 @@ bool render::write_png ( const wchar_t* path, const uint8_t* bgra, int32_t width
 
 	}
 
-	base::list < uint8_t > out;
+	out.clear ( );
 
 	auto put32 = [ & ] ( uint32_t value ) {
 
@@ -146,6 +146,14 @@ bool render::write_png ( const wchar_t* path, const uint8_t* bgra, int32_t width
 	packed.push ( static_cast < uint8_t > ( adler ) );
 	chunk ( "IDAT", packed.data ( ), packed.size ( ) );
 	chunk ( "IEND", nullptr, 0 );
+
+}
+
+bool render::write_png ( const wchar_t* path, const uint8_t* bgra, int32_t width, int32_t height ) {
+
+	base::list < uint8_t > out;
+
+	encode_png ( bgra, width, height, out );
 
 	int64_t file = platform::open_write ( path );
 

@@ -3259,6 +3259,9 @@
     <Filter Include="src\assets\particle_sim">
       <UniqueIdentifier>{5C64D13E-6ED1-47E1-8EC9-C921057A0538}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\assets\gltf">
+      <UniqueIdentifier>{4DA81197-342D-432D-B374-5AC4F4184F3A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\assets\panorama">
       <UniqueIdentifier>{A0CEAACB-F68D-405D-9FA3-22F7B297C72D}</UniqueIdentifier>
     </Filter>
@@ -3285,6 +3288,9 @@
     </Filter>
     <Filter Include="src\ui\tools\assets\particles">
       <UniqueIdentifier>{8442B71A-0C12-4554-88DA-0DFE4517B9A5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\assets\gltf">
+      <UniqueIdentifier>{10D7738D-7CC1-48D8-BC29-7F421983340F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ui\tools\assets\source">
       <UniqueIdentifier>{28DB39D1-C7C3-4FA8-B828-E7DA1E8E2494}</UniqueIdentifier>
@@ -6012,6 +6018,9 @@
     <ClCompile Include="src\assets\particle_sim\particle_sim.cpp">
       <Filter>src\assets\particle_sim</Filter>
     </ClCompile>
+    <ClCompile Include="src\assets\gltf\gltf.cpp">
+      <Filter>src\assets\gltf</Filter>
+    </ClCompile>
     <ClCompile Include="src\assets\panorama\panorama.cpp">
       <Filter>src\assets\panorama</Filter>
     </ClCompile>
@@ -6041,6 +6050,9 @@
     </ClCompile>
     <ClCompile Include="src\ui\tools\assets\particles\particles.cpp">
       <Filter>src\ui\tools\assets\particles</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\assets\gltf\gltf.cpp">
+      <Filter>src\ui\tools\assets\gltf</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\tools\assets\source\source.cpp">
       <Filter>src\ui\tools\assets\source</Filter>
@@ -8861,6 +8873,9 @@
     <ClInclude Include="src\assets\particle_sim\particle_sim.h">
       <Filter>src\assets\particle_sim</Filter>
     </ClInclude>
+    <ClInclude Include="src\assets\gltf\gltf.h">
+      <Filter>src\assets\gltf</Filter>
+    </ClInclude>
     <ClInclude Include="src\assets\panorama\panorama.h">
       <Filter>src\assets\panorama</Filter>
     </ClInclude>
@@ -8890,6 +8905,9 @@
     </ClInclude>
     <ClInclude Include="src\ui\tools\assets\particles\particles.h">
       <Filter>src\ui\tools\assets\particles</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\assets\gltf\gltf.h">
+      <Filter>src\ui\tools\assets\gltf</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\tools\assets\source\source.h">
       <Filter>src\ui\tools\assets\source</Filter>

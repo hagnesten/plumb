@@ -18,6 +18,7 @@
 #include "assets/panorama/panorama.h"
 #include "render/camera/camera.h"
 #include "assets/particle_sim/particle_sim.h"
+#include "assets/gltf/gltf.h"
 #include "base/math/math.h"
 #include "base/md5/md5.h"
 #include "base/inflate/inflate.h"
@@ -524,6 +525,60 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 		kv3_text ( document, 0, 0, text );
 		text.push ( 0 );
 		verify ( base::same_text ( text.data ( ), L"{\n\ta = -3\n\t\"b c\" = [ 1.5, true ]\n}" ), L"KeyValues3 data is written back as valid text" );
+
+	}
+
+	{
+
+		model_mesh model;
+		model_part& part = model.parts.emplace ( );
+		model_bone& bone = model.bones.emplace ( );
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			model_vertex& vertex = model.vertices.emplace ( );
+
+			vertex.position [ 0 ] = static_cast < float > ( i );
+			vertex.position [ 1 ] = i == 2 ? 1.0f : 0.0f;
+			vertex.normal [ 2 ] = 1.0f;
+			vertex.weights [ 0 ] = 1.0f;
+			model.indices.push ( static_cast < uint32_t > ( i ) );
+
+		}
+
+		part.index_count = 3;
+		bone.name.set ( L"root" );
+		bone.world [ 0 ] = 1.0f;
+		bone.world [ 5 ] = 1.0f;
+		bone.world [ 10 ] = 1.0f;
+		bone.world [ 15 ] = 1.0f;
+		model.skinned = true;
+
+		gltf_input input;
+		gltf_clip& clip = input.clips.emplace ( );
+		base::list < uint8_t > glb;
+		gltf_summary summary;
+		base::text problem;
+
+		input.model = &model;
+		input.name.set ( L"test" );
+		input.parts.push ( 0 );
+		input.part_materials.push ( -1 );
+		clip.frames = 2;
+		clip.poses.emplace ( );
+		clip.poses.emplace ( );
+
+		bool built = build_glb ( input, glb ) && read_glb_summary ( glb.data ( ), static_cast < uint64_t > ( glb.count ( ) ), summary, problem );
+
+		verify ( built && summary.primitives == 1 && summary.vertices == 3 && summary.joints == 1 && summary.animations == 1 && summary.nodes == 2, L"a skinned model writes a glTF binary that reads back with its mesh, skin and animation" );
+
+		float rigid [ 16 ] = { 0.0f, 1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 3.0f, 4.0f, 5.0f, 1.0f };
+		float inverse [ 16 ] = { };
+		float back [ 16 ] = { };
+
+		invert_rigid ( rigid, inverse );
+		render::multiply_matrix ( rigid, inverse, back );
+		verify ( math::abs ( back [ 0 ] - 1.0f ) < 1e-5f && math::abs ( back [ 12 ] ) < 1e-5f && math::abs ( back [ 13 ] ) < 1e-5f && math::abs ( back [ 5 ] - 1.0f ) < 1e-5f, L"a bone's inverse bind matrix undoes its rotation and translation" );
 
 	}
 

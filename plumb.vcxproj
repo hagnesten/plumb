@@ -967,6 +967,7 @@
     <ClCompile Include="src\assets\audio\mp3\mp3.cpp" />
     <ClCompile Include="src\assets\audio\vsnd\vsnd.cpp" />
     <ClCompile Include="src\assets\panorama\panorama.cpp" />
+    <ClCompile Include="src\assets\gltf\gltf.cpp" />
     <ClCompile Include="src\assets\particle_sim\particle_sim.cpp" />
     <ClCompile Include="src\assets\particles\particles.cpp" />
     <ClCompile Include="src\assets\vmat\vmat.cpp" />
@@ -977,6 +978,7 @@
     <ClCompile Include="src\ui\tools\assets\texture\texture.cpp" />
     <ClCompile Include="src\ui\tools\assets\sound\sound.cpp" />
     <ClCompile Include="src\ui\tools\assets\source\source.cpp" />
+    <ClCompile Include="src\ui\tools\assets\gltf\gltf.cpp" />
     <ClCompile Include="src\ui\tools\assets\particles\particles.cpp" />
     <ClCompile Include="src\ui\views\texture\texture.cpp" />
     <ClCompile Include="src\ui\views\model\model.cpp" />
@@ -1918,6 +1920,7 @@
     <ClInclude Include="src\assets\audio\mp3\mp3.h" />
     <ClInclude Include="src\assets\audio\vsnd\vsnd.h" />
     <ClInclude Include="src\assets\panorama\panorama.h" />
+    <ClInclude Include="src\assets\gltf\gltf.h" />
     <ClInclude Include="src\assets\particle_sim\particle_sim.h" />
     <ClInclude Include="src\assets\particles\particles.h" />
     <ClInclude Include="src\assets\vmat\vmat.h" />
@@ -1928,6 +1931,7 @@
     <ClInclude Include="src\ui\tools\assets\texture\texture.h" />
     <ClInclude Include="src\ui\tools\assets\sound\sound.h" />
     <ClInclude Include="src\ui\tools\assets\source\source.h" />
+    <ClInclude Include="src\ui\tools\assets\gltf\gltf.h" />
     <ClInclude Include="src\ui\tools\assets\particles\particles.h" />
     <ClInclude Include="src\ui\views\texture\texture.h" />
     <ClInclude Include="src\ui\views\model\model.h" />

@@ -1046,6 +1046,8 @@ namespace ui {
 	void assets_capture_skin ( const wchar_t* name );
 	void assets_open_picked ( const wchar_t* path );
 
+	void assets_export_gltf ( );
+
 		void close_compare ( );
 
 		void other_name ( int32_t index, wchar_t* out, int32_t room ) const;
@@ -1815,7 +1817,7 @@ namespace ui {
 	bool assets_tex_vtex = false;
 	int32_t assets_tex_mip = 0;
 	int32_t assets_tex_surface = 0;
-	uint32_t assets_tex_channels = 15;
+	uint32_t assets_tex_channels = 7;
 	float assets_tex_exposure = 0.0f;
 	assets::texture_image assets_tex_image;
 	base::list < uint8_t > assets_tex_bgra;
@@ -2448,6 +2450,8 @@ namespace ui {
 	bool assets_read_material ( const wchar_t* material, model_texture& out );
 
 	bool assets_read_map ( const wchar_t* texture, model_map& out );
+
+	bool assets_texture_png ( const wchar_t* texture, int32_t kind, base::list < uint8_t >& png );
 
 	int32_t assets_material_slot ( const wchar_t* material );
 

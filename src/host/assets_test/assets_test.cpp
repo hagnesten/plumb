@@ -17,6 +17,7 @@
 #include "assets/audio/vsnd/vsnd.h"
 #include "assets/panorama/panorama.h"
 #include "assets/particle_sim/particle_sim.h"
+#include "assets/gltf/gltf.h"
 #include "base/utf8/utf8.h"
 #include "base/clock/clock.h"
 #include "base/math/math.h"
@@ -60,6 +61,27 @@ bool host::assets_test_mode ( ) {
 
 	const wchar_t* model = argument ( L"--vmdl-dump" );
 	const wchar_t* model_out = argument ( L"--vmdl-out" );
+
+	const wchar_t* gltf_file = argument ( L"--gltf-check" );
+	const wchar_t* gltf_out = argument ( L"--gltf-out" );
+
+	if ( gltf_file && gltf_out ) {
+
+		base::list < char > raw;
+		base::list < char > report;
+		assets::gltf_summary summary;
+		base::text problem;
+
+		files::read_limited ( gltf_file, raw, 1ll << 31 );
+
+		bool ok = raw.count ( ) > 1 && assets::read_glb_summary ( reinterpret_cast < const uint8_t* > ( raw.data ( ) ), static_cast < uint64_t > ( raw.count ( ) - 1 ), summary, problem );
+
+		append ( report, base::writer ( ).add ( ok ? L"ok" : L"FAIL " ).add ( problem.get ( ) ? problem.get ( ) : L"" ).add ( L" meshes " ).number ( summary.meshes ).add ( L" primitives " ).number ( summary.primitives ).add ( L" vertices " ).number ( summary.vertices ).add ( L" nodes " ).number ( summary.nodes ).add ( L" joints " ).number ( summary.joints ).add ( L" animations " ).number ( summary.animations ).add ( L" materials " ).number ( summary.materials ).add ( L" images " ).number ( summary.images ).add ( L" accessors " ).number ( summary.accessors ).add ( L" binary " ).number ( static_cast < int64_t > ( summary.binary ) ) );
+		write_text ( gltf_out, report );
+
+		return true;
+
+	}
 
 	const wchar_t* particle_file = argument ( L"--particle-dump" );
 	const wchar_t* particle_archive = argument ( L"--particle-survey" );

@@ -9,6 +9,7 @@ void ui::app::assets_load_texture_view ( ) {
 	assets_tex_vtex = assets::read_vtex_layout ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_vtex );
 	assets_tex_surface = 0;
 	assets_tex_mip = 0;
+	assets_tex_channels = assets::channel_red | assets::channel_green | assets::channel_blue;
 	assets_tex_zoom = 0.0f;
 	assets_tex_center = math::vec2 ( 0.5f, 0.5f );
 

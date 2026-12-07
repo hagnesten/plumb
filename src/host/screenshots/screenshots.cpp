@@ -291,6 +291,17 @@ bool host::capture_mode ( ) {
 			step ( 3 );
 
 		}
+		else if ( base::same_text ( command, L"glb" ) ) {
+
+			wchar_t folder [ 512 ];
+
+			reader.word ( folder, 512 );
+			base::copy_text ( folder, app->assets_folder.text, 512 );
+			app->assets_folder.length = base::text_length ( app->assets_folder.text );
+			app->assets_export_gltf ( );
+			step ( 2 );
+
+		}
 		else if ( base::same_text ( command, L"shadows" ) ) {
 
 			app->assets_shadows = !app->assets_shadows;
