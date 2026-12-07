@@ -176,6 +176,133 @@ bool models::move_vertices_doc ( assets::editable_doc& doc, const base::list < v
 
 }
 
+int32_t models::count_live_triangles ( const assets::model_mesh& mesh ) {
+
+	int32_t live = 0;
+
+	for ( int32_t i = 0; i + 2 < mesh.indices.count ( ); i += 3 ) {
+
+		uint32_t a = mesh.indices [ static_cast < size_t > ( i ) ];
+		uint32_t b = mesh.indices [ static_cast < size_t > ( i + 1 ) ];
+		uint32_t c = mesh.indices [ static_cast < size_t > ( i + 2 ) ];
+
+		live += a != b && b != c && a != c ? 1 : 0;
+
+	}
+
+	return live;
+
+}
+
+int32_t models::delete_faces_doc ( assets::editable_doc& doc, const base::list < vertex_span >& spans, const base::list < int32_t >& selection, doc_history::doc_step* step ) {
+
+	if ( selection.empty ( ) || spans.empty ( ) )
+		return 0;
+
+	int32_t high = 0;
+
+	for ( const vertex_span& span : spans )
+		high = base::max ( high, span.first + span.count );
+
+	base::list < bool > marked;
+
+	for ( int32_t k = 0; k < high; k++ )
+		marked.push ( false );
+
+	for ( int32_t index : selection )
+		if ( index >= 0 && index < high )
+			marked [ static_cast < size_t > ( index ) ] = true;
+
+	int32_t control = assets::control_block ( doc );
+	int32_t removed = 0;
+	int32_t meshes = assets::embedded_mesh_count ( doc );
+
+	if ( step ) {
+
+		step->block = control;
+		step->before = doc.blocks [ static_cast < size_t > ( control ) ].tree;
+
+	}
+
+	for ( int32_t m = 0; m < meshes; m++ ) {
+
+		const vertex_span* first_span = nullptr;
+
+		for ( const vertex_span& span : spans )
+			if ( span.mesh == m && !first_span )
+				first_span = &span;
+
+		if ( !first_span )
+			continue;
+
+		base::list < assets::mesh_index_data > buffers;
+
+		if ( !assets::read_mesh_indices ( doc, m, buffers ) )
+			continue;
+
+		for ( assets::mesh_index_data& data : buffers ) {
+
+			const vertex_span* span = first_span;
+
+			for ( const vertex_span& candidate : spans )
+				if ( candidate.mesh == m && candidate.buffer == data.buffer )
+					span = &candidate;
+
+			int32_t changed = 0;
+
+			for ( int32_t i = 0; i + 2 < data.values.count ( ); i += 3 ) {
+
+				bool all = true;
+
+				for ( int32_t k = 0; k < 3; k++ ) {
+
+					int64_t global = static_cast < int64_t > ( span->first ) + data.values [ static_cast < size_t > ( i + k ) ];
+
+					all = all && data.values [ static_cast < size_t > ( i + k ) ] < static_cast < uint32_t > ( span->count ) && marked [ static_cast < size_t > ( global ) ];
+
+				}
+
+				uint32_t a = data.values [ static_cast < size_t > ( i ) ];
+
+				if ( !all || ( a == data.values [ static_cast < size_t > ( i + 1 ) ] && a == data.values [ static_cast < size_t > ( i + 2 ) ] ) )
+					continue;
+
+				data.values [ static_cast < size_t > ( i + 1 ) ] = a;
+				data.values [ static_cast < size_t > ( i + 2 ) ] = a;
+				changed++;
+
+			}
+
+			if ( !changed )
+				continue;
+
+			if ( step ) {
+
+				doc_history::doc_raw& raw = step->raws.emplace ( );
+
+				raw.block = data.block;
+				raw.before = doc.blocks [ static_cast < size_t > ( data.block ) ].raw;
+
+			}
+
+			assets::store_mesh_indices ( doc, data );
+
+			if ( step )
+				step->raws [ static_cast < size_t > ( step->raws.count ( ) - 1 ) ].after = doc.blocks [ static_cast < size_t > ( data.block ) ].raw;
+
+			removed += changed;
+
+		}
+
+	}
+
+	if ( step )
+		step->after = doc.blocks [ static_cast < size_t > ( control ) ].tree;
+
+	return removed;
+
+}
+
 bool models::transform_mesh_doc ( assets::editable_doc& doc, int32_t mesh, const float* offset, float scale, doc_history::doc_step* step ) {
 
 	base::list < assets::mesh_vertex_data > buffers;

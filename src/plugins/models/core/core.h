@@ -155,6 +155,8 @@ namespace models {
 
 		int32_t model_grow_selection ( );
 
+		int32_t model_delete_faces ( );
+
 		int32_t model_select_box ( math::rect box, math::rect view, bool add );
 
 		int32_t model_select_rule ( const wchar_t* rule, double value, bool add );

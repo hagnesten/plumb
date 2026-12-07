@@ -213,6 +213,9 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modeldeletefaces" ) )
+		return model_delete_faces ( ) >= 0;
+
 	if ( base::same_text ( word, L"modelmovesel" ) && rest ) {
 
 		plugin::words line = { rest };

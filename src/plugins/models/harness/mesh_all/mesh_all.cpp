@@ -30,6 +30,7 @@ bool harness::model_mesh_all_mode ( plugin::host& owner ) {
 	int32_t no_mesh = 0;
 	int32_t listed = 0;
 	int64_t moved_total = 0;
+	int64_t deleted_total = 0;
 	int32_t no_embedded = 0;
 	int32_t read_failed = 0;
 
@@ -216,6 +217,49 @@ bool harness::model_mesh_all_mode ( plugin::host& owner ) {
 
 		}
 
+		if ( !failure ) {
+
+			assets::editable_doc cut = original;
+			base::list < models::vertex_span > spans;
+			base::list < int32_t > selection;
+			int32_t total = 0;
+
+			models::build_vertex_spans ( cut, spans, total );
+
+			for ( int32_t v = spans [ 0 ].first; v < spans [ 0 ].first + spans [ 0 ].count; v++ )
+				selection.push ( v );
+
+			doc_history::doc_step cut_step;
+			int32_t removed = models::delete_faces_doc ( cut, spans, selection, &cut_step );
+			base::list < uint8_t > cut_bytes;
+			assets::model_mesh after_cut;
+			base::text cut_problem;
+			int32_t live_before = models::count_live_triangles ( before );
+
+			if ( removed > 0 ) {
+
+				deleted_total += removed;
+
+				if ( !assets::save_editable_doc ( cut, cut_bytes ) || !assets::load_vmdl ( cut_bytes.data ( ), static_cast < uint64_t > ( cut_bytes.count ( ) ), after_cut, cut_problem ) )
+					failure = L"face delete did not reload";
+				else if ( after_cut.indices.count ( ) != before.indices.count ( ) || after_cut.vertices.count ( ) != before.vertices.count ( ) || models::count_live_triangles ( after_cut ) != live_before - removed )
+					failure = L"face delete removed the wrong faces";
+				else {
+
+					doc_history::history undo;
+					assets::editable_compare back;
+
+					undo.commit ( cut, static_cast < doc_history::doc_step&& > ( cut_step ) );
+
+					if ( !undo.undo ( cut ) || !assets::compare_editable_docs ( original, cut, back ) )
+						failure = L"face delete undo differs";
+
+				}
+
+			}
+
+		}
+
 		if ( !failure )
 			passed++;
 		else if ( listed++ < 40 )
@@ -223,7 +267,7 @@ bool harness::model_mesh_all_mode ( plugin::host& owner ) {
 
 	}
 
-	append ( report, base::writer ( ).add ( L"models " ).number ( models ).add ( L" with an editable mesh " ).number ( editable ).add ( L" moved, saved, reloaded identically, moved exactly, undone exactly and with every other vertex of one buffer moved alone " ).number ( passed ).add ( L" vertices moved " ).number ( moved_total ).add ( L" without editable meshes " ).number ( no_mesh ).add ( L" (no embedded mesh " ).number ( no_embedded ).add ( L", unreadable " ).number ( read_failed ).add ( L")" ) );
+	append ( report, base::writer ( ).add ( L"models " ).number ( models ).add ( L" with an editable mesh " ).number ( editable ).add ( L" moved, saved, reloaded identically, moved exactly, undone exactly and with every other vertex of one buffer moved alone " ).number ( passed ).add ( L" vertices moved " ).number ( moved_total ).add ( L" faces deleted and undone " ).number ( deleted_total ).add ( L" without editable meshes " ).number ( no_mesh ).add ( L" (no embedded mesh " ).number ( no_embedded ).add ( L", unreadable " ).number ( read_failed ).add ( L")" ) );
 	write_text ( out_path, report );
 
 	return true;

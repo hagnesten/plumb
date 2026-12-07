@@ -220,6 +220,180 @@ bool assets::read_vbib_vertices ( const editable_doc& doc, int32_t mesh, int32_t
 
 }
 
+bool assets::read_mesh_indices ( const editable_doc& doc, int32_t mesh, base::list < mesh_index_data >& out ) {
+
+	out.clear ( );
+
+	int32_t block = control_block ( doc );
+
+	if ( block < 0 || !doc.blocks [ static_cast < size_t > ( block ) ].structured )
+		return false;
+
+	const kv3_tree& tree = doc.blocks [ static_cast < size_t > ( block ) ].tree;
+	int32_t meshes = tree_child ( tree, tree.root, L"embedded_meshes" );
+
+	if ( meshes < 0 || mesh < 0 || mesh >= tree.items [ static_cast < size_t > ( meshes ) ].children.count ( ) )
+		return false;
+
+	int32_t embedded = tree.items [ static_cast < size_t > ( meshes ) ].children [ static_cast < size_t > ( mesh ) ];
+	int32_t buffers = tree_child ( tree, embedded, L"m_indexBuffers" );
+
+	auto unpack = [ & ] ( const uint8_t* bytes, uint64_t length, bool zstd, bool meshopt, mesh_index_data& made ) {
+
+		base::list < uint8_t > unpacked;
+
+		if ( zstd ) {
+
+			if ( !base::zstd_decompress ( bytes, length, unpacked, static_cast < uint64_t > ( made.count ) * static_cast < uint64_t > ( made.stride ) * 2 + 4096 ) )
+				return false;
+
+			bytes = unpacked.data ( );
+			length = static_cast < uint64_t > ( unpacked.count ( ) );
+
+		}
+
+		if ( meshopt )
+			return decode_indices ( bytes, length, made.count, made.values );
+
+		if ( static_cast < uint64_t > ( made.count ) * static_cast < uint64_t > ( made.stride ) > length )
+			return false;
+
+		for ( int32_t i = 0; i < made.count; i++ ) {
+
+			const uint8_t* at = bytes + static_cast < size_t > ( i ) * made.stride;
+
+			made.values.push ( made.stride == 2 ? static_cast < uint32_t > ( at [ 0 ] | at [ 1 ] << 8 ) : static_cast < uint32_t > ( at [ 0 ] ) | static_cast < uint32_t > ( at [ 1 ] ) << 8 | static_cast < uint32_t > ( at [ 2 ] ) << 16 | static_cast < uint32_t > ( at [ 3 ] ) << 24 );
+
+		}
+
+		return true;
+
+	};
+
+	if ( buffers < 0 ) {
+
+		int32_t vbib = static_cast < int32_t > ( tree_number ( tree, embedded, L"vbib_block", -1.0 ) );
+
+		if ( vbib < 0 || vbib >= doc.blocks.count ( ) || doc.blocks [ static_cast < size_t > ( vbib ) ].structured )
+			return false;
+
+		const base::list < uint8_t >& raw = doc.blocks [ static_cast < size_t > ( vbib ) ].raw;
+		uint64_t table = 8 + raw_u32 ( raw, 8 );
+		uint32_t count = raw_u32 ( raw, 12 );
+
+		for ( uint32_t b = 0; b < count && b < 256; b++ ) {
+
+			uint64_t at = table + static_cast < uint64_t > ( b ) * vbib_buffer_bytes;
+
+			if ( at + vbib_buffer_bytes > static_cast < uint64_t > ( raw.count ( ) ) )
+				return false;
+
+			mesh_index_data& made = out.emplace ( );
+			uint32_t raw_size = raw_u32 ( raw, at + 4 );
+			uint64_t payload = at + 16 + raw_u32 ( raw, at + 16 );
+			uint32_t payload_size = raw_u32 ( raw, at + 20 );
+
+			made.mesh = mesh;
+			made.buffer = static_cast < int32_t > ( b );
+			made.block = vbib;
+			made.descriptor = static_cast < int32_t > ( at );
+			made.count = static_cast < int32_t > ( raw_u32 ( raw, at ) );
+			made.stride = static_cast < int32_t > ( raw_size & vbib_size_mask );
+
+			if ( made.count <= 0 || ( made.stride != 2 && made.stride != 4 ) || payload + payload_size > static_cast < uint64_t > ( raw.count ( ) ) )
+				return false;
+
+			uint64_t plain = static_cast < uint64_t > ( made.count ) * static_cast < uint64_t > ( made.stride );
+			bool zstd = ( raw_size & vbib_zstd_flag ) != 0;
+
+			if ( !unpack ( raw.data ( ) + payload, payload_size, zstd, !zstd && payload_size != plain, made ) )
+				return false;
+
+		}
+
+		return !out.empty ( );
+
+	}
+
+	for ( int32_t b = 0; b < tree.items [ static_cast < size_t > ( buffers ) ].children.count ( ); b++ ) {
+
+		int32_t node = tree.items [ static_cast < size_t > ( buffers ) ].children [ static_cast < size_t > ( b ) ];
+		mesh_index_data& made = out.emplace ( );
+
+		made.mesh = mesh;
+		made.buffer = b;
+		made.node = node;
+		made.block = static_cast < int32_t > ( tree_number ( tree, node, L"m_nBlockIndex", -1.0 ) );
+		made.count = static_cast < int32_t > ( tree_number ( tree, node, L"m_nElementCount", 0.0 ) );
+		made.stride = static_cast < int32_t > ( tree_number ( tree, node, L"m_nElementSizeInBytes", 0.0 ) );
+
+		if ( made.block < 0 || made.block >= doc.blocks.count ( ) || made.count <= 0 || ( made.stride != 2 && made.stride != 4 ) )
+			return false;
+
+		const base::list < uint8_t >& raw = doc.blocks [ static_cast < size_t > ( made.block ) ].raw;
+
+		if ( !unpack ( raw.data ( ), static_cast < uint64_t > ( raw.count ( ) ), tree_number ( tree, node, L"m_bCompressedZSTD", 0.0 ) > 0.5, tree_number ( tree, node, L"m_bMeshoptCompressed", 0.0 ) > 0.5, made ) )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+void assets::store_mesh_indices ( editable_doc& doc, const mesh_index_data& data ) {
+
+	int32_t block = control_block ( doc );
+
+	if ( block < 0 || data.block < 0 || data.block >= doc.blocks.count ( ) )
+		return;
+
+	base::list < uint8_t > bytes;
+
+	for ( uint32_t value : data.values )
+		for ( int32_t b = 0; b < data.stride; b++ )
+			bytes.push ( static_cast < uint8_t > ( value >> ( b * 8 ) ) );
+
+	if ( data.descriptor >= 0 ) {
+
+		base::list < uint8_t >& raw = doc.blocks [ static_cast < size_t > ( data.block ) ].raw;
+
+		while ( raw.count ( ) % 16 )
+			raw.push ( 0 );
+
+		uint64_t payload = static_cast < uint64_t > ( raw.count ( ) );
+		uint64_t at = static_cast < uint64_t > ( data.descriptor );
+
+		for ( uint8_t value : bytes )
+			raw.push ( value );
+
+		put_u32 ( raw, at + 4, raw_u32 ( raw, at + 4 ) & ~vbib_zstd_flag );
+		put_u32 ( raw, at + 16, static_cast < uint32_t > ( payload - ( at + 16 ) ) );
+		put_u32 ( raw, at + 20, static_cast < uint32_t > ( bytes.count ( ) ) );
+		doc.blocks [ static_cast < size_t > ( data.block ) ].changed = true;
+
+		return;
+
+	}
+
+	kv3_tree& tree = doc.blocks [ static_cast < size_t > ( block ) ].tree;
+	const wchar_t* flags [ 2 ] = { L"m_bMeshoptCompressed", L"m_bCompressedZSTD" };
+
+	for ( const wchar_t* flag : flags ) {
+
+		int32_t item = tree_child ( tree, data.node, flag );
+
+		if ( item >= 0 )
+			tree_set_bool ( tree, item, false );
+
+	}
+
+	doc.blocks [ static_cast < size_t > ( block ) ].changed = true;
+	doc.blocks [ static_cast < size_t > ( data.block ) ].raw = bytes;
+	doc.blocks [ static_cast < size_t > ( data.block ) ].changed = true;
+
+}
+
 bool assets::mesh_position ( const mesh_vertex_data& data, int32_t vertex, float* out ) {
 
 	if ( data.position_offset < 0 || ( data.position_format != format_float3 && data.position_format != format_float4 ) || vertex < 0 || vertex >= data.count )

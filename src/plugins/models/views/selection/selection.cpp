@@ -45,7 +45,7 @@ void models::editor::draw_selection_tools ( math::rect area ) {
 	c.fill ( area, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( area.x, area.bottom ( ) - 1.0f, area.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 	title.number ( model_selection.count ( ) ).add ( model_selection.count ( ) == 1 ? L" vertex selected" : L" vertices selected" );
-	c.text ( title.text ( ), render::font::UI_STRONG, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK ), render::align::LEFT, right - left - 60.0f );
+	c.text ( title.text ( ), render::font::UI_STRONG, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK ), render::align::LEFT, right - left - 84.0f );
 
 	if ( icon_button ( make_id ( "model_select_clear" ), math::vec2 ( right - 10.0f, y + row_h * 0.5f ), 22.0f, icons::CLOSE, 10.0f, L"Clear the selection" ) ) {
 
@@ -58,6 +58,9 @@ void models::editor::draw_selection_tools ( math::rect area ) {
 
 	if ( icon_button ( make_id ( "model_select_grow" ), math::vec2 ( right - 36.0f, y + row_h * 0.5f ), 22.0f, icons::ADD, 10.0f, L"Grow the selection by the triangles it touches" ) )
 		model_grow_selection ( );
+
+	if ( icon_button ( make_id ( "model_delete_faces" ), math::vec2 ( right - 62.0f, y + row_h * 0.5f ), 22.0f, icons::REMOVE, 10.0f, L"Delete the faces whose corners are all selected" ) )
+		model_delete_faces ( );
 
 	y += row_h + 4.0f;
 	c.text ( L"Move: x y z in Source units, then scale about their center", render::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_SOFT ), render::align::LEFT, right - left );

@@ -1,6 +1,7 @@
 #include "plugins/models/tools/mcp/mcp.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
+#include "plugins/models/tools/mesh/mesh.h"
 #include "plugins/models/views/inspector/inspector.h"
 #include "plugins/shared/disk/disk.h"
 #include "base/math/math.h"
@@ -29,7 +30,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_transform_mesh", "Move and scale one of the model's meshes. The vertex buffers are rewritten (stored uncompressed) and the edit is one undo step. Offsets are in Source units (Z up); scale is about the mesh's bounds center.", "mesh#!:Mesh number, 0 for the first mesh in the outline|x:Offset along X|y:Offset along Y|z:Offset along Z, up|scale:Uniform scale, default 1" },
 	{ "model_effect", "Play a particle effect in the Model Editor viewport with control point 0 held on an attachment, such as a muzzle flash on muzzle_flash. The effect follows the attachment and loops. An empty path stops it.", "row#!:Attachment row from model_outline|path:Game path like particles/weapons/cs_weapon_fx/weapon_muzzle_flash_assaultrifle.vpcf, or a .vpcf_c file; empty stops" },
 	{ "model_select", "Select vertices: rule mesh (all vertices of mesh number value), above or below (vertices higher or lower than value in Source Z), grow (add vertices sharing a triangle with the selection) or clear. Returns the count.", "rule!:mesh, above, below, grow or clear|value:Mesh number or height|add:true to add to the selection" },
-	{ "model_move_selection", "Move the selected vertices by x y z in Source units and scale them about their center, as one undo step.", "x:Offset along X|y:Offset along Y|z:Offset along Z, up|scale:Uniform scale, default 1" }
+	{ "model_move_selection", "Move the selected vertices by x y z in Source units and scale them about their center, as one undo step.", "x:Offset along X|y:Offset along Y|z:Offset along Z, up|scale:Uniform scale, default 1" },
+	{ "model_delete_faces", "Delete the faces whose three corners are all selected, as one undo step. The triangles are collapsed in the index buffer, so draw ranges stay valid.", "" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -796,6 +798,25 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 			}
 
 			text.add ( L"Moved " ).number ( model_selection.count ( ) ).add ( L" vertices." );
+
+			break;
+
+		}
+
+		case 22: {
+
+			int32_t before = count_live_triangles ( model_mesh );
+			int32_t removed = model_delete_faces ( );
+
+			if ( removed <= 0 ) {
+
+				fail ( L"No faces have all three corners selected." );
+
+				break;
+
+			}
+
+			text.add ( L"Deleted " ).number ( removed ).add ( L" faces; triangles drawn " ).number ( before ).add ( L" -> " ).number ( count_live_triangles ( model_mesh ) );
 
 			break;
 

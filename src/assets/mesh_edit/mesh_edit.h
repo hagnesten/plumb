@@ -20,6 +20,23 @@ namespace assets {
 
 	};
 
+	struct mesh_index_data {
+
+		int32_t mesh = -1;
+		int32_t buffer = -1;
+		int32_t block = -1;
+		int32_t node = -1;
+		int32_t descriptor = -1;
+		int32_t count = 0;
+		int32_t stride = 0;
+		base::list < uint32_t > values;
+
+	};
+
+	bool read_mesh_indices ( const editable_doc& doc, int32_t mesh, base::list < mesh_index_data >& out );
+
+	void store_mesh_indices ( editable_doc& doc, const mesh_index_data& data );
+
 	bool read_vbib_vertices ( const editable_doc& doc, int32_t mesh, int32_t block, base::list < mesh_vertex_data >& out );
 
 	uint32_t raw_u32 ( const base::list < uint8_t >& bytes, uint64_t at );

@@ -62,6 +62,25 @@ bool models::editor::model_move_selection ( const float* offset, float scale ) {
 
 }
 
+int32_t models::editor::model_delete_faces ( ) {
+
+	if ( model_selection.empty ( ) || !model_refresh_spans ( ) )
+		return 0;
+
+	doc_history::doc_step step;
+	int32_t removed = delete_faces_doc ( model, model_spans, model_selection, &step );
+
+	if ( removed <= 0 )
+		return 0;
+
+	step.label = base::text ( base::writer ( ).add ( L"Delete " ).number ( removed ).add ( removed == 1 ? L" face" : L" faces" ).text ( ) );
+	model_steps.commit ( model, static_cast < doc_history::doc_step&& > ( step ) );
+	model_rebuild ( );
+
+	return removed;
+
+}
+
 int32_t models::editor::model_grow_selection ( ) {
 
 	int32_t total = model_mesh.vertices.count ( );
