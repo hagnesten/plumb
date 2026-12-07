@@ -21,13 +21,19 @@ mcp_args::mcp_output& mcp_args::mcp_output::add ( wchar_t value ) {
 
 mcp_args::mcp_output& mcp_args::mcp_output::number ( int64_t value ) {
 
-	return add ( base::writer ( ).number ( value ).text ( ) );
+	if ( value < 0 )
+		add ( L'-' );
+
+	return add ( base::writer ( ).number ( value < 0 ? -value : value ).text ( ) );
 
 }
 
 mcp_args::mcp_output& mcp_args::mcp_output::fixed ( double value, int32_t decimals ) {
 
-	return add ( base::writer ( ).fixed ( value, decimals ).text ( ) );
+	if ( value < 0.0 )
+		add ( L'-' );
+
+	return add ( base::writer ( ).fixed ( value < 0.0 ? -value : value, decimals ).text ( ) );
 
 }
 

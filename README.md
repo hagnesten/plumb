@@ -566,7 +566,7 @@ Plugins can add their own tools through the plugin API (`mcp_tool_count`, `mcp_t
 
 A test session over stdio opens the CS2 grenade explosion and edits two fields. It forks a game system in as a child, forks a linked child, and adds a module and a preset. It then moves control point 0, simulates, saves, and verifies that 3 of 3 saved systems reload identically from `.vpcf` and from `.vpcf_c`.
 
-The Material Editor adds 14 `material_` tools: `material_archive`, `material_list`, `material_open`, `material_new` (chams and map templates), `material_show`, `material_set`, `material_add`, `material_shader`, `material_rename`, `material_undo`, `material_redo`, `material_history`, `material_save` and `material_verify`. [docs/mcp](docs/mcp/README.md#material-tools) lists their arguments.
+The Model Editor adds 13 `model_` tools: `model_archive`, `model_list`, `model_open`, `model_outline`, `model_fields`, `model_set`, `model_stats`, `model_bones`, `model_undo`, `model_redo`, `model_history`, `model_save` and `model_verify`. The Material Editor adds 14 `material_` tools: `material_archive`, `material_list`, `material_open`, `material_new` (chams and map templates), `material_show`, `material_set`, `material_add`, `material_shader`, `material_rename`, `material_undo`, `material_redo`, `material_history`, `material_save` and `material_verify`. [docs/mcp](docs/mcp/README.md#material-tools) lists their arguments.
 
 ## Keys
 

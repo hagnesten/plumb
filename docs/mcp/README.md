@@ -158,6 +158,35 @@ These need no binary either. Start with `material_archive`, then `material_open`
 | `material_save` | `folder` | Writes the `.vmat_c` under `folder`, keeping its game path, then reloads and compares it. |
 | `material_verify` | `folder` | Reopens what `material_save` wrote and compares every block. |
 
+## Model tools
+
+Start with `model_archive`, then `model_open`. `model_outline` numbers every row, and the other tools take those numbers.
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `model_archive` | `path` | Opens a Source 2 archive such as `pak01_dir.vpk`. |
+| `model_list` | `filter`, `limit` (100) | Models in the archive. |
+| `model_open` | `path` | A game path such as `weapons/models/ak47/weapon_rif_ak47.vmdl`, or a `.vmdl_c` file on disk. |
+| `model_outline` | `kind`, `filter` | Numbered rows: meshes, materials, body groups, LODs, bones, attachments, hitbox sets, hitboxes, physics parts, animations and sequences. |
+| `model_fields` | `row` | Every field under a row as dotted paths, such as `m_vMaxBounds.2 = 1.547`. |
+| `model_set` | `row`, `field`, `value` | Sets a field. The first path part is searched for under the row; later parts are child keys or array positions. Numbers take a number or a sum. |
+| `model_stats` | | Vertices, triangles, draw parts, bones, LODs, mesh and material groups, blocks. |
+| `model_bones` | `filter` | Every bone with its index, parent and bind position. |
+| `model_undo`, `model_redo`, `model_history` | | The edit history. |
+| `model_save` | `folder` | Writes the `.vmdl_c` under `folder` at its game path, then reloads and compares every block. |
+| `model_verify` | `folder` | Reopens what `model_save` wrote and compares it. |
+
+## Example: a longer AK-47 hitbox
+
+```
+model_archive    path = C:\...\game\csgo\pak01_dir.vpk
+model_open       path = weapons/models/ak47/weapon_rif_ak47.vmdl
+model_outline    kind = hitbox
+model_fields     row = 41
+model_set        row = 41, field = m_vMaxBounds.2, value = 8*2
+model_save       folder = C:\mods
+```
+
 ## Example: red chams
 
 Asking the assistant "make red chams that show through walls and save them to C:\mods" leads to calls like these:
@@ -210,7 +239,7 @@ save_project
   Start-Process C:\tools\plumb\Plumb.exe -ArgumentList --mcp -RedirectStandardInput requests.txt -RedirectStandardOutput tools.txt -Wait
   ```
 
-  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
+  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 13 starting with `model_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
 - **Only the binary tools appear.** The `plugins` folder is not next to `Plumb.exe`. Copy the whole release folder, not just the executable.
 - **"No archive is open"**. Call `particle_archive` first, with the full path to `pak01_dir.vpk`.
 - **Textures draw as soft round sprites.** That part of the archive (`pak01_NNN.vpk`) is not on disk. Effects still edit and save correctly.

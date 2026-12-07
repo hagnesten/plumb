@@ -2,6 +2,7 @@
 #include "plugins/models/harness/roundtrip/roundtrip.h"
 #include "plugins/models/harness/edit_all/edit_all.h"
 #include "plugins/models/tools/save/save.h"
+#include "plugins/models/views/inspector/inspector.h"
 #include "base/writer/writer.h"
 #include "base/strings/strings.h"
 #include "assets/kv3_text/kv3_text.h"
@@ -282,6 +283,12 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	verify ( set_ok && value_ok && rejected && model_steps.steps.count ( ) == 3, L"fields take typed values and sums, broken input is refused, and each edit is one history step" );
 	verify ( same ( original, undone ) && same ( edited, redone ), L"undoing every edit restores the model exactly and redoing restores the edits exactly" );
+
+	base::writer negative;
+
+	model_set_value ( 0, mass_item, L"-2.5", L"Minus" );
+	kv3_value_text ( model.blocks [ 0 ].tree, mass_item, negative );
+	verify ( base::same_text ( negative.text ( ), L"-2.500" ) && model_set_value ( 0, mass_item, negative.text ( ), L"Again" ) && model.blocks [ 0 ].tree.items [ static_cast < size_t > ( mass_item ) ].real == -2.5, L"negative values show with a plain minus and type back unchanged" );
 
 	model = saved_model;
 	model_steps = saved_steps;

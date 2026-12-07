@@ -100,6 +100,7 @@ SOURCES = \
 	src/plugins/models/harness/roundtrip/roundtrip.cpp \
 	src/plugins/models/tools/document/document.cpp \
 	src/plugins/models/tools/edits/edits.cpp \
+	src/plugins/models/tools/mcp/mcp.cpp \
 	src/plugins/models/tools/save/save.cpp \
 	src/plugins/models/harness/edit_all/edit_all.cpp \
 	src/plugins/models/views/editor/editor.cpp \

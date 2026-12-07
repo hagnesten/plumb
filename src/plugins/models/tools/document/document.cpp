@@ -9,6 +9,9 @@ void* models::editor::service ( const wchar_t* name ) {
 
 services::archive_access* models::editor::archive_service ( ) const {
 
+	if ( model_archive_override )
+		return model_archive_override;
+
 	return owner ? static_cast < services::archive_access* > ( owner->service ( services::archive_name ) ) : nullptr;
 
 }

@@ -1,0 +1,481 @@
+#include "plugins/models/tools/mcp/mcp.h"
+#include "plugins/models/tools/save/save.h"
+#include "plugins/models/views/inspector/inspector.h"
+#include "plugins/shared/disk/disk.h"
+#include "base/strings/strings.h"
+#include "base/writer/writer.h"
+
+const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
+	{ "model_archive", "Open a Source 2 game archive (for Counter-Strike 2: game\\csgo\\pak01_dir.vpk) so models and their materials can be read from it. Game files are never changed.", "path!:Full path to the archive" },
+	{ "model_list", "List the models (.vmdl) in the open archive. Filter matches part of the path.", "filter:Part of the path|limit#:Most results, default 100" },
+	{ "model_open", "Open a model to edit: a game path from the open archive like weapons/models/ak47/weapon_rif_ak47.vmdl, or a .vmdl_c file on disk.", "path!:Game path or file path" },
+	{ "model_outline", "The model's outline: numbered rows for meshes, materials, body groups, LODs, bones, attachments, hitbox sets, hitboxes, physics parts, animations and sequences. Row numbers are what the other tools take.", "kind:Only this kind: mesh, material, body, lod, bone, attachment, hitboxset, hitbox, physics, animation or sequence|filter:Part of the name" },
+	{ "model_fields", "Every field under an outline row as dotted paths with values, such as m_vMinBounds.0 = -2.5.", "row#!:Row number from model_outline" },
+	{ "model_set", "Set a field under an outline row. The first part of the path is searched for under the row, later parts are child keys or array positions, like m_vMinBounds.2 or m_flShapeRadius. Numbers take a number or a sum, flags take true or false.", "row#!:Row number from model_outline|field!:Field path|value!:New value" },
+	{ "model_stats", "Counts for the open model: vertices, triangles, draw parts, bones, LODs, mesh groups, material groups and resource blocks.", "" },
+	{ "model_bones", "The skeleton: every bone with its index, parent and bind position.", "filter:Part of the bone name" },
+	{ "model_undo", "Undo the last edit.", "" },
+	{ "model_redo", "Redo the last undone edit.", "" },
+	{ "model_history", "The edit history, with the current step marked.", "" },
+	{ "model_save", "Write the model as .vmdl_c into a folder, keeping its game path under it, then reload and compare every block.", "folder!:Folder to write into" },
+	{ "model_verify", "Reopen what model_save wrote and compare every block with the edited model.", "folder!:The folder given to model_save" }
+};
+
+const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
+
+void models::list_model_fields ( const assets::kv3_tree& tree, int32_t node, mcp_args::mcp_output& text, int32_t limit ) {
+
+	base::list < int32_t > items;
+	base::list < base::text > paths;
+	int32_t lines = 0;
+
+	items.push ( node );
+	paths.push ( base::text ( L"" ) );
+
+	while ( !items.empty ( ) && lines < limit ) {
+
+		int32_t item = items [ static_cast < size_t > ( items.count ( ) - 1 ) ];
+		base::text path = paths [ static_cast < size_t > ( paths.count ( ) - 1 ) ];
+		const assets::kv3_item& at = tree.items [ static_cast < size_t > ( item ) ];
+
+		items.pop ( );
+		paths.pop ( );
+
+		if ( at.kind == assets::kv3_kind::OBJECT || at.kind == assets::kv3_kind::ARRAY ) {
+
+			if ( at.kind == assets::kv3_kind::ARRAY && at.children.empty ( ) && path.get ( ) && *path.get ( ) ) {
+
+				text.add ( path.get ( ) ).add ( L" = []\n" );
+				lines++;
+
+			}
+
+			for ( int32_t k = at.children.count ( ) - 1; k >= 0; k-- ) {
+
+				int32_t child = at.children [ static_cast < size_t > ( k ) ];
+				const assets::kv3_item& part = tree.items [ static_cast < size_t > ( child ) ];
+				base::writer name;
+
+				if ( !part.alive )
+					continue;
+
+				name.add ( path.get ( ) ? path.get ( ) : L"" );
+
+				if ( path.get ( ) && *path.get ( ) )
+					name.add ( L"." );
+
+				if ( part.keyed )
+					name.add ( part.key.get ( ) );
+				else
+					name.number ( k );
+
+				items.push ( child );
+				paths.push ( base::text ( name.text ( ) ) );
+
+			}
+
+			continue;
+
+		}
+
+		base::writer value;
+
+		kv3_value_text ( tree, item, value );
+		text.add ( path.get ( ) && *path.get ( ) ? path.get ( ) : L"(value)" ).add ( L" = " ).add ( value.text ( ) ).add ( L'\n' );
+		lines++;
+
+	}
+
+	if ( !items.empty ( ) )
+		text.add ( L"(more fields not shown)\n" );
+
+}
+
+int32_t models::editor::model_field ( int32_t row, const wchar_t* path ) const {
+
+	if ( row < 0 || row >= model_outline.count ( ) || !path || !*path )
+		return -1;
+
+	const assets::outline_item& picked = model_outline [ static_cast < size_t > ( row ) ];
+
+	if ( picked.block < 0 || picked.node < 0 || !model.blocks [ static_cast < size_t > ( picked.block ) ].structured )
+		return -1;
+
+	const assets::kv3_tree& tree = model.blocks [ static_cast < size_t > ( picked.block ) ].tree;
+	const wchar_t* cursor = path;
+	int32_t at = picked.node;
+	bool first = true;
+
+	while ( *cursor && at >= 0 ) {
+
+		wchar_t part [ 128 ] = { };
+		int32_t n = 0;
+		int64_t index = 0;
+
+		while ( *cursor && *cursor != L'.' && n < 127 )
+			part [ n++ ] = *cursor++;
+
+		if ( *cursor == L'.' )
+			cursor++;
+
+		const assets::kv3_item& node = tree.items [ static_cast < size_t > ( at ) ];
+
+		if ( node.kind == assets::kv3_kind::ARRAY && base::parse_integer ( part, index ) ) {
+
+			at = index >= 0 && index < node.children.count ( ) ? node.children [ static_cast < size_t > ( index ) ] : -1;
+
+		} else if ( first ) {
+
+			int32_t found = -1;
+			base::list < int32_t > stack;
+
+			stack.push ( at );
+
+			while ( !stack.empty ( ) && found < 0 ) {
+
+				int32_t look = stack [ static_cast < size_t > ( stack.count ( ) - 1 ) ];
+
+				stack.pop ( );
+
+				if ( look != at && tree.items [ static_cast < size_t > ( look ) ].keyed && base::same_text ( tree.items [ static_cast < size_t > ( look ) ].key.get ( ), part ) )
+					found = look;
+
+				for ( int32_t k = tree.items [ static_cast < size_t > ( look ) ].children.count ( ) - 1; k >= 0; k-- )
+					stack.push ( tree.items [ static_cast < size_t > ( look ) ].children [ static_cast < size_t > ( k ) ] );
+
+			}
+
+			at = found;
+
+		} else
+			at = assets::tree_child ( tree, at, part );
+
+		first = false;
+
+	}
+
+	return at;
+
+}
+
+int32_t models::editor::mcp_tool_count ( ) const {
+
+	return model_mcp_count;
+
+}
+
+const plugin::mcp_tool_info* models::editor::mcp_tool ( int32_t index ) const {
+
+	return index >= 0 && index < model_mcp_count ? &model_mcp_tools [ index ] : nullptr;
+
+}
+
+bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args, int32_t count, wchar_t* out, int32_t room ) {
+
+	sync ( );
+
+	if ( !model_archive_override && model_local_archive.ready )
+		model_archive_override = &model_local_archive;
+
+	mcp_args::mcp_output text;
+	bool ok = true;
+
+	auto fail = [ & ] ( const wchar_t* why ) {
+
+		text.add ( why ).add ( L'\n' );
+		ok = false;
+
+	};
+
+	auto stats = [ & ] ( ) {
+
+		text.add ( L"model " ).add ( model.path.get ( ) ).add ( model_steps.at ? L", unsaved edits" : L"" ).add ( L'\n' );
+		text.number ( model_mesh.vertices.count ( ) ).add ( L" vertices, " ).number ( model_mesh.indices.count ( ) / 3 ).add ( L" triangles, " ).number ( model_mesh.parts.count ( ) ).add ( L" draw parts, " ).number ( model_mesh.bones.count ( ) ).add ( L" bones, " ).number ( model_mesh.lod_count ).add ( L" LODs, " ).number ( model_mesh.mesh_groups.count ( ) ).add ( L" mesh groups, " ).number ( model_mesh.material_groups.count ( ) ).add ( L" material groups, " ).number ( model.blocks.count ( ) ).add ( L" blocks, " ).number ( model_outline.count ( ) ).add ( L" outline rows\n" );
+
+	};
+
+	if ( index >= 3 && index != 10 && !model_open ) {
+
+		fail ( L"No model is open. Call model_open first." );
+		base::copy_text ( text.text ( ), out, room );
+
+		return false;
+
+	}
+
+	switch ( index ) {
+
+		case 0: {
+
+			const wchar_t* path = mcp_args::mcp_text ( args, count, L"path" );
+
+			if ( !path || !model_local_archive.open ( path ) ) {
+
+				fail ( L"That archive could not be opened." );
+
+				break;
+
+			}
+
+			model_archive_override = &model_local_archive;
+			model_stage.forget ( );
+
+			int32_t found = 0;
+
+			for ( const assets::asset_entry& entry : model_local_archive.files.entries )
+				found += base::ends_with_folded ( entry.path.get ( ), L".vmdl_c" ) ? 1 : 0;
+
+			text.add ( L"Opened " ).add ( path ).add ( L": " ).number ( model_local_archive.files.entries.count ( ) ).add ( L" files, " ).number ( found ).add ( L" models." );
+
+			break;
+
+		}
+
+		case 1: {
+
+			services::archive_access* archive = archive_service ( );
+			const wchar_t* filter = mcp_args::mcp_text ( args, count, L"filter" );
+			int32_t limit = base::clamp ( static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"limit", 100.0 ) ), 1, model_mcp_list_limit );
+			int32_t shown = 0;
+
+			if ( !archive || !archive->archive ( ) ) {
+
+				fail ( L"No archive is open. Call model_archive first." );
+
+				break;
+
+			}
+
+			for ( const assets::asset_entry& entry : archive->archive ( )->entries ) {
+
+				if ( shown >= limit )
+					break;
+
+				if ( !base::ends_with_folded ( entry.path.get ( ), L".vmdl_c" ) || ( filter && *filter && !base::contains_folded ( entry.path.get ( ), filter ) ) )
+					continue;
+
+				text.add ( entry.path.get ( ) ).add ( L'\n' );
+				shown++;
+
+			}
+
+			text.add ( L"listed " ).number ( shown ).add ( shown >= limit ? L" (limit reached)" : L"" );
+
+			break;
+
+		}
+
+		case 2: {
+
+			const wchar_t* path = mcp_args::mcp_text ( args, count, L"path" );
+			services::archive_access* archive = archive_service ( );
+			int32_t entry = -1;
+			bool opened = false;
+
+			if ( !path || !*path ) {
+
+				fail ( L"Give a path." );
+
+				break;
+
+			}
+
+			if ( archive && archive->archive ( ) )
+				entry = archive->find ( base::writer ( ).add ( path ).add ( base::ends_with_folded ( path, L"_c" ) ? L"" : L"_c" ).text ( ) );
+
+			if ( entry >= 0 )
+				opened = open_model_entry ( entry );
+			else {
+
+				base::list < uint8_t > bytes;
+				const wchar_t* game = disk::game_path_start ( path );
+
+				if ( disk::read_bytes_from_disk ( path, bytes ) )
+					opened = open_model_bytes ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), game ? game : path );
+
+			}
+
+			if ( !opened ) {
+
+				fail ( model_problem.get ( ) && *model_problem.get ( ) ? model_problem.get ( ) : L"That model could not be found in the archive or on disk." );
+
+				break;
+
+			}
+
+			model_steps.clear ( );
+			stats ( );
+
+			break;
+
+		}
+
+		case 3: {
+
+			const wchar_t* kind = mcp_args::mcp_text ( args, count, L"kind" );
+			const wchar_t* filter = mcp_args::mcp_text ( args, count, L"filter" );
+			int32_t shown = 0;
+
+			for ( int32_t r = 0; r < model_outline.count ( ) && shown < model_mcp_list_limit; r++ ) {
+
+				const assets::outline_item& item = model_outline [ static_cast < size_t > ( r ) ];
+				int32_t kind_index = static_cast < int32_t > ( item.kind );
+				const wchar_t* kind_name = kind_index >= 0 && kind_index < model_kind_count ? model_kind_names [ kind_index ] : L"?";
+
+				if ( ( kind && *kind && !base::same_text ( kind, kind_name ) ) || ( filter && *filter && !base::contains_folded ( item.name.get ( ), filter ) ) )
+					continue;
+
+				text.number ( r ).add ( L"  " );
+
+				for ( int32_t d = 0; d < item.depth && d < 24; d++ )
+					text.add ( L"  " );
+
+				text.add ( kind_name ).add ( L"  " ).add ( item.name.get ( ) ? item.name.get ( ) : L"" );
+
+				if ( item.count > 0 )
+					text.add ( L"  (" ).number ( item.count ).add ( L")" );
+
+				text.add ( L'\n' );
+				shown++;
+
+			}
+
+			text.add ( L"rows " ).number ( shown ).add ( shown >= model_mcp_list_limit ? L" (limit reached, use kind or filter)" : L"" );
+
+			break;
+
+		}
+
+		case 4: {
+
+			int32_t row = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"row", -1.0 ) );
+
+			if ( row < 0 || row >= model_outline.count ( ) || model_outline [ static_cast < size_t > ( row ) ].block < 0 || model_outline [ static_cast < size_t > ( row ) ].node < 0 ) {
+
+				fail ( L"That row has no fields. model_outline lists the rows." );
+
+				break;
+
+			}
+
+			const assets::outline_item& item = model_outline [ static_cast < size_t > ( row ) ];
+
+			outline_pick = row;
+			list_model_fields ( model.blocks [ static_cast < size_t > ( item.block ) ].tree, item.node, text, model_field_line_limit );
+
+			break;
+
+		}
+
+		case 5: {
+
+			int32_t row = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"row", -1.0 ) );
+			const wchar_t* field = mcp_args::mcp_text ( args, count, L"field" );
+			const wchar_t* value = mcp_args::mcp_text ( args, count, L"value" );
+			int32_t item = model_field ( row, field );
+
+			if ( item < 0 ) {
+
+				fail ( L"That field is not under the row. model_fields lists them." );
+
+				break;
+
+			}
+
+			int32_t block = model_outline [ static_cast < size_t > ( row ) ].block;
+
+			if ( !model_set_value ( block, item, value ? value : L"", base::writer ( ).add ( L"Set " ).add ( field ).text ( ) ) ) {
+
+				fail ( L"That value does not fit the field." );
+
+				break;
+
+			}
+
+			base::writer now;
+
+			kv3_value_text ( model.blocks [ static_cast < size_t > ( block ) ].tree, item, now );
+			text.add ( field ).add ( L" = " ).add ( now.text ( ) );
+
+			break;
+
+		}
+
+		case 6: stats ( ); break;
+
+		case 7: {
+
+			const wchar_t* filter = mcp_args::mcp_text ( args, count, L"filter" );
+
+			for ( int32_t b = 0; b < model_mesh.bones.count ( ); b++ ) {
+
+				const assets::model_bone& bone = model_mesh.bones [ static_cast < size_t > ( b ) ];
+
+				if ( filter && *filter && !base::contains_folded ( bone.name.get ( ), filter ) )
+					continue;
+
+				text.number ( b ).add ( L"  " ).add ( bone.name.get ( ) ).add ( L"  parent " ).number ( bone.parent ).add ( L"  at " ).fixed ( bone.position [ 0 ], 3 ).add ( L" " ).fixed ( bone.position [ 1 ], 3 ).add ( L" " ).fixed ( bone.position [ 2 ], 3 ).add ( L'\n' );
+
+			}
+
+			break;
+
+		}
+
+		case 8: text.add ( model_undo ( ) ? L"Undone." : L"Nothing to undo." ); break;
+
+		case 9: text.add ( model_redo ( ) ? L"Redone." : L"Nothing to redo." ); break;
+
+		case 10: {
+
+			text.add ( model_steps.at == 0 ? L"> " : L"  " ).add ( L"Opened\n" );
+
+			for ( int32_t k = 0; k < model_steps.steps.count ( ); k++ )
+				text.add ( k + 1 == model_steps.at ? L"> " : L"  " ).add ( model_steps.steps [ static_cast < size_t > ( k ) ].label.get ( ) ).add ( L'\n' );
+
+			break;
+
+		}
+
+		case 11:
+		case 12: {
+
+			const wchar_t* folder = mcp_args::mcp_text ( args, count, L"folder" );
+			base::writer path;
+			assets::editable_compare compared;
+
+			if ( !folder || !model_output_path ( folder, model.path.get ( ), path ) ) {
+
+				fail ( L"Give a folder." );
+
+				break;
+
+			}
+
+			if ( index == 11 && !save_model_to ( model, path.text ( ) ) ) {
+
+				fail ( L"The file could not be written." );
+
+				break;
+
+			}
+
+			bool same = verify_saved_model ( model, path.text ( ), compared );
+
+			text.add ( index == 11 ? L"Wrote " : L"Checked " ).add ( path.text ( ) ).add ( L'\n' );
+			text.add ( same ? L"Reloaded identically: " : L"Differs after reload: " ).number ( compared.blocks ).add ( L" blocks, " ).number ( compared.differing ).add ( L" differing." );
+			ok = same;
+
+			break;
+
+		}
+
+		default: fail ( L"Unknown tool." ); break;
+
+	}
+
+	base::copy_text ( text.text ( ), out, room );
+
+	return ok;
+
+}

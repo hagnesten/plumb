@@ -9,8 +9,8 @@ void models::kv3_value_text ( const assets::kv3_tree& tree, int32_t item, base::
 	switch ( node.kind ) {
 
 		case assets::kv3_kind::BOOLEAN: out.add ( node.integer ? L"true" : L"false" ); break;
-		case assets::kv3_kind::INTEGER: out.number ( node.integer ); break;
-		case assets::kv3_kind::REAL: out.fixed ( node.real, 3 ); break;
+		case assets::kv3_kind::INTEGER: out.add ( node.integer < 0 ? L"-" : L"" ).number ( node.integer < 0 ? -node.integer : node.integer ); break;
+		case assets::kv3_kind::REAL: out.add ( node.real < 0.0 ? L"-" : L"" ).fixed ( node.real < 0.0 ? -node.real : node.real, 3 ); break;
 		case assets::kv3_kind::STRING: out.add ( node.text.get ( ) ? node.text.get ( ) : L"" ); break;
 		case assets::kv3_kind::BLOB: out.number ( node.blob.count ( ) ).add ( L" bytes" ); break;
 		case assets::kv3_kind::ARRAY: out.number ( node.children.count ( ) ).add ( node.children.count ( ) == 1 ? L" item" : L" items" ); break;
@@ -219,7 +219,7 @@ void models::editor::draw_model_inspector ( math::rect area ) {
 						base::writer start;
 
 						if ( node.kind == assets::kv3_kind::REAL )
-							start.fixed ( node.real, 6 );
+							start.add ( node.real < 0.0 ? L"-" : L"" ).fixed ( node.real < 0.0 ? -node.real : node.real, 6 );
 						else
 							kv3_value_text ( tree, item, start );
 
