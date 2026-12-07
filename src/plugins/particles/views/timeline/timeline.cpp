@@ -24,8 +24,12 @@ void particles::editor::editor_seek ( float seconds ) {
 	editor_stage.ghosts.clear ( );
 	editor_ghost_next = editor_ghost_spacing;
 
-	while ( editor_scene.time + assets::particle_step * 0.5f < target )
+	while ( editor_scene.time + assets::particle_step * 0.5f < target ) {
+
 		assets::step_particle_scene ( editor_scene, assets::particle_step );
+		editor_lane_record ( );
+
+	}
 
 	editor_player.clock = clock;
 	editor_player.carry = 0.0f;
@@ -82,8 +86,42 @@ float particles::editor::editor_timeline_end ( ) const {
 
 void particles::editor::editor_timeline_tick ( ) {
 
+	editor_lane_record ( );
+
 	if ( editor_loop_in >= 0.0f && editor_loop_out > editor_loop_in && editor_player.playing && editor_scrub == 0 && editor_scene.time >= editor_loop_out )
 		editor_seek ( editor_loop_in );
+
+	editor_onion_tick ( );
+
+}
+
+void particles::editor::editor_lane_record ( ) {
+
+	if ( editor_lane_revision != editor_effect.revision || editor_lane_counts.count ( ) != editor_scene.instances.count ( ) ) {
+
+		editor_lane_counts.clear ( );
+		editor_lane_counts.resize ( static_cast < size_t > ( editor_scene.instances.count ( ) ) );
+		editor_lane_revision = editor_effect.revision;
+
+	}
+
+	int32_t bin = static_cast < int32_t > ( editor_scene.time / editor_count_bin );
+
+	for ( int32_t i = 0; bin >= 0 && bin < editor_count_bins && i < editor_scene.instances.count ( ); i++ ) {
+
+		base::list < uint16_t >& counts = editor_lane_counts [ static_cast < size_t > ( i ) ];
+		int32_t live = editor_scene.instances [ static_cast < size_t > ( i ) ].particles.count ( );
+
+		if ( counts.count ( ) <= bin )
+			counts.resize ( static_cast < size_t > ( bin + 1 ) );
+
+		counts [ static_cast < size_t > ( bin ) ] = static_cast < uint16_t > ( base::max ( static_cast < int32_t > ( counts [ static_cast < size_t > ( bin ) ] ), base::min ( live, 65535 ) ) );
+
+	}
+
+}
+
+void particles::editor::editor_onion_tick ( ) {
 
 	if ( !editor_onion ) {
 
@@ -320,6 +358,27 @@ void particles::editor::draw_editor_timeline ( math::rect area ) {
 			y += editor_lane_height;
 
 			continue;
+
+		}
+
+		if ( i < editor_lane_counts.count ( ) ) {
+
+			const base::list < uint16_t >& counts = editor_lane_counts [ static_cast < size_t > ( i ) ];
+			int32_t most = 1;
+
+			for ( uint16_t value : counts )
+				most = base::max ( most, static_cast < int32_t > ( value ) );
+
+			for ( int32_t b = 0; b < counts.count ( ); b++ ) {
+
+				float height = static_cast < float > ( counts [ static_cast < size_t > ( b ) ] ) / static_cast < float > ( most ) * ( editor_lane_height - 3.0f );
+				float left = x_of ( static_cast < float > ( b ) * editor_count_bin );
+				float right_edge = x_of ( static_cast < float > ( b + 1 ) * editor_count_bin );
+
+				if ( height > 0.5f )
+					c.fill ( math::rect ( left, y + editor_lane_height - 1.5f - height, base::max ( right_edge - left, 1.0f ), height ), 0.0f, ( hidden ? ink ( tone::INK_FAINT ) : ink ( tone::ACCENT ) ).fade ( 0.22f ) );
+
+			}
 
 		}
 

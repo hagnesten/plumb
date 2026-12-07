@@ -18,4 +18,8 @@ namespace particles {
 
 	constexpr float editor_seek_limit = 60.0f;
 
+	constexpr float editor_count_bin = 0.05f;
+
+	constexpr int32_t editor_count_bins = 1200;
+
 }
