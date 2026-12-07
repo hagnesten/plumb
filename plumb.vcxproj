@@ -966,11 +966,14 @@
     <ClCompile Include="src\assets\audio\wave\wave.cpp" />
     <ClCompile Include="src\assets\audio\mp3\mp3.cpp" />
     <ClCompile Include="src\assets\audio\vsnd\vsnd.cpp" />
+    <ClCompile Include="src\assets\panorama\panorama.cpp" />
     <ClCompile Include="src\assets\vmat\vmat.cpp" />
     <ClCompile Include="src\ui\views\material\material.cpp" />
     <ClCompile Include="src\ui\views\sound\sound.cpp" />
+    <ClCompile Include="src\ui\views\source\source.cpp" />
     <ClCompile Include="src\ui\tools\assets\texture\texture.cpp" />
     <ClCompile Include="src\ui\tools\assets\sound\sound.cpp" />
+    <ClCompile Include="src\ui\tools\assets\source\source.cpp" />
     <ClCompile Include="src\ui\views\texture\texture.cpp" />
     <ClCompile Include="src\ui\views\model\model.cpp" />
   </ItemGroup>
@@ -1910,11 +1913,14 @@
     <ClInclude Include="src\assets\audio\wave\wave.h" />
     <ClInclude Include="src\assets\audio\mp3\mp3.h" />
     <ClInclude Include="src\assets\audio\vsnd\vsnd.h" />
+    <ClInclude Include="src\assets\panorama\panorama.h" />
     <ClInclude Include="src\assets\vmat\vmat.h" />
     <ClInclude Include="src\ui\views\material\material.h" />
     <ClInclude Include="src\ui\views\sound\sound.h" />
+    <ClInclude Include="src\ui\views\source\source.h" />
     <ClInclude Include="src\ui\tools\assets\texture\texture.h" />
     <ClInclude Include="src\ui\tools\assets\sound\sound.h" />
+    <ClInclude Include="src\ui\tools\assets\source\source.h" />
     <ClInclude Include="src\ui\views\texture\texture.h" />
     <ClInclude Include="src\ui\views\model\model.h" />
   </ItemGroup>

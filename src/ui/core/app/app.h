@@ -39,6 +39,7 @@
 #include "assets/anim/anim.h"
 #include "assets/vmat/vmat.h"
 #include "assets/audio/vsnd/vsnd.h"
+#include "assets/panorama/panorama.h"
 #include "platform/audio/audio.h"
 #include "render/camera/camera.h"
 #include "wire/crypt/routines/routines.h"
@@ -1804,6 +1805,14 @@ namespace ui {
 	int64_t assets_play_at = 0;
 	bool assets_play_loop = false;
 	bool assets_seek_resume = false;
+	bool assets_has_source = false;
+	assets::source_kind assets_source_kind = assets::source_kind::NONE;
+	base::list < wchar_t > assets_source;
+	base::list < int32_t > assets_source_lines;
+	scroller assets_source_scroll;
+	bool assets_source_wrap = true;
+	int32_t assets_source_columns = 0;
+	base::list < int32_t > assets_source_rows;
 	int32_t assets_tex_revision = 0;
 	int32_t assets_tex_uploaded = -1;
 	float assets_tex_zoom = 0.0f;
@@ -2314,6 +2323,12 @@ namespace ui {
 	void assets_export_sound ( );
 
 	void draw_sound_view ( math::rect body );
+
+	bool assets_load_source_view ( int32_t index );
+
+	void assets_export_source ( );
+
+	void draw_source_view ( math::rect body );
 
 	void draw_assets_inspector ( math::rect body, bool viewer );
 

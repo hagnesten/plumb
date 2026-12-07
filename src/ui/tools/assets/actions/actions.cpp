@@ -387,6 +387,7 @@ void ui::app::assets_select ( int32_t index ) {
 	assets_is_vsnd = false;
 	assets_has_pcm = false;
 	assets_seek_resume = false;
+	assets_has_source = false;
 	assets_tex_image = assets::texture_image ( );
 	assets_tex_bgra.clear ( );
 
@@ -449,6 +450,9 @@ void ui::app::assets_select ( int32_t index ) {
 		return;
 
 	}
+
+	if ( assets_load_source_view ( index ) )
+		return;
 
 	assets_has_sound = assets::read_wav ( data, size, assets_sound );
 

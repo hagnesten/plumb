@@ -349,6 +349,8 @@ The VPK Browser (Ctrl+Alt+V, or its button on the start screen) opens game archi
 - `.vmdl_c` models draw every mesh with its textures, LODs, body groups and material groups. The skeleton can be shown as an overlay, and animations from the model's animation group play with a timeline, speed control and frame stepping. On a weapon, the skins named in `items_game.txt` are listed with their real names and rarities.
 - `.vmat_c` materials list the shader, every parameter and the textures, which open when clicked.
 - `.vsnd_c` sounds decode MP3 (MPEG-1, 2 and 2.5 Layer III, with Plumb's own decoder), 16- and 8-bit PCM and MS ADPCM. The sound view draws one waveform per channel and has play, pause, loop, a timer, click-to-seek and WAV export. On real Counter-Strike 2 sounds, the decoded MP3 audio matches the Windows decoder to within about 90 dB.
+- Panorama files show their source. Scripts (`.vjs_c`) and TypeScript (`.vts_c`) show as written, style sheets (`.vcss_c`) are laid out one rule per line, and SVGs (`.vsvg_c`) show as XML. Compiled layouts (`.vxml_c`) are rebuilt as XML from their layout tree.
+- Data files whose content is KeyValues3 show as KV3 text that can be exported as `.kv3`. That covers `.vdata_c`, `.vsndevts_c`, `.vpost_c`, `.vsmart_c`, `.vmix_c`, `.vdsp_c`, `.vnmskel_c`, `.vnmgraph_c`, `.vcompmat_c`, `.vsnap_c` and other types without a viewer of their own. Plain text files show the same way, with line numbers and an option to wrap long lines.
 - Unreal .pak (version 3 and 4, stored and zlib-compressed entries) and IoStore (`.utoc` with its `.ucas`, stored and zlib blocks). IoStore chunks are shown by chunk id because the directory index is not read, and newer pak versions with a path-hash index are not read. Oodle and other compression is reported as unreadable rather than guessed.
 - Unity bundles (UnityFS, uncompressed and LZ4 blocks) and Unity assets files (serialized file versions 17 to 21): bundle nodes and the objects inside, TextAssets as text and Texture2D, Mesh and AudioClip objects as their raw bytes. LZMA bundles are not read and the Texture2D, Mesh and AudioClip objects are not decoded.
 - Previews: text, PNG, TGA, DDS (DXT1, DXT3, DXT5 and 32-bit), VTF (DXT1, DXT5 and plain formats) as pictures, WAV as a waveform with its format and length, OBJ and STL as a wireframe you turn by dragging it, and a hex dump for everything else.
@@ -356,6 +358,8 @@ The VPK Browser (Ctrl+Alt+V, or its button on the start screen) opens game archi
 ![Assets showing the files of a Source VPK with a texture previewed](docs/media/assets.png)
 
 ![VPK Browser playing a Counter-Strike 2 announcement, one waveform per channel](docs/media/vpk-sound.png)
+
+![VPK Browser showing a compiled Panorama layout rebuilt as XML](docs/media/vpk-source.png)
 
 ## Binary info
 

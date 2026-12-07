@@ -15,6 +15,7 @@
 #include "assets/texture/texture.h"
 #include "assets/audio/wave/wave.h"
 #include "assets/audio/mp3/mp3.h"
+#include "assets/panorama/panorama.h"
 #include "base/md5/md5.h"
 #include "base/inflate/inflate.h"
 #include "base/strings/strings.h"
@@ -462,6 +463,64 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 			quiet = quiet && sample == 0;
 
 		verify ( quiet, L"empty MP3 frames decode to silence of the right length" );
+
+	}
+
+	{
+
+		const uint8_t utf8 [ 7 ] = { 0xEF, 0xBB, 0xBF, 'a', 0xC3, 0xA9, '\r' };
+		base::list < wchar_t > wide;
+
+		append_utf8 ( utf8, 7, wide );
+		verify ( wide.count ( ) == 2 && wide [ 0 ] == L'a' && wide [ 1 ] == 0x00E9, L"UTF-8 text decodes without its BOM and carriage returns" );
+
+		base::list < wchar_t > css;
+
+		append_wide ( L".a{b:c;d:\"x;y\"}", css );
+		format_css ( css );
+		css.push ( 0 );
+		verify ( base::same_text ( css.data ( ), L".a {\n\tb:c;\n\td:\"x;y\";\n}\n\n" ), L"a minified style sheet is laid out one rule per line, leaving strings alone" );
+
+		kv3_document document;
+		kv3_node root;
+		kv3_node number;
+		kv3_node list;
+		kv3_node first;
+		kv3_node second;
+
+		document.strings.push ( base::text ( ) );
+		document.strings.push ( base::text ( ) );
+		document.strings [ 0 ].set ( L"a" );
+		document.strings [ 1 ].set ( L"b c" );
+		root.kind = kv3_kind::OBJECT;
+		root.first = 0;
+		root.count = 2;
+		number.kind = kv3_kind::INTEGER;
+		number.key = 0;
+		number.integer = -3;
+		list.kind = kv3_kind::ARRAY;
+		list.key = 1;
+		list.first = 2;
+		list.count = 2;
+		first.kind = kv3_kind::REAL;
+		first.real = 1.5;
+		second.kind = kv3_kind::BOOLEAN;
+		second.integer = 1;
+		document.nodes.push ( root );
+		document.nodes.push ( number );
+		document.nodes.push ( list );
+		document.nodes.push ( first );
+		document.nodes.push ( second );
+		document.links.push ( 1 );
+		document.links.push ( 2 );
+		document.links.push ( 3 );
+		document.links.push ( 4 );
+
+		base::list < wchar_t > text;
+
+		kv3_text ( document, 0, 0, text );
+		text.push ( 0 );
+		verify ( base::same_text ( text.data ( ), L"{\n\ta = -3\n\t\"b c\" = [ 1.5, true ]\n}" ), L"KeyValues3 data is written back as valid text" );
 
 	}
 

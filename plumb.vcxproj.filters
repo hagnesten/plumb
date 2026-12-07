@@ -3253,6 +3253,9 @@
     <Filter Include="src\assets\audio\wave">
       <UniqueIdentifier>{5B7E2F19-C4A8-4D36-8F21-9A6C0E3D7B48}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\assets\panorama">
+      <UniqueIdentifier>{A0CEAACB-F68D-405D-9FA3-22F7B297C72D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\assets\audio\vsnd">
       <UniqueIdentifier>{7A2C4E91-5B3D-4F68-A0E7-3D9B1C6F8E52}</UniqueIdentifier>
     </Filter>
@@ -3262,11 +3265,17 @@
     <Filter Include="src\assets\vmat">
       <UniqueIdentifier>{D4A86E13-5B92-4F07-8C41-7E3B9A2D6F85}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\views\source">
+      <UniqueIdentifier>{C3558285-CEC9-468C-84B2-AA10386574D2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\views\sound">
       <UniqueIdentifier>{B348226B-A4DD-404A-A3BC-F3F79AA298C2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ui\views\material">
       <UniqueIdentifier>{61C9F2B8-3E54-4A7D-A0B6-8D2F4E9C1A37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\assets\source">
+      <UniqueIdentifier>{28DB39D1-C7C3-4FA8-B828-E7DA1E8E2494}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ui\tools\assets\sound">
       <UniqueIdentifier>{EE75D4F0-98BF-401F-B5CF-8F5AD9997482}</UniqueIdentifier>
@@ -5985,6 +5994,9 @@
     <ClCompile Include="src\assets\audio\wave\wave.cpp">
       <Filter>src\assets\audio\wave</Filter>
     </ClCompile>
+    <ClCompile Include="src\assets\panorama\panorama.cpp">
+      <Filter>src\assets\panorama</Filter>
+    </ClCompile>
     <ClCompile Include="src\assets\audio\vsnd\vsnd.cpp">
       <Filter>src\assets\audio\vsnd</Filter>
     </ClCompile>
@@ -5997,11 +6009,17 @@
     <ClCompile Include="src\assets\vmat\vmat.cpp">
       <Filter>src\assets\vmat</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\views\source\source.cpp">
+      <Filter>src\ui\views\source</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\views\sound\sound.cpp">
       <Filter>src\ui\views\sound</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\views\material\material.cpp">
       <Filter>src\ui\views\material</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\assets\source\source.cpp">
+      <Filter>src\ui\tools\assets\source</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\tools\assets\sound\sound.cpp">
       <Filter>src\ui\tools\assets\sound</Filter>
@@ -8813,6 +8831,9 @@
     <ClInclude Include="src\assets\audio\wave\wave.h">
       <Filter>src\assets\audio\wave</Filter>
     </ClInclude>
+    <ClInclude Include="src\assets\panorama\panorama.h">
+      <Filter>src\assets\panorama</Filter>
+    </ClInclude>
     <ClInclude Include="src\assets\audio\vsnd\vsnd.h">
       <Filter>src\assets\audio\vsnd</Filter>
     </ClInclude>
@@ -8825,11 +8846,17 @@
     <ClInclude Include="src\assets\vmat\vmat.h">
       <Filter>src\assets\vmat</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\views\source\source.h">
+      <Filter>src\ui\views\source</Filter>
+    </ClInclude>
     <ClInclude Include="src\ui\views\sound\sound.h">
       <Filter>src\ui\views\sound</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\views\material\material.h">
       <Filter>src\ui\views\material</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\assets\source\source.h">
+      <Filter>src\ui\tools\assets\source</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\tools\assets\sound\sound.h">
       <Filter>src\ui\tools\assets\sound</Filter>

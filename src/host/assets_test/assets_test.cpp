@@ -15,6 +15,8 @@
 #include "assets/items/items.h"
 #include "assets/anim/anim.h"
 #include "assets/audio/vsnd/vsnd.h"
+#include "assets/panorama/panorama.h"
+#include "base/utf8/utf8.h"
 #include "base/clock/clock.h"
 #include "base/math/math.h"
 #include "render/png/png.h"
@@ -31,6 +33,47 @@ bool host::assets_test_mode ( ) {
 
 	const wchar_t* model = argument ( L"--vmdl-dump" );
 	const wchar_t* model_out = argument ( L"--vmdl-out" );
+
+	const wchar_t* source = argument ( L"--source-dump" );
+	const wchar_t* source_out = argument ( L"--source-out" );
+
+	if ( source && source_out ) {
+
+		base::list < char > raw;
+		base::list < wchar_t > text;
+		base::list < char > utf8;
+		assets::source_kind kind = assets::source_kind::NONE;
+
+		files::read_limited ( source, raw, 1ll << 30 );
+
+		const uint8_t* bytes = reinterpret_cast < const uint8_t* > ( raw.data ( ) );
+		uint64_t length = raw.count ( ) > 1 ? static_cast < uint64_t > ( raw.count ( ) - 1 ) : 0;
+		const wchar_t* name = argument ( L"--source-path" ) ? argument ( L"--source-path" ) : source;
+		bool ok = assets::panorama_source ( bytes, length, name, kind, text );
+
+		if ( !ok ) {
+
+			ok = assets::keyvalues_source ( bytes, length, text );
+			kind = assets::source_kind::KEYVALUES;
+
+		}
+
+		text.push ( 0 );
+		utf8.resize ( static_cast < size_t > ( text.count ( ) ) * 4 + 64 );
+
+		int32_t written = base::utf8_from_wide ( text.data ( ), text.count ( ) - 1, utf8.data ( ), utf8.count ( ) );
+		base::list < char > report;
+
+		append ( report, base::writer ( ).add ( ok ? L"ok " : L"FAIL " ).add ( assets::source_kind_name ( kind ) ).add ( L" characters " ).number ( text.count ( ) - 1 ) );
+
+		for ( int32_t i = 0; i < written; i++ )
+			report.push ( utf8 [ static_cast < size_t > ( i ) ] );
+
+		write_text ( source_out, report );
+
+		return true;
+
+	}
 
 	const wchar_t* sound = argument ( L"--sound-dump" );
 	const wchar_t* sound_out = argument ( L"--sound-out" );
