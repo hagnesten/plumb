@@ -13,6 +13,8 @@
 #include "assets/resource/resource.h"
 #include "assets/texture/texture.h"
 #include "assets/items/items.h"
+#include "assets/anim/anim.h"
+#include "base/math/math.h"
 #include "render/png/png.h"
 #include "platform/files/files.h"
 #include "base/files/files.h"
@@ -160,6 +162,55 @@ bool host::assets_test_mode ( ) {
 
 		files::write ( obj_path.text ( ), obj.data ( ), obj.count ( ) );
 		write_text ( mesh_out, report );
+
+		return true;
+
+	}
+
+	const wchar_t* anim_path = argument ( L"--anim-dump" );
+	const wchar_t* anim_out = argument ( L"--anim-out" );
+
+	if ( anim_path && anim_out ) {
+
+		base::list < char > raw;
+		base::list < char > report;
+		assets::model_mesh model;
+		assets::anim_set set;
+		base::text problem;
+
+		files::read_limited ( anim_path, raw, 1ll << 30 );
+
+		const uint8_t* data = reinterpret_cast < const uint8_t* > ( raw.data ( ) );
+		uint64_t size = static_cast < uint64_t > ( raw.count ( ) > 0 ? raw.count ( ) - 1 : 0 );
+		bool ok = assets::load_vmdl ( data, size, model, problem ) && assets::load_animations ( data, size, model, set );
+		int32_t filled = 0;
+
+		for ( const assets::anim_segment& segment : set.segments )
+			filled += segment.container.empty ( ) ? 0 : 1;
+
+		append ( report, base::writer ( ).add ( ok ? L"ok" : L"FAIL" ).add ( L" clips " ).number ( set.clips.count ( ) ).add ( L" segments " ).number ( set.segments.count ( ) ).add ( L" with data " ).number ( filled ).add ( L" channels " ).number ( set.channels.count ( ) ).add ( L" decoders " ).number ( set.decoders.count ( ) ) );
+
+		for ( const assets::anim_clip& clip : set.clips ) {
+
+			base::list < assets::bone_pose > pose;
+			base::list < float > world;
+			float largest = 0.0f;
+
+			assets::sample_clip ( set, clip, clip.frames / 2, model, pose );
+			assets::pose_matrices ( model, pose, world );
+
+			for ( int32_t b = 0; b < model.bones.count ( ); b++ ) {
+
+				for ( int32_t k = 0; k < 3; k++ )
+					largest = base::max ( largest, math::abs ( world [ static_cast < size_t > ( b ) * 16 + 12 + k ] - model.bones [ static_cast < size_t > ( b ) ].world [ 12 + k ] ) );
+
+			}
+
+			append ( report, base::writer ( ).add ( L"clip " ).add ( clip.name.get ( ) ).add ( L" frames " ).number ( clip.frames ).add ( L" fps " ).fixed ( clip.fps, 1 ).add ( L" blocks " ).number ( clip.blocks.count ( ) ).add ( clip.looping ? L" looping" : L"" ).add ( clip.delta ? L" delta" : L"" ).add ( L" largest bone move " ).fixed ( largest, 2 ) );
+
+		}
+
+		write_text ( anim_out, report );
 
 		return true;
 

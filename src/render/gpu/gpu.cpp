@@ -904,6 +904,30 @@ void render::gpu::scene_forget_textures ( ) {
 
 }
 
+bool render::gpu::scene_update_vertices ( const float* vertices, int32_t count ) {
+
+	if ( !device || !vertices || count <= 0 )
+		return false;
+
+	D3D11_BUFFER_DESC desc = { };
+	D3D11_SUBRESOURCE_DATA initial = { };
+	ID3D11Buffer* made = nullptr;
+
+	desc.ByteWidth = static_cast < UINT > ( count ) * 8 * sizeof ( float );
+	desc.Usage = D3D11_USAGE_IMMUTABLE;
+	desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	initial.pSysMem = vertices;
+
+	if ( FAILED ( device->CreateBuffer ( &desc, &initial, &made ) ) )
+		return false;
+
+	drop ( scene_vertices );
+	scene_vertices = made;
+
+	return true;
+
+}
+
 bool render::gpu::scene_lines ( const float* vertices, int32_t count ) {
 
 	drop ( scene_line_buffer );

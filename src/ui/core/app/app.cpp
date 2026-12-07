@@ -1173,8 +1173,11 @@ void ui::app::render_scene ( ) {
 
 		gpu->scene_mesh ( packed.data ( ), assets_model.vertices.count ( ), assets_model.indices.data ( ), assets_model.indices.count ( ) );
 		assets_model_uploaded = assets_model_revision;
+		assets_anim_frame = assets_anim >= 0 ? -2 : assets_anim_frame;
 
 	}
+
+	assets_step_animation ( );
 
 	base::list < int32_t > parts;
 

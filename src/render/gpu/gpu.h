@@ -111,6 +111,8 @@ namespace render {
 
 		bool scene_lines ( const float* vertices, int32_t count );
 
+		bool scene_update_vertices ( const float* vertices, int32_t count );
+
 		bool scene_render ( const float* matrix, const float* light, const float* eye, int32_t width, int32_t height, color background );
 
 		bool scene_ready ( ) const;

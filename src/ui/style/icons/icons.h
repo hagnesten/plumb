@@ -67,5 +67,7 @@ namespace icons {
 	constexpr uint32_t FULL_SCREEN = 0xE740;
 	constexpr uint32_t BACK_TO_WINDOW = 0xE73F;
 	constexpr uint32_t PACKAGE = 0xE7B8;
+	constexpr uint32_t PLAY = 0xE768;
+	constexpr uint32_t PAUSE = 0xE769;
 
 }

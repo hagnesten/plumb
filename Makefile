@@ -57,6 +57,7 @@ SOURCES = \
 	src/assets/exr/exr.cpp \
 	src/assets/keyvalues/keyvalues.cpp \
 	src/assets/items/items.cpp \
+	src/assets/anim/anim.cpp \
 	src/ui/tools/assets/texture/texture.cpp \
 	src/ui/views/texture/texture.cpp \
 	src/ui/views/model/model.cpp \

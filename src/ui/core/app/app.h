@@ -36,6 +36,7 @@
 #include "assets/resource/resource.h"
 #include "assets/texture/texture.h"
 #include "assets/items/items.h"
+#include "assets/anim/anim.h"
 #include "render/camera/camera.h"
 #include "wire/crypt/routines/routines.h"
 #include "debugger/taps/arguments/arguments.h"
@@ -1715,6 +1716,14 @@ namespace ui {
 	bool assets_catalog_tried = false;
 	base::list < base::text > assets_skin_names;
 	base::list < base::text > assets_skin_rarity;
+	assets::anim_set assets_anims;
+	int32_t assets_anim = -1;
+	double assets_anim_time = 0.0;
+	double assets_anim_clock = 0.0;
+	bool assets_anim_playing = true;
+	float assets_anim_speed = 1.0f;
+	int32_t assets_anim_frame = -1;
+	base::list < float > assets_pose_world;
 	bool assets_model_panel = false;
 	bool assets_show_bones = false;
 	base::list < base::text > assets_body_names;
@@ -2346,6 +2355,8 @@ namespace ui {
 	void assets_parse_body_groups ( );
 
 	void assets_load_catalog ( );
+
+	void assets_step_animation ( );
 
 	void assets_collect_skins ( int32_t index );
 

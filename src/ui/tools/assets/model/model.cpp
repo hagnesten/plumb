@@ -214,14 +214,18 @@ void ui::app::assets_build_overlay ( base::list < float >& lines ) {
 		return;
 
 	render::color tint = ink ( tone::ACCENT );
+	bool posed = assets_pose_world.count ( ) == assets_model.bones.count ( ) * 16;
 
-	for ( const assets::model_bone& bone : assets_model.bones ) {
+	for ( int32_t b = 0; b < assets_model.bones.count ( ); b++ ) {
+
+		const assets::model_bone& bone = assets_model.bones [ static_cast < size_t > ( b ) ];
 
 		if ( bone.parent < 0 || bone.parent >= assets_model.bones.count ( ) )
 			continue;
 
-		const float* from = assets_model.bones [ static_cast < size_t > ( bone.parent ) ].world;
-		const float* points [ 2 ] = { from + 12, bone.world + 12 };
+		const float* from = posed ? assets_pose_world.data ( ) + static_cast < size_t > ( bone.parent ) * 16 : assets_model.bones [ static_cast < size_t > ( bone.parent ) ].world;
+		const float* to = posed ? assets_pose_world.data ( ) + static_cast < size_t > ( b ) * 16 : bone.world;
+		const float* points [ 2 ] = { from + 12, to + 12 };
 
 		for ( const float* point : points ) {
 
@@ -298,6 +302,58 @@ void ui::app::assets_pick_skin ( int32_t skin ) {
 		assets_note.set ( L"This skin's files are in a VPK part that is not downloaded." );
 	else if ( !assets_load_texture ( entry.path.get ( ) ) )
 		assets_note.set ( L"This skin's pattern texture is in a VPK part that is not downloaded." );
+
+}
+
+void ui::app::assets_step_animation ( ) {
+
+	double now = clock;
+	double elapsed = assets_anim_clock > 0.0 ? now - assets_anim_clock : 0.0;
+
+	assets_anim_clock = now;
+
+	if ( assets_anim < 0 || assets_anim >= assets_anims.clips.count ( ) || !assets_model.skinned ) {
+
+		if ( assets_anim_frame != -1 ) {
+
+			assets_anim_frame = -1;
+			assets_pose_world.clear ( );
+			assets_model_uploaded = -1;
+			assets_overlay_revision++;
+
+		}
+
+		return;
+
+	}
+
+	const assets::anim_clip& clip = assets_anims.clips [ static_cast < size_t > ( assets_anim ) ];
+
+	if ( assets_anim_playing ) {
+
+		assets_anim_time += elapsed * static_cast < double > ( assets_anim_speed );
+		pending = base::max ( pending, 2 );
+
+	}
+
+	int32_t frame = static_cast < int32_t > ( assets_anim_time * static_cast < double > ( clip.fps ) );
+
+	frame = clip.frames > 0 ? ( ( frame % clip.frames ) + clip.frames ) % clip.frames : 0;
+
+	if ( frame == assets_anim_frame )
+		return;
+
+	base::list < assets::bone_pose > pose;
+	base::list < float > packed;
+
+	assets::sample_clip ( assets_anims, clip, frame, assets_model, pose );
+	assets::pose_matrices ( assets_model, pose, assets_pose_world );
+	assets::skin_vertices ( assets_model, assets_pose_world, packed );
+	gpu->scene_update_vertices ( packed.data ( ), assets_model.vertices.count ( ) );
+	assets_anim_frame = frame;
+
+	if ( assets_show_bones )
+		assets_overlay_revision++;
 
 }
 
@@ -378,9 +434,16 @@ void ui::app::assets_load_model ( int32_t index ) {
 	assets_paint_folder.set ( L"" );
 	assets_overlay_revision++;
 	assets_parse_body_groups ( );
+	assets_anims = assets::anim_set ( );
+	assets_anim = -1;
+	assets_anim_time = 0.0;
+	assets_anim_frame = -1;
+	assets_pose_world.clear ( );
 
 	if ( !assets_has_model )
 		return;
+
+	assets::load_animations ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_model, assets_anims );
 
 	assets_vertices = assets_model.vertices.count ( );
 	assets_faces = assets_model.indices.count ( ) / 3;

@@ -960,6 +960,7 @@
     <ClCompile Include="src\assets\exr\exr.cpp" />
     <ClCompile Include="src\assets\keyvalues\keyvalues.cpp" />
     <ClCompile Include="src\assets\items\items.cpp" />
+    <ClCompile Include="src\assets\anim\anim.cpp" />
     <ClCompile Include="src\ui\tools\assets\texture\texture.cpp" />
     <ClCompile Include="src\ui\views\texture\texture.cpp" />
     <ClCompile Include="src\ui\views\model\model.cpp" />
@@ -1894,6 +1895,7 @@
     <ClInclude Include="src\assets\exr\exr.h" />
     <ClInclude Include="src\assets\keyvalues\keyvalues.h" />
     <ClInclude Include="src\assets\items\items.h" />
+    <ClInclude Include="src\assets\anim\anim.h" />
     <ClInclude Include="src\ui\tools\assets\texture\texture.h" />
     <ClInclude Include="src\ui\views\texture\texture.h" />
     <ClInclude Include="src\ui\views\model\model.h" />
