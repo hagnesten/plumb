@@ -152,7 +152,7 @@ void particles::editor::draw_editor_checks ( math::rect area ) {
 		base::writer system_note;
 		base::writer label;
 
-		editor_system_label ( editor_effect.systems [ static_cast < size_t > ( s ) ].path.get ( ), editor_effect.name.get ( ), label );
+		editor_system_title ( s, editor_system_owner ( s ), label );
 
 		auto row = [ & ] ( const wchar_t* where, const wchar_t* what, uint32_t item, const wchar_t* field, const wchar_t* library ) {
 

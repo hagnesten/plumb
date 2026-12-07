@@ -38,6 +38,8 @@ namespace particles {
 
 	constexpr double editor_highlight_hold = 1.4;
 
+	constexpr float editor_gizmo_crowd = 44.0f;
+
 	constexpr float editor_velocity_scale = 0.08f;
 
 	void overlay_line ( base::list < float >& lines, const float* a, const float* b, render::color tint );

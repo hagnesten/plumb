@@ -742,7 +742,7 @@ void particles::editor::editor_pick_particle ( math::rect view, math::vec2 at, f
 	base::writer note;
 
 	if ( system >= 0 )
-		editor_system_label ( editor_effect.systems [ static_cast < size_t > ( system ) ].path.get ( ), editor_effect.name.get ( ), note );
+		editor_system_title ( system, editor_system_owner ( system ), note );
 
 	note.add ( L"  #" ).number ( static_cast < int64_t > ( item.id ) ).add ( L"  age " ).fixed ( item.age, 2 ).add ( L" of " ).fixed ( item.lifetime, 2 ).add ( L" s  radius " ).fixed ( item.radius, 1 ).add ( L"  alpha " ).fixed ( item.alpha, 2 );
 	editor_pick_note.set ( note.text ( ) );
@@ -841,7 +841,9 @@ void particles::editor::draw_editor_viewport ( math::rect view ) {
 
 		}
 		c.fill ( math::rect ( gizmo.x - ( hot ? 5.0f : 4.0f ), gizmo.y - ( hot ? 5.0f : 4.0f ), hot ? 10.0f : 8.0f, hot ? 10.0f : 8.0f ), 1.5f, ink ( tone::ACCENT ) );
-		c.text ( name.text ( ), render::font::SMALL, math::vec2 ( gizmo.x + 9.0f, gizmo.y + 9.0f ), ink ( tone::ACCENT ) );
+		bool crowded = math::abs ( gizmo.x - gizmo_anchor.x ) < editor_gizmo_crowd && math::abs ( gizmo.y - gizmo_anchor.y ) < editor_gizmo_crowd;
+
+		c.text ( name.text ( ), render::font::SMALL, math::vec2 ( crowded ? gizmo.x - 9.0f : gizmo.x + 9.0f, gizmo.y + 9.0f ), ink ( tone::ACCENT ), crowded ? render::align::RIGHT : render::align::LEFT );
 		c.pop_clip ( );
 
 		if ( hot && !editor_gizmo_drag && active_id ( ) == 0 )

@@ -96,6 +96,73 @@ void particles::editor_system_label ( const wchar_t* path, const wchar_t* root, 
 
 }
 
+int32_t particles::editor::editor_system_owner ( int32_t system ) const {
+
+	if ( system <= 0 || system >= editor_effect.systems.count ( ) )
+		return -1;
+
+	const wchar_t* path = editor_effect.systems [ static_cast < size_t > ( system ) ].path.get ( );
+
+	for ( int32_t s = 0; s < system; s++ ) {
+
+		base::list < base::text > children;
+
+		assets::effect_children ( editor_effect.systems [ static_cast < size_t > ( s ) ], children );
+
+		for ( const base::text& line : children ) {
+
+			base::writer child;
+
+			for ( const wchar_t* at = line.get ( ); at && *at && *at != L'|'; at++ )
+				child.add ( *at );
+
+			if ( path && base::same_text ( child.text ( ), path ) )
+				return s;
+
+		}
+
+	}
+
+	return -1;
+
+}
+
+void particles::editor::editor_system_title ( int32_t system, int32_t owner, base::writer& out ) const {
+
+	if ( system < 0 || system >= editor_effect.systems.count ( ) )
+		return;
+
+	if ( system == 0 ) {
+
+		out.add ( editor_effect.name.get ( ) );
+		return;
+
+	}
+
+	const wchar_t* path = editor_effect.systems [ static_cast < size_t > ( system ) ].path.get ( );
+	base::writer owner_name;
+	base::writer whole;
+	base::writer trimmed;
+
+	if ( owner > 0 && owner < editor_effect.systems.count ( ) )
+		editor_system_label ( editor_effect.systems [ static_cast < size_t > ( owner ) ].path.get ( ), L"", owner_name );
+
+	editor_system_label ( path, L"", whole );
+
+	if ( owner_name.size ( ) )
+		editor_system_label ( path, owner_name.text ( ), trimmed );
+
+	if ( !trimmed.size ( ) || base::same_text ( trimmed.text ( ), whole.text ( ) ) ) {
+
+		trimmed = base::writer ( );
+		editor_system_label ( path, editor_effect.name.get ( ), trimmed );
+
+	}
+
+	out.add ( trimmed.text ( ) );
+
+}
+
 void particles::editor::draw_editor_tree ( math::rect area ) {
 
 	plugin::painter& c = paint ( );
@@ -223,8 +290,13 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 	};
 
 	base::list < int32_t > depth;
+	base::list < int32_t > owners;
 
 	depth.resize ( static_cast < size_t > ( editor_effect.systems.count ( ) ) );
+	owners.resize ( static_cast < size_t > ( editor_effect.systems.count ( ) ) );
+
+	for ( int32_t& owner_index : owners )
+		owner_index = -1;
 
 	for ( int32_t s = 0; s < editor_effect.systems.count ( ); s++ ) {
 
@@ -241,8 +313,12 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 
 			int32_t child = assets::effect_find_system ( editor_effect, path.text ( ) );
 
-			if ( child > s && depth [ static_cast < size_t > ( child ) ] == 0 )
+			if ( child > s && depth [ static_cast < size_t > ( child ) ] == 0 ) {
+
 				depth [ static_cast < size_t > ( child ) ] = depth [ static_cast < size_t > ( s ) ] + 1;
+				owners [ static_cast < size_t > ( child ) ] = s;
+
+			}
 
 		}
 
@@ -259,10 +335,7 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 		bool muted = editor_muted [ static_cast < size_t > ( s ) ] != 0;
 		bool hidden = editor_solo >= 0 ? editor_solo != s : muted;
 
-		if ( s == 0 )
-			label.add ( editor_effect.name.get ( ) );
-		else
-			editor_system_label ( system.path.get ( ), editor_effect.name.get ( ), label );
+		editor_system_title ( s, owners [ static_cast < size_t > ( s ) ], label );
 
 		editor_system_warning ( s, problem );
 

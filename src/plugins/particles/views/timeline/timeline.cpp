@@ -279,10 +279,7 @@ void particles::editor::draw_editor_timeline ( math::rect area ) {
 
 		base::writer name;
 
-		if ( instance.entry == 0 )
-			name.add ( editor_effect.name.get ( ) );
-		else
-			editor_system_label ( editor_effect.systems [ static_cast < size_t > ( instance.entry ) ].path.get ( ), editor_effect.name.get ( ), name );
+		editor_system_title ( instance.entry, editor_system_owner ( instance.entry ), name );
 
 		label_w = base::max ( label_w, c.measure ( name.text ( ), render::font::SMALL ) + 22.0f );
 
@@ -455,10 +452,7 @@ void particles::editor::draw_editor_timeline ( math::rect area ) {
 		base::writer label;
 		float lane_y = y + editor_lane_height * 0.5f;
 
-		if ( instance.entry == 0 )
-			label.add ( editor_effect.name.get ( ) );
-		else
-			editor_system_label ( editor_effect.systems [ static_cast < size_t > ( instance.entry ) ].path.get ( ), editor_effect.name.get ( ), label );
+		editor_system_title ( instance.entry, editor_system_owner ( instance.entry ), label );
 
 		bool waiting = instance.delay >= assets::particle_never * 0.5f;
 

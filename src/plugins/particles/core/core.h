@@ -378,6 +378,10 @@ namespace particles {
 		int32_t editor_stand_in = 0;
 
 		void editor_set_stand_in ( int32_t index );
+
+		int32_t editor_system_owner ( int32_t system ) const;
+
+		void editor_system_title ( int32_t system, int32_t owner, base::writer& out ) const;
 		base::list < uint32_t > editor_vector_links;
 
 		int32_t editor_gizmo_vector ( int32_t& cp ) const;
