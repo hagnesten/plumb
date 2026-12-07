@@ -503,7 +503,14 @@ void particles::editor::draw_editor_viewport ( math::rect view ) {
 		int32_t live = assets::live_particles ( editor_scene );
 
 		line.number ( live ).add ( live == 1 ? L" particle" : L" particles" ).add ( L"  \x00B7  " ).number ( editor_stage.quads ).add ( editor_stage.quads == 1 ? L" quad" : L" quads" ).add ( L"  \x00B7  " ).number ( editor_scene.instances.count ( ) ).add ( editor_scene.instances.count ( ) == 1 ? L" system" : L" systems" ).add ( L"  \x00B7  sim " ).fixed ( editor_stage.step_seconds * 1000.0, 3 ).add ( L" ms/step" );
-		editor_heaviest ( line );
+		base::writer full;
+
+		full.add ( line.text ( ) );
+		editor_heaviest ( full );
+
+		if ( c.measure ( full.text ( ), render::font::MONO ) <= view.w - 24.0f )
+			line = full;
+
 		float line_w = base::min ( c.measure ( line.text ( ), render::font::MONO ), view.w - 24.0f );
 
 		c.fill ( math::rect ( view.x + 6.0f, view.bottom ( ) - 24.0f, line_w + 12.0f, 20.0f ), metric::radius, ink ( tone::PANEL ).fade ( 0.82f ) );
