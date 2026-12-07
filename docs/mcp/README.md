@@ -1,0 +1,184 @@
+# MCP server
+
+Plumb runs as a Model Context Protocol server over standard input and output. An AI assistant connected to it can analyze binaries and build and edit particle effects with the same code the app uses. Nothing is installed: the client starts `Plumb.exe --mcp` when it needs it and stops it when the session ends.
+
+## What you need
+
+- A built Plumb. A release build lands in `build\release\windows\` (see [Building](../development/building.md)). Keep the `plugins` folder next to `Plumb.exe`: the particle tools come from `plugins\particles.dll` and the archive reading from `plugins\vpk.dll`. On Linux the plugins are built into `build/release/linux/plumb`.
+- For the particle tools, a Source 2 archive. For Counter-Strike 2 that is `pak01_dir.vpk` in the game's `game\csgo` folder, usually `C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\pak01_dir.vpk`. Plumb only reads it.
+
+Use full paths everywhere. The server's working directory is whatever the client picks.
+
+## Command line
+
+```
+Plumb.exe --mcp [file]
+```
+
+`file` is optional and opens a binary or `.plumb` project before the first request. The server prints only JSON-RPC on standard output. It loads every plugin for the session without changing which plugins the app has enabled, and it never writes the app's settings.
+
+## Connecting a client
+
+### Claude Code
+
+```bash
+claude mcp add plumb --scope user -- "C:\tools\plumb\Plumb.exe" --mcp
+```
+
+`--scope user` makes it available in every project; leave it out to add it to the current project only. `claude mcp list` shows whether it connected. To share it with a repository, put the same entry in `.mcp.json` at the repository root:
+
+```json
+{
+  "mcpServers": {
+    "plumb": { "command": "C:\\tools\\plumb\\Plumb.exe", "args": [ "--mcp" ] }
+  }
+}
+```
+
+### Claude Desktop
+
+Settings > Developer > Edit Config opens `%APPDATA%\Claude\claude_desktop_config.json`. Add Plumb under `mcpServers` and restart the app:
+
+```json
+{
+  "mcpServers": {
+    "plumb": { "command": "C:\\tools\\plumb\\Plumb.exe", "args": [ "--mcp" ] }
+  }
+}
+```
+
+### VS Code
+
+`.vscode/mcp.json` in the workspace, or MCP: Open User Configuration for every workspace:
+
+```json
+{
+  "servers": {
+    "plumb": { "type": "stdio", "command": "C:\\tools\\plumb\\Plumb.exe", "args": [ "--mcp" ] }
+  }
+}
+```
+
+### Cursor
+
+`%USERPROFILE%\.cursor\mcp.json`, or `.cursor/mcp.json` in a project:
+
+```json
+{
+  "mcpServers": {
+    "plumb": { "command": "C:\\tools\\plumb\\Plumb.exe", "args": [ "--mcp" ] }
+  }
+}
+```
+
+### Linux
+
+The same entries work with the Linux binary:
+
+```json
+{ "command": "/opt/plumb/plumb", "args": [ "--mcp" ] }
+```
+
+### Any other client
+
+Start `Plumb.exe --mcp` as a stdio server. It speaks MCP over newline-delimited JSON-RPC 2.0 and answers `initialize`, `tools/list` and `tools/call`.
+
+## Binary tools
+
+Open a file first; every other tool works on the open file. Addresses are hex (`140001000`), names, or `+RVA`.
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `open_binary` | `path` | Opens a Windows executable, DLL or `.plumb` project and analyzes it. |
+| `binary_info` | | Format, machine, image base, entry point, sections, symbol source and analysis counts. |
+| `list_functions` | `filter`, `offset`, `limit` (200) | Functions with address, size, callers and name. |
+| `disassemble` | `address`, `count` | A whole function, or `count` instructions from any address. |
+| `decompile` | `function` | C for the function containing the address, with the names and types set so far. |
+| `xrefs_to` | `address` | Every reference: function, offset and kind (call, jump, read, write, address). |
+| `calls_from` | `function` | Functions and imports a function calls. |
+| `list_strings` | `filter`, `offset`, `limit` (200) | Strings with their addresses. |
+| `list_imports`, `list_exports` | `filter` | Imports by module with slot addresses; exports with addresses or forwarders. |
+| `search_code` | `text` | Searches instruction text. `#0x40` finds immediates, `c:text` searches the decompiled C. |
+| `query_functions` | `query` | Conditions joined with `and`: `calls X`, `calledby X`, `refs text`, `name X`, `size > N`, `callers > N`, `blocks > N`, `instructions > N`, `thunk`, `leaf`, `noreturn`, `exported`, `entry`, `named`, `noted`, `typed`; `not` negates. |
+| `read_bytes` | `address`, `count` (64, at most 4096) | Hex and ASCII. |
+| `emulate` | `function`, `registers` | Runs a function in the x86 emulator and reports the result, imports called and strings written. Decoded strings become comments. |
+| `compare_with` | `path`, `show_same` | Pairs functions with another build and lists changed, added and removed ones. |
+| `rename` | `address`, `name` | Renames a function, label or global. An empty name resets it. |
+| `set_comment` | `address`, `text` | Comment on an address. Empty text removes it. |
+| `set_note` | `function`, `text` | The note describing what a function does. |
+| `set_prototype` | `function`, `prototype` | A C prototype such as `int __fastcall parse(char* text, int length)`. |
+| `run_script` | `source`, `language`, or `path` | Runs `source` as Plumb Script (`psc`, the default), Python or IDC, or a `.psc` file by `path`, and returns what it printed. See [scripting](../scripting/README.md). |
+| `save_project` | | Saves names, comments, notes, types and patches to the `.plumb` file beside the binary. |
+
+## Particle tools
+
+These need no binary. Start with `particle_archive`, then `particle_open` or `particle_new`. Module numbers come from `particle_effect`; system 0 is the root.
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `particle_archive` | `path` | Opens a Source 2 archive such as `pak01_dir.vpk`. |
+| `particle_list_systems` | `filter`, `limit` (100) | Particle systems in the archive. |
+| `particle_new` | `template`, `name` | A new effect from a template: sprite, smoke, sparks, tracer, trail, rope or explosion. |
+| `particle_open` | `path` | A game path such as `particles/explosions_fx/explosion_hegrenade_brief.vpcf`, or a `.vpcf` or `.vpcf_c` file on disk. Children load as linked game systems. |
+| `particle_effect` | | Every system with its index, path and linked state, every module numbered, and the children with their delays. |
+| `particle_module` | `system`, `module` | One module as KV3 text. `module` -1 gives the system settings. |
+| `particle_text` | `system` | A whole system as the `.vpcf` text that `particle_save` writes. |
+| `particle_set` | `system`, `module`, `key`, `value` | Sets a field. Nested fields use dots (`m_InputValue.m_flLiteralValue`), array items use numbers (`m_Gravity.2`), vectors and colors take space-separated numbers. Missing fields are added. |
+| `particle_add_module` | `system`, `class` | Adds a module by class, such as `C_OP_BasicMovement`. |
+| `particle_remove_module` | `system`, `module` | Deletes a module or child entry. |
+| `particle_move_module` | `system`, `module`, `direction` | -1 moves it up, 1 down, within its section. |
+| `particle_preset` | `system`, `preset` | Adds gravity, drag, fade, grow, warm or spin. |
+| `particle_classes` | `filter`, `limit` (60) | Module classes with readable names, sections and help. |
+| `particle_class` | `class` | A class's fields: key, type, default, range and enum options. [classes.md](../particles/classes.md) is generated from these two tools. |
+| `particle_add_child` | `system`, `mode`, `path` | `new` makes a blank sprite child, `link` references a game system read-only, `fork` copies a game system and its children into the effect. |
+| `particle_fork` | `system` | Makes a linked game system editable by copying it and its children. |
+| `particle_control_point` | `cp`, `x`, `y`, `z`, `motion` | Places control point 0 to 7 and sets its motion: still, orbit, sway or line. |
+| `particle_simulate` | `seconds` (1), `stop` | Runs the effect and reports live particles per system, their bounds and module costs. `stop` ends emission at that time so end caps run. |
+| `particle_checks` | | Systems that emit or draw nothing, missing textures or children, modules the preview does not simulate. |
+| `particle_undo`, `particle_redo`, `particle_history` | | The edit history. |
+| `particle_save` | `folder`, `vpk` | Writes every editable system as `.vpcf` and `.vpcf_c` under `folder`, keeping game paths, or one `.vpk` when `vpk` is true. Linked game systems are not written. |
+| `particle_verify` | `folder` | Reopens what `particle_save` wrote, from `.vpcf` and from `.vpcf_c`, and compares each system with the edited effect. |
+
+## Example: a faster grenade explosion
+
+Asking the assistant "make the HE grenade explosion twice as fast and save it to C:\mods" leads to calls like these:
+
+```
+particle_archive        path = C:\...\game\csgo\pak01_dir.vpk
+particle_open           path = particles/explosions_fx/explosion_hegrenade_brief.vpcf
+particle_effect
+particle_fork           system = 3
+particle_module         system = 3, module = 1
+particle_set            system = 3, module = 1, key = m_flEmitRate, value = 80
+particle_simulate       seconds = 2
+particle_checks
+particle_save           folder = C:\mods
+particle_verify         folder = C:\mods
+```
+
+Linked game systems must be forked before they can be edited; `particle_set` on a linked system says so. Copy the saved folder into the game's `csgo` folder, or pack it with `vpk = true`, to use it in game.
+
+## Example: naming a function
+
+```
+open_binary       path = C:\samples\app.exe
+query_functions   query = calls CreateFileW and not thunk
+decompile         function = 140012A40
+rename            address = 140012A40, name = open_log_file
+set_note          function = open_log_file, text = Opens or creates the log beside the executable
+save_project
+```
+
+## Troubleshooting
+
+- **The client shows no tools.** Check the server by hand. `Plumb.exe` is a windowed program, so give it its input from a file instead of typing into a console:
+
+  ```powershell
+  '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | Set-Content requests.txt -Encoding ascii
+  Start-Process C:\tools\plumb\Plumb.exe -ArgumentList --mcp -RedirectStandardInput requests.txt -RedirectStandardOutput tools.txt -Wait
+  ```
+
+  `tools.txt` should hold the JSON tool list: the binary tools and 24 starting with `particle_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
+- **Only the binary tools appear.** The `plugins` folder is not next to `Plumb.exe`. Copy the whole release folder, not just the executable.
+- **"No archive is open"**. Call `particle_archive` first, with the full path to `pak01_dir.vpk`.
+- **Textures draw as soft round sprites.** That part of the archive (`pak01_NNN.vpk`) is not on disk. Effects still edit and save correctly.

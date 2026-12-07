@@ -393,6 +393,8 @@ A plugin (load it under Plugins, then Ctrl+Alt+K) for building and editing Sourc
 
 ![Counter-Strike 2 HE grenade explosion rendered by the Particle Editor and exported as an animated PNG](docs/media/particle-clip.png)
 
+[docs/particles](docs/particles/README.md) walks through setup, the window, editing, saving, keys and the headless gates.
+
 - An effect is a root system plus its child systems. New opens a start page of templates. The pencil button in the VPK Browser's particle view opens that game system as an effect, with its children loaded as linked (read-only) systems.
 - Systems are held as editable KeyValues3 trees. Loading a system and writing it back without edits gives the same KV3 as the original for all 2,490 Counter-Strike 2 systems.
 - The tree lists the systems and, for the selected one, its pre-emission operators, emitters, initializers, operators, renderers and children, each with a category icon. Modules the preview does not simulate are dimmed.
@@ -525,7 +527,7 @@ Scripts run with Alt+F7, rerun with Ctrl+F7, or by dropping the file on the wind
 
 ## MCP server
 
-`Plumb.exe --mcp [file]` runs headless as an MCP server over standard input and output.
+`Plumb.exe --mcp [file]` runs headless as an MCP server over standard input and output. [docs/mcp](docs/mcp/README.md) covers setup for Claude Code, Claude Desktop, VS Code and Cursor, with every tool's arguments.
 
 ```
 { "command": "C:\\tools\\Plumb.exe", "args": [ "--mcp" ] }

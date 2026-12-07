@@ -48,6 +48,19 @@ Plumb.exe --decompile file.exe --out functions.c [--count n] [--function address
 
 Decompiles functions in call order and writes the C with timings. Comparing this output with another decompiler's on the same binaries is how decompiler changes are measured.
 
+## Particle gates
+
+These run against the Counter-Strike 2 `pak01_dir.vpk` and cover every one of its 2,490 particle systems. The [Particle Editor guide](../particles/README.md#headless-runs) lists their arguments.
+
+| Gate | Pass |
+| --- | --- |
+| `--particle-edit-all` | 2490 of 2490 systems edited, saved and reloaded identically |
+| `--particle-roundtrip` | 2490 identical from round trip, clone, `.vpcf_c` and `.vpcf` |
+| `--particle-survey` | `failed 0` |
+| `--weapons-test <pak01_dir.vpk> --weapons-out <report>` | every weapon model and skin `ok` |
+
+On Linux, run the same commands with `build/release/linux/plumb` under WSL. Pass archive paths in double quotes from a script file rather than through nested shell quoting.
+
 ## Before committing
 
 1. Debug builds without errors and `--self-test` reports `failures 0`.

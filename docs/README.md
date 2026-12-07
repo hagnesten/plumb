@@ -9,6 +9,11 @@
 - [Debugger](tools/debugger.md): breakpoints, stepping, registers, call stacks, exceptions and tracing.
 - [Compare and Diff](tools/diff.md): pairing functions across two builds and reading changes side by side.
 - [Type libraries](decompiler/type-libraries.md): where the decompiler's API prototypes and structures come from.
+- [Particle Editor](particles/README.md): setting up the game files, opening, editing, previewing and saving Source 2 particle effects. [Module classes](particles/classes.md) lists every class and its parameters.
+
+## AI assistants
+
+- [MCP server](mcp/README.md): connecting Claude Code, Claude Desktop, VS Code, Cursor or any MCP client, and every binary and particle tool with its arguments.
 
 ## Scripting
 
