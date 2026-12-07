@@ -93,7 +93,8 @@ void assets::schema_friendly ( const wchar_t* name, base::writer& out ) {
 
 		if ( at > name && at [ -1 ] != L'_' ) {
 
-			bool split = upper ( *at ) && ( lower ( at [ -1 ] ) || digit ( at [ -1 ] ) || ( upper ( at [ -1 ] ) && lower ( at [ 1 ] ) ) );
+			bool plural = at [ 1 ] == L's' && !lower ( at [ 2 ] );
+			bool split = upper ( *at ) && ( lower ( at [ -1 ] ) || digit ( at [ -1 ] ) || ( upper ( at [ -1 ] ) && lower ( at [ 1 ] ) && !plural ) );
 
 			split = split || ( digit ( *at ) && lower ( at [ -1 ] ) );
 
