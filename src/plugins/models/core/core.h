@@ -223,6 +223,12 @@ namespace models {
 
 		bool model_animating ( ) const;
 
+		bool model_posed ( ) const;
+
+		bool model_solve_ik ( int32_t bone, const float* target, bool look_at );
+
+		bool model_ik_active = false;
+
 		bool model_current_clip ( base::text& name, int32_t& frames, float& fps, bool& loops ) const;
 
 		bool model_play_game_clip ( const wchar_t* path );

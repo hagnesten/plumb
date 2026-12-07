@@ -33,7 +33,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_move_selection", "Move the selected vertices by x y z in Source units and scale them about their center, as one undo step.", "x:Offset along X|y:Offset along Y|z:Offset along Z, up|scale:Uniform scale, default 1" },
 	{ "model_delete_faces", "Delete the faces whose three corners are all selected, as one undo step. The triangles are collapsed in the index buffer, so draw ranges stay valid.", "" },
 	{ "model_bind_vertices", "Bind the selected vertices fully to one bone (weight 1), rewriting their blend indices and weights. The bone is added to the mesh's bone remapping table when it is not there yet. One undo step.", "bone!:Bone name from model_bones" },
-	{ "model_bone_weights", "Skin influence per bone: how many vertices each bone moves and their summed weight, largest first. Bones that move no vertex are left out.", "limit#:Most bones listed, default 40" }
+	{ "model_bone_weights", "Skin influence per bone: how many vertices each bone moves and their summed weight, largest first. Bones that move no vertex are left out.", "limit#:Most bones listed, default 40" },
+	{ "model_ik", "Pose the skeleton with IK and show it on the skinned mesh: two_bone moves the bone's parent and grandparent so the bone reaches the target (like a hand or foot); look_at turns the bone so its forward axis points at the target (like a head). Starts from the current pose and returns where the bone ended up.", "bone!:Bone name|x!:Target X in Source units|y!:Target Y|z!:Target Z, up|mode:two_bone or look_at, default two_bone" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -887,6 +888,33 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				summed [ static_cast < size_t > ( best ) ] = 0.0f;
 
 			}
+
+			break;
+
+		}
+
+		case 25: {
+
+			int32_t bone = model_bone_index ( mcp_args::mcp_text ( args, count, L"bone" ) );
+			const wchar_t* mode = mcp_args::mcp_text ( args, count, L"mode" );
+			float source [ 3 ] = { static_cast < float > ( mcp_args::mcp_number ( args, count, L"x", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"y", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"z", 0.0 ) ) };
+			float view [ 3 ] = { };
+
+			source_to_view ( source, view );
+
+			if ( !model_solve_ik ( bone, view, mode && base::same_text ( mode, L"look_at" ) ) ) {
+
+				fail ( L"IK failed: check the bone name; two_bone needs a bone with a parent and grandparent." );
+
+				break;
+
+			}
+
+			const float* world = bone_world ( bone );
+			float back [ 3 ] = { };
+
+			view_to_source ( world + 12, back );
+			text.add ( model_mesh.bones [ static_cast < size_t > ( bone ) ].name.get ( ) ).add ( L" now at " ).fixed ( back [ 0 ], 3 ).add ( L" " ).fixed ( back [ 1 ], 3 ).add ( L" " ).fixed ( back [ 2 ], 3 ).add ( L" (Source axes)" );
 
 			break;
 

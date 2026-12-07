@@ -113,6 +113,8 @@ SOURCES = \
 	src/plugins/models/harness/mesh_all/mesh_all.cpp \
 	src/plugins/models/harness/skin_all/skin_all.cpp \
 	src/plugins/models/tools/skin/skin.cpp \
+	src/plugins/models/tools/ik/ik.cpp \
+	src/assets/ik/ik.cpp \
 	src/plugins/models/tools/mesh/mesh.cpp \
 	src/plugins/models/tools/selection/selection.cpp \
 	src/plugins/models/views/selection/selection.cpp \

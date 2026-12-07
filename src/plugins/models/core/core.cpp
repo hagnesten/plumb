@@ -9,6 +9,7 @@
 #include "plugins/models/views/inspector/inspector.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
 #include "assets/nm_anim/nm_anim.h"
+#include "assets/ik/ik.h"
 #include "base/math/math.h"
 #include "base/writer/writer.h"
 #include "base/strings/strings.h"
@@ -211,6 +212,31 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 			model_select_rule ( rule, value, base::same_text ( rule, L"grow" ) );
 
 		return true;
+
+	}
+
+	if ( ( base::same_text ( word, L"modelik" ) || base::same_text ( word, L"modellookat" ) ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t bone [ 128 ] = { };
+		wchar_t parts [ 3 ] [ 32 ] = { };
+		double values [ 3 ] = { };
+
+		line.next ( bone, 128 );
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			line.next ( parts [ k ], 32 );
+			base::parse_real ( parts [ k ], values [ k ] );
+
+		}
+
+		float source [ 3 ] = { static_cast < float > ( values [ 0 ] ), static_cast < float > ( values [ 1 ] ), static_cast < float > ( values [ 2 ] ) };
+		float view [ 3 ] = { };
+
+		source_to_view ( source, view );
+
+		return model_solve_ik ( model_bone_index ( bone ), view, base::same_text ( word, L"modellookat" ) ) || true;
 
 	}
 
@@ -481,6 +507,54 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 	part.frame_offsets [ 1 ] = 9;
 
 	verify ( first_ok && second_ok && !assets::sample_nm_part ( part, 1, sampled ), L"clip tracks read rotation then translation at each frame's offset, scale ranges apply, and reads past the data fail" );
+
+	assets::model_mesh chain;
+	base::list < float > chain_world;
+
+	for ( int32_t b = 0; b < 3; b++ ) {
+
+		assets::model_bone& link = chain.bones.emplace ( );
+
+		link.parent = b - 1;
+
+		for ( int32_t k = 0; k < 16; k++ )
+			link.world [ k ] = ( k % 5 == 0 ) ? 1.0f : 0.0f;
+
+		link.world [ 12 ] = static_cast < float > ( b ) * 10.0f;
+
+		for ( int32_t k = 0; k < 16; k++ )
+			chain_world.push ( link.world [ k ] );
+
+	}
+
+	auto distance = [ & ] ( int32_t a, int32_t b ) {
+
+		float d [ 3 ] = { chain_world [ static_cast < size_t > ( a * 16 + 12 ) ] - chain_world [ static_cast < size_t > ( b * 16 + 12 ) ], chain_world [ static_cast < size_t > ( a * 16 + 13 ) ] - chain_world [ static_cast < size_t > ( b * 16 + 13 ) ], chain_world [ static_cast < size_t > ( a * 16 + 14 ) ] - chain_world [ static_cast < size_t > ( b * 16 + 14 ) ] };
+
+		return math::sqrt ( d [ 0 ] * d [ 0 ] + d [ 1 ] * d [ 1 ] + d [ 2 ] * d [ 2 ] );
+
+	};
+
+	const float reachable [ 3 ] = { 12.0f, 8.0f, 0.0f };
+	float reached [ 3 ] = { };
+	bool solved = assets::solve_two_bone ( chain, chain_world, 2, reachable, reached );
+
+	verify ( solved && math::abs ( reached [ 0 ] - 12.0f ) < 0.01f && math::abs ( reached [ 1 ] - 8.0f ) < 0.01f && math::abs ( reached [ 2 ] ) < 0.01f && math::abs ( distance ( 0, 1 ) - 10.0f ) < 0.01f && math::abs ( distance ( 1, 2 ) - 10.0f ) < 0.01f, L"two-bone IK puts the end on a reachable target and keeps both bone lengths" );
+
+	const float far_away [ 3 ] = { 0.0f, 50.0f, 0.0f };
+
+	solved = assets::solve_two_bone ( chain, chain_world, 2, far_away, reached );
+	verify ( solved && math::abs ( reached [ 0 ] ) < 0.05f && math::abs ( reached [ 1 ] - 20.0f ) < 0.05f && math::abs ( distance ( 1, 2 ) - 10.0f ) < 0.01f, L"an unreachable target straightens the chain toward it" );
+
+	const float look_target [ 3 ] = { 0.0f, 20.0f, 30.0f };
+	const float forward [ 3 ] = { 1.0f, 0.0f, 0.0f };
+	bool looked = assets::solve_look_at ( chain, chain_world, 2, look_target, forward );
+	const float* m = chain_world.data ( ) + 32;
+	float toward [ 3 ] = { look_target [ 0 ] - m [ 12 ], look_target [ 1 ] - m [ 13 ], look_target [ 2 ] - m [ 14 ] };
+	float toward_length = math::sqrt ( toward [ 0 ] * toward [ 0 ] + toward [ 1 ] * toward [ 1 ] + toward [ 2 ] * toward [ 2 ] );
+	float facing_dot = ( m [ 0 ] * toward [ 0 ] + m [ 1 ] * toward [ 1 ] + m [ 2 ] * toward [ 2 ] ) / toward_length;
+
+	verify ( looked && facing_dot > 0.9999f, L"look-at turns the bone's forward axis onto the target" );
 
 	notes.add ( L"models: " ).number ( passed ).add ( L" passed, " ).number ( failed ).add ( L" failed" );
 

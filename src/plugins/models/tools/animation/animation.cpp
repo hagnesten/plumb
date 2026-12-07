@@ -67,7 +67,7 @@ const float* models::editor::bone_world ( int32_t bone ) const {
 	if ( bone < 0 || bone >= model_mesh.bones.count ( ) )
 		return nullptr;
 
-	if ( model_animating ( ) && model_pose_world.count ( ) == model_mesh.bones.count ( ) * 16 )
+	if ( model_posed ( ) )
 		return model_pose_world.data ( ) + static_cast < size_t > ( bone ) * 16;
 
 	return model_mesh.bones [ static_cast < size_t > ( bone ) ].world;
@@ -99,8 +99,9 @@ bool models::editor::model_pick_animation ( int32_t clip ) {
 	if ( clip >= model_anims.clips.count ( ) )
 		return false;
 
-	bool was_playing = model_animating ( );
+	bool was_playing = model_animating ( ) || model_ik_active;
 
+	model_ik_active = false;
 	model_anim = clip;
 	model_game_active = false;
 	model_anim_time = 0.0;
