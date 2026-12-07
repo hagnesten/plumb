@@ -159,12 +159,23 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 				c.fill ( math::rect ( at.x - 9.0f, at.y - 9.0f, 18.0f, 18.0f ), metric::radius, ink ( tone::ACCENT ).fade ( 0.18f ) );
 
 			hit = icon_button ( id, at, 18.0f, glyph, 9.0f, tip_text );
+			side_x -= 20.0f;
 
 		}
 
-		side_x -= 20.0f;
-
 		return hit;
+
+	};
+
+	auto room = [ & ] ( int32_t buttons, int32_t lit, bool warned, int32_t count, float extra ) {
+
+		bool hot = over ( math::rect ( area.x, y, area.w, row_h ) );
+		float used = 8.0f + static_cast < float > ( hot ? buttons : lit ) * 20.0f + ( warned ? 20.0f : 0.0f ) + extra;
+
+		if ( count > 0 )
+			used += c.measure ( base::writer ( ).number ( count ).text ( ), render::font::SMALL ) + 6.0f;
+
+		return used;
 
 	};
 
@@ -253,7 +264,12 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 		else
 			editor_system_label ( system.path.get ( ), editor_effect.name.get ( ), label );
 
-		if ( row ( make_id ( "editor_system", s ), static_cast < float > ( depth [ static_cast < size_t > ( s ) ] ) * editor_row_indent, label.text ( ), s == editor_system && editor_item == 0, hidden, system.linked ? icons::LINK : icons::STAR, 92.0f ) ) {
+		editor_system_warning ( s, problem );
+
+		int32_t system_live = editor_system_particles ( s );
+		float system_room = room ( 2, ( muted ? 1 : 0 ) + ( editor_solo == s ? 1 : 0 ), problem.size ( ) > 0, system_live, 0.0f );
+
+		if ( row ( make_id ( "editor_system", s ), static_cast < float > ( depth [ static_cast < size_t > ( s ) ] ) * editor_row_indent, label.text ( ), s == editor_system && editor_item == 0, hidden, system.linked ? icons::LINK : icons::STAR, system_room ) ) {
 
 			editor_system = s;
 			editor_item = 0;
@@ -275,9 +291,8 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 
 		}
 
-		editor_system_warning ( s, problem );
 		warn ( make_id ( "editor_system_warning", s ), problem );
-		count_text ( editor_system_particles ( s ) );
+		count_text ( system_live );
 
 	}
 
@@ -346,7 +361,12 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 			bool module_muted = editor_module_is_muted ( node.id );
 			bool module_solo = editor_module_solo == node.id;
 
-			if ( row ( id, 8.0f, friendly.text ( ), node.id == editor_item, !known || disabled || module_muted, editor_category_icon ( owner ? owner->category : assets::schema_category_of ( name, assets::schema_section_names [ s ] ) ), 104.0f ) ) {
+			editor_module_warning ( tree, module, s, problem );
+
+			bool counted = s == editor_section_count - 1 && !disabled;
+			float module_room = room ( editable ? 3 : 2, ( editable && disabled ? 1 : 0 ) + ( module_muted ? 1 : 0 ) + ( module_solo ? 1 : 0 ), problem.size ( ) > 0, counted ? live : 0, 0.0f );
+
+			if ( row ( id, 8.0f, friendly.text ( ), node.id == editor_item, !known || disabled || module_muted, editor_category_icon ( owner ? owner->category : assets::schema_category_of ( name, assets::schema_section_names [ s ] ) ), module_room ) ) {
 
 				editor_item = node.id;
 				editor_inspector_scroll = scroller ( );
@@ -370,10 +390,9 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 
 			}
 
-			editor_module_warning ( tree, module, s, problem );
 			warn ( make_id ( "editor_module_warning", static_cast < int32_t > ( node.id ) ), problem );
 
-			if ( s == editor_section_count - 1 && !disabled )
+			if ( counted )
 				count_text ( live );
 
 			if ( editable && active_id ( ) == id && mouse_down ) {
@@ -433,8 +452,17 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 		base::writer problem;
 
 		editor_system_label ( path, editor_effect.name.get ( ), label );
+		editor_module_warning ( tree, entry, editor_children_section, problem );
 
-		if ( row ( make_id ( "editor_child_row", static_cast < int32_t > ( node.id ) ), 8.0f, label.text ( ), node.id == editor_item, child < 0 || disabled, child >= 0 && editor_effect.systems [ static_cast < size_t > ( child ) ].linked ? icons::LINK : icons::STAR, 100.0f ) ) {
+		base::writer delay_text;
+
+		if ( delay > 0.0 )
+			delay_text.add ( L"+" ).fixed ( delay, 2 ).add ( L" s" );
+
+		float child_extra = ( end_cap ? c.measure ( L"end cap", render::font::SMALL ) + 6.0f : 0.0f ) + ( delay > 0.0 ? c.measure ( delay_text.text ( ), render::font::SMALL ) + 6.0f : 0.0f );
+		float child_room = room ( ( child >= 0 ? 1 : 0 ) + ( editable ? 1 : 0 ), editable && disabled ? 1 : 0, problem.size ( ) > 0, 0, child_extra );
+
+		if ( row ( make_id ( "editor_child_row", static_cast < int32_t > ( node.id ) ), 8.0f, label.text ( ), node.id == editor_item, child < 0 || disabled, child >= 0 && editor_effect.systems [ static_cast < size_t > ( child ) ].linked ? icons::LINK : icons::STAR, child_room ) ) {
 
 			editor_item = node.id;
 			editor_inspector_scroll = scroller ( );
@@ -452,7 +480,6 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 		if ( editable && side ( make_id ( "editor_child_enable", static_cast < int32_t > ( node.id ) ), disabled ? icons::CANCEL : icons::CHECK, disabled ? L"Enable this child" : L"Disable this child", disabled, row_hot ) )
 			editor_toggle_module ( node.id );
 
-		editor_module_warning ( tree, entry, editor_children_section, problem );
 		warn ( make_id ( "editor_child_warning", static_cast < int32_t > ( node.id ) ), problem );
 
 		if ( end_cap ) {
@@ -462,7 +489,7 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 		}
 
 		if ( delay > 0.0 )
-			c.text ( base::writer ( ).add ( L"+" ).fixed ( delay, 2 ).add ( L" s" ).text ( ), render::font::SMALL, math::vec2 ( side_x + 8.0f, row_y + row_h * 0.5f ), ink ( tone::INK_FAINT ), render::align::RIGHT );
+			c.text ( delay_text.text ( ), render::font::SMALL, math::vec2 ( side_x + 8.0f, row_y + row_h * 0.5f ), ink ( tone::INK_FAINT ), render::align::RIGHT );
 
 	}
 

@@ -270,7 +270,27 @@ void particles::editor::draw_editor_timeline ( math::rect area ) {
 	if ( c.measure ( hint.text ( ), render::font::SMALL ) <= right - editor_tool_button * 0.5f - x - 16.0f )
 		c.text ( hint.text ( ), render::font::SMALL, math::vec2 ( right - editor_tool_button * 0.5f, cy ), ink ( tone::INK_FAINT ), render::align::RIGHT );
 
-	math::rect ruler ( area.x + editor_timeline_label, area.y + bar_h, area.w - editor_timeline_label - 12.0f, editor_ruler_height );
+	float label_w = editor_timeline_label;
+
+	for ( const assets::particle_instance& instance : editor_scene.instances ) {
+
+		if ( instance.entry < 0 || instance.entry >= editor_effect.systems.count ( ) )
+			continue;
+
+		base::writer name;
+
+		if ( instance.entry == 0 )
+			name.add ( editor_effect.name.get ( ) );
+		else
+			editor_system_label ( editor_effect.systems [ static_cast < size_t > ( instance.entry ) ].path.get ( ), editor_effect.name.get ( ), name );
+
+		label_w = base::max ( label_w, c.measure ( name.text ( ), render::font::SMALL ) + 22.0f );
+
+	}
+
+	label_w = base::min ( label_w, base::max ( area.w * 0.3f, editor_timeline_label ) );
+
+	math::rect ruler ( area.x + label_w, area.y + bar_h, area.w - label_w - 12.0f, editor_ruler_height );
 	math::rect lanes ( area.x, ruler.bottom ( ), area.w, area.bottom ( ) - ruler.bottom ( ) );
 
 	auto x_of = [ & ] ( float seconds ) { return ruler.x + base::clamp ( seconds / end, 0.0f, 1.0f ) * ruler.w; };
@@ -442,7 +462,7 @@ void particles::editor::draw_editor_timeline ( math::rect area ) {
 
 		bool waiting = instance.delay >= assets::particle_never * 0.5f;
 
-		c.text ( label.text ( ), render::font::SMALL, math::vec2 ( area.x + 10.0f, lane_y ), hidden || waiting ? ink ( tone::INK_FAINT ) : ink ( tone::INK_SOFT ), render::align::LEFT, editor_timeline_label - 16.0f );
+		c.text ( label.text ( ), render::font::SMALL, math::vec2 ( area.x + 10.0f, lane_y ), hidden || waiting ? ink ( tone::INK_FAINT ) : ink ( tone::INK_SOFT ), render::align::LEFT, label_w - 16.0f );
 		c.fill ( math::rect ( ruler.x, lane_y, ruler.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 
 		if ( waiting ) {

@@ -107,8 +107,8 @@ void particles::editor::draw_editor_start ( math::rect area ) {
 
 		int32_t column = k % columns;
 		int32_t row = k / columns;
-		math::rect tile ( left + static_cast < float > ( column ) * ( tile_w + editor_start_gap ), y + static_cast < float > ( row ) * ( tile_h + row_h * 2.0f + editor_start_gap ), tile_w, tile_h );
-		math::rect whole ( tile.x, tile.y, tile.w, tile.h + row_h * 2.0f );
+		math::rect tile ( left + static_cast < float > ( column ) * ( tile_w + editor_start_gap ), y + static_cast < float > ( row ) * ( tile_h + row_h * 3.0f + editor_start_gap ), tile_w, tile_h );
+		math::rect whole ( tile.x, tile.y, tile.w, tile.h + row_h * 3.0f );
 		uint64_t id = make_id ( "editor_start_tile", k );
 		widget& tile_state = state ( id );
 		bool recovering = k == template_count;
@@ -142,7 +142,10 @@ void particles::editor::draw_editor_start ( math::rect area ) {
 
 		c.outline ( tile, metric::radius, render::color ( 0.0f, 0.0f, 0.0f, 0.0f ), tile_state.hover > 0.01f ? 2.0f : 1.0f, tile_state.hover > 0.01f ? ink ( tone::ACCENT ) : ink ( tone::LINE ) );
 		c.text ( recovering ? L"Recover autosave" : template_names [ k ], render::font::SMALL_STRONG, math::vec2 ( tile.x + 2.0f, tile.bottom ( ) + row_h * 0.55f ), ink ( tone::INK ), render::align::LEFT, tile.w - 4.0f );
-		c.text ( recovering ? recover_root.text ( ) : template_notes [ k ], render::font::SMALL, math::vec2 ( tile.x + 2.0f, tile.bottom ( ) + row_h * 1.45f ), ink ( tone::INK_FAINT ), render::align::LEFT, tile.w - 4.0f );
+		if ( recovering )
+			c.text ( recover_root.text ( ), render::font::SMALL, math::vec2 ( tile.x + 2.0f, tile.bottom ( ) + row_h * 1.45f ), ink ( tone::INK_FAINT ), render::align::LEFT, tile.w - 4.0f );
+		else
+			c.paragraph ( template_notes [ k ], render::font::SMALL, math::vec2 ( tile.x + 2.0f, tile.bottom ( ) + row_h * 1.05f ), tile.w - 4.0f, ink ( tone::INK_FAINT ) );
 
 		if ( tile_state.hover > 0.5f )
 			tip ( id, recovering ? L"Open the effect the editor autosaved last" : template_notes [ k ], whole );
@@ -150,7 +153,7 @@ void particles::editor::draw_editor_start ( math::rect area ) {
 	}
 
 	int32_t rows = ( total + columns - 1 ) / columns;
-	float content = y - top + 16.0f + static_cast < float > ( rows ) * ( tile_h + row_h * 2.0f + editor_start_gap );
+	float content = y - top + 16.0f + static_cast < float > ( rows ) * ( tile_h + row_h * 3.0f + editor_start_gap );
 
 	c.pop_clip ( );
 	editor_start_scroll.target = base::min ( editor_start_scroll.target, base::max ( content + 30.0f - area.h, 0.0f ) );
