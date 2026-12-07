@@ -22,6 +22,11 @@
 #include "assets/kv3_edit/kv3_edit.h"
 #include "assets/particle_effect/particle_effect.h"
 #include "assets/particle_schema/particle_schema.h"
+#include "base/lz4/lz4.h"
+#include "assets/resource_writer/resource_writer.h"
+#include "assets/kv3_numbers/kv3_numbers.h"
+#include "assets/kv3_writer/kv3_writer.h"
+#include "assets/kv3_text/kv3_text.h"
 #include "base/math/math.h"
 #include "base/md5/md5.h"
 #include "base/inflate/inflate.h"
@@ -939,6 +944,118 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 		bool literal = schema_input_visible ( input, 0, L"m_flLiteralValue" ) && !schema_input_visible ( input, 0, L"m_flInput0" ) && schema_input_visible ( input, 0, L"m_nType" );
 
 		verify ( remap && literal, L"float inputs show only the fields their type and map type use" );
+
+	}
+
+	{
+
+		kv3_tree tree;
+		kv3_item& top = tree.items.emplace ( );
+
+		top.kind = kv3_kind::OBJECT;
+		top.id = tree.next_id++;
+		top.type = kv3_type_object;
+		tree.root = 0;
+
+		auto typed = [ & ] ( int32_t parent, const wchar_t* key, kv3_kind kind, uint8_t type ) {
+
+			int32_t made = tree_add ( tree, parent, -1, kind, key );
+
+			tree.items [ static_cast < size_t > ( made ) ].type = type;
+
+			return made;
+
+		};
+
+		const uint8_t integer_types [ 8 ] = { kv3_type_int8, kv3_type_uint8, kv3_type_int16, kv3_type_uint16, kv3_type_int32, kv3_type_uint32, kv3_type_int64, kv3_type_uint64 };
+		const int64_t integer_values [ 8 ] = { -100, 200, -30000, 60000, -2000000000, 4000000000ll, -9000000000000ll, 0x7FFFFFFFFFFFFFFFll };
+
+		for ( int32_t i = 0; i < 8; i++ )
+			tree.items [ static_cast < size_t > ( typed ( 0, base::writer ( ).add ( L"m_nValue" ).number ( i ).text ( ), kv3_kind::INTEGER, integer_types [ i ] ) ) ].integer = integer_values [ i ];
+
+		tree.items [ static_cast < size_t > ( typed ( 0, L"m_nZero", kv3_kind::INTEGER, kv3_type_int64_zero ) ) ].integer = 0;
+		tree.items [ static_cast < size_t > ( typed ( 0, L"m_nOne", kv3_kind::INTEGER, kv3_type_uint32_one ) ) ].integer = 1;
+		tree.items [ static_cast < size_t > ( typed ( 0, L"m_flFloat", kv3_kind::REAL, kv3_type_float ) ) ].real = kv3_float_canonical ( 0.1 );
+		tree.items [ static_cast < size_t > ( typed ( 0, L"m_flDouble", kv3_kind::REAL, kv3_type_double ) ) ].real = 0.30000001192092893;
+		tree.items [ static_cast < size_t > ( typed ( 0, L"m_flTiny", kv3_kind::REAL, kv3_type_double ) ) ].real = 1.5e-9;
+		tree.items [ static_cast < size_t > ( typed ( 0, L"m_flOne", kv3_kind::REAL, kv3_type_double_one ) ) ].real = 1.0;
+		tree.items [ static_cast < size_t > ( typed ( 0, L"m_bYes", kv3_kind::BOOLEAN, kv3_type_true ) ) ].integer = 1;
+		tree.items [ static_cast < size_t > ( typed ( 0, L"m_bByte", kv3_kind::BOOLEAN, kv3_type_bool ) ) ].integer = 0;
+		typed ( 0, L"m_Nothing", kv3_kind::NONE, kv3_type_null );
+
+		int32_t resource = typed ( 0, L"m_hTexture", kv3_kind::STRING, kv3_type_string );
+
+		tree.items [ static_cast < size_t > ( resource ) ].text = base::text ( L"materials/particle/\"smoke\"\\1.vtex" );
+		tree.items [ static_cast < size_t > ( resource ) ].flag = 2;
+
+		int32_t vector = typed ( 0, L"m_vecOffset", kv3_kind::ARRAY, kv3_type_byte_array );
+
+		tree.items [ static_cast < size_t > ( vector ) ].element = kv3_type_float;
+
+		for ( int32_t i = 0; i < 3; i++ )
+			tree.items [ static_cast < size_t > ( typed ( vector, nullptr, kv3_kind::REAL, kv3_type_float ) ) ].real = kv3_float_canonical ( 0.25 * i - 1.0 );
+
+		int32_t list = typed ( 0, L"m_Operators", kv3_kind::ARRAY, kv3_type_array );
+		int32_t module = typed ( list, nullptr, kv3_kind::OBJECT, kv3_type_object );
+
+		tree.items [ static_cast < size_t > ( typed ( module, L"_class", kv3_kind::STRING, kv3_type_string ) ) ].text = base::text ( L"C_OP_Decay" );
+
+		int32_t blob = typed ( 0, L"m_Data", kv3_kind::BLOB, kv3_type_blob );
+
+		for ( int32_t i = 0; i < 40; i++ )
+			tree.items [ static_cast < size_t > ( blob ) ].blob.push ( static_cast < uint8_t > ( i * 7 ) );
+
+		base::list < uint8_t > binary;
+		kv3_document read_back;
+		kv3_tree binary_tree;
+		base::writer binary_where;
+
+		kv3_write_binary ( tree, true, binary );
+
+		bool binary_ok = parse_kv3 ( binary.data ( ), static_cast < uint64_t > ( binary.count ( ) ), read_back ) && tree_from_document ( read_back, binary_tree ) && kv3_trees_equal ( tree, tree.root, binary_tree, binary_tree.root, true, binary_where );
+
+		verify ( binary_ok, base::writer ( ).add ( L"every KV3 value type, flag and typed array survives the binary writer and reader " ).add ( binary_where.text ( ) ).text ( ) );
+
+		base::list < char > source;
+		kv3_tree text_tree;
+		base::text problem;
+		base::writer text_where;
+
+		kv3_write_text ( tree, source );
+
+		bool text_ok = kv3_read_text ( reinterpret_cast < const uint8_t* > ( source.data ( ) ), static_cast < uint64_t > ( source.count ( ) ), text_tree, problem ) && kv3_trees_equal ( tree, tree.root, text_tree, text_tree.root, false, text_where );
+
+		verify ( text_ok, base::writer ( ).add ( L"every KV3 value, string escape, flag and blob survives the text writer and parser " ).add ( problem.get ( ) ).add ( text_where.text ( ) ).text ( ) );
+
+		base::list < uint8_t > resource_bytes;
+		base::list < resource_block_out > blocks;
+		uint16_t version = 0;
+
+		build_particle_resource ( nullptr, 0, binary, resource_bytes );
+		verify ( read_resource_blocks ( resource_bytes.data ( ), static_cast < uint64_t > ( resource_bytes.count ( ) ), blocks, version ) && blocks.count ( ) == 1 && blocks [ 0 ].fourcc == resource_data_fourcc && blocks [ 0 ].data.count ( ) == binary.count ( ), L"a new compiled resource holds the KV3 in its DATA block" );
+
+		base::list < uint8_t > plain;
+		base::list < uint8_t > packed;
+		base::list < uint8_t > unpacked;
+
+		for ( int32_t i = 0; i < 5000; i++ )
+			plain.push ( static_cast < uint8_t > ( ( i % 97 ) * ( i % 13 == 0 ? 3 : 1 ) ) );
+
+		base::lz4_compress ( plain.data ( ), static_cast < uint32_t > ( plain.count ( ) ), packed );
+		unpacked.resize_raw ( plain.size ( ) );
+
+		bool lz4_ok = packed.count ( ) < plain.count ( ) && lz4_block ( packed.data ( ), static_cast < uint64_t > ( packed.count ( ) ), unpacked.data ( ), static_cast < uint64_t > ( unpacked.count ( ) ) );
+
+		for ( int32_t i = 0; lz4_ok && i < plain.count ( ); i++ )
+			lz4_ok = plain [ static_cast < size_t > ( i ) ] == unpacked [ static_cast < size_t > ( i ) ];
+
+		verify ( lz4_ok, L"the LZ4 compressor output decompresses to the input and is smaller" );
+
+		double parsed = 0.0;
+		base::writer shortest;
+
+		kv3_real_text ( 0.1, false, shortest );
+		verify ( base::same_text ( shortest.text ( ), L"0.1" ) && kv3_parse_real ( L"0.30000001192092893", 19, parsed ) && parsed == 0.30000001192092893, L"reals print in their shortest exact form and long decimals parse exactly" );
 
 	}
 

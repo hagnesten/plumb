@@ -90,6 +90,9 @@ namespace assets {
 		double real = 0.0;
 		int32_t first = -1;
 		int32_t count = 0;
+		uint8_t type = 0;
+		uint8_t flag = 0;
+		uint8_t element = 0;
 
 	};
 

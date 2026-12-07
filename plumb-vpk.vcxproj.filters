@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="src\base\lz4">
+      <UniqueIdentifier>{0F8F3CAB-71B4-4327-897D-12B1FC386EB9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\kv3_numbers">
+      <UniqueIdentifier>{E72D49AE-B63D-475D-9646-EED77E49BAE8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\kv3_text">
+      <UniqueIdentifier>{EA098065-8ADE-44CE-9C3F-0D0AF2DAAD72}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\kv3_writer">
+      <UniqueIdentifier>{7801E48A-785A-411B-81FA-D279D5CA974B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\resource_writer">
+      <UniqueIdentifier>{481D0C29-38AF-4AF1-8C7A-AF714FD9A1A0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src">
       <UniqueIdentifier>{D14DDA0F-CCDA-4BA5-B408-94236E7AA706}</UniqueIdentifier>
     </Filter>
@@ -414,6 +429,21 @@
     <ClCompile Include="src\assets\kv3\kv3.cpp">
       <Filter>src\assets\kv3</Filter>
     </ClCompile>
+    <ClCompile Include="src\base\lz4\lz4.cpp">
+      <Filter>src\base\lz4</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\kv3_numbers\kv3_numbers.cpp">
+      <Filter>src\assets\kv3_numbers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\kv3_text\kv3_text.cpp">
+      <Filter>src\assets\kv3_text</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\kv3_writer\kv3_writer.cpp">
+      <Filter>src\assets\kv3_writer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\resource_writer\resource_writer.cpp">
+      <Filter>src\assets\resource_writer</Filter>
+    </ClCompile>
     <ClCompile Include="src\assets\kv3_edit\kv3_edit.cpp">
       <Filter>src\assets\kv3_edit</Filter>
     </ClCompile>
@@ -688,6 +718,21 @@
     </ClInclude>
     <ClInclude Include="src\assets\kv3\kv3.h">
       <Filter>src\assets\kv3</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\lz4\lz4.h">
+      <Filter>src\base\lz4</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\kv3_numbers\kv3_numbers.h">
+      <Filter>src\assets\kv3_numbers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\kv3_text\kv3_text.h">
+      <Filter>src\assets\kv3_text</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\kv3_writer\kv3_writer.h">
+      <Filter>src\assets\kv3_writer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\resource_writer\resource_writer.h">
+      <Filter>src\assets\resource_writer</Filter>
     </ClInclude>
     <ClInclude Include="src\assets\kv3_edit\kv3_edit.h">
       <Filter>src\assets\kv3_edit</Filter>

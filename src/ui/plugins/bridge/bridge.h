@@ -35,6 +35,8 @@ namespace ui {
 
 		bool icon_button ( uint64_t id, math::vec2 center, float size, uint32_t glyph, float glyph_size, const wchar_t* text ) override;
 
+		bool button ( uint64_t id, math::rect area, const wchar_t* label, uint32_t glyph, bool primary ) override;
+
 		bool text_field ( uint64_t id, plugin::field& value, math::rect area, const wchar_t* placeholder, uint32_t glyph, render::font role ) override;
 
 		void set_field_text ( plugin::field& value, const wchar_t* text ) override;

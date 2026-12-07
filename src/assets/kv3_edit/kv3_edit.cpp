@@ -1,4 +1,5 @@
 #include "assets/kv3_edit/kv3_edit.h"
+#include "assets/kv3_numbers/kv3_numbers.h"
 #include "base/strings/strings.h"
 #include "base/utility/utility.h"
 
@@ -13,7 +14,10 @@ int32_t assets::tree_copy_node ( const kv3_document& document, int32_t node, int
 
 	made.kind = source.kind;
 	made.integer = source.integer;
-	made.real = source.real;
+	made.real = source.type == kv3_type_float ? kv3_float_canonical ( source.real ) : source.real;
+	made.type = source.type;
+	made.flag = source.flag;
+	made.element = source.element;
 	made.parent = parent;
 	made.id = out.next_id++;
 
@@ -65,6 +69,9 @@ int32_t assets::tree_emit_node ( const kv3_tree& tree, int32_t item, kv3_documen
 	made.kind = source.kind;
 	made.integer = source.integer;
 	made.real = source.real;
+	made.type = source.type;
+	made.flag = source.flag;
+	made.element = source.element;
 
 	if ( source.keyed ) {
 

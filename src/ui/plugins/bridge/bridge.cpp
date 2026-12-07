@@ -99,6 +99,12 @@ bool ui::plugin_bridge::icon_button ( uint64_t id, math::vec2 center, float size
 
 }
 
+bool ui::plugin_bridge::button ( uint64_t id, math::rect area, const wchar_t* label, uint32_t glyph, bool primary ) {
+
+	return owner.button ( id, area, label, glyph, primary );
+
+}
+
 bool ui::plugin_bridge::text_field ( uint64_t id, plugin::field& value, math::rect area, const wchar_t* placeholder, uint32_t glyph, render::font role ) {
 
 	return owner.text_field ( id, reinterpret_cast < field& > ( value ), area, placeholder, glyph, role );

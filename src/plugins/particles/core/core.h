@@ -107,6 +107,35 @@ namespace particles {
 
 		void draw_editor_actions ( float left, float right, float& y );
 
+		void editor_system_files ( int32_t system, base::list < uint8_t >& text, base::list < uint8_t >& compiled ) const;
+
+		int32_t editor_save_folder ( const wchar_t* folder );
+
+		bool editor_save_vpk ( const wchar_t* path );
+
+		bool editor_open_file ( const wchar_t* path );
+
+		int32_t editor_load_disk_system ( const wchar_t* path );
+
+		void editor_changes ( int32_t system, base::list < base::text >& out ) const;
+
+		void draw_editor_save ( math::rect area );
+
+		bool claims ( const wchar_t* path ) const override;
+
+		bool open ( const wchar_t* path ) override;
+
+		bool editor_save_open = false;
+		bool editor_saved_folder = false;
+		base::text editor_disk_root;
+		plugin::field editor_save_folder_field;
+		base::text editor_save_note;
+		base::list < base::text > editor_change_lines;
+		uint32_t editor_change_revision = 0xFFFFFFFFu;
+		int32_t editor_change_system = -1;
+		plugin::scroller editor_save_scroll;
+		base::list < assets::effect_system > editor_snapshot;
+
 		base::list < uint8_t > editor_muted;
 		int32_t editor_solo = -1;
 		assets::kv3_tree editor_clip;

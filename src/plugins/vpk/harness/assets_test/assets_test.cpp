@@ -17,6 +17,9 @@
 #include "assets/particle_sim/particle_sim.h"
 #include "assets/gltf/gltf.h"
 #include "assets/particle_effect/particle_effect.h"
+#include "assets/resource_writer/resource_writer.h"
+#include "assets/kv3_text/kv3_text.h"
+#include "assets/kv3_writer/kv3_writer.h"
 #include "assets/panorama/panorama.h"
 #include "base/utf8/utf8.h"
 #include "base/clock/clock.h"
@@ -51,6 +54,11 @@ bool harness::assets_mode ( plugin::host& owner ) {
 		int32_t checked = 0;
 		int32_t same = 0;
 		int32_t cloned = 0;
+		int32_t binary_same = 0;
+		bool binary_dumped = false;
+		int32_t text_same = 0;
+		int64_t original_bytes = 0;
+		int64_t written_bytes = 0;
 
 		if ( platform::map_file ( round_archive, false, map ) && assets::open_archive_view ( map.data, map.size, L"roundtrip", archive ) ) {
 
@@ -97,13 +105,100 @@ bool harness::assets_mode ( plugin::host& owner ) {
 				if ( !equal || !clone_equal )
 					append ( report, base::writer ( ).add ( L"DIFFERS " ).add ( entry.path.get ( ) ) );
 
+				base::list < uint8_t > kv3;
+				base::list < uint8_t > resource;
+				assets::particle_system reloaded;
+				assets::kv3_tree back;
+				base::writer binary_where;
+
+				assets::kv3_write_binary ( tree, harness::argument ( L"--kv3-plain" ) == nullptr, kv3 );
+				assets::build_particle_resource ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), kv3, resource );
+
+				bool binary_loaded = assets::load_particle_system ( resource.data ( ), static_cast < uint64_t > ( resource.count ( ) ), reloaded ) && assets::tree_from_document ( reloaded.document, back );
+
+				if ( !binary_loaded )
+					binary_where.add ( L"does not load, KV3 error type " ).number ( reloaded.document.error_type ).add ( L" at " ).number ( reloaded.document.error_at );
+
+				bool binary_ok = binary_loaded && assets::kv3_trees_equal ( tree, tree.root, back, back.root, true, binary_where );
+
+				binary_same += binary_ok ? 1 : 0;
+				original_bytes += bytes.count ( );
+				written_bytes += resource.count ( );
+
+				if ( !binary_ok )
+					append ( report, base::writer ( ).add ( L"BINARY " ).add ( entry.path.get ( ) ).add ( L" " ).add ( binary_where.text ( ) ) );
+
+				if ( !binary_ok && binary_loaded && harness::argument ( L"--kv3-diff" ) && !binary_dumped ) {
+
+					base::list < char > left_text;
+					base::list < char > right_text;
+
+					binary_dumped = true;
+					assets::kv3_write_text ( tree, left_text );
+					assets::kv3_write_text ( back, right_text );
+
+					int32_t line = 0;
+					int32_t start = 0;
+
+					for ( int32_t i = 0; i < left_text.count ( ) && i < right_text.count ( ); i++ ) {
+
+						if ( left_text [ static_cast < size_t > ( i ) ] != right_text [ static_cast < size_t > ( i ) ] ) {
+
+							int32_t from = start;
+
+							for ( int32_t back_lines = 0; back_lines < 6 && from > 0; ) {
+
+								from--;
+								back_lines += left_text [ static_cast < size_t > ( from ) ] == '\n' ? 1 : 0;
+
+							}
+
+							for ( int32_t k = from; k < i + 200 && k < left_text.count ( ); k++ )
+								report.push ( left_text [ static_cast < size_t > ( k ) ] );
+
+							append ( report, base::writer ( ).add ( L"\n---- reloaded" ) );
+
+							for ( int32_t k = from; k < i + 200 && k < right_text.count ( ); k++ )
+								report.push ( right_text [ static_cast < size_t > ( k ) ] );
+
+							append ( report, base::writer ( ).add ( L"\n----" ) );
+
+							break;
+
+						}
+
+						if ( left_text [ static_cast < size_t > ( i ) ] == '\n' ) {
+
+							line++;
+							start = i + 1;
+
+						}
+
+					}
+
+				}
+
+				base::list < char > source;
+				assets::kv3_tree parsed;
+				base::text problem;
+				base::writer text_where;
+
+				assets::kv3_write_text ( tree, source );
+
+				bool text_ok = assets::kv3_read_text ( reinterpret_cast < const uint8_t* > ( source.data ( ) ), static_cast < uint64_t > ( source.count ( ) ), parsed, problem ) && assets::kv3_trees_equal ( tree, tree.root, parsed, parsed.root, false, text_where );
+
+				text_same += text_ok ? 1 : 0;
+
+				if ( !text_ok )
+					append ( report, base::writer ( ).add ( L"TEXT " ).add ( entry.path.get ( ) ).add ( L" " ).add ( problem.get ( ) ).add ( L" " ).add ( text_where.text ( ) ) );
+
 			}
 
 			assets::release_archive ( archive );
 
 		}
 
-		append ( report, base::writer ( ).add ( L"systems " ).number ( checked ).add ( L" round trip identical " ).number ( same ).add ( L" clone identical " ).number ( cloned ) );
+		append ( report, base::writer ( ).add ( L"systems " ).number ( checked ).add ( L" round trip identical " ).number ( same ).add ( L" clone identical " ).number ( cloned ).add ( L" vpcf_c reload identical " ).number ( binary_same ).add ( L" vpcf reload identical " ).number ( text_same ).add ( L" bytes original " ).number ( original_bytes ).add ( L" written " ).number ( written_bytes ) );
 		write_text ( round_out, report );
 
 		return true;

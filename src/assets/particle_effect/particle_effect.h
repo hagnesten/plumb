@@ -13,6 +13,7 @@ namespace assets {
 		base::text path;
 		bool linked = false;
 		kv3_tree tree;
+		base::list < uint8_t > compiled;
 
 	};
 

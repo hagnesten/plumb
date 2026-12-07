@@ -48,6 +48,8 @@ namespace plugin {
 
 		bool icon_button ( uint64_t id, math::vec2 center, float size, uint32_t glyph, float glyph_size, const wchar_t* text ) { return owner->icon_button ( id, center, size, glyph, glyph_size, text ); }
 
+		bool button ( uint64_t id, math::rect area, const wchar_t* label, uint32_t glyph, bool primary ) { return owner->button ( id, area, label, glyph, primary ); }
+
 		bool text_field ( uint64_t id, field& value, math::rect area, const wchar_t* placeholder, uint32_t glyph, render::font role ) { return owner->text_field ( id, value, area, placeholder, glyph, role ); }
 
 		void set_field_text ( field& value, const wchar_t* text ) { owner->set_field_text ( value, text ); }

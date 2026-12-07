@@ -61,6 +61,11 @@
     <ClCompile Include="src\assets\keyvalues\keyvalues.cpp" />
     <ClCompile Include="src\assets\kv3\kv3.cpp" />
     <ClCompile Include="src\assets\kv3_edit\kv3_edit.cpp" />
+    <ClCompile Include="src\assets\resource_writer\resource_writer.cpp" />
+    <ClCompile Include="src\assets\kv3_writer\kv3_writer.cpp" />
+    <ClCompile Include="src\assets\kv3_text\kv3_text.cpp" />
+    <ClCompile Include="src\assets\kv3_numbers\kv3_numbers.cpp" />
+    <ClCompile Include="src\base\lz4\lz4.cpp" />
     <ClCompile Include="src\assets\meshopt\meshopt.cpp" />
     <ClCompile Include="src\assets\model\model.cpp" />
     <ClCompile Include="src\assets\pak\pak.cpp" />
@@ -108,6 +113,8 @@
     <ClCompile Include="src\plugins\entry\entry.cpp" />
     <ClCompile Include="src\plugins\kit\kit.cpp" />
     <ClCompile Include="src\plugins\particles\core\core.cpp" />
+    <ClCompile Include="src\plugins\particles\views\save\save.cpp" />
+    <ClCompile Include="src\plugins\particles\tools\save\save.cpp" />
     <ClCompile Include="src\plugins\particles\views\actions\actions.cpp" />
     <ClCompile Include="src\plugins\particles\tools\edits\edits.cpp" />
     <ClCompile Include="src\plugins\particles\export\export.cpp" />
@@ -143,6 +150,11 @@
     <ClInclude Include="src\assets\keyvalues\keyvalues.h" />
     <ClInclude Include="src\assets\kv3\kv3.h" />
     <ClInclude Include="src\assets\kv3_edit\kv3_edit.h" />
+    <ClInclude Include="src\assets\resource_writer\resource_writer.h" />
+    <ClInclude Include="src\assets\kv3_writer\kv3_writer.h" />
+    <ClInclude Include="src\assets\kv3_text\kv3_text.h" />
+    <ClInclude Include="src\assets\kv3_numbers\kv3_numbers.h" />
+    <ClInclude Include="src\base\lz4\lz4.h" />
     <ClInclude Include="src\assets\meshopt\meshopt.h" />
     <ClInclude Include="src\assets\model\model.h" />
     <ClInclude Include="src\assets\pak\pak.h" />
@@ -199,6 +211,8 @@
     <ClInclude Include="src\plugins\entry\entry.h" />
     <ClInclude Include="src\plugins\kit\kit.h" />
     <ClInclude Include="src\plugins\particles\core\core.h" />
+    <ClInclude Include="src\plugins\particles\views\save\save.h" />
+    <ClInclude Include="src\plugins\particles\tools\save\save.h" />
     <ClInclude Include="src\plugins\particles\views\actions\actions.h" />
     <ClInclude Include="src\plugins\particles\tools\edits\edits.h" />
     <ClInclude Include="src\plugins\particles\export\export.h" />

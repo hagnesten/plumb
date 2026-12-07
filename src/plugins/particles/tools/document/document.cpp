@@ -233,8 +233,12 @@ void particles::default_system ( assets::kv3_tree& tree ) {
 void particles::editor::editor_new_effect ( ) {
 
 	assets::effect_begin ( editor_effect, L"untitled" );
+	editor_disk_root = base::text ( );
 
-	particles::default_system ( editor_effect.systems.emplace ( ).tree );
+	assets::effect_system& root = editor_effect.systems.emplace ( );
+
+	particles::default_system ( root.tree );
+	root.path = base::text ( L"particles/untitled.vpcf" );
 
 	editor_open = true;
 	editor_system = 0;
@@ -257,6 +261,11 @@ int32_t particles::editor::editor_load_system ( const wchar_t* path, bool linked
 	if ( known >= 0 )
 		return known;
 
+	int32_t disk = editor_load_disk_system ( path );
+
+	if ( disk >= 0 )
+		return disk;
+
 	base::writer compiled;
 
 	compiled.add ( path ).add ( base::ends_with_folded ( path, L"_c" ) ? L"" : L"_c" );
@@ -268,7 +277,12 @@ int32_t particles::editor::editor_load_system ( const wchar_t* path, bool linked
 	if ( entry < 0 || !archive_extract ( entry, bytes ) || !assets::load_particle_system ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), loaded ) )
 		return -1;
 
-	return assets::effect_add_system ( editor_effect, path, linked, loaded.document );
+	int32_t added = assets::effect_add_system ( editor_effect, path, linked, loaded.document );
+
+	if ( added >= 0 )
+		editor_effect.systems [ static_cast < size_t > ( added ) ].compiled = bytes;
+
+	return added;
 
 }
 
@@ -322,7 +336,11 @@ bool particles::editor::editor_open_entry ( int32_t entry ) {
 		source.add ( *at );
 
 	assets::effect_begin ( editor_effect, name.text ( ) );
-	assets::effect_add_system ( editor_effect, source.text ( ), false, loaded.document );
+	editor_disk_root = base::text ( );
+	int32_t added = assets::effect_add_system ( editor_effect, source.text ( ), false, loaded.document );
+
+	if ( added >= 0 )
+		editor_effect.systems [ static_cast < size_t > ( added ) ].compiled = bytes;
 	editor_load_children ( );
 	editor_open = true;
 	editor_system = 0;

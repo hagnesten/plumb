@@ -367,6 +367,7 @@ int32_t assets::read_kv3_value ( kv3_reader& reader, kv3_document& document, uin
 
 	}
 
+	made.type = type;
 	document.nodes.push ( made );
 
 	if ( type != 8 && type != 9 && type != 10 && type != 24 && type != 25 )
@@ -397,6 +398,7 @@ int32_t assets::read_kv3_value ( kv3_reader& reader, kv3_document& document, uin
 				return -1;
 
 			document.nodes [ static_cast < size_t > ( child ) ].key = key;
+			document.nodes [ static_cast < size_t > ( child ) ].flag = flag;
 			children.push ( child );
 
 		}
@@ -433,11 +435,13 @@ int32_t assets::read_kv3_value ( kv3_reader& reader, kv3_document& document, uin
 			if ( child < 0 )
 				return -1;
 
+			document.nodes [ static_cast < size_t > ( child ) ].flag = flag;
 			children.push ( child );
 
 		}
 
 		document.nodes [ static_cast < size_t > ( index ) ].kind = kv3_kind::ARRAY;
+		document.nodes [ static_cast < size_t > ( index ) ].element = element_type;
 
 	}
 
@@ -536,6 +540,8 @@ bool assets::parse_kv3 ( const uint8_t* data, uint64_t size, kv3_document& out )
 
 	if ( read_kv3_value ( reader, out, root_type, reader.main, 0 ) != 0 || reader.failed )
 		return false;
+
+	out.nodes [ 0 ].flag = flag;
 
 	if ( header.block_count )
 		read_kv3_blobs ( data, size, header, out.second, kv3_header_v5 + static_cast < uint64_t > ( header.first_packed ) + header.second_packed, out );
@@ -711,6 +717,8 @@ bool assets::parse_kv3_single ( const uint8_t* data, uint64_t size, const kv3_he
 
 	if ( read_kv3_value ( reader, out, root_type, reader.main, 0 ) != 0 || reader.failed )
 		return false;
+
+	out.nodes [ 0 ].flag = flag;
 
 	if ( header.block_count && header.compression != 2 )
 		read_kv3_blobs ( data, size, header, out.first, header.header_size + packed, out );

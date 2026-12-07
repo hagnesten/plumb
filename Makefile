@@ -65,6 +65,11 @@ SOURCES = \
 	src/assets/panorama/panorama.cpp \
 	src/assets/particle_effect/particle_effect.cpp \
 	src/assets/kv3_edit/kv3_edit.cpp \
+	src/assets/resource_writer/resource_writer.cpp \
+	src/assets/kv3_writer/kv3_writer.cpp \
+	src/assets/kv3_text/kv3_text.cpp \
+	src/assets/kv3_numbers/kv3_numbers.cpp \
+	src/base/lz4/lz4.cpp \
 	src/assets/gltf/gltf.cpp \
 	src/assets/particle_sim/particle_sim.cpp \
 	src/assets/particles/particles.cpp \
@@ -800,6 +805,8 @@ SOURCES = \
 	src/ui/plugins/registry/registry.cpp \
 	src/ui/plugins/bridge/bridge.cpp \
 	src/plugins/particles/core/core.cpp \
+	src/plugins/particles/views/save/save.cpp \
+	src/plugins/particles/tools/save/save.cpp \
 	src/plugins/particles/views/actions/actions.cpp \
 	src/plugins/particles/tools/edits/edits.cpp \
 	src/plugins/vpk/core/core.cpp \

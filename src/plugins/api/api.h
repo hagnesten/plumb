@@ -7,7 +7,7 @@
 
 namespace plugin {
 
-	constexpr uint32_t api_version = 1;
+	constexpr uint32_t api_version = 2;
 
 	constexpr const char* entry_name = "plumb_plugin";
 
@@ -240,6 +240,8 @@ namespace plugin {
 		virtual void tip ( uint64_t id, const wchar_t* text, math::rect anchor ) = 0;
 
 		virtual bool icon_button ( uint64_t id, math::vec2 center, float size, uint32_t glyph, float glyph_size, const wchar_t* text ) = 0;
+
+		virtual bool button ( uint64_t id, math::rect area, const wchar_t* label, uint32_t glyph, bool primary ) = 0;
 
 		virtual bool text_field ( uint64_t id, field& value, math::rect area, const wchar_t* placeholder, uint32_t glyph, render::font role ) = 0;
 

@@ -1,6 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="src\plugins\particles\tools\save">
+      <UniqueIdentifier>{9338F0DD-5BFB-42A5-BF5E-A47609A0DEB2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\particles\views\save">
+      <UniqueIdentifier>{9F988580-4167-4329-BF4A-B14A7BAE3C11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\lz4">
+      <UniqueIdentifier>{82C86BAD-A464-422A-A79F-4AB5561CC5BE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\kv3_numbers">
+      <UniqueIdentifier>{3F3841CF-1A30-4066-9ECE-7818CE7BD101}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\kv3_text">
+      <UniqueIdentifier>{5B1F2107-4CFA-48A5-AF3D-39D3832C5157}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\kv3_writer">
+      <UniqueIdentifier>{12142F22-02A0-4F68-A621-ED7645E8DC4E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\resource_writer">
+      <UniqueIdentifier>{D8B19DF5-CFE0-497E-81AC-451E32E49E99}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\particles\tools\edits">
       <UniqueIdentifier>{9BAB54D3-4C95-4480-91B0-DD5A99D024BA}</UniqueIdentifier>
     </Filter>
@@ -381,6 +402,21 @@
     <ClCompile Include="src\assets\kv3\kv3.cpp">
       <Filter>src\assets\kv3</Filter>
     </ClCompile>
+    <ClCompile Include="src\base\lz4\lz4.cpp">
+      <Filter>src\base\lz4</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\kv3_numbers\kv3_numbers.cpp">
+      <Filter>src\assets\kv3_numbers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\kv3_text\kv3_text.cpp">
+      <Filter>src\assets\kv3_text</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\kv3_writer\kv3_writer.cpp">
+      <Filter>src\assets\kv3_writer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\resource_writer\resource_writer.cpp">
+      <Filter>src\assets\resource_writer</Filter>
+    </ClCompile>
     <ClCompile Include="src\assets\kv3_edit\kv3_edit.cpp">
       <Filter>src\assets\kv3_edit</Filter>
     </ClCompile>
@@ -528,6 +564,12 @@
     <ClCompile Include="src\plugins\particles\views\actions\actions.cpp">
       <Filter>src\plugins\particles\views\actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\plugins\particles\tools\save\save.cpp">
+      <Filter>src\plugins\particles\tools\save</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\views\save\save.cpp">
+      <Filter>src\plugins\particles\views\save</Filter>
+    </ClCompile>
     <ClCompile Include="src\plugins\particles\core\core.cpp">
       <Filter>src\plugins\particles\core</Filter>
     </ClCompile>
@@ -622,6 +664,21 @@
     </ClInclude>
     <ClInclude Include="src\assets\kv3\kv3.h">
       <Filter>src\assets\kv3</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\lz4\lz4.h">
+      <Filter>src\base\lz4</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\kv3_numbers\kv3_numbers.h">
+      <Filter>src\assets\kv3_numbers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\kv3_text\kv3_text.h">
+      <Filter>src\assets\kv3_text</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\kv3_writer\kv3_writer.h">
+      <Filter>src\assets\kv3_writer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\resource_writer\resource_writer.h">
+      <Filter>src\assets\resource_writer</Filter>
     </ClInclude>
     <ClInclude Include="src\assets\kv3_edit\kv3_edit.h">
       <Filter>src\assets\kv3_edit</Filter>
@@ -796,6 +853,12 @@
     </ClInclude>
     <ClInclude Include="src\plugins\particles\views\actions\actions.h">
       <Filter>src\plugins\particles\views\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\tools\save\save.h">
+      <Filter>src\plugins\particles\tools\save</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\views\save\save.h">
+      <Filter>src\plugins\particles\views\save</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\particles\core\core.h">
       <Filter>src\plugins\particles\core</Filter>

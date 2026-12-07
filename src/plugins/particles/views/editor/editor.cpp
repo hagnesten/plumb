@@ -1,4 +1,5 @@
 #include "plugins/particles/views/editor/editor.h"
+#include "plugins/particles/views/save/save.h"
 #include "plugins/particles/tools/edits/edits.h"
 #include "ui/style/icons/icons.h"
 #include "base/math/math.h"
@@ -108,6 +109,16 @@ void particles::editor::draw_particle_editor ( math::rect area ) {
 	math::rect inspector ( body.right ( ) - inspector_w, body.y, inspector_w, body.h );
 	math::rect preview ( tree.right ( ), body.y, inspector.x - tree.right ( ), body.h );
 
+	if ( editor_save_open ) {
+
+		float height = base::min ( editor_save_height, inspector.h * 0.6f );
+		math::rect saving ( inspector.x, inspector.bottom ( ) - height, inspector.w, height );
+
+		inspector.h -= height;
+		draw_editor_save ( saving );
+
+	}
+
 	if ( editor_history ) {
 
 		math::rect history ( inspector.x, inspector.bottom ( ) - editor_history_height, inspector.w, editor_history_height );
@@ -150,8 +161,21 @@ void particles::editor::draw_editor_toolbar ( math::rect bar ) {
 
 	x += editor_tool_button;
 
-	if ( icon_button ( make_id ( "editor_open" ), math::vec2 ( x, cy ), editor_tool_button, icons::FOLDER_OPEN, 11.0f, picked_particle ? L"Open the particle system selected in the VPK Browser" : L"Select a particle system in the VPK Browser to open it here" ) && picked_particle )
+	if ( icon_button ( make_id ( "editor_open_file" ), math::vec2 ( x, cy ), editor_tool_button, icons::FOLDER_OPEN, 11.0f, L"Open a .vpcf or .vpcf_c file" ) )
+		ask ( plugin::request::OPEN_FILE, L"Particle systems\x0001*.vpcf;*.vpcf_c\x0001All files\x0001*.*" );
+
+	x += editor_tool_button;
+
+	if ( icon_button ( make_id ( "editor_open" ), math::vec2 ( x, cy ), editor_tool_button, icons::IMPORT, 11.0f, picked_particle ? L"Open the particle system selected in the VPK Browser" : L"Select a particle system in the VPK Browser to open it here" ) && picked_particle )
 		editor_open_entry ( archive_pick ( ) );
+
+	x += editor_tool_button;
+
+	if ( editor_save_open )
+		c.fill ( math::rect ( x - editor_tool_button * 0.5f, cy - editor_tool_button * 0.5f, editor_tool_button, editor_tool_button ), metric::radius, ink ( tone::SELECT ) );
+
+	if ( icon_button ( make_id ( "editor_save" ), math::vec2 ( x, cy ), editor_tool_button, icons::EXPORT, 11.0f, L"Save as .vpcf and .vpcf_c, or as a VPK" ) )
+		editor_save_open = !editor_save_open;
 
 	x += editor_tool_button;
 

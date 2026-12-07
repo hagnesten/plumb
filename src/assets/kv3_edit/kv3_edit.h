@@ -20,6 +20,9 @@ namespace assets {
 		base::list < int32_t > children;
 		int32_t parent = -1;
 		uint32_t id = 0;
+		uint8_t type = 0;
+		uint8_t flag = 0;
+		uint8_t element = 0;
 
 	};
 

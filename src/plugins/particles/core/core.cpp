@@ -1,6 +1,7 @@
 #include "plugins/particles/core/core.h"
 #include "plugins/particles/harness/schema/schema.h"
 #include "platform/keys/keys.h"
+#include "assets/kv3_text/kv3_text.h"
 #include "assets/panorama/panorama.h"
 #include "plugins/particles/tools/document/document.h"
 #include "plugins/particles/tools/edits/edits.h"
@@ -244,6 +245,71 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		editor_new_child ( );
 	else if ( base::same_text ( word, L"editundo" ) )
 		editor_go ( editor_effect.at - 1 );
+	else if ( base::same_text ( word, L"editsavepane" ) )
+		editor_save_open = !editor_save_open;
+	else if ( base::same_text ( word, L"editsnapshot" ) )
+		editor_snapshot = editor_effect.systems;
+	else if ( base::same_text ( word, L"editcompare" ) ) {
+
+		int32_t same = 0;
+		int32_t compared = 0;
+		base::writer first;
+
+		for ( const assets::effect_system& saved : editor_snapshot ) {
+
+			if ( saved.linked )
+				continue;
+
+			int32_t now = assets::effect_find_system ( editor_effect, saved.path.get ( ) );
+
+			compared++;
+
+			if ( now < 0 ) {
+
+				if ( !first.size ( ) )
+					first.add ( L"missing " ).add ( saved.path.get ( ) );
+
+				continue;
+
+			}
+
+			const assets::kv3_tree& reloaded = editor_effect.systems [ static_cast < size_t > ( now ) ].tree;
+
+			if ( assets::kv3_trees_equal ( saved.tree, saved.tree.root, reloaded, reloaded.root, false, first ) )
+				same++;
+
+		}
+
+		editor_save_note = base::text ( base::writer ( ).add ( L"Reloaded " ).number ( same ).add ( L" of " ).number ( compared ).add ( L" saved systems identically" ).add ( first.size ( ) ? L"; first difference: " : L"" ).add ( first.text ( ) ).text ( ) );
+		log ( same == compared ? plugin::note::GOOD : plugin::note::FAIL, editor_save_note.get ( ) );
+
+	}
+	else if ( base::same_text ( word, L"editsave" ) ) {
+
+		wchar_t folder [ 256 ] = { };
+
+		line.next ( folder, 256 );
+		set_field_text ( editor_save_folder_field, folder );
+
+		int32_t written = editor_save_folder ( folder );
+
+		editor_save_note = base::text ( base::writer ( ).add ( L"Saved " ).number ( written ).add ( L" files." ).text ( ) );
+
+	} else if ( base::same_text ( word, L"editsavevpk" ) ) {
+
+		wchar_t path [ 256 ] = { };
+
+		line.next ( path, 256 );
+		editor_save_vpk ( path );
+
+	} else if ( base::same_text ( word, L"editopenfile" ) ) {
+
+		wchar_t path [ 256 ] = { };
+
+		line.next ( path, 256 );
+		editor_open_file ( path );
+
+	}
 	else
 		return false;
 
@@ -376,6 +442,22 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 	editor_open = false;
 
 	return failed;
+
+}
+
+bool particles::editor::claims ( const wchar_t* path ) const {
+
+	return base::ends_with_folded ( path, L".vpcf" ) || base::ends_with_folded ( path, L".vpcf_c" );
+
+}
+
+bool particles::editor::open ( const wchar_t* path ) {
+
+	sync ( );
+	editor_load_schema ( );
+	editor_stage.source = archive_service ( );
+
+	return editor_open_file ( path );
 
 }
 
