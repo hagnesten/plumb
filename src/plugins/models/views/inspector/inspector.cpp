@@ -102,7 +102,18 @@ void models::editor::draw_model_inspector ( math::rect area ) {
 	const assets::outline_item& picked = model_outline [ static_cast < size_t > ( outline_pick ) ];
 
 	c.icon ( outline_glyph ( picked.kind ), math::vec2 ( left + 6.0f, y + row_h * 0.5f ), 11.0f, ink ( tone::INK_SOFT ) );
-	c.text ( picked.name.get ( ) && *picked.name.get ( ) ? picked.name.get ( ) : L"(unnamed)", render::font::UI_STRONG, math::vec2 ( left + 20.0f, y + row_h * 0.5f ), ink ( tone::INK ), render::align::LEFT, right - left - 20.0f );
+	bool fits = picked.kind == assets::outline_kind::HITBOX;
+
+	c.text ( picked.name.get ( ) && *picked.name.get ( ) ? picked.name.get ( ) : L"(unnamed)", render::font::UI_STRONG, math::vec2 ( left + 20.0f, y + row_h * 0.5f ), ink ( tone::INK ), render::align::LEFT, right - left - 20.0f - ( fits ? 28.0f : 0.0f ) );
+
+	if ( fits && icon_button ( make_id ( "model_fit_hitbox" ), math::vec2 ( right - 10.0f, y + row_h * 0.5f ), 22.0f, icons::FULL_SCREEN, 11.0f, L"Fit to the vertices weighted to its bone" ) ) {
+
+		c.pop_clip ( );
+		model_fit_hitbox ( outline_pick );
+
+		return;
+
+	}
 	y += row_h + 8.0f;
 
 	if ( picked.block < 0 || picked.block >= model.blocks.count ( ) || !model.blocks [ static_cast < size_t > ( picked.block ) ].structured || picked.node < 0 ) {

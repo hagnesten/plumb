@@ -18,7 +18,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_redo", "Redo the last undone edit.", "" },
 	{ "model_history", "The edit history, with the current step marked.", "" },
 	{ "model_save", "Write the model as .vmdl_c into a folder, keeping its game path under it, then reload and compare every block.", "folder!:Folder to write into" },
-	{ "model_verify", "Reopen what model_save wrote and compare every block with the edited model.", "folder!:The folder given to model_save" }
+	{ "model_verify", "Reopen what model_save wrote and compare every block with the edited model.", "folder!:The folder given to model_save" },
+	{ "model_fit_hitbox", "Fit a hitbox to the vertices weighted to its bone: boxes take the bounds, capsules run along the longest side with the radius of the widest cross side. One undo step.", "row#!:Hitbox row from model_outline" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -465,6 +466,25 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 			text.add ( index == 11 ? L"Wrote " : L"Checked " ).add ( path.text ( ) ).add ( L'\n' );
 			text.add ( same ? L"Reloaded identically: " : L"Differs after reload: " ).number ( compared.blocks ).add ( L" blocks, " ).number ( compared.differing ).add ( L" differing." );
 			ok = same;
+
+			break;
+
+		}
+
+		case 13: {
+
+			int32_t row = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"row", -1.0 ) );
+
+			if ( !model_fit_hitbox ( row ) ) {
+
+				fail ( L"That row is not a hitbox, or no vertices are weighted to its bone." );
+
+				break;
+
+			}
+
+			outline_pick = row;
+			list_model_fields ( model.blocks [ static_cast < size_t > ( model_outline [ static_cast < size_t > ( row ) ].block ) ].tree, model_outline [ static_cast < size_t > ( row ) ].node, text, 12 );
 
 			break;
 

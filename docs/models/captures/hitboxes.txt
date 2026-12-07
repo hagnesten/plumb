@@ -1,13 +1,20 @@
 plugin load vpk
 plugin load models
-assets @archive models/chicken/chicken.vmdl_c
+assets @archive weapons/models/ak47/weapon_rif_ak47.vmdl_c
 frames 20
-modelopen models/chicken/chicken.vmdl_c
+modelopen weapons/models/ak47/weapon_rif_ak47.vmdl_c
 frames 12
-shot hitboxes
-modelpick hitbox:pelvis
+modelpick hitbox:weapon_offset
 frames 6
 shot picked
+modelfit
+frames 6
+shot fitted
+modelundo
+modelopen models/chicken/chicken.vmdl_c
+frames 12
+shot chicken
 theme light
+modelpick muzzle_flash
 frames 6
 shot hitboxeslight

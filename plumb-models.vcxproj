@@ -122,6 +122,7 @@
     <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\tools\document\document.cpp" />
     <ClCompile Include="src\plugins\models\tools\edits\edits.cpp" />
+    <ClCompile Include="src\plugins\models\tools\hitbox\hitbox.cpp" />
     <ClCompile Include="src\plugins\models\tools\mcp\mcp.cpp" />
     <ClCompile Include="src\plugins\models\tools\save\save.cpp" />
     <ClCompile Include="src\plugins\models\views\editor\editor.cpp" />
@@ -233,6 +234,7 @@
     <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h" />
     <ClInclude Include="src\plugins\models\tools\document\document.h" />
     <ClInclude Include="src\plugins\models\tools\edits\edits.h" />
+    <ClInclude Include="src\plugins\models\tools\hitbox\hitbox.h" />
     <ClInclude Include="src\plugins\models\tools\mcp\mcp.h" />
     <ClInclude Include="src\plugins\models\tools\save\save.h" />
     <ClInclude Include="src\plugins\models\views\editor\editor.h" />

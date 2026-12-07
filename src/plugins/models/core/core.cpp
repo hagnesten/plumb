@@ -3,6 +3,8 @@
 #include "plugins/models/harness/edit_all/edit_all.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
+#include "plugins/models/tools/hitbox/hitbox.h"
+#include "base/math/math.h"
 #include "base/writer/writer.h"
 #include "base/strings/strings.h"
 #include "assets/kv3_text/kv3_text.h"
@@ -110,6 +112,9 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		return true;
 
 	}
+
+	if ( base::same_text ( word, L"modelfit" ) )
+		return model_fit_hitbox ( outline_pick ) || true;
 
 	if ( base::same_text ( word, L"modelundo" ) )
 		return model_undo ( ) || true;
@@ -292,6 +297,27 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	model = saved_model;
 	model_steps = saved_steps;
+
+	float turned [ 16 ] = { 0, 0, -2, 0, 0, 2, 0, 0, 2, 0, 0, 0, 5, -3, 7, 1 };
+	float undone_matrix [ 16 ] = { };
+	float point [ 3 ] = { 1.5f, -2.0f, 4.0f };
+	float moved [ 3 ] = { };
+	float back [ 3 ] = { };
+
+	bool inverted = invert_affine ( turned, undone_matrix );
+
+	stage::transform_point ( turned, point, moved );
+	stage::transform_point ( undone_matrix, moved, back );
+	verify ( inverted && math::abs ( back [ 0 ] - point [ 0 ] ) < 1e-4f && math::abs ( back [ 1 ] - point [ 1 ] ) < 1e-4f && math::abs ( back [ 2 ] - point [ 2 ] ) < 1e-4f, L"bone matrices invert exactly, so vertices map back into bone space" );
+
+	float low [ 3 ] = { -1.0f, -1.0f, 0.0f };
+	float high [ 3 ] = { 1.0f, 1.0f, 10.0f };
+	float end_a [ 3 ] = { };
+	float end_b [ 3 ] = { };
+	float radius = 0.0f;
+
+	fit_capsule ( low, high, end_a, end_b, radius );
+	verify ( radius == 1.0f && end_a [ 2 ] == 1.0f && end_b [ 2 ] == 9.0f && end_a [ 0 ] == 0.0f && end_b [ 1 ] == 0.0f, L"a fitted capsule runs along the longest side and its caps stay inside the bounds" );
 
 	notes.add ( L"models: " ).number ( passed ).add ( L" passed, " ).number ( failed ).add ( L" failed" );
 

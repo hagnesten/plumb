@@ -1,5 +1,6 @@
 #include "plugins/models/views/overlays/overlays.h"
 #include "plugins/models/views/viewport/viewport.h"
+#include "plugins/models/tools/hitbox/hitbox.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 
@@ -206,11 +207,16 @@ void models::editor::build_hitbox_overlay ( ) {
 			continue;
 
 		render::color tint = r == picked_box ? accent : faint;
+		float first [ 3 ] = { };
+		float second [ 3 ] = { };
+
+		source_to_view ( low, first );
+		source_to_view ( high, second );
 
 		if ( radius > 0.0f )
-			push_overlay_capsule ( model_lines, world, low, high, radius, tint );
+			push_overlay_capsule ( model_lines, world, first, second, radius, tint );
 		else
-			push_overlay_box ( model_lines, world, low, high, tint );
+			push_overlay_box ( model_lines, world, first, second, tint );
 
 	}
 

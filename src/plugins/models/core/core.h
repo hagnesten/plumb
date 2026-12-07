@@ -110,6 +110,8 @@ namespace models {
 
 		void build_hitbox_overlay ( );
 
+		bool model_fit_hitbox ( int32_t row );
+
 		math::vec2 model_drag_from;
 
 		int32_t self_test ( wchar_t* report, int32_t room ) override;

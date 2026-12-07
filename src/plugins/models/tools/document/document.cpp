@@ -35,6 +35,8 @@ bool models::editor::open_model_bytes ( const uint8_t* data, uint64_t size, cons
 	model = static_cast < assets::editable_doc&& > ( loaded );
 	model_mesh = static_cast < assets::model_mesh&& > ( mesh );
 	model_problem = problem;
+	model_steps.clear ( );
+	model_save_note = base::text ( );
 	model_open = true;
 	outline_pick = -1;
 	assets::build_model_outline ( model, model_mesh, model_outline );

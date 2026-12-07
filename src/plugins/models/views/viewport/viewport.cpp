@@ -1,4 +1,5 @@
 #include "plugins/models/views/viewport/viewport.h"
+#include "plugins/models/tools/hitbox/hitbox.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 
@@ -214,7 +215,10 @@ bool models::editor::model_attachment_point ( int32_t row, float* out ) const {
 
 	}
 
-	stage::transform_point ( model_mesh.bones [ static_cast < size_t > ( bone ) ].world, local, out );
+	float view [ 3 ] = { };
+
+	source_to_view ( local, view );
+	stage::transform_point ( model_mesh.bones [ static_cast < size_t > ( bone ) ].world, view, out );
 
 	return true;
 
