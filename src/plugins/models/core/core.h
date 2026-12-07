@@ -16,6 +16,15 @@ namespace models {
 
 	constexpr int32_t plugin_command_count = 1;
 
+	struct model_step {
+
+		int32_t block = -1;
+		base::text label;
+		assets::kv3_tree before;
+		assets::kv3_tree after;
+
+	};
+
 	class editor : public plugin::kit, public plugin::tool, public services::model_editing {
 
 	public:
@@ -47,6 +56,34 @@ namespace models {
 		void build_model_overlay ( );
 
 		void draw_model_markers ( math::rect view );
+
+		bool model_set_value ( int32_t block, int32_t item, const wchar_t* text, const wchar_t* label );
+
+		void model_commit ( model_step&& step );
+
+		bool model_undo ( );
+
+		bool model_redo ( );
+
+		void model_go ( int32_t at );
+
+		void draw_model_history ( math::rect area );
+
+		void model_rebuild ( );
+
+		base::list < model_step > model_history;
+
+		int32_t model_history_at = 0;
+
+		plugin::field inspector_edit;
+
+		int32_t inspector_edit_block = -1;
+
+		int32_t inspector_edit_item = -1;
+
+		double inspector_edit_started = 0.0;
+
+		bool key ( uint32_t code ) override;
 
 		int32_t model_bone_index ( const wchar_t* name ) const;
 

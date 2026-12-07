@@ -120,6 +120,7 @@
     <ClCompile Include="src\plugins\models\export\export.cpp" />
     <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\tools\document\document.cpp" />
+    <ClCompile Include="src\plugins\models\tools\edits\edits.cpp" />
     <ClCompile Include="src\plugins\models\views\editor\editor.cpp" />
     <ClCompile Include="src\plugins\models\views\inspector\inspector.cpp" />
     <ClCompile Include="src\plugins\models\views\outliner\outliner.cpp" />
@@ -221,6 +222,7 @@
     <ClInclude Include="src\plugins\models\export\export.h" />
     <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h" />
     <ClInclude Include="src\plugins\models\tools\document\document.h" />
+    <ClInclude Include="src\plugins\models\tools\edits\edits.h" />
     <ClInclude Include="src\plugins\models\views\editor\editor.h" />
     <ClInclude Include="src\plugins\models\views\inspector\inspector.h" />
     <ClInclude Include="src\plugins\models\views\outliner\outliner.h" />

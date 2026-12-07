@@ -2,6 +2,7 @@
 #include "plugins/models/harness/roundtrip/roundtrip.h"
 #include "base/writer/writer.h"
 #include "base/strings/strings.h"
+#include "assets/kv3_text/kv3_text.h"
 
 const plugin::about models::plugin_about = { L"models", L"Model Editor", L"Build and edit Source 2 models, characters, weapons and animations: meshes, materials, skeletons, weights, hitboxes, physics and animation graphs, saved as .vmdl and .vmdl_c.", L"1.0", L"Plumb", icons::PERSON };
 
@@ -58,6 +59,28 @@ bool models::editor::alone ( ) const {
 
 }
 
+bool models::editor::key ( uint32_t code ) {
+
+	if ( !owner || !owner->shown ( *this ) || !model_open )
+		return false;
+
+	sync ( );
+
+	if ( key_control && !key_alt && ( code == 'Z' || code == 'Y' ) && !owner->editing ( ) ) {
+
+		if ( code == 'Z' && !key_shift )
+			model_undo ( );
+		else
+			model_redo ( );
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
 bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	sync ( );
@@ -74,11 +97,76 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modelundo" ) )
+		return model_undo ( ) || true;
+
+	if ( base::same_text ( word, L"modelredo" ) )
+		return model_redo ( ) || true;
+
+	if ( base::same_text ( word, L"modelset" ) && rest && outline_pick >= 0 && outline_pick < model_outline.count ( ) ) {
+
+		plugin::words line = { rest };
+		wchar_t key_name [ 128 ] = { };
+		const assets::outline_item& picked = model_outline [ static_cast < size_t > ( outline_pick ) ];
+
+		line.next ( key_name, 128 );
+
+		while ( line.cursor && *line.cursor == L' ' )
+			line.cursor++;
+
+		if ( picked.block >= 0 && picked.node >= 0 ) {
+
+			const assets::kv3_tree& tree = model.blocks [ static_cast < size_t > ( picked.block ) ].tree;
+			int32_t found = -1;
+			base::list < int32_t > stack;
+
+			stack.push ( picked.node );
+
+			while ( !stack.empty ( ) && found < 0 ) {
+
+				int32_t at = stack [ static_cast < size_t > ( stack.count ( ) - 1 ) ];
+
+				stack.pop ( );
+
+				if ( tree.items [ static_cast < size_t > ( at ) ].keyed && base::same_text ( tree.items [ static_cast < size_t > ( at ) ].key.get ( ), key_name ) )
+					found = at;
+
+				for ( int32_t child : tree.items [ static_cast < size_t > ( at ) ].children )
+					stack.push ( child );
+
+			}
+
+			if ( found >= 0 )
+				model_set_value ( picked.block, found, line.cursor ? line.cursor : L"", base::writer ( ).add ( L"Set " ).add ( key_name ).text ( ) );
+
+		}
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"modelpick" ) ) {
 
-		for ( int32_t r = 0; rest && r < model_outline.count ( ); r++ ) {
+		const wchar_t* kinds [ ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
+		int32_t wanted = -1;
+		const wchar_t* name_part = rest;
 
-			if ( model_outline [ static_cast < size_t > ( r ) ].kind != assets::outline_kind::GROUP && base::same_text ( model_outline [ static_cast < size_t > ( r ) ].name.get ( ), rest ) ) {
+		for ( int32_t k = 0; rest && k < static_cast < int32_t > ( sizeof ( kinds ) / sizeof ( kinds [ 0 ] ) ); k++ ) {
+
+			int32_t length = base::text_length ( kinds [ k ] );
+
+			if ( base::starts_with ( rest, base::text_length ( rest ), kinds [ k ] ) && rest [ length ] == L':' ) {
+
+				wanted = k;
+				name_part = rest + length + 1;
+
+			}
+
+		}
+
+		for ( int32_t r = 0; name_part && r < model_outline.count ( ); r++ ) {
+
+			if ( model_outline [ static_cast < size_t > ( r ) ].kind != assets::outline_kind::GROUP && ( wanted < 0 || static_cast < int32_t > ( model_outline [ static_cast < size_t > ( r ) ].kind ) == wanted ) && base::same_text ( model_outline [ static_cast < size_t > ( r ) ].name.get ( ), name_part ) ) {
 
 				outline_pick = r;
 				break;
@@ -120,6 +208,73 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	assets::fourcc_text ( 0x41544144u, name );
 	verify ( name [ 0 ] == L'D' && name [ 3 ] == L'A' && name [ 4 ] == 0, L"block names read as four letters" );
+
+	assets::model_doc saved_model = model;
+	base::list < model_step > saved_history = model_history;
+	int32_t saved_at = model_history_at;
+	int32_t root = -1;
+
+	model = assets::model_doc ( );
+	model_history.clear ( );
+	model_history_at = 0;
+
+	assets::model_block& block = model.blocks.emplace ( );
+
+	block.fourcc = 0x41544144u;
+	block.structured = true;
+	block.tree.items.emplace ( ).kind = assets::kv3_kind::OBJECT;
+	block.tree.items [ 0 ].id = block.tree.next_id++;
+	root = 0;
+	block.tree.root = root;
+
+	int32_t name_item = assets::tree_add ( block.tree, root, -1, assets::kv3_kind::STRING, L"m_name" );
+	int32_t mass_item = assets::tree_add ( block.tree, root, -1, assets::kv3_kind::REAL, L"m_flMass" );
+	int32_t flag_item = assets::tree_add ( block.tree, root, -1, assets::kv3_kind::BOOLEAN, L"m_bFlag" );
+
+	assets::tree_set_string ( block.tree, name_item, L"test.vmdl" );
+	assets::tree_set_number ( block.tree, mass_item, 2.0 );
+
+	base::list < char > original;
+	base::list < char > edited;
+	base::list < char > undone;
+	base::list < char > redone;
+
+	assets::kv3_write_text ( model.blocks [ 0 ].tree, original );
+
+	bool set_ok = model_set_value ( 0, mass_item, L"3*4", L"Set mass" ) && model_set_value ( 0, name_item, L"renamed.vmdl", L"Rename" ) && model_set_value ( 0, flag_item, L"true", L"Flag" );
+
+	assets::kv3_write_text ( model.blocks [ 0 ].tree, edited );
+
+	bool value_ok = model.blocks [ 0 ].tree.items [ static_cast < size_t > ( mass_item ) ].real == 12.0 && base::same_text ( model.blocks [ 0 ].tree.items [ static_cast < size_t > ( name_item ) ].text.get ( ), L"renamed.vmdl" );
+	bool rejected = !model_set_value ( 0, mass_item, L"2*", L"Broken" );
+
+	while ( model_undo ( ) ) { }
+
+	assets::kv3_write_text ( model.blocks [ 0 ].tree, undone );
+
+	while ( model_redo ( ) ) { }
+
+	assets::kv3_write_text ( model.blocks [ 0 ].tree, redone );
+
+	auto same = [ ] ( const base::list < char >& a, const base::list < char >& b ) {
+
+		if ( a.count ( ) != b.count ( ) )
+			return false;
+
+		for ( int32_t k = 0; k < a.count ( ); k++ )
+			if ( a [ static_cast < size_t > ( k ) ] != b [ static_cast < size_t > ( k ) ] )
+				return false;
+
+		return true;
+
+	};
+
+	verify ( set_ok && value_ok && rejected && model_history.count ( ) == 3, L"fields take typed values and sums, broken input is refused, and each edit is one history step" );
+	verify ( same ( original, undone ) && same ( edited, redone ), L"undoing every edit restores the model exactly and redoing restores the edits exactly" );
+
+	model = saved_model;
+	model_history = saved_history;
+	model_history_at = saved_at;
 
 	notes.add ( L"models: " ).number ( passed ).add ( L" passed, " ).number ( failed ).add ( L" failed" );
 

@@ -99,6 +99,7 @@ SOURCES = \
 	src/plugins/models/export/export.cpp \
 	src/plugins/models/harness/roundtrip/roundtrip.cpp \
 	src/plugins/models/tools/document/document.cpp \
+	src/plugins/models/tools/edits/edits.cpp \
 	src/plugins/models/views/editor/editor.cpp \
 	src/plugins/models/views/outliner/outliner.cpp \
 	src/plugins/models/views/inspector/inspector.cpp \

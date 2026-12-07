@@ -21,6 +21,58 @@ void models::kv3_value_text ( const assets::kv3_tree& tree, int32_t item, base::
 
 }
 
+void models::editor::draw_model_history ( math::rect area ) {
+
+	plugin::painter& c = paint ( );
+	float row_h = metric::list_row;
+	float left = area.x + 12.0f;
+	float right = area.right ( ) - 12.0f;
+	float y = area.y + 6.0f;
+	int32_t jump = -1;
+
+	c.fill ( area, 0.0f, ink ( tone::PANEL ) );
+	c.fill ( math::rect ( area.x, area.y, area.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
+	c.fill ( math::rect ( area.x, area.y, 1.0f, area.h ), 0.0f, ink ( tone::LINE ) );
+	c.icon ( icons::HISTORY, math::vec2 ( left + 6.0f, y + row_h * 0.5f ), 11.0f, ink ( tone::INK_SOFT ) );
+	c.text ( base::writer ( ).add ( L"History  " ).number ( model_history.count ( ) ).text ( ), render::font::SMALL_STRONG, math::vec2 ( left + 20.0f, y + row_h * 0.5f ), ink ( tone::INK_SOFT ) );
+
+	if ( icon_button ( make_id ( "model_redo" ), math::vec2 ( right - 10.0f, y + row_h * 0.5f ), 22.0f, icons::REDO, 11.0f, L"Redo (Ctrl+Y)" ) )
+		model_redo ( );
+
+	if ( icon_button ( make_id ( "model_undo" ), math::vec2 ( right - 34.0f, y + row_h * 0.5f ), 22.0f, icons::UNDO, 11.0f, L"Undo (Ctrl+Z)" ) )
+		model_undo ( );
+
+	y += row_h + 4.0f;
+	c.push_clip ( area );
+
+	for ( int32_t k = -1; k < model_history.count ( ) && y < area.bottom ( ); k++ ) {
+
+		math::rect line ( area.x + 4.0f, y, area.w - 8.0f, row_h );
+		uint64_t id = make_id ( "model_history_row", k + 1 );
+		plugin::widget& row = state ( id );
+		bool current = k + 1 == model_history_at;
+		bool future = k + 1 > model_history_at;
+
+		if ( interact ( id, line, row ) )
+			jump = k + 1;
+
+		if ( current )
+			c.fill ( line, metric::radius, ink ( tone::SELECT ) );
+		else if ( row.hover > 0.5f )
+			c.fill ( line, metric::radius, ink ( tone::HOVER ) );
+
+		c.text ( k < 0 ? L"Opened" : model_history [ static_cast < size_t > ( k ) ].label.get ( ), render::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), future ? ink ( tone::INK_FAINT ) : ink ( tone::INK ), render::align::LEFT, right - left );
+		y += row_h;
+
+	}
+
+	c.pop_clip ( );
+
+	if ( jump >= 0 )
+		model_go ( jump );
+
+}
+
 void models::editor::draw_model_inspector ( math::rect area ) {
 
 	plugin::painter& c = paint ( );
@@ -63,6 +115,8 @@ void models::editor::draw_model_inspector ( math::rect area ) {
 
 	const assets::kv3_tree& tree = model.blocks [ static_cast < size_t > ( picked.block ) ].tree;
 	float key_right = left + ( right - left ) * 0.48f;
+	int32_t commit_item = -1;
+	uint64_t edit_id = make_id ( "model_inspector_edit" );
 
 	if ( picked.kind == assets::outline_kind::BONE && picked.stat >= 0 ) {
 
@@ -137,8 +191,47 @@ void models::editor::draw_model_inspector ( math::rect area ) {
 
 			if ( y + row_h > area.y && y < area.bottom ( ) ) {
 
+				bool scalar = node.kind == assets::kv3_kind::BOOLEAN || node.kind == assets::kv3_kind::INTEGER || node.kind == assets::kv3_kind::REAL || node.kind == assets::kv3_kind::STRING;
+				math::rect cell ( key_right - 4.0f, y + 1.0f, right - key_right + 4.0f, row_h - 2.0f );
+
 				c.text ( key.text ( ), render::font::SMALL, math::vec2 ( indent, y + row_h * 0.5f ), ink ( tone::INK_SOFT ), render::align::LEFT, key_right - indent - 6.0f );
-				c.text ( value.text ( ), render::font::SMALL, math::vec2 ( key_right, y + row_h * 0.5f ), node.kind == assets::kv3_kind::OBJECT || node.kind == assets::kv3_kind::ARRAY ? ink ( tone::INK_FAINT ) : ink ( tone::INK ), render::align::LEFT, right - key_right );
+
+				if ( scalar && inspector_edit_block == picked.block && inspector_edit_item == item ) {
+
+					if ( text_field ( edit_id, inspector_edit, cell, L"", 0, render::font::MONO ) )
+						commit_item = item;
+					else if ( !focused ( inspector_edit ) && inspector_edit_started + 0.2 < clock )
+						inspector_edit_item = -1;
+
+				} else {
+
+					uint64_t cell_id = make_id ( "model_inspector_cell", item );
+					plugin::widget& cell_state = state ( cell_id );
+					bool clicked = scalar && interact ( cell_id, cell, cell_state );
+
+					if ( scalar && cell_state.hover > 0.5f )
+						c.fill ( cell, metric::radius, ink ( tone::HOVER ) );
+
+					c.text ( value.text ( ), render::font::SMALL, math::vec2 ( key_right, y + row_h * 0.5f ), scalar ? ink ( tone::INK ) : ink ( tone::INK_FAINT ), render::align::LEFT, right - key_right );
+
+					if ( clicked ) {
+
+						base::writer start;
+
+						if ( node.kind == assets::kv3_kind::REAL )
+							start.fixed ( node.real, 6 );
+						else
+							kv3_value_text ( tree, item, start );
+
+						inspector_edit_block = picked.block;
+						inspector_edit_item = item;
+						inspector_edit_started = clock;
+						set_field_text ( inspector_edit, start.text ( ) );
+						focus ( edit_id, inspector_edit, true );
+
+					}
+
+				}
 
 			}
 
@@ -166,5 +259,15 @@ void models::editor::draw_model_inspector ( math::rect area ) {
 	}
 
 	c.pop_clip ( );
+
+	if ( commit_item >= 0 ) {
+
+		base::writer label;
+
+		label.add ( L"Set " ).add ( tree.items [ static_cast < size_t > ( commit_item ) ].keyed ? tree.items [ static_cast < size_t > ( commit_item ) ].key.get ( ) : L"value" );
+		inspector_edit_item = -1;
+		model_set_value ( picked.block, commit_item, inspector_edit.text, label.text ( ) );
+
+	}
 
 }
