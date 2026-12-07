@@ -997,6 +997,20 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( gated, L"enable children from parent particle count starts only the children it names" );
 
+		particle_scene gravity;
+		particle_system& gravity_system = gravity.entries.emplace ( ).system;
+		particle_op& gravity_op = gravity_system.pre_emission.emplace ( );
+
+		gravity_op.kind = particle_kind::PRE_GRAVITY_CP;
+		gravity_op.scalars [ 0 ] = 4.0f;
+		gravity_op.scalars [ 1 ] = 50.0f;
+		reset_particle_scene ( gravity );
+		step_particle_scene ( gravity, particle_step );
+
+		bool fallen = gravity.instances.count ( ) == 1 && gravity.instances [ 0 ].local [ 4 ] [ 2 ] == -50.0f && gravity.instances [ 0 ].local [ 4 ] [ 0 ] == 0.0f;
+
+		verify ( fallen, L"set gravity to CP places a control point below its input" );
+
 		particle_scene turned;
 		particle_entry& turned_entry = turned.entries.emplace ( );
 		particle_op& orient = turned_entry.system.pre_emission.emplace ( );

@@ -106,6 +106,9 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_INIT_CreateSpiralSphere", particle_kind::INIT_SPIRAL },
 	{ L"C_INIT_CreateFromCPs", particle_kind::INIT_FROM_CPS },
 	{ L"C_OP_EnableChildrenFromParentParticleCount", particle_kind::PRE_ENABLE_CHILDREN },
+	{ L"C_OP_SelectivelyEnableChildren", particle_kind::PRE_ENABLE_CHILDREN },
+	{ L"C_OP_SetControlPointToVectorExpression", particle_kind::PRE_CP_EXPRESSION },
+	{ L"C_OP_SetGravityToCP", particle_kind::PRE_GRAVITY_CP },
 	{ L"C_OP_DistanceToTransform", particle_kind::OP_DISTANCE_CP },
 	{ L"C_OP_PlaneCull", particle_kind::OP_PLANE_CULL },
 	{ L"C_OP_DistanceCull", particle_kind::OP_DISTANCE_CULL },
@@ -1288,6 +1291,37 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 			out.scalars [ 0 ] = number ( L"m_nChildGroupID", 0.0f );
 			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flNumberOfChildren", 1.0f );
 			break;
+
+		case particle_kind::PRE_CP_EXPRESSION: {
+
+			const wchar_t* expression = kv3_string ( document, node, L"m_nExpression" );
+			const wchar_t* names [ 8 ] = { L"_ADD", L"_SUBTRACT", L"_MUL", L"_DIVIDE", L"_INPUT_1", L"_MIN", L"_MAX", L"_CROSSPRODUCT" };
+
+			out.vector_inputs [ 0 ] = read_particle_vector ( document, node, L"m_vInput1" );
+			out.vector_inputs [ 1 ] = read_particle_vector ( document, node, L"m_vInput2" );
+			out.scalars [ 0 ] = number ( L"m_bNormalizedOutput", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_nOutputCP", 1.0f );
+			out.second = static_cast < int32_t > ( vector_expression::ADD );
+
+			for ( int32_t k = 0; k < 8; k++ )
+				if ( base::ends_with_folded ( expression, names [ k ] ) )
+					out.second = k;
+
+			break;
+
+		}
+
+		case particle_kind::PRE_GRAVITY_CP: {
+
+			int32_t input = static_cast < int32_t > ( number ( L"m_nCPInput", 0.0f ) );
+			int32_t scale = kv3_child ( document, node, L"m_flScale" );
+
+			out.control = input >= 0 && input < particle_control_limit ? input : 0;
+			out.scalars [ 0 ] = number ( L"m_nCPOutput", 1.0f );
+			out.scalars [ 1 ] = scale >= 0 && document.nodes [ static_cast < size_t > ( scale ) ].kind == kv3_kind::OBJECT ? kv3_number ( document, scale, L"m_flLiteralValue", 1.0f ) : number ( L"m_flScale", 1.0f );
+			break;
+
+		}
 
 		case particle_kind::PRE_ENABLE_CHILDREN:
 			out.scalars [ 0 ] = number ( L"m_nChildGroupID", 0.0f );

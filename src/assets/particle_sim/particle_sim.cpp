@@ -2430,6 +2430,43 @@ void assets::run_pre_emission ( const particle_system& system, particle_instance
 
 			}
 
+			case particle_kind::PRE_CP_EXPRESSION: {
+
+				int32_t target = static_cast < int32_t > ( op.scalars [ 1 ] );
+
+				if ( target < 0 || target >= particle_control_limit )
+					break;
+
+				particle none;
+				float a [ 3 ] = { };
+				float b [ 3 ] = { };
+				float value [ 3 ] = { };
+
+				evaluate_particle_vector ( op.vector_inputs [ 0 ], none, &instance.local [ 0 ] [ 0 ], a );
+				evaluate_particle_vector ( op.vector_inputs [ 1 ], none, &instance.local [ 0 ] [ 0 ], b );
+				apply_vector_expression ( static_cast < vector_expression > ( op.second ), a, b, op.scalars [ 0 ] > 0.5f, value );
+
+				for ( int32_t i = 0; i < 3; i++ )
+					instance.local [ target ] [ i ] = value [ i ];
+
+				break;
+
+			}
+
+			case particle_kind::PRE_GRAVITY_CP: {
+
+				int32_t target = static_cast < int32_t > ( op.scalars [ 0 ] );
+
+				if ( target < 0 || target >= particle_control_limit )
+					break;
+
+				for ( int32_t i = 0; i < 3; i++ )
+					instance.local [ target ] [ i ] = base_point [ i ] - ( i == 2 ? op.scalars [ 1 ] : 0.0f );
+
+				break;
+
+			}
+
 			case particle_kind::PRE_SET_CP:
 			case particle_kind::PRE_SET_CPS: {
 
