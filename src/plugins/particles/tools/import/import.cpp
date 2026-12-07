@@ -210,6 +210,7 @@ particles::import_thumb* particles::editor::editor_thumb ( int32_t entry, int32_
 
 	}
 
+	assets::apply_preview_controls ( slot->scene );
 	assets::reset_particle_scene ( slot->scene );
 	slot->ok = true;
 

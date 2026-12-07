@@ -37,7 +37,11 @@ bool particles::editor::editor_autosave_root ( base::writer& out ) const {
 
 	manifest.add ( folder.text ( ) ).add ( L"\\effect.txt" );
 
-	if ( !files::read_limited ( manifest.text ( ), text, 4096 ) || text.count ( ) < 2 )
+	base::writer native_manifest;
+
+	native_path ( manifest.text ( ), native_manifest );
+
+	if ( !files::read_limited ( native_manifest.text ( ), text, 4096 ) || text.count ( ) < 2 )
 		return false;
 
 	out.add ( folder.text ( ) ).add ( L"\\" );
@@ -51,7 +55,11 @@ bool particles::editor::editor_autosave_root ( base::writer& out ) const {
 
 	}
 
-	return platform::exists ( out.text ( ) ) && !platform::is_folder ( out.text ( ) );
+	base::writer native;
+
+	native_path ( out.text ( ), native );
+
+	return platform::exists ( native.text ( ) ) && !platform::is_folder ( native.text ( ) );
 
 }
 

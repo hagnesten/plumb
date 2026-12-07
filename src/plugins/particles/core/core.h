@@ -248,6 +248,8 @@ namespace particles {
 
 		void editor_new_template ( int32_t kind );
 
+		void editor_preview_controls ( );
+
 		void editor_template_previews ( );
 
 		void draw_editor_start ( math::rect area );

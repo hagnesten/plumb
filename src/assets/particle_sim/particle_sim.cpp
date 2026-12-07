@@ -950,7 +950,10 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 					const particle_instance* parent = instance.source;
 
-					if ( !parent || slot >= parent->particles.count ( ) ) {
+					if ( !parent )
+						break;
+
+					if ( slot >= parent->particles.count ( ) ) {
 
 						item.dead = item.dead || op.scalars [ 0 ] > 0.5f;
 
@@ -1258,6 +1261,22 @@ void assets::move_controls ( particle_scene& scene ) {
 			scene.control [ cp ] [ i ] = scene.control_base [ cp ] [ i ] + offset [ i ];
 
 	}
+
+}
+
+void assets::apply_preview_controls ( particle_scene& scene ) {
+
+	if ( scene.entries.empty ( ) )
+		return;
+
+	const particle_system& root = scene.entries [ 0 ].system;
+
+	for ( int32_t cp = 0; cp < particle_control_limit; cp++ )
+		if ( root.preview_mask & ( 1 << cp ) )
+			for ( int32_t i = 0; i < 3; i++ )
+				scene.control_base [ cp ] [ i ] = root.preview [ cp ] [ i ];
+
+	move_controls ( scene );
 
 }
 

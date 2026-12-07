@@ -325,6 +325,7 @@ bool harness::assets_mode ( plugin::host& owner ) {
 
 			}
 
+			assets::apply_preview_controls ( scene );
 			assets::reset_particle_scene ( scene );
 
 			int32_t peak = 0;
@@ -357,6 +358,45 @@ bool harness::assets_mode ( plugin::host& owner ) {
 
 					for ( int32_t i = 0; section >= 0 && i < assets::kv3_count ( document, section ); i++ )
 						line.add ( L" " ).add ( assets::kv3_string ( document, assets::kv3_element ( document, section, i ), L"_class" ) );
+
+				}
+
+				uint32_t spawned = 0;
+
+				for ( const assets::particle_instance& instance : scene.instances )
+					spawned += instance.next_id;
+
+				line.add ( L" | spawned " ).number ( static_cast < int64_t > ( spawned ) );
+
+				base::list < assets::particle_op >* lists [ 2 ] = { &entry.system.initializers, &entry.system.operators };
+
+				for ( base::list < assets::particle_op >* list : lists ) {
+
+					for ( int32_t k = 0; k < list->count ( ); k++ ) {
+
+						assets::particle_kind kept = ( *list ) [ static_cast < size_t > ( k ) ].kind;
+
+						if ( kept == assets::particle_kind::UNKNOWN || kept == assets::particle_kind::NOTHING )
+							continue;
+
+						( *list ) [ static_cast < size_t > ( k ) ].kind = assets::particle_kind::NOTHING;
+						assets::reset_particle_scene ( scene );
+
+						int32_t revived = 0;
+
+						for ( int32_t f = 1; f <= frames; f++ ) {
+
+							assets::step_particle_scene ( scene, assets::particle_step );
+							revived = base::max ( revived, assets::live_particles ( scene ) );
+
+						}
+
+						( *list ) [ static_cast < size_t > ( k ) ].kind = kept;
+
+						if ( revived > 0 )
+							line.add ( L" | revived without " ).add ( assets::kv3_string ( document, ( *list ) [ static_cast < size_t > ( k ) ].node, L"_class" ) );
+
+					}
 
 				}
 

@@ -1374,10 +1374,10 @@ bool host::debug_main ( ) {
 	if ( crypt_test_mode ( ) )
 		return true;
 
+#endif
+
 	if ( plugin_harness_mode ( ) )
 		return true;
-
-#endif
 
 	if ( pointer_test_mode ( ) )
 		return true;

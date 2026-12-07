@@ -9,16 +9,26 @@
 #include "base/strings/strings.h"
 #include "base/utf8/utf8.h"
 
+void particles::native_path ( const wchar_t* path, base::writer& out ) {
+
+	wchar_t separator = platform::path_separator ( );
+
+	for ( const wchar_t* at = path; at && *at; at++ )
+		out.add ( *at == L'/' || *at == L'\\' ? separator : *at );
+
+}
+
 bool particles::make_folders ( const wchar_t* path ) {
 
 	base::writer partial;
+	wchar_t separator = platform::path_separator ( );
 
 	for ( const wchar_t* at = path; *at; at++ ) {
 
 		if ( ( *at == L'\\' || *at == L'/' ) && partial.size ( ) > 2 && !platform::is_folder ( partial.text ( ) ) )
 			platform::make_folder ( partial.text ( ) );
 
-		partial.add ( *at == L'/' ? L'\\' : *at );
+		partial.add ( *at == L'/' || *at == L'\\' ? separator : *at );
 
 	}
 
@@ -28,9 +38,12 @@ bool particles::make_folders ( const wchar_t* path ) {
 
 bool particles::write_bytes ( const wchar_t* path, const base::list < uint8_t >& bytes ) {
 
-	make_folders ( path );
+	base::writer native;
 
-	int64_t handle = platform::open_write ( path );
+	native_path ( path, native );
+	make_folders ( native.text ( ) );
+
+	int64_t handle = platform::open_write ( native.text ( ) );
 
 	if ( handle == platform::no_file )
 		return false;
@@ -47,7 +60,11 @@ bool particles::read_bytes_from_disk ( const wchar_t* path, base::list < uint8_t
 
 	out.clear ( );
 
-	int64_t handle = platform::open_read ( path );
+	base::writer native;
+
+	native_path ( path, native );
+
+	int64_t handle = platform::open_read ( native.text ( ) );
 
 	if ( handle == platform::no_file )
 		return false;
@@ -272,6 +289,7 @@ bool particles::editor::editor_open_file ( const wchar_t* path ) {
 	editor_scene = assets::particle_scene ( );
 	assets::effect_commit ( editor_effect, L"Open file", 0 );
 	editor_rebuild ( true );
+	editor_preview_controls ( );
 	editor_frame_camera ( );
 	show_particle_editor ( );
 	set_field_text ( editor_save_folder_field, root_folder.text ( ) );

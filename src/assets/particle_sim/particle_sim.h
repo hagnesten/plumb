@@ -128,6 +128,8 @@ namespace assets {
 
 	void move_controls ( particle_scene& scene );
 
+	void apply_preview_controls ( particle_scene& scene );
+
 	int32_t live_particles ( const particle_scene& scene );
 
 	void particle_quads ( const particle_scene& scene, const float* right, const float* up, const float* forward, base::list < float >& vertices, base::list < int32_t >& batches );

@@ -210,6 +210,8 @@ namespace assets {
 		base::list < particle_renderer > renderers;
 		base::list < particle_child > children;
 		int32_t unsupported = 0;
+		float preview [ particle_control_limit ] [ 3 ] = { };
+		int32_t preview_mask = 0;
 
 	};
 

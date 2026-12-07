@@ -75,6 +75,7 @@ SOURCES = \
 	src/assets/particle_sim/particle_sim.cpp \
 	src/assets/particles/particles.cpp \
 	src/assets/vmat/vmat.cpp \
+	src/plugins/vpk/harness/assets_test/assets_test.cpp \
 	src/plugins/vpk/views/material/material.cpp \
 	src/plugins/vpk/views/sound/sound.cpp \
 	src/plugins/vpk/views/source/source.cpp \

@@ -89,8 +89,12 @@ void particles::editor::editor_export_capture ( ) {
 			path.add ( L'0' );
 
 		path.add ( number.text ( ) ).add ( L".png" );
-		make_folders ( path.text ( ) );
-		render::write_png ( path.text ( ), editor_export_pixels.data ( ), width, height );
+
+		base::writer native;
+
+		native_path ( path.text ( ), native );
+		make_folders ( native.text ( ) );
+		render::write_png ( native.text ( ), editor_export_pixels.data ( ), width, height );
 
 	} else if ( editor_export_kind == static_cast < int32_t > ( export_kind::APNG ) )
 		export_halve ( editor_export_pixels.data ( ), width, height, editor_clip_frames.emplace ( ) );

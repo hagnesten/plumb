@@ -2,6 +2,7 @@
 
 #include "plugins/particles/harness/edit/edit.h"
 #include "plugins/shared/harness/harness.h"
+#include "plugins/particles/tools/save/save.h"
 #include "assets/texture/texture.h"
 #include "base/files/files.h"
 #include "base/strings/strings.h"
@@ -171,7 +172,11 @@ bool harness::edit_check ( particles::editor& editor, const wchar_t* rest, base:
 		while ( path && *path == L' ' )
 			path++;
 
-		bool there = path && platform::exists ( path );
+		base::writer native;
+
+		particles::native_path ( path, native );
+
+		bool there = path && platform::exists ( native.text ( ) );
 
 		result.add ( L"file " ).add ( path ? path : L"" ).add ( there ? L" exists" : L" is missing" );
 

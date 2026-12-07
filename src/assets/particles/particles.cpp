@@ -949,6 +949,22 @@ bool assets::read_particle_definition ( particle_system& out ) {
 	for ( int32_t i = 0; renderers >= 0 && i < kv3_count ( document, renderers ); i++ )
 		read_particle_renderer ( document, kv3_element ( document, renderers, i ), out.renderers.emplace ( ) );
 
+	int32_t configurations = kv3_child ( document, 0, L"m_controlPointConfigurations" );
+	int32_t drivers = configurations >= 0 && kv3_count ( document, configurations ) > 0 ? kv3_child ( document, kv3_element ( document, configurations, 0 ), L"m_drivers" ) : -1;
+
+	for ( int32_t i = 0; drivers >= 0 && i < kv3_count ( document, drivers ); i++ ) {
+
+		int32_t driver = kv3_element ( document, drivers, i );
+		int32_t cp = static_cast < int32_t > ( kv3_number ( document, driver, L"m_iControlPoint", 0.0f ) );
+
+		if ( cp < 0 || cp >= particle_control_limit )
+			continue;
+
+		kv3_vector ( document, driver, L"m_vecOffset", out.preview [ cp ], 3, 0.0f );
+		out.preview_mask |= 1 << cp;
+
+	}
+
 	int32_t children = kv3_child ( document, 0, L"m_Children" );
 
 	for ( int32_t i = 0; children >= 0 && i < kv3_count ( document, children ); i++ ) {

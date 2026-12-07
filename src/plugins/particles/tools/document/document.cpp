@@ -350,6 +350,7 @@ bool particles::editor::editor_open_entry ( int32_t entry ) {
 	editor_scene = assets::particle_scene ( );
 	assets::effect_commit ( editor_effect, L"Open", 0 );
 	editor_rebuild ( true );
+	editor_preview_controls ( );
 	editor_frame_camera ( );
 	show_particle_editor ( );
 
@@ -408,6 +409,35 @@ void particles::editor::editor_go ( int32_t state ) {
 		editor_rebuild ( structural );
 
 	}
+
+}
+
+void particles::editor::editor_preview_controls ( ) {
+
+	editor_stop_time = -1.0f;
+
+	for ( int32_t cp = 0; cp < assets::particle_control_limit; cp++ ) {
+
+		editor_control_motion [ cp ] = 0;
+
+		for ( int32_t i = 0; i < 3; i++ )
+			editor_control_base [ cp ] [ i ] = 0.0f;
+
+	}
+
+	if ( !editor_scene.entries.empty ( ) ) {
+
+		const assets::particle_system& root = editor_scene.entries [ 0 ].system;
+
+		for ( int32_t cp = 0; cp < assets::particle_control_limit; cp++ )
+			if ( root.preview_mask & ( 1 << cp ) )
+				for ( int32_t i = 0; i < 3; i++ )
+					editor_control_base [ cp ] [ i ] = root.preview [ cp ] [ i ];
+
+	}
+
+	editor_control_tick ( );
+	editor_seek ( 0.0f );
 
 }
 
