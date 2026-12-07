@@ -1,0 +1,28 @@
+plugin load vpk
+plugin load materials
+assets @archive materials/models/weapons/customization/paints/vmats/aa_fade.vmat_c
+frames 20
+shot browser
+plugin show materials
+frames 6
+shot start
+matopen materials/models/weapons/customization/paints/vmats/aa_fade.vmat_c
+frames 12
+shot opened
+matset g_vColor1 0 1 0.5 1
+matset g_flPatternTexCoordRotation -80
+frames 8
+shot edited
+matnew chams_xqz red_xqz
+matset g_vColorTint 1 0 0 1
+frames 8
+shot chams
+matnew chams_glow green_glow
+frames 8
+shot glow
+theme light
+frames 6
+shot chamslight
+matopen materials/models/weapons/customization/paints/vmats/aa_fade.vmat_c
+frames 8
+shot openedlight

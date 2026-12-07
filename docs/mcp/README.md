@@ -139,6 +139,38 @@ These need no binary. Start with `particle_archive`, then `particle_open` or `pa
 | `particle_save` | `folder`, `vpk` | Writes every editable system as `.vpcf` and `.vpcf_c` under `folder`, keeping game paths, or one `.vpk` when `vpk` is true. Linked game systems are not written. |
 | `particle_verify` | `folder` | Reopens what `particle_save` wrote, from `.vpcf` and from `.vpcf_c`, and compares each system with the edited effect. |
 
+## Material tools
+
+These need no binary either. Start with `material_archive`, then `material_open` or `material_new`. Parameters are addressed by name, as `material_show` lists them.
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `material_archive` | `path` | Opens a Source 2 archive such as `pak01_dir.vpk`. |
+| `material_list` | `filter`, `limit` (100) | Materials in the archive with their shaders. The filter matches the path or the shader name. |
+| `material_open` | `path` | A game path such as `materials/models/weapons/customization/paints/vmats/aa_fade.vmat`, or a `.vmat_c` file on disk. |
+| `material_new` | `template`, `name`, `color` | A new material under `materials/custom/` forked from a game material: `chams_xqz`, `chams_flat`, `chams_glow`, `chams_lit`, `map_surface` or `weapon_finish`. `color` sets `g_vColorTint`. |
+| `material_show` | | The game path, shader and every parameter with its kind and value. |
+| `material_set` | `name`, `value` | Sets a parameter. Numbers take a number or a sum, vectors up to four space-separated numbers, textures a texture game path. |
+| `material_add` | `name`, `value`, `kind` | Adds a parameter the material lacks, such as `F_DISABLE_Z_BUFFERING`, sorted into its list. The kind comes from the name prefix (`F_`, `g_n`, `g_b` integers, `g_fl` floats, `g_v` vectors) unless given. |
+| `material_shader` | `name` | Changes the shader, such as `csgo_unlitgeneric.vfx`. |
+| `material_rename` | `path` | Saves the material under a new game path instead of replacing the original. |
+| `material_undo`, `material_redo`, `material_history` | | The edit history. |
+| `material_save` | `folder` | Writes the `.vmat_c` under `folder`, keeping its game path, then reloads and compares it. |
+| `material_verify` | `folder` | Reopens what `material_save` wrote and compares every block. |
+
+## Example: red chams
+
+Asking the assistant "make red chams that show through walls and save them to C:\mods" leads to calls like these:
+
+```
+material_archive        path = C:\...\game\csgo\pak01_dir.vpk
+material_new            template = chams_xqz, name = red_xqz, color = 1 0 0 1
+material_set            name = g_vColorTint, value = 1 0.1 0.1 1
+material_save           folder = C:\mods
+```
+
+The result is `C:\mods\materials\custom\red_xqz.vmat_c`, forked from the game's own glow material with depth testing turned off.
+
 ## Example: a faster grenade explosion
 
 Asking the assistant "make the HE grenade explosion twice as fast and save it to C:\mods" leads to calls like these:
@@ -178,7 +210,7 @@ save_project
   Start-Process C:\tools\plumb\Plumb.exe -ArgumentList --mcp -RedirectStandardInput requests.txt -RedirectStandardOutput tools.txt -Wait
   ```
 
-  `tools.txt` should hold the JSON tool list: the binary tools and 24 starting with `particle_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
+  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
 - **Only the binary tools appear.** The `plugins` folder is not next to `Plumb.exe`. Copy the whole release folder, not just the executable.
 - **"No archive is open"**. Call `particle_archive` first, with the full path to `pak01_dir.vpk`.
 - **Textures draw as soft round sprites.** That part of the archive (`pak01_NNN.vpk`) is not on disk. Effects still edit and save correctly.

@@ -343,11 +343,11 @@ The Decrypt tab recovers the keys of an encrypted game connection from the runni
 
 ## Plugins
 
-Tools that are not reverse engineering are plugins. The Plugins tab (Plugins > Plugins, or the puzzle button on the start screen) lists them, loads and unloads them, and shows their commands. A loaded plugin adds its tab, its commands to the Plugins menu with their shortcuts, and a start-screen button. Plumb remembers which plugins are loaded. Two plugins ship with Plumb: the VPK Browser and the Particle Editor.
+Tools that are not reverse engineering are plugins. The Plugins tab (Plugins > Plugins, or the puzzle button on the start screen) lists them, loads and unloads them, and shows their commands. A loaded plugin adds its tab, its commands to the Plugins menu with their shortcuts, and a start-screen button. Plumb remembers which plugins are loaded. Four plugins ship with Plumb: the VPK Browser, the Particle Editor, the Model Editor and the Material Editor.
 
 - On Windows each plugin is a DLL in the `plugins` folder next to Plumb.exe that exports `plumb_plugin`. Plumb finds them at start, and they share nothing with the executable except the API. The Linux build compiles them in.
 - A plugin implements `plugin::tool` from `src/plugins/api/api.h` and reaches Plumb only through `plugin::host`. That covers drawing, widgets (buttons, fields with focus, chips, lists, scrollbars, tooltips), input state, the 3D scene and particle pipeline, a shared picture slot with a stamp that tells a plugin when another one replaced its image, reading back the rendered 3D scene, file-open requests, the log, recent files and command-line arguments. The API version is 5; plugins built for another version are not loaded.
-- Plugins can publish services to each other by name. The VPK Browser publishes its open archive (find, extract, read textures), and the Particle Editor uses it to load game systems. The Particle Editor publishes "open this system", which adds an edit button to the VPK Browser's particle view.
+- Plugins can publish services to each other by name. The VPK Browser publishes its open archive (find, extract, read textures), and the Particle Editor uses it to load game systems. The Particle Editor publishes "open this system", which adds an edit button to the VPK Browser's particle view; the Model Editor and Material Editor do the same for models and materials.
 - `src/plugins/kit` has a base class with the usual helpers (IDs, ink, widgets, input mirrored each frame), so a tool reads like the rest of Plumb.
 - Plugins take part in headless runs: capture scripts load them with `plugin load <id>` and send them their own script commands, their self-tests run under `--self-test`, and their harness modes (`--particle-roundtrip`, `--particle-schema` and the archive tests) run when their arguments are given.
 ![Plugins tab with the VPK Browser and Particle Editor loaded](docs/media/plugins.png)
@@ -455,6 +455,23 @@ A plugin (load it under Plugins, then Ctrl+Alt+K) for building and editing Sourc
 
 ![Particle Editor start page with live template thumbnails](docs/media/particle-start.png)
 
+## Model Editor
+
+A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser's edit button. An outliner lists meshes, materials, body groups, LODs, the bone tree, attachments, hitbox sets, physics parts and animations. The viewport draws the model with its bones and the picked attachment, and the inspector shows the picked item's fields; click a value to change it. Every edit is one undoable step, and the model saves as `.vmdl_c` at its game path under a chosen folder and is read back to confirm it is identical.
+
+- `--model-roundtrip <pak01_dir.vpk> --model-out <report>` loads, saves and reloads every model: all 14,001 come back with identical blocks and the same meshes.
+- `--model-edit-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` edits a surface property, a physics shape and a bone sphere in every model, saves it to disk and reloads it: 14,001 of 14,001 pass.
+
+## Material Editor
+
+A plugin (Ctrl+Alt+L) for chams, weapon finishes and map materials. It opens any `.vmat_c` from the VPK Browser's edit button or starts from a template that forks a game material: chams through walls, chams visible only, glowing chams, lit chams, a map surface or a weapon finish. A sphere previews the edited material with its colour tint, and the parameter list edits the shader, textures, vectors, floats and integers, or adds flags such as `F_DISABLE_Z_BUFFERING`. Edits undo step by step, and the material saves as `.vmat_c` and is read back to confirm it is identical. The 14 `material_` MCP tools do the same from an assistant. [docs/materials](docs/materials/README.md) covers setup, templates, script commands and limits.
+
+- `--material-roundtrip <pak01_dir.vpk> --material-out <report>` loads, saves and reloads every material: all 23,404 come back with identical blocks, shaders and parameters.
+
+![Material Editor with through-walls chams forked from the game's glow material](docs/media/material-chams.png)
+
+![Material Editor with a Counter-Strike 2 weapon finish's parameters](docs/media/material-editor.png)
+
 ## Binary info
 
 Headers for PE, ELF and Mach-O, sections, imports, exports, relocations, TLS, resources with icons, version info and manifests, certificates, the Rich header, debug directories, an entropy graph, packer and compiler detection, and a rule matcher in the style of YARA.
@@ -548,6 +565,8 @@ Plugins can add their own tools through the plugin API (`mcp_tool_count`, `mcp_t
 
 A test session over stdio opens the CS2 grenade explosion and edits two fields. It forks a game system in as a child, forks a linked child, and adds a module and a preset. It then moves control point 0, simulates, saves, and verifies that 3 of 3 saved systems reload identically from `.vpcf` and from `.vpcf_c`.
 
+The Material Editor adds 14 `material_` tools: `material_archive`, `material_list`, `material_open`, `material_new` (chams and map templates), `material_show`, `material_set`, `material_add`, `material_shader`, `material_rename`, `material_undo`, `material_redo`, `material_history`, `material_save` and `material_verify`. [docs/mcp](docs/mcp/README.md#material-tools) lists their arguments.
+
 ## Keys
 
 | Key | Action | Key | Action |
@@ -600,7 +619,7 @@ Linux (static executable with its own X11 client, renderer and font engine, cros
 msbuild props\unix.proj
 ```
 
-Output: `build\release\linux\plumb`. The Linux build is one static executable, so the VPK Browser and Particle Editor are compiled in and listed as built-in plugins.
+Output: `build\release\linux\plumb`. The Linux build is one static executable, so the VPK Browser, Particle Editor, Model Editor and Material Editor are compiled in and listed as built-in plugins.
 
 ## Support
 
