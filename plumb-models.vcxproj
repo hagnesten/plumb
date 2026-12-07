@@ -68,6 +68,7 @@
     <ClCompile Include="src\assets\kv3_writer\kv3_writer.cpp" />
     <ClCompile Include="src\assets\mesh_edit\mesh_edit.cpp" />
     <ClCompile Include="src\assets\meshopt\meshopt.cpp" />
+    <ClCompile Include="src\assets\meshopt_encode\meshopt_encode.cpp" />
     <ClCompile Include="src\assets\model\model.cpp" />
     <ClCompile Include="src\assets\model_outline\model_outline.cpp" />
     <ClCompile Include="src\assets\nm_anim\nm_anim.cpp" />
@@ -127,6 +128,7 @@
     <ClCompile Include="src\plugins\models\harness\edit_all\edit_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\graph_all\graph_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\mesh_all\mesh_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\meshopt_all\meshopt_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\physics_all\physics_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\harness\skin_all\skin_all.cpp" />
@@ -194,6 +196,7 @@
     <ClInclude Include="src\assets\kv3_writer\kv3_writer.h" />
     <ClInclude Include="src\assets\mesh_edit\mesh_edit.h" />
     <ClInclude Include="src\assets\meshopt\meshopt.h" />
+    <ClInclude Include="src\assets\meshopt_encode\meshopt_encode.h" />
     <ClInclude Include="src\assets\model\model.h" />
     <ClInclude Include="src\assets\model_outline\model_outline.h" />
     <ClInclude Include="src\assets\nm_anim\nm_anim.h" />
@@ -262,6 +265,7 @@
     <ClInclude Include="src\plugins\models\harness\edit_all\edit_all.h" />
     <ClInclude Include="src\plugins\models\harness\graph_all\graph_all.h" />
     <ClInclude Include="src\plugins\models\harness\mesh_all\mesh_all.h" />
+    <ClInclude Include="src\plugins\models\harness\meshopt_all\meshopt_all.h" />
     <ClInclude Include="src\plugins\models\harness\physics_all\physics_all.h" />
     <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h" />
     <ClInclude Include="src\plugins\models\harness\skin_all\skin_all.h" />

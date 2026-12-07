@@ -24,11 +24,15 @@ Hitbox bounds are stored in Source's Z-up bone space, and the editor converts th
 
 ## Moving and scaling meshes
 
-Picking a mesh shows a field taking x, y and z offsets in Source units (Z up) and a uniform scale about the mesh's bounds center, for example `0 0 6 1.4`. The check button, Enter, `modelmove <mesh> <x> <y> <z> <scale>` or `model_transform_mesh` applies it. Edited vertex buffers are written uncompressed: for `MVTX` meshes the compression flags are cleared in `CTRL`, and for packed `MBUF` meshes the new payload is appended and the buffer descriptor repointed. Undo restores the exact original bytes. Bounds in the model data are not updated yet.
+Picking a mesh shows a field taking x, y and z offsets in Source units (Z up) and a uniform scale about the mesh's bounds center, for example `0 0 6 1.4`. The check button, Enter, `modelmove <mesh> <x> <y> <z> <scale>` or `model_transform_mesh` applies it. Edited buffers that were meshopt-compressed are compressed again with Plumb's own meshopt encoder, so they stay near their original size; zstd is dropped. For `MVTX` meshes the flags in `CTRL` are updated, and for packed `MBUF` meshes the new payload is appended and the buffer descriptor repointed. Undo restores the exact original bytes. Bounds in the model data are not updated yet.
+
+## Mesh buffer compression
+
+CS2 stores most vertex and index buffers meshopt-compressed. Plumb decodes them and encodes them again with its own encoders: vertex buffers as zigzag deltas per byte lane in 16-value groups (version 0, and version 1 with 8- or 16-bit delta channels picked per 4-byte column and a 0/1/2/4/8-bit or literal mode per lane), index buffers with the edge and vertex FIFOs (versions 0 and 1, matching the original buffer). Re-encoded triangles can come back rotated (b c a instead of a b c), which keeps their winding, as in the reference codec. `modelbuffers` (or `model_buffers`) lists every buffer of the open model with its element count, stride, compression, stored size and encoded size, and checks that each one decodes back exactly.
 
 ## Selecting and moving vertices
 
-Ctrl-drag in the viewport draws a box and selects the vertices inside it; Ctrl+Shift adds to the selection. When the model is animating, the box uses the posed vertices. Selected vertices show as accent dots. While a selection exists, a panel at the top of the inspector shows the count, a grow button (adds every vertex sharing a triangle with the selection), a clear button and a move field (x y z in Source units, then a scale about the selection's center). Moving is one undo step. The minus button deletes every face whose three corners are all selected. Deleted triangles are collapsed in the index buffer, which is rewritten uncompressed, so draw call ranges stay valid. Scripts and MCP select by rule: `modelselect mesh <n>`, `modelselect above <height>`, `modelselect below <height>`, `modelselect grow`, `modelselect clear`, `modelmovesel <x> <y> <z> <scale>` and `modeldeletefaces`, or `model_select`, `model_move_selection` and `model_delete_faces`.
+Ctrl-drag in the viewport draws a box and selects the vertices inside it; Ctrl+Shift adds to the selection. When the model is animating, the box uses the posed vertices. Selected vertices show as accent dots. While a selection exists, a panel at the top of the inspector shows the count, a grow button (adds every vertex sharing a triangle with the selection), a clear button and a move field (x y z in Source units, then a scale about the selection's center). Moving is one undo step. The minus button deletes every face whose three corners are all selected. Deleted triangles are collapsed in the index buffer, which is written again (meshopt-compressed if it was), so draw call ranges stay valid. Scripts and MCP select by rule: `modelselect mesh <n>`, `modelselect above <height>`, `modelselect below <height>`, `modelselect grow`, `modelselect clear`, `modelmovesel <x> <y> <z> <scale>` and `modeldeletefaces`, or `model_select`, `model_move_selection` and `model_delete_faces`.
 
 ## Skin weights
 
@@ -82,12 +86,13 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelframe <n>` | Pauses on frame n. |
 | `modelundo`, `modelredo` | Undo and redo. |
 | `modelsave <folder>` | Saves and compares. |
+| `modelbuffers` | Re-encodes every mesh buffer and shows the totals in the status line. |
 
 The scripts in [captures](captures) produce the README screenshots: `open.txt`, `edit.txt`, `hitboxes.txt`, `effects.txt`, `animation.txt` and `gameclips.txt`.
 
 ## MCP
 
-19 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
+32 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, IK, anim graphs, clip editing, physics, mesh buffers, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
 
 ## Gates
 
@@ -96,12 +101,13 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--model-roundtrip <pak01_dir.vpk> --model-out <report>` | All 14,001 models load, save and reload with identical blocks and the same meshes. |
 | `--model-edit-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` | Every model gets a surface property, physics shape and bone sphere edit, is saved to disk and reloads identically: 14,001 of 14,001. |
 | `--model-mesh-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` | The first mesh of every model is moved, saved, reloaded identically, checked vertex by vertex and undone exactly. Then every other vertex of one buffer is moved alone, and every vertex is checked to have moved only if it was selected. Then all faces of one buffer are deleted, the drawn triangle count is checked, and the delete is undone. 13,992 of 13,992 models with a mesh pass (22.4 million vertices moved, 22.6 million faces deleted). |
+| `--model-meshopt-all <pak01_dir.vpk> --model-out <report>` | Every meshopt-compressed buffer of every model is decoded, encoded again with Plumb's encoders in its original version and decoded back: 13,992 of 13,992 models (15,102 vertex buffers, 2,139 of them version 1, and 15,486 index buffers; 24.7 million vertices, 82.2 million indices). All vertices come back byte for byte and all triangles in the same rotation. The encoded buffers total 411.75 MB against 411.58 MB in the game files. |
 | `--model-skin-all <pak01_dir.vpk> --model-out <report>` | In every skinned model, 16 vertices are bound to the last bone. After a reload exactly those vertices weigh fully on it, every other vertex keeps its bones and weights, positions are unchanged, and the bind undoes exactly: 377 of 377. |
 | `--model-physics-all <pak01_dir.vpk> --model-out <report>` | In every model whose first physics part has hulls, spheres or capsules, the part is scaled 1.5x and moved. Every hull coordinate is checked, every hull must still lie inside its own planes, the model must reload identically, and undo must restore it: 1,371 of 1,371 (7,467 hulls, 274,932 coordinates). |
 | `--graph-all <pak01_dir.vpk> --model-out <report>` | All 232 graphs (42,936 nodes) load with every node link and data slot in range. All 232 reach a clip with default parameters; in 192 that clip is in the archive (the rest are templates whose clips come from variations). Driving each graph's ID parameters through every ID it compares reaches 832 distinct clips. |
 | `--anim-roundtrip <pak01_dir.vpk> --model-out <report>` | All 2,841 `.vnmclip_c` decode; all 391,198 frames sample with 0 invalid rotations out of 10.4 million and no reads outside the data; track counts match all 70 skeletons; all clips, skeletons and 232 graphs save and reload identically. Every frame is also encoded again with Plumb's encoder. 2,452 clips come back byte-identical; in the rest the encoder sometimes picks a different but equivalent component (0.04% of 38.5 million values). Every re-encoded pose decodes to the original within one quantization step (0 mismatches). |
 | `--weapons-test <pak01_dir.vpk> --weapons-out <report>` | 71 weapon models and 1,456 skins load. |
-| `--self-test <report>` | Undo exactness, typed and summed input, minus signs that type back, bone matrix inversion, capsule fitting, clip rotation decoding, and clip track reads. |
+| `--self-test <report>` | Undo exactness, typed and summed input, minus signs that type back, bone matrix inversion, capsule fitting, clip rotation decoding, clip track reads, IK, and both meshopt encoders in both versions. |
 
 ## Not done yet
 

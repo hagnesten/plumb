@@ -1,5 +1,6 @@
 #include "assets/mesh_edit/mesh_edit.h"
 #include "assets/meshopt/meshopt.h"
+#include "assets/meshopt_encode/meshopt_encode.h"
 #include "base/zstd/zstd.h"
 #include "base/strings/strings.h"
 
@@ -89,6 +90,9 @@ bool assets::read_mesh_vertices ( const editable_doc& doc, int32_t mesh, base::l
 		}
 
 		if ( tree_number ( tree, node, L"m_bMeshoptCompressed", 0.0 ) > 0.5 ) {
+
+			made.meshopt = true;
+			made.version = length > 0 ? bytes [ 0 ] & 0x0F : 1;
 
 			if ( !decode_vertices ( bytes, length, made.count, made.stride, made.bytes ) )
 				return false;
@@ -378,8 +382,15 @@ bool assets::read_vbib_vertices ( const editable_doc& doc, int32_t mesh, int32_t
 			for ( uint64_t k = 0; k < plain; k++ )
 				made.bytes [ static_cast < size_t > ( k ) ] = bytes [ k ];
 
-		} else if ( !decode_vertices ( bytes, available, made.count, made.stride, made.bytes ) )
-			return false;
+		} else {
+
+			made.meshopt = true;
+			made.version = available > 0 ? bytes [ 0 ] & 0x0F : 1;
+
+			if ( !decode_vertices ( bytes, available, made.count, made.stride, made.bytes ) )
+				return false;
+
+		}
 
 	}
 
@@ -419,8 +430,14 @@ bool assets::read_mesh_indices ( const editable_doc& doc, int32_t mesh, base::li
 
 		}
 
-		if ( meshopt )
+		if ( meshopt ) {
+
+			made.meshopt = true;
+			made.version = length > 0 ? bytes [ 0 ] & 0x0F : 1;
+
 			return decode_indices ( bytes, length, made.count, made.values );
+
+		}
 
 		if ( static_cast < uint64_t > ( made.count ) * static_cast < uint64_t > ( made.stride ) > length )
 			return false;
@@ -516,10 +533,24 @@ void assets::store_mesh_indices ( editable_doc& doc, const mesh_index_data& data
 		return;
 
 	base::list < uint8_t > bytes;
+	bool packed = false;
 
-	for ( uint32_t value : data.values )
-		for ( int32_t b = 0; b < data.stride; b++ )
-			bytes.push ( static_cast < uint8_t > ( value >> ( b * 8 ) ) );
+	if ( data.meshopt ) {
+
+		encode_indices ( data.values.data ( ), data.values.count ( ), data.version, bytes );
+		packed = !bytes.empty ( ) && bytes.count ( ) != static_cast < int32_t > ( data.values.count ( ) * data.stride );
+
+	}
+
+	if ( !packed ) {
+
+		bytes.clear ( );
+
+		for ( uint32_t value : data.values )
+			for ( int32_t b = 0; b < data.stride; b++ )
+				bytes.push ( static_cast < uint8_t > ( value >> ( b * 8 ) ) );
+
+	}
 
 	if ( data.descriptor >= 0 ) {
 
@@ -551,7 +582,7 @@ void assets::store_mesh_indices ( editable_doc& doc, const mesh_index_data& data
 		int32_t item = tree_child ( tree, data.node, flag );
 
 		if ( item >= 0 )
-			tree_set_bool ( tree, item, false );
+			tree_set_bool ( tree, item, packed && flag == flags [ 0 ] );
 
 	}
 
@@ -601,6 +632,18 @@ void assets::store_mesh_vertices ( editable_doc& doc, const mesh_vertex_data& da
 	if ( block < 0 || data.block < 0 || data.block >= doc.blocks.count ( ) )
 		return;
 
+	base::list < uint8_t > encoded;
+	bool packed = false;
+
+	if ( data.meshopt ) {
+
+		encode_vertices ( data.bytes.data ( ), data.count, data.stride, data.version, encoded );
+		packed = !encoded.empty ( ) && encoded.count ( ) != data.bytes.count ( );
+
+	}
+
+	const base::list < uint8_t >& bytes = packed ? encoded : data.bytes;
+
 	if ( data.descriptor >= 0 ) {
 
 		base::list < uint8_t >& raw = doc.blocks [ static_cast < size_t > ( data.block ) ].raw;
@@ -611,12 +654,12 @@ void assets::store_mesh_vertices ( editable_doc& doc, const mesh_vertex_data& da
 		uint64_t payload = static_cast < uint64_t > ( raw.count ( ) );
 		uint64_t at = static_cast < uint64_t > ( data.descriptor );
 
-		for ( uint8_t value : data.bytes )
+		for ( uint8_t value : bytes )
 			raw.push ( value );
 
 		put_u32 ( raw, at + 4, raw_u32 ( raw, at + 4 ) & ~vbib_zstd_flag );
 		put_u32 ( raw, at + 16, static_cast < uint32_t > ( payload - ( at + 16 ) ) );
-		put_u32 ( raw, at + 20, static_cast < uint32_t > ( data.bytes.count ( ) ) );
+		put_u32 ( raw, at + 20, static_cast < uint32_t > ( bytes.count ( ) ) );
 		doc.blocks [ static_cast < size_t > ( data.block ) ].changed = true;
 
 		return;
@@ -631,12 +674,12 @@ void assets::store_mesh_vertices ( editable_doc& doc, const mesh_vertex_data& da
 		int32_t item = tree_child ( tree, data.node, flag );
 
 		if ( item >= 0 )
-			tree_set_bool ( tree, item, false );
+			tree_set_bool ( tree, item, packed && flag == flags [ 0 ] );
 
 	}
 
 	doc.blocks [ static_cast < size_t > ( block ) ].changed = true;
-	doc.blocks [ static_cast < size_t > ( data.block ) ].raw = data.bytes;
+	doc.blocks [ static_cast < size_t > ( data.block ) ].raw = bytes;
 	doc.blocks [ static_cast < size_t > ( data.block ) ].changed = true;
 
 }

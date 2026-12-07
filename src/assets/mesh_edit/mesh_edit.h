@@ -20,6 +20,8 @@ namespace assets {
 		int32_t weight_offset = -1;
 		int32_t weight_format = 0;
 		int32_t descriptor = -1;
+		bool meshopt = false;
+		int32_t version = 1;
 		base::list < uint8_t > bytes;
 
 	};
@@ -43,6 +45,8 @@ namespace assets {
 		int32_t descriptor = -1;
 		int32_t count = 0;
 		int32_t stride = 0;
+		bool meshopt = false;
+		int32_t version = 1;
 		base::list < uint32_t > values;
 
 	};

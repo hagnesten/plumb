@@ -27,7 +27,7 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_pose", "Play a clip in the viewport, paused at a frame, and return every bone's animated world position at that frame. Sampling is deterministic. An empty clip returns to the bind pose.", "clip:Clip name from model_animations|frame#:Frame number, default 0|filter:Only bones whose name contains this" },
 	{ "model_game_clips", "Find Counter-Strike 2 animation clips (.vnmclip) whose skeleton shares bones with the open model, so they can be played on it. Filter narrows by path, like viewmodel/rifle/rifle_ak or chicken.", "filter!:Part of the clip path|limit#:Most results, default 40" },
 	{ "model_game_clip", "Play a game animation clip on the open model, mapping its tracks to the model's bones by name, paused at a frame, and return the animated bone positions. Works for viewmodel weapon clips on weapon models (their secondary weapon track) and for character clips on matching skeletons.", "path!:Clip path like animation/anims/viewmodel/rifle/rifle_ak/draw_ak.vnmclip|frame#:Frame number, default 0|filter:Only bones whose name contains this" },
-	{ "model_transform_mesh", "Move and scale one of the model's meshes. The vertex buffers are rewritten (stored uncompressed) and the edit is one undo step. Offsets are in Source units (Z up); scale is about the mesh's bounds center.", "mesh#!:Mesh number, 0 for the first mesh in the outline|x:Offset along X|y:Offset along Y|z:Offset along Z, up|scale:Uniform scale, default 1" },
+	{ "model_transform_mesh", "Move and scale one of the model's meshes. The vertex buffers are rewritten, meshopt-compressed again if they were, and the edit is one undo step. Offsets are in Source units (Z up); scale is about the mesh's bounds center.", "mesh#!:Mesh number, 0 for the first mesh in the outline|x:Offset along X|y:Offset along Y|z:Offset along Z, up|scale:Uniform scale, default 1" },
 	{ "model_effect", "Play a particle effect in the Model Editor viewport with control point 0 held on an attachment, such as a muzzle flash on muzzle_flash. The effect follows the attachment and loops. An empty path stops it.", "row#!:Attachment row from model_outline|path:Game path like particles/weapons/cs_weapon_fx/weapon_muzzle_flash_assaultrifle.vpcf, or a .vpcf_c file; empty stops" },
 	{ "model_select", "Select vertices: rule mesh (all vertices of mesh number value), above or below (vertices higher or lower than value in Source Z), grow (add vertices sharing a triangle with the selection) or clear. Returns the count.", "rule!:mesh, above, below, grow or clear|value:Mesh number or height|add:true to add to the selection" },
 	{ "model_move_selection", "Move the selected vertices by x y z in Source units and scale them about their center, as one undo step.", "x:Offset along X|y:Offset along Y|z:Offset along Z, up|scale:Uniform scale, default 1" },
@@ -39,7 +39,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_graph_set", "Set a control parameter of the open graph (IDs as text, bools as true or false, floats as numbers), evaluate the graph again and play the clip it now reaches.", "parameter!:Parameter name from model_graph|value!:New value" },
 	{ "model_clip_rotate", "Edit the playing game clip: rotate one bone by an angle about an axis in its parent space on every frame. Animated tracks are re-encoded frame by frame, still tracks get a new constant rotation. The model shows the edited clip at once.", "bone!:Bone name|x!:Axis X|y!:Axis Y|z!:Axis Z|degrees!:Angle" },
 	{ "model_clip_save", "Save the playing game clip, with its edits, as .vnmclip_c under a folder at its game path, then reload it and compare every frame.", "folder!:Folder to write into" },
-	{ "model_transform_physics", "Move and scale a physics part: convex hull vertices, hull planes, bounds, centroid and radii, spheres and capsules. Scale is about the part's center. One undo step.", "row#!:Physics row from model_outline|x:Offset along X|y:Offset along Y|z:Offset along Z, up|scale:Uniform scale, default 1" }
+	{ "model_transform_physics", "Move and scale a physics part: convex hull vertices, hull planes, bounds, centroid and radii, spheres and capsules. Scale is about the part's center. One undo step.", "row#!:Physics row from model_outline|x:Offset along X|y:Offset along Y|z:Offset along Z, up|scale:Uniform scale, default 1" },
+	{ "model_buffers", "List every vertex and index buffer of the open model: element count, stride, whether it is meshopt-compressed, stored size and the size Plumb's own meshopt encoder writes. Every compressed buffer is re-encoded and decoded back to prove it saves exactly.", "" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1030,6 +1031,19 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 			}
 
 			text.add ( L"Transformed " ).add ( model_outline [ static_cast < size_t > ( row ) ].name.get ( ) );
+
+			break;
+
+		}
+
+		case 31: {
+
+			base::writer report;
+
+			if ( !model_buffer_report ( report ) )
+				fail ( L"The open model has no readable mesh buffers." );
+			else
+				text.add ( report.text ( ) );
 
 			break;
 

@@ -181,6 +181,19 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_game_clip` | `path`, `frame`, `filter` | Plays a `.vnmclip` on the model, with tracks mapped to bones by name, paused at a frame, and returns the animated bone positions. |
 | `model_effect` | `row`, `path` | Plays a particle system with control point 0 on an attachment row, and reports how many particles it reaches and where they are. An empty path stops it. |
 | `model_fit_hitbox` | `row` | Fits a hitbox to the vertices weighted to its bone. Boxes take the bounds; capsules run along the longest side. |
+| `model_transform_mesh` | `mesh`, `x`, `y`, `z`, `scale` (1) | Moves and scales one mesh about its bounds center, in Source units. One undo step. |
+| `model_select` | `rule`, `value`, `add` | Selects vertices: `mesh` (mesh number), `above` or `below` (a height), `grow` or `clear`. Returns the count. |
+| `model_move_selection` | `x`, `y`, `z`, `scale` (1) | Moves and scales the selected vertices about their center. |
+| `model_delete_faces` | | Deletes the faces whose three corners are all selected. |
+| `model_bind_vertices` | `bone` | Binds the selected vertices fully to a bone, adding it to the mesh's remapping table when needed. |
+| `model_bone_weights` | `limit` (40) | Vertex count and summed weight per bone, largest first. |
+| `model_ik` | `bone`, `x`, `y`, `z`, `mode` (`two_bone`) | Two-bone IK or `look_at` toward a target, shown on the skinned mesh. |
+| `model_graph` | `path` | Opens a `.vnmgraph`, evaluates it and plays the clip it reaches. Returns the parameters and the active node chain. |
+| `model_graph_set` | `parameter`, `value` | Sets a graph parameter, evaluates again and plays the new clip. |
+| `model_clip_rotate` | `bone`, `x`, `y`, `z`, `degrees` | Rotates a bone about an axis on every frame of the playing game clip. |
+| `model_clip_save` | `folder` | Saves the playing clip as `.vnmclip_c` and compares every frame after a reload. |
+| `model_transform_physics` | `row`, `x`, `y`, `z`, `scale` (1) | Moves and scales a physics part: hulls with their planes, spheres and capsules. |
+| `model_buffers` | | Every vertex and index buffer with count, stride, compression, stored size and the size of Plumb's meshopt encoding, each checked to decode back exactly. |
 
 ## Example: a longer AK-47 hitbox
 
@@ -245,7 +258,7 @@ save_project
   Start-Process C:\tools\plumb\Plumb.exe -ArgumentList --mcp -RedirectStandardInput requests.txt -RedirectStandardOutput tools.txt -Wait
   ```
 
-  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 19 starting with `model_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
+  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 32 starting with `model_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
 - **Only the binary tools appear.** The `plugins` folder is not next to `Plumb.exe`. Copy the whole release folder, not just the executable.
 - **"No archive is open"**. Call `particle_archive` first, with the full path to `pak01_dir.vpk`.
 - **Textures draw as soft round sprites.** That part of the archive (`pak01_NNN.vpk`) is not on disk. Effects still edit and save correctly.

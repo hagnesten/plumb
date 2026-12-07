@@ -6,6 +6,9 @@
 #include "plugins/models/harness/skin_all/skin_all.h"
 #include "plugins/models/harness/graph_all/graph_all.h"
 #include "plugins/models/harness/physics_all/physics_all.h"
+#include "plugins/models/harness/meshopt_all/meshopt_all.h"
+#include "assets/meshopt/meshopt.h"
+#include "assets/meshopt_encode/meshopt_encode.h"
 #include "plugins/models/tools/mesh/mesh.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
@@ -189,6 +192,24 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		float offset [ 3 ] = { static_cast < float > ( values [ 0 ] ), static_cast < float > ( values [ 1 ] ), static_cast < float > ( values [ 2 ] ) };
 
 		return model_transform_physics ( outline_pick, offset, static_cast < float > ( values [ 3 ] ) ) || true;
+
+	}
+
+	if ( base::same_text ( word, L"modelbuffers" ) ) {
+
+		base::writer report;
+
+		model_buffer_report ( report );
+
+		const wchar_t* last = report.text ( );
+
+		for ( const wchar_t* at = report.text ( ); *at; at++ )
+			if ( *at == L'\n' )
+				last = at + 1;
+
+		model_save_note = base::text ( last );
+
+		return true;
 
 	}
 
@@ -629,6 +650,70 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	verify ( looked && facing_dot > 0.9999f, L"look-at turns the bone's forward axis onto the target" );
 
+	base::list < uint8_t > grid_vertices;
+	base::list < uint32_t > grid_indices;
+	uint32_t seed = 12345;
+
+	for ( int32_t v = 0; v < 700; v++ )
+		for ( int32_t k = 0; k < 16; k++ ) {
+
+			seed = seed * 1664525u + 1013904223u;
+			grid_vertices.push ( static_cast < uint8_t > ( k < 8 ? v * ( k + 1 ) : seed >> 24 ) );
+
+		}
+
+	for ( uint32_t row = 0; row < 20; row++ )
+		for ( uint32_t column = 0; column < 30; column++ ) {
+
+			uint32_t at = row * 31 + column;
+			const uint32_t quad [ 6 ] = { at, at + 1, at + 31, at + 1, at + 32, at + 31 };
+
+			for ( uint32_t value : quad )
+				grid_indices.push ( value );
+
+		}
+
+	for ( int32_t t = 0; t < 90; t++ ) {
+
+		seed = seed * 1664525u + 1013904223u;
+		grid_indices.push ( seed % 651 );
+		grid_indices.push ( ( seed >> 10 ) % 651 );
+		grid_indices.push ( ( seed >> 20 ) % 651 );
+
+	}
+
+	grid_indices.push ( 0 );
+	grid_indices.push ( 1 );
+	grid_indices.push ( 2 );
+
+	bool codec_ok = true;
+	base::list < uint8_t > packed;
+	base::list < uint8_t > unpacked_vertices;
+	base::list < uint32_t > unpacked_indices;
+
+	for ( int32_t version = 0; version < 2 && codec_ok; version++ ) {
+
+		assets::encode_vertices ( grid_vertices.data ( ), 700, 16, version, packed );
+		codec_ok = assets::decode_vertices ( packed.data ( ), static_cast < uint64_t > ( packed.count ( ) ), 700, 16, unpacked_vertices ) && unpacked_vertices.count ( ) == grid_vertices.count ( ) && packed.count ( ) < grid_vertices.count ( );
+
+		for ( int32_t k = 0; codec_ok && k < grid_vertices.count ( ); k++ )
+			codec_ok = unpacked_vertices [ static_cast < size_t > ( k ) ] == grid_vertices [ static_cast < size_t > ( k ) ];
+
+	}
+
+	verify ( codec_ok, L"the meshopt vertex encoder decodes back byte for byte and smaller than the plain buffer in both versions" );
+
+	codec_ok = true;
+
+	for ( int32_t version = 0; version < 2 && codec_ok; version++ ) {
+
+		assets::encode_indices ( grid_indices.data ( ), grid_indices.count ( ), version, packed );
+		codec_ok = assets::decode_indices ( packed.data ( ), static_cast < uint64_t > ( packed.count ( ) ), grid_indices.count ( ), unpacked_indices ) && unpacked_indices.count ( ) == grid_indices.count ( ) && packed.count ( ) < grid_indices.count ( ) * 2 && assets::same_triangles ( grid_indices.data ( ), unpacked_indices.data ( ), grid_indices.count ( ) );
+
+	}
+
+	verify ( codec_ok, L"the meshopt index encoder decodes back to the same triangles with their winding, smaller than plain, in both versions" );
+
 	notes.add ( L"models: " ).number ( passed ).add ( L" passed, " ).number ( failed ).add ( L" failed" );
 
 	int32_t length = 0;
@@ -646,7 +731,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) );
 
 #else
 

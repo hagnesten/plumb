@@ -1,4 +1,6 @@
 #include "plugins/models/tools/mesh/mesh.h"
+#include "assets/meshopt/meshopt.h"
+#include "assets/meshopt_encode/meshopt_encode.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 
@@ -409,7 +411,77 @@ int32_t models::editor::model_mesh_number ( int32_t row ) const {
 
 }
 
-float models::editor::draw_mesh_tools ( float y, float left, float right ) {
+bool models::editor::model_buffer_report ( base::writer& text ) const {
+
+	int32_t meshes = assets::embedded_mesh_count ( model );
+	int32_t lines = 0;
+	int32_t buffers = 0;
+	int32_t exact = 0;
+	int64_t stored_total = 0;
+	int64_t encoded_total = 0;
+
+	for ( int32_t m = 0; m < meshes; m++ ) {
+
+		base::list < assets::mesh_vertex_data > vertex_list;
+		base::list < assets::mesh_index_data > index_list;
+
+		assets::read_mesh_vertices ( model, m, vertex_list );
+		assets::read_mesh_indices ( model, m, index_list );
+
+		for ( const assets::mesh_vertex_data& data : vertex_list ) {
+
+			const base::list < uint8_t >& raw = model.blocks [ static_cast < size_t > ( data.block ) ].raw;
+			int64_t stored = data.descriptor >= 0 ? assets::raw_u32 ( raw, static_cast < uint64_t > ( data.descriptor ) + 20 ) : raw.count ( );
+			base::list < uint8_t > encoded;
+			base::list < uint8_t > decoded;
+			bool same = true;
+
+			assets::encode_vertices ( data.bytes.data ( ), data.count, data.stride, data.version, encoded );
+			same = assets::decode_vertices ( encoded.data ( ), static_cast < uint64_t > ( encoded.count ( ) ), data.count, data.stride, decoded ) && decoded.count ( ) == data.bytes.count ( );
+
+			for ( int32_t k = 0; same && k < decoded.count ( ); k++ )
+				same = decoded [ static_cast < size_t > ( k ) ] == data.bytes [ static_cast < size_t > ( k ) ];
+
+			buffers++;
+			exact += same ? 1 : 0;
+			stored_total += stored;
+			encoded_total += encoded.count ( );
+
+			if ( lines++ < 64 )
+				text.add ( L"mesh " ).number ( m ).add ( L" vertex buffer " ).number ( data.buffer ).add ( L": " ).number ( data.count ).add ( L" x " ).number ( data.stride ).add ( L" bytes, " ).add ( data.meshopt ? L"meshopt" : L"plain" ).add ( L", stored " ).number ( stored ).add ( L", encoded " ).number ( encoded.count ( ) ).add ( same ? L", decodes exactly\n" : L", DECODE MISMATCH\n" );
+
+		}
+
+		for ( const assets::mesh_index_data& data : index_list ) {
+
+			const base::list < uint8_t >& raw = model.blocks [ static_cast < size_t > ( data.block ) ].raw;
+			int64_t stored = data.descriptor >= 0 ? assets::raw_u32 ( raw, static_cast < uint64_t > ( data.descriptor ) + 20 ) : raw.count ( );
+			base::list < uint8_t > encoded;
+			base::list < uint32_t > decoded;
+			bool same = true;
+
+			assets::encode_indices ( data.values.data ( ), data.values.count ( ), data.version, encoded );
+			same = assets::decode_indices ( encoded.data ( ), static_cast < uint64_t > ( encoded.count ( ) ), data.count, decoded ) && decoded.count ( ) == data.values.count ( ) && assets::same_triangles ( data.values.data ( ), decoded.data ( ), data.values.count ( ) );
+
+			buffers++;
+			exact += same ? 1 : 0;
+			stored_total += stored;
+			encoded_total += encoded.count ( );
+
+			if ( lines++ < 64 )
+				text.add ( L"mesh " ).number ( m ).add ( L" index buffer " ).number ( data.buffer ).add ( L": " ).number ( data.count ).add ( L" x " ).number ( data.stride ).add ( L" bytes, " ).add ( data.meshopt ? L"meshopt" : L"plain" ).add ( L", stored " ).number ( stored ).add ( L", encoded " ).number ( encoded.count ( ) ).add ( same ? L", decodes exactly\n" : L", DECODE MISMATCH\n" );
+
+		}
+
+	}
+
+	text.add ( L"buffers " ).number ( buffers ).add ( L" decoding exactly " ).number ( exact ).add ( L" stored bytes " ).number ( stored_total ).add ( L" encoded bytes " ).number ( encoded_total );
+
+	return buffers > 0;
+
+}
+
+float models::editor::draw_mesh_tools( float y, float left, float right ) {
 
 	plugin::painter& c = paint ( );
 	float row_h = metric::list_row;

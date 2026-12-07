@@ -135,6 +135,8 @@ namespace models {
 
 		int32_t model_mesh_number ( int32_t row ) const;
 
+		bool model_buffer_report ( base::writer& text ) const;
+
 		float draw_mesh_tools ( float y, float left, float right );
 
 		plugin::field model_mesh_field;

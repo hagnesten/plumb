@@ -126,6 +126,8 @@ SOURCES = \
 	src/plugins/models/tools/selection/selection.cpp \
 	src/plugins/models/views/selection/selection.cpp \
 	src/assets/mesh_edit/mesh_edit.cpp \
+	src/assets/meshopt_encode/meshopt_encode.cpp \
+	src/plugins/models/harness/meshopt_all/meshopt_all.cpp \
 	src/assets/nm_anim/nm_anim.cpp \
 	src/plugins/models/views/editor/editor.cpp \
 	src/plugins/models/views/outliner/outliner.cpp \
