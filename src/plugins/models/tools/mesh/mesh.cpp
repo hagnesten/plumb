@@ -2,6 +2,180 @@
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 
+bool models::build_vertex_spans ( const assets::editable_doc& doc, base::list < vertex_span >& out, int32_t& total ) {
+
+	out.clear ( );
+	total = 0;
+
+	int32_t meshes = assets::embedded_mesh_count ( doc );
+
+	for ( int32_t m = 0; m < meshes; m++ ) {
+
+		base::list < assets::mesh_vertex_data > buffers;
+
+		if ( !assets::read_mesh_vertices ( doc, m, buffers ) )
+			return false;
+
+		for ( const assets::mesh_vertex_data& data : buffers ) {
+
+			if ( data.position_offset < 0 || ( data.position_format != assets::format_float3 && data.position_format != assets::format_float4 ) || data.bytes.count ( ) < data.count * data.stride )
+				continue;
+
+			vertex_span& span = out.emplace ( );
+
+			span.mesh = m;
+			span.buffer = data.buffer;
+			span.first = total;
+			span.count = data.count;
+			total += data.count;
+
+		}
+
+	}
+
+	return true;
+
+}
+
+bool models::move_vertices_doc ( assets::editable_doc& doc, const base::list < vertex_span >& spans, const base::list < int32_t >& selection, const float* offset, float scale, doc_history::doc_step* step ) {
+
+	if ( selection.empty ( ) )
+		return false;
+
+	float center [ 3 ] = { };
+	int32_t counted = 0;
+	int32_t control = assets::control_block ( doc );
+	int32_t loaded_mesh = -1;
+	base::list < assets::mesh_vertex_data > buffers;
+	base::list < bool > touched;
+
+	auto flush = [ & ] ( ) {
+
+		for ( int32_t b = 0; b < buffers.count ( ) && b < touched.count ( ); b++ ) {
+
+			if ( !touched [ static_cast < size_t > ( b ) ] )
+				continue;
+
+			assets::mesh_vertex_data& data = buffers [ static_cast < size_t > ( b ) ];
+
+			if ( step ) {
+
+				doc_history::doc_raw& raw = step->raws.emplace ( );
+
+				raw.block = data.block;
+				raw.before = doc.blocks [ static_cast < size_t > ( data.block ) ].raw;
+
+			}
+
+			assets::store_mesh_vertices ( doc, data );
+
+			if ( step )
+				step->raws [ static_cast < size_t > ( step->raws.count ( ) - 1 ) ].after = doc.blocks [ static_cast < size_t > ( data.block ) ].raw;
+
+		}
+
+	};
+
+	for ( int32_t pass = 0; pass < 2; pass++ ) {
+
+		for ( const vertex_span& span : spans ) {
+
+			bool any = false;
+
+			for ( int32_t index : selection )
+				any = any || ( index >= span.first && index < span.first + span.count );
+
+			if ( !any )
+				continue;
+
+			if ( span.mesh != loaded_mesh ) {
+
+				if ( pass == 1 && loaded_mesh >= 0 )
+					flush ( );
+
+				if ( !assets::read_mesh_vertices ( doc, span.mesh, buffers ) )
+					return false;
+
+				loaded_mesh = span.mesh;
+				touched.clear ( );
+
+				for ( int32_t b = 0; b < buffers.count ( ); b++ )
+					touched.push ( false );
+
+			}
+
+			int32_t slot = -1;
+
+			for ( int32_t b = 0; b < buffers.count ( ); b++ )
+				if ( buffers [ static_cast < size_t > ( b ) ].buffer == span.buffer )
+					slot = b;
+
+			if ( slot < 0 )
+				return false;
+
+			assets::mesh_vertex_data& data = buffers [ static_cast < size_t > ( slot ) ];
+
+			for ( int32_t index : selection ) {
+
+				if ( index < span.first || index >= span.first + span.count )
+					continue;
+
+				float position [ 3 ] = { };
+
+				if ( !assets::mesh_position ( data, index - span.first, position ) )
+					continue;
+
+				if ( pass == 0 ) {
+
+					for ( int32_t k = 0; k < 3; k++ )
+						center [ k ] += position [ k ];
+
+					counted++;
+
+				} else {
+
+					for ( int32_t k = 0; k < 3; k++ )
+						position [ k ] = center [ k ] + ( position [ k ] - center [ k ] ) * scale + offset [ k ];
+
+					assets::set_mesh_position ( data, index - span.first, position );
+					touched [ static_cast < size_t > ( slot ) ] = true;
+
+				}
+
+			}
+
+		}
+
+		if ( pass == 0 ) {
+
+			if ( !counted )
+				return false;
+
+			for ( int32_t k = 0; k < 3; k++ )
+				center [ k ] /= static_cast < float > ( counted );
+
+			if ( step ) {
+
+				step->block = control;
+				step->before = doc.blocks [ static_cast < size_t > ( control ) ].tree;
+
+			}
+
+			loaded_mesh = -1;
+
+		}
+
+	}
+
+	flush ( );
+
+	if ( step )
+		step->after = doc.blocks [ static_cast < size_t > ( control ) ].tree;
+
+	return true;
+
+}
+
 bool models::transform_mesh_doc ( assets::editable_doc& doc, int32_t mesh, const float* offset, float scale, doc_history::doc_step* step ) {
 
 	base::list < assets::mesh_vertex_data > buffers;

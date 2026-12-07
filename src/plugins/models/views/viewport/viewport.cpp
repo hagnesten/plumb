@@ -94,7 +94,23 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 
 	}
 
-	if ( active_id ( ) == id && mouse_down && !press_event ) {
+	if ( active_id ( ) == id && press_event && key_control && view.contains ( mouse ) ) {
+
+		model_box_selecting = true;
+		model_box_from = mouse;
+
+	}
+
+	if ( model_box_selecting && !mouse_down ) {
+
+		math::rect box ( base::min ( model_box_from.x, mouse.x ), base::min ( model_box_from.y, mouse.y ), math::abs ( mouse.x - model_box_from.x ), math::abs ( mouse.y - model_box_from.y ) );
+
+		model_box_selecting = false;
+		model_select_box ( box, view, key_shift );
+
+	}
+
+	if ( active_id ( ) == id && mouse_down && !press_event && !model_box_selecting ) {
 
 		float dx = mouse.x - model_drag_from.x;
 		float dy = mouse.y - model_drag_from.y;
@@ -161,6 +177,20 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 
 	c.scene ( view, 0.0f, 1.0f );
 	draw_model_markers ( view );
+	draw_selection_marks ( view );
+
+	if ( model_box_selecting ) {
+
+		math::rect box ( base::min ( model_box_from.x, mouse.x ), base::min ( model_box_from.y, mouse.y ), math::abs ( mouse.x - model_box_from.x ), math::abs ( mouse.y - model_box_from.y ) );
+
+		c.fill ( box, 0.0f, ink ( tone::SELECT ) );
+		c.fill ( math::rect ( box.x, box.y, box.w, 1.0f ), 0.0f, ink ( tone::ACCENT ) );
+		c.fill ( math::rect ( box.x, box.bottom ( ) - 1.0f, box.w, 1.0f ), 0.0f, ink ( tone::ACCENT ) );
+		c.fill ( math::rect ( box.x, box.y, 1.0f, box.h ), 0.0f, ink ( tone::ACCENT ) );
+		c.fill ( math::rect ( box.right ( ) - 1.0f, box.y, 1.0f, box.h ), 0.0f, ink ( tone::ACCENT ) );
+		redraw ( 2 );
+
+	}
 
 	math::vec2 toggle ( view.x + 10.0f + viewport_toggle_size * 0.5f, view.y + 10.0f + viewport_toggle_size * 0.5f );
 	const bool* states [ 3 ] = { &model_show_bones, &model_show_hitboxes, &model_show_physics };

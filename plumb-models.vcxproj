@@ -133,10 +133,12 @@
     <ClCompile Include="src\plugins\models\tools\mcp\mcp.cpp" />
     <ClCompile Include="src\plugins\models\tools\mesh\mesh.cpp" />
     <ClCompile Include="src\plugins\models\tools\save\save.cpp" />
+    <ClCompile Include="src\plugins\models\tools\selection\selection.cpp" />
     <ClCompile Include="src\plugins\models\views\editor\editor.cpp" />
     <ClCompile Include="src\plugins\models\views\inspector\inspector.cpp" />
     <ClCompile Include="src\plugins\models\views\outliner\outliner.cpp" />
     <ClCompile Include="src\plugins\models\views\overlays\overlays.cpp" />
+    <ClCompile Include="src\plugins\models\views\selection\selection.cpp" />
     <ClCompile Include="src\plugins\models\views\timeline\timeline.cpp" />
     <ClCompile Include="src\plugins\models\views\viewport\viewport.cpp" />
     <ClCompile Include="src\plugins\shared\disk\disk.cpp" />
@@ -255,10 +257,12 @@
     <ClInclude Include="src\plugins\models\tools\mcp\mcp.h" />
     <ClInclude Include="src\plugins\models\tools\mesh\mesh.h" />
     <ClInclude Include="src\plugins\models\tools\save\save.h" />
+    <ClInclude Include="src\plugins\models\tools\selection\selection.h" />
     <ClInclude Include="src\plugins\models\views\editor\editor.h" />
     <ClInclude Include="src\plugins\models\views\inspector\inspector.h" />
     <ClInclude Include="src\plugins\models\views\outliner\outliner.h" />
     <ClInclude Include="src\plugins\models\views\overlays\overlays.h" />
+    <ClInclude Include="src\plugins\models\views\selection\selection.h" />
     <ClInclude Include="src\plugins\models\views\timeline\timeline.h" />
     <ClInclude Include="src\plugins\models\views\viewport\viewport.h" />
     <ClInclude Include="src\plugins\shared\disk\disk.h" />

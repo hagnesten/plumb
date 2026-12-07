@@ -1,0 +1,15 @@
+plugin load vpk
+plugin load models
+assets @archive models/chicken/chicken.vmdl_c
+frames 20
+modelopen models/chicken/chicken.vmdl_c
+frames 10
+modelselect above 9
+frames 6
+shot selected
+modelmovesel 0 0 3 1
+frames 8
+shot moved
+theme light
+frames 6
+shot movedlight

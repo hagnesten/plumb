@@ -190,6 +190,52 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modelselect" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t rule [ 32 ] = { };
+		wchar_t number [ 32 ] = { };
+		double value = 0.0;
+
+		line.next ( rule, 32 );
+		line.next ( number, 32 );
+		base::parse_real ( number, value );
+
+		if ( base::same_text ( rule, L"clear" ) ) {
+
+			model_selection.clear ( );
+			redraw ( 2 );
+
+		} else
+			model_select_rule ( rule, value, base::same_text ( rule, L"grow" ) );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelmovesel" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t parts [ 4 ] [ 32 ] = { };
+		double values [ 4 ] = { 0.0, 0.0, 0.0, 1.0 };
+
+		for ( int32_t k = 0; k < 4; k++ ) {
+
+			line.next ( parts [ k ], 32 );
+
+			if ( parts [ k ] [ 0 ] )
+				base::parse_real ( parts [ k ], values [ k ] );
+
+		}
+
+		float offset [ 3 ] = { static_cast < float > ( values [ 0 ] ), static_cast < float > ( values [ 1 ] ), static_cast < float > ( values [ 2 ] ) };
+
+		model_move_selection ( offset, static_cast < float > ( values [ 3 ] ) );
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"modelfit" ) )
 		return model_fit_hitbox ( outline_pick ) || true;
 

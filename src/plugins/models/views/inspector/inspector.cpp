@@ -1,6 +1,7 @@
 #include "plugins/models/views/inspector/inspector.h"
 #include "plugins/models/views/outliner/outliner.h"
 #include "plugins/models/tools/effects/effects.h"
+#include "plugins/models/views/selection/selection.h"
 #include "base/writer/writer.h"
 
 void models::kv3_value_text ( const assets::kv3_tree& tree, int32_t item, base::writer& out ) {
@@ -81,6 +82,14 @@ void models::editor::draw_model_inspector ( math::rect area ) {
 	float left = area.x + 12.0f;
 	float right = area.right ( ) - 12.0f;
 	uint64_t scroll_id = make_id ( "model_inspector_scroll" );
+
+	if ( !model_selection.empty ( ) && area.h > selection_panel_height * 2.0f ) {
+
+		draw_selection_tools ( math::rect ( area.x, area.y, area.w, selection_panel_height ) );
+		area.y += selection_panel_height;
+		area.h -= selection_panel_height;
+
+	}
 
 	c.fill ( area, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( area.x, area.y, 1.0f, area.h ), 0.0f, ink ( tone::LINE ) );

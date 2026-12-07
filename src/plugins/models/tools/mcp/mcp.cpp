@@ -27,7 +27,9 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_game_clips", "Find Counter-Strike 2 animation clips (.vnmclip) whose skeleton shares bones with the open model, so they can be played on it. Filter narrows by path, like viewmodel/rifle/rifle_ak or chicken.", "filter!:Part of the clip path|limit#:Most results, default 40" },
 	{ "model_game_clip", "Play a game animation clip on the open model, mapping its tracks to the model's bones by name, paused at a frame, and return the animated bone positions. Works for viewmodel weapon clips on weapon models (their secondary weapon track) and for character clips on matching skeletons.", "path!:Clip path like animation/anims/viewmodel/rifle/rifle_ak/draw_ak.vnmclip|frame#:Frame number, default 0|filter:Only bones whose name contains this" },
 	{ "model_transform_mesh", "Move and scale one of the model's meshes. The vertex buffers are rewritten (stored uncompressed) and the edit is one undo step. Offsets are in Source units (Z up); scale is about the mesh's bounds center.", "mesh#!:Mesh number, 0 for the first mesh in the outline|x:Offset along X|y:Offset along Y|z:Offset along Z, up|scale:Uniform scale, default 1" },
-	{ "model_effect", "Play a particle effect in the Model Editor viewport with control point 0 held on an attachment, such as a muzzle flash on muzzle_flash. The effect follows the attachment and loops. An empty path stops it.", "row#!:Attachment row from model_outline|path:Game path like particles/weapons/cs_weapon_fx/weapon_muzzle_flash_assaultrifle.vpcf, or a .vpcf_c file; empty stops" }
+	{ "model_effect", "Play a particle effect in the Model Editor viewport with control point 0 held on an attachment, such as a muzzle flash on muzzle_flash. The effect follows the attachment and loops. An empty path stops it.", "row#!:Attachment row from model_outline|path:Game path like particles/weapons/cs_weapon_fx/weapon_muzzle_flash_assaultrifle.vpcf, or a .vpcf_c file; empty stops" },
+	{ "model_select", "Select vertices: rule mesh (all vertices of mesh number value), above or below (vertices higher or lower than value in Source Z), grow (add vertices sharing a triangle with the selection) or clear. Returns the count.", "rule!:mesh, above, below, grow or clear|value:Mesh number or height|add:true to add to the selection" },
+	{ "model_move_selection", "Move the selected vertices by x y z in Source units and scale them about their center, as one undo step.", "x:Offset along X|y:Offset along Y|z:Offset along Z, up|scale:Uniform scale, default 1" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -749,6 +751,51 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				text.add ( L", centered at " ).fixed ( center [ 0 ], 2 ).add ( L" " ).fixed ( center [ 1 ], 2 ).add ( L" " ).fixed ( center [ 2 ], 2 ).add ( L" within " ).fixed ( reach, 2 ).add ( L", mean radius " ).fixed ( size, 2 );
 
 			text.add ( L"." );
+
+			break;
+
+		}
+
+		case 20: {
+
+			const wchar_t* rule = mcp_args::mcp_text ( args, count, L"rule" );
+			const wchar_t* add = mcp_args::mcp_text ( args, count, L"add" );
+			double value = mcp_args::mcp_number ( args, count, L"value", 0.0 );
+
+			if ( rule && base::same_text ( rule, L"clear" ) ) {
+
+				model_selection.clear ( );
+				redraw ( 2 );
+
+			} else if ( rule && ( base::same_text ( rule, L"mesh" ) || base::same_text ( rule, L"above" ) || base::same_text ( rule, L"below" ) || base::same_text ( rule, L"grow" ) ) )
+				model_select_rule ( rule, value, base::same_text ( rule, L"grow" ) || ( add && base::same_text ( add, L"true" ) ) );
+			else {
+
+				fail ( L"Unknown rule. Use mesh, above, below, grow or clear." );
+
+				break;
+
+			}
+
+			text.number ( model_selection.count ( ) ).add ( L" vertices selected" );
+
+			break;
+
+		}
+
+		case 21: {
+
+			float offset [ 3 ] = { static_cast < float > ( mcp_args::mcp_number ( args, count, L"x", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"y", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"z", 0.0 ) ) };
+
+			if ( !model_move_selection ( offset, static_cast < float > ( mcp_args::mcp_number ( args, count, L"scale", 1.0 ) ) ) ) {
+
+				fail ( L"Nothing was moved: select vertices with model_select first." );
+
+				break;
+
+			}
+
+			text.add ( L"Moved " ).number ( model_selection.count ( ) ).add ( L" vertices." );
 
 			break;
 

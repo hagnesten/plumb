@@ -38,6 +38,8 @@ bool models::editor::open_model_bytes ( const uint8_t* data, uint64_t size, cons
 	model_steps.clear ( );
 	model_save_note = base::text ( );
 	model_stop_effect ( );
+	model_selection.clear ( );
+	model_spans_ready = false;
 	model_open = true;
 	outline_pick = -1;
 	model_pick_animation ( -1 );

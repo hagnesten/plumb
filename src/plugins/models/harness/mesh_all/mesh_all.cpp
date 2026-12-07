@@ -171,6 +171,51 @@ bool harness::model_mesh_all_mode ( plugin::host& owner ) {
 
 		}
 
+		if ( !failure ) {
+
+			assets::editable_doc picked = original;
+			base::list < models::vertex_span > spans;
+			base::list < int32_t > selection;
+			int32_t total = 0;
+
+			if ( !models::build_vertex_spans ( picked, spans, total ) || total != before.vertices.count ( ) || spans.empty ( ) )
+				failure = L"vertex spans differ from the loaded mesh";
+			else {
+
+				for ( int32_t v = spans [ 0 ].first; v < spans [ 0 ].first + spans [ 0 ].count; v += 2 )
+					selection.push ( v );
+
+				base::list < uint8_t > moved_bytes;
+				assets::model_mesh moved;
+				base::text moved_problem;
+
+				if ( !models::move_vertices_doc ( picked, spans, selection, offset, 1.0f, nullptr ) || !assets::save_editable_doc ( picked, moved_bytes ) || !assets::load_vmdl ( moved_bytes.data ( ), static_cast < uint64_t > ( moved_bytes.count ( ) ), moved, moved_problem ) || moved.vertices.count ( ) != before.vertices.count ( ) )
+					failure = L"vertex move failed";
+				else {
+
+					for ( int32_t v = 0; v < before.vertices.count ( ) && !failure; v++ ) {
+
+						bool chosen = v >= spans [ 0 ].first && v < spans [ 0 ].first + spans [ 0 ].count && ( ( v - spans [ 0 ].first ) % 2 ) == 0;
+						const float* a = before.vertices [ static_cast < size_t > ( v ) ].position;
+						const float* b = moved.vertices [ static_cast < size_t > ( v ) ].position;
+
+						for ( int32_t k = 0; k < 3; k++ ) {
+
+							float shift = chosen ? expected [ k ] : 0.0f;
+
+							if ( math::abs ( ( b [ k ] - a [ k ] ) - shift ) > 0.002f * base::max ( 1.0f, math::abs ( a [ k ] ) * 0.001f ) )
+								failure = L"vertex move touched the wrong vertices";
+
+						}
+
+					}
+
+				}
+
+			}
+
+		}
+
 		if ( !failure )
 			passed++;
 		else if ( listed++ < 40 )
@@ -178,7 +223,7 @@ bool harness::model_mesh_all_mode ( plugin::host& owner ) {
 
 	}
 
-	append ( report, base::writer ( ).add ( L"models " ).number ( models ).add ( L" with an editable mesh " ).number ( editable ).add ( L" moved, saved, reloaded identically, moved exactly and undone exactly " ).number ( passed ).add ( L" vertices moved " ).number ( moved_total ).add ( L" without editable meshes " ).number ( no_mesh ).add ( L" (no embedded mesh " ).number ( no_embedded ).add ( L", unreadable " ).number ( read_failed ).add ( L")" ) );
+	append ( report, base::writer ( ).add ( L"models " ).number ( models ).add ( L" with an editable mesh " ).number ( editable ).add ( L" moved, saved, reloaded identically, moved exactly, undone exactly and with every other vertex of one buffer moved alone " ).number ( passed ).add ( L" vertices moved " ).number ( moved_total ).add ( L" without editable meshes " ).number ( no_mesh ).add ( L" (no embedded mesh " ).number ( no_embedded ).add ( L", unreadable " ).number ( read_failed ).add ( L")" ) );
 	write_text ( out_path, report );
 
 	return true;

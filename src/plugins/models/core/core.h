@@ -20,6 +20,15 @@ namespace models {
 
 	constexpr int32_t plugin_command_count = 1;
 
+	struct vertex_span {
+
+		int32_t mesh = -1;
+		int32_t buffer = -1;
+		int32_t first = 0;
+		int32_t count = 0;
+
+	};
+
 	class editor : public plugin::kit, public plugin::tool, public services::model_editing {
 
 	public:
@@ -125,6 +134,34 @@ namespace models {
 		float draw_mesh_tools ( float y, float left, float right );
 
 		plugin::field model_mesh_field;
+
+		base::list < int32_t > model_selection;
+
+		base::list < vertex_span > model_spans;
+
+		int32_t model_span_total = 0;
+
+		bool model_spans_ready = false;
+
+		bool model_box_selecting = false;
+
+		math::vec2 model_box_from;
+
+		plugin::field model_selection_field;
+
+		bool model_refresh_spans ( );
+
+		bool model_move_selection ( const float* offset, float scale );
+
+		int32_t model_grow_selection ( );
+
+		int32_t model_select_box ( math::rect box, math::rect view, bool add );
+
+		int32_t model_select_rule ( const wchar_t* rule, double value, bool add );
+
+		void draw_selection_tools ( math::rect area );
+
+		void draw_selection_marks ( math::rect view );
 
 		bool model_play_effect ( int32_t row, const wchar_t* path );
 
