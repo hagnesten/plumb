@@ -306,6 +306,19 @@ void render::canvas::picture ( math::rect area, math::rect uv, bool sharp, float
 
 }
 
+void render::canvas::brand ( math::rect area ) {
+
+	float a = alpha ( );
+
+	if ( a <= 0.0f )
+		return;
+
+	quad& item = emit ( kind::BRAND, area, 0.0f );
+
+	item.fill [ 3 ] = a;
+
+}
+
 void render::canvas::texture ( math::rect area, float radius, math::rect uv, float alpha_by ) {
 
 	float a = alpha ( ) * alpha_by;

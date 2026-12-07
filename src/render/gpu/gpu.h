@@ -121,6 +121,10 @@ namespace render {
 
 		void picture_forget ( );
 
+		bool brand_upload ( const uint8_t* bgra, int32_t edge );
+
+		bool brand_ready ( ) const;
+
 		wchar_t font_names [ 3 ] [ 64 ] = { };
 		float font_sizes [ 3 ] = { };
 		wchar_t family_used [ 3 ] [ 64 ] = { };
@@ -216,6 +220,8 @@ namespace render {
 		int32_t scene_index_count = 0;
 		ID3D11Texture2D* picture = nullptr;
 		ID3D11ShaderResourceView* picture_view = nullptr;
+		ID3D11Texture2D* brand = nullptr;
+		ID3D11ShaderResourceView* brand_view = nullptr;
 		ID3D11SamplerState* point_sampler = nullptr;
 		text_entry* entries = nullptr;
 		text_entry blank_entry;

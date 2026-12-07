@@ -553,6 +553,18 @@ void render::gpu::picture_forget ( ) {
 
 }
 
+bool render::gpu::brand_upload ( const uint8_t* bgra, int32_t edge ) {
+
+	return bgra && edge > 0 && false;
+
+}
+
+bool render::gpu::brand_ready ( ) const {
+
+	return false;
+
+}
+
 bool render::gpu::prepare ( int32_t target_width, int32_t target_height ) {
 
 	raster_store& store = software_store_of ( raster_state );

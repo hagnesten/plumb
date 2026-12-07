@@ -1,28 +1,27 @@
 #include "ui/listing/widgets/widgets.h"
 #include "ui/core/app/app.h"
 #include "ui/style/icons/icons.h"
+#include "procinfo/modules/modules.h"
+#include "platform/process/process.h"
+#include "loader/images/images.h"
 
 void ui::app::draw_brand ( math::vec2 center, float height ) {
 
-	render::canvas& c = canvas;
-	float k = height / 108.0f;
-	float shaft = base::max ( 11.0f * k, 1.5f );
+	if ( !gpu )
+		return;
 
-	auto at = [ & ] ( float x, float y ) {
+	if ( !gpu->brand_ready ( ) && !brand_missing ) {
 
-		return math::vec2 ( center.x + ( x - 64.0f ) * k, center.y + ( y - 60.0f ) * k );
+		wchar_t path [ 1024 ] = { };
+		loader::picture image;
 
-	};
+		brand_missing = !( platform::executable_path ( path, 1024 ) > 0 && procinfo::file_icon ( path, brand_edge, image ) && gpu->brand_upload ( image.bgra.data ( ), brand_edge ) );
 
-	math::vec2 grip = at ( 64.0f, 12.0f );
-	math::vec2 cup = at ( 30.0f, 62.0f );
-	math::vec2 rim = at ( 20.0f, 98.0f );
+	}
 
-	c.fill ( math::rect ( grip.x - shaft * 0.5f, grip.y - shaft * 0.5f, shaft, 68.0f * k + shaft ), shaft * 0.5f, ink ( tone::INK_SOFT ) );
-	c.push_clip ( math::rect ( cup.x - 1.0f, cup.y - 1.0f, 68.0f * k + 2.0f, 38.0f * k + 1.0f ) );
-	c.fill ( math::rect ( cup.x, cup.y, 68.0f * k, 76.0f * k ), 34.0f * k, render::rgb ( 0xE0A43A ) );
-	c.pop_clip ( );
-	c.fill ( math::rect ( rim.x, rim.y, 88.0f * k, 16.0f * k ), 8.0f * k, render::rgb ( 0xB8822A ) );
+	float side = height * brand_scale;
+
+	canvas.brand ( math::rect ( center.x - side * 0.5f, center.y - side * 0.5f, side, side ) );
 
 }
 

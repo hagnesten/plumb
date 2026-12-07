@@ -28,6 +28,7 @@ namespace render {
 		RING,
 		SCENE,
 		PICTURE,
+		BRAND,
 
 	};
 	struct quad {

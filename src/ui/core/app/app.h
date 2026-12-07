@@ -1564,6 +1564,7 @@ namespace ui {
 		base::list < base::text > proc_icon_paths;
 		base::list < int32_t > proc_icon_slots;
 		bool proc_thumbs = false;
+		bool brand_missing = false;
 		status_line proc_status;
 		int32_t bin_tab = 0;
 		int32_t bin_loaded_tab = -1;

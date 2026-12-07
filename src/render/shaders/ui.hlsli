@@ -13,6 +13,7 @@ Texture2DArray cover_texture : register ( t2 );
 Texture2DArray thumb_texture : register ( t3 );
 Texture2D scene_texture : register ( t4 );
 Texture2D picture_texture : register ( t5 );
+Texture2D brand_texture : register ( t6 );
 SamplerState linear_clamp : register ( s0 );
 SamplerState point_clamp : register ( s1 );
 
@@ -52,6 +53,7 @@ static const uint KIND_POLYGON = 6;
 static const uint KIND_RING = 7;
 static const uint KIND_SCENE = 8;
 static const uint KIND_PICTURE = 9;
+static const uint KIND_BRAND = 10;
 
 vs_out vs_main ( instance input, uint vertex : SV_VertexID ) {
 
@@ -333,6 +335,13 @@ float4 ps_main ( vs_out input ) : SV_Target {
 		float3 color = lerp ( float3 ( checker, checker, checker ), texel.rgb, texel.a );
 
 		result = float4 ( color, 1.0 ) * inside * input.fill.a;
+
+	} else if ( kind == KIND_BRAND ) {
+
+		float2 uv = saturate ( ( p - input.rect.xy ) / max ( input.rect.zw, 1.0 ) );
+		float4 texel = brand_texture.Sample ( linear_clamp, uv );
+
+		result = texel * input.fill.a;
 
 	} else if ( kind == KIND_GLASS ) {
 
