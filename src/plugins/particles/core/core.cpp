@@ -13,6 +13,7 @@
 #include "plugins/particles/views/viewport/viewport.h"
 #include "plugins/particles/tools/templates/templates.h"
 #include "plugins/particles/tools/mcp/mcp.h"
+#include "plugins/particles/tools/import/import.h"
 #include "base/expression/expression.h"
 #include "base/deflate/deflate.h"
 #include "base/inflate/inflate.h"
@@ -1102,6 +1103,37 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 	editor_go ( delay_state );
 
 	float restored_delay = delayed >= 0 ? editor_scene.instances [ static_cast < size_t > ( delayed ) ].delay : 0.0f;
+
+	base::list < const wchar_t* > index_paths;
+	base::list < base::text > index_words;
+	base::list < uint8_t > index_ready;
+	base::list < uint8_t > index_bytes;
+
+	index_paths.push ( L"particles/a.vpcf_c" );
+	index_paths.push ( L"particles/b.vpcf_c" );
+	index_words.emplace ( ).set ( L"C_OP_Decay materials/x.vtex \x00E9t\x00E9\ttab" );
+	index_words.emplace ( ).set ( L"" );
+	index_ready.push ( import_loads );
+	index_ready.push ( import_missing );
+
+	uint64_t index_key = import_index_key ( index_paths );
+
+	import_index_write ( index_key, index_words, index_ready, index_bytes );
+
+	base::list < base::text > index_back;
+	base::list < uint8_t > index_flags;
+
+	index_back.resize ( 2 );
+	index_flags.fill ( 2, 0 );
+
+	bool index_read = import_index_read ( reinterpret_cast < const char* > ( index_bytes.data ( ) ), static_cast < int64_t > ( index_bytes.count ( ) ), index_key, index_back, index_flags );
+	bool index_same = index_read && base::same_text ( index_back [ 0 ].get ( ), L"C_OP_Decay materials/x.vtex \x00E9t\x00E9 tab" ) && index_flags [ 0 ] == import_loads && index_flags [ 1 ] == import_missing;
+
+	index_paths.push ( L"particles/c.vpcf_c" );
+
+	bool index_stale = !import_index_read ( reinterpret_cast < const char* > ( index_bytes.data ( ) ), static_cast < int64_t > ( index_bytes.count ( ) ), import_index_key ( index_paths ), index_back, index_flags );
+
+	verify ( index_same && index_stale, L"the game particle contents index is cached on disk and ignored once the archive changes" );
 
 	verify ( delay_set && written > 0.499 && written < 0.501 && moved > 0.499f && moved < 0.501f && waits && restored_delay > 0.079f && restored_delay < 0.081f, L"dragging a child's start on the timeline writes m_flDelay, moves its lane, and undoes" );
 

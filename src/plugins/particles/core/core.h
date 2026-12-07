@@ -312,6 +312,12 @@ namespace particles {
 		base::list < uint8_t > editor_import_ready;
 		int32_t editor_import_indexed = 0;
 		int32_t editor_import_archive = -1;
+		uint64_t editor_import_key = 0;
+		bool editor_import_cached = false;
+
+		bool editor_index_file ( base::writer& out ) const;
+
+		void editor_import_info ( int32_t entry, base::writer& out ) const;
 		base::list < int32_t > editor_import_rows;
 		int32_t editor_import_pick = -1;
 		plugin::scroller editor_import_scroll;

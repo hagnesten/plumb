@@ -116,7 +116,7 @@ void particles::editor::draw_editor_import ( math::rect area ) {
 
 	y += chip_h + 8.0f;
 
-	float actions_h = row_h + 6.0f + 26.0f * 2.0f + 6.0f + 10.0f;
+	float actions_h = row_h * 2.0f + 6.0f + 26.0f * 2.0f + 6.0f + 10.0f;
 	math::rect grid ( area.x, y, area.w, area.bottom ( ) - actions_h - y );
 
 	if ( archive_count ( ) == 0 ) {
@@ -229,6 +229,12 @@ void particles::editor::draw_editor_import ( math::rect area ) {
 		title.add ( L"Pick a system to open, link or fork it" );
 
 	c.text ( title.text ( ), render::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), ready ? ink ( tone::INK ) : ink ( tone::INK_FAINT ), render::align::LEFT, right - left );
+	y += row_h;
+
+	base::writer info;
+
+	editor_import_info ( ready ? editor_import_pick : -1, info );
+	c.text ( info.text ( ), render::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_FAINT ), render::align::LEFT, right - left );
 	y += row_h + 6.0f;
 
 	float half = ( right - left - 6.0f ) * 0.5f;

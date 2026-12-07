@@ -2,6 +2,11 @@
 #include "plugins/particles/tools/edits/edits.h"
 #include "plugins/particles/tools/document/document.h"
 #include "plugins/particles/views/tree/tree.h"
+#include "plugins/particles/tools/save/save.h"
+#include "plugins/particles/tools/autosave/autosave.h"
+#include "platform/files/files.h"
+#include "base/files/files.h"
+#include "base/utf8/utf8.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "base/utility/utility.h"
@@ -18,6 +23,128 @@ void particles::game_path_of ( const wchar_t* entry_path, base::writer& out ) {
 
 	for ( int32_t i = 0; i < length; i++ )
 		out.add ( entry_path [ i ] );
+
+}
+
+uint64_t particles::import_index_key ( const base::list < const wchar_t* >& paths ) {
+
+	uint64_t key = 1469598103934665603ull;
+
+	for ( const wchar_t* path : paths ) {
+
+		for ( const wchar_t* at = path ? path : L""; *at; at++ ) {
+
+			wchar_t code = *at >= L'A' && *at <= L'Z' ? static_cast < wchar_t > ( *at + 32 ) : *at;
+
+			key = ( key ^ static_cast < uint64_t > ( code ) ) * 1099511628211ull;
+
+		}
+
+		key = ( key ^ 0x0Aull ) * 1099511628211ull;
+
+	}
+
+	return key ^ static_cast < uint64_t > ( paths.count ( ) );
+
+}
+
+void particles::import_index_write ( uint64_t key, const base::list < base::text >& words, const base::list < uint8_t >& ready, base::list < uint8_t >& out ) {
+
+	base::writer body;
+
+	body.add ( L"plumb-particle-index 1 " ).hex ( key, 16 ).add ( L' ' ).number ( words.count ( ) ).add ( L'\n' );
+
+	for ( int32_t k = 0; k < words.count ( ); k++ ) {
+
+		body.number ( k < ready.count ( ) ? ready [ static_cast < size_t > ( k ) ] : 0 ).add ( L'\t' );
+
+		for ( const wchar_t* at = words [ static_cast < size_t > ( k ) ].get ( ) ? words [ static_cast < size_t > ( k ) ].get ( ) : L""; *at; at++ )
+			body.add ( *at == L'\n' || *at == L'\r' || *at == L'\t' ? L' ' : *at );
+
+		body.add ( L'\n' );
+
+	}
+
+	int32_t length = base::text_length ( body.text ( ) );
+
+	out.clear ( );
+	out.resize ( static_cast < size_t > ( length ) * 3 + 4 );
+	out.resize ( static_cast < size_t > ( base::max ( base::utf8_from_wide ( body.text ( ), length, reinterpret_cast < char* > ( out.data ( ) ), static_cast < int32_t > ( out.count ( ) ) ), 0 ) ) );
+
+}
+
+bool particles::import_index_read ( const char* text, int64_t length, uint64_t key, base::list < base::text >& words, base::list < uint8_t >& ready ) {
+
+	const char* header = "plumb-particle-index 1 ";
+	int64_t at = 0;
+
+	for ( ; header [ at ]; at++ )
+		if ( at >= length || text [ at ] != header [ at ] )
+			return false;
+
+	uint64_t stored = 0;
+
+	for ( int32_t d = 0; d < 16; d++, at++ ) {
+
+		char digit = at < length ? text [ at ] : 0;
+		uint64_t value = digit >= '0' && digit <= '9' ? static_cast < uint64_t > ( digit - '0' ) : digit >= 'A' && digit <= 'F' ? static_cast < uint64_t > ( digit - 'A' + 10 ) : digit >= 'a' && digit <= 'f' ? static_cast < uint64_t > ( digit - 'a' + 10 ) : 16;
+
+		if ( value > 15 )
+			return false;
+
+		stored = stored << 4 | value;
+
+	}
+
+	if ( stored != key || at >= length || text [ at ] != ' ' )
+		return false;
+
+	int32_t count = 0;
+
+	for ( at++; at < length && text [ at ] >= '0' && text [ at ] <= '9'; at++ )
+		count = count * 10 + ( text [ at ] - '0' );
+
+	if ( at >= length || text [ at ] != '\n' || count != words.count ( ) || count != ready.count ( ) )
+		return false;
+
+	at++;
+
+	base::list < base::text > read_words;
+	base::list < uint8_t > read_ready;
+	base::list < wchar_t > wide;
+
+	for ( int32_t k = 0; k < count; k++ ) {
+
+		if ( at + 1 >= length || text [ at ] < '0' || text [ at ] > '2' || text [ at + 1 ] != '\t' )
+			return false;
+
+		read_ready.push ( static_cast < uint8_t > ( text [ at ] - '0' ) );
+		at += 2;
+
+		int64_t start = at;
+
+		while ( at < length && text [ at ] != '\n' )
+			at++;
+
+		if ( at >= length )
+			return false;
+
+		int32_t span = static_cast < int32_t > ( at - start );
+
+		wide.resize ( static_cast < size_t > ( span ) + 1 );
+
+		int32_t made = span ? base::wide_from_utf8 ( text + start, span, wide.data ( ), span + 1 ) : 0;
+
+		wide [ static_cast < size_t > ( base::clamp ( made, 0, span ) ) ] = 0;
+		read_words.emplace ( ).set ( wide.data ( ) );
+		at++;
+
+	}
+
+	words = read_words;
+	ready = read_ready;
+
+	return true;
 
 }
 
@@ -54,7 +181,28 @@ void particles::editor::editor_import_scan ( ) {
 		editor_import_words.resize ( static_cast < size_t > ( editor_import_entries.count ( ) ) );
 		editor_import_ready.fill ( static_cast < size_t > ( editor_import_entries.count ( ) ), 0 );
 
+		base::list < const wchar_t* > paths;
+
+		for ( int32_t entry : editor_import_entries )
+			paths.push ( archive_path ( entry ) );
+
+		editor_import_key = import_index_key ( paths );
+		editor_import_cached = false;
+
+		base::writer file;
+		base::list < char > text;
+
+		if ( !editor_import_entries.empty ( ) && editor_index_file ( file ) && files::read_limited ( file.text ( ), text, import_index_room ) && import_index_read ( text.data ( ), static_cast < int64_t > ( text.count ( ) ), editor_import_key, editor_import_words, editor_import_ready ) ) {
+
+			editor_import_indexed = editor_import_entries.count ( );
+			editor_import_cached = true;
+			editor_import_revision = 0xFFFFFFFFu;
+
+		}
+
 	}
+
+	bool finishing = editor_import_indexed < editor_import_entries.count ( );
 
 	int32_t done = 0;
 
@@ -78,6 +226,84 @@ void particles::editor::editor_import_scan ( ) {
 
 	if ( done )
 		editor_import_revision = 0xFFFFFFFFu;
+
+	base::writer file;
+
+	if ( finishing && editor_import_indexed == editor_import_entries.count ( ) && editor_index_file ( file ) ) {
+
+		base::list < uint8_t > bytes;
+
+		import_index_write ( editor_import_key, editor_import_words, editor_import_ready, bytes );
+		write_bytes ( file.text ( ), bytes );
+
+	}
+
+}
+
+void particles::editor::editor_import_info ( int32_t entry, base::writer& out ) const {
+
+	if ( entry < 0 ) {
+
+		out.number ( editor_import_entries.count ( ) ).add ( L" systems" );
+
+		if ( editor_import_indexed < editor_import_entries.count ( ) )
+			out.add ( L", indexing contents" );
+		else if ( editor_import_cached )
+			out.add ( L", contents index loaded from cache" );
+		else
+			out.add ( L", contents indexed" );
+
+		return;
+
+	}
+
+	const import_thumb* found = nullptr;
+
+	for ( const import_thumb& thumb : editor_thumbs )
+		found = thumb.entry == entry ? &thumb : found;
+
+	if ( !found ) {
+
+		out.add ( L"Loading\x2026" );
+
+		return;
+
+	}
+
+	if ( !found->ok || found->scene.entries.empty ( ) ) {
+
+		out.add ( L"Not on disk in the open archive" );
+
+		return;
+
+	}
+
+	const assets::particle_system& system = found->scene.entries [ 0 ].system;
+	int32_t modules = system.pre_emission.count ( ) + system.emitters.count ( ) + system.initializers.count ( ) + system.operators.count ( ) + system.renderers.count ( );
+	int32_t live = 0;
+
+	for ( const assets::particle_instance& instance : found->scene.instances )
+		live += instance.particles.count ( );
+
+	out.number ( modules ).add ( modules == 1 ? L" module" : L" modules" );
+	out.add ( L"  \x00B7  " ).number ( system.children.count ( ) ).add ( system.children.count ( ) == 1 ? L" child" : L" children" );
+	out.add ( L"  \x00B7  " ).number ( live ).add ( L" live" );
+
+}
+
+bool particles::editor::editor_index_file ( base::writer& out ) const {
+
+	wchar_t folder [ autosave_path_room ] = { };
+
+	if ( editor_headless ( ) || !platform::settings_folder ( folder, autosave_path_room ) )
+		return false;
+
+	base::writer path;
+
+	path.add ( folder ).add ( L"\\particle-index.txt" );
+	native_path ( path.text ( ), out );
+
+	return true;
 
 }
 
