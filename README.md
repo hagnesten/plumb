@@ -463,6 +463,7 @@ A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser
 - `--model-edit-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` edits a surface property, a physics shape and a bone sphere in every model, saves it to disk and reloads it: 14,001 of 14,001 pass.
 - Vertices can be box-selected in the viewport (Ctrl-drag), grown along triangles, and moved or scaled as one undo step. Faces whose corners are all selected can be deleted; index buffers are rewritten uncompressed.
 - Picking a bone shows the vertices it moves, weighted. Selected vertices can be bound fully to a bone, which rewrites their blend data and extends the mesh's bone remapping table when needed. `--model-skin-all` binds vertices in all 377 skinned models and checks every vertex after reload: 377 of 377 pass.
+- CS2 animation graphs (`.vnmgraph_c`) open in a graph pane with their control parameters and the active node chain. Changing a parameter re-evaluates the state machines and selectors and plays the clip they reach on the model. `--graph-all` checks all 232 graphs: every one reaches a clip, and driving their ID parameters reaches 832 distinct clips.
 - Two-bone IK and look-at pose the skeleton on the skinned mesh: a chicken's foot can be lifted toward a point, or its head turned to look at one.
 - Meshes can be moved and scaled. The vertex buffers are decoded from both CS2 layouts (per-buffer `MVTX` blocks and packed `MBUF`/VBIB blocks, meshopt- or zstd-compressed) and written back uncompressed, as one undo step. `--model-mesh-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` moves the first mesh of every model, saves to disk, reloads, checks that exactly that mesh's vertices moved by the requested amount, then undoes. 13,992 of 13,992 models with a mesh pass (22.4 million vertices); the other 9 have no mesh.
 
@@ -481,6 +482,8 @@ Picking an attachment shows a field for a particle system. Any CS2 effect (or a 
 ![Model Editor showing the chicken's head_ENV skin weights](docs/media/model-weights.png)
 
 ![Model Editor posing the chicken with two-bone IK on a leg and look-at on the head](docs/media/model-ik.png)
+
+![Model Editor driving the chicken's animation graph into its Squat state](docs/media/model-graph.png)
 
 ![Model Editor playing CS2 sparks on the AK-47's muzzle_flash attachment](docs/media/model-effects.png)
 

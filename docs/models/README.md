@@ -42,6 +42,12 @@ Picking a bone shows the vertices it moves as dots, more opaque where the weight
 
 The shield button, or picking a physics part, draws the model's collision shapes on their bones: convex hulls from their vertex and half-edge data, spheres and capsules. The picked part is highlighted. A hull whose half-edges do not pair up (each edge's twin must point back to it) is skipped rather than drawn wrong.
 
+## Animation graphs
+
+`modelgraph <path>` (or `model_graph`) opens a CS2 animation graph (`.vnmgraph_c`) for the model and shows a graph pane under the viewport. The left side lists the graph's control parameters with editable values (IDs as text, bools, floats). The right side shows the active node chain from the root to the clip it reaches, with the clip highlighted. Changing a parameter (in the pane, with `modelgraphset <parameter> <value>`, or with `model_graph_set`) evaluates the graph again and plays the newly reached clip on the model. For example, `action action_squat` moves the chicken's graph from its Idle state to Squat and plays `chick_squat_start`.
+
+The evaluator handles layer blends (their base layer), state machines (the first state whose entry condition holds, otherwise the first state that reaches a clip), states, parameterized and ID-based selectors, 1D blends (the source nearest the parameter in its blend range), and ID-comparison, bool, Not, And and Or conditions. Transitions, layered additive blending and referenced graphs are not evaluated yet.
+
 ## Particle effects on attachments
 
 Picking an attachment shows a field for a particle system: a game path such as `particles/unified_weapon_fx/uweapon_muzzleflash_pist_fire.vpcf`, or a `.vpcf_c` saved by the Particle Editor. The effect loops in the viewport with control point 0 held on the attachment, and it follows the attachment while an animation plays. The effect loader is shared with the VPK Browser, so child systems load the same way.
@@ -85,6 +91,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--model-edit-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` | Every model gets a surface property, physics shape and bone sphere edit, is saved to disk and reloads identically: 14,001 of 14,001. |
 | `--model-mesh-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` | The first mesh of every model is moved, saved, reloaded identically, checked vertex by vertex and undone exactly. Then every other vertex of one buffer is moved alone, and every vertex is checked to have moved only if it was selected. Then all faces of one buffer are deleted, the drawn triangle count is checked, and the delete is undone. 13,992 of 13,992 models with a mesh pass (22.4 million vertices moved, 22.6 million faces deleted). |
 | `--model-skin-all <pak01_dir.vpk> --model-out <report>` | In every skinned model, 16 vertices are bound to the last bone. After a reload exactly those vertices weigh fully on it, every other vertex keeps its bones and weights, positions are unchanged, and the bind undoes exactly: 377 of 377. |
+| `--graph-all <pak01_dir.vpk> --model-out <report>` | All 232 graphs (42,936 nodes) load with every node link and data slot in range. All 232 reach a clip with default parameters; in 192 that clip is in the archive (the rest are templates whose clips come from variations). Driving each graph's ID parameters through every ID it compares reaches 832 distinct clips. |
 | `--anim-roundtrip <pak01_dir.vpk> --model-out <report>` | All 2,841 `.vnmclip_c` decode; all 391,198 frames sample with 0 invalid rotations out of 10.4 million and no reads outside the data; track counts match all 70 skeletons; all clips, skeletons and 232 graphs save and reload identically. |
 | `--weapons-test <pak01_dir.vpk> --weapons-out <report>` | 71 weapon models and 1,456 skins load. |
 | `--self-test <report>` | Undo exactness, typed and summed input, minus signs that type back, bone matrix inversion, capsule fitting, clip rotation decoding, and clip track reads. |
