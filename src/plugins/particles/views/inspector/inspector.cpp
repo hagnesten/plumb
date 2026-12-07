@@ -354,6 +354,43 @@ bool particles::editor::draw_editor_field ( assets::kv3_tree& tree, int32_t item
 
 		}
 
+		bool chained = false;
+
+		if ( !colored && !linked && count >= 2 ) {
+
+			chained = editor_vector_linked ( node.id );
+
+			uint64_t link_id = make_id ( "editor_vector_link", static_cast < int32_t > ( node.id ) );
+			math::vec2 link_at ( cells.x + 8.0f, cells.center ( ).y );
+
+			if ( chained )
+				c.fill ( math::rect ( cells.x, cells.y, 16.0f, cells.h ), metric::radius, ink ( tone::SELECT ) );
+
+			if ( icon_button ( link_id, link_at, 16.0f, icons::LINK, 9.0f, chained ? L"Unlink: edit each part on its own" : L"Link: scale all parts together" ) ) {
+
+				if ( chained ) {
+
+					for ( int32_t k = 0; k < editor_vector_links.count ( ); k++ )
+						if ( editor_vector_links [ static_cast < size_t > ( k ) ] == node.id ) {
+
+							editor_vector_links.remove_at ( static_cast < size_t > ( k ) );
+
+							break;
+
+						}
+
+				} else
+					editor_vector_links.push ( node.id );
+
+				chained = !chained;
+
+			}
+
+			cells.x += 20.0f;
+			cells.w -= 20.0f;
+
+		}
+
 		float w = ( cells.w - gap * static_cast < float > ( count - 1 ) ) / static_cast < float > ( count );
 
 		for ( int32_t k = 0; k < count; k++ ) {
@@ -377,8 +414,12 @@ bool particles::editor::draw_editor_field ( assets::kv3_tree& tree, int32_t item
 				if ( colored )
 					edited = base::clamp ( edited, 0.0, 255.0 );
 
-				assets::tree_set_number ( tree, child, part.kind == assets::kv3_kind::INTEGER ? static_cast < double > ( static_cast < int64_t > ( edited ) ) : edited );
-				commit ( L"Change", editor_merge_base ^ part.id );
+				if ( chained )
+					editor_scale_vector ( tree, item, k, value, edited );
+				else
+					assets::tree_set_number ( tree, child, part.kind == assets::kv3_kind::INTEGER ? static_cast < double > ( static_cast < int64_t > ( edited ) ) : edited );
+
+				commit ( L"Change", editor_merge_base ^ ( chained ? node.id : part.id ) );
 
 				return false;
 

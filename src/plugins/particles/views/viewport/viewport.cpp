@@ -1,5 +1,6 @@
 #include "plugins/particles/views/viewport/viewport.h"
 #include "plugins/particles/views/tree/tree.h"
+#include "plugins/particles/tools/document/document.h"
 #include "ui/style/icons/icons.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
@@ -172,6 +173,105 @@ bool particles::editor::editor_project ( const float* point, math::rect view, ma
 		return false;
 
 	out = math::vec2 ( view.x + ( x / w * 0.5f + 0.5f ) * view.w, view.y + ( 0.5f - y / w * 0.5f ) * view.h );
+
+	return true;
+
+}
+
+int32_t particles::editor::editor_gizmo_vector ( int32_t& cp ) const {
+
+	cp = 0;
+
+	if ( !editor_item || editor_system < 0 || editor_system >= editor_effect.systems.count ( ) || editor_effect.systems [ static_cast < size_t > ( editor_system ) ].linked )
+		return -1;
+
+	const assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
+	int32_t item = assets::tree_find_id ( tree, editor_item );
+
+	if ( item < 0 || tree.items [ static_cast < size_t > ( item ) ].kind != assets::kv3_kind::OBJECT )
+		return -1;
+
+	int32_t transform = assets::tree_child ( tree, item, L"m_TransformInput" );
+
+	cp = transform >= 0 ? static_cast < int32_t > ( assets::tree_number ( tree, transform, L"m_nControlPoint", 0.0 ) ) : static_cast < int32_t > ( assets::tree_number ( tree, item, L"m_nControlPointNumber", 0.0 ) );
+	cp = base::clamp ( cp, 0, assets::particle_control_limit - 1 );
+
+	for ( int32_t child : tree.items [ static_cast < size_t > ( item ) ].children ) {
+
+		const assets::kv3_item& node = tree.items [ static_cast < size_t > ( child ) ];
+
+		if ( !node.alive || !node.keyed || node.kind != assets::kv3_kind::ARRAY || node.children.count ( ) != 3 )
+			continue;
+
+		if ( !base::contains_folded ( node.key.get ( ), L"offset" ) && !base::contains_folded ( node.key.get ( ), L"position" ) && !base::contains_folded ( node.key.get ( ), L"origin" ) )
+			continue;
+
+		bool numbers = true;
+
+		for ( int32_t part : node.children )
+			numbers = numbers && ( tree.items [ static_cast < size_t > ( part ) ].kind == assets::kv3_kind::REAL || tree.items [ static_cast < size_t > ( part ) ].kind == assets::kv3_kind::INTEGER );
+
+		if ( numbers )
+			return child;
+
+	}
+
+	return -1;
+
+}
+
+bool particles::editor::editor_gizmo_point ( math::rect view, math::vec2& screen, math::vec2& anchor ) const {
+
+	int32_t cp = 0;
+	int32_t vector = editor_gizmo_vector ( cp );
+
+	if ( vector < 0 )
+		return false;
+
+	const assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
+	float source [ 3 ] = { };
+	float point [ 3 ] = { };
+	float base_point [ 3 ] = { };
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		const assets::kv3_item& part = tree.items [ static_cast < size_t > ( tree.items [ static_cast < size_t > ( vector ) ].children [ static_cast < size_t > ( i ) ] ) ];
+
+		source [ i ] = editor_scene.control [ cp ] [ i ] + static_cast < float > ( part.kind == assets::kv3_kind::REAL ? part.real : static_cast < double > ( part.integer ) );
+
+	}
+
+	source_to_render ( source, point );
+	source_to_render ( editor_scene.control [ cp ], base_point );
+
+	return editor_project ( point, view, screen ) && editor_project ( base_point, view, anchor );
+
+}
+
+bool particles::editor::editor_gizmo_move ( const float* moved ) {
+
+	int32_t cp = 0;
+	int32_t vector = editor_gizmo_vector ( cp );
+
+	if ( vector < 0 )
+		return false;
+
+	assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
+	uint32_t id = tree.items [ static_cast < size_t > ( vector ) ].id;
+	base::writer label;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		int32_t part = tree.items [ static_cast < size_t > ( vector ) ].children [ static_cast < size_t > ( i ) ];
+		double value = tree.items [ static_cast < size_t > ( part ) ].kind == assets::kv3_kind::REAL ? tree.items [ static_cast < size_t > ( part ) ].real : static_cast < double > ( tree.items [ static_cast < size_t > ( part ) ].integer );
+
+		tree.items [ static_cast < size_t > ( part ) ].kind = assets::kv3_kind::REAL;
+		assets::tree_set_number ( tree, part, value + static_cast < double > ( moved [ i ] ) );
+
+	}
+
+	assets::schema_label ( tree.items [ static_cast < size_t > ( vector ) ].key.get ( ), label );
+	editor_changed ( base::writer ( ).add ( L"Move " ).add ( label.text ( ) ).text ( ), editor_merge_base ^ id );
 
 	return true;
 
@@ -603,6 +703,37 @@ void particles::editor::draw_editor_viewport ( math::rect view ) {
 
 	if ( pulse > 0.0f )
 		redraw ( 2 );
+
+	math::vec2 gizmo;
+	math::vec2 gizmo_anchor;
+
+	if ( editor_gizmo_point ( view, gizmo, gizmo_anchor ) ) {
+
+		int32_t gizmo_cp = 0;
+		int32_t vector = editor_gizmo_vector ( gizmo_cp );
+		bool hot = editor_gizmo_drag || ( math::abs ( mouse.x - gizmo.x ) < editor_control_hit && math::abs ( mouse.y - gizmo.y ) < editor_control_hit && over ( view ) );
+		base::writer name;
+
+		assets::schema_label ( editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree.items [ static_cast < size_t > ( vector ) ].key.get ( ), name );
+		c.push_clip ( view );
+		float span = math::abs ( gizmo.x - gizmo_anchor.x ) + math::abs ( gizmo.y - gizmo_anchor.y );
+		int32_t dots = base::clamp ( static_cast < int32_t > ( span / 6.0f ), 0, 200 );
+
+		for ( int32_t d = 1; d < dots; d++ ) {
+
+			float t = static_cast < float > ( d ) / static_cast < float > ( dots );
+
+			c.circle ( math::vec2 ( gizmo_anchor.x + ( gizmo.x - gizmo_anchor.x ) * t, gizmo_anchor.y + ( gizmo.y - gizmo_anchor.y ) * t ), 1.0f, ink ( tone::ACCENT ).fade ( 0.7f ) );
+
+		}
+		c.fill ( math::rect ( gizmo.x - ( hot ? 5.0f : 4.0f ), gizmo.y - ( hot ? 5.0f : 4.0f ), hot ? 10.0f : 8.0f, hot ? 10.0f : 8.0f ), 1.5f, ink ( tone::ACCENT ) );
+		c.text ( name.text ( ), render::font::SMALL, math::vec2 ( gizmo.x + 9.0f, gizmo.y + 9.0f ), ink ( tone::ACCENT ) );
+		c.pop_clip ( );
+
+		if ( hot && !editor_gizmo_drag && active_id ( ) == 0 )
+			tip ( make_id ( "editor_gizmo" ), base::writer ( ).add ( L"Drag to move " ).add ( name.text ( ) ).text ( ), math::rect ( gizmo.x - 6.0f, gizmo.y - 6.0f, 12.0f, 12.0f ) );
+
+	}
 
 	for ( int32_t cp = 0; cp < assets::particle_control_limit; cp++ ) {
 

@@ -1,0 +1,16 @@
+plugin load vpk
+plugin load particles
+editor new
+frames 4
+edittemplate 0
+frames 10
+editadd C_INIT_PositionOffset
+frames 4
+editvector m_OffsetMin 6 -3 4
+editvector m_OffsetMax 9 3 7
+editlink m_OffsetMax
+frames 30
+shot gizmo
+theme light
+frames 4
+shot gizmolight

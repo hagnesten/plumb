@@ -31,6 +31,45 @@ int32_t particles::section_of_class ( const assets::particle_schema& schema, con
 
 }
 
+void particles::editor_scale_vector ( assets::kv3_tree& tree, int32_t vector, int32_t part, double before, double after ) {
+
+	if ( vector < 0 || vector >= static_cast < int32_t > ( tree.items.count ( ) ) )
+		return;
+
+	base::list < int32_t > parts = tree.items [ static_cast < size_t > ( vector ) ].children;
+	double ratio = before > 1e-9 || before < -1e-9 ? after / before : 0.0;
+	bool scaled = before > 1e-9 || before < -1e-9;
+
+	for ( int32_t k = 0; k < parts.count ( ); k++ ) {
+
+		assets::kv3_item& node = tree.items [ static_cast < size_t > ( parts [ static_cast < size_t > ( k ) ] ) ];
+
+		if ( node.kind != assets::kv3_kind::REAL && node.kind != assets::kv3_kind::INTEGER )
+			continue;
+
+		bool whole = node.kind == assets::kv3_kind::INTEGER;
+		double value = whole ? static_cast < double > ( node.integer ) : node.real;
+		double made = k == part ? after : scaled ? value * ratio : value + ( after - before );
+
+		if ( whole )
+			made = static_cast < double > ( static_cast < int64_t > ( made >= 0.0 ? made + 0.5 : made - 0.5 ) );
+
+		assets::tree_set_number ( tree, parts [ static_cast < size_t > ( k ) ], made );
+
+	}
+
+}
+
+bool particles::editor::editor_vector_linked ( uint32_t id ) const {
+
+	for ( uint32_t linked : editor_vector_links )
+		if ( linked == id )
+			return true;
+
+	return false;
+
+}
+
 int32_t particles::section_of_list ( const assets::kv3_tree& tree, int32_t list ) {
 
 	if ( list < 0 || list >= tree.items.count ( ) || tree.items [ static_cast < size_t > ( list ) ].parent != tree.root )

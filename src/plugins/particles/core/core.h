@@ -349,6 +349,16 @@ namespace particles {
 		float editor_control_base [ assets::particle_control_limit ] [ 3 ] = { };
 		int32_t editor_control_pick = 0;
 		int32_t editor_control_drag = -1;
+		bool editor_gizmo_drag = false;
+		base::list < uint32_t > editor_vector_links;
+
+		int32_t editor_gizmo_vector ( int32_t& cp ) const;
+
+		bool editor_gizmo_point ( math::rect view, math::vec2& screen, math::vec2& anchor ) const;
+
+		bool editor_gizmo_move ( const float* moved );
+
+		bool editor_vector_linked ( uint32_t id ) const;
 		bool editor_view_pressed = false;
 		bool editor_view_moved = false;
 		math::vec2 editor_view_press;

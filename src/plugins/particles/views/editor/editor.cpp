@@ -432,8 +432,15 @@ void particles::editor::draw_editor_preview ( math::rect view ) {
 			editor_view_moved = false;
 			editor_view_press = mouse;
 			editor_control_drag = -1;
+			editor_gizmo_drag = false;
 
-			uint64_t used = editor_controls_used ( );
+			math::vec2 gizmo;
+			math::vec2 gizmo_anchor;
+
+			if ( editor_gizmo_point ( view, gizmo, gizmo_anchor ) && math::abs ( gizmo.x - mouse.x ) < editor_control_hit && math::abs ( gizmo.y - mouse.y ) < editor_control_hit )
+				editor_gizmo_drag = true;
+
+			uint64_t used = editor_gizmo_drag ? 0 : editor_controls_used ( );
 
 			for ( int32_t cp = 0; cp < assets::particle_control_limit; cp++ ) {
 
@@ -459,7 +466,20 @@ void particles::editor::draw_editor_preview ( math::rect view ) {
 			if ( math::abs ( mouse.x - editor_view_press.x ) + math::abs ( mouse.y - editor_view_press.y ) > editor_click_slop )
 				editor_view_moved = true;
 
-			if ( editor_control_drag >= 0 ) {
+			if ( editor_gizmo_drag ) {
+
+				float shift [ 3 ] = { };
+				float moved [ 3 ] = { };
+
+				for ( int32_t i = 0; i < 3; i++ )
+					shift [ i ] = ( right [ i ] * dx - up [ i ] * dy ) * pixel;
+
+				render_to_source ( shift, moved );
+
+				if ( dx != 0.0f || dy != 0.0f )
+					editor_gizmo_move ( moved );
+
+			} else if ( editor_control_drag >= 0 ) {
 
 				float shift [ 3 ] = { };
 				float moved [ 3 ] = { };
@@ -494,10 +514,11 @@ void particles::editor::draw_editor_preview ( math::rect view ) {
 
 		editor_view_pressed = false;
 
-		if ( !editor_view_moved && editor_control_drag < 0 )
+		if ( !editor_view_moved && editor_control_drag < 0 && !editor_gizmo_drag )
 			editor_pick_particle ( view, editor_view_press, editor_pick_radius );
 
 		editor_control_drag = -1;
+		editor_gizmo_drag = false;
 
 	}
 

@@ -266,6 +266,19 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		line.next ( name, 200 );
 		editor_add_module ( name );
 
+	} else if ( base::same_text ( word, L"editlink" ) ) {
+
+		wchar_t key_name [ 200 ] = { };
+
+		line.next ( key_name, 200 );
+
+		const assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
+		int32_t picked = editor_item ? assets::tree_find_id ( tree, editor_item ) : -1;
+		int32_t found = picked >= 0 ? assets::tree_child ( tree, picked, key_name ) : -1;
+
+		if ( found >= 0 && !editor_vector_linked ( tree.items [ static_cast < size_t > ( found ) ].id ) )
+			editor_vector_links.push ( tree.items [ static_cast < size_t > ( found ) ].id );
+
 	} else if ( base::same_text ( word, L"editenum" ) ) {
 
 		wchar_t key_name [ 200 ] = { };
@@ -483,6 +496,35 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		if ( found >= 0 && !editor_effect.systems [ static_cast < size_t > ( editor_system ) ].linked ) {
 
 			assets::tree_set_number ( tree, found, value );
+			editor_changed ( base::writer ( ).add ( L"Set " ).add ( key_name ).text ( ), 0 );
+
+		}
+
+	} else if ( base::same_text ( word, L"editvector" ) ) {
+
+		wchar_t key_name [ 200 ] = { };
+
+		line.next ( key_name, 200 );
+
+		double values [ 3 ] = { line.number ( ), line.number ( ), line.number ( ) };
+		assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
+		int32_t picked = editor_item ? assets::tree_find_id ( tree, editor_item ) : tree.root;
+		int32_t found = picked >= 0 ? assets::tree_child ( tree, picked, key_name ) : -1;
+
+		if ( found < 0 && picked >= 0 && !editor_effect.systems [ static_cast < size_t > ( editor_system ) ].linked ) {
+
+			found = assets::tree_add ( tree, picked, -1, assets::kv3_kind::ARRAY, key_name );
+
+			for ( int32_t k = 0; k < 3; k++ )
+				assets::tree_add ( tree, found, -1, assets::kv3_kind::REAL, nullptr );
+
+		}
+
+		if ( found >= 0 && tree.items [ static_cast < size_t > ( found ) ].children.count ( ) == 3 && !editor_effect.systems [ static_cast < size_t > ( editor_system ) ].linked ) {
+
+			for ( int32_t k = 0; k < 3; k++ )
+				assets::tree_set_number ( tree, tree.items [ static_cast < size_t > ( found ) ].children [ static_cast < size_t > ( k ) ], values [ k ] );
+
 			editor_changed ( base::writer ( ).add ( L"Set " ).add ( key_name ).text ( ), 0 );
 
 		}
@@ -1103,6 +1145,41 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 	editor_go ( delay_state );
 
 	float restored_delay = delayed >= 0 ? editor_scene.instances [ static_cast < size_t > ( delayed ) ].delay : 0.0f;
+
+	editor_new_template ( static_cast < int32_t > ( effect_template::SMOKE ) );
+
+	assets::kv3_tree& gizmo_tree = editor_effect.systems [ 0 ].tree;
+	int32_t gizmo_list = assets::tree_child ( gizmo_tree, gizmo_tree.root, L"m_Initializers" );
+	int32_t gizmo_module = gizmo_list >= 0 && !gizmo_tree.items [ static_cast < size_t > ( gizmo_list ) ].children.empty ( ) ? gizmo_tree.items [ static_cast < size_t > ( gizmo_list ) ].children [ 0 ] : -1;
+	int32_t gizmo_vector = gizmo_module >= 0 ? assets::tree_add ( gizmo_tree, gizmo_module, -1, assets::kv3_kind::ARRAY, L"m_vecOffsetTest" ) : -1;
+
+	for ( int32_t k = 0; gizmo_vector >= 0 && k < 3; k++ )
+		assets::tree_set_number ( gizmo_tree, assets::tree_add ( gizmo_tree, gizmo_vector, -1, assets::kv3_kind::REAL, nullptr ), static_cast < double > ( 2 << k ) );
+
+	editor_changed ( L"Add test offset", 0 );
+
+	int32_t gizmo_state = editor_effect.at;
+
+	editor_item = gizmo_module >= 0 ? editor_effect.systems [ 0 ].tree.items [ static_cast < size_t > ( gizmo_module ) ].id : 0;
+
+	int32_t gizmo_cp = -1;
+	int32_t found_vector = editor_gizmo_vector ( gizmo_cp );
+	const float gizmo_shift [ 3 ] = { 1.0f, -2.0f, 0.5f };
+	bool gizmo_moved = found_vector >= 0 && editor_gizmo_move ( gizmo_shift );
+	const assets::kv3_tree& moved_tree = editor_effect.systems [ 0 ].tree;
+	double moved_x = found_vector >= 0 ? moved_tree.items [ static_cast < size_t > ( moved_tree.items [ static_cast < size_t > ( found_vector ) ].children [ 0 ] ) ].real : 0.0;
+	double moved_y = found_vector >= 0 ? moved_tree.items [ static_cast < size_t > ( moved_tree.items [ static_cast < size_t > ( found_vector ) ].children [ 1 ] ) ].real : 0.0;
+
+	editor_scale_vector ( editor_effect.systems [ 0 ].tree, found_vector, 0, moved_x, moved_x * 2.0 );
+
+	double scaled_z = found_vector >= 0 ? moved_tree.items [ static_cast < size_t > ( moved_tree.items [ static_cast < size_t > ( found_vector ) ].children [ 2 ] ) ].real : 0.0;
+
+	editor_go ( gizmo_state );
+
+	double undone_x = found_vector >= 0 ? editor_effect.systems [ 0 ].tree.items [ static_cast < size_t > ( editor_effect.systems [ 0 ].tree.items [ static_cast < size_t > ( found_vector ) ].children [ 0 ] ) ].real : 0.0;
+
+	editor_item = 0;
+	verify ( found_vector == gizmo_vector && gizmo_cp == 0 && gizmo_moved && moved_x > 2.999 && moved_x < 3.001 && moved_y > 1.999 && moved_y < 2.001 && scaled_z > 16.999 && scaled_z < 17.001 && undone_x > 1.999 && undone_x < 2.001, L"the viewport gizmo moves a module's offset vector, linked parts scale together, and undo restores it" );
 
 	base::list < const wchar_t* > index_paths;
 	base::list < base::text > index_words;

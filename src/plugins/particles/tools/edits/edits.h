@@ -12,4 +12,6 @@ namespace particles {
 
 	int32_t section_of_list ( const assets::kv3_tree& tree, int32_t list );
 
+	void editor_scale_vector ( assets::kv3_tree& tree, int32_t vector, int32_t part, double before, double after );
+
 }
