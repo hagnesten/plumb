@@ -21,28 +21,28 @@ void ui::app::draw_particle_view ( math::rect body ) {
 	c.fill ( bar, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( bar.x, bar.bottom ( ) - 1.0f, bar.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 
-	if ( icon_button ( make_id ( "particle_play" ), math::vec2 ( x, cy ), assets_tool_button, assets_particles_playing ? icons::PAUSE : icons::PLAY, 11.0f, assets_particles_playing ? L"Pause" : L"Play" ) ) {
+	if ( icon_button ( make_id ( "particle_play" ), math::vec2 ( x, cy ), assets_tool_button, assets_player.playing ? icons::PAUSE : icons::PLAY, 11.0f, assets_player.playing ? L"Pause" : L"Play" ) ) {
 
-		assets_particles_playing = !assets_particles_playing;
-		assets_particle_clock = 0.0;
+		assets_player.playing = !assets_player.playing;
+		assets_player.clock = 0.0;
 
 	}
 
 	x += assets_tool_button;
 
 	if ( icon_button ( make_id ( "particle_restart" ), math::vec2 ( x, cy ), assets_tool_button, icons::BACK, 11.0f, L"Restart" ) )
-		assets_restart_particles ( );
+		particle_restart ( assets_particles, assets_player );
 
 	x += assets_tool_button;
 
 	if ( icon_button ( make_id ( "particle_slower" ), math::vec2 ( x, cy ), assets_tool_button, icons::REMOVE, 10.0f, L"Slower" ) )
-		assets_particle_speed = base::max ( assets_particle_speed / particle_speed_rate, 0.05f );
+		assets_player.speed = base::max ( assets_player.speed / particle_speed_rate, 0.05f );
 
 	x += assets_tool_button * 0.5f + 4.0f;
-	x += c.text ( base::writer ( ).fixed ( assets_particle_speed, 2 ).add ( L"\x00D7" ).text ( ), render::font::SMALL, math::vec2 ( x, cy ), ink ( tone::INK_SOFT ) ) + 4.0f + assets_tool_button * 0.5f;
+	x += c.text ( base::writer ( ).fixed ( assets_player.speed, 2 ).add ( L"\x00D7" ).text ( ), render::font::SMALL, math::vec2 ( x, cy ), ink ( tone::INK_SOFT ) ) + 4.0f + assets_tool_button * 0.5f;
 
 	if ( icon_button ( make_id ( "particle_faster" ), math::vec2 ( x, cy ), assets_tool_button, icons::ADD, 10.0f, L"Faster" ) )
-		assets_particle_speed = base::min ( assets_particle_speed * particle_speed_rate, 8.0f );
+		assets_player.speed = base::min ( assets_player.speed * particle_speed_rate, 8.0f );
 
 	x += assets_tool_button * 0.5f + 12.0f;
 

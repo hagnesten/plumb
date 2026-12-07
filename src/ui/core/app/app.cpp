@@ -1171,7 +1171,7 @@ void ui::app::render_scene ( ) {
 
 	if ( assets_has_particles ) {
 
-		assets_render_particles ( );
+		particle_render ( assets_particles, assets_player, assets_camera );
 
 		return;
 

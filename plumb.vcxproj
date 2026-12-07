@@ -967,6 +967,8 @@
     <ClCompile Include="src\assets\audio\mp3\mp3.cpp" />
     <ClCompile Include="src\assets\audio\vsnd\vsnd.cpp" />
     <ClCompile Include="src\assets\panorama\panorama.cpp" />
+    <ClCompile Include="src\assets\particle_effect\particle_effect.cpp" />
+    <ClCompile Include="src\assets\kv3_edit\kv3_edit.cpp" />
     <ClCompile Include="src\assets\gltf\gltf.cpp" />
     <ClCompile Include="src\assets\particle_sim\particle_sim.cpp" />
     <ClCompile Include="src\assets\particles\particles.cpp" />
@@ -1920,6 +1922,8 @@
     <ClInclude Include="src\assets\audio\mp3\mp3.h" />
     <ClInclude Include="src\assets\audio\vsnd\vsnd.h" />
     <ClInclude Include="src\assets\panorama\panorama.h" />
+    <ClInclude Include="src\assets\particle_effect\particle_effect.h" />
+    <ClInclude Include="src\assets\kv3_edit\kv3_edit.h" />
     <ClInclude Include="src\assets\gltf\gltf.h" />
     <ClInclude Include="src\assets\particle_sim\particle_sim.h" />
     <ClInclude Include="src\assets\particles\particles.h" />

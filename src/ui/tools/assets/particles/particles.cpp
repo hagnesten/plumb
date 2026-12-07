@@ -51,10 +51,6 @@ bool ui::app::assets_load_particles ( int32_t index ) {
 
 	assets_has_particles = false;
 	assets_particles = assets::particle_scene ( );
-	assets_particle_textures.clear ( );
-	assets_particle_maps.clear ( );
-	assets_particle_sheets.clear ( );
-	assets_particle_revision++;
 	assets_particle_scroll = scroller ( );
 
 	if ( index < 0 || index >= assets_archive.entries.count ( ) )
@@ -107,8 +103,77 @@ bool ui::app::assets_load_particles ( int32_t index ) {
 	}
 
 	assets_particles.entries [ 0 ].path.set ( L"" );
+	particle_slots ( assets_particles );
 
-	for ( assets::particle_entry& entry : assets_particles.entries ) {
+	const float* bounds = assets_particles.entries [ 0 ].system.bounds;
+	float reach = 0.0f;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		reach = base::max ( reach, bounds [ i + 3 ] - bounds [ i ] );
+
+	assets_camera = render::orbit_camera ( );
+	assets_camera.center [ 0 ] = ( bounds [ 0 ] + bounds [ 3 ] ) * 0.5f;
+	assets_camera.center [ 1 ] = ( bounds [ 2 ] + bounds [ 5 ] ) * 0.5f;
+	assets_camera.center [ 2 ] = -( bounds [ 1 ] + bounds [ 4 ] ) * 0.5f;
+	assets_camera.distance = base::clamp ( reach * 1.6f, 40.0f, 6000.0f );
+	assets_camera.pitch = 0.25f;
+	assets_has_particles = true;
+	particle_restart ( assets_particles, assets_player );
+
+	return true;
+
+}
+
+void ui::app::particle_restart ( assets::particle_scene& scene, particle_player& player ) {
+
+	assets::reset_particle_scene ( scene );
+	player.clock = 0.0;
+	player.carry = 0.0f;
+
+}
+
+void ui::app::particle_step ( assets::particle_scene& scene, particle_player& player ) {
+
+	double now = clock;
+	double elapsed = player.clock > 0.0 ? base::min ( now - player.clock, 0.25 ) : 0.0;
+
+	player.clock = now;
+
+	if ( !player.playing )
+		return;
+
+	player.carry += static_cast < float > ( elapsed ) * player.speed;
+
+	int32_t steps = 0;
+
+	while ( player.carry >= assets::particle_step && steps < 30 ) {
+
+		assets::step_particle_scene ( scene, assets::particle_step );
+		player.carry -= assets::particle_step;
+		steps++;
+
+	}
+
+	if ( player.loop && assets::live_particles ( scene ) == 0 && scene.time > 0.5f ) {
+
+		bool waiting = false;
+
+		for ( const assets::particle_instance& instance : scene.instances )
+			waiting = waiting || !instance.started || scene.time < instance.delay;
+
+		if ( !waiting )
+			particle_restart ( scene, player );
+
+	}
+
+}
+
+void ui::app::particle_slots ( assets::particle_scene& scene ) {
+
+	for ( assets::particle_entry& entry : scene.entries ) {
+
+		if ( entry.slots.count ( ) == entry.system.renderers.count ( ) )
+			continue;
 
 		entry.sheets.resize ( static_cast < size_t > ( entry.system.renderers.count ( ) ) );
 		entry.slots.resize ( static_cast < size_t > ( entry.system.renderers.count ( ) ) );
@@ -131,70 +196,9 @@ bool ui::app::assets_load_particles ( int32_t index ) {
 
 	}
 
-	const float* bounds = assets_particles.entries [ 0 ].system.bounds;
-	float reach = 0.0f;
-
-	for ( int32_t i = 0; i < 3; i++ )
-		reach = base::max ( reach, bounds [ i + 3 ] - bounds [ i ] );
-
-	assets_camera = render::orbit_camera ( );
-	assets_camera.center [ 0 ] = ( bounds [ 0 ] + bounds [ 3 ] ) * 0.5f;
-	assets_camera.center [ 1 ] = ( bounds [ 2 ] + bounds [ 5 ] ) * 0.5f;
-	assets_camera.center [ 2 ] = -( bounds [ 1 ] + bounds [ 4 ] ) * 0.5f;
-	assets_camera.distance = base::clamp ( reach * 1.6f, 40.0f, 6000.0f );
-	assets_camera.pitch = 0.25f;
-	assets_has_particles = true;
-	assets_restart_particles ( );
-
-	return true;
-
 }
 
-void ui::app::assets_restart_particles ( ) {
-
-	assets::reset_particle_scene ( assets_particles );
-	assets_particle_clock = 0.0;
-	assets_particle_carry = 0.0f;
-
-}
-
-void ui::app::assets_step_particles ( ) {
-
-	double now = clock;
-	double elapsed = assets_particle_clock > 0.0 ? base::min ( now - assets_particle_clock, 0.25 ) : 0.0;
-
-	assets_particle_clock = now;
-
-	if ( !assets_particles_playing )
-		return;
-
-	assets_particle_carry += static_cast < float > ( elapsed ) * assets_particle_speed;
-
-	int32_t steps = 0;
-
-	while ( assets_particle_carry >= assets::particle_step && steps < 30 ) {
-
-		assets::step_particle_scene ( assets_particles, assets::particle_step );
-		assets_particle_carry -= assets::particle_step;
-		steps++;
-
-	}
-
-	if ( assets::live_particles ( assets_particles ) == 0 && assets_particles.time > 0.5f ) {
-
-		bool waiting = false;
-
-		for ( const assets::particle_instance& instance : assets_particles.instances )
-			waiting = waiting || !instance.started;
-
-		if ( !waiting )
-			assets_restart_particles ( );
-
-	}
-
-}
-
-void ui::app::assets_render_particles ( ) {
+void ui::app::particle_render ( assets::particle_scene& scene, particle_player& player, const render::orbit_camera& camera ) {
 
 	if ( assets_particle_uploaded != assets_particle_revision ) {
 
@@ -218,14 +222,14 @@ void ui::app::assets_render_particles ( ) {
 
 	}
 
-	assets_step_particles ( );
+	particle_step ( scene, player );
 
 	float direction [ 3 ] = { };
 
-	render::orbit_direction ( assets_camera, direction );
+	render::orbit_direction ( camera, direction );
 
 	float forward [ 3 ] = { -direction [ 0 ], -direction [ 1 ], -direction [ 2 ] };
-	float right [ 3 ] = { -math::cos ( assets_camera.yaw ), 0.0f, math::sin ( assets_camera.yaw ) };
+	float right [ 3 ] = { -math::cos ( camera.yaw ), 0.0f, math::sin ( camera.yaw ) };
 	float up [ 3 ] = { right [ 1 ] * forward [ 2 ] - right [ 2 ] * forward [ 1 ], right [ 2 ] * forward [ 0 ] - right [ 0 ] * forward [ 2 ], right [ 0 ] * forward [ 1 ] - right [ 1 ] * forward [ 0 ] };
 	base::list < float > vertices;
 	base::list < int32_t > batches;
@@ -234,7 +238,7 @@ void ui::app::assets_render_particles ( ) {
 		for ( int32_t i = 0; i < 3; i++ )
 			up [ i ] = -up [ i ];
 
-	assets::particle_quads ( assets_particles, right, up, forward, vertices, batches );
+	assets::particle_quads ( scene, right, up, forward, vertices, batches );
 	gpu->scene_show_mesh ( false );
 	gpu->particle_upload ( vertices.data ( ), vertices.count ( ) / assets::particle_vertex_floats, batches.data ( ), batches.count ( ) / assets::particle_batch_ints );
 	gpu->scene_render ( scene_matrix, scene_light, scene_eye, scene_width, scene_height, ink ( tone::SUNKEN ) );

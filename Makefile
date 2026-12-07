@@ -63,6 +63,8 @@ SOURCES = \
 	src/assets/audio/mp3/mp3.cpp \
 	src/assets/audio/vsnd/vsnd.cpp \
 	src/assets/panorama/panorama.cpp \
+	src/assets/particle_effect/particle_effect.cpp \
+	src/assets/kv3_edit/kv3_edit.cpp \
 	src/assets/gltf/gltf.cpp \
 	src/assets/particle_sim/particle_sim.cpp \
 	src/assets/particles/particles.cpp \

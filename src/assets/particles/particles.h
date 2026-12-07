@@ -192,4 +192,6 @@ namespace assets {
 
 	bool load_particle_system ( const uint8_t* data, uint64_t size, particle_system& out );
 
+	bool read_particle_definition ( particle_system& out );
+
 }

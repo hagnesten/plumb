@@ -18,6 +18,8 @@
 #include "assets/panorama/panorama.h"
 #include "assets/particle_sim/particle_sim.h"
 #include "assets/gltf/gltf.h"
+#include "assets/particle_effect/particle_effect.h"
+#include "assets/panorama/panorama.h"
 #include "base/utf8/utf8.h"
 #include "base/clock/clock.h"
 #include "base/math/math.h"
@@ -61,6 +63,76 @@ bool host::assets_test_mode ( ) {
 
 	const wchar_t* model = argument ( L"--vmdl-dump" );
 	const wchar_t* model_out = argument ( L"--vmdl-out" );
+
+	const wchar_t* round_archive = argument ( L"--particle-roundtrip" );
+	const wchar_t* round_out = argument ( L"--particle-out" );
+
+	if ( round_archive && round_out ) {
+
+		base::list < char > report;
+		platform::mapping map;
+		assets::asset_archive archive;
+		int32_t checked = 0;
+		int32_t same = 0;
+		int32_t cloned = 0;
+
+		if ( platform::map_file ( round_archive, false, map ) && assets::open_archive_view ( map.data, map.size, L"roundtrip", archive ) ) {
+
+			map_archive_parts ( round_archive, archive );
+
+			for ( int32_t i = 0; i < archive.entries.count ( ); i++ ) {
+
+				const assets::asset_entry& entry = archive.entries [ static_cast < size_t > ( i ) ];
+				base::list < uint8_t > bytes;
+				assets::particle_system system;
+
+				if ( !assets::ends_with_folded ( entry.path.get ( ), L".vpcf_c" ) || assets::entry_missing ( archive, entry ) || !assets::extract_asset ( archive, i, bytes ) || !assets::load_particle_system ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), system ) )
+					continue;
+
+				assets::kv3_tree tree;
+				assets::kv3_tree copy;
+				assets::kv3_document rebuilt;
+				assets::kv3_document again;
+				base::list < wchar_t > original;
+				base::list < wchar_t > after;
+				base::list < wchar_t > through;
+
+				assets::kv3_text ( system.document, 0, 0, original );
+				assets::tree_from_document ( system.document, tree );
+				assets::tree_to_document ( tree, rebuilt );
+				assets::kv3_text ( rebuilt, 0, 0, after );
+				assets::tree_clone ( tree, tree.root, copy, -1, -1 );
+				assets::tree_to_document ( copy, again );
+				assets::kv3_text ( again, 0, 0, through );
+				checked++;
+
+				bool equal = original.count ( ) == after.count ( );
+				bool clone_equal = original.count ( ) == through.count ( );
+
+				for ( int32_t k = 0; equal && k < original.count ( ); k++ )
+					equal = original [ static_cast < size_t > ( k ) ] == after [ static_cast < size_t > ( k ) ];
+
+				for ( int32_t k = 0; clone_equal && k < original.count ( ); k++ )
+					clone_equal = original [ static_cast < size_t > ( k ) ] == through [ static_cast < size_t > ( k ) ];
+
+				same += equal ? 1 : 0;
+				cloned += clone_equal ? 1 : 0;
+
+				if ( !equal || !clone_equal )
+					append ( report, base::writer ( ).add ( L"DIFFERS " ).add ( entry.path.get ( ) ) );
+
+			}
+
+			assets::release_archive ( archive );
+
+		}
+
+		append ( report, base::writer ( ).add ( L"systems " ).number ( checked ).add ( L" round trip identical " ).number ( same ).add ( L" clone identical " ).number ( cloned ) );
+		write_text ( round_out, report );
+
+		return true;
+
+	}
 
 	const wchar_t* gltf_file = argument ( L"--gltf-check" );
 	const wchar_t* gltf_out = argument ( L"--gltf-out" );

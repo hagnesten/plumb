@@ -1838,10 +1838,17 @@ namespace ui {
 	base::list < assets::texture_sheet > assets_particle_sheets;
 	int32_t assets_particle_revision = 0;
 	int32_t assets_particle_uploaded = -1;
-	bool assets_particles_playing = true;
-	float assets_particle_speed = 1.0f;
-	double assets_particle_clock = 0.0;
-	float assets_particle_carry = 0.0f;
+	struct particle_player {
+
+		bool playing = true;
+		bool loop = true;
+		float speed = 1.0f;
+		double clock = 0.0;
+		float carry = 0.0f;
+
+	};
+
+	particle_player assets_player;
 	bool assets_particle_panel = true;
 	scroller assets_particle_scroll;
 	bool assets_has_source = false;
@@ -2369,11 +2376,13 @@ namespace ui {
 
 	int32_t assets_particle_texture ( const wchar_t* texture, assets::texture_sheet& sheet );
 
-	void assets_restart_particles ( );
+	void particle_restart ( assets::particle_scene& scene, particle_player& player );
 
-	void assets_step_particles ( );
+	void particle_step ( assets::particle_scene& scene, particle_player& player );
 
-	void assets_render_particles ( );
+	void particle_slots ( assets::particle_scene& scene );
+
+	void particle_render ( assets::particle_scene& scene, particle_player& player, const render::orbit_camera& camera );
 
 	void draw_particle_view ( math::rect body );
 

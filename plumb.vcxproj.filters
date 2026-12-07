@@ -3262,6 +3262,12 @@
     <Filter Include="src\assets\gltf">
       <UniqueIdentifier>{4DA81197-342D-432D-B374-5AC4F4184F3A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\assets\kv3_edit">
+      <UniqueIdentifier>{D36719A1-CE6D-48E7-B6C3-A58AD3FCA113}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\particle_effect">
+      <UniqueIdentifier>{DAC02CDB-E4C3-46AD-AF68-BF8C8959FDF1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\assets\panorama">
       <UniqueIdentifier>{A0CEAACB-F68D-405D-9FA3-22F7B297C72D}</UniqueIdentifier>
     </Filter>
@@ -6020,6 +6026,12 @@
     </ClCompile>
     <ClCompile Include="src\assets\gltf\gltf.cpp">
       <Filter>src\assets\gltf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\kv3_edit\kv3_edit.cpp">
+      <Filter>src\assets\kv3_edit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\particle_effect\particle_effect.cpp">
+      <Filter>src\assets\particle_effect</Filter>
     </ClCompile>
     <ClCompile Include="src\assets\panorama\panorama.cpp">
       <Filter>src\assets\panorama</Filter>
@@ -8875,6 +8887,12 @@
     </ClInclude>
     <ClInclude Include="src\assets\gltf\gltf.h">
       <Filter>src\assets\gltf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\kv3_edit\kv3_edit.h">
+      <Filter>src\assets\kv3_edit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\particle_effect\particle_effect.h">
+      <Filter>src\assets\particle_effect</Filter>
     </ClInclude>
     <ClInclude Include="src\assets\panorama\panorama.h">
       <Filter>src\assets\panorama</Filter>

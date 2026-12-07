@@ -595,6 +595,22 @@ bool assets::load_particle_system ( const uint8_t* data, uint64_t size, particle
 	if ( !find_resource_block ( data, size, "DATA", offset, length ) || !parse_kv3 ( data + offset, length, out.document ) || out.document.nodes.empty ( ) )
 		return false;
 
+	return read_particle_definition ( out );
+
+}
+
+bool assets::read_particle_definition ( particle_system& out ) {
+
+	if ( out.document.nodes.empty ( ) )
+		return false;
+
+	out.emitters.clear ( );
+	out.initializers.clear ( );
+	out.operators.clear ( );
+	out.renderers.clear ( );
+	out.children.clear ( );
+	out.unsupported = 0;
+
 	const kv3_document& document = out.document;
 	float color [ 4 ] = { };
 	float low [ 3 ] = { };
