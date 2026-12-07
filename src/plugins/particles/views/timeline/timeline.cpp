@@ -185,7 +185,12 @@ void particles::editor::draw_editor_timeline ( math::rect area ) {
 	if ( looping )
 		right -= editor_tool_button;
 
-	c.text ( looping ? base::writer ( ).add ( L"Loop " ).fixed ( editor_loop_in, 2 ).add ( L"\x2013" ).fixed ( editor_loop_out, 2 ).add ( L" s" ).text ( ) : L"Shift+drag the ruler to set a loop", render::font::SMALL, math::vec2 ( right - editor_tool_button * 0.5f, cy ), ink ( tone::INK_FAINT ), render::align::RIGHT, base::max ( right - x - 40.0f, 40.0f ) );
+	base::writer hint;
+
+	hint.add ( looping ? base::writer ( ).add ( L"Loop " ).fixed ( editor_loop_in, 2 ).add ( L"\x2013" ).fixed ( editor_loop_out, 2 ).add ( L" s" ).text ( ) : L"Shift+drag the ruler to set a loop" );
+
+	if ( c.measure ( hint.text ( ), render::font::SMALL ) <= right - editor_tool_button * 0.5f - x - 16.0f )
+		c.text ( hint.text ( ), render::font::SMALL, math::vec2 ( right - editor_tool_button * 0.5f, cy ), ink ( tone::INK_FAINT ), render::align::RIGHT );
 
 	math::rect ruler ( area.x + editor_timeline_label, area.y + bar_h, area.w - editor_timeline_label - 12.0f, editor_ruler_height );
 	math::rect lanes ( area.x, ruler.bottom ( ), area.w, area.bottom ( ) - ruler.bottom ( ) );

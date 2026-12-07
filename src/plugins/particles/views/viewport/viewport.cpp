@@ -499,17 +499,28 @@ void particles::editor::draw_editor_viewport ( math::rect view ) {
 
 	if ( editor_stats ) {
 
-		base::writer line;
 		int32_t live = assets::live_particles ( editor_scene );
+		base::writer parts [ 5 ];
+		base::writer line;
 
-		line.number ( live ).add ( live == 1 ? L" particle" : L" particles" ).add ( L"  \x00B7  " ).number ( editor_stage.quads ).add ( editor_stage.quads == 1 ? L" quad" : L" quads" ).add ( L"  \x00B7  " ).number ( editor_scene.instances.count ( ) ).add ( editor_scene.instances.count ( ) == 1 ? L" system" : L" systems" ).add ( L"  \x00B7  sim " ).fixed ( editor_stage.step_seconds * 1000.0, 3 ).add ( L" ms/step" );
-		base::writer full;
+		parts [ 0 ].number ( live ).add ( live == 1 ? L" particle" : L" particles" );
+		parts [ 1 ].add ( L"  \x00B7  " ).number ( editor_stage.quads ).add ( editor_stage.quads == 1 ? L" quad" : L" quads" );
+		parts [ 2 ].add ( L"  \x00B7  " ).number ( editor_scene.instances.count ( ) ).add ( editor_scene.instances.count ( ) == 1 ? L" system" : L" systems" );
+		parts [ 3 ].add ( L"  \x00B7  sim " ).fixed ( editor_stage.step_seconds * 1000.0, 3 ).add ( L" ms/step" );
+		editor_heaviest ( parts [ 4 ] );
 
-		full.add ( line.text ( ) );
-		editor_heaviest ( full );
+		for ( int32_t k = 0; k < 5; k++ ) {
 
-		if ( c.measure ( full.text ( ), render::font::MONO ) <= view.w - 24.0f )
-			line = full;
+			base::writer longer;
+
+			longer.add ( line.text ( ) ).add ( parts [ k ].text ( ) );
+
+			if ( k > 0 && c.measure ( longer.text ( ), render::font::MONO ) > view.w - 24.0f )
+				break;
+
+			line = longer;
+
+		}
 
 		float line_w = base::min ( c.measure ( line.text ( ), render::font::MONO ), view.w - 24.0f );
 
