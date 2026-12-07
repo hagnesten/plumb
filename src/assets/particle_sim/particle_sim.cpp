@@ -1016,6 +1016,21 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 
 			}
 
+			case particle_kind::INIT_RADIUS_OBJECT:
+				item.radius += ( instance.object_radius - item.radius ) * base::clamp ( op.scalars [ 0 ], 0.0f, 1.0f );
+				item.base_radius = item.radius;
+				break;
+
+			case particle_kind::INIT_SEQUENCE_MODEL: {
+
+				float value = particle_remap ( 0.0f, op.scalars );
+
+				particle_field_write ( item, op.field, &value, 1, false );
+
+				break;
+
+			}
+
 			case particle_kind::INIT_SEQUENCE_LIFE: {
 
 				if ( !instance.sheets || instance.sheets->empty ( ) || op.scalars [ 0 ] <= 0.0f )
@@ -2699,6 +2714,27 @@ void assets::run_pre_emission ( const particle_system& system, particle_instance
 
 			}
 
+			case particle_kind::PRE_MODEL_VOLUME:
+				if ( op.second >= 0 )
+					instance.local [ op.second ] [ base::clamp ( static_cast < int32_t > ( op.scalars [ 5 ] ), 0, 2 ) ] = particle_remap ( scene.control_radius * 2.0f, op.scalars );
+				break;
+
+			case particle_kind::PRE_RADIAL_SCREEN: {
+
+				if ( op.second < 0 )
+					break;
+
+				float view [ 3 ] = { base_point [ 0 ] - scene.viewer [ 0 ], base_point [ 1 ] - scene.viewer [ 1 ], base_point [ 2 ] - scene.viewer [ 2 ] };
+				float side [ 3 ] = { view [ 1 ], -view [ 0 ], 0.0f };
+				float length = math::sqrt ( side [ 0 ] * side [ 0 ] + side [ 1 ] * side [ 1 ] );
+
+				for ( int32_t i = 0; i < 3; i++ )
+					instance.local [ op.second ] [ i ] = base_point [ i ] + ( length > 1e-5f ? side [ i ] / length * scene.control_radius : 0.0f );
+
+				break;
+
+			}
+
 			case particle_kind::PRE_SPEED_CP: {
 
 				if ( op.second < 0 || op.second >= particle_control_limit )
@@ -2717,6 +2753,36 @@ void assets::run_pre_emission ( const particle_system& system, particle_instance
 				break;
 
 		}
+
+	}
+
+	instance.object_radius = scene.control_radius;
+
+	for ( const particle_op& op : system.operators ) {
+
+		if ( op.off || op.kind != particle_kind::OP_CONNECT_PARENT || op.second < 0 || !instance.source || instance.source->particles.empty ( ) )
+			continue;
+
+		const float* from = instance.local [ op.control ];
+		const particle* nearest = nullptr;
+		float best = 0.0f;
+
+		for ( const particle& other : instance.source->particles ) {
+
+			float gap [ 3 ] = { other.position [ 0 ] - from [ 0 ], other.position [ 1 ] - from [ 1 ], other.position [ 2 ] - from [ 2 ] };
+			float distance = gap [ 0 ] * gap [ 0 ] + gap [ 1 ] * gap [ 1 ] + gap [ 2 ] * gap [ 2 ];
+
+			if ( !nearest || distance < best ) {
+
+				nearest = &other;
+				best = distance;
+
+			}
+
+		}
+
+		for ( int32_t i = 0; i < 3; i++ )
+			instance.local [ op.second ] [ i ] = nearest->position [ i ];
 
 	}
 

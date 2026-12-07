@@ -118,6 +118,11 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_OP_MovementLoopInsideSphere", particle_kind::OP_LOOP_SPHERE },
 	{ L"C_OP_DifferencePreviousParticle", particle_kind::OP_DIFFERENCE_PREVIOUS },
 	{ L"C_OP_RemapSpeedtoCP", particle_kind::PRE_SPEED_CP },
+	{ L"C_OP_ConnectParentParticleToNearest", particle_kind::OP_CONNECT_PARENT },
+	{ L"C_INIT_RadiusFromCPObject", particle_kind::INIT_RADIUS_OBJECT },
+	{ L"C_OP_RemapModelVolumetoCP", particle_kind::PRE_MODEL_VOLUME },
+	{ L"C_INIT_InitialSequenceFromModel", particle_kind::INIT_SEQUENCE_MODEL },
+	{ L"C_OP_ControlPointToRadialScreenSpace", particle_kind::PRE_RADIAL_SCREEN },
 	{ L"C_OP_RemapCPVelocityToVector", particle_kind::OP_CP_VELOCITY },
 	{ L"C_OP_SetCPtoVector", particle_kind::OP_CP_TO_VECTOR },
 	{ L"C_OP_RemapTransformVisibilityToScalar", particle_kind::OP_VISIBILITY },
@@ -450,7 +455,7 @@ void assets::particle_gradient ( const particle_op& op, float t, float* out ) {
 
 bool assets::particle_renderer_known ( const wchar_t* name ) {
 
-	const wchar_t* known [ ] = { L"C_OP_RenderSprites", L"C_OP_RenderTrails", L"C_OP_RenderRopes", L"C_OP_RenderDeferredLight", L"C_OP_RenderOmni2Light", L"C_OP_RenderStandardLight", L"C_OP_RenderLights", L"C_OP_RenderProjected", L"C_OP_RenderModels", L"C_OP_RenderCables", L"C_OP_RenderSound" };
+	const wchar_t* known [ ] = { L"C_OP_RenderSprites", L"C_OP_RenderTrails", L"C_OP_RenderRopes", L"C_OP_RenderDeferredLight", L"C_OP_RenderOmni2Light", L"C_OP_RenderStandardLight", L"C_OP_RenderLights", L"C_OP_RenderProjected", L"C_OP_RenderModels", L"C_OP_RenderCables", L"C_OP_RenderSound", L"C_OP_RenderGpuImplicit" };
 
 	for ( const wchar_t* entry : known )
 		if ( base::same_text ( name, entry ) )
@@ -1587,6 +1592,59 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 			out.scalars [ 0 ] = number ( L"m_flScale", 1.0f );
 			break;
 
+		case particle_kind::OP_CONNECT_PARENT: {
+
+			int32_t first = static_cast < int32_t > ( number ( L"m_nFirstControlPoint", 0.0f ) );
+			int32_t second = static_cast < int32_t > ( number ( L"m_nSecondControlPoint", 1.0f ) );
+
+			out.control = first >= 0 && first < particle_control_limit ? first : 0;
+			out.second = second >= 0 && second < particle_control_limit ? second : -1;
+			break;
+
+		}
+
+		case particle_kind::INIT_RADIUS_OBJECT: {
+
+			particle_float strength = read_particle_float ( document, node, L"m_flOpStrength", 1.0f );
+
+			out.scalars [ 0 ] = strength.source == particle_source::LITERAL ? strength.value : 1.0f;
+			break;
+
+		}
+
+		case particle_kind::PRE_MODEL_VOLUME: {
+
+			int32_t output = static_cast < int32_t > ( number ( L"m_nOutControlPointNumber", 1.0f ) );
+
+			out.control = base::clamp ( static_cast < int32_t > ( number ( L"m_nInControlPointNumber", 0.0f ) ), 0, particle_control_limit - 1 );
+			out.second = output >= 0 && output < particle_control_limit ? output : -1;
+			out.scalars [ 0 ] = number ( L"m_flInputMin", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flInputMax", 1.0f );
+			out.scalars [ 2 ] = number ( L"m_flOutputMin", 0.0f );
+			out.scalars [ 3 ] = number ( L"m_flOutputMax", 1.0f );
+			out.scalars [ 5 ] = number ( L"m_nField", 0.0f );
+			break;
+
+		}
+
+		case particle_kind::INIT_SEQUENCE_MODEL:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 13.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flInputMin", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flInputMax", 1.0f );
+			out.scalars [ 2 ] = number ( L"m_flOutputMin", 0.0f );
+			out.scalars [ 3 ] = number ( L"m_flOutputMax", 1.0f );
+			break;
+
+		case particle_kind::PRE_RADIAL_SCREEN: {
+
+			int32_t output = static_cast < int32_t > ( number ( L"m_nCPOut", 1.0f ) );
+
+			out.control = base::clamp ( static_cast < int32_t > ( number ( L"m_nCPIn", 0.0f ) ), 0, particle_control_limit - 1 );
+			out.second = output >= 0 && output < particle_control_limit ? output : -1;
+			break;
+
+		}
+
 		default:
 			break;
 
@@ -1604,7 +1662,7 @@ void assets::read_particle_renderer ( const kv3_document& document, int32_t node
 	const wchar_t* orientation = kv3_string ( document, node, L"m_nOrientationType" );
 	const wchar_t* animation = kv3_string ( document, node, L"m_nAnimationType" );
 
-	if ( base::same_text ( type, L"C_OP_RenderSprites" ) )
+	if ( base::same_text ( type, L"C_OP_RenderSprites" ) || base::same_text ( type, L"C_OP_RenderGpuImplicit" ) )
 		out.draw = particle_draw::SPRITES;
 	else if ( base::same_text ( type, L"C_OP_RenderTrails" ) )
 		out.draw = particle_draw::TRAILS;

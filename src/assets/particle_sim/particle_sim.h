@@ -71,6 +71,7 @@ namespace assets {
 		float prior [ particle_control_limit ] [ 3 ] = { };
 		float control_velocity [ particle_control_limit ] [ 3 ] = { };
 		bool prior_set = false;
+		float object_radius = 40.0f;
 		bool end_cap = false;
 		bool stopped = false;
 		float stop_age = 0.0f;

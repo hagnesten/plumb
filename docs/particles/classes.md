@@ -1657,9 +1657,9 @@ Set To CP  section operator  category Control points  simulated in the preview
 
 ## C_OP_ControlPointToRadialScreenSpace
 
-(Control Point To Radial Screen Space, pre_emission, used by 1 game systems)  Places a control point on a ring in screen space around another one.
+(Control Point To Radial Screen Space, pre_emission, used by 1 game systems)  Places a control point on a ring in screen space around another one. The preview places it beside the input point, across the view.
 
-Control Point To Radial Screen Space  section pre_emission  category Control points  not simulated in the preview, kept and saved as is
+Control Point To Radial Screen Space  section pre_emission  category Control points  simulated in the preview
 
 - m_nCPOut  int  typical 5  range 5.000 to 5.000
 - m_nCPIn  int  typical 3  range 3.000 to 3.000
@@ -1963,9 +1963,9 @@ Set Attribute To Scalar Expression  section initializer  category Remap and attr
 
 ## C_OP_RenderGpuImplicit
 
-(Render Gpu Implicit, renderer, used by 1 game systems)  Draws particles as a GPU-built implicit surface that blends nearby particles together.
+(Render Gpu Implicit, renderer, used by 1 game systems)  Draws particles as a GPU-built implicit surface that blends nearby particles together. The preview draws them as soft sprites.
 
-Render Gpu Implicit  section renderer  category Rendering  not simulated in the preview, kept and saved as is
+Render Gpu Implicit  section renderer  category Rendering  simulated in the preview
 
 - m_bUsePerParticleRadius  bool  typical true
 - m_nVertexCountKb  int  typical 170  range 170.000 to 170.000
@@ -2153,9 +2153,9 @@ Lightning Snapshot Generator  section pre_emission  category Position and shape 
 
 ## C_OP_ConnectParentParticleToNearest
 
-(Connect Parent Particle To Nearest, operator, used by 6 game systems)  Moves each particle toward the nearest particle of the parent system.
+(Connect Parent Particle To Nearest, operator, used by 6 game systems)  Moves the second control point to the parent system's particle nearest the first control point.
 
-Connect Parent Particle To Nearest  section operator  category Children and events  not simulated in the preview, kept and saved as is
+Connect Parent Particle To Nearest  section operator  category Children and events  simulated in the preview
 
 - m_nFirstControlPoint  int  typical 6  range 6.000 to 6.000
 - m_nSecondControlPoint  int  typical 5  range 5.000 to 5.000
@@ -2209,9 +2209,9 @@ Create On Grid  section initializer  category Position and shape  simulated in t
 
 ## C_INIT_RadiusFromCPObject
 
-(Radius From CP Object, initializer, used by 1 game systems)  Sets each particle's radius from the size of the object at a control point.
+(Radius From CP Object, initializer, used by 1 game systems)  Sets each particle's radius from the size of the object at a control point. The preview uses the control point radius as the object's size.
 
-Radius From CP Object  section initializer  category Control points  not simulated in the preview, kept and saved as is
+Radius From CP Object  section initializer  category Control points  simulated in the preview
 
 - m_flOpStrength  float input
 
@@ -2260,9 +2260,9 @@ Move Between Points  section initializer  category Movement and forces  simulate
 
 ## C_OP_RemapModelVolumetoCP
 
-(Remap Model Volumeto CP, pre_emission, used by 1 game systems)  Writes the volume or size of the model at a control point into another control point.
+(Remap Model Volumeto CP, pre_emission, used by 1 game systems)  Writes the volume or size of the model at a control point into another control point. The preview uses twice the control point radius as the model's size.
 
-Remap Model Volumeto CP  section pre_emission  category Control points  not simulated in the preview, kept and saved as is
+Remap Model Volumeto CP  section pre_emission  category Control points  simulated in the preview
 
 - m_nOutControlPointNumber  int  typical 0  range 0.000 to 0.000
 
@@ -2277,9 +2277,9 @@ Init Vec Collection  section initializer  category Remap and attributes  simulat
 
 ## C_INIT_InitialSequenceFromModel
 
-(Initial Sequence From Model, initializer, used by 1 game systems)  Takes the starting sequence from a model's animation.
+(Initial Sequence From Model, initializer, used by 1 game systems)  Takes the starting sequence from a model's animation. The preview has no model, so it remaps sequence 0.
 
-Initial Sequence From Model  section initializer  category Sequences and sheets  not simulated in the preview, kept and saved as is
+Initial Sequence From Model  section initializer  category Sequences and sheets  simulated in the preview
 
 - m_nFieldOutput  int  typical 13  range 13.000 to 13.000
 - m_flInputMax  float  typical 99998  range 99998.000 to 99998.000

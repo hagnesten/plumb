@@ -1185,6 +1185,52 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( curved && flipped, L"ropes tessellate into a smooth spline and texture controls flip U" );
 
+		particle_scene stand_in_scene;
+		particle_system stand_in_system;
+		particle_instance parent_instance;
+		particle_instance child_instance;
+		particle_op& connect = stand_in_system.operators.emplace ( );
+		particle_op& volume = stand_in_system.pre_emission.emplace ( );
+		particle_op& radial = stand_in_system.pre_emission.emplace ( );
+		particle_op& object_radius = stand_in_system.initializers.emplace ( );
+		particle_op& model_sequence = stand_in_system.initializers.emplace ( );
+
+		parent_instance.particles.emplace ( ).position [ 0 ] = 10.0f;
+		parent_instance.particles.emplace ( ).position [ 0 ] = 50.0f;
+		child_instance.source = &parent_instance;
+		child_instance.local [ 6 ] [ 0 ] = 45.0f;
+		connect.kind = particle_kind::OP_CONNECT_PARENT;
+		connect.control = 6;
+		connect.second = 5;
+		volume.kind = particle_kind::PRE_MODEL_VOLUME;
+		volume.second = 2;
+		volume.scalars [ 1 ] = 1000.0f;
+		volume.scalars [ 3 ] = 1000.0f;
+		radial.kind = particle_kind::PRE_RADIAL_SCREEN;
+		radial.second = 3;
+		stand_in_scene.control_radius = 20.0f;
+		stand_in_scene.viewer [ 0 ] = -100.0f;
+		stand_in_scene.viewer [ 1 ] = 0.0f;
+		stand_in_scene.viewer [ 2 ] = 0.0f;
+		object_radius.kind = particle_kind::INIT_RADIUS_OBJECT;
+		object_radius.scalars [ 0 ] = 1.0f;
+		model_sequence.kind = particle_kind::INIT_SEQUENCE_MODEL;
+		model_sequence.field = 9;
+		model_sequence.scalars [ 1 ] = 99998.0f;
+		model_sequence.scalars [ 2 ] = 1.0f;
+		model_sequence.scalars [ 3 ] = 99999.0f;
+		run_pre_emission ( stand_in_system, child_instance, stand_in_scene );
+
+		particle spawned;
+
+		spawn_particle ( stand_in_system, child_instance, spawned );
+
+		bool connected = child_instance.local [ 5 ] [ 0 ] == 50.0f;
+		bool sized = math::abs ( child_instance.local [ 2 ] [ 0 ] - 40.0f ) < 1e-3f;
+		bool ringed = math::abs ( math::abs ( child_instance.local [ 3 ] [ 1 ] ) - 20.0f ) < 1e-3f && child_instance.local [ 3 ] [ 0 ] == 0.0f;
+
+		verify ( connected && sized && ringed && math::abs ( spawned.radius - 20.0f ) < 1e-3f && spawned.sequence == 1.0f, L"control points follow the nearest parent particle, model volume and screen rings, and particles take the object radius and model sequence" );
+
 		particle_scene turned;
 		particle_entry& turned_entry = turned.entries.emplace ( );
 		particle_op& orient = turned_entry.system.pre_emission.emplace ( );
