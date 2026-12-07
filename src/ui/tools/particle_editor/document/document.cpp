@@ -3,6 +3,7 @@
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "base/utility/utility.h"
+#include "platform/embedded/embedded.h"
 
 void ui::app::show_particle_editor ( ) {
 
@@ -11,10 +12,119 @@ void ui::app::show_particle_editor ( ) {
 	else
 		editor_alone = true;
 
+	editor_load_schema ( );
+
 	if ( !editor_open )
 		editor_new_effect ( );
 
 	pending = base::max ( pending, 2 );
+
+}
+
+void ui::app::editor_load_schema ( ) {
+
+	if ( editor_schema_loaded )
+		return;
+
+	const uint8_t* data = nullptr;
+	uint64_t size = 0;
+
+	editor_schema_loaded = true;
+
+	if ( platform::embedded_data ( platform::embedded_particle_schema, data, size ) )
+		assets::schema_parse ( data, size, editor_schema );
+
+	if ( platform::embedded_data ( platform::embedded_particle_help, data, size ) )
+		assets::schema_add_help ( data, size, editor_schema );
+
+}
+
+void ui::app::editor_library_filter ( ) {
+
+	editor_library_rows.clear ( );
+
+	const wchar_t* query = editor_library_query.length ? editor_library_query.text : nullptr;
+
+	for ( int32_t category = 0; category < static_cast < int32_t > ( assets::schema_category::COUNT ); category++ ) {
+
+		int32_t first = editor_library_rows.count ( );
+
+		for ( int32_t i = 0; i < editor_schema.classes.count ( ); i++ ) {
+
+			const assets::schema_class& owner = editor_schema.classes [ static_cast < size_t > ( i ) ];
+
+			if ( static_cast < int32_t > ( owner.category ) != category || assets::schema_section_index ( owner.section.get ( ) ) < 0 )
+				continue;
+
+			if ( query && !base::contains_folded ( owner.friendly.get ( ), query ) && !base::contains_folded ( owner.name.get ( ), query ) && !base::contains_folded ( owner.help.get ( ) ? owner.help.get ( ) : L"", query ) )
+				continue;
+
+			int32_t at = editor_library_rows.count ( );
+
+			editor_library_rows.push ( i );
+
+			while ( at > first && editor_schema.classes [ static_cast < size_t > ( editor_library_rows [ static_cast < size_t > ( at - 1 ) ] ) ].uses < owner.uses ) {
+
+				editor_library_rows [ static_cast < size_t > ( at ) ] = editor_library_rows [ static_cast < size_t > ( at - 1 ) ];
+				editor_library_rows [ static_cast < size_t > ( at - 1 ) ] = i;
+				at--;
+
+			}
+
+		}
+
+	}
+
+	editor_library_pick = base::clamp ( editor_library_pick, 0, base::max ( editor_library_rows.count ( ) - 1, 0 ) );
+
+}
+
+bool ui::app::editor_add_module ( const wchar_t* name ) {
+
+	const assets::schema_class* owner = assets::schema_find ( editor_schema, name );
+
+	if ( !owner || editor_system < 0 || editor_system >= editor_effect.systems.count ( ) )
+		return false;
+
+	assets::effect_system& system = editor_effect.systems [ static_cast < size_t > ( editor_system ) ];
+
+	if ( system.linked ) {
+
+		editor_note = base::text ( L"Linked game systems are read-only" );
+
+		return false;
+
+	}
+
+	int32_t section = assets::schema_section_index ( owner->section.get ( ) );
+
+	if ( section < 0 )
+		return false;
+
+	assets::kv3_tree& tree = system.tree;
+	int32_t list = assets::tree_child ( tree, tree.root, assets::schema_section_keys [ section ] );
+
+	if ( list < 0 )
+		list = assets::tree_add ( tree, tree.root, -1, assets::kv3_kind::ARRAY, assets::schema_section_keys [ section ] );
+
+	int32_t position = -1;
+	int32_t selected = editor_item ? assets::tree_find_id ( tree, editor_item ) : -1;
+
+	if ( selected >= 0 && tree.items [ static_cast < size_t > ( selected ) ].parent == list )
+		position = assets::tree_position ( tree, selected ) + 1;
+
+	int32_t made = assets::tree_add ( tree, list, position, assets::kv3_kind::OBJECT, nullptr );
+
+	assets::tree_set_string ( tree, assets::tree_add ( tree, made, -1, assets::kv3_kind::STRING, L"_class" ), owner->name.get ( ) );
+
+	for ( const assets::schema_param& param : owner->params )
+		if ( param.count >= owner->uses && assets::schema_addable ( param ) )
+			assets::schema_add_value ( tree, made, param );
+
+	editor_item = tree.items [ static_cast < size_t > ( made ) ].id;
+	editor_changed ( base::writer ( ).add ( L"Add " ).add ( owner->friendly.get ( ) ).text ( ), 0 );
+
+	return true;
 
 }
 

@@ -1,0 +1,855 @@
+S	386
+C	C_OP_InstantaneousEmitter	emitter	293
+P	m_nMaxEmittedPerFrame	int	157	100	1.000	128.000	
+P	m_flOpTimeOffsetMax	float	11	1	1.000	1.000	
+P	m_nParticlesToEmit	float_input	291				
+P	m_flInitFromKilledParentParticles	float	5	1	1.000	1.000	
+P	m_flStartTime	float_input	26				
+P	m_nSnapshotControlPoint	int	6	6	6.000	9.000	
+P	m_flOpStrength	float_input	14				
+P	m_flParentParticleScale	float_input	1				
+C	CPerParticleFloatInput	input	6441
+P	m_nType	enum	6441	PF_TYPE_LITERAL			PF_TYPE_LITERAL,PF_TYPE_RANDOM_UNIFORM,PF_TYPE_PARTICLE_FLOAT,PF_TYPE_PARTICLE_AGE_NORMALIZED,PF_TYPE_COLLECTION_AGE,PF_TYPE_CONTROL_POINT_COMPONENT,PF_TYPE_PARTICLE_DETAIL_LEVEL,PF_TYPE_PARTICLE_AGE,PF_TYPE_RANDOM_BIASED,PF_TYPE_PARTICLE_NUMBER_NORMALIZED,PF_TYPE_PARTICLE_SPEED,PF_TYPE_PARTICLE_INITIAL_FLOAT,PF_TYPE_PARTICLE_NUMBER,PF_TYPE_CONTROL_POINT_CHANGE_AGE,PF_TYPE_PARTICLE_NOISE,PF_TYPE_CONTROL_POINT_SPEED
+P	m_nMapType	enum	5334	PF_MAP_TYPE_DIRECT			PF_MAP_TYPE_DIRECT,PF_MAP_TYPE_CURVE,PF_MAP_TYPE_REMAP,PF_MAP_TYPE_MULT,PF_MAP_TYPE_REMAP_BIASED,PF_MAP_TYPE_NOTCHED
+P	m_flLiteralValue	float	5662	0	−20500.000	30000.000	
+P	m_nControlPoint	int	5323	0	0.000	23.000	
+P	m_nScalarAttribute	int	5334	3	1.000	27.000	
+P	m_nVectorAttribute	int	5323	6	6.000	6.000	
+P	m_nVectorComponent	int	5323	0	0.000	2.000	
+P	m_flRandomMin	float	6091	0	−1718.873	11459.155	
+P	m_flRandomMax	float	6091	1	−960.000	100000.000	
+P	m_bHasRandomSignFlip	bool	3653	false			
+P	m_nRandomMode	enum	6091	PF_RANDOM_MODE_CONSTANT			PF_RANDOM_MODE_CONSTANT,PF_RANDOM_MODE_VARYING
+P	m_flLOD0	float	5018	0	0.000	100.000	
+P	m_flLOD1	float	5018	0	0.000	100.000	
+P	m_flLOD2	float	5018	0	0.000	100.000	
+P	m_flLOD3	float	5018	0	0.000	100.000	
+P	m_flNoiseOutputMin	float	5017	0	0.000	0.500	
+P	m_flNoiseOutputMax	float	5017	1	0.500	1.000	
+P	m_flNoiseScale	float	5017	0.1	0.100	0.800	
+P	m_vecNoiseOffsetRate	vector3	5017	0 0 0			
+P	m_flNoiseOffset	float	5017	0	0.000	0.830	
+P	m_nNoiseOctaves	int	5017	1	1.000	1.000	
+P	m_nNoiseTurbulence	enum	5017	PF_NOISE_TURB_NONE			PF_NOISE_TURB_NONE
+P	m_nNoiseType	enum	5017	PF_NOISE_TYPE_PERLIN			PF_NOISE_TYPE_PERLIN
+P	m_nNoiseModifier	enum	5017	PF_NOISE_MODIFIER_NONE			PF_NOISE_MODIFIER_NONE
+P	m_flNoiseTurbulenceScale	float	5017	1	1.000	2.200	
+P	m_flNoiseTurbulenceMix	float	5017	0.5	0.500	0.840	
+P	m_flNoiseImgPreviewScale	float	5017	1	1.000	1.000	
+P	m_bNoiseImgPreviewLive	bool	5017	true			
+P	m_nInputMode	enum	5209	PF_INPUT_MODE_CLAMPED			PF_INPUT_MODE_CLAMPED,PF_INPUT_MODE_LOOPED
+P	m_flMultFactor	float	5323	1	0.100	120.000	
+P	m_flInput0	float	5334	0	−360.000	80.000	
+P	m_flInput1	float	5334	1	0.000	360.000	
+P	m_flOutput0	float	5334	0	−270.000	100.000	
+P	m_flOutput1	float	5334	1	−36.000	450.000	
+P	m_flNotchedRangeMin	float	3247	0	0.000	3.800	
+P	m_flNotchedRangeMax	float	3247	1	1.000	1000.000	
+P	m_flNotchedOutputOutside	float	3247	0	0.000	0.000	
+P	m_flNotchedOutputInside	float	3247	1	1.000	3.000	
+P	m_nBiasType	enum	5368	PF_BIAS_TYPE_STANDARD			PF_BIAS_TYPE_STANDARD,PF_BIAS_TYPE_EXPONENTIAL,PF_BIAS_TYPE_GAIN
+P	m_flBiasParameter	float	5368	0	−0.830	0.889	
+P	m_Curve	object	5323				
+P	m_NamedValue	string	2877				
+P	m_nNoiseInputVectorAttribute	int	2810	0	0.000	0.000	
+P	m_bUseBoundsCenter	bool	1731	false			
+P	m_nRandomSeed	int	1005	−1	−1.000	−1.000	
+P	m_flNoCameraFallback	float	1619	0	0.000	0.000	
+P	m_bReverseOrder	bool	106	false			
+P	m_strSnapshotSubset	string	106				
+P	m_nRoundType	enum	275	PF_ROUND_TYPE_NEAREST			PF_ROUND_TYPE_NEAREST
+P	m_flCompareValue	float	43	0	0.000	0.000	
+C	C_INIT_RandomSequence	initializer	179
+P	m_nSequenceMax	int	174	3	1.000	63.000	
+P	m_flOpTimeOffsetMax	float	10	1	1.000	1.000	
+P	m_nSequenceMin	int	66	1	1.000	60.000	
+P	m_bShuffle	bool	12	true			
+P	m_WeightedList	array	3	null null null			
+P	m_bLinear	bool	3	true			
+C	C_INIT_CreateWithinSphereTransform	initializer	284
+P	m_fRadiusMax	float	121	1	0.100	750.000	
+P	m_fSpeedMax	float_input	103	1	0.650	3000.000	
+P	m_vecDistanceBiasAbs	vector3	108	0 0 1			
+P	m_flOpTimeOffsetMax	float	11	1	1.000	1.000	
+P	m_fSpeedMin	float_input	68	0.1	0.100	3000.000	
+P	m_LocalCoordinateSystemSpeedMin	vector_input	154	0 0 100			
+P	m_LocalCoordinateSystemSpeedMax	vector_input	157	200 200 500			
+P	m_TransformInput	object	29				
+P	m_bLocalCoords	bool	42	true			
+P	m_vecDistanceBias	vector_input	45	1 1 0			
+P	m_fSpeedRandExp	float	7	0	0.000	0.750	
+P	m_fRadiusMin	float	16	100	0.100	100.000	
+P	m_flOpStartFadeOutTime	float	2	0.1	0.100	0.200	
+P	m_flOpEndFadeOutTime	float	2	0.2	0.200	1.000	
+P	m_flOpStartFadeInTime	float	1	0.1	0.100	0.100	
+P	m_flEndCPGrowthTime	float	6	2	2.000	2.000	
+C	CPerParticleVecInput	input	724
+P	m_nType	enum	724	PVEC_TYPE_LITERAL			PVEC_TYPE_LITERAL,PVEC_TYPE_PARTICLE_VECTOR,PVEC_TYPE_FLOAT_COMPONENTS,PVEC_TYPE_LITERAL_COLOR,PVEC_TYPE_FLOAT_INTERP_GRADIENT,PVEC_TYPE_CP_VALUE,PVEC_TYPE_RANDOM_UNIFORM,PVEC_TYPE_CP_RELATIVE_POSITION,PVEC_TYPE_FLOAT_INTERP_CLAMPED
+P	m_vLiteralValue	vector3	723	0 0 0			
+P	m_LiteralColor	color	681	0 0 0			
+P	m_nVectorAttribute	int	681	6	0.000	30.000	
+P	m_vVectorAttributeScale	vector3	681	1 1 1			
+P	m_nControlPoint	int	682	0	0.000	16.000	
+P	m_vCPValueScale	vector3	681	1 1 1			
+P	m_vCPRelativePosition	vector3	681	0 0 0			
+P	m_vCPRelativeDir	vector3	681	1 0 0			
+P	m_FloatComponentX	float_input	681				
+P	m_FloatComponentY	float_input	681				
+P	m_FloatComponentZ	float_input	681				
+P	m_FloatInterp	float_input	681				
+P	m_flInterpInput0	float	681	0	0.000	0.500	
+P	m_flInterpInput1	float	681	1	0.250	1.000	
+P	m_vInterpOutput0	vector3	681	0 0 0			
+P	m_vInterpOutput1	vector3	681	1 1 1			
+P	m_Gradient	object	681				
+P	m_vRandomMin	vector3	451	0 0 0			
+P	m_vRandomMax	vector3	451	0 0 0			
+P	m_NamedValue	string	395				
+P	m_bFollowNamedValue	bool	325	false			
+P	m_nDeltaControlPoint	int	221	0	0.000	0.000	
+C	C_INIT_InitFloat	initializer	1478
+P	m_InputValue	float_input	1469				
+P	m_nOutputField	int	1133	1	1.000	40.000	
+P	m_nSetMethod	enum	100	PARTICLE_SET_SCALE_INITIAL_VALUE			PARTICLE_SET_ADD_TO_INITIAL_VALUE,PARTICLE_SET_SCALE_INITIAL_VALUE,PARTICLE_SET_ADD_TO_CURRENT_VALUE,PARTICLE_SET_SCALE_CURRENT_VALUE
+P	m_Notes	string	32	remap distance to alpha			
+P	m_flOpStrength	float_input	3				
+C	C_INIT_RandomColor	initializer	245
+P	m_ColorMin	color	180	134 139 142 null			
+P	m_ColorMax	color	213	200 205 228 null			
+P	m_flOpTimeOffsetMax	float	11	1	1.000	1.000	
+P	m_flTintPerc	float	97	0.5	0.200	0.900	
+P	m_TintMin	color	53	68 68 68 0			
+P	m_nTintBlendMode	string	60	4			
+P	m_flUpdateThreshold	float	25	128	128.000	256.000	
+P	m_TintMax	color	40	89 87 81 null			
+P	m_flLightAmplification	float	4	2	2.000	2.000	
+P	m_nTintCP	int	5	4	4.000	4.000	
+C	C_INIT_RandomYawFlip	initializer	94
+P	m_flOpTimeOffsetMax	float	11	1	1.000	1.000	
+P	m_flPercent	float	2	0	0.000	0.000	
+C	C_INIT_InitVec	initializer	106
+P	m_InputValue	vector_input	98				
+P	m_nOutputField	int	95	17	0.000	32.000	
+P	m_flOpStartFadeOutTime	float	2	0.5	0.500	0.500	
+P	m_flOpEndFadeOutTime	float	2	0.5	0.500	0.500	
+P	m_bNormalizedOutput	bool	6	true			
+P	m_nSetMethod	enum	5	PARTICLE_SET_ADD_TO_INITIAL_VALUE			PARTICLE_SET_ADD_TO_INITIAL_VALUE,PARTICLE_SET_SCALE_INITIAL_VALUE
+P	m_Notes	string	2	FINAL POSITION			
+C	C_INIT_AgeNoise	initializer	13
+P	m_flAgeMin	float	10	0.1	0.100	0.250	
+P	m_flAgeMax	float	13	0.125	0.100	0.800	
+P	m_flNoiseScaleLoc	float	3	10	5.000	10.000	
+P	m_flNoiseScale	float	1	3	3.000	3.000	
+C	C_OP_Spin	operator	73
+P	m_nSpinRateDegrees	int	71	2	−1.000	180.000	
+P	m_fSpinRateStopTime	float	17	1	0.150	10.000	
+P	m_flOpTimeOffsetMax	float	11	1	1.000	1.000	
+P	m_nSpinRateMinDegrees	int	3	1	1.000	1.000	
+P	m_flOpEndFadeOutTime	float	16	0.75	0.750	45.000	
+P	m_flOpStartFadeOutTime	float	14	0.5	0.500	0.500	
+C	C_OP_FadeOut	operator	213
+P	m_flFadeOutTimeMin	float	150	0.5	0.015	4.500	
+P	m_flOpTimeOffsetMax	float	9	1	1.000	1.000	
+P	m_flFadeOutTimeMax	float	148	1	0.015	5.500	
+P	m_bEaseInAndOut	bool	77	false			
+P	m_bProportional	bool	60	false			
+P	m_flFadeBias	float	12	0.9	0.250	0.900	
+C	C_OP_Decay	operator	317
+P	m_flOpTimeOffsetMax	float	11	1	1.000	1.000	
+P	m_nOpEndCapState	enum	8	PARTICLE_ENDCAP_ENDCAP_ON			PARTICLE_ENDCAP_ENDCAP_ON
+C	C_OP_InterpolateRadius	operator	208
+P	m_flStartScale	float	129	0.5	0.000	37.500	
+P	m_flEndScale	float	165	2	0.000	300.000	
+P	m_flBias	float	123	0.8	0.100	1.000	
+P	m_flEndTime	float	15	6	0.060	6.000	
+P	m_flStartTime	float	19	0.5	0.030	0.900	
+P	m_bEaseInAndOut	bool	3	true			
+C	C_OP_SetFloat	operator	231
+P	m_InputValue	float_input	231				
+P	m_nOutputField	int	190	38	4.000	40.000	
+P	m_nSetMethod	enum	163	PARTICLE_SET_SCALE_INITIAL_VALUE			PARTICLE_SET_SCALE_INITIAL_VALUE,PARTICLE_SET_SCALE_CURRENT_VALUE,PARTICLE_SET_ADD_TO_CURRENT_VALUE,PARTICLE_SET_ADD_TO_INITIAL_VALUE
+P	m_nOpEndCapState	enum	5	PARTICLE_ENDCAP_ENDCAP_OFF			PARTICLE_ENDCAP_ENDCAP_OFF
+P	m_Lerp	float_input	3				
+C	C_OP_SetVec	operator	28
+P	m_InputValue	vector_input	28				
+P	m_nOutputField	int	21	0	0.000	30.000	
+P	m_nSetMethod	enum	16	PARTICLE_SET_ADD_TO_INITIAL_VALUE			PARTICLE_SET_RAMP_CURRENT_VALUE,PARTICLE_SET_ADD_TO_INITIAL_VALUE,PARTICLE_SET_SCALE_INITIAL_VALUE
+P	m_Lerp	float_input	10				
+C	C_OP_BasicMovement	operator	306
+P	m_Gravity	vector3	199	0 0 −500			
+P	m_fDrag	float	183	0.1	0.005	0.500	
+P	m_flOpTimeOffsetMax	float	11	1	1.000	1.000	
+P	m_flOpEndFadeOutTime	float	3	45	12.000	45.000	
+P	m_flOpStartFadeOutTime	float	2	0.25	0.250	0.250	
+P	m_flOpEndFadeInTime	float	4	0.1	0.100	12.000	
+P	m_flOpStartFadeInTime	float	2	0.45	0.450	12.000	
+P	m_nMaxConstraintPasses	int	8	5	1.000	5.000	
+P	m_flOpStrength	float_input	1				
+C	C_OP_RenderTrails	renderer	113
+P	m_nPrevPntSource	int	50	17	17.000	30.000	
+P	m_flMaxLength	float	88	25	10.000	1500.000	
+P	m_vecTexturesInput	array	113	null			
+P	m_nAnimationType	enum	45	ANIMATION_TYPE_FIT_LIFETIME			ANIMATION_TYPE_MANUAL_FRAMES,ANIMATION_TYPE_FIT_LIFETIME
+P	m_nCropTextureOverride	enum	5	PARTICLE_SEQUENCE_CROP_OVERRIDE_FORCE_ON			PARTICLE_SEQUENCE_CROP_OVERRIDE_FORCE_ON
+P	m_flDesaturation	float_input	5				
+P	m_bEnableFadingAndClamping	bool	44	true			
+P	m_flStartFadeSize	float_input	40	0.015			
+P	m_flEndFadeSize	float_input	40	0.025			
+P	m_flSourceAlphaValueToMapToZero	float_input	3				
+P	m_bMaxLuminanceBlendingSequence0	bool	1	true			
+P	m_flForwardShift	float	42	0.35	−0.125	0.900	
+P	m_bFlipUVBasedOnPitchYaw	bool	34	true			
+P	m_vecColorScale	vector_input	15				
+P	m_flAnimationRate	float	39	1	0.000	1.500	
+P	m_flSelfIllumAmount	float_input	76	1	1.000	2.000	
+P	m_nLightingControlPoint	int	15	0	0.000	0.000	
+P	m_bUseMixedResolutionRendering	bool	16	true			
+P	m_nFeatheringMode	enum	37	PARTICLE_DEPTH_FEATHERING_ON_OPTIONAL			PARTICLE_DEPTH_FEATHERING_ON_OPTIONAL,PARTICLE_DEPTH_FEATHERING_ON_REQUIRED
+P	m_flFeatheringMaxDist	float_input	35	1	1.000	2.000	
+P	m_flStartFadeDot	float	19	0.99	0.950	0.990	
+P	m_flEndFadeDot	float	19	1	1.000	1.000	
+P	m_flDiffuseAmount	float_input	54	0	0.000	0.000	
+P	m_nOutputBlendMode	enum	67	PARTICLE_OUTPUT_BLEND_MODE_ADD			PARTICLE_OUTPUT_BLEND_MODE_ADD,PARTICLE_OUTPUT_BLEND_MODE_HALF_BLEND_ADD,PARTICLE_OUTPUT_BLEND_MODE_LIGHTEN,PARTICLE_OUTPUT_BLEND_MODE_BLEND_ADD
+P	m_bSaturateColorPreAlphaBlend	bool	36	false			
+P	m_flOverbrightFactor	float_input	57	3	2.000	5.000	
+P	m_bOnlyRenderInEffectsBloomPass	bool	23	true			
+P	m_flLengthFadeInTime	float	53	0.1	0.050	3.000	
+P	m_flRadiusTaper	float_input	28				
+P	m_flTailAlphaScale	float_input	12				
+P	m_flRadiusScale	float_input	43				
+P	m_bGammaCorrectVertexColors	bool	2	false			
+P	m_bClampV	bool	15	true			
+P	m_flMinLength	float	10	0.1	0.100	150.000	
+P	m_flRadiusHeadTaper	float_input	11				
+P	m_flHeadAlphaScale	float_input	14				
+P	m_bIgnoreDT	bool	13	true			
+P	m_flAlphaScale	float_input	9				
+P	m_flLengthScale	float	7	3	2.000	3.000	
+P	VisibilityInputs	object	10				
+P	m_flConstrainRadiusToLengthRatio	float	2	100	100.000	100.000	
+P	m_vecHeadColorScale	vector_input	10				
+P	m_vecTailColorScale	vector_input	11				
+P	m_flAddSelfAmount	float_input	10				
+P	m_nSelfIllumPerParticle	int	4	18	18.000	18.000	
+P	m_flMaxSize	float	8	0.01	0.002	0.010	
+P	m_nOrientationType	enum	2	PARTICLE_ORIENTATION_WORLD_Z_ALIGNED			PARTICLE_ORIENTATION_WORLD_Z_ALIGNED
+P	m_bOnlyRenderInEffectsWaterPass	bool	2	true			
+P	m_flMinSize	float	6	0.001	0.001	0.001	
+C	CParticleSystemDefinition	system	386
+P	m_bShouldHitboxesFallbackToRenderBounds	bool	169	false			
+P	m_nMaxParticles	int	372	1	0.000	800.000	
+P	m_nBehaviorVersion	int	386	12	1.000	12.000	
+P	m_nFirstMultipleOverride_BackwardCompat	int	201	6	3.000	9.000	
+P	m_controlPointConfigurations	array	317	null			
+P	m_Emitters	array	356	null			
+P	m_Initializers	array	363	null null null null null null null			
+P	m_Operators	array	366	null null null null null			
+P	m_Renderers	array	363	null			
+P	m_bShouldSort	bool	147	false			
+P	m_PreEmissionOperators	array	97	null			
+P	m_Children	array	116	null			
+P	m_ConstantColor	color	37	149 147 136 255			
+P	m_nGroupID	int	23	1	1.000	4.000	
+P	m_BoundingBoxMin	vector3	86	−64 −64 −64			
+P	m_BoundingBoxMax	vector3	90	64 64 64			
+P	m_flCullRadius	float	25	80	80.000	80.000	
+P	m_flConstantRadius	float	147	1	0.150	2000.000	
+P	m_flMaxDrawDistance	float	93	3000	400.000	20000.000	
+P	m_bShouldBatch	bool	11	true			
+P	m_flAggregateRadius	float	29	2048	128.000	2048.000	
+P	m_ForceGenerators	array	74	null			
+P	m_Constraints	array	63	null			
+P	m_nInitialParticles	int	20	1	1.000	32.000	
+P	m_flMaximumTimeStep	float	2	0	0.000	0.000	
+P	m_bScreenSpaceEffect	bool	1	true			
+P	m_nSnapshotControlPoint	int	20	5	3.000	43.000	
+P	m_hSnapshot	resource	17	particles/ui/skillgroups/skillgroup_shelltrace.vsnap			
+P	m_nAggregationMinAvailableParticles	int	4	1	1.000	1.000	
+P	m_hFallback	resource	29	particles/impact_fx/impact_concrete_cheap.vpcf			
+P	m_nFallbackMaxCount	int	33	2	1.000	15.000	
+P	m_flNoDrawTimeToGoToSleep	float	10	−1	−1.000	0.100	
+P	m_flPreSimulationTime	float	8	3	0.050	3.000	
+P	m_flMinimumTimeStep	float	12	0.1	0.050	0.100	
+P	m_flConstantLifespan	float	17	2	0.250	10.000	
+P	m_flMaximumSimTime	float	17	0.01	0.004	0.250	
+P	m_flMinimumSimTime	float	18	0.025	0.003	0.250	
+P	m_nConstantSequenceNumber	int	12	1	1.000	4.000	
+P	m_nConstantSequenceNumber1	int	3	2	2.000	2.000	
+P	m_nMinimumFrames	int	14	1	1.000	1.000	
+P	m_nViewModelEffect	enum	4	INHERITABLE_BOOL_TRUE			INHERITABLE_BOOL_TRUE
+P	m_bInfiniteBounds	bool	6	true			
+C	C_INIT_InitialVelocityNoise	initializer	39
+P	m_vecOutputMin	vector_input	34	−150 −150 0			
+P	m_vecOutputMax	vector_input	38	0 0 500			
+P	m_Notes	string	6	Add some Upward Velocity - NOT LOCAL SPACE			
+P	m_TransformInput	object	39				
+P	m_flNoiseScaleLoc	float_input	32	4	0.000	100.000	
+P	m_vecAbsVal	vector3	3	1 1 1			
+P	m_flNoiseScale	float	9	10	0.100	23.000	
+P	m_flOffset	float_input	1				
+P	m_vecAbsValInv	vector3	1	1 2 3			
+P	m_flOpStrength	float_input	1				
+C	C_OP_RenderSprites	renderer	297
+P	m_flStartFadeSize	float	122	0.675	0.400	7.000	
+P	m_flEndFadeSize	float	125	0.98	0.550	8.000	
+P	m_flMaxSize	float	62	0.85	0.008	0.850	
+P	m_flOverbrightFactor	float	143	0.7	0.500	10.000	
+P	m_flAnimationRate	float	132	1	0.000	300.000	
+P	m_flOpTimeOffsetMax	float	9	1	1.000	1.000	
+P	m_vecTexturesInput	array	297	null			
+P	m_nAnimationType	enum	87	ANIMATION_TYPE_MANUAL_FRAMES			ANIMATION_TYPE_MANUAL_FRAMES,ANIMATION_TYPE_FIT_LIFETIME
+P	m_bParticleShadows	bool	30	true			
+P	m_flShadowDensity	float	33	2	0.000	13.000	
+P	m_vecColorScale	vector_input	77				
+P	m_nFeatheringMode	enum	77	PARTICLE_DEPTH_FEATHERING_ON_OPTIONAL			PARTICLE_DEPTH_FEATHERING_ON_OPTIONAL,PARTICLE_DEPTH_FEATHERING_ON_REQUIRED
+P	m_flDesaturation	float_input	15				
+P	m_bUseMixedResolutionRendering	bool	29	true			
+P	m_bOnlyRenderInEffectsBloomPass	bool	41	true			
+P	m_nCropTextureOverride	enum	2	PARTICLE_SEQUENCE_CROP_OVERRIDE_FORCE_ON			PARTICLE_SEQUENCE_CROP_OVERRIDE_FORCE_ON
+P	m_flMotionVectorScaleU	float_input	2				
+P	m_flMotionVectorScaleV	float_input	2				
+P	m_flSourceAlphaValueToMapToZero	float_input	2				
+P	m_flRadiusScale	float_input	46				
+P	m_flFeatheringMaxDist	float_input	58	8	1.000	8.000	
+P	m_flSelfIllumAmount	float_input	134	1	0.100	4.000	
+P	m_nLightingControlPoint	int	28	0	0.000	0.000	
+P	m_nOutputBlendMode	enum	101	PARTICLE_OUTPUT_BLEND_MODE_ADD			PARTICLE_OUTPUT_BLEND_MODE_ADD,PARTICLE_OUTPUT_BLEND_MODE_MOD2X,PARTICLE_OUTPUT_BLEND_MODE_LIGHTEN,PARTICLE_OUTPUT_BLEND_MODE_HALF_BLEND_ADD
+P	m_flDiffuseAmount	float_input	112	0	0.000	0.000	
+P	m_bSaturateColorPreAlphaBlend	bool	90	false			
+P	m_flMinSize	float	24	0.001	0.001	0.005	
+P	VisibilityInputs	object	76				
+P	m_bDisableZBuffering	bool	16	true			
+P	m_flAddSelfAmount	float	29	1	1.000	2.000	
+P	m_bAnimateInFPS	bool	8	true			
+P	m_bRefract	bool	8	true			
+P	m_flRefractAmount	float	9	−0.5	−0.500	−0.500	
+P	m_nRefractBlurRadius	int	4	3	3.000	3.000	
+P	m_nRefractBlurType	enum	4	BLURFILTER_BOX			BLURFILTER_BOX
+P	m_bGammaCorrectVertexColors	bool	5	false			
+P	m_bBlendFramesSeq0	bool	30	false			
+P	m_nOrientationType	enum	24	PARTICLE_ORIENTATION_WORLD_Z_ALIGNED			PARTICLE_ORIENTATION_SCREEN_Z_ALIGNED,PARTICLE_ORIENTATION_WORLD_Z_ALIGNED,PARTICLE_ORIENTATION_ALIGN_TO_PARTICLE_NORMAL
+P	m_bUseYawWithNormalAligned	bool	17	true			
+P	m_flAlphaScale	float_input	36				
+P	m_nLightingMode	enum	2	PARTICLE_LIGHTING_PER_PIXEL			PARTICLE_LIGHTING_PER_PIXEL
+P	m_flFeatheringMinDist	float_input	2				
+P	m_flDepthBias	float	6	32	0.200	32.000	
+P	m_OutlineColor	color	2	0 0 0			
+P	m_nFogType	enum	3	PARTICLE_FOG_DISABLED			PARTICLE_FOG_DISABLED,PARTICLE_FOG_ENABLED
+P	m_flCenterXOffset	float_input	7				
+P	m_nOrientationControlPoint	int	2	1	0.000	1.000	
+P	m_bTintByFOW	bool	1	true			
+P	m_bTintByGlobalLight	bool	1	true			
+P	m_bOnlyRenderInEffectsWaterPass	bool	15	true			
+P	m_flCenterYOffset	float_input	6				
+C	C_OP_FadeOutSimple	operator	18
+P	m_flFadeOutTime	float	14	0.1	0.100	1.000	
+C	C_OP_DistanceBetweenCPsToCP	pre_emission	24
+P	m_nOutputCP	int	21	6	3.000	6.000	
+P	m_flInputMin	float	18	100	100.000	200.000	
+P	m_flInputMax	float	24	800	180.000	20500.000	
+P	m_flOutputMin	float	20	1	0.100	1.000	
+P	m_flOutputMax	float	21	0	0.000	1.100	
+P	m_nEndCP	int	16	5	5.000	5.000	
+P	m_bSetOnce	bool	22	true			
+P	m_Notes	string	1	Cp 5 is the start of the Shot. This gives us Distance to Impact			
+C	C_OP_PositionLock	operator	17
+P	m_bLockRot	bool	11	true			
+P	m_flEndTime_max	float	1	0.2	0.200	0.200	
+P	m_flEndTime_min	float	2	0.1	0.100	0.800	
+P	m_flStartTime_max	float	3	0	0.000	0.600	
+P	m_flStartTime_min	float	3	0	0.000	0.500	
+P	m_TransformInput	object	1				
+P	m_flOpStrength	float_input	1				
+C	ParticleChildrenInfo_t	child	421
+P	m_ChildRef	resource	421	particles/explosions_fx/explosion_c4_smoketrails_child.vpcf			
+P	m_flDelay	float	37	1	0.025	2.000	
+P	m_nDetailLevel	enum	17	PARTICLEDETAIL_MEDIUM			PARTICLEDETAIL_MEDIUM,PARTICLEDETAIL_HIGH,PARTICLEDETAIL_ULTRA
+C	C_OP_SetSingleControlPointPosition	pre_emission	89
+P	m_vecCP1Pos	vector_input	89				
+P	m_bRunOnce	bool	5	true			
+P	m_bSetOnce	bool	8	true			
+P	m_nCP1	int	61	11	0.000	43.000	
+P	m_transformInput	object	14				
+C	C_OP_StopAfterCPDuration	pre_emission	12
+P	m_flDuration	float_input	12				
+P	m_bDestroyImmediately	bool	9	true			
+P	m_nOpEndCapState	enum	7	PARTICLE_ENDCAP_ENDCAP_ON			PARTICLE_ENDCAP_ENDCAP_ON
+P	m_bPlayEndCap	bool	3	false			
+C	C_INIT_InitFromParentKilled	initializer	10
+P	m_nAttributeToCopy	int	10	0	0.000	2.000	
+C	C_INIT_PositionWarp	initializer	19
+P	m_vecWarpMin	vector_input	16	0 0 0			
+P	m_vecWarpMax	vector_input	19	−1 −1 1			
+P	m_flWarpTime	float	8	0.05	0.020	5.000	
+P	m_flWarpStartTime	float	7	0.01	0.010	14.000	
+C	C_INIT_PositionOffset	initializer	137
+P	m_OffsetMin	vector_input	117	0 0 1			
+P	m_OffsetMax	vector_input	125	0 0 1			
+P	m_bLocalCoords	bool	57	true			
+P	m_bProportional	bool	19	true			
+P	m_flOpEndFadeOutTime	float	2	0.2	0.200	0.200	
+P	m_flOpFadeOscillatePeriod	float	2	0.2	0.200	0.200	
+P	m_TransformInput	object	1				
+C	C_INIT_PositionPlaceOnGround	initializer	7
+P	m_flMaxTraceLength	float_input	7				
+P	m_bSetNormal	bool	5	true			
+P	m_nTraceSet	enum	2	PARTICLE_TRACE_SET_STATIC			PARTICLE_TRACE_SET_STATIC,PARTICLE_TRACE_SET_STATIC_AND_KEYFRAMED
+P	m_bTraceAlongNormal	bool	1	true			
+P	m_bOffsetonColOnly	bool	1	true			
+P	m_CollisionGroupName	string	2	blocksound			
+P	m_flOffset	float_input	1				
+P	m_bIncludeWater	bool	1	true			
+P	m_nTraceMissBehavior	enum	1	PARTICLE_TRACE_MISS_BEHAVIOR_KILL			PARTICLE_TRACE_MISS_BEHAVIOR_KILL
+C	C_INIT_Orient2DRelToCP	initializer	10
+P	m_nCP	int	5	1	1.000	1.000	
+P	m_flRotOffset	float	4	180	180.000	270.000	
+C	C_OP_FadeIn	operator	52
+P	m_flFadeInTimeMin	float	48	0.1	0.050	3.000	
+P	m_flFadeInTimeMax	float	50	0.5	0.050	3.000	
+P	m_bProportional	bool	34	false			
+C	C_OP_RenderProjected	renderer	7
+P	m_flMinProjectionDepth	float	7	−15	−30.000	−15.000	
+P	m_flMaxProjectionDepth	float	7	5	5.000	30.000	
+P	m_bEnableProjectedDepthControls	bool	7	true			
+P	m_bProjectWater	bool	7	false			
+P	m_bOrientToNormal	bool	6	true			
+P	m_MaterialVars	array	5	null			
+P	m_vecProjectedMaterials	array	5	null			
+P	m_hProjectedMaterial	resource	2	materials/effects/scortch_projected_cheap.vmat			
+C	C_OP_ChooseRandomChildrenInGroup	pre_emission	8
+P	m_bRunOnce	bool	8	true			
+P	m_nChildGroupID	int	4	2	0.000	2.000	
+P	m_flNumberOfChildren	float_input	3				
+C	C_INIT_GlobalScale	initializer	8
+P	m_flScale	float	4	115	1.500	115.000	
+P	m_nScaleControlPointNumber	int	3	5	1.000	5.000	
+C	C_OP_OscillateVector	operator	18
+P	m_flOscMult	float	5	3	2.500	3.000	
+P	m_FrequencyMax	vector3	9	0.25 0.25 0.25			
+P	m_FrequencyMin	vector3	18	0.5 0.5 0.5			
+P	m_RateMax	vector3	18	2 2 0.5			
+P	m_flRateScale	float_input	1				
+P	m_RateMin	vector3	8	−0.5 −0.5 −0.5			
+P	m_flOscAdd	float	1	0.25	0.250	0.250	
+C	C_OP_OscillateScalar	operator	41
+P	m_nField	int	38	4	3.000	16.000	
+P	m_RateMin	float	41	−5	−100.000	100.000	
+P	m_RateMax	float	41	5	−100.000	200.000	
+P	m_FrequencyMax	float	40	0.25	0.125	30.000	
+P	m_FrequencyMin	float	38	0.125	0.125	30.000	
+P	m_bProportional	bool	8	false			
+P	m_flOscMult	float	2	0.7	0.700	4.000	
+P	m_flEndTime_min	float	7	0.5	0.400	99999.000	
+P	m_flEndTime_max	float	7	0.5	0.500	99999.000	
+P	m_flOscAdd	float	4	0.75	0.750	0.750	
+C	C_OP_RenderModels	renderer	22
+P	m_ModelList	array	22	null			
+P	m_nSubModelField	int	19	9	9.000	9.000	
+P	m_bAnimated	bool	10	true			
+P	m_nManualFrameField	int	9	38	38.000	38.000	
+P	m_modelInput	object	21				
+P	m_nSubModelFieldType	enum	17	SUBMODEL_AS_MESHGROUP_MASK			SUBMODEL_AS_MESHGROUP_INDEX,SUBMODEL_AS_MESHGROUP_MASK,SUBMODEL_IGNORED_USE_MODEL_DEFAULT_MESHGROUP_MASK
+P	m_flManualModelSelection	float_input	1				
+P	m_bForceLoopingAnimation	bool	4	true			
+P	m_vecComponentScale	vector_input	1				
+P	m_nSkin	float_input	1				
+P	m_bOrientZ	bool	13	true			
+P	m_vecLocalRotation	vector_input	1				
+P	m_flRadiusScale	float_input	1				
+P	m_bUseRawMeshGroup	bool	2	true			
+P	m_nLOD	int	1	1	1.000	1.000	
+P	m_bScaleAnimationRate	bool	3	true			
+P	m_nBodyGroupField	int	2	10	10.000	10.000	
+P	m_hOverrideMaterial	resource	8	materials/effects/ui_white_model_translucent.vmat			
+P	m_MaterialVars	array	8	null			
+P	m_bDisableShadows	bool	4	true			
+P	m_bManualAnimFrame	bool	8	true			
+P	m_bAcceptsDecals	bool	1	false			
+P	m_vecColorScale	vector_input	1				
+P	m_bForceDrawInterlevedWithSiblings	bool	3	true			
+P	m_bAllowApproximateTransforms	bool	1	true			
+C	C_INIT_RemapTransformOrientationToRotations	initializer	4
+P	m_vecRotation	vector3	1	0 −90 0			
+C	C_OP_LerpScalar	operator	3
+P	m_nFieldOutput	int	3	4	4.000	10.000	
+P	m_flOutput	float_input	3				
+P	m_flEndTime	float	2	0.01	0.010	0.650	
+C	C_OP_InheritFromParentParticlesV2	operator	13
+P	m_nFieldOutput	int	12	33	0.000	38.000	
+P	m_nMissingParentBehavior	enum	7	MISSING_PARENT_KILL			MISSING_PARENT_KILL,MISSING_PARENT_FIND_NEW
+C	C_OP_SpinUpdate	operator	35
+P	m_flOpStrength	float_input	1				
+C	C_OP_VectorNoise	operator	3
+P	m_nFieldOutput	int	3	0	0.000	0.000	
+P	m_vecOutputMin	vector3	3	−2 −2 −2			
+P	m_vecOutputMax	vector3	2	2 2 2			
+P	m_fl4NoiseScale	float	3	0.15	0.050	0.500	
+P	m_bAdditive	bool	3	true			
+P	m_flOpStrength	float_input	2				
+C	C_OP_SetPerChildControlPoint	operator	1
+P	m_nFirstControlPoint	int	1	1	1.000	1.000	
+P	m_nNumControlPoints	int	1	20	20.000	20.000	
+P	m_bNumBasedOnParticleCount	bool	1	true			
+C	C_OP_Noise	operator	8
+P	m_nFieldOutput	int	8	16	5.000	18.000	
+P	m_flOutputMin	float	7	1	−1.000	2.000	
+P	m_flOutputMax	float	8	2	2.000	300.000	
+P	m_fl4NoiseScale	float	5	0.5	0.500	1.000	
+P	m_bAdditive	bool	1	true			
+P	m_flNoiseAnimationTimeScale	float	1	15	15.000	15.000	
+C	C_OP_SetFloatCollection	operator	4
+P	m_InputValue	float_input	4				
+P	m_nOutputField	int	4	10	10.000	10.000	
+P	m_nSetMethod	enum	4	PARTICLE_SET_SCALE_INITIAL_VALUE			PARTICLE_SET_SCALE_INITIAL_VALUE
+C	C_OP_ContinuousEmitter	emitter	61
+P	m_flEmitRate	float_input	54				
+P	m_flScalePerParentParticle	float	1	1	1.000	1.000	
+P	m_flEmissionDuration	float_input	34				
+P	m_flStartTime	float_input	16				
+P	m_flOpEndFadeInTime	float	3	1	1.000	10.000	
+P	m_flOpStrength	float_input	2				
+P	m_flEmissionScale	float	1	0.25	0.250	0.250	
+P	m_flOpStartFadeOutTime	float	1	10	10.000	10.000	
+P	m_flOpEndFadeOutTime	float	1	14	14.000	14.000	
+C	C_INIT_VelocityRandom	initializer	54
+P	m_fSpeedMin	float_input	3	1	1.000	1.000	
+P	m_LocalCoordinateSystemSpeedMin	vector_input	52	500 150 50			
+P	m_LocalCoordinateSystemSpeedMax	vector_input	54	75 75 150			
+P	m_nControlPointNumber	int	17	1	1.000	3.000	
+P	m_fSpeedMax	float_input	3	10	10.000	10.000	
+C	C_OP_RenderRopes	renderer	27
+P	m_vecTexturesInput	array	27	null			
+P	m_flAnimationRate	float	1	1	1.000	1.000	
+P	m_flTextureVWorldSize	float_input	16				
+P	m_nAnimationType	enum	1	ANIMATION_TYPE_FIT_LIFETIME			ANIMATION_TYPE_FIT_LIFETIME
+P	m_flTessScale	float	2	0	0.000	2.000	
+P	m_bEnableFadingAndClamping	bool	1	true			
+P	m_flStartFadeSize	float	1	0.0625	0.063	0.063	
+P	m_flEndFadeSize	float	1	0.3125	0.313	0.313	
+P	m_nFeatheringMode	enum	1	PARTICLE_DEPTH_FEATHERING_ON_OPTIONAL			PARTICLE_DEPTH_FEATHERING_ON_OPTIONAL
+P	m_flFeatheringMaxDist	float_input	1				
+P	m_flSelfIllumAmount	float_input	19				
+P	m_flAlphaScale	float_input	7				
+P	m_nLightingControlPoint	int	1	0	0.000	0.000	
+P	m_nMinTesselation	int	15	5	2.000	32.000	
+P	m_flStartFadeDot	float	1	0.9975	0.998	0.998	
+P	m_flEndFadeDot	float	1	1	1.000	1.000	
+P	m_flRadiusTaper	float	13	5	3.000	24.000	
+P	m_nMaxTesselation	int	12	1	1.000	32.000	
+P	m_flTextureVScrollRate	float_input	18				
+P	m_bUseScalarForTextureCoordinate	bool	3	true			
+P	m_nScalarFieldForTextureCoordinate	int	4	18	18.000	18.000	
+P	m_flScalarAttributeTextureCoordScale	float	2	2	2.000	2.000	
+P	m_flDiffuseAmount	float_input	14				
+P	m_flOverbrightFactor	float_input	19				
+P	m_flRadiusScale	float_input	10				
+P	m_vecColorScale	vector_input	5				
+P	m_flAddSelfAmount	float_input	6				
+P	m_nAlpha2Field	int	1	27	27.000	27.000	
+P	m_nOutputBlendMode	enum	19	PARTICLE_OUTPUT_BLEND_MODE_ADD			PARTICLE_OUTPUT_BLEND_MODE_ADD
+P	m_bClosedLoop	bool	8	true			
+P	m_nOrientationType	enum	5	PARTICLE_ORIENTATION_ALIGN_TO_PARTICLE_NORMAL			PARTICLE_ORIENTATION_ALIGN_TO_PARTICLE_NORMAL,PARTICLE_ORIENTATION_WORLD_Z_ALIGNED
+P	m_flTextureVOffset	float_input	5				
+P	m_bOnlyRenderInEffectsWaterPass	bool	2	true			
+P	m_bOnlyRenderInEffectsBloomPass	bool	2	true			
+C	C_OP_MaxVelocity	operator	15
+P	m_flMaxVelocity	float	15	300	80.000	2200.000	
+P	m_flMinVelocity	float	1	5	5.000	5.000	
+C	C_OP_PlaneCull	operator	7
+P	m_flPlaneOffset	float	6	50	50.000	80.000	
+C	C_OP_SetControlPointPositions	pre_emission	14
+P	m_vecCP1Pos	vector3	12	300 0 −27			
+P	m_vecCP2Pos	vector3	11	300 0 27			
+P	m_nCP1	int	8	11	11.000	11.000	
+P	m_nCP2	int	8	12	12.000	12.000	
+P	m_nCP3	int	8	13	13.000	13.000	
+P	m_nCP4	int	8	14	14.000	14.000	
+P	m_vecCP3Pos	vector3	10	−300 0 −27			
+P	m_vecCP4Pos	vector3	10	−300 0 27			
+C	C_INIT_SequenceLifeTime	initializer	3
+P	m_flFramerate	float	3	20	20.000	60.000	
+C	C_INIT_DistanceToCPInit	initializer	12
+P	m_flInputMax	float	11	750	100.000	750.000	
+P	m_flOutputMin	float	10	60	0.850	60.000	
+P	m_flOutputMax	float	10	15	0.000	15.000	
+P	m_nFieldOutput	int	7	7	1.000	27.000	
+P	m_nStartCP	int	4	1	1.000	3.000	
+P	m_nSetMethod	enum	7	PARTICLE_SET_SCALE_INITIAL_VALUE			PARTICLE_SET_SCALE_INITIAL_VALUE
+P	m_flInputMin	float	5	300	300.000	300.000	
+C	C_OP_FadeAndKill	operator	30
+P	m_flStartFadeOutTime	float	16	0.7	0.100	0.950	
+P	m_flEndFadeInTime	float	26	0	0.000	0.250	
+P	m_flStartAlpha	float	18	0	0.000	0.100	
+P	m_flEndFadeOutTime	float	1	0.6	0.600	0.600	
+C	C_OP_ColorInterpolate	operator	35
+P	m_flFadeEndTime	float	27	0	0.000	1.200	
+P	m_ColorFade	color	31	0 0 0			
+P	m_flFadeStartTime	float	26	0.1	0.100	1.000	
+C	C_INIT_RandomSecondSequence	initializer	22
+P	m_nSequenceMax	int	14	10	3.000	10.000	
+P	m_nSequenceMin	int	14	10	5.000	10.000	
+C	C_INIT_CreateWithinBox	initializer	14
+P	m_vecMin	vector3	9	−30 −30 50			
+P	m_vecMax	vector3	9	30 30 280			
+C	C_OP_DistanceToTransform	operator	13
+P	m_flInputMax	float	13	60	15.000	8400.000	
+P	m_nFieldOutput	int	11	18	4.000	38.000	
+P	m_flOutputMax	float	9	0	0.000	10.000	
+P	m_flOutputMin	float	10	1	0.750	1.000	
+P	m_flInputMin	float	6	3	3.000	500.000	
+P	m_nSetMethod	enum	10	PARTICLE_SET_SCALE_CURRENT_VALUE			PARTICLE_SET_SCALE_CURRENT_VALUE,PARTICLE_SET_SCALE_INITIAL_VALUE,PARTICLE_SET_ADD_TO_CURRENT_VALUE
+P	m_vecComponentScale	vector_input	3				
+C	C_OP_DampenToCP	operator	4
+P	m_flRange	float	4	30	30.000	50.000	
+P	m_flScale	float	3	0.5	−1.000	0.500	
+C	C_OP_DistanceCull	operator	2
+P	m_flDistance	float	2	160	160.000	160.000	
+C	C_OP_FadeInSimple	operator	9
+P	m_flFadeInTime	float	6	0.2	0.100	1.000	
+C	C_INIT_RingWave	initializer	22
+P	m_bEvenDistribution	bool	15	true			
+P	m_flInitialRadius	float_input	22				
+P	m_flThickness	float_input	10				
+P	m_flInitialSpeedMin	float_input	15				
+P	m_flInitialSpeedMax	float_input	15				
+P	m_bXYVelocityOnly	bool	8	false			
+P	m_flParticlesPerOrbit	float_input	13				
+P	m_flRoll	float_input	7				
+P	m_flPitch	float_input	12				
+P	m_TransformInput	object	5				
+P	m_flYaw	float_input	3				
+C	C_INIT_RemapTransformToVector	initializer	6
+P	m_nFieldOutput	int	6	6	6.000	6.000	
+P	m_vInputMax	vector3	6	255 255 255			
+P	m_vOutputMax	vector3	6	1 1 1			
+P	m_TransformInput	object	6				
+P	m_LocalSpaceTransform	object	6				
+C	C_OP_RemapDotProductToScalar	operator	12
+P	m_nInputCP2	int	12	3	1.000	12.000	
+P	m_nFieldOutput	int	12	18	7.000	18.000	
+P	m_flInputMin	float	12	0.5	−1.000	1.000	
+P	m_flInputMax	float	11	−1	−1.000	−0.800	
+P	m_bUseParticleNormal	bool	8	true			
+P	m_flOutputMax	float	2	0.5	0.500	0.500	
+P	m_nInputCP1	int	4	11	11.000	11.000	
+P	m_nSetMethod	enum	4	PARTICLE_SET_SCALE_INITIAL_VALUE			PARTICLE_SET_SCALE_INITIAL_VALUE
+P	m_flOutputMin	float	1	−1	−1.000	−1.000	
+C	C_OP_CalculateVectorAttribute	operator	12
+P	m_nControlPointInput1	object	8				
+P	m_vFinalOutputScale	vector3	4	1 1 0.25			
+P	m_vStartValue	vector3	1	1 0 0			
+C	C_INIT_InitFromCPSnapshot	initializer	37
+P	m_nControlPointNumber	int	37	6	5.000	11.000	
+P	m_nAttributeToRead	int	34	0	0.000	21.000	
+P	m_nAttributeToWrite	int	27	1	1.000	27.000	
+P	m_nRandomSeed	int	5	1	1.000	1.000	
+P	m_nLocalSpaceCP	int	3	1	1.000	1.000	
+P	m_bRandom	bool	1	true			
+C	C_OP_RampScalarLinear	operator	30
+P	m_RateMin	float	30	−6	−6.000	0.200	
+P	m_RateMax	float	30	−6	−8.000	0.300	
+P	m_nField	int	30	16	16.000	38.000	
+P	m_nOpEndCapState	enum	25	PARTICLE_ENDCAP_ENDCAP_ON			PARTICLE_ENDCAP_ENDCAP_ON
+C	C_OP_NormalizeVector	operator	3
+P	m_nFieldOutput	int	3	21	21.000	21.000	
+C	C_OP_LerpToOtherAttribute	operator	13
+P	m_flInterpolation	float_input	13				
+P	m_nFieldInput	int	13	17	17.000	30.000	
+P	m_flOpStartFadeOutTime	float	2	1	1.000	1.000	
+P	m_flOpEndFadeOutTime	float	2	1	1.000	1.000	
+P	m_nFieldOutput	int	6	2	2.000	21.000	
+P	m_nFieldInputFrom	int	8	0	0.000	32.000	
+P	m_flOpStrength	float_input	2				
+C	C_OP_SetAttributeToScalarExpression	operator	38
+P	m_nExpression	enum	38	SCALAR_EXPRESSION_MUL			SCALAR_EXPRESSION_MUL
+P	m_flInput1	float_input	38				
+P	m_flInput2	float_input	38				
+P	m_nOutputField	int	38	26	26.000	27.000	
+C	C_OP_RotateVector	operator	18
+P	m_vecRotAxisMin	vector3	18	−1 0 −1			
+P	m_vecRotAxisMax	vector3	18	1 0 1			
+P	m_flRotRateMin	float	18	700	700.000	700.000	
+P	m_flRotRateMax	float	18	2000	2000.000	2000.000	
+P	m_flScale	float_input	18				
+C	C_OP_SetControlPointToPlayer	pre_emission	12
+P	m_nCP1	int	7	12	5.000	12.000	
+P	m_bOrientToEyes	bool	8	true			
+C	C_INIT_CreationNoise	initializer	2
+P	m_nFieldOutput	int	2	34	34.000	34.000	
+P	m_flOutputMin	float	2	−0.25	−0.250	−0.250	
+P	m_flNoiseScaleLoc	float	2	0.5	0.500	0.500	
+C	C_INIT_InheritFromParentParticles	initializer	51
+P	m_nFieldOutput	int	48	6	0.000	17.000	
+P	m_flScale	float	1	0.5	0.500	0.500	
+C	C_INIT_CreateAlongPath	initializer	9
+P	m_PathParams	object	9				
+C	C_OP_VelocityDecay	operator	9
+P	m_flMinVelocity	float	2	0.1	0.100	0.100	
+C	C_OP_ClampScalar	operator	13
+P	m_flOutputMax	float	13	30	10.000	30.000	
+P	m_nFieldOutput	int	8	10	10.000	18.000	
+P	m_flOutputMin	float	2	−1	−1.000	−1.000	
+C	C_OP_SetControlPointOrientation	pre_emission	20
+P	m_nCP	int	8	11	3.000	11.000	
+P	m_vecRotation	vector3	20	0 90 0			
+P	m_vecRotationB	vector3	20	0 90 0			
+C	C_INIT_NormalOffset	initializer	8
+P	m_OffsetMin	vector3	8	−5 −5 −5			
+P	m_OffsetMax	vector3	8	5 5 5			
+P	m_bNormalize	bool	7	true			
+P	m_nControlPointNumber	int	1	3	3.000	3.000	
+P	m_bLocalCoords	bool	1	true			
+C	C_INIT_InitFloatCollection	initializer	11
+P	m_InputValue	float_input	11				
+P	m_nOutputField	int	10	18	10.000	18.000	
+C	C_OP_EndCapTimedDecay	operator	1
+C	C_INIT_NormalAlignToCP	initializer	2
+P	m_nControlPointAxis	enum	2	PARTICLE_CP_AXIS_NEGATIVE_Z			PARTICLE_CP_AXIS_NEGATIVE_Z,PARTICLE_CP_AXIS_Z
+C	C_INIT_RemapParticleCountToScalar	initializer	2
+P	m_nInputMin	int	1	3	3.000	3.000	
+P	m_nInputMax	int	2	8	5.000	8.000	
+P	m_flOutputMin	float	1	2	2.000	2.000	
+P	m_flOutputMax	float	1	0.5	0.500	0.500	
+P	m_nFieldOutput	int	1	7	7.000	7.000	
+C	C_OP_SpinYaw	operator	2
+P	m_nSpinRateDegrees	int	2	10	10.000	10.000	
+P	m_nSpinRateMinDegrees	int	2	4	4.000	4.000	
+C	C_OP_AlphaDecay	operator	2
+C	C_OP_MaintainEmitter	emitter	6
+P	m_nParticlesToMaintain	int	6	1	1.000	150.000	
+P	m_nSnapshotControlPoint	int	1	11	11.000	11.000	
+P	m_flOpStartFadeOutTime	float	1	8	8.000	8.000	
+P	m_flOpEndFadeOutTime	float	1	10	10.000	10.000	
+P	m_flEmissionDuration	float_input	2				
+P	m_flScale	float_input	1				
+C	C_INIT_VelocityFromNormal	initializer	5
+P	m_fSpeedMin	float	5	1	1.000	100.000	
+P	m_fSpeedMax	float	5	1	1.000	100.000	
+C	C_OP_LerpEndCapScalar	operator	2
+P	m_nFieldOutput	int	2	7	7.000	7.000	
+P	m_flOutput	float	2	0	0.000	0.000	
+P	m_flLerpTime	float	2	0.2	0.100	0.200	
+C	C_OP_EndCapDecay	operator	2
+C	C_OP_RadiusDecay	operator	1
+P	m_flMinRadius	float	1	0	0.000	0.000	
+C	C_OP_RemapCPtoVector	operator	4
+P	m_nCPInput	int	4	16	16.000	16.000	
+P	m_nFieldOutput	int	4	6	6.000	6.000	
+P	m_vInputMax	vector3	4	256 256 256			
+P	m_vOutputMax	vector3	4	1 1 1			
+C	C_OP_RampScalarLinearSimple	operator	19
+P	m_Rate	float	19	−10	−10.000	10.000	
+P	m_flEndTime	float	7	99999999	99999999.000	99999999.000	
+P	m_nField	int	19	16	7.000	38.000	
+P	m_nOpEndCapState	enum	7	PARTICLE_ENDCAP_ENDCAP_ON			PARTICLE_ENDCAP_ENDCAP_ON
+C	C_INIT_CreateSequentialPathV2	initializer	13
+P	m_flNumToAssign	float_input	9				
+P	m_PathParams	object	13				
+C	C_OP_NoiseEmitter	emitter	3
+P	m_flOutputMin	float	3	−1	−5.000	−1.000	
+P	m_flOutputMax	float	3	15	2.000	15.000	
+P	m_flOpStrength	float_input	2				
+C	C_OP_RemapSpeed	operator	1
+P	m_nFieldOutput	int	1	7	7.000	7.000	
+P	m_flInputMax	float	1	150	150.000	150.000	
+P	m_flOutputMin	float	1	1	1.000	1.000	
+P	m_flOutputMax	float	1	0.1	0.100	0.100	
+P	m_nSetMethod	enum	1	PARTICLE_SET_SCALE_INITIAL_VALUE			PARTICLE_SET_SCALE_INITIAL_VALUE
+C	C_OP_SetPerChildControlPointFromAttribute	operator	7
+P	m_nFirstControlPoint	int	7	22	1.000	22.000	
+P	m_nAttributeToRead	int	7	11	9.000	13.000	
+P	m_nNumControlPoints	int	4	5	5.000	5.000	
+P	m_bNumBasedOnParticleCount	bool	4	true			
+P	m_nCPField	int	2	1	1.000	1.000	
+C	C_OP_OscillateVectorSimple	operator	2
+P	m_Rate	vector3	2	100 100 100			
+P	m_Frequency	vector3	2	30 30 30			
+P	m_flOscMult	float	2	3	3.000	3.000	
+P	m_flOpStrength	float_input	2				
+C	C_INIT_PositionWarpScalar	initializer	9
+P	m_vecWarpMax	vector3	8	2 2 2			
+P	m_InputValue	float_input	9				
+P	m_vecWarpMin	vector3	2	0 1 1.2			
+P	m_nControlPointNumber	int	4	3	1.000	3.000	
+C	C_OP_EnableChildrenFromParentParticleCount	pre_emission	2
+C	C_INIT_InitialSequenceFromModel	initializer	1
+P	m_nFieldOutput	int	1	13	13.000	13.000	
+P	m_flInputMax	float	1	99998	99998.000	99998.000	
+P	m_flOutputMax	float	1	99999	99999.000	99999.000	
+P	m_flOutputMin	float	1	1	1.000	1.000	
+C	C_INIT_CreateFromParentParticles	initializer	2
+C	C_OP_SetControlPointsToModelParticles	operator	3
+P	m_nFirstControlPoint	int	3	24	24.000	24.000	
+P	m_bSkin	bool	3	true			
+C	C_INIT_InitSkinnedPositionFromCPSnapshot	initializer	1
+P	m_nSnapshotControlPointNumber	int	1	43	43.000	43.000	
+P	m_nControlPointNumber	int	1	24	24.000	24.000	
+P	m_bRandom	bool	1	true			
+C	C_OP_LockToBone	operator	1
+P	m_modelInput	object	1				
+C	C_OP_SelectivelyEnableChildren	pre_emission	2
+P	m_nNumChildrenToEnable	float_input	2				
+C	C_INIT_CreateOnGrid	initializer	2
+P	m_nXCount	float_input	2				
+P	m_nZCount	float_input	2				
+P	m_nXSpacing	float_input	1				
+P	m_nZSpacing	float_input	2				
+C	C_OP_RemapControlPointOrientationToRotation	operator	2
+C	C_INIT_InitVecCollection	initializer	1
+P	m_InputValue	vector_input	1				
+P	m_nOutputField	int	1	21	21.000	21.000	
+C	C_OP_MovementRotateParticleAroundAxis	operator	5
+P	m_vecRotAxis	vector_input	4				
+P	m_flRotRate	float_input	5				
+P	m_TransformInput	object	3				
+P	m_bLocalSpace	bool	1	true			
+C	C_OP_RenderSound	renderer	1
+P	m_pszSoundName	string	1	Music.MVPAnthem.juelz_01			
+C	C_OP_RestartAfterDuration	operator	2
+P	m_flDurationMin	float	2	1	1.000	1.000	
+P	m_bOnlyChildren	bool	2	true			
+C	C_INIT_RemapScalarToVector	initializer	7
+P	m_nFieldInput	int	7	18	18.000	18.000	
+P	m_vecOutputMax	vector3	7	15 1 1			
+P	m_vecOutputMin	vector3	2	3 0 0			
+C	C_INIT_RemapInitialDirectionToTransformToVector	initializer	1
+P	m_nFieldOutput	int	1	21	21.000	21.000	
+P	m_bNormalize	bool	1	true			
+C	C_INIT_InheritVelocity	initializer	9
+P	m_flVelocityScale	float	4	2	0.080	2.000	
+C	C_OP_Cull	operator	2
+P	m_flCullPerc	float	2	0.6	0.600	0.600	
+P	m_flCullStart	float	2	0.5	0.500	0.500	
+C	C_OP_RenderStandardLight	renderer	1
+P	m_vecColorScale	vector_input	1				
+P	m_flIntensity	float_input	1				
+P	m_flRadiusMultiplier	float_input	1				
+C	C_INIT_ScaleVelocity	initializer	9
+P	m_vecScale	vector_input	9				
+C	C_OP_OrientTo2dDirection	operator	4
+P	m_flRotOffset	float	4	180	180.000	180.000	
+C	C_INIT_CreateOnModelAtHeight	initializer	1
+P	m_nHeightCP	int	1	8	8.000	8.000	
+P	m_bForceZ	bool	1	true			
+P	m_HitboxSetName	string	1	cstrike			
+P	m_flDesiredHeight	float_input	1				
+C	C_OP_RemapCPtoCP	pre_emission	3
+P	m_nInputControlPoint	int	3	5	5.000	6.000	
+P	m_nOutputControlPoint	int	3	5	5.000	6.000	
+P	m_nInputField	int	1	1	1.000	1.000	
+P	m_flInputMax	float	3	50	50.000	50.000	
+P	m_flOutputMax	float	3	50	50.000	50.000	
+P	m_nOutputField	int	1	1	1.000	1.000	
+C	C_INIT_VelocityFromCP	initializer	1
+P	m_flVelocityScale	float	1	50	50.000	50.000	
+P	m_bDirectionOnly	bool	1	true			
+P	m_velocityInput	vector_input	1				
+P	m_transformInput	object	1				
+C	C_INIT_MoveBetweenPoints	initializer	3
+P	m_flSpeedMax	float_input	3				
+P	m_flSpeedMin	float_input	3				
+C	C_OP_FadeAndKillForTracers	operator	3
+P	m_flStartFadeInTime	float	3	0.2	0.200	0.200	
+P	m_flStartAlpha	float	3	0	0.000	0.000	
+P	m_flStartFadeOutTime	float	3	0.95	0.950	0.950	
+P	m_flEndFadeInTime	float	3	0.3	0.300	0.300	

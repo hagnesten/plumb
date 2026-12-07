@@ -35,6 +35,7 @@
 #include "host/protocol_test/protocol_test.h"
 #include "host/crypt_test/crypt_test.h"
 #include "host/assets_test/assets_test.h"
+#include "host/particle_schema/particle_schema.h"
 #endif
 #include "host/pointer_test/pointer_test.h"
 #include "host/gauge_bench/gauge_bench.h"
@@ -1358,6 +1359,9 @@ bool host::debug_main ( ) {
 		return true;
 
 	if ( assets_test_mode ( ) )
+		return true;
+
+	if ( particle_schema_mode ( ) )
 		return true;
 
 #endif

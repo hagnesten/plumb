@@ -198,7 +198,7 @@ void ui::app::particle_slots ( assets::particle_scene& scene ) {
 
 }
 
-void ui::app::particle_render ( assets::particle_scene& scene, particle_player& player, const render::orbit_camera& camera ) {
+void ui::app::particle_render ( assets::particle_scene& scene, particle_player& player, const render::orbit_camera& camera, bool dark ) {
 
 	if ( assets_particle_uploaded != assets_particle_revision ) {
 
@@ -241,7 +241,7 @@ void ui::app::particle_render ( assets::particle_scene& scene, particle_player& 
 	assets::particle_quads ( scene, right, up, forward, vertices, batches );
 	gpu->scene_show_mesh ( false );
 	gpu->particle_upload ( vertices.data ( ), vertices.count ( ) / assets::particle_vertex_floats, batches.data ( ), batches.count ( ) / assets::particle_batch_ints );
-	gpu->scene_render ( scene_matrix, scene_light, scene_eye, scene_width, scene_height, render::color ( 0.085f, 0.09f, 0.1f ) );
+	gpu->scene_render ( scene_matrix, scene_light, scene_eye, scene_width, scene_height, dark ? render::color ( 0.085f, 0.09f, 0.1f ) : ink ( tone::SUNKEN ) );
 	pending = base::max ( pending, 2 );
 
 }

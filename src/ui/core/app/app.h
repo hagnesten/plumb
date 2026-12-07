@@ -42,6 +42,7 @@
 #include "assets/panorama/panorama.h"
 #include "assets/particle_sim/particle_sim.h"
 #include "assets/particle_effect/particle_effect.h"
+#include "assets/particle_schema/particle_schema.h"
 #include "platform/audio/audio.h"
 #include "render/camera/camera.h"
 #include "wire/crypt/routines/routines.h"
@@ -1055,6 +1056,8 @@ namespace ui {
 
 	bool editor_open_entry ( int32_t entry );
 
+	bool editor_add_module ( const wchar_t* name );
+
 		void close_compare ( );
 
 		void other_name ( int32_t index, wchar_t* out, int32_t room ) const;
@@ -1873,6 +1876,22 @@ namespace ui {
 	double editor_drag_start = 0.0;
 	base::text editor_note;
 	bool editor_edited = false;
+	bool editor_dark_backdrop = false;
+	assets::particle_schema editor_schema;
+	bool editor_schema_loaded = false;
+	uint32_t editor_enum_open = 0;
+	bool editor_unset_open = false;
+	int32_t editor_tree_mode = 0;
+	field editor_library_query;
+	int32_t editor_library_pick = 0;
+	base::list < int32_t > editor_library_rows;
+	base::text editor_drag_class;
+	math::rect editor_tree_area;
+	scroller editor_library_scroll;
+	math::vec2 editor_library_press;
+	double editor_library_click_time = 0.0;
+	int32_t editor_library_click_row = -1;
+	bool editor_library_keyed = false;
 	bool assets_particle_panel = true;
 	scroller assets_particle_scroll;
 	bool assets_has_source = false;
@@ -2432,13 +2451,25 @@ namespace ui {
 
 	void draw_editor_inspector ( math::rect area );
 
-	void draw_editor_value ( assets::kv3_tree& tree, int32_t item, int32_t depth, float left, float right, float& y );
+	void draw_editor_value ( assets::kv3_tree& tree, int32_t item, const assets::schema_class* owner, int32_t depth, float left, float right, float& y );
+
+	bool draw_editor_field ( assets::kv3_tree& tree, int32_t item, const assets::schema_class* owner, int32_t depth, float left, float right, float& y, const assets::schema_class*& inner, bool& skip_type );
+
+	void draw_editor_unset (assets::kv3_tree& tree, int32_t item, const assets::schema_class* owner, float left, float right, float& y );
+
+	void draw_editor_library ( math::rect area );
+
+	void editor_finish_drag ( );
+
+	void editor_load_schema ( );
+
+	void editor_library_filter ( );
 
 	void draw_editor_history ( math::rect area );
 
 	void draw_editor_preview ( math::rect area );
 
-	void particle_render ( assets::particle_scene& scene, particle_player& player, const render::orbit_camera& camera );
+	void particle_render ( assets::particle_scene& scene, particle_player& player, const render::orbit_camera& camera, bool dark );
 
 	void draw_particle_view ( math::rect body );
 

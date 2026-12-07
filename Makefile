@@ -78,6 +78,9 @@ SOURCES = \
 	src/ui/tools/assets/source/source.cpp \
 	src/ui/tools/assets/gltf/gltf.cpp \
 	src/ui/tools/assets/particles/particles.cpp \
+	src/ui/views/particle_editor/library/library.cpp \
+	src/host/particle_schema/particle_schema.cpp \
+	src/assets/particle_schema/particle_schema.cpp \
 	src/ui/views/particle_editor/inspector/inspector.cpp \
 	src/ui/views/particle_editor/tree/tree.cpp \
 	src/ui/views/particle_editor/editor/editor.cpp \

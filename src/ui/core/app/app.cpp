@@ -1174,7 +1174,7 @@ void ui::app::render_scene ( ) {
 
 	if ( editor_scene_wanted ) {
 
-		particle_render ( editor_scene, editor_player, editor_camera );
+		particle_render ( editor_scene, editor_player, editor_camera, editor_dark_backdrop );
 
 		return;
 
@@ -1182,7 +1182,7 @@ void ui::app::render_scene ( ) {
 
 	if ( assets_has_particles ) {
 
-		particle_render ( assets_particles, assets_player, assets_camera );
+		particle_render ( assets_particles, assets_player, assets_camera, false );
 
 		return;
 

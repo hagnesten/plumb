@@ -380,11 +380,17 @@ A tool tab (Tools > Particle Editor, Ctrl+Alt+K) for building and editing Source
 
 - An effect is a root system plus its child systems. New starts from a small sprite emitter. The pencil button in the VPK Browser's particle view opens that game system as an effect, with its children loaded as linked (read-only) systems.
 - Systems are held as editable KeyValues3 trees. Loading a system and writing it back without edits gives the same KV3 as the original for all 386 Counter-Strike 2 systems on disk.
-- The tree lists the systems and, for the selected one, its pre-emission operators, emitters, initializers, operators, renderers and children. The inspector shows every field of the selected module or system. Numbers can be typed or dragged (Shift for fine, Ctrl for coarse), and booleans toggle.
+- The tree lists the systems and, for the selected one, its pre-emission operators, emitters, initializers, operators, renderers and children, each with a category icon. Modules the preview does not simulate are dimmed.
+- A module schema covers all 125 classes used by the 386 Counter-Strike 2 systems on disk. It is generated from those files with `--particle-schema <pak01_dir.vpk> --particle-out assets/particles/schema.txt` and embedded in the binary. Each class has a readable name, a category, help text, typed fields with their observed values and ranges, and enum options.
+- The inspector shows readable field names (hover for the raw key), enum dropdowns, color swatches, and number fields that can be dragged (Shift for fine, Ctrl for coarse). Float and vector inputs show only the fields their type and map type use. Fields a module leaves at the game's default are listed under "Not set", and clicking one adds it. Unknown keys stay editable as raw values.
+- The module library (toolbar book icon) lists every class grouped by purpose, with search across names and help. Enter, double-click or dragging a row into the tree adds the module to the selected system.
+- The preview uses the theme's background. The moon button switches it to a dark backdrop for additive effects.
 - Every edit goes into an undo history (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z, and a history list to jump to any state). Dragging one field is one step. Field edits rebuild the preview without restarting it; adding or removing child systems restarts it.
 - The preview orbits with the mouse and has play, pause, restart, speed and frame-to-fit.
 
 ![Particle Editor with the Counter-Strike 2 HE grenade explosion and its ten child systems](docs/media/particle-editor.png)
+
+![Particle Editor with the module library open and a module's unset fields listed](docs/media/particle-library.png)
 
 ## Binary info
 

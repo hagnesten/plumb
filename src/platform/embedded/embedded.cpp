@@ -30,6 +30,28 @@ bool platform::embedded_library ( int32_t index, const uint8_t*& data, uint64_t&
 
 }
 
+bool platform::embedded_data ( int32_t index, const uint8_t*& data, uint64_t& size ) {
+
+	data = nullptr;
+	size = 0;
+
+	if ( index < 0 || index >= embedded_data_count )
+		return false;
+
+	HRSRC found = FindResourceW ( nullptr, MAKEINTRESOURCEW ( embedded_data_base + index ), MAKEINTRESOURCEW ( 10 ) );
+	HGLOBAL loaded = found ? LoadResource ( nullptr, found ) : nullptr;
+	DWORD length = found ? SizeofResource ( nullptr, found ) : 0;
+
+	if ( !loaded || !length )
+		return false;
+
+	data = static_cast < const uint8_t* > ( LockResource ( loaded ) );
+	size = length;
+
+	return data != nullptr;
+
+}
+
 #elif defined ( __linux__ )
 
 __asm__ (
@@ -53,8 +75,38 @@ __asm__ (
 	".quad plumb_typelib_4, plumb_typelib_4_end, plumb_typelib_5, plumb_typelib_5_end\n"
 	".quad plumb_typelib_6, plumb_typelib_6_end, plumb_typelib_7, plumb_typelib_7_end\n"
 	".quad plumb_typelib_8, plumb_typelib_8_end, plumb_typelib_9, plumb_typelib_9_end\n"
+	".section .rodata.plumb_data,\"a\"\n"
+	"plumb_data_0:\n.incbin \"../assets/particles/schema.txt\"\nplumb_data_0_end:\n"
+	"plumb_data_1:\n.incbin \"../assets/particles/help.txt\"\nplumb_data_1_end:\n"
+	".globl plumb_data_table\n"
+	".balign 8\n"
+	"plumb_data_table:\n"
+	".quad plumb_data_0, plumb_data_0_end, plumb_data_1, plumb_data_1_end\n"
 	".text\n"
 );
+
+extern "C" const uint8_t* const plumb_data_table [ ];
+
+bool platform::embedded_data ( int32_t index, const uint8_t*& data, uint64_t& size ) {
+
+	data = nullptr;
+	size = 0;
+
+	if ( index < 0 || index >= embedded_data_count )
+		return false;
+
+	const uint8_t* start = plumb_data_table [ index * 2 ];
+	const uint8_t* end = plumb_data_table [ index * 2 + 1 ];
+
+	if ( !start || end <= start )
+		return false;
+
+	data = start;
+	size = static_cast < uint64_t > ( end - start );
+
+	return true;
+
+}
 
 extern "C" const uint8_t* const plumb_typelib_table [ ];
 

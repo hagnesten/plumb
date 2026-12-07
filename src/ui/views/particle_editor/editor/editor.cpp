@@ -117,9 +117,20 @@ void ui::app::draw_particle_editor ( math::rect area ) {
 
 	}
 
+	if ( editor_tree_mode ) {
+
+		float library_h = base::max ( tree.h * 0.5f, base::min ( tree.h - 140.0f, 320.0f ) );
+
+		tree.h -= library_h;
+		draw_editor_library ( math::rect ( tree.x, tree.bottom ( ), tree.w, library_h ) );
+
+	}
+
+	editor_tree_area = tree;
 	draw_editor_tree ( tree );
 	draw_editor_inspector ( inspector );
 	draw_editor_preview ( preview );
+	editor_finish_drag ( );
 
 }
 
@@ -140,6 +151,14 @@ void ui::app::draw_editor_toolbar ( math::rect bar ) {
 
 	if ( icon_button ( make_id ( "editor_open" ), math::vec2 ( x, cy ), assets_tool_button, icons::FOLDER_OPEN, 11.0f, picked_particle ? L"Open the particle system selected in the VPK Browser" : L"Select a particle system in the VPK Browser to open it here" ) && picked_particle )
 		editor_open_entry ( assets_pick );
+
+	x += assets_tool_button;
+
+	if ( editor_tree_mode )
+		c.fill ( math::rect ( x - assets_tool_button * 0.5f, cy - assets_tool_button * 0.5f, assets_tool_button, assets_tool_button ), metric::radius, ink ( tone::SELECT ) );
+
+	if ( icon_button ( make_id ( "editor_library" ), math::vec2 ( x, cy ), assets_tool_button, icons::LIBRARY, 11.0f, editor_tree_mode ? L"Hide the module library" : L"Module library: add emitters, initializers, operators and renderers" ) )
+		editor_tree_mode = editor_tree_mode ? 0 : 1;
 
 	x += assets_tool_button + 8.0f;
 
@@ -190,6 +209,14 @@ void ui::app::draw_editor_toolbar ( math::rect bar ) {
 
 	if ( icon_button ( make_id ( "editor_frame" ), math::vec2 ( right, cy ), assets_tool_button, icons::REFRESH, 11.0f, L"Frame the effect" ) )
 		editor_frame_camera ( );
+
+	right -= assets_tool_button;
+
+	if ( editor_dark_backdrop )
+		c.fill ( math::rect ( right - assets_tool_button * 0.5f, cy - assets_tool_button * 0.5f, assets_tool_button, assets_tool_button ), metric::radius, ink ( tone::SELECT ) );
+
+	if ( icon_button ( make_id ( "editor_backdrop" ), math::vec2 ( right, cy ), assets_tool_button, icons::MOON, 11.0f, editor_dark_backdrop ? L"Use the theme's backdrop" : L"Dark backdrop, for additive effects" ) )
+		editor_dark_backdrop = !editor_dark_backdrop;
 
 	base::writer status;
 

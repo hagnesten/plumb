@@ -97,11 +97,16 @@ long __stdcall platform::crash_handler ( EXCEPTION_POINTERS* info ) {
 
 	used += crash_hex_line ( text + used, "rip ", pc - base_address + 0x140000000ull );
 
-	for ( int32_t i = 0; i < 400; i++ ) {
+	ULONG_PTR stack_low = 0;
+	ULONG_PTR stack_high = 0;
+
+	GetCurrentThreadStackLimits ( &stack_low, &stack_high );
+
+	for ( int32_t i = 0; i < 400 && reinterpret_cast < ULONG_PTR > ( stack + i + 1 ) <= stack_high; i++ ) {
 
 		uint64_t value = stack [ i ];
 
-		if ( value > base_address && value < base_address + 0x200000 )
+		if ( value > base_address && value < base_address + 0x4000000 )
 			used += crash_hex_line ( text + used, "ret ", value - base_address + 0x140000000ull );
 
 	}

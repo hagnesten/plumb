@@ -2,6 +2,8 @@
 
 #include "ui/core/app/app.h"
 #include "base/writer/writer.h"
+#include "ui/style/icons/icons.h"
+#include "assets/particle_schema/particle_schema.h"
 
 namespace ui {
 
@@ -18,6 +20,12 @@ namespace ui {
 	constexpr const wchar_t* editor_section_keys [ editor_section_count ] = { L"m_PreEmissionOperators", L"m_Emitters", L"m_Initializers", L"m_Operators", L"m_Renderers" };
 
 	constexpr const wchar_t* editor_section_titles [ editor_section_count ] = { L"Pre-emission", L"Emitters", L"Initializers", L"Operators", L"Renderers" };
+
+	constexpr uint32_t editor_section_icons [ editor_section_count ] = { icons::STOPWATCH, icons::BOLT, icons::ADD, icons::PROCESS, icons::VIEW };
+
+	uint32_t editor_category_icon ( assets::schema_category category );
+
+	bool editor_simulated ( const wchar_t* name, const wchar_t* section );
 
 	const wchar_t* editor_leaf ( const wchar_t* path );
 

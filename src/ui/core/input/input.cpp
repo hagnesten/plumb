@@ -314,6 +314,15 @@ void ui::app::handle_keys ( ) {
 
 		}
 
+		if ( focused_field == &editor_library_query && ( code == keys::UP || code == keys::DOWN ) ) {
+
+			editor_library_pick = base::max ( editor_library_pick + ( code == keys::UP ? -1 : 1 ), 0 );
+			editor_library_keyed = true;
+
+			continue;
+
+		}
+
 		if ( focused_field && edit_keys ( *focused_field, code ) )
 			continue;
 

@@ -21,6 +21,7 @@
 #include "assets/gltf/gltf.h"
 #include "assets/kv3_edit/kv3_edit.h"
 #include "assets/particle_effect/particle_effect.h"
+#include "assets/particle_schema/particle_schema.h"
 #include "base/math/math.h"
 #include "base/md5/md5.h"
 #include "base/inflate/inflate.h"
@@ -845,6 +846,99 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		tree_to_document ( effect.systems [ 0 ].tree, reread );
 		verify ( tree_from_document ( reread, back ) && tree_live_count ( back ) == tree_live_count ( effect.systems [ 0 ].tree ), L"an edited tree reads back with the same live items" );
+
+	}
+
+	{
+
+		const char* text = "S\t2\nC\tC_INIT_RandomColor\tinitializer\t5\nP\tm_ColorMin\tcolor\t5\t10 20 30 null\t\t\t\nP\tm_flTintPerc\tfloat\t3\t0.5\t0.000\t1.000\t\nP\tm_nTintBlendMode\tenum\t2\tPARTICLE_COLOR_BLEND_MULTIPLY\t\t\tPARTICLE_COLOR_BLEND_MULTIPLY,PARTICLE_COLOR_BLEND_REPLACE\nP\tm_bDisableOperator\tbool\t1\ttrue\t\t\t\nP\tm_nFieldOutput\tint\t5\t6\t6.000\t6.000\t\nP\tm_vecOffset\tvector3\t1\t\xE2\x88\x92" "1 2 3\t\t\t\nP\tm_hTexture\tresource\t1\tmaterials/a.vtex\t\t\t\nP\tm_flRadius\tfloat_input\t1\t\t\t\t\nC\tC_OP_RenderSprites\trenderer\t9\n";
+		const char* help = "C_INIT_RandomColor\tPicks a color.\noption\tm_nTintBlendMode\tPARTICLE_COLOR_BLEND_ADD\n";
+		particle_schema schema;
+
+		bool parsed = schema_parse ( reinterpret_cast < const uint8_t* > ( text ), base::text_length ( text ), schema );
+
+		schema_add_help ( reinterpret_cast < const uint8_t* > ( help ), base::text_length ( help ), schema );
+
+		const schema_class* color = schema_find ( schema, L"C_INIT_RandomColor" );
+		const schema_class* sprites = schema_find ( schema, L"C_OP_RenderSprites" );
+
+		verify ( parsed && schema.systems == 2 && color && sprites && color->params.count ( ) == 8 && color->uses == 5, L"the particle schema parses classes, uses and fields" );
+		verify ( color && base::same_text ( color->friendly.get ( ), L"Random Color" ) && color->category == schema_category::COLOR && sprites && sprites->category == schema_category::RENDER, L"module classes get friendly names and categories" );
+		verify ( color && base::same_text ( color->help.get ( ), L"Picks a color." ) && sprites && sprites->help.get ( ) [ 0 ] != 0, L"help comes from the help table, with a fallback for the rest" );
+
+		const schema_param* tint = schema_find_param ( color, L"m_nTintBlendMode" );
+		const schema_param* perc = schema_find_param ( color, L"m_flTintPerc" );
+
+		verify ( tint && tint->options.count ( ) == 3 && perc && perc->ranged && perc->high == 1.0 && base::same_text ( perc->label.get ( ), L"Tint Perc" ), L"enum options, ranges and labels are read, and extra options merge in" );
+
+		base::writer shown;
+
+		schema_enum_text ( L"PARTICLE_COLOR_BLEND_REPLACE", tint, shown );
+
+		base::writer alone;
+
+		schema_enum_text ( L"PF_NOISE_TURB_NONE", nullptr, alone );
+		verify ( base::same_text ( shown.text ( ), L"Replace" ) && base::same_text ( alone.text ( ), L"None" ), L"enum values show without their shared prefix" );
+
+		kv3_tree tree;
+		kv3_item& top = tree.items.emplace ( );
+
+		top.kind = kv3_kind::OBJECT;
+		top.id = tree.next_id++;
+		tree.root = 0;
+
+		int32_t added = 0;
+		bool typed = true;
+
+		for ( const schema_param& param : color->params ) {
+
+			int32_t made = schema_add_value ( tree, 0, param );
+
+			if ( !schema_addable ( param ) ) {
+
+				typed = typed && made < 0;
+
+				continue;
+
+			}
+
+			added++;
+
+			const kv3_item& item = tree.items [ static_cast < size_t > ( made ) ];
+
+			switch ( param.type ) {
+
+				case schema_type::BOOL: typed = typed && item.kind == kv3_kind::BOOLEAN && item.integer == 1; break;
+				case schema_type::INT: typed = typed && item.kind == kv3_kind::INTEGER && item.integer == 6; break;
+				case schema_type::FLOAT: typed = typed && item.kind == kv3_kind::REAL && item.real == 0.5; break;
+				case schema_type::ENUM: typed = typed && item.kind == kv3_kind::STRING && base::same_text ( item.text.get ( ), L"PARTICLE_COLOR_BLEND_MULTIPLY" ); break;
+				case schema_type::RESOURCE: typed = typed && item.kind == kv3_kind::STRING && base::same_text ( item.text.get ( ), L"materials/a.vtex" ); break;
+				case schema_type::COLOR: typed = typed && item.kind == kv3_kind::ARRAY && item.children.count ( ) == 4 && tree.items [ static_cast < size_t > ( item.children [ 1 ] ) ].integer == 20 && tree.items [ static_cast < size_t > ( item.children [ 3 ] ) ].integer == 255; break;
+				case schema_type::VECTOR: typed = typed && item.kind == kv3_kind::ARRAY && item.children.count ( ) == 3 && tree.items [ static_cast < size_t > ( item.children [ 0 ] ) ].real == -1.0; break;
+				default: break;
+
+			}
+
+		}
+
+		verify ( added == 7 && typed && tree_live_count ( tree ) == 1 + 7 + 7, L"schema defaults write each field type with the right KV3 kind and value" );
+
+		kv3_tree input;
+		kv3_item& object = input.items.emplace ( );
+
+		object.kind = kv3_kind::OBJECT;
+		object.id = input.next_id++;
+		input.root = 0;
+		tree_set_string ( input, tree_add ( input, 0, -1, kv3_kind::STRING, L"m_nType" ), L"PF_TYPE_PARTICLE_AGE" );
+		tree_set_string ( input, tree_add ( input, 0, -1, kv3_kind::STRING, L"m_nMapType" ), L"PF_MAP_TYPE_REMAP" );
+
+		bool remap = schema_input_visible ( input, 0, L"m_flInput0" ) && schema_input_visible ( input, 0, L"m_nMapType" ) && !schema_input_visible ( input, 0, L"m_flLiteralValue" ) && !schema_input_visible ( input, 0, L"m_flLOD0" ) && !schema_input_visible ( input, 0, L"m_flMultFactor" );
+
+		tree_set_string ( input, tree_child ( input, 0, L"m_nType" ), L"PF_TYPE_LITERAL" );
+
+		bool literal = schema_input_visible ( input, 0, L"m_flLiteralValue" ) && !schema_input_visible ( input, 0, L"m_flInput0" ) && schema_input_visible ( input, 0, L"m_nType" );
+
+		verify ( remap && literal, L"float inputs show only the fields their type and map type use" );
 
 	}
 

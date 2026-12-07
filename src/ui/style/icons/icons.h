@@ -74,5 +74,16 @@ namespace icons {
 	constexpr uint32_t UNDO = 0xE7A7;
 	constexpr uint32_t REDO = 0xE7A6;
 	constexpr uint32_t STAR = 0xE734;
+	constexpr uint32_t STOPWATCH = 0xE916;
+	constexpr uint32_t MAP_PIN = 0xE707;
+	constexpr uint32_t LOCATION = 0xE81D;
+	constexpr uint32_t ZOOM_IN = 0xE8A3;
+	constexpr uint32_t COLOR = 0xE790;
+	constexpr uint32_t ROTATE = 0xE7AD;
+	constexpr uint32_t VIDEO = 0xE714;
+	constexpr uint32_t LOCK = 0xE72E;
+	constexpr uint32_t SWITCH = 0xE8AB;
+	constexpr uint32_t VIEW = 0xE890;
+	constexpr uint32_t ARROW_UP = 0xE74A;
 
 }

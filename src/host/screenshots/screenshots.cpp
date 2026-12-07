@@ -10,6 +10,7 @@
 #include "base/strings/strings.h"
 #include "base/utf8/utf8.h"
 #include "platform/keys/keys.h"
+#include "platform/process/process.h"
 
 uint32_t host::key_code ( const wchar_t* name, bool& control, bool& shift, bool& alt ) {
 
@@ -112,6 +113,8 @@ bool host::capture_mode ( ) {
 		return true;
 
 	ui::app* app = new ui::app ( );
+
+	platform::report_crashes ( argument ( L"--crash" ) );
 
 	app->fixed_step = true;
 	app->persist = false;
@@ -375,6 +378,48 @@ bool host::capture_mode ( ) {
 				if ( item.alive && item.kind == assets::kv3_kind::OBJECT && item.parent >= 0 && seen++ == wanted )
 					app->editor_item = item.id;
 
+			step ( 3 );
+
+		}
+		else if ( base::same_text ( command, L"editlibrary" ) ) {
+
+			wchar_t query [ 200 ] = { };
+
+			reader.word ( query, 200 );
+			app->editor_tree_mode = 1;
+			base::copy_text ( base::same_text ( query, L"-" ) ? L"" : query, app->editor_library_query.text, 256 );
+			app->editor_library_query.length = base::text_length ( app->editor_library_query.text );
+			app->editor_library_query.caret = app->editor_library_query.length;
+			app->editor_library_query.revision++;
+			step ( 3 );
+
+		}
+		else if ( base::same_text ( command, L"editadd" ) ) {
+
+			wchar_t name [ 200 ] = { };
+
+			reader.word ( name, 200 );
+			app->editor_add_module ( name );
+			step ( 3 );
+
+		}
+		else if ( base::same_text ( command, L"editenum" ) ) {
+
+			wchar_t key [ 200 ] = { };
+
+			reader.word ( key, 200 );
+
+			const assets::kv3_tree& tree = app->editor_effect.systems [ static_cast < size_t > ( app->editor_system ) ].tree;
+			int32_t picked = app->editor_item ? assets::tree_find_id ( tree, app->editor_item ) : tree.root;
+			int32_t field = assets::tree_child ( tree, picked, key );
+
+			app->editor_enum_open = field >= 0 ? tree.items [ static_cast < size_t > ( field ) ].id : 0;
+			step ( 3 );
+
+		}
+		else if ( base::same_text ( command, L"editunset" ) ) {
+
+			app->editor_unset_open = !app->editor_unset_open;
 			step ( 3 );
 
 		}

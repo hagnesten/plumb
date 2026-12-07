@@ -36,6 +36,42 @@ const wchar_t* ui::editor_field_name ( const wchar_t* key ) {
 
 }
 
+uint32_t ui::editor_category_icon ( assets::schema_category category ) {
+
+	switch ( category ) {
+
+		case assets::schema_category::EMIT: return icons::BOLT;
+		case assets::schema_category::POSITION: return icons::LOCATION;
+		case assets::schema_category::VELOCITY: return icons::ARROW_UP;
+		case assets::schema_category::LIFETIME: return icons::STOPWATCH;
+		case assets::schema_category::SIZE: return icons::ZOOM_IN;
+		case assets::schema_category::COLOR: return icons::COLOR;
+		case assets::schema_category::ROTATION: return icons::ROTATE;
+		case assets::schema_category::SEQUENCE: return icons::VIDEO;
+		case assets::schema_category::MOVEMENT: return icons::FLY;
+		case assets::schema_category::CONSTRAINTS: return icons::LOCK;
+		case assets::schema_category::CONTROL_POINTS: return icons::MAP_PIN;
+		case assets::schema_category::REMAP: return icons::SWITCH;
+		case assets::schema_category::CHILDREN: return icons::BRANCH;
+		case assets::schema_category::RENDER: return icons::VIEW;
+		default: return icons::PUZZLE;
+
+	}
+
+}
+
+bool ui::editor_simulated ( const wchar_t* name, const wchar_t* section ) {
+
+	if ( !name )
+		return false;
+
+	if ( base::same_text ( section, L"renderer" ) )
+		return base::same_text ( name, L"C_OP_RenderSprites" ) || base::same_text ( name, L"C_OP_RenderTrails" ) || base::same_text ( name, L"C_OP_RenderRopes" );
+
+	return assets::particle_class_kind ( name ) != assets::particle_kind::UNKNOWN;
+
+}
+
 const wchar_t* ui::editor_leaf ( const wchar_t* path ) {
 
 	const wchar_t* leaf = path ? path : L"";
@@ -104,6 +140,19 @@ void ui::app::draw_editor_tree ( math::rect area ) {
 
 	};
 
+	auto heading = [ & ] ( uint32_t glyph, const wchar_t* title, int32_t count ) {
+
+		c.icon ( glyph, math::vec2 ( left + 6.0f, y + row_h * 0.5f ), 11.0f, ink ( tone::INK_SOFT ) );
+
+		float w = c.text ( title, render::font::SMALL_STRONG, math::vec2 ( left + 20.0f, y + row_h * 0.5f ), ink ( tone::INK_SOFT ) );
+
+		if ( count >= 0 )
+			c.text ( base::writer ( ).number ( count ).text ( ), render::font::SMALL, math::vec2 ( left + 28.0f + w, y + row_h * 0.5f ), ink ( tone::INK_FAINT ) );
+
+		y += row_h + 2.0f;
+
+	};
+
 	base::list < int32_t > depth;
 
 	depth.resize ( static_cast < size_t > ( editor_effect.systems.count ( ) ) );
@@ -130,8 +179,7 @@ void ui::app::draw_editor_tree ( math::rect area ) {
 
 	}
 
-	c.text ( L"Systems", render::font::SMALL_STRONG, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_SOFT ) );
-	y += row_h + 2.0f;
+	heading ( icons::LAYERS, L"Systems", editor_effect.systems.count ( ) );
 
 	for ( int32_t s = 0; s < editor_effect.systems.count ( ); s++ ) {
 
@@ -176,8 +224,7 @@ void ui::app::draw_editor_tree ( math::rect area ) {
 		if ( s == 0 && count == 0 )
 			continue;
 
-		c.text ( base::writer ( ).add ( editor_section_titles [ s ] ).add ( L"  " ).number ( count ).text ( ), render::font::SMALL_STRONG, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_SOFT ) );
-		y += row_h + 2.0f;
+		heading ( editor_section_icons [ s ], editor_section_titles [ s ], count );
 
 		for ( int32_t i = 0; list >= 0 && i < tree.items [ static_cast < size_t > ( list ) ].children.count ( ); i++ ) {
 
@@ -188,10 +235,17 @@ void ui::app::draw_editor_tree ( math::rect area ) {
 				continue;
 
 			const wchar_t* name = assets::tree_string ( tree, module, L"_class" );
-			bool known = s == editor_section_count - 1 ||assets::particle_class_kind ( name ) != assets::particle_kind::UNKNOWN;
+			const assets::schema_class* owner = assets::schema_find ( editor_schema, name );
+			bool known = editor_simulated ( name, assets::schema_section_names [ s ] );
+			base::writer friendly;
+
+			if ( owner )
+				friendly.add ( owner->friendly.get ( ) );
+			else
+				assets::schema_friendly ( name, friendly );
 			bool disabled = assets::tree_number ( tree, module, L"m_bDisableOperator", 0.0 ) > 0.5;
 
-			if ( row ( make_id ( "editor_module", static_cast < int32_t > ( node.id ) ), 8.0f, editor_short_class ( name ), node.id == editor_item, !known || disabled, 0 ) ) {
+			if ( row ( make_id ( "editor_module", static_cast < int32_t > ( node.id ) ), 8.0f, friendly.text ( ), node.id == editor_item, !known || disabled, editor_category_icon ( owner ? owner->category : assets::schema_category_of ( name, assets::schema_section_names [ s ] ) ) ) ) {
 
 				editor_item = node.id;
 				editor_inspector_scroll = scroller ( );
@@ -207,8 +261,7 @@ void ui::app::draw_editor_tree ( math::rect area ) {
 	base::list < base::text > children;
 
 	assets::effect_children ( editor_effect.systems [ static_cast < size_t > ( editor_system ) ], children );
-	c.text ( base::writer ( ).add ( L"Children  " ).number ( children.count ( ) ).text ( ), render::font::SMALL_STRONG, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_SOFT ) );
-	y += row_h + 2.0f;
+	heading ( icons::BRANCH, L"Children", children.count ( ) );
 
 	for ( int32_t k = 0; k < children.count ( ); k++ ) {
 

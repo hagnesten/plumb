@@ -982,6 +982,9 @@
     <ClCompile Include="src\ui\tools\assets\source\source.cpp" />
     <ClCompile Include="src\ui\tools\assets\gltf\gltf.cpp" />
     <ClCompile Include="src\ui\tools\assets\particles\particles.cpp" />
+    <ClCompile Include="src\ui\views\particle_editor\library\library.cpp" />
+    <ClCompile Include="src\host\particle_schema\particle_schema.cpp" />
+    <ClCompile Include="src\assets\particle_schema\particle_schema.cpp" />
     <ClCompile Include="src\ui\views\particle_editor\inspector\inspector.cpp" />
     <ClCompile Include="src\ui\views\particle_editor\tree\tree.cpp" />
     <ClCompile Include="src\ui\views\particle_editor\editor\editor.cpp" />
@@ -1941,6 +1944,9 @@
     <ClInclude Include="src\ui\tools\assets\source\source.h" />
     <ClInclude Include="src\ui\tools\assets\gltf\gltf.h" />
     <ClInclude Include="src\ui\tools\assets\particles\particles.h" />
+    <ClInclude Include="src\ui\views\particle_editor\library\library.h" />
+    <ClInclude Include="src\host\particle_schema\particle_schema.h" />
+    <ClInclude Include="src\assets\particle_schema\particle_schema.h" />
     <ClInclude Include="src\ui\views\particle_editor\inspector\inspector.h" />
     <ClInclude Include="src\ui\views\particle_editor\tree\tree.h" />
     <ClInclude Include="src\ui\views\particle_editor\editor\editor.h" />
