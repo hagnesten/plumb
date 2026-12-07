@@ -1,23 +1,24 @@
 #pragma once
 
 #include "plugins/particles/core/core.h"
+#include "plugins/shared/disk/disk.h"
 
 namespace particles {
 
 	constexpr int32_t editor_change_limit = 200;
 
-	constexpr int32_t game_root_count = 6;
+	using disk::game_root_count;
 
-	extern const wchar_t* const game_roots [ game_root_count ];
+	using disk::game_roots;
 
-	const wchar_t* game_path_start ( const wchar_t* path );
+	using disk::game_path_start;
 
-	void native_path ( const wchar_t* path, base::writer& out );
+	using disk::native_path;
 
-	bool make_folders ( const wchar_t* path );
+	using disk::make_folders;
 
-	bool write_bytes ( const wchar_t* path, const base::list < uint8_t >& bytes );
+	using disk::write_bytes;
 
-	bool read_bytes_from_disk ( const wchar_t* path, base::list < uint8_t >& out );
+	using disk::read_bytes_from_disk;
 
 }

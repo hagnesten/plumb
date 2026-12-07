@@ -17,10 +17,23 @@ void models::editor::draw_model_editor ( math::rect area ) {
 
 	if ( model_open ) {
 
+		float right = header.right ( ) - 10.0f;
+		float folder_w = base::min ( save_folder_width, area.w * 0.28f );
+		math::rect folder_area ( right - editor_tool_button - 6.0f - folder_w, header.y + 4.0f, folder_w, header.h - 8.0f );
+
+		if ( icon_button ( make_id ( "model_save" ), math::vec2 ( right - editor_tool_button * 0.5f, header.center ( ).y ), editor_tool_button, icons::EXPORT, 12.0f, L"Save as .vmdl_c into the folder, keeping the game path, then reload and compare" ) )
+			model_save ( model_save_folder.text );
+
+		text_field ( make_id ( "model_save_folder" ), model_save_folder, folder_area, L"Folder to save into", icons::FOLDER, render::font::SMALL );
+
 		base::writer status;
 
-		status.add ( model.path.get ( ) ).add ( L", " ).number ( model_mesh.vertices.count ( ) ).add ( L" vertices, " ).number ( model_mesh.bones.count ( ) ).add ( model_mesh.bones.count ( ) == 1 ? L" bone" : L" bones" );
-		c.text ( status.text ( ), render::font::SMALL, math::vec2 ( area.x + 44.0f + title_w, header.center ( ).y ), ink ( tone::INK_FAINT ), render::align::LEFT, area.w - title_w - 60.0f );
+		if ( model_save_note.get ( ) && *model_save_note.get ( ) )
+			status.add ( model_save_note.get ( ) );
+		else
+			status.add ( model.path.get ( ) ).add ( L", " ).number ( model_mesh.vertices.count ( ) ).add ( L" vertices, " ).number ( model_mesh.bones.count ( ) ).add ( model_mesh.bones.count ( ) == 1 ? L" bone" : L" bones" );
+
+		c.text ( status.text ( ), render::font::SMALL, math::vec2 ( area.x + 44.0f + title_w, header.center ( ).y ), ink ( tone::INK_FAINT ), render::align::LEFT, folder_area.x - area.x - title_w - 56.0f );
 
 	}
 

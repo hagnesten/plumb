@@ -12,6 +12,9 @@ modelset m_flShapeRadius 2.5
 modelset m_sSurfaceProperty metal
 frames 6
 shot edited
+modelsave captures-out\models
+frames 4
+shot saved
 modelundo
 frames 4
 shot undone

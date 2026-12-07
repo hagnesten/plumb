@@ -319,6 +319,9 @@
     <Filter Include="src\plugins\shared\stage">
       <UniqueIdentifier>{60A1C3BF-FEFC-45DE-9000-69F2533E2D9F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\shared\disk">
+      <UniqueIdentifier>{3C7E92A0-5D14-4B8F-A6E1-0F2D8B7C4E91}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\render">
       <UniqueIdentifier>{F89E5707-9F4A-43ED-82D9-F3EE89349AFB}</UniqueIdentifier>
     </Filter>
@@ -671,6 +674,9 @@
     </ClCompile>
     <ClCompile Include="src\plugins\shared\stage\stage.cpp">
       <Filter>src\plugins\shared\stage</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\shared\disk\disk.cpp">
+      <Filter>src\plugins\shared\disk</Filter>
     </ClCompile>
     <ClCompile Include="src\plugins\shared\layout\layout.cpp">
       <Filter>src\plugins\shared\layout</Filter>
@@ -1033,6 +1039,9 @@
     </ClInclude>
     <ClInclude Include="src\plugins\shared\stage\stage.h">
       <Filter>src\plugins\shared\stage</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\shared\disk\disk.h">
+      <Filter>src\plugins\shared\disk</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\shared\layout\layout.h">
       <Filter>src\plugins\shared\layout</Filter>

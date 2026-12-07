@@ -127,6 +127,7 @@
     <ClCompile Include="src\plugins\particles\views\tree\tree.cpp" />
     <ClCompile Include="src\plugins\shared\harness\harness.cpp" />
     <ClCompile Include="src\plugins\shared\stage\stage.cpp" />
+    <ClCompile Include="src\plugins\shared\disk\disk.cpp" />
     <ClCompile Include="src\plugins\shared\layout\layout.cpp" />
     <ClCompile Include="src\plugins\particles\tools\panes\panes.cpp" />
     <ClCompile Include="src\render\camera\camera.cpp" />
@@ -249,6 +250,7 @@
     <ClInclude Include="src\plugins\shared\harness\harness.h" />
     <ClInclude Include="src\plugins\shared\services\services.h" />
     <ClInclude Include="src\plugins\shared\stage\stage.h" />
+    <ClInclude Include="src\plugins\shared\disk\disk.h" />
     <ClInclude Include="src\plugins\shared\layout\layout.h" />
     <ClInclude Include="src\plugins\particles\tools\panes\panes.h" />
     <ClInclude Include="src\render\camera\camera.h" />

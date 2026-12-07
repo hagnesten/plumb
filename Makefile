@@ -100,6 +100,8 @@ SOURCES = \
 	src/plugins/models/harness/roundtrip/roundtrip.cpp \
 	src/plugins/models/tools/document/document.cpp \
 	src/plugins/models/tools/edits/edits.cpp \
+	src/plugins/models/tools/save/save.cpp \
+	src/plugins/models/harness/edit_all/edit_all.cpp \
 	src/plugins/models/views/editor/editor.cpp \
 	src/plugins/models/views/outliner/outliner.cpp \
 	src/plugins/models/views/inspector/inspector.cpp \
@@ -848,6 +850,7 @@ SOURCES = \
 	src/plugins/shared/harness/harness.cpp \
 	src/plugins/shared/stage/stage.cpp \
 	src/plugins/shared/model_scene/model_scene.cpp \
+	src/plugins/shared/disk/disk.cpp \
 	src/plugins/shared/layout/layout.cpp \
 	src/plugins/kit/kit.cpp \
 	src/ui/core/commands/commands.cpp \

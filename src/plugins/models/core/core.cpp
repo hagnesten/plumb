@@ -1,5 +1,7 @@
 #include "plugins/models/core/core.h"
 #include "plugins/models/harness/roundtrip/roundtrip.h"
+#include "plugins/models/harness/edit_all/edit_all.h"
+#include "plugins/models/tools/save/save.h"
 #include "base/writer/writer.h"
 #include "base/strings/strings.h"
 #include "assets/kv3_text/kv3_text.h"
@@ -92,6 +94,17 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 		if ( entry >= 0 )
 			open_model_entry ( entry );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelsave" ) ) {
+
+		if ( rest && *rest )
+			set_field_text ( model_save_folder, rest );
+
+		model_save ( model_save_folder.text );
 
 		return true;
 
@@ -293,7 +306,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && harness::model_roundtrip_mode ( *owner );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) );
 
 #else
 

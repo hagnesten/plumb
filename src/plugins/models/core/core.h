@@ -69,6 +69,12 @@ namespace models {
 
 		void draw_model_history ( math::rect area );
 
+		bool model_save ( const wchar_t* folder );
+
+		base::text model_save_note;
+
+		plugin::field model_save_folder;
+
 		void model_rebuild ( );
 
 		base::list < model_step > model_history;
