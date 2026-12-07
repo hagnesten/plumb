@@ -124,10 +124,12 @@
     <ClCompile Include="src\plugins\materials\tools\mcp\mcp.cpp" />
     <ClCompile Include="src\plugins\materials\tools\save\save.cpp" />
     <ClCompile Include="src\plugins\materials\tools\source\source.cpp" />
+    <ClCompile Include="src\plugins\materials\tools\templates\templates.cpp" />
     <ClCompile Include="src\plugins\materials\views\editor\editor.cpp" />
     <ClCompile Include="src\plugins\materials\views\history\history.cpp" />
     <ClCompile Include="src\plugins\materials\views\params\params.cpp" />
     <ClCompile Include="src\plugins\materials\views\preview\preview.cpp" />
+    <ClCompile Include="src\plugins\materials\views\start\start.cpp" />
     <ClCompile Include="src\plugins\shared\disk\disk.cpp" />
     <ClCompile Include="src\plugins\shared\doc_gate\doc_gate.cpp" />
     <ClCompile Include="src\plugins\shared\doc_history\doc_history.cpp" />
@@ -234,10 +236,12 @@
     <ClInclude Include="src\plugins\materials\tools\mcp\mcp.h" />
     <ClInclude Include="src\plugins\materials\tools\save\save.h" />
     <ClInclude Include="src\plugins\materials\tools\source\source.h" />
+    <ClInclude Include="src\plugins\materials\tools\templates\templates.h" />
     <ClInclude Include="src\plugins\materials\views\editor\editor.h" />
     <ClInclude Include="src\plugins\materials\views\history\history.h" />
     <ClInclude Include="src\plugins\materials\views\params\params.h" />
     <ClInclude Include="src\plugins\materials\views\preview\preview.h" />
+    <ClInclude Include="src\plugins\materials\views\start\start.h" />
     <ClInclude Include="src\plugins\shared\disk\disk.h" />
     <ClInclude Include="src\plugins\shared\doc_gate\doc_gate.h" />
     <ClInclude Include="src\plugins\shared\doc_history\doc_history.h" />

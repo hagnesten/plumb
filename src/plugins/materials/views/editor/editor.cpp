@@ -4,7 +4,6 @@
 void materials::editor::draw_material_editor ( math::rect area ) {
 
 	plugin::painter& c = paint ( );
-	float row_h = metric::list_row;
 	math::rect header ( area.x, area.y, area.w, editor_header_height );
 
 	c.fill ( area, 0.0f, ink ( tone::BASE ) );
@@ -40,9 +39,7 @@ void materials::editor::draw_material_editor ( math::rect area ) {
 
 	if ( !material_open ) {
 
-		const wchar_t* hint = material_problem.get ( ) && *material_problem.get ( ) ? material_problem.get ( ) : L"Open a material from the VPK Browser with its Edit button.";
-
-		c.text ( hint, render::font::UI, math::vec2 ( body.x + 18.0f, body.y + 18.0f + row_h * 0.5f ), ink ( tone::INK_SOFT ), render::align::LEFT, body.w - 36.0f );
+		draw_material_start ( body );
 
 		return;
 

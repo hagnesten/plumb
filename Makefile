@@ -114,6 +114,8 @@ SOURCES = \
 	src/plugins/materials/tools/document/document.cpp \
 	src/plugins/materials/tools/edits/edits.cpp \
 	src/plugins/materials/tools/mcp/mcp.cpp \
+	src/plugins/materials/tools/templates/templates.cpp \
+	src/plugins/materials/views/start/start.cpp \
 	src/plugins/materials/tools/save/save.cpp \
 	src/plugins/materials/tools/source/source.cpp \
 	src/plugins/materials/views/editor/editor.cpp \

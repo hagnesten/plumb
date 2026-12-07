@@ -83,6 +83,10 @@ namespace materials {
 
 		bool material_save ( const wchar_t* folder );
 
+		bool material_new ( int32_t index, const wchar_t* name );
+
+		void draw_material_start ( math::rect area );
+
 		void draw_material_editor ( math::rect area );
 
 		void draw_material_params ( math::rect area );

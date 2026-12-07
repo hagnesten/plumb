@@ -1,5 +1,6 @@
 #include "plugins/materials/core/core.h"
 #include "plugins/materials/harness/roundtrip/roundtrip.h"
+#include "plugins/materials/tools/templates/templates.h"
 #include "base/writer/writer.h"
 #include "base/strings/strings.h"
 #include "assets/kv3_text/kv3_text.h"
@@ -103,6 +104,20 @@ bool materials::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 			set_field_text ( material_save_folder, rest );
 
 		material_save ( material_save_folder.text );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"matnew" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t key_name [ 64 ] = { };
+		wchar_t file_name [ 128 ] = { };
+
+		line.next ( key_name, 64 );
+		line.next ( file_name, 128 );
+		material_new ( find_template ( key_name ), file_name [ 0 ] ? file_name : nullptr );
 
 		return true;
 

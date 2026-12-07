@@ -1,5 +1,6 @@
 #include "plugins/materials/tools/mcp/mcp.h"
 #include "plugins/materials/tools/save/save.h"
+#include "plugins/materials/tools/templates/templates.h"
 #include "plugins/shared/disk/disk.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
@@ -16,7 +17,8 @@ const plugin::mcp_tool_info materials::material_mcp_tools [ material_mcp_count ]
 	{ "material_redo", "Redo the last undone edit.", "" },
 	{ "material_history", "The edit history, with the current step marked.", "" },
 	{ "material_save", "Write the material as compiled .vmat_c into a folder, keeping its game path under it, then reload and compare.", "folder!:Folder to write into" },
-	{ "material_verify", "Reopen what material_save wrote and compare every block with the edited material.", "folder!:The folder given to material_save" }
+	{ "material_verify", "Reopen what material_save wrote and compare every block with the edited material.", "folder!:The folder given to material_save" },
+	{ "material_new", "Start a new material from a template that forks a game material and saves under materials/custom: chams_xqz (flat colour drawn through walls), chams_flat (flat colour hidden by walls), map_surface (lit csgo_simple surface) or weapon_finish (csgo_customweapon paint). Needs an open archive.", "template!:chams_xqz, chams_flat, map_surface or weapon_finish|name:File name without extension|color:Up to four numbers for g_vColorTint, for chams" }
 };
 
 int32_t materials::editor::mcp_tool_count ( ) const {
@@ -66,7 +68,7 @@ bool materials::editor::mcp_call ( int32_t index, const plugin::mcp_argument* ar
 
 	};
 
-	if ( index >= 3 && index != 9 && !material_open ) {
+	if ( index >= 3 && index != 9 && index != 12 && !material_open ) {
 
 		fail ( L"No material is open. Call material_open first." );
 		base::copy_text ( text.text ( ), out, room );
@@ -317,6 +319,41 @@ bool materials::editor::mcp_call ( int32_t index, const plugin::mcp_argument* ar
 			text.add ( index == 10 ? L"Wrote " : L"Checked " ).add ( path.text ( ) ).add ( L'\n' );
 			text.add ( same ? L"Reloaded identically: " : L"Differs after reload: " ).number ( compared.blocks ).add ( L" blocks, " ).number ( compared.differing ).add ( L" differing." );
 			ok = same;
+
+			break;
+
+		}
+
+		case 12: {
+
+			int32_t made = find_template ( mcp_args::mcp_text ( args, count, L"template" ) );
+			const wchar_t* color = mcp_args::mcp_text ( args, count, L"color" );
+
+			if ( made < 0 ) {
+
+				fail ( L"Unknown template. Use chams_xqz, chams_flat, map_surface or weapon_finish." );
+
+				break;
+
+			}
+
+			if ( !material_new ( made, mcp_args::mcp_text ( args, count, L"name" ) ) ) {
+
+				fail ( material_problem.get ( ) );
+
+				break;
+
+			}
+
+			if ( color && *color && !material_set_value ( assets::material_find_row ( material_table, L"g_vColorTint" ), color, L"Set g_vColorTint" ) ) {
+
+				fail ( L"The colour could not be set; this template has no g_vColorTint or the numbers are wrong." );
+
+				break;
+
+			}
+
+			show ( );
 
 			break;
 
