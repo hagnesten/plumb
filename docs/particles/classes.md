@@ -489,7 +489,7 @@ Remap Scalar To Vector  section initializer  category Remap and attributes  simu
 
 (Set Control Point To Impact Point, pre_emission, used by 4 game systems)  Places a control point where a trace from another control point hits the world.
 
-Set Control Point To Impact Point  section pre_emission  category Control points  not simulated in the preview, kept and saved as is
+Set Control Point To Impact Point  section pre_emission  category Control points  simulated in the preview
 
 - m_nCPIn  int  typical 0  range 0.000 to 0.000
 - m_flUpdateRate  float  typical 5  range 0.100 to 5.000
@@ -713,7 +713,7 @@ Fade And Kill  section operator  category Color and alpha  simulated in the prev
 
 (Render Sound, renderer, used by 4 game systems)  Plays a sound for the system.
 
-Render Sound  section renderer  category Rendering  not simulated in the preview, kept and saved as is
+Render Sound  section renderer  category Rendering  simulated in the preview
 
 - m_pszSoundName  string  typical overpass.Inside.Sparks
 
@@ -1259,7 +1259,7 @@ Normal Offset  section initializer  category Position and shape  simulated in th
 
 (Decay Offscreen, operator, used by 2 game systems)  Kills particles that stay off screen for longer than a set time.
 
-Decay Offscreen  section operator  category Lifetime  not simulated in the preview, kept and saved as is
+Decay Offscreen  section operator  category Lifetime  simulated in the preview
 
 
 ## C_OP_SetPerChildControlPoint
@@ -1431,7 +1431,7 @@ Lerp To Other Attribute  section operator  category Remap and attributes  simula
 
 (Enable Children From Parent Particle Count, pre_emission, used by 11 game systems)  Enables child systems as the parent emits particles.
 
-Enable Children From Parent Particle Count  section pre_emission  category Children and events  not simulated in the preview, kept and saved as is
+Enable Children From Parent Particle Count  section pre_emission  category Children and events  simulated in the preview
 
 - m_nNumChildrenToEnable  float input  typical 10  range 10.000 to 10.000
 - m_bDisableChildren  bool  typical true
@@ -1440,7 +1440,7 @@ Enable Children From Parent Particle Count  section pre_emission  category Child
 
 (Point Vector At Next Particle, operator, used by 4 game systems)  Points a vector attribute at the next particle in the list.
 
-Point Vector At Next Particle  section operator  category Position and shape  not simulated in the preview, kept and saved as is
+Point Vector At Next Particle  section operator  category Position and shape  simulated in the preview
 
 
 ## C_INIT_CreateFromParentParticles
@@ -1535,7 +1535,7 @@ Render Cables  section renderer  category Rendering  simulated in the preview
 
 (Difference Previous Particle, operator, used by 1 game systems)  Sets an attribute from the difference to the previous particle.
 
-Difference Previous Particle  section operator  category Remap and attributes  not simulated in the preview, kept and saved as is
+Difference Previous Particle  section operator  category Remap and attributes  simulated in the preview
 
 - m_flInputMax  float  typical 30  range 30.000 to 30.000
 - m_flOutputMin  float  typical 0.5  range 0.500 to 0.500
@@ -1568,7 +1568,7 @@ Set Float Collection  section operator  category Remap and attributes  simulated
 
 (Create Spiral Sphere, initializer, used by 2 game systems)  Places new particles on a sphere in spiral bands, with optional outward speed.
 
-Create Spiral Sphere  section initializer  category Position and shape  not simulated in the preview, kept and saved as is
+Create Spiral Sphere  section initializer  category Position and shape  simulated in the preview
 
 - m_nDensity  int  typical 4  range 4.000 to 10.000
 - m_flInitialRadius  float  typical 8  range 8.000 to 100.000
@@ -1587,7 +1587,7 @@ Set Control Point To HMD  section pre_emission  category Control points  simulat
 
 (Create From CPs, initializer, used by 2 game systems)  Places new particles at a range of control points in turn.
 
-Create From CPs  section initializer  category Position and shape  not simulated in the preview, kept and saved as is
+Create From CPs  section initializer  category Position and shape  simulated in the preview
 
 - m_nMinCP  int  typical 1  range 1.000 to 1.000
 - m_nMaxCP  int  typical 4  range 4.000 to 4.000
@@ -1609,7 +1609,7 @@ Remap C Pto Vector  section operator  category Remap and attributes  simulated i
 
 (Movement Loop Inside Sphere, operator, used by 1 game systems)  Wraps particles that leave a sphere around a control point back inside it.
 
-Movement Loop Inside Sphere  section operator  category Movement and forces  not simulated in the preview, kept and saved as is
+Movement Loop Inside Sphere  section operator  category Movement and forces  simulated in the preview
 
 - m_flDistance  float input
 
@@ -1668,7 +1668,7 @@ Control Point To Radial Screen Space  section pre_emission  category Control poi
 
 (Remap Transform Visibility To Scalar, operator, used by 1 game systems)  Sets a number attribute from how visible a control point is on screen.
 
-Remap Transform Visibility To Scalar  section operator  category Remap and attributes  not simulated in the preview, kept and saved as is
+Remap Transform Visibility To Scalar  section operator  category Remap and attributes  simulated in the preview
 
 - m_nFieldOutput  int  typical 16  range 16.000 to 16.000
 - m_TransformInput  object
@@ -1776,7 +1776,7 @@ Plane Cull  section operator  category Collision and limits  simulated in the pr
 
 (Remap Velocity To Vector, operator, used by 3 game systems)  Sets a vector attribute from each particle's velocity.
 
-Remap Velocity To Vector  section operator  category Velocity  not simulated in the preview, kept and saved as is
+Remap Velocity To Vector  section operator  category Velocity  simulated in the preview
 
 - m_nFieldOutput  int  typical 21  range 21.000 to 21.000
 - m_bNormalize  bool  typical true
@@ -1855,7 +1855,7 @@ Remap Particle Count To Scalar  section initializer  category Remap and attribut
 
 (Maintain Sequential Path, operator, used by 4 game systems)  Keeps particles spread evenly along a path between two control points.
 
-Maintain Sequential Path  section operator  category Position and shape  not simulated in the preview, kept and saved as is
+Maintain Sequential Path  section operator  category Position and shape  simulated in the preview
 
 - m_flNumToAssign  float  typical 10  range 2.000 to 32.000
 - m_PathParams  object
@@ -1886,7 +1886,7 @@ Orient To 2d Direction  section operator  category Rotation  simulated in the pr
 
 (Set C Pto Vector, operator, used by 1 game systems)  Sets a vector attribute from a control point's position.
 
-Set C Pto Vector  section operator  category Remap and attributes  not simulated in the preview, kept and saved as is
+Set C Pto Vector  section operator  category Remap and attributes  simulated in the preview
 
 - m_nFieldOutput  int  typical 17  range 17.000 to 17.000
 
@@ -1905,7 +1905,7 @@ Set Control Points To Model Particles  section operator  category Control points
 
 (Set Gravity To CP, pre_emission, used by 3 game systems)  Places a control point along the gravity direction from another one.
 
-Set Gravity To CP  section pre_emission  category Control points  not simulated in the preview, kept and saved as is
+Set Gravity To CP  section pre_emission  category Control points  simulated in the preview
 
 - m_nCPOutput  int  typical 17  range 14.000 to 17.000
 - m_bSetZDown  bool  typical false
@@ -1914,7 +1914,7 @@ Set Gravity To CP  section pre_emission  category Control points  not simulated 
 
 (Set Control Point To Vector Expression, pre_emission, used by 4 game systems)  Sets a control point from an expression of two vector inputs.
 
-Set Control Point To Vector Expression  section pre_emission  category Control points  not simulated in the preview, kept and saved as is
+Set Control Point To Vector Expression  section pre_emission  category Control points  simulated in the preview
 
 - m_nExpression  enum  typical VECTOR_EXPRESSION_INPUT_1  options VECTOR_EXPRESSION_INPUT_1
 - m_nOutputCP  int  typical 17  range 6.000 to 17.000
@@ -1926,7 +1926,7 @@ Set Control Point To Vector Expression  section pre_emission  category Control p
 
 (Distance Between Vecs, operator, used by 3 game systems)  Sets a number attribute from the distance between two vector inputs.
 
-Distance Between Vecs  section operator  category Collision and limits  not simulated in the preview, kept and saved as is
+Distance Between Vecs  section operator  category Collision and limits  simulated in the preview
 
 - m_vecPoint1  vector
 - m_vecPoint2  vector
@@ -1940,7 +1940,7 @@ Distance Between Vecs  section operator  category Collision and limits  not simu
 
 (Initial Repulsion Velocity, initializer, used by 5 game systems)  Pushes new particles away from nearby surfaces found by traces.
 
-Initial Repulsion Velocity  section initializer  category Velocity  not simulated in the preview, kept and saved as is
+Initial Repulsion Velocity  section initializer  category Velocity  simulated in the preview
 
 - m_nControlPointNumber  int  typical 11  range 11.000 to 11.000
 - m_flTraceLength  float  typical 48  range 48.000 to 48.000
@@ -1953,7 +1953,7 @@ Initial Repulsion Velocity  section initializer  category Velocity  not simulate
 
 (Set Attribute To Scalar Expression, initializer, used by 4 game systems)  Sets an attribute from an expression of two number inputs.
 
-Set Attribute To Scalar Expression  section initializer  category Remap and attributes  not simulated in the preview, kept and saved as is
+Set Attribute To Scalar Expression  section initializer  category Remap and attributes  simulated in the preview
 
 - m_nExpression  enum  typical SCALAR_EXPRESSION_DIVIDE  options SCALAR_EXPRESSION_DIVIDE
 - m_flInput1  float input
@@ -1978,7 +1978,7 @@ Render Gpu Implicit  section renderer  category Rendering  not simulated in the 
 
 (Color Interpolate Random, operator, used by 1 game systems)  Fades particle color toward a random color picked between two colors.
 
-Color Interpolate Random  section operator  category Color and alpha  not simulated in the preview, kept and saved as is
+Color Interpolate Random  section operator  category Color and alpha  simulated in the preview
 
 - m_ColorFadeMin  color  typical 122 73 208
 - m_ColorFadeMax  color  typical 96 96 233
@@ -1989,7 +1989,7 @@ Color Interpolate Random  section operator  category Color and alpha  not simula
 
 (Remap Cross Product Of Two Vectors To Vector, operator, used by 1 game systems)  Sets a vector attribute to the cross product of two vector inputs.
 
-Remap Cross Product Of Two Vectors To Vector  section operator  category Remap and attributes  not simulated in the preview, kept and saved as is
+Remap Cross Product Of Two Vectors To Vector  section operator  category Remap and attributes  simulated in the preview
 
 - m_InputVec1  vector
 - m_InputVec2  vector
@@ -2000,7 +2000,7 @@ Remap Cross Product Of Two Vectors To Vector  section operator  category Remap a
 
 (Remap Speedto CP, pre_emission, used by 4 game systems)  Writes a control point's speed into a component of another control point.
 
-Remap Speedto CP  section pre_emission  category Control points  not simulated in the preview, kept and saved as is
+Remap Speedto CP  section pre_emission  category Control points  simulated in the preview
 
 - m_nOutControlPointNumber  int  typical 2  range 1.000 to 2.000
 - m_flInputMax  float  typical 10  range 10.000 to 10.000
@@ -2010,7 +2010,7 @@ Remap Speedto CP  section pre_emission  category Control points  not simulated i
 
 (Remap CP Velocity To Vector, operator, used by 1 game systems)  Sets a vector attribute from a control point's velocity.
 
-Remap CP Velocity To Vector  section operator  category Control points  not simulated in the preview, kept and saved as is
+Remap CP Velocity To Vector  section operator  category Control points  simulated in the preview
 
 - m_nFieldOutput  int  typical 17  range 17.000 to 17.000
 
@@ -2035,7 +2035,7 @@ Remap Control Point Orientation To Rotation  section operator  category Control 
 
 (Controlpoint Light, operator, used by 11 game systems)  Lights particles from up to four control points acting as point lights.
 
-Controlpoint Light  section operator  category Color and alpha  not simulated in the preview, kept and saved as is
+Controlpoint Light  section operator  category Color and alpha  simulated in the preview
 
 - m_bClampLowerRange  bool  typical true
 - m_LightZeroDist1  float  typical 1500  range 800.000 to 5000.000
@@ -2119,7 +2119,7 @@ Set Control Point To Center  section pre_emission  category Control points  simu
 
 (Velocity Matching Force, operator, used by 2 game systems)  Steers particles toward the direction and speed of nearby particles.
 
-Velocity Matching Force  section operator  category Velocity  not simulated in the preview, kept and saved as is
+Velocity Matching Force  section operator  category Velocity  simulated in the preview
 
 - m_flDirScale  float  typical 0.025  range 0.025 to 0.025
 - m_flSpdScale  float  typical 0.02  range 0.020 to 0.050
@@ -2138,7 +2138,7 @@ Restart After Duration  section operator  category Lifetime  simulated in the pr
 
 (Lightning Snapshot Generator, pre_emission, used by 4 game systems)  Builds a branching lightning path into a control point's snapshot.
 
-Lightning Snapshot Generator  section pre_emission  category Position and shape  not simulated in the preview, kept and saved as is
+Lightning Snapshot Generator  section pre_emission  category Position and shape  simulated in the preview
 
 - m_nCPStartPnt  int  typical 5  range 5.000 to 5.000
 - m_nCPEndPnt  int  typical 6  range 6.000 to 6.000
@@ -2230,7 +2230,7 @@ Set Vector Attribute To Vector Expression  section initializer  category Remap a
 
 (Remap Direction To CP To Vector, operator, used by 2 game systems)  Sets a vector attribute to the direction from each particle to a control point.
 
-Remap Direction To CP To Vector  section operator  category Control points  not simulated in the preview, kept and saved as is
+Remap Direction To CP To Vector  section operator  category Control points  simulated in the preview
 
 - m_nCP  int  typical 3  range 3.000 to 3.000
 - m_nFieldOutput  int  typical 17  range 17.000 to 17.000
@@ -2240,7 +2240,7 @@ Remap Direction To CP To Vector  section operator  category Control points  not 
 
 (Set Float Attribute To Vector Expression, operator, used by 3 game systems)  Sets a number attribute from an expression of two vector inputs, such as a length or dot product.
 
-Set Float Attribute To Vector Expression  section operator  category Remap and attributes  not simulated in the preview, kept and saved as is
+Set Float Attribute To Vector Expression  section operator  category Remap and attributes  simulated in the preview
 
 - m_vInput1  vector
 - m_vInput2  vector
@@ -2300,7 +2300,7 @@ Snapshot Skin To Bones  section operator  category Position and shape  simulated
 
 (Selectively Enable Children, pre_emission, used by 2 game systems)  Enables or disables child systems from a control point value.
 
-Selectively Enable Children  section pre_emission  category Children and events  not simulated in the preview, kept and saved as is
+Selectively Enable Children  section pre_emission  category Children and events  simulated in the preview
 
 - m_nNumChildrenToEnable  float input
 
@@ -2308,7 +2308,7 @@ Selectively Enable Children  section pre_emission  category Children and events 
 
 (Create In Epitrochoid, initializer, used by 1 game systems)  Places new particles on an epitrochoid curve around a control point.
 
-Create In Epitrochoid  section initializer  category Position and shape  not simulated in the preview, kept and saved as is
+Create In Epitrochoid  section initializer  category Position and shape  simulated in the preview
 
 - m_flParticleDensity  float input
 - m_flOffset  float input
