@@ -1,6 +1,7 @@
 #include "plugins/models/views/viewport/viewport.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
 #include "plugins/models/tools/effects/effects.h"
+#include "plugins/models/tools/graph/graph.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 
@@ -73,6 +74,13 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 				model_pick_animation ( clip );
 
 		}
+
+	}
+
+	if ( model_graph_open && view.h > graph_pane_height * 2.2f ) {
+
+		draw_model_graph ( math::rect ( view.x, view.bottom ( ) - graph_pane_height, view.w, graph_pane_height ) );
+		view.h -= graph_pane_height;
 
 	}
 

@@ -71,6 +71,7 @@
     <ClCompile Include="src\assets\model\model.cpp" />
     <ClCompile Include="src\assets\model_outline\model_outline.cpp" />
     <ClCompile Include="src\assets\nm_anim\nm_anim.cpp" />
+    <ClCompile Include="src\assets\nm_graph\nm_graph.cpp" />
     <ClCompile Include="src\assets\pak\pak.cpp" />
     <ClCompile Include="src\assets\panorama\panorama.cpp" />
     <ClCompile Include="src\assets\particle_effect\particle_effect.cpp" />
@@ -123,6 +124,7 @@
     <ClCompile Include="src\plugins\models\export\export.cpp" />
     <ClCompile Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\harness\edit_all\edit_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\graph_all\graph_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\mesh_all\mesh_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\harness\skin_all\skin_all.cpp" />
@@ -131,6 +133,7 @@
     <ClCompile Include="src\plugins\models\tools\edits\edits.cpp" />
     <ClCompile Include="src\plugins\models\tools\effects\effects.cpp" />
     <ClCompile Include="src\plugins\models\tools\game_clips\game_clips.cpp" />
+    <ClCompile Include="src\plugins\models\tools\graph\graph.cpp" />
     <ClCompile Include="src\plugins\models\tools\hitbox\hitbox.cpp" />
     <ClCompile Include="src\plugins\models\tools\ik\ik.cpp" />
     <ClCompile Include="src\plugins\models\tools\mcp\mcp.cpp" />
@@ -139,6 +142,7 @@
     <ClCompile Include="src\plugins\models\tools\selection\selection.cpp" />
     <ClCompile Include="src\plugins\models\tools\skin\skin.cpp" />
     <ClCompile Include="src\plugins\models\views\editor\editor.cpp" />
+    <ClCompile Include="src\plugins\models\views\graph\graph.cpp" />
     <ClCompile Include="src\plugins\models\views\inspector\inspector.cpp" />
     <ClCompile Include="src\plugins\models\views\outliner\outliner.cpp" />
     <ClCompile Include="src\plugins\models\views\overlays\overlays.cpp" />
@@ -190,6 +194,7 @@
     <ClInclude Include="src\assets\model\model.h" />
     <ClInclude Include="src\assets\model_outline\model_outline.h" />
     <ClInclude Include="src\assets\nm_anim\nm_anim.h" />
+    <ClInclude Include="src\assets\nm_graph\nm_graph.h" />
     <ClInclude Include="src\assets\pak\pak.h" />
     <ClInclude Include="src\assets\panorama\panorama.h" />
     <ClInclude Include="src\assets\particle_effect\particle_effect.h" />
@@ -251,6 +256,7 @@
     <ClInclude Include="src\plugins\models\export\export.h" />
     <ClInclude Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.h" />
     <ClInclude Include="src\plugins\models\harness\edit_all\edit_all.h" />
+    <ClInclude Include="src\plugins\models\harness\graph_all\graph_all.h" />
     <ClInclude Include="src\plugins\models\harness\mesh_all\mesh_all.h" />
     <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h" />
     <ClInclude Include="src\plugins\models\harness\skin_all\skin_all.h" />
@@ -259,6 +265,7 @@
     <ClInclude Include="src\plugins\models\tools\edits\edits.h" />
     <ClInclude Include="src\plugins\models\tools\effects\effects.h" />
     <ClInclude Include="src\plugins\models\tools\game_clips\game_clips.h" />
+    <ClInclude Include="src\plugins\models\tools\graph\graph.h" />
     <ClInclude Include="src\plugins\models\tools\hitbox\hitbox.h" />
     <ClInclude Include="src\plugins\models\tools\ik\ik.h" />
     <ClInclude Include="src\plugins\models\tools\mcp\mcp.h" />
@@ -267,6 +274,7 @@
     <ClInclude Include="src\plugins\models\tools\selection\selection.h" />
     <ClInclude Include="src\plugins\models\tools\skin\skin.h" />
     <ClInclude Include="src\plugins\models\views\editor\editor.h" />
+    <ClInclude Include="src\plugins\models\views\graph\graph.h" />
     <ClInclude Include="src\plugins\models\views\inspector\inspector.h" />
     <ClInclude Include="src\plugins\models\views\outliner\outliner.h" />
     <ClInclude Include="src\plugins\models\views\overlays\overlays.h" />

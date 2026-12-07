@@ -112,8 +112,12 @@ SOURCES = \
 	src/plugins/models/harness/anim_roundtrip/anim_roundtrip.cpp \
 	src/plugins/models/harness/mesh_all/mesh_all.cpp \
 	src/plugins/models/harness/skin_all/skin_all.cpp \
+	src/plugins/models/harness/graph_all/graph_all.cpp \
+	src/assets/nm_graph/nm_graph.cpp \
 	src/plugins/models/tools/skin/skin.cpp \
 	src/plugins/models/tools/ik/ik.cpp \
+	src/plugins/models/tools/graph/graph.cpp \
+	src/plugins/models/views/graph/graph.cpp \
 	src/assets/ik/ik.cpp \
 	src/plugins/models/tools/mesh/mesh.cpp \
 	src/plugins/models/tools/selection/selection.cpp \

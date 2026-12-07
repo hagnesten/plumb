@@ -4,6 +4,7 @@
 #include "plugins/models/harness/anim_roundtrip/anim_roundtrip.h"
 #include "plugins/models/harness/mesh_all/mesh_all.h"
 #include "plugins/models/harness/skin_all/skin_all.h"
+#include "plugins/models/harness/graph_all/graph_all.h"
 #include "plugins/models/tools/mesh/mesh.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
@@ -237,6 +238,23 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		source_to_view ( source, view );
 
 		return model_solve_ik ( model_bone_index ( bone ), view, base::same_text ( word, L"modellookat" ) ) || true;
+
+	}
+
+	if ( base::same_text ( word, L"modelgraph" ) && rest )
+		return model_open_graph ( rest ) || true;
+
+	if ( base::same_text ( word, L"modelgraphset" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t name [ 128 ] = { };
+
+		line.next ( name, 128 );
+
+		while ( line.cursor && *line.cursor == L' ' )
+			line.cursor++;
+
+		return model_set_graph_value ( name, line.cursor ? line.cursor : L"" ) || true;
 
 	}
 
@@ -573,7 +591,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) );
 
 #else
 

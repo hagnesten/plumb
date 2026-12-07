@@ -11,6 +11,7 @@
 #include "assets/vmdl/vmdl.h"
 #include "assets/anim/anim.h"
 #include "assets/nm_anim/nm_anim.h"
+#include "assets/nm_graph/nm_graph.h"
 
 namespace models {
 
@@ -228,6 +229,28 @@ namespace models {
 		bool model_solve_ik ( int32_t bone, const float* target, bool look_at );
 
 		bool model_ik_active = false;
+
+		bool model_open_graph ( const wchar_t* path );
+
+		bool model_set_graph_value ( const wchar_t* parameter, const wchar_t* value );
+
+		bool model_drive_graph ( );
+
+		void draw_model_graph ( math::rect area );
+
+		assets::nm_graph model_graph;
+
+		assets::nm_graph_values model_graph_values;
+
+		base::list < int32_t > model_graph_active;
+
+		base::text model_graph_path;
+
+		int32_t model_graph_clip = -1;
+
+		bool model_graph_open = false;
+
+		plugin::field model_graph_fields [ 24 ];
 
 		bool model_current_clip ( base::text& name, int32_t& frames, float& fps, bool& loops ) const;
 

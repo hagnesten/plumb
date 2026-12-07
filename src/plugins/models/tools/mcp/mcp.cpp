@@ -34,7 +34,9 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_delete_faces", "Delete the faces whose three corners are all selected, as one undo step. The triangles are collapsed in the index buffer, so draw ranges stay valid.", "" },
 	{ "model_bind_vertices", "Bind the selected vertices fully to one bone (weight 1), rewriting their blend indices and weights. The bone is added to the mesh's bone remapping table when it is not there yet. One undo step.", "bone!:Bone name from model_bones" },
 	{ "model_bone_weights", "Skin influence per bone: how many vertices each bone moves and their summed weight, largest first. Bones that move no vertex are left out.", "limit#:Most bones listed, default 40" },
-	{ "model_ik", "Pose the skeleton with IK and show it on the skinned mesh: two_bone moves the bone's parent and grandparent so the bone reaches the target (like a hand or foot); look_at turns the bone so its forward axis points at the target (like a head). Starts from the current pose and returns where the bone ended up.", "bone!:Bone name|x!:Target X in Source units|y!:Target Y|z!:Target Z, up|mode:two_bone or look_at, default two_bone" }
+	{ "model_ik", "Pose the skeleton with IK and show it on the skinned mesh: two_bone moves the bone's parent and grandparent so the bone reaches the target (like a hand or foot); look_at turns the bone so its forward axis points at the target (like a head). Starts from the current pose and returns where the bone ended up.", "bone!:Bone name|x!:Target X in Source units|y!:Target Y|z!:Target Z, up|mode:two_bone or look_at, default two_bone" },
+	{ "model_graph", "Open a Counter-Strike 2 animation graph (.vnmgraph) for the open model, evaluate it with default parameters and play the clip it reaches. Returns the control parameters, the active node chain from the root to the clip, and the clip.", "path!:Graph path like animation/graphs/chicken/chicken.vnmgraph" },
+	{ "model_graph_set", "Set a control parameter of the open graph (IDs as text, bools as true or false, floats as numbers), evaluate the graph again and play the clip it now reaches.", "parameter!:Parameter name from model_graph|value!:New value" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -915,6 +917,50 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 
 			view_to_source ( world + 12, back );
 			text.add ( model_mesh.bones [ static_cast < size_t > ( bone ) ].name.get ( ) ).add ( L" now at " ).fixed ( back [ 0 ], 3 ).add ( L" " ).fixed ( back [ 1 ], 3 ).add ( L" " ).fixed ( back [ 2 ], 3 ).add ( L" (Source axes)" );
+
+			break;
+
+		}
+
+		case 26:
+		case 27: {
+
+			bool opened = index == 26 ? model_open_graph ( mcp_args::mcp_text ( args, count, L"path" ) ) : model_set_graph_value ( mcp_args::mcp_text ( args, count, L"parameter" ), mcp_args::mcp_text ( args, count, L"value" ) );
+
+			if ( !opened ) {
+
+				fail ( index == 26 ? L"That graph could not be read from the archive or disk." : L"No graph is open, or it has no parameter with that name." );
+
+				break;
+
+			}
+
+			text.add ( L"parameters:" );
+
+			for ( int32_t p = 0; p < model_graph.parameters.count ( ); p++ ) {
+
+				const wchar_t* value = model_graph_values.text [ static_cast < size_t > ( p ) ].get ( );
+
+				text.add ( L" " ).add ( model_graph.parameters [ static_cast < size_t > ( p ) ].get ( ) ).add ( L"=" ).add ( value && *value ? value : L"-" );
+
+			}
+
+			text.add ( L"\nactive:" );
+
+			for ( int32_t node : model_graph_active ) {
+
+				const wchar_t* path = model_graph.nodes [ static_cast < size_t > ( node ) ].path.get ( );
+
+				text.add ( L" > " ).add ( model_graph.nodes [ static_cast < size_t > ( node ) ].kind.get ( ) );
+
+				if ( path && *path )
+					text.add ( L" (" ).add ( path ).add ( L")" );
+
+			}
+
+			const wchar_t* clip_path = assets::graph_clip_path ( model_graph, model_graph_clip );
+
+			text.add ( L"\nclip: " ).add ( clip_path ? clip_path : L"none" ).add ( model_game_active ? L", playing on the model" : L", not playable on this model" );
 
 			break;
 
