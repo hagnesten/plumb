@@ -10,6 +10,7 @@ void particles::editor::editor_seek ( float seconds ) {
 
 	float target = base::clamp ( seconds, 0.0f, editor_seek_limit );
 
+	editor_control_tick ( );
 	editor_stage.restart ( editor_scene, editor_player );
 	editor_stage.ghosts.clear ( );
 	editor_ghost_next = editor_ghost_spacing;

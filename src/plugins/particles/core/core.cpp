@@ -329,7 +329,35 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		editor_inspector_scroll.target = static_cast < float > ( line.number ( ) );
 		editor_inspector_scroll.offset = editor_inspector_scroll.target;
 
-	} else if ( base::same_text ( word, L"editadvanced" ) )
+	} else if ( base::same_text ( word, L"editcp" ) ) {
+
+		int32_t cp = base::clamp ( static_cast < int32_t > ( line.whole ( ) ), 0, assets::particle_control_limit - 1 );
+
+		for ( int32_t i = 0; i < 3; i++ )
+			editor_control_base [ cp ] [ i ] = static_cast < float > ( line.number ( ) );
+
+		editor_control_pick = cp;
+		editor_control_tick ( );
+
+	} else if ( base::same_text ( word, L"editmotion" ) ) {
+
+		int32_t cp = base::clamp ( static_cast < int32_t > ( line.whole ( ) ), 0, assets::particle_control_limit - 1 );
+
+		editor_control_motion [ cp ] = base::clamp ( static_cast < int32_t > ( line.whole ( ) ), 0, static_cast < int32_t > ( assets::control_motion::COUNT ) - 1 );
+		editor_control_pick = cp;
+
+	} else if ( base::same_text ( word, L"editpick" ) ) {
+
+		float fx = static_cast < float > ( line.number ( ) );
+		float fy = static_cast < float > ( line.number ( ) );
+
+		editor_pick_particle ( editor_preview_area, math::vec2 ( editor_preview_area.x + editor_preview_area.w * fx, editor_preview_area.y + editor_preview_area.h * fy ), editor_preview_area.w );
+
+	} else if ( base::same_text ( word, L"editgrid" ) )
+		editor_grid = !editor_grid;
+	else if ( base::same_text ( word, L"editstats" ) )
+		editor_stats = !editor_stats;
+	else if ( base::same_text ( word, L"editadvanced" ) )
 		editor_advanced_open = !editor_advanced_open;
 	else if ( base::same_text ( word, L"editunset" ) )
 		editor_unset_open = !editor_unset_open;
@@ -611,6 +639,52 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 		replay = first_run [ static_cast < size_t > ( i ) ] == second_run [ static_cast < size_t > ( i ) ] && first_run [ static_cast < size_t > ( i ) ] == stepped [ static_cast < size_t > ( i ) ];
 
 	verify ( replay, L"seeking and frame stepping replay the same particles every time" );
+
+	auto mean_x = [ & ] ( ) {
+
+		float sum = 0.0f;
+		int32_t count = 0;
+
+		for ( const assets::particle_instance& instance : editor_scene.instances )
+			for ( const assets::particle& item : instance.particles ) {
+
+				sum += item.position [ 0 ];
+				count++;
+
+			}
+
+		return count ? sum / static_cast < float > ( count ) : 0.0f;
+
+	};
+
+	float before_x = mean_x ( );
+
+	editor_control_base [ 0 ] [ 0 ] = 500.0f;
+	editor_control_tick ( );
+	editor_seek ( 1.25f );
+
+	float after_x = mean_x ( );
+
+	verify ( after_x - before_x > 450.0f && after_x - before_x < 550.0f, L"moving control point 0 moves where particles spawn" );
+
+	editor_control_motion [ 0 ] = static_cast < int32_t > ( assets::control_motion::ORBIT );
+	editor_control_tick ( );
+	editor_seek ( 1.25f );
+	positions ( first_run );
+	editor_seek ( 0.3f );
+	editor_seek ( 1.25f );
+	positions ( second_run );
+
+	bool orbit_replay = !first_run.empty ( ) && first_run.count ( ) == second_run.count ( );
+
+	for ( int32_t i = 0; orbit_replay && i < first_run.count ( ); i++ )
+		orbit_replay = first_run [ static_cast < size_t > ( i ) ] == second_run [ static_cast < size_t > ( i ) ];
+
+	verify ( orbit_replay && math::abs ( editor_scene.control [ 0 ] [ 0 ] - 500.0f ) > 1.0f, L"an orbiting control point moves and still replays the same particles" );
+
+	editor_control_motion [ 0 ] = 0;
+	editor_control_base [ 0 ] [ 0 ] = 0.0f;
+	editor_control_tick ( );
 
 	editor_solo = 1;
 	editor_rebuild ( true );

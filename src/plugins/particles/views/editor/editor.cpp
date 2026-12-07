@@ -1,6 +1,7 @@
 #include "plugins/particles/views/editor/editor.h"
 #include "plugins/particles/views/save/save.h"
 #include "plugins/particles/views/timeline/timeline.h"
+#include "plugins/particles/views/viewport/viewport.h"
 #include "plugins/particles/tools/edits/edits.h"
 #include "ui/style/icons/icons.h"
 #include "base/math/math.h"
@@ -333,17 +334,117 @@ void particles::editor::draw_editor_preview ( math::rect view ) {
 
 	interact ( orbit_id, view, orbit );
 	scroll_region ( orbit_id, view );
+	editor_control_tick ( );
+
+	float right [ 3 ] = { -math::cos ( editor_camera.yaw ), 0.0f, math::sin ( editor_camera.yaw ) };
+	float look [ 3 ] = { };
+
+	render::orbit_direction ( editor_camera, look );
+
+	float up [ 3 ] = { -look [ 1 ] * right [ 2 ] + look [ 2 ] * right [ 1 ], -look [ 2 ] * right [ 0 ] + look [ 0 ] * right [ 2 ], -look [ 0 ] * right [ 1 ] + look [ 1 ] * right [ 0 ] };
+	float half_cosine = math::cos ( editor_camera.field * 0.5f );
+	float pixel = view.h > 1.0f && half_cosine > 0.0f ? editor_camera.distance * 2.0f * math::sin ( editor_camera.field * 0.5f ) / half_cosine / view.h : 1.0f;
+
+	editor_preview_area = view;
+
+	if ( up [ 1 ] < 0.0f )
+		for ( int32_t i = 0; i < 3; i++ )
+			up [ i ] = -up [ i ];
 
 	if ( active_id ( ) == orbit_id && mouse_down ) {
 
-		if ( !press_event ) {
+		if ( press_event ) {
 
-			editor_camera.yaw += ( mouse.x - editor_orbit_grab.x ) * editor_drag_speed;
-			editor_camera.pitch = base::clamp ( editor_camera.pitch + ( mouse.y - editor_orbit_grab.y ) * editor_drag_speed, -1.5f, 1.5f );
+			editor_view_pressed = true;
+			editor_view_moved = false;
+			editor_view_press = mouse;
+			editor_control_drag = -1;
+
+			int32_t used = editor_controls_used ( );
+
+			for ( int32_t cp = 0; cp < assets::particle_control_limit; cp++ ) {
+
+				float point [ 3 ] = { };
+				math::vec2 screen;
+
+				source_to_render ( editor_scene.control [ cp ], point );
+
+				if ( ( used & ( 1 << cp ) ) && editor_project ( point, view, screen ) && math::abs ( screen.x - mouse.x ) < editor_control_hit && math::abs ( screen.y - mouse.y ) < editor_control_hit ) {
+
+					editor_control_drag = cp;
+					editor_control_pick = cp;
+
+				}
+
+			}
+
+		} else {
+
+			float dx = mouse.x - editor_orbit_grab.x;
+			float dy = mouse.y - editor_orbit_grab.y;
+
+			if ( math::abs ( mouse.x - editor_view_press.x ) + math::abs ( mouse.y - editor_view_press.y ) > editor_click_slop )
+				editor_view_moved = true;
+
+			if ( editor_control_drag >= 0 ) {
+
+				float shift [ 3 ] = { };
+				float moved [ 3 ] = { };
+
+				for ( int32_t i = 0; i < 3; i++ )
+					shift [ i ] = ( right [ i ] * dx - up [ i ] * dy ) * pixel;
+
+				render_to_source ( shift, moved );
+
+				for ( int32_t i = 0; i < 3; i++ )
+					editor_control_base [ editor_control_drag ] [ i ] += moved [ i ];
+
+				editor_control_tick ( );
+
+			} else if ( key_shift ) {
+
+				for ( int32_t i = 0; i < 3; i++ )
+					editor_camera.center [ i ] += ( -right [ i ] * dx + up [ i ] * dy ) * pixel;
+
+			} else {
+
+				editor_camera.yaw += dx * editor_drag_speed;
+				editor_camera.pitch = base::clamp ( editor_camera.pitch + dy * editor_drag_speed, -1.5f, 1.5f );
+
+			}
 
 		}
 
 		editor_orbit_grab = mouse;
+
+	} else if ( editor_view_pressed && !mouse_down ) {
+
+		editor_view_pressed = false;
+
+		if ( !editor_view_moved && editor_control_drag < 0 )
+			editor_pick_particle ( view, editor_view_press, editor_pick_radius );
+
+		editor_control_drag = -1;
+
+	}
+
+	if ( orbit.hover > 0.01f && !owner->editing ( ) && keys_held ) {
+
+		float forward = ( keys_held [ 'W' ] ? 1.0f : 0.0f ) - ( keys_held [ 'S' ] ? 1.0f : 0.0f );
+		float across = ( keys_held [ 'D' ] ? 1.0f : 0.0f ) - ( keys_held [ 'A' ] ? 1.0f : 0.0f );
+		float rise = ( keys_held [ 'E' ] ? 1.0f : 0.0f ) - ( keys_held [ 'Q' ] ? 1.0f : 0.0f );
+
+		if ( forward != 0.0f || across != 0.0f || rise != 0.0f ) {
+
+			double step = editor_fly_clock > 0.0 ? base::min ( clock - editor_fly_clock, 0.1 ) : 0.0;
+			float speed = editor_camera.distance * editor_fly_rate * static_cast < float > ( step ) * ( key_shift ? 3.0f : 1.0f );
+
+			render::orbit_fly ( editor_camera, forward * speed, across * speed, rise * speed );
+			editor_fly_clock = clock;
+			redraw ( 2 );
+
+		} else
+			editor_fly_clock = 0.0;
 
 	}
 
@@ -371,12 +472,14 @@ void particles::editor::draw_editor_preview ( math::rect view ) {
 	if ( gpu )
 		gpu->scene_mode ( plugin::scene_view::LIT );
 
+	editor_build_overlay ( );
 	c.scene ( view, 0.0f, 1.0f );
+	draw_editor_viewport ( view );
 
 	if ( orbit.hover > 0.01f ) {
 
 		c.push_alpha ( orbit.hover );
-		c.text ( L"Drag to turn, scroll to zoom", render::font::SMALL, math::vec2 ( view.right ( ) - 12.0f, view.bottom ( ) - 14.0f ), ink ( tone::INK_FAINT ), render::align::RIGHT, view.w - 24.0f );
+		c.text ( L"Drag to turn, Shift+drag to pan, scroll to zoom, WASD to fly, click a particle to inspect it", render::font::SMALL, math::vec2 ( view.x + 12.0f, view.y + 15.0f ), ink ( tone::INK_FAINT ), render::align::LEFT, view.w - 280.0f );
 		c.pop ( );
 
 	}

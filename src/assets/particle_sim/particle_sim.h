@@ -53,6 +53,7 @@ namespace assets {
 		uint32_t next_id = 0;
 		base::list < particle > particles;
 		base::list < float > carry;
+		const float* control = nullptr;
 
 	};
 
@@ -61,8 +62,24 @@ namespace assets {
 		base::list < particle_entry > entries;
 		base::list < particle_instance > instances;
 		float time = 0.0f;
+		float control [ particle_control_limit ] [ 3 ] = { };
+		float control_base [ particle_control_limit ] [ 3 ] = { };
+		int32_t control_motion [ particle_control_limit ] = { };
+		float control_radius = 40.0f;
 
 	};
+
+	enum class control_motion : int32_t {
+
+		STILL,
+		ORBIT,
+		SWAY,
+		LINE,
+		COUNT,
+
+	};
+
+	constexpr float control_turn_rate = 1.5f;
 
 	constexpr float particle_step = 1.0f / 60.0f;
 
@@ -87,6 +104,8 @@ namespace assets {
 	void reset_particle_scene ( particle_scene& scene );
 
 	void step_particle_scene ( particle_scene& scene, float dt );
+
+	void move_controls ( particle_scene& scene );
 
 	int32_t live_particles ( const particle_scene& scene );
 

@@ -120,8 +120,12 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 	item.id = instance.next_id++;
 	item.seed = instance.random * 2654435761u + item.id;
 
-	for ( int32_t i = 0; i < 3; i++ )
+	for ( int32_t i = 0; i < 3; i++ ) {
+
 		item.color [ i ] = system.color [ i ];
+		item.position [ i ] = instance.control ? instance.control [ i ] : 0.0f;
+
+	}
 
 	uint32_t& random = instance.random;
 
@@ -156,6 +160,12 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 	};
 
 	for ( const particle_op& op : system.initializers ) {
+
+		bool placed = op.kind == particle_kind::INIT_SPHERE || op.kind == particle_kind::INIT_BOX || op.kind == particle_kind::INIT_RING;
+
+		if ( placed && instance.control && op.control > 0 && op.control < particle_control_limit )
+			for ( int32_t i = 0; i < 3; i++ )
+				item.position [ i ] += instance.control [ op.control * 3 + i ] - instance.control [ i ];
 
 		switch ( op.kind ) {
 
@@ -703,6 +713,7 @@ void assets::reset_particle_scene ( particle_scene& scene ) {
 
 	scene.instances.clear ( );
 	scene.time = 0.0f;
+	move_controls ( scene );
 
 	if ( scene.entries.empty ( ) )
 		return;
@@ -753,11 +764,50 @@ void assets::reset_particle_scene ( particle_scene& scene ) {
 
 }
 
+void assets::move_controls ( particle_scene& scene ) {
+
+	float angle = scene.time * control_turn_rate;
+	float radius = scene.control_radius;
+
+	for ( int32_t cp = 0; cp < particle_control_limit; cp++ ) {
+
+		float offset [ 3 ] = { };
+
+		switch ( static_cast < control_motion > ( scene.control_motion [ cp ] ) ) {
+
+			case control_motion::ORBIT:
+				offset [ 0 ] = radius * math::cos ( angle );
+				offset [ 1 ] = radius * math::sin ( angle );
+				break;
+
+			case control_motion::SWAY:
+				offset [ 0 ] = radius * math::sin ( angle );
+				break;
+
+			case control_motion::LINE:
+				offset [ 0 ] = radius * scene.time;
+				break;
+
+			default:
+				break;
+
+		}
+
+		for ( int32_t i = 0; i < 3; i++ )
+			scene.control [ cp ] [ i ] = scene.control_base [ cp ] [ i ] + offset [ i ];
+
+	}
+
+}
+
 void assets::step_particle_scene ( particle_scene& scene, float dt ) {
 
 	scene.time += dt;
+	move_controls ( scene );
 
 	for ( particle_instance& instance : scene.instances ) {
+
+		instance.control = &scene.control [ 0 ] [ 0 ];
 
 		if ( scene.time < instance.delay || instance.entry < 0 || instance.entry >= scene.entries.count ( ) )
 			continue;

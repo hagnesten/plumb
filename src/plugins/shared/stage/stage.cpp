@@ -3,6 +3,7 @@
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "base/utility/utility.h"
+#include "base/clock/clock.h"
 
 int32_t stage::particle_stage::texture ( const wchar_t* name, assets::texture_sheet& sheet ) {
 
@@ -77,12 +78,20 @@ void stage::particle_stage::step ( assets::particle_scene& scene, particle_playe
 	player.carry += static_cast < float > ( elapsed ) * player.speed;
 
 	int32_t steps = 0;
+	double started = base::seconds ( );
 
 	while ( player.carry >= assets::particle_step && steps < 30 ) {
 
 		assets::step_particle_scene ( scene, assets::particle_step );
 		player.carry -= assets::particle_step;
 		steps++;
+
+	}
+
+	if ( steps > 0 ) {
+
+		step_seconds = ( base::seconds ( ) - started ) / static_cast < double > ( steps );
+		steps_taken += steps;
 
 	}
 
@@ -203,7 +212,10 @@ void stage::particle_stage::render ( assets::particle_scene& scene, particle_pla
 		fade *= 0.6f;
 
 	}
+
+	quads = vertices.count ( ) / assets::particle_vertex_floats / 6;
 	gpu->scene_show_mesh ( false );
+	gpu->scene_lines ( overlay.data ( ), overlay.count ( ) / stage::overlay_floats );
 	gpu->particle_upload ( vertices.data ( ), vertices.count ( ) / assets::particle_vertex_floats, batches.data ( ), batches.count ( ) / assets::particle_batch_ints );
 	gpu->scene_render ( frame.matrix, frame.light, frame.eye, frame.width, frame.height, background );
 	kit->redraw ( 2 );

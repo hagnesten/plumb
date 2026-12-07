@@ -410,7 +410,10 @@ A plugin (load it under Plugins, then Ctrl+Alt+K) for building and editing Sourc
 - The timeline under the preview (stopwatch button) has play, pause, frame steps, 0.05x to 4x speed and a ruler to scrub. Shift-dragging the ruler sets a loop range with handles. Each system has a lane showing its start delay, its emitters (bursts as ticks, continuous emission as bars) and its live particle count. Onion skin draws earlier frames faded. Scrubbing replays the effect from the start with a fixed step, so the same time always shows the same particles.
 - The preview uses the theme's background. The moon button switches it to a dark backdrop for additive effects.
 - Every edit goes into an undo history (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z, and a history list to jump to any state). Dragging one field is one step. Field edits rebuild the preview without restarting it; adding or removing child systems restarts it.
-- The preview orbits with the mouse and has play, pause, restart, speed and frame-to-fit.
+- The preview orbits with the mouse and has play, pause, restart, speed and frame-to-fit. Shift-drag pans, the wheel zooms, and W, A, S, D, Q and E fly the camera while the pointer is over the preview.
+- Control points are simulated: particles spawn at control point 0, and sphere, box and ring initializers spawn at the control point they name. Every control point a system uses is drawn as a small axis gizmo with a label and can be dragged in the view. The picked control point can stand still, orbit, sway or move in a line. The motion is part of the simulation, so scrubbing replays it exactly.
+- The selected module's emission shape (sphere radii, box, ring) is drawn in the view, along with a ground grid showing the X and Y axes.
+- Clicking a particle shows its system, id, age, lifetime, radius and alpha, and selects its system. A stats line shows live particles, drawn quads, running systems, and the simulation cost per step.
 
 ![Particle Editor with the Counter-Strike 2 HE grenade explosion and its ten child systems](docs/media/particle-editor.png)
 
@@ -421,6 +424,8 @@ A plugin (load it under Plugins, then Ctrl+Alt+K) for building and editing Sourc
 ![Particle Editor timeline with a loop range and onion skin on the grenade explosion](docs/media/particle-timeline.png)
 
 ![Particle Editor inspector with the curve editor and gradient stops of a CS2 blood spray renderer](docs/media/particle-inspector.png)
+
+![Particle Editor viewport with the ground grid, control point 0 and the stats line on the grenade explosion](docs/media/particle-viewport.png)
 
 ## Binary info
 

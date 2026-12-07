@@ -373,6 +373,9 @@
     <Filter Include="src\plugins\particles\views\texture">
       <UniqueIdentifier>{B6FFF8DD-C21C-4D5B-ADA4-96E604573054}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\particles\views\viewport">
+      <UniqueIdentifier>{10C6AAC8-82A5-40AB-86EA-B0CF17B3A6F0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\assets\anim\anim.cpp">
@@ -653,6 +656,9 @@
     </ClCompile>
     <ClCompile Include="src\plugins\particles\views\texture\texture.cpp">
       <Filter>src\plugins\particles\views\texture</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\views\viewport\viewport.cpp">
+      <Filter>src\plugins\particles\views\viewport</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -976,6 +982,9 @@
     </ClInclude>
     <ClInclude Include="src\plugins\particles\views\texture\texture.h">
       <Filter>src\plugins\particles\views\texture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\views\viewport\viewport.h">
+      <Filter>src\plugins\particles\views\viewport</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

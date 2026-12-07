@@ -23,6 +23,8 @@ namespace particles {
 
 	constexpr float editor_drag_speed = 0.005f;
 
+	constexpr float editor_fly_rate = 0.8f;
+
 	class editor : public plugin::kit, public plugin::tool, public services::particle_editing {
 
 	public:
@@ -191,6 +193,35 @@ namespace particles {
 		int32_t editor_preview_sequences = 0;
 		int32_t editor_preview_frames = 0;
 		base::list < uint8_t > editor_preview_bgra;
+
+		int32_t editor_controls_used ( ) const;
+
+		void editor_control_tick ( );
+
+		bool editor_project ( const float* point, math::rect view, math::vec2& out ) const;
+
+		void editor_shape_lines ( base::list < float >& lines, render::color tint ) const;
+
+		void editor_build_overlay ( );
+
+		void editor_pick_particle ( math::rect view, math::vec2 at, float reach );
+
+		void draw_editor_viewport ( math::rect view );
+
+		bool editor_grid = true;
+		bool editor_stats = true;
+		int32_t editor_control_motion [ assets::particle_control_limit ] = { };
+		float editor_control_base [ assets::particle_control_limit ] [ 3 ] = { };
+		int32_t editor_control_pick = 0;
+		int32_t editor_control_drag = -1;
+		bool editor_view_pressed = false;
+		bool editor_view_moved = false;
+		math::vec2 editor_view_press;
+		double editor_fly_clock = 0.0;
+		base::text editor_pick_note;
+		math::vec2 editor_pick_at;
+		double editor_pick_time = -1.0;
+		math::rect editor_preview_area;
 
 		bool editor_advanced_open = false;
 		uint64_t editor_typing = 0;

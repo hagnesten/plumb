@@ -138,6 +138,7 @@
     <ClCompile Include="src\plugins\particles\views\curve\curve.cpp" />
     <ClCompile Include="src\plugins\particles\views\gradient\gradient.cpp" />
     <ClCompile Include="src\plugins\particles\views\texture\texture.cpp" />
+    <ClCompile Include="src\plugins\particles\views\viewport\viewport.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\assets\anim\anim.h" />
@@ -247,6 +248,7 @@
     <ClInclude Include="src\plugins\particles\views\curve\curve.h" />
     <ClInclude Include="src\plugins\particles\views\gradient\gradient.h" />
     <ClInclude Include="src\plugins\particles\views\texture\texture.h" />
+    <ClInclude Include="src\plugins\particles\views\viewport\viewport.h" />
   </ItemGroup>  <ItemGroup>
     <ResourceCompile Include="assets\plugins\particles.rc" />
   </ItemGroup>

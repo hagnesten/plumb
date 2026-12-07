@@ -20,6 +20,8 @@ namespace stage {
 
 	constexpr int32_t particle_ghost_limit = 4;
 
+	constexpr int32_t overlay_floats = 8;
+
 	struct model_map {
 
 		base::list < uint8_t > pixels;
@@ -87,6 +89,10 @@ namespace stage {
 		int32_t uploaded = -1;
 		base::list < base::list < assets::particle_instance > > ghosts;
 		float ghost_fade = 0.35f;
+		base::list < float > overlay;
+		double step_seconds = 0.0;
+		int32_t steps_taken = 0;
+		int32_t quads = 0;
 
 	};
 

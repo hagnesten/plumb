@@ -21,6 +21,8 @@ namespace assets {
 
 	constexpr int32_t particle_curve_keys = 16;
 
+	constexpr int32_t particle_control_limit = 8;
+
 	struct particle_float {
 
 		particle_source source = particle_source::LITERAL;
@@ -113,6 +115,7 @@ namespace assets {
 
 		particle_kind kind = particle_kind::UNKNOWN;
 		int32_t node = -1;
+		int32_t control = 0;
 		int32_t field = 3;
 		bool scale_initial = false;
 		float start = 0.0f;

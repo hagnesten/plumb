@@ -1599,7 +1599,7 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 
 	}
 
-	if ( mesh && scene_line_buffer && scene_line_count > 0 && set_constants ( false, true, 0 ) ) {
+	if ( scene_line_buffer && scene_line_count > 0 && set_constants ( false, true, 0 ) ) {
 
 		context->OMSetDepthStencilState ( scene_overlay_state, 0 );
 		context->IASetPrimitiveTopology ( D3D11_PRIMITIVE_TOPOLOGY_LINELIST );

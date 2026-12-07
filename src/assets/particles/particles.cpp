@@ -268,6 +268,17 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 	out.node = node;
 	out.kind = particle_class_kind ( kv3_string ( document, node, L"_class" ) );
 
+	int32_t transform = kv3_child ( document, node, L"m_TransformInput" );
+
+	if ( transform >= 0 )
+		out.control = static_cast < int32_t > ( kv3_number ( document, transform, L"m_nControlPoint", 0.0f ) );
+	else if ( kv3_child ( document, node, L"m_nControlPointNumber" ) >= 0 )
+		out.control = static_cast < int32_t > ( kv3_number ( document, node, L"m_nControlPointNumber", 0.0f ) );
+	else if ( kv3_child ( document, node, L"m_nCP" ) >= 0 )
+		out.control = static_cast < int32_t > ( kv3_number ( document, node, L"m_nCP", 0.0f ) );
+
+	out.control = base::clamp ( out.control, 0, particle_control_limit - 1 );
+
 	auto number = [ & ] ( const wchar_t* key, float fallback ) {
 
 		return kv3_number ( document, node, key, fallback );
