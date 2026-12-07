@@ -30,3 +30,9 @@ int64_t host::frame_due = 0;
 int64_t host::frame_last = 0;
 
 bool host::fine_timer = false;
+
+bool host::fullscreen = false;
+
+int32_t host::windowed_rect [ 4 ] = { };
+
+bool host::windowed_zoomed = false;

@@ -6,4 +6,6 @@ namespace host {
 
 	void recover_device ( );
 
+	void set_fullscreen ( bool wanted );
+
 }

@@ -91,6 +91,9 @@ LRESULT __stdcall host::procedure ( HWND window, UINT message, WPARAM wide, LPAR
 
 		case WM_NCHITTEST: {
 
+			if ( fullscreen )
+				return HTCLIENT;
+
 			LRESULT edge = DefWindowProcW ( window, message, wide, extra );
 
 			if ( edge != HTCLIENT )

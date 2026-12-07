@@ -38,4 +38,10 @@ namespace host {
 
 	extern bool fine_timer;
 
+	extern bool fullscreen;
+
+	extern int32_t windowed_rect [ 4 ];
+
+	extern bool windowed_zoomed;
+
 }

@@ -30,6 +30,46 @@ void host::render_main ( ) {
 			PostMessageW ( main_window, WM_CLOSE, 0, 0 );
 			break;
 
+		case ui::request::FULLSCREEN:
+		case ui::request::WINDOWED:
+			set_fullscreen ( asked == ui::request::FULLSCREEN );
+			break;
+
+		case ui::request::OPEN_ARCHIVE: {
+
+			IFileOpenDialog* dialog = nullptr;
+
+			if ( SUCCEEDED ( CoCreateInstance ( CLSID_FileOpenDialog, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS ( &dialog ) ) ) ) {
+
+				COMDLG_FILTERSPEC kinds [ 3 ] = { { L"Game archives", L"*.vpk;*.pak;*.utoc;*.bundle;*.assets;*.unity3d" }, { L"Valve VPK", L"*.vpk" }, { L"All files", L"*.*" } };
+				IShellItem* picked = nullptr;
+
+				dialog->SetFileTypes ( 3, kinds );
+				dialog->SetTitle ( L"Open a game archive" );
+
+				if ( SUCCEEDED ( dialog->Show ( main_window ) ) && SUCCEEDED ( dialog->GetResult ( &picked ) ) ) {
+
+					wchar_t* path = nullptr;
+
+					if ( SUCCEEDED ( picked->GetDisplayName ( SIGDN_FILESYSPATH, &path ) ) ) {
+
+						program->assets_open_picked ( path );
+						CoTaskMemFree ( path );
+
+					}
+
+					picked->Release ( );
+
+				}
+
+				dialog->Release ( );
+
+			}
+
+			break;
+
+		}
+
 		case ui::request::OPEN:
 		case ui::request::COMPARE:
 		case ui::request::SCRIPT: {
@@ -84,6 +124,50 @@ void host::render_main ( ) {
 	}
 
 	apply_dark_frame ( );
+
+}
+
+void host::set_fullscreen ( bool wanted ) {
+
+	if ( wanted == fullscreen )
+		return;
+
+	if ( wanted ) {
+
+		RECT window = { };
+		MONITORINFO monitor = { };
+
+		monitor.cbSize = sizeof ( monitor );
+		windowed_zoomed = IsZoomed ( main_window ) != FALSE;
+
+		if ( windowed_zoomed )
+			ShowWindow ( main_window, SW_RESTORE );
+
+		GetWindowRect ( main_window, &window );
+		windowed_rect [ 0 ] = window.left;
+		windowed_rect [ 1 ] = window.top;
+		windowed_rect [ 2 ] = window.right - window.left;
+		windowed_rect [ 3 ] = window.bottom - window.top;
+
+		if ( !GetMonitorInfoW ( MonitorFromWindow ( main_window, MONITOR_DEFAULTTONEAREST ), &monitor ) )
+			return;
+
+		fullscreen = true;
+		SetWindowLongPtrW ( main_window, GWL_STYLE, WS_POPUP | WS_VISIBLE );
+		SetWindowPos ( main_window, HWND_TOP, monitor.rcMonitor.left, monitor.rcMonitor.top, monitor.rcMonitor.right - monitor.rcMonitor.left, monitor.rcMonitor.bottom - monitor.rcMonitor.top, SWP_FRAMECHANGED | SWP_NOOWNERZORDER );
+
+	} else {
+
+		fullscreen = false;
+		SetWindowLongPtrW ( main_window, GWL_STYLE, WS_OVERLAPPEDWINDOW | WS_VISIBLE );
+		SetWindowPos ( main_window, nullptr, windowed_rect [ 0 ], windowed_rect [ 1 ], windowed_rect [ 2 ], windowed_rect [ 3 ], SWP_FRAMECHANGED | SWP_NOOWNERZORDER | SWP_NOZORDER );
+
+		if ( windowed_zoomed )
+			ShowWindow ( main_window, SW_MAXIMIZE );
+
+	}
+
+	sync_size ( );
 
 }
 
