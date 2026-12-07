@@ -81,14 +81,70 @@ bool ui::app::assets_read_material ( const wchar_t* material, model_texture& out
 	if ( material_entry < 0 || !assets::extract_asset ( assets_archive, material_entry, bytes ) )
 		return false;
 
+	assets::material_info info;
+
+	if ( assets::read_material ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), info ) ) {
+
+		const wchar_t* names [ 3 ] [ 2 ] = { { L"g_tNormal", L"g_tNormalRoughness" }, { L"g_tMetalness", L"g_tRoughness" }, { L"g_tAmbientOcclusion", L"g_tAmbientOcclusion" } };
+		const int32_t bits [ 3 ] = { render::scene_flag_normal, render::scene_flag_material, render::scene_flag_occlusion };
+
+		for ( int32_t m = 0; m < 3; m++ ) {
+
+			for ( const assets::material_param& param : info.params ) {
+
+				bool first = base::same_text ( param.name.get ( ), names [ m ] [ 0 ] );
+				bool second = base::same_text ( param.name.get ( ), names [ m ] [ 1 ] );
+
+				if ( ( !first && !second ) || !assets_read_map ( param.value.get ( ), out.maps [ m ] ) )
+					continue;
+
+				out.flags |= bits [ m ];
+
+				if ( m == 0 && out.maps [ m ].hemi )
+					out.flags |= render::scene_flag_hemi;
+
+				if ( m == 0 && out.maps [ m ].format == 5 )
+					out.flags |= render::scene_flag_two_channel;
+
+				if ( m == 1 && ( second || out.maps [ m ].format == 4 ) )
+					out.flags |= render::scene_flag_rough_only;
+
+				break;
+
+			}
+
+		}
+
+	}
+
 	if ( !assets::material_texture ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), texture ) )
 		return false;
 
-	int32_t texture_entry = assets_find_entry ( texture.get ( ) );
+	model_map color;
+
+	if ( !assets_read_map ( texture.get ( ), color ) )
+		return false;
+
+	out.pixels = base::move ( color.pixels );
+	out.width = color.width;
+	out.height = color.height;
+	out.format = color.format;
+
+	return true;
+
+}
+
+bool ui::app::assets_read_map ( const wchar_t* texture, model_map& out ) {
+
+	out = model_map ( );
+
+	if ( !texture || !*texture )
+		return false;
+
+	int32_t texture_entry = assets_find_entry ( base::writer ( ).add ( texture ).add ( base::ends_with_folded ( texture, L"_c" ) ? L"" : L"_c" ).text ( ) );
 	assets::vtex_layout layout;
 	base::text problem;
-
-	bytes.clear ( );
+	base::list < uint8_t > bytes;
 
 	if ( texture_entry < 0 || !assets::extract_asset ( assets_archive, texture_entry, bytes ) || !assets::read_vtex_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
 		return false;
@@ -107,6 +163,7 @@ bool ui::app::assets_read_material ( const wchar_t* material, model_texture& out
 	if ( gpu_format && layout.faces == 1 && layout.depth == 1 && !layout.ycocg && assets::vtex_mip_bytes_at ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, mip, out.pixels, problem ) ) {
 
 		out.format = gpu_format;
+		out.hemi = layout.hemi_normal;
 
 		return true;
 

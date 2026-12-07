@@ -1199,16 +1199,28 @@ void ui::app::render_scene ( ) {
 
 	if ( assets_textures_uploaded != assets_textures_revision ) {
 
-		for ( int32_t slot = 0; slot < render::scene_texture_slots - 1; slot++ ) {
+		for ( int32_t slot = 0; slot < render::scene_material_slots - 1; slot++ ) {
 
-			if ( slot < assets_model_textures.count ( ) && !assets_model_textures [ static_cast < size_t > ( slot ) ].pixels.empty ( ) ) {
+			int32_t base_slot = slot * render::scene_map_count;
+			const model_texture* item = slot < assets_model_textures.count ( ) ? &assets_model_textures [ static_cast < size_t > ( slot ) ] : nullptr;
 
-				const model_texture& item = assets_model_textures [ static_cast < size_t > ( slot ) ];
+			if ( item && !item->pixels.empty ( ) )
+				gpu->scene_texture ( base_slot, item->pixels.data ( ), item->width, item->height, item->format );
+			else
+				gpu->scene_texture ( base_slot, nullptr, 0, 0, 0 );
 
-				gpu->scene_texture ( slot, item.pixels.data ( ), item.width, item.height, item.format );
+			for ( int32_t m = 0; m < 3; m++ ) {
 
-			} else
-				gpu->scene_texture ( slot, nullptr, 0, 0, 0 );
+				const model_map* map = item ? &item->maps [ m ] : nullptr;
+
+				if ( map && !map->pixels.empty ( ) )
+					gpu->scene_texture ( base_slot + 1 + m, map->pixels.data ( ), map->width, map->height, map->format );
+				else
+					gpu->scene_texture ( base_slot + 1 + m, nullptr, 0, 0, 0 );
+
+			}
+
+			gpu->scene_material_flags ( slot, item ? item->flags : 0 );
 
 		}
 
@@ -1219,10 +1231,28 @@ void ui::app::render_scene ( ) {
 	if ( assets_skin_uploaded != assets_skin_revision ) {
 
 		if ( !assets_skin_pixels.empty ( ) )
-			gpu->scene_texture ( render::scene_texture_slots - 1, assets_skin_pixels.data ( ), assets_skin_info.width, assets_skin_info.height, assets_skin_info.format );
+			gpu->scene_texture ( ( render::scene_material_slots - 1 ) * render::scene_map_count, assets_skin_pixels.data ( ), assets_skin_info.width, assets_skin_info.height, assets_skin_info.format );
 		else
-			gpu->scene_texture ( render::scene_texture_slots - 1, nullptr, 0, 0, 0 );
+			gpu->scene_texture ( ( render::scene_material_slots - 1 ) * render::scene_map_count, nullptr, 0, 0, 0 );
 
+		const model_texture* source = nullptr;
+
+		for ( const model_texture& item : assets_model_textures )
+			if ( !source && !assets_paint_folder.empty ( ) && base::contains_folded ( item.material.get ( ), assets_paint_folder.get ( ) ) )
+				source = &item;
+
+		for ( int32_t m = 0; m < 3; m++ ) {
+
+			int32_t target = ( render::scene_material_slots - 1 ) * render::scene_map_count + 1 + m;
+
+			if ( source && !source->maps [ m ].pixels.empty ( ) )
+				gpu->scene_texture ( target, source->maps [ m ].pixels.data ( ), source->maps [ m ].width, source->maps [ m ].height, source->maps [ m ].format );
+			else
+				gpu->scene_texture ( target, nullptr, 0, 0, 0 );
+
+		}
+
+		gpu->scene_material_flags ( render::scene_material_slots - 1, source ? source->flags : 0 );
 		assets_skin_uploaded = assets_skin_revision;
 
 	}

@@ -555,6 +555,8 @@ void render::gpu::shutdown ( ) {
 	drop ( scene_raster );
 	drop ( scene_wire_raster );
 	drop ( scene_additive );
+	drop ( scene_msaa_target );
+	drop ( scene_msaa );
 	drop ( scene_sampler );
 	drop ( scene_layout );
 	drop ( scene_ps );
@@ -912,6 +914,13 @@ void render::gpu::scene_mode ( scene_view mode ) {
 
 }
 
+void render::gpu::scene_material_flags ( int32_t material, int32_t flags ) {
+
+	if ( material >= 0 && material < scene_material_slots )
+		scene_flags [ material ] = flags;
+
+}
+
 bool render::gpu::brand_ready ( ) const {
 
 	return brand_view != nullptr;
@@ -1125,12 +1134,43 @@ bool render::gpu::make_scene_target ( int32_t target_width, int32_t target_heigh
 
 	drop ( scene_depth_view );
 	drop ( scene_depth );
+	drop ( scene_msaa_target );
+	drop ( scene_msaa );
 
 	if ( !make_surface ( scene_target, target_width, target_height, false ) )
 		return false;
 
 	scene_target.width = target_width;
 	scene_target.height = target_height;
+
+	UINT color_levels = 0;
+	UINT depth_levels = 0;
+
+	scene_samples = 1;
+
+	if ( SUCCEEDED ( device->CheckMultisampleQualityLevels ( DXGI_FORMAT_B8G8R8A8_UNORM, scene_msaa_samples, &color_levels ) ) && SUCCEEDED ( device->CheckMultisampleQualityLevels ( DXGI_FORMAT_D24_UNORM_S8_UINT, scene_msaa_samples, &depth_levels ) ) && color_levels > 0 && depth_levels > 0 ) {
+
+		D3D11_TEXTURE2D_DESC color = { };
+
+		color.Width = static_cast < UINT > ( base::max ( target_width, 1 ) );
+		color.Height = static_cast < UINT > ( base::max ( target_height, 1 ) );
+		color.MipLevels = 1;
+		color.ArraySize = 1;
+		color.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+		color.SampleDesc.Count = scene_msaa_samples;
+		color.Usage = D3D11_USAGE_DEFAULT;
+		color.BindFlags = D3D11_BIND_RENDER_TARGET;
+
+		if ( SUCCEEDED ( device->CreateTexture2D ( &color, nullptr, &scene_msaa ) ) && SUCCEEDED ( device->CreateRenderTargetView ( scene_msaa, nullptr, &scene_msaa_target ) ) )
+			scene_samples = static_cast < int32_t > ( scene_msaa_samples );
+		else {
+
+			drop ( scene_msaa_target );
+			drop ( scene_msaa );
+
+		}
+
+	}
 
 	D3D11_TEXTURE2D_DESC desc = { };
 
@@ -1139,7 +1179,7 @@ bool render::gpu::make_scene_target ( int32_t target_width, int32_t target_heigh
 	desc.MipLevels = 1;
 	desc.ArraySize = 1;
 	desc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
-	desc.SampleDesc.Count = 1;
+	desc.SampleDesc.Count = static_cast < UINT > ( scene_samples );
 	desc.Usage = D3D11_USAGE_DEFAULT;
 	desc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
 
@@ -1155,7 +1195,7 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 	if ( !device || !scene_vertices || !scene_indices || target_width <= 0 || target_height <= 0 || !make_scene_target ( target_width, target_height ) )
 		return false;
 
-	auto set_constants = [ & ] ( bool textured, bool unlit ) -> bool {
+	auto set_constants = [ & ] ( bool textured, bool unlit, int32_t flags ) -> bool {
 
 		D3D11_MAPPED_SUBRESOURCE mapped = { };
 
@@ -1179,7 +1219,7 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 		constants->options [ 0 ] = textured ? 1.0f : 0.0f;
 		constants->options [ 1 ] = unlit ? 1.0f : 0.0f;
 		constants->options [ 2 ] = static_cast < float > ( scene_render_mode );
-		constants->options [ 3 ] = 0.0f;
+		constants->options [ 3 ] = static_cast < float > ( flags );
 		context->Unmap ( scene_constants, 0 );
 
 		return true;
@@ -1192,8 +1232,10 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 	UINT offset = 0;
 	float factor [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
-	context->OMSetRenderTargets ( 1, &scene_target.target, scene_depth_view );
-	context->ClearRenderTargetView ( scene_target.target, clear );
+	ID3D11RenderTargetView* drawing = scene_msaa_target ? scene_msaa_target : scene_target.target;
+
+	context->OMSetRenderTargets ( 1, &drawing, scene_depth_view );
+	context->ClearRenderTargetView ( drawing, clear );
 	context->ClearDepthStencilView ( scene_depth_view, D3D11_CLEAR_DEPTH, 1.0f, 0 );
 	bool wire = scene_render_mode == static_cast < int32_t > ( scene_view::WIREFRAME ) && scene_wire_raster;
 	bool overdraw = scene_render_mode == static_cast < int32_t > ( scene_view::OVERDRAW ) && scene_additive;
@@ -1212,10 +1254,40 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 	context->PSSetConstantBuffers ( 0, 1, &scene_constants );
 	context->PSSetSamplers ( 0, 1, &scene_sampler );
 
+	auto bind_material = [ & ] ( int32_t material ) -> int32_t {
+
+		ID3D11ShaderResourceView* views [ scene_map_count ] = { };
+		int32_t flags = 0;
+
+		if ( material >= 0 && material < scene_material_slots ) {
+
+			for ( int32_t k = 0; k < scene_map_count; k++ )
+				views [ k ] = scene_color_views [ material * scene_map_count + k ];
+
+			flags = scene_flags [ material ];
+
+		}
+
+		if ( !views [ 1 ] )
+			flags &= ~scene_flag_normal;
+
+		if ( !views [ 2 ] )
+			flags &= ~scene_flag_material;
+
+		if ( !views [ 3 ] )
+			flags &= ~scene_flag_occlusion;
+
+		context->PSSetShaderResources ( 0, scene_map_count, views );
+
+		return views [ 0 ] ? flags | 0x10000 : flags;
+
+	};
+
 	if ( scene_part_list.empty ( ) ) {
 
-		set_constants ( scene_color_views [ 0 ] != nullptr, false );
-		context->PSSetShaderResources ( 0, 1, &scene_color_views [ 0 ] );
+		int32_t flags = bind_material ( 0 );
+
+		set_constants ( ( flags & 0x10000 ) != 0, false, flags & 0xFFFF );
 		context->DrawIndexed ( static_cast < UINT > ( scene_index_count ), 0, 0 );
 
 	}
@@ -1225,33 +1297,36 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 		int32_t first = scene_part_list [ static_cast < size_t > ( p ) ];
 		int32_t count = scene_part_list [ static_cast < size_t > ( p + 1 ) ];
 		int32_t slot = scene_part_list [ static_cast < size_t > ( p + 2 ) ];
-		ID3D11ShaderResourceView* view = slot >= 0 && slot < scene_texture_slots ? scene_color_views [ slot ] : nullptr;
 
-		if ( first < 0 || count <= 0 || first + count > scene_index_count || !set_constants ( view != nullptr, false ) )
+		if ( first < 0 || count <= 0 || first + count > scene_index_count )
 			continue;
 
-		context->PSSetShaderResources ( 0, 1, &view );
+		int32_t flags = bind_material ( slot );
+
+		if ( !set_constants ( ( flags & 0x10000 ) != 0, false, flags & 0xFFFF ) )
+			continue;
+
 		context->DrawIndexed ( static_cast < UINT > ( count ), static_cast < UINT > ( first ), 0 );
 
 	}
 
-	if ( scene_line_buffer && scene_line_count > 0 && set_constants ( false, true ) ) {
-
-		ID3D11ShaderResourceView* no_texture = nullptr;
+	if ( scene_line_buffer && scene_line_count > 0 && set_constants ( false, true, 0 ) ) {
 
 		context->OMSetDepthStencilState ( scene_overlay_state, 0 );
 		context->IASetPrimitiveTopology ( D3D11_PRIMITIVE_TOPOLOGY_LINELIST );
 		context->IASetVertexBuffers ( 0, 1, &scene_line_buffer, &stride, &offset );
-		context->PSSetShaderResources ( 0, 1, &no_texture );
+		bind_material ( -1 );
 		context->Draw ( static_cast < UINT > ( scene_line_count ), 0 );
 
 	}
 
 	ID3D11RenderTargetView* none = nullptr;
-	ID3D11ShaderResourceView* no_view = nullptr;
 
 	context->OMSetRenderTargets ( 1, &none, nullptr );
-	context->PSSetShaderResources ( 0, 1, &no_view );
+	bind_material ( -1 );
+
+	if ( scene_msaa && scene_target.texture )
+		context->ResolveSubresource ( scene_target.texture, 0, scene_msaa, 0, DXGI_FORMAT_B8G8R8A8_UNORM );
 	context->OMSetDepthStencilState ( nullptr, 0 );
 	context->RSSetState ( nullptr );
 

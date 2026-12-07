@@ -4,7 +4,7 @@
 #include "ui/style/icons/icons.h"
 #include "base/math/math.h"
 
-const wchar_t* const ui::model_view_names [ static_cast < int32_t > ( render::scene_view::COUNT ) ] = { L"Lit", L"Albedo", L"Normals", L"UV", L"Clay", L"Wireframe", L"Overdraw" };
+const wchar_t* const ui::model_view_names [ static_cast < int32_t > ( render::scene_view::COUNT ) ] = { L"Lit", L"Albedo", L"Normals", L"UV", L"Clay", L"Wireframe", L"Overdraw", L"Roughness", L"Metalness" };
 
 void ui::app::draw_model_panel ( math::rect area ) {
 

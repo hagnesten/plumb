@@ -571,6 +571,13 @@ void render::gpu::scene_mode ( scene_view mode ) {
 
 }
 
+void render::gpu::scene_material_flags ( int32_t material, int32_t flags ) {
+
+	if ( material >= 0 && material < scene_material_slots )
+		scene_flags [ material ] = flags;
+
+}
+
 bool render::gpu::prepare ( int32_t target_width, int32_t target_height ) {
 
 	raster_store& store = software_store_of ( raster_state );

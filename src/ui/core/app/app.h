@@ -1705,6 +1705,16 @@ namespace ui {
 
 	};
 
+	struct model_map {
+
+		base::list < uint8_t > pixels;
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t format = 0;
+		bool hemi = false;
+
+	};
+
 	struct model_texture {
 
 		base::text material;
@@ -1712,6 +1722,8 @@ namespace ui {
 		int32_t width = 0;
 		int32_t height = 0;
 		int32_t format = 0;
+		model_map maps [ 3 ];
+		int32_t flags = 0;
 
 	};
 
@@ -2404,6 +2416,8 @@ namespace ui {
 	void assets_frame_model ( );
 
 	bool assets_read_material ( const wchar_t* material, model_texture& out );
+
+	bool assets_read_map ( const wchar_t* texture, model_map& out );
 
 	int32_t assets_material_slot ( const wchar_t* material );
 

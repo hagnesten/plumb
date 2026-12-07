@@ -44,7 +44,25 @@ namespace render {
 
 	class canvas;
 
-	constexpr int32_t scene_texture_slots = 32;
+	constexpr int32_t scene_material_slots = 32;
+
+	constexpr int32_t scene_map_count = 4;
+
+	constexpr int32_t scene_texture_slots = scene_material_slots * scene_map_count;
+
+	constexpr int32_t scene_flag_normal = 1;
+
+	constexpr int32_t scene_flag_material = 2;
+
+	constexpr int32_t scene_flag_occlusion = 4;
+
+	constexpr int32_t scene_flag_hemi = 8;
+
+	constexpr int32_t scene_flag_two_channel = 16;
+
+	constexpr int32_t scene_flag_rough_only = 32;
+
+	constexpr uint32_t scene_msaa_samples = 4;
 
 	enum class scene_view : int32_t {
 
@@ -55,6 +73,8 @@ namespace render {
 		CLAY,
 		WIREFRAME,
 		OVERDRAW,
+		ROUGHNESS,
+		METALNESS,
 		COUNT,
 
 	};
@@ -131,6 +151,8 @@ namespace render {
 		bool scene_ready ( ) const;
 
 		void scene_mode ( scene_view mode );
+
+		void scene_material_flags ( int32_t material, int32_t flags );
 
 		bool picture_upload ( const uint8_t* bgra, int32_t picture_width, int32_t picture_height );
 
@@ -233,6 +255,10 @@ namespace render {
 		ID3D11RasterizerState* scene_wire_raster = nullptr;
 		ID3D11BlendState* scene_additive = nullptr;
 		int32_t scene_render_mode = 0;
+		ID3D11Texture2D* scene_msaa = nullptr;
+		ID3D11RenderTargetView* scene_msaa_target = nullptr;
+		int32_t scene_samples = 1;
+		int32_t scene_flags [ scene_material_slots ] = { };
 		ID3D11SamplerState* scene_sampler = nullptr;
 		surface scene_target;
 		int32_t scene_index_count = 0;
