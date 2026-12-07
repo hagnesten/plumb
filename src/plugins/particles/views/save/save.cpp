@@ -39,7 +39,7 @@ void particles::editor::draw_editor_save ( math::rect area ) {
 	if ( over ( whole_chip ) )
 		tip ( make_id ( "editor_save_whole" ), L"Fork every linked game system first, so the saved folder holds every system the effect needs and no game paths remain", whole_chip );
 
-	c.text ( editor_save_whole ? L"forks linked children before saving" : L"linked children stay game paths", render::font::SMALL, math::vec2 ( whole_chip.right ( ) + 8.0f, whole_chip.center ( ).y ), ink ( tone::INK_FAINT ), render::align::LEFT, right - whole_chip.right ( ) - 8.0f );
+	c.text ( editor_save_whole ? L"forks linked children" : L"keeps game paths", render::font::SMALL, math::vec2 ( whole_chip.right ( ) + 8.0f, whole_chip.center ( ).y ), ink ( tone::INK_FAINT ), render::align::LEFT, right - whole_chip.right ( ) - 8.0f );
 	y += chip_h + 6.0f;
 
 	if ( button ( make_id ( "editor_save_files" ), math::rect ( left, y, half, 26.0f ), L"Save files", icons::EXPORT, true ) ) {

@@ -96,6 +96,9 @@ bool particles::editor::draw_editor_field ( assets::kv3_tree& tree, int32_t item
 	bool linked = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].linked;
 	float indent = static_cast < float > ( depth ) * 12.0f;
 	float key_right = left + indent + ( right - left - indent ) * editor_key_width;
+
+	key_right = base::max ( base::min ( key_right, right - editor_value_least ), left + indent + editor_key_least );
+
 	math::rect value_area ( key_right + 6.0f, y + 2.0f, right - key_right - 6.0f, row_h - 4.0f );
 	const assets::schema_param* param = node.keyed ? assets::schema_find_param ( owner, node.key.get ( ) ) : nullptr;
 	base::writer label;
@@ -606,7 +609,7 @@ void particles::editor::draw_editor_unset ( assets::kv3_tree& tree, int32_t item
 	if ( !editor_unset_open )
 		return;
 
-	float key_right = left + ( right - left ) * editor_key_width;
+	float key_right = base::max ( base::min ( left + ( right - left ) * editor_key_width, right - editor_value_least ), left + editor_key_least );
 
 	for ( int32_t p : missing ) {
 
