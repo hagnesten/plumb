@@ -86,6 +86,7 @@ void particles::editor::render_scene ( ) {
 	scene_wanted = false;
 	sync ( );
 	editor_stage.render ( editor_scene, editor_player, editor_camera, preview_frame, editor_dark_backdrop ? render::color ( 0.085f, 0.09f, 0.1f ) : ink ( tone::SUNKEN ) );
+	editor_export_capture ( );
 
 }
 
@@ -387,7 +388,16 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		editor_import_merge ( editor_import_pick );
 	else if ( base::same_text ( word, L"editforklinked" ) )
 		editor_fork_linked ( static_cast < int32_t > ( line.whole ( ) ) );
-	else if ( base::same_text ( word, L"editendcap" ) )
+	else if ( base::same_text ( word, L"editexport" ) ) {
+
+		wchar_t kind [ 16 ] = { };
+		wchar_t target [ 256 ] = { };
+
+		line.next ( kind, 16 );
+		line.next ( target, 256 );
+		editor_export_begin ( base::same_text ( kind, L"mp4" ) ? 1 : 0, target );
+
+	} else if ( base::same_text ( word, L"editendcap" ) )
 		editor_set_stop ( static_cast < float > ( line.number ( ) ) );
 	else if ( base::same_text ( word, L"editgrid" ) )
 		editor_grid = !editor_grid;
@@ -843,6 +853,46 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 		inherited = math::abs ( family.instances [ 1 ].particles [ static_cast < size_t > ( k ) ].position [ 0 ] - 77.0f ) < 1e-3f;
 
 	verify ( inherited, L"children inherit positions from their parent's particles" );
+
+	render::bit_writer golomb;
+
+	render::bits_ue ( golomb, 0 );
+	render::bits_ue ( golomb, 3 );
+	render::bits_se ( golomb, -1 );
+	render::bits_align ( golomb );
+
+	base::list < uint8_t > raw;
+	base::list < uint8_t > escaped;
+
+	raw.push ( 0 );
+	raw.push ( 0 );
+	raw.push ( 1 );
+	render::nal_escape ( raw, 0x65, escaped );
+
+	render::video_writer clip;
+	base::list < uint8_t > clip_pixels;
+	base::list < uint8_t > clip_file;
+
+	clip_pixels.fill ( 40 * 24 * 4, 128 );
+
+	bool began = render::video_begin ( clip, 40, 24, 30 );
+
+	render::video_frame ( clip, clip_pixels.data ( ) );
+	render::video_frame ( clip, clip_pixels.data ( ) );
+	render::video_finish ( clip, clip_file );
+
+	auto has_box = [ & ] ( const char* tag ) {
+
+		for ( int32_t k = 0; k + 4 <= clip_file.count ( ); k++ )
+			if ( clip_file [ static_cast < size_t > ( k ) ] == static_cast < uint8_t > ( tag [ 0 ] ) && clip_file [ static_cast < size_t > ( k + 1 ) ] == static_cast < uint8_t > ( tag [ 1 ] ) && clip_file [ static_cast < size_t > ( k + 2 ) ] == static_cast < uint8_t > ( tag [ 2 ] ) && clip_file [ static_cast < size_t > ( k + 3 ) ] == static_cast < uint8_t > ( tag [ 3 ] ) )
+				return true;
+
+		return false;
+
+	};
+
+	verify ( golomb.bytes.count ( ) == 2 && golomb.bytes [ 0 ] == 0x91 && golomb.bytes [ 1 ] == 0x80 && escaped.count ( ) == 5 && escaped [ 3 ] == 3, L"H.264 exp-Golomb codes and emulation prevention are written correctly" );
+	verify ( began && clip.padded_width == 48 && clip.padded_height == 32 && clip.sizes.count ( ) == 2 && clip.sps [ 0 ] == 0x67 && clip.sps [ 1 ] == 66 && has_box ( "ftyp" ) && has_box ( "mdat" ) && has_box ( "moov" ) && has_box ( "avcC" ) && has_box ( "stsz" ), L"the MP4 writer pads to whole macroblocks and writes every box a player needs" );
 
 	double typed = 0.0;
 	double broken = 0.0;

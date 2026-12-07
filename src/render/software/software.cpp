@@ -543,6 +543,16 @@ bool render::gpu::scene_ready ( ) const {
 
 }
 
+bool render::gpu::scene_read ( base::list < uint8_t >& bgra, int32_t& read_width, int32_t& read_height ) {
+
+	bgra.clear ( );
+	read_width = 0;
+	read_height = 0;
+
+	return false;
+
+}
+
 bool render::gpu::picture_upload ( const uint8_t* bgra, int32_t picture_width, int32_t picture_height ) {
 
 	return bgra && picture_width > 0 && picture_height > 0 && false;

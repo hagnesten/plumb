@@ -115,6 +115,8 @@ namespace ui {
 
 		uint32_t picture_stamp ( ) const override;
 
+		bool scene_read ( uint8_t* bgra, int32_t room, int32_t& width, int32_t& height ) override;
+
 		float text ( const wchar_t* value, render::font role, math::vec2 at, render::color tint, render::align placement, float max_width ) override;
 
 		float measure ( const wchar_t* value, render::font role ) override;

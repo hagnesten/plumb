@@ -61,6 +61,36 @@ void particles::editor::draw_editor_save ( math::rect area ) {
 
 	y += 32.0f;
 
+	const wchar_t* exports [ 2 ] = { L"PNG frames", L"MP4 video" };
+	uint32_t export_glyphs [ 2 ] = { icons::PICTURE, icons::VIDEO };
+
+	for ( int32_t k = 0; k < 2; k++ ) {
+
+		math::rect place ( left + static_cast < float > ( k ) * ( half + 6.0f ), y, half, 26.0f );
+		uint64_t id = make_id ( "editor_export", k );
+
+		if ( button ( id, place, exports [ k ], export_glyphs [ k ], false ) ) {
+
+			if ( !has_folder )
+				editor_save_note = base::text ( L"Type the folder to save into first." );
+			else {
+
+				base::writer target;
+
+				target.add ( editor_save_folder_field.text ).add ( L"\\" ).add ( editor_effect.name.get ( ) ).add ( k == 0 ? L"_frames" : L".mp4" );
+				editor_export_begin ( k, target.text ( ) );
+
+			}
+
+		}
+
+		if ( over ( place ) )
+			tip ( id, k == 0 ? L"Render the timeline (or the loop range) to numbered 640\x00D7" L"360 PNG files at 30 frames per second" : L"Render the timeline (or the loop range) to a 640\x00D7" L"360 H.264 MP4 at 30 frames per second, written by Plumb itself", place );
+
+	}
+
+	y += 32.0f;
+
 	if ( !editor_save_note.empty ( ) ) {
 
 		c.text ( editor_save_note.get ( ), render::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_SOFT ), render::align::LEFT, right - left );

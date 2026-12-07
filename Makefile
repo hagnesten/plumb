@@ -738,6 +738,8 @@ SOURCES = \
 	src/platform/network/network.cpp \
 	src/render/canvas/canvas.cpp \
 	src/render/png/png.cpp \
+	src/render/video/video.cpp \
+	src/plugins/particles/tools/frames/frames.cpp \
 	src/python/big/big.cpp \
 	src/python/builtins/builtins.cpp \
 	src/python/calls/calls.cpp \

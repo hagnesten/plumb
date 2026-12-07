@@ -385,6 +385,12 @@
     <Filter Include="src\plugins\particles\views\import">
       <UniqueIdentifier>{DB75A862-2C48-4ED7-984D-29A8401AF7AA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\particles\tools\frames">
+      <UniqueIdentifier>{7B9603D4-9707-46F6-9676-27E90F42BF62}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\video">
+      <UniqueIdentifier>{9C97515B-11BE-463B-B5EE-210DE3EA6297}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\assets\anim\anim.cpp">
@@ -677,6 +683,12 @@
     </ClCompile>
     <ClCompile Include="src\plugins\particles\views\import\import.cpp">
       <Filter>src\plugins\particles\views\import</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\tools\frames\frames.cpp">
+      <Filter>src\plugins\particles\tools\frames</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\video\video.cpp">
+      <Filter>src\render\video</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1012,6 +1024,12 @@
     </ClInclude>
     <ClInclude Include="src\plugins\particles\views\import\import.h">
       <Filter>src\plugins\particles\views\import</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\tools\frames\frames.h">
+      <Filter>src\plugins\particles\tools\frames</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\video\video.h">
+      <Filter>src\render\video</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

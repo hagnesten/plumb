@@ -8,6 +8,7 @@
 #include "assets/particle_schema/particle_schema.h"
 #include "render/camera/camera.h"
 #include "plugins/particles/tools/thumbs/thumbs.h"
+#include "render/video/video.h"
 
 namespace particles {
 
@@ -144,6 +145,19 @@ namespace particles {
 		void editor_seek ( float seconds );
 
 		void editor_set_stop ( float seconds );
+
+		bool editor_export_begin ( int32_t kind, const wchar_t* target );
+
+		void editor_export_capture ( );
+
+		bool editor_exporting = false;
+		bool editor_export_playing = false;
+		int32_t editor_export_kind = 0;
+		int32_t editor_export_frame = 0;
+		int32_t editor_export_total = 0;
+		base::text editor_export_target;
+		render::video_writer editor_video;
+		base::list < uint8_t > editor_export_pixels;
 
 		float editor_stop_time = -1.0f;
 

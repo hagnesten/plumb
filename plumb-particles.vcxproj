@@ -142,6 +142,8 @@
     <ClCompile Include="src\plugins\particles\tools\thumbs\thumbs.cpp" />
     <ClCompile Include="src\plugins\particles\tools\import\import.cpp" />
     <ClCompile Include="src\plugins\particles\views\import\import.cpp" />
+    <ClCompile Include="src\plugins\particles\tools\frames\frames.cpp" />
+    <ClCompile Include="src\render\video\video.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\assets\anim\anim.h" />
@@ -255,6 +257,8 @@
     <ClInclude Include="src\plugins\particles\tools\thumbs\thumbs.h" />
     <ClInclude Include="src\plugins\particles\tools\import\import.h" />
     <ClInclude Include="src\plugins\particles\views\import\import.h" />
+    <ClInclude Include="src\plugins\particles\tools\frames\frames.h" />
+    <ClInclude Include="src\render\video\video.h" />
   </ItemGroup>  <ItemGroup>
     <ResourceCompile Include="assets\plugins\particles.rc" />
   </ItemGroup>

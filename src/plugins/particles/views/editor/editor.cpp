@@ -3,6 +3,7 @@
 #include "plugins/particles/views/timeline/timeline.h"
 #include "plugins/particles/views/viewport/viewport.h"
 #include "plugins/particles/views/import/import.h"
+#include "plugins/particles/tools/frames/frames.h"
 #include "plugins/particles/tools/edits/edits.h"
 #include "ui/style/icons/icons.h"
 #include "base/math/math.h"
@@ -477,7 +478,7 @@ void particles::editor::draw_editor_preview ( math::rect view ) {
 	if ( view.w < 8.0f || view.h < 8.0f )
 		return;
 
-	float aspect = view.w / view.h;
+	float aspect = editor_exporting ? static_cast < float > ( export_width ) / static_cast < float > ( export_height ) : view.w / view.h;
 	float near_plane = base::max ( editor_camera.distance * 0.01f, 0.05f );
 	float far_plane = editor_camera.distance * 40.0f + 1000.0f;
 
@@ -487,6 +488,13 @@ void particles::editor::draw_editor_preview ( math::rect view ) {
 	preview_frame.light [ 2 ] = 0.3f;
 	preview_frame.width = base::min ( static_cast < int32_t > ( view.w * dpi * 2.0f ), 4096 );
 	preview_frame.height = base::min ( static_cast < int32_t > ( view.h * dpi * 2.0f ), 4096 );
+
+	if ( editor_exporting ) {
+
+		preview_frame.width = export_width;
+		preview_frame.height = export_height;
+
+	}
 	scene_wanted = true;
 	editor_scene_wanted = true;
 

@@ -2368,6 +2368,62 @@ float render::gpu::cap_height ( font role ) const {
 
 }
 
+bool render::gpu::scene_read ( base::list < uint8_t >& bgra, int32_t& read_width, int32_t& read_height ) {
+
+	read_width = 0;
+	read_height = 0;
+
+	if ( !device || !scene_target.texture || scene_target.width <= 0 || scene_target.height <= 0 )
+		return false;
+
+	D3D11_TEXTURE2D_DESC desc = { };
+	ID3D11Texture2D* staging = nullptr;
+
+	desc.Width = static_cast < UINT > ( scene_target.width );
+	desc.Height = static_cast < UINT > ( scene_target.height );
+	desc.MipLevels = 1;
+	desc.ArraySize = 1;
+	desc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+	desc.SampleDesc.Count = 1;
+	desc.Usage = D3D11_USAGE_STAGING;
+	desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+
+	if ( FAILED ( device->CreateTexture2D ( &desc, nullptr, &staging ) ) )
+		return false;
+
+	context->CopyResource ( staging, scene_target.texture );
+
+	D3D11_MAPPED_SUBRESOURCE mapped = { };
+
+	if ( FAILED ( context->Map ( staging, 0, D3D11_MAP_READ, 0, &mapped ) ) ) {
+
+		staging->Release ( );
+
+		return false;
+
+	}
+
+	read_width = scene_target.width;
+	read_height = scene_target.height;
+	bgra.resize ( static_cast < size_t > ( read_width ) * static_cast < size_t > ( read_height ) * 4 );
+
+	for ( int32_t y = 0; y < read_height; y++ ) {
+
+		const uint8_t* row = static_cast < const uint8_t* > ( mapped.pData ) + static_cast < size_t > ( y ) * mapped.RowPitch;
+		uint8_t* out = bgra.data ( ) + static_cast < size_t > ( y ) * static_cast < size_t > ( read_width ) * 4;
+
+		for ( int32_t x = 0; x < read_width * 4; x++ )
+			out [ x ] = ( x & 3 ) == 3 ? 255 : row [ x ];
+
+	}
+
+	context->Unmap ( staging, 0 );
+	staging->Release ( );
+
+	return true;
+
+}
+
 bool render::gpu::save ( const surface& source, const wchar_t* path, color underlay, int32_t save_width, int32_t save_height ) {
 
 	save_width = base::min ( save_width, source.width );

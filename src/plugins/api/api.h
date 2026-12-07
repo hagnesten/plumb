@@ -7,7 +7,7 @@
 
 namespace plugin {
 
-	constexpr uint32_t api_version = 3;
+	constexpr uint32_t api_version = 4;
 
 	constexpr const char* entry_name = "plumb_plugin";
 
@@ -320,6 +320,8 @@ namespace plugin {
 		virtual void picture_forget ( ) = 0;
 
 		virtual uint32_t picture_stamp ( ) const = 0;
+
+		virtual bool scene_read ( uint8_t* bgra, int32_t room, int32_t& width, int32_t& height ) = 0;
 
 	};
 

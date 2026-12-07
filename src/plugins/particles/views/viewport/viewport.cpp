@@ -293,6 +293,9 @@ void particles::editor::editor_build_overlay ( ) {
 
 	lines.clear ( );
 
+	if ( editor_exporting )
+		return;
+
 	if ( editor_grid ) {
 
 		float step = 1.0f;
@@ -497,6 +500,9 @@ void particles::editor::draw_editor_viewport ( math::rect view ) {
 
 		line.number ( live ).add ( live == 1 ? L" particle" : L" particles" ).add ( L"  \x00B7  " ).number ( editor_stage.quads ).add ( editor_stage.quads == 1 ? L" quad" : L" quads" ).add ( L"  \x00B7  " ).number ( editor_scene.instances.count ( ) ).add ( editor_scene.instances.count ( ) == 1 ? L" system" : L" systems" ).add ( L"  \x00B7  sim " ).fixed ( editor_stage.step_seconds * 1000.0, 3 ).add ( L" ms/step" );
 		editor_heaviest ( line );
+		float line_w = base::min ( c.measure ( line.text ( ), render::font::MONO ), view.w - 24.0f );
+
+		c.fill ( math::rect ( view.x + 6.0f, view.bottom ( ) - 24.0f, line_w + 12.0f, 20.0f ), metric::radius, ink ( tone::PANEL ).fade ( 0.82f ) );
 		c.text ( line.text ( ), render::font::MONO, math::vec2 ( view.x + 12.0f, view.bottom ( ) - 14.0f ), ink ( tone::INK_SOFT ), render::align::LEFT, view.w - 24.0f );
 
 	}
@@ -513,6 +519,12 @@ void particles::editor::draw_editor_viewport ( math::rect view ) {
 	const char* names [ 3 ] = { "editor_view_motion", "editor_view_stats", "editor_view_grid" };
 	const wchar_t* tips [ 3 ] = { L"How the picked control point moves: still, orbit, sway or line. Drag a control point to place it, click one to pick it", L"Particle, quad and system counts and the simulation cost per step", L"Ground grid with the X and Y axes" };
 	bool states [ 3 ] = { editor_control_motion [ editor_control_pick ] != 0, editor_stats, editor_grid };
+	float row_w = 0.0f;
+
+	for ( int32_t k = 0; k < 3; k++ )
+		row_w += chip_width ( labels [ k ] ) + 4.0f;
+
+	c.fill ( math::rect ( x - row_w - 2.0f, y - 3.0f, row_w + 8.0f, chip_h + 6.0f ), metric::radius, ink ( tone::PANEL ).fade ( 0.82f ) );
 
 	for ( int32_t k = 0; k < 3; k++ ) {
 

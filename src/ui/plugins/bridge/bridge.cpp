@@ -379,6 +379,26 @@ uint32_t ui::plugin_bridge::picture_stamp ( ) const {
 
 }
 
+bool ui::plugin_bridge::scene_read ( uint8_t* bgra, int32_t room, int32_t& width, int32_t& height ) {
+
+	base::list < uint8_t > pixels;
+
+	width = 0;
+	height = 0;
+
+	if ( !owner.gpu || !owner.gpu->scene_read ( pixels, width, height ) )
+		return false;
+
+	if ( !bgra || room < pixels.count ( ) )
+		return false;
+
+	for ( int32_t i = 0; i < pixels.count ( ); i++ )
+		bgra [ i ] = pixels [ static_cast < size_t > ( i ) ];
+
+	return true;
+
+}
+
 float ui::plugin_bridge::text ( const wchar_t* value, render::font role, math::vec2 at, render::color tint, render::align placement, float max_width ) {
 
 	return owner.canvas.text ( value, role, at, tint, placement, max_width );
