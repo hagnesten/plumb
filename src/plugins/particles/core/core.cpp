@@ -1176,7 +1176,7 @@ bool particles::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::schema_mode ( *owner ) || harness::edit_mode ( *this, *owner ) );
+	return owner && ( harness::schema_mode ( *owner ) || harness::edit_mode ( *this, *owner ) || harness::edit_all_mode ( *this, *owner ) );
 
 #else
 

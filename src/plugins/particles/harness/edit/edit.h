@@ -9,6 +9,8 @@ namespace harness {
 
 	bool edit_mode ( particles::editor& editor, plugin::host& owner );
 
+	bool edit_all_mode ( particles::editor& editor, plugin::host& owner );
+
 	bool edit_check ( particles::editor& editor, const wchar_t* rest, base::writer& result );
 
 }

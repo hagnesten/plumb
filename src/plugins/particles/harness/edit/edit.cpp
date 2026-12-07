@@ -103,6 +103,161 @@ bool harness::edit_check ( particles::editor& editor, const wchar_t* rest, base:
 
 }
 
+bool harness::edit_all_mode ( particles::editor& editor, plugin::host& owner ) {
+
+	bind ( owner );
+
+	const wchar_t* archive_path = argument ( L"--particle-edit-all" );
+	const wchar_t* out_path = argument ( L"--particle-out" );
+	const wchar_t* work = argument ( L"--particle-work" );
+
+	if ( !archive_path || !out_path || !work )
+		return false;
+
+	base::list < char > report;
+	particles::local_archive archive;
+	int32_t tried = 0;
+	int32_t passed = 0;
+
+	if ( !archive.open ( archive_path ) ) {
+
+		append ( report, base::writer ( ).add ( L"FAIL cannot open " ).add ( archive_path ) );
+		write_text ( out_path, report );
+
+		return true;
+
+	}
+
+	editor.editor_archive_override = &archive;
+	editor.editor_stage.source = &archive;
+
+	for ( int32_t entry = 0; entry < archive.files.entries.count ( ); entry++ ) {
+
+		const wchar_t* path = archive.files.entries [ static_cast < size_t > ( entry ) ].path.get ( );
+		base::list < uint8_t > bytes;
+		assets::particle_system probe;
+
+		if ( !base::ends_with_folded ( path, L".vpcf_c" ) || !archive.extract ( entry, bytes ) || !assets::load_particle_system ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), probe ) )
+			continue;
+
+		tried++;
+
+		base::writer folder;
+		base::writer why;
+		bool ok = editor.open_entry ( entry );
+
+		folder.add ( work ).add ( L"/all/" ).number ( tried );
+
+		if ( !ok )
+			why.add ( L"open failed" );
+
+		if ( ok ) {
+
+			editor.editor_system = 0;
+			editor.editor_item = 0;
+			editor.script ( L"editset", L"m_flConstantRadius 7.5" );
+			ok = editor.editor_effect.history.count ( ) >= 2;
+
+			if ( !ok )
+				why.add ( L"edit failed" );
+
+		}
+
+		int32_t systems_before = editor.editor_effect.systems.count ( );
+
+		if ( ok ) {
+
+			editor.editor_system = 0;
+			editor.editor_new_child ( );
+			ok = editor.editor_effect.systems.count ( ) == systems_before + 1;
+
+			if ( !ok )
+				why.add ( L"new child failed" );
+
+		}
+
+		if ( ok ) {
+
+			editor.editor_control_motion [ 0 ] = 1;
+			editor.editor_seek ( 0.75f );
+			editor.editor_step_frame ( 1 );
+			editor.editor_control_motion [ 0 ] = 0;
+			ok = editor.editor_scene.instances.count ( ) >= 1;
+
+			if ( !ok )
+				why.add ( L"preview failed" );
+
+		}
+
+		if ( ok ) {
+
+			int32_t written = editor.editor_save_folder ( folder.text ( ) );
+
+			ok = written >= 4;
+
+			if ( !ok )
+				why.add ( L"save failed" );
+
+		}
+
+		for ( int32_t form = 0; ok && form < 2; form++ ) {
+
+			base::writer root;
+
+			root.add ( folder.text ( ) ).add ( L"/" ).add ( editor.editor_effect.systems [ 0 ].path.get ( ) ).add ( form ? L"_c" : L"" );
+			editor.script ( L"editsnapshot", L"" );
+
+			base::writer native;
+
+			particles::native_path ( root.text ( ), native );
+
+			if ( !editor.editor_open_file ( native.text ( ) ) ) {
+
+				ok = false;
+				why.add ( form ? L"reopen .vpcf_c failed" : L"reopen .vpcf failed" );
+
+				break;
+
+			}
+
+			editor.script ( L"editcompare", L"" );
+
+			const wchar_t* note = editor.editor_save_note.get ( ) ? editor.editor_save_note.get ( ) : L"";
+			plugin::words numbers = { note };
+			wchar_t skip [ 64 ] = { };
+
+			numbers.next ( skip, 64 );
+
+			int64_t same = numbers.whole ( );
+
+			numbers.next ( skip, 64 );
+
+			int64_t total = numbers.whole ( );
+
+			if ( same != total || total < 2 ) {
+
+				ok = false;
+				why.add ( form ? L".vpcf_c " : L".vpcf " ).add ( note );
+
+			}
+
+		}
+
+		passed += ok ? 1 : 0;
+
+		if ( !ok )
+			append ( report, base::writer ( ).add ( L"FAIL " ).add ( path ).add ( L"  " ).add ( why.text ( ) ) );
+
+	}
+
+	editor.editor_archive_override = nullptr;
+	append ( report, base::writer ( ).add ( L"opened, edited, given a new child, previewed with a moving control point and the timeline, saved as .vpcf and .vpcf_c and reloaded identically from both: " ).number ( passed ).add ( L" of " ).number ( tried ).add ( L" systems" ) );
+	write_text ( out_path, report );
+
+	return true;
+
+}
+
 bool harness::edit_mode ( particles::editor& editor, plugin::host& owner ) {
 
 	bind ( owner );
