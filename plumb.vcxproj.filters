@@ -3175,6 +3175,9 @@
     <Filter Include="src\base\zstd">
       <UniqueIdentifier>{74F11AAD-CD9C-462C-9D7E-25BE286DC31E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\deflate">
+      <UniqueIdentifier>{614890E4-6F63-4D93-9982-9162687E7B59}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\analysis\arm32\arm32.cpp">
@@ -5804,6 +5807,9 @@
     </ClCompile>
     <ClCompile Include="src\base\zstd\zstd.cpp">
       <Filter>src\base\zstd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\deflate\deflate.cpp">
+      <Filter>src\base\deflate</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8530,6 +8536,9 @@
     </ClInclude>
     <ClInclude Include="src\base\zstd\zstd.h">
       <Filter>src\base\zstd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\deflate\deflate.h">
+      <Filter>src\base\deflate</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

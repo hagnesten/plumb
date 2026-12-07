@@ -141,6 +141,7 @@
     <ClCompile Include="src\runtime\memory\memory.cpp" />
     <ClCompile Include="src\runtime\rounding\rounding.cpp" />
     <ClCompile Include="src\ui\core\status\status.cpp" />
+    <ClCompile Include="src\base\deflate\deflate.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\assets\anim\anim.h" />
@@ -253,5 +254,6 @@
     <ClInclude Include="src\ui\core\status\status.h" />
     <ClInclude Include="src\ui\style\icons\icons.h" />
     <ClInclude Include="src\ui\style\metrics\metrics.h" />
+    <ClInclude Include="src\base\deflate\deflate.h" />
   </ItemGroup>  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

@@ -1,0 +1,41 @@
+# Opens a CS2 particle, edits it, gives it new children (a blank one, a game system forked
+# under the effect folder and a linked child forked to edit), previews it with a moving control
+# point, an end cap and the timeline, then saves .vpcf and .vpcf_c and reloads both.
+#
+# Plumb --particle-edit docs\particles\edit-full.txt --particle-out report.txt
+#       --particle-archive <csgo\pak01_dir.vpk> --particle-work <scratch folder>
+archive @archive
+open particles/explosions_fx/explosion_hegrenade_brief.vpcf_c
+check systems 11
+edititem 4
+editset m_fRadiusMax 40
+editset m_fSpeedMax 300
+editchild
+check systems 12
+editimport explosion_child_clumps01a
+editimportindex
+editimportpick 0
+editimportfork
+check systems 13
+editforklinked 1
+editsystem 0
+edititem 1
+editduplicate
+editmotion 0 1
+editcp 0 0 0 20
+editendcap 1.2
+editseek 0.6
+check particles 10
+editseek 1.6
+check history 6
+editsave @out\saved
+check file @out\saved\particles\explosions_fx\explosion_hegrenade_brief.vpcf
+check file @out\saved\particles\explosions_fx\explosion_hegrenade_brief.vpcf_c
+editsnapshot
+editopenfile @out\saved\particles\explosions_fx\explosion_hegrenade_brief.vpcf
+editcompare
+check reloaded
+editopenfile @out\saved\particles\explosions_fx\explosion_hegrenade_brief.vpcf_c
+editcompare
+check reloaded
+check systems 13

@@ -1,0 +1,35 @@
+plugin load vpk
+plugin load particles
+assets @archive particles/explosions_fx/explosion_hegrenade_brief.vpcf_c
+frames 10
+editor new
+frames 4
+editimport explosion
+editimportindex
+editimportpick 2
+frames 90
+shot browser
+editimportcontents
+editimport hegrenade
+frames 60
+shot contents
+editimport explosion_hegrenade_brief
+editimportpick 0
+editimportfork
+frames 30
+shot forked
+editsave captures-out\forksave
+editsavepane
+frames 6
+shot forksaved
+editor pick
+frames 6
+editsystem 1
+frames 4
+shot linked
+editforklinked 1
+frames 10
+shot forklinked
+theme light
+frames 4
+shot importlight

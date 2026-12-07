@@ -1,5 +1,6 @@
 #include "plugins/particles/core/core.h"
 #include "plugins/particles/harness/schema/schema.h"
+#include "plugins/particles/harness/edit/edit.h"
 #include "platform/keys/keys.h"
 #include "assets/kv3_text/kv3_text.h"
 #include "assets/panorama/panorama.h"
@@ -11,6 +12,8 @@
 #include "plugins/particles/views/start/start.h"
 #include "plugins/particles/tools/templates/templates.h"
 #include "base/expression/expression.h"
+#include "base/deflate/deflate.h"
+#include "base/inflate/inflate.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
@@ -443,7 +446,28 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 		line.next ( kind, 16 );
 		line.next ( target, 256 );
-		editor_export_begin ( base::same_text ( kind, L"mp4" ) ? 1 : 0, target );
+		editor_export_begin ( base::same_text ( kind, L"mp4" ) ? 1 : ( base::same_text ( kind, L"apng" ) ? 2 : 0 ), target );
+
+	} else if ( base::same_text ( word, L"editset" ) ) {
+
+		wchar_t key_name [ 200 ] = { };
+
+		line.next ( key_name, 200 );
+
+		double value = line.number ( );
+		assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
+		int32_t picked = editor_item ? assets::tree_find_id ( tree, editor_item ) : tree.root;
+		int32_t found = picked >= 0 ? assets::tree_child ( tree, picked, key_name ) : -1;
+
+		if ( found < 0 && picked >= 0 && !editor_effect.systems [ static_cast < size_t > ( editor_system ) ].linked )
+			found = assets::tree_add ( tree, picked, -1, assets::kv3_kind::REAL, key_name );
+
+		if ( found >= 0 && !editor_effect.systems [ static_cast < size_t > ( editor_system ) ].linked ) {
+
+			assets::tree_set_number ( tree, found, value );
+			editor_changed ( base::writer ( ).add ( L"Set " ).add ( key_name ).text ( ), 0 );
+
+		}
 
 	} else if ( base::same_text ( word, L"editendcap" ) )
 		editor_set_stop ( static_cast < float > ( line.number ( ) ) );
@@ -963,6 +987,27 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 	editor_ab.clear ( );
 	editor_ab_showing = false;
 
+	base::list < uint8_t > sample;
+	base::list < uint8_t > squeezed;
+	base::list < uint8_t > restored;
+	uint32_t noise = 12345;
+
+	for ( int32_t i = 0; i < 70000; i++ ) {
+
+		noise = noise * 1103515245u + 12345u;
+		sample.push ( i % 700 < 500 ? static_cast < uint8_t > ( i % 37 ) : static_cast < uint8_t > ( noise >> 24 ) );
+
+	}
+
+	base::deflate_zlib ( sample.data ( ), sample.size ( ), squeezed );
+
+	bool inflated = base::inflate_zlib ( squeezed.data ( ), static_cast < uint64_t > ( squeezed.count ( ) ), restored, static_cast < uint64_t > ( sample.count ( ) ) ) && restored.count ( ) == sample.count ( );
+
+	for ( int32_t i = 0; inflated && i < sample.count ( ); i++ )
+		inflated = restored [ static_cast < size_t > ( i ) ] == sample [ static_cast < size_t > ( i ) ];
+
+	verify ( inflated && squeezed.count ( ) < sample.count ( ) / 2, L"the deflate writer round-trips through inflate and compresses repeated data" );
+
 	render::bit_writer golomb;
 
 	render::bits_ue ( golomb, 0 );
@@ -1103,7 +1148,7 @@ bool particles::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && harness::schema_mode ( *owner );
+	return owner && ( harness::schema_mode ( *owner ) || harness::edit_mode ( *this, *owner ) );
 
 #else
 
@@ -1129,6 +1174,9 @@ bool particles::editor::open_entry ( int32_t entry ) {
 }
 
 services::archive_access* particles::editor::archive_service ( ) const {
+
+	if ( editor_archive_override )
+		return editor_archive_override;
 
 	return owner ? static_cast < services::archive_access* > ( owner->service ( services::archive_name ) ) : nullptr;
 

@@ -938,6 +938,7 @@
     <ClCompile Include="src\base\md5\md5.cpp" />
     <ClCompile Include="src\render\camera\camera.cpp" />
     <ClCompile Include="src\base\zstd\zstd.cpp" />
+    <ClCompile Include="src\base\deflate\deflate.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\ui\views\tabs\tabs.h" />
@@ -1848,6 +1849,7 @@
     <ClInclude Include="src\base\md5\md5.h" />
     <ClInclude Include="src\render\camera\camera.h" />
     <ClInclude Include="src\base\zstd\zstd.h" />
+    <ClInclude Include="src\base\deflate\deflate.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\plumb.manifest" />

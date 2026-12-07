@@ -86,6 +86,7 @@ SOURCES = \
 	src/plugins/vpk/tools/particles/particles.cpp \
 	src/plugins/particles/views/library/library.cpp \
 	src/plugins/particles/harness/schema/schema.cpp \
+	src/plugins/particles/harness/edit/edit.cpp \
 	src/assets/particle_schema/particle_schema.cpp \
 	src/plugins/particles/views/inspector/inspector.cpp \
 	src/plugins/particles/views/tree/tree.cpp \
@@ -312,6 +313,7 @@ SOURCES = \
 	src/base/clock/clock.cpp \
 	src/base/files/files.cpp \
 	src/base/inflate/inflate.cpp \
+	src/base/deflate/deflate.cpp \
 	src/base/reals/reals.cpp \
 	src/base/extended/extended.cpp \
 	src/base/json/json.cpp \

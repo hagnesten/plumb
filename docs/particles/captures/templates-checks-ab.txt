@@ -1,0 +1,26 @@
+plugin load vpk
+plugin load particles
+editor new
+frames 4
+editstart
+frames 60
+shot start
+edittemplate 6
+editbackdrop
+frames 40
+shot explosion
+editchecks
+editlibrary -
+frames 4
+shot checks
+editab
+editpreset 0
+editab
+frames 20
+shot ab
+theme light
+frames 4
+shot checkslight
+editstart
+frames 30
+shot startlight

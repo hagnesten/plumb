@@ -148,6 +148,8 @@
     <ClCompile Include="src\plugins\particles\tools\autosave\autosave.cpp" />
     <ClCompile Include="src\plugins\particles\views\start\start.cpp" />
     <ClCompile Include="src\plugins\particles\views\checks\checks.cpp" />
+    <ClCompile Include="src\plugins\particles\harness\edit\edit.cpp" />
+    <ClCompile Include="src\base\deflate\deflate.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\assets\anim\anim.h" />
@@ -267,6 +269,8 @@
     <ClInclude Include="src\plugins\particles\tools\autosave\autosave.h" />
     <ClInclude Include="src\plugins\particles\views\start\start.h" />
     <ClInclude Include="src\plugins\particles\views\checks\checks.h" />
+    <ClInclude Include="src\plugins\particles\harness\edit\edit.h" />
+    <ClInclude Include="src\base\deflate\deflate.h" />
   </ItemGroup>  <ItemGroup>
     <ResourceCompile Include="assets\plugins\particles.rc" />
   </ItemGroup>

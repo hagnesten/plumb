@@ -1,0 +1,17 @@
+plugin load vpk
+plugin load particles
+assets @archive particles/explosions_fx/explosion_hegrenade_brief.vpcf_c
+frames 10
+editor pick
+frames 6
+editbackdrop
+editexport mp4 captures-out\export\grenade.mp4
+frames 90
+editexport png captures-out\export\grenade_frames
+frames 90
+editsavepane
+frames 4
+shot exported
+theme light
+frames 4
+shot exportedlight

@@ -1,0 +1,15 @@
+plugin load vpk
+plugin load particles
+assets @archive particles/blood_impact/blood_impact_low_spray_screen.vpcf_c
+frames 10
+editor pick
+frames 10
+edititem 6
+frames 4
+shot folded
+editadvanced
+frames 4
+shot advanced
+theme light
+frames 4
+shot advancedlight

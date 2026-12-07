@@ -382,6 +382,9 @@
     <Filter Include="src\ui\style\metrics">
       <UniqueIdentifier>{64209BBD-E560-47ED-86CC-521CD1DBACFA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\deflate">
+      <UniqueIdentifier>{CCC45655-078B-4606-A077-48BDAA5DAED4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\assets\anim\anim.cpp">
@@ -671,6 +674,9 @@
     </ClCompile>
     <ClCompile Include="src\ui\core\status\status.cpp">
       <Filter>src\ui\core\status</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\deflate\deflate.cpp">
+      <Filter>src\base\deflate</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1003,6 +1009,9 @@
     </ClInclude>
     <ClInclude Include="src\ui\style\metrics\metrics.h">
       <Filter>src\ui\style\metrics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\deflate\deflate.h">
+      <Filter>src\base\deflate</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -1,0 +1,17 @@
+plugin load vpk
+plugin load particles
+assets @archive particles/explosions_fx/explosion_hegrenade_brief.vpcf_c
+frames 10
+editor pick
+frames 10
+edititem 6
+editplay
+frames 40
+editplay
+editendcap 0.5
+editseek 0.9
+frames 6
+shot endcap
+theme light
+frames 4
+shot endcaplight

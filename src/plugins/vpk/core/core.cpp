@@ -167,6 +167,11 @@ bool vpk::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 		line.next ( path, 400 );
 		line.next ( pick, 400 );
 
+		const wchar_t* named = owner ? owner->argument ( L"--particle-archive" ) : nullptr;
+
+		if ( base::same_text ( path, L"@archive" ) && named )
+			base::copy_text ( named, path, 400 );
+
 		if ( base::parse_integer ( pick, index ) )
 			assets_capture ( path, static_cast < int32_t > ( index ) );
 		else

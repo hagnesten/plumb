@@ -403,6 +403,12 @@
     <Filter Include="src\plugins\particles\views\checks">
       <UniqueIdentifier>{FD206BE2-5BE0-429A-8C63-8E2A04DA07FC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\particles\harness\edit">
+      <UniqueIdentifier>{1290D13B-3CF0-40BF-9BB2-E5EE3EF4AB42}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\deflate">
+      <UniqueIdentifier>{2BFAE531-A0AD-492A-9CBC-479C644DF5F2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\assets\anim\anim.cpp">
@@ -713,6 +719,12 @@
     </ClCompile>
     <ClCompile Include="src\plugins\particles\views\checks\checks.cpp">
       <Filter>src\plugins\particles\views\checks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\harness\edit\edit.cpp">
+      <Filter>src\plugins\particles\harness\edit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\deflate\deflate.cpp">
+      <Filter>src\base\deflate</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1066,6 +1078,12 @@
     </ClInclude>
     <ClInclude Include="src\plugins\particles\views\checks\checks.h">
       <Filter>src\plugins\particles\views\checks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\harness\edit\edit.h">
+      <Filter>src\plugins\particles\harness\edit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\deflate\deflate.h">
+      <Filter>src\base\deflate</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

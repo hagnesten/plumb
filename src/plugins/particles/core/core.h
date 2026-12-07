@@ -158,6 +158,7 @@ namespace particles {
 		base::text editor_export_target;
 		render::video_writer editor_video;
 		base::list < uint8_t > editor_export_pixels;
+		base::list < base::list < uint8_t > > editor_clip_frames;
 
 		float editor_stop_time = -1.0f;
 
@@ -267,6 +268,7 @@ namespace particles {
 
 		bool editor_apply_preset ( int32_t preset );
 
+		services::archive_access* editor_archive_override = nullptr;
 		bool editor_start_open = false;
 		plugin::scroller editor_start_scroll;
 		base::list < import_thumb > editor_template_thumbs;
