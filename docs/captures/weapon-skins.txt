@@ -1,0 +1,19 @@
+plugin load vpk
+assets @archive weapons/models/deagle/weapon_pist_deagle.vmdl_c
+frames 30
+skin deagle_calligraff
+frames 30
+shot deagle-calligraff
+assets @archive weapons/models/ak47/weapon_rif_ak47.vmdl_c
+frames 30
+skin ak47_explosive
+frames 30
+shot ak47-explosive
+assets @archive weapons/models/awp/weapon_snip_awp.vmdl_c
+frames 30
+skin awp_printstream
+frames 30
+shot awp-printstream
+theme light
+frames 6
+shot awp-printstream-light

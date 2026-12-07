@@ -799,6 +799,169 @@ bool harness::assets_mode ( plugin::host& owner ) {
 
 	}
 
+	const wchar_t* weapons_archive = argument ( L"--weapons-test" );
+	const wchar_t* weapons_out = argument ( L"--weapons-out" );
+
+	if ( weapons_archive && weapons_out ) {
+
+		base::list < char > report;
+		platform::mapping map;
+		assets::asset_archive archive;
+		assets::item_catalog catalog;
+		base::list < int32_t > paints;
+		int32_t weapons = 0;
+		int32_t models_ok = 0;
+		int32_t kits_total = 0;
+		int32_t kits_ok = 0;
+		int32_t kits_failed = 0;
+		int32_t solid = 0;
+
+		if ( !platform::map_file ( weapons_archive, false, map ) || !assets::open_archive_view ( map.data, map.size, L"weapons", archive ) ) {
+
+			append ( report, base::writer ( ).add ( L"FAIL open" ) );
+			write_text ( weapons_out, report );
+
+			return true;
+
+		}
+
+		map_archive_parts ( weapons_archive, archive );
+
+		auto find = [ & ] ( const base::list < int32_t >* within, const wchar_t* path ) {
+
+			int32_t count = within ? within->count ( ) : archive.entries.count ( );
+
+			for ( int32_t k = 0; k < count; k++ ) {
+
+				int32_t index = within ? ( *within ) [ static_cast < size_t > ( k ) ] : k;
+
+				if ( !base::compare_folded ( archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), path ) )
+					return index;
+
+			}
+
+			return -1;
+
+		};
+
+		base::list < int32_t > composites;
+
+		for ( int32_t i = 0; i < archive.entries.count ( ); i++ ) {
+
+			if ( base::contains_folded ( archive.entries [ static_cast < size_t > ( i ) ].path.get ( ), L"customization" ) )
+				paints.push ( i );
+
+			if ( base::ends_with_folded ( archive.entries [ static_cast < size_t > ( i ) ].path.get ( ), L".vcompmat_c" ) )
+				composites.push ( i );
+
+		}
+
+		base::list < uint8_t > items_bytes;
+		base::list < uint8_t > english_bytes;
+		int32_t items = find ( nullptr, L"scripts/items/items_game.txt" );
+		int32_t english = find ( nullptr, L"resource/csgo_english.txt" );
+
+		if ( items >= 0 )
+			assets::extract_asset ( archive, items, items_bytes );
+
+		if ( english >= 0 )
+			assets::extract_asset ( archive, english, english_bytes );
+
+		assets::load_catalog ( items_bytes.data ( ), static_cast < uint64_t > ( items_bytes.count ( ) ), english_bytes.data ( ), static_cast < uint64_t > ( english_bytes.count ( ) ), catalog );
+		append ( report, base::writer ( ).add ( L"catalog kits " ).number ( catalog.kits.count ( ) ).add ( L" models " ).number ( catalog.model_paths.count ( ) ) );
+
+		for ( int32_t m = 0; m < catalog.model_paths.count ( ); m++ ) {
+
+			const wchar_t* model_path = catalog.model_paths [ static_cast < size_t > ( m ) ].get ( );
+			const wchar_t* weapon = assets::catalog_weapon_for_model ( catalog, model_path );
+			base::writer compiled;
+
+			if ( !weapon || !base::ends_with_folded ( model_path, L".vmdl" ) )
+				continue;
+
+			compiled.add ( model_path ).add ( L"_c" );
+
+			int32_t entry = find ( nullptr, compiled.text ( ) );
+			base::list < uint8_t > bytes;
+			assets::model_mesh mesh;
+			base::text problem;
+			bool loaded = entry >= 0 && assets::extract_asset ( archive, entry, bytes ) && assets::load_vmdl ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), mesh, problem );
+			base::list < int32_t > kits;
+			int32_t weapon_ok = 0;
+			base::writer failures;
+
+			weapons++;
+			models_ok += loaded ? 1 : 0;
+			assets::catalog_kits_for_weapon ( catalog, weapon, kits );
+
+			for ( int32_t kit : kits ) {
+
+				const assets::paint_kit& item = catalog.kits [ static_cast < size_t > ( kit ) ];
+				base::writer material_path;
+				base::list < uint8_t > material;
+				base::list < uint8_t > texture_bytes;
+				base::text texture;
+				assets::vtex_layout layout;
+				assets::texture_image image;
+				base::text texture_problem;
+
+				material_path.add ( L"materials/models/weapons/customization/paints/vmats/" ).add ( item.name.get ( ) ).add ( L".vmat_c" );
+				kits_total++;
+
+				int32_t material_entry = find ( &paints, material_path.text ( ) );
+				base::writer leaf;
+
+				leaf.add ( L"/" ).add ( item.name.get ( ) ).add ( L".vcompmat_c" );
+
+				for ( int32_t k = 0; material_entry < 0 && k < composites.count ( ); k++ )
+					if ( base::ends_with_folded ( archive.entries [ static_cast < size_t > ( composites [ static_cast < size_t > ( k ) ] ) ].path.get ( ), leaf.text ( ) ) )
+						material_entry = composites [ static_cast < size_t > ( k ) ];
+				bool extracted = material_entry >= 0 && assets::extract_asset ( archive, material_entry, material );
+				bool ok = extracted && assets::material_texture ( material.data ( ), static_cast < uint64_t > ( material.count ( ) ), texture );
+
+				if ( extracted && !ok && base::ends_with_folded ( archive.entries [ static_cast < size_t > ( material_entry ) ].path.get ( ), L".vcompmat_c" ) ) {
+
+					solid++;
+					weapon_ok++;
+
+					continue;
+
+				}
+
+				int32_t texture_entry = ok ? find ( nullptr, texture.get ( ) ) : -1;
+
+				ok = ok && texture_entry >= 0 && assets::extract_asset ( archive, texture_entry, texture_bytes ) && assets::read_vtex_layout ( texture_bytes.data ( ), static_cast < uint64_t > ( texture_bytes.count ( ) ), layout );
+
+				int32_t mip = 0;
+
+				while ( ok && mip + 1 < layout.info.mips && assets::vtex_level_width ( layout, mip ) > 256 )
+					mip++;
+
+				ok = ok && assets::decode_vtex_image ( texture_bytes.data ( ), static_cast < uint64_t > ( texture_bytes.count ( ) ), layout, mip, 0, image, texture_problem ) && image.width > 0;
+
+				if ( ok )
+					weapon_ok++;
+				else if ( failures.size ( ) < 600 )
+					failures.add ( L" " ).add ( item.name.get ( ) ).add ( material_entry < 0 ? L"(no vmat)" : ( texture_entry < 0 ? L"(no texture)" : L"(decode " ) ).add ( material_entry >= 0 && texture_entry >= 0 ? texture.get ( ) : L"" ).add ( material_entry >= 0 && texture_entry >= 0 ? L" " : L"" ).add ( material_entry >= 0 && texture_entry >= 0 ? texture_problem.get ( ) : L"" ).add ( material_entry >= 0 && texture_entry >= 0 ? L")" : L"" );
+
+			}
+
+			kits_ok += weapon_ok;
+			kits_failed += kits.count ( ) - weapon_ok;
+			append ( report, base::writer ( ).add ( loaded ? L"ok   " : L"FAIL " ).add ( weapon ).add ( L" " ).add ( model_path ).add ( L" vertices " ).number ( mesh.vertices.count ( ) ).add ( L" skins " ).number ( weapon_ok ).add ( L"/" ).number ( kits.count ( ) ).add ( loaded ? L"" : L" " ).add ( loaded ? L"" : problem.get ( ) ) );
+
+			if ( failures.size ( ) )
+				append ( report, base::writer ( ).add ( L"  skin failures:" ).add ( failures.text ( ) ) );
+
+		}
+
+		append ( report, base::writer ( ).add ( L"weapons " ).number ( weapons ).add ( L" models ok " ).number ( models_ok ).add ( L" skins ok " ).number ( kits_ok ).add ( L" of " ).number ( kits_total ).add ( L" (" ).number ( solid ).add ( L" solid color, no pattern texture) failed " ).number ( kits_failed ) );
+		write_text ( weapons_out, report );
+
+		return true;
+
+	}
+
 	const wchar_t* items_path = argument ( L"--items-dump" );
 	const wchar_t* items_out = argument ( L"--items-out" );
 
