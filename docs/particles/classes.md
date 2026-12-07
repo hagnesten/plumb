@@ -661,7 +661,7 @@ Vector Noise  section operator  category Movement and forces  simulated in the p
 
 (Set Control Point Positions, pre_emission, used by 76 game systems)  Places up to four control points at once.
 
-Set Control Point Positions  section pre_emission  category Control points  not simulated in the preview, kept and saved as is
+Set Control Point Positions  section pre_emission  category Control points  simulated in the preview
 
 - m_vecCP1Pos  vector  typical 320 16 8
 - m_vecCP2Pos  vector  typical 300 0 27
@@ -721,7 +721,7 @@ Render Sound  section renderer  category Rendering  not simulated in the preview
 
 (Render Standard Light, renderer, used by 16 game systems)  Adds a dynamic light at each particle.
 
-Render Standard Light  section renderer  category Rendering  not simulated in the preview, kept and saved as is
+Render Standard Light  section renderer  category Rendering  simulated in the preview
 
 - m_nLightType  enum  typical PARTICLE_LIGHT_TYPE_FX  options PARTICLE_LIGHT_TYPE_FX
 - m_flIntensity  float input
@@ -861,9 +861,9 @@ Set Vec  section operator  category Remap and attributes  simulated in the previ
 
 ## C_OP_DistanceBetweenCPsToCP
 
-(Distance Between C Ps To CP, pre_emission, used by 51 game systems)  Writes the distance between two control points into another control point.
+(Distance Between CPs To CP, pre_emission, used by 51 game systems)  Writes the distance between two control points into another control point.
 
-Distance Between C Ps To CP  section pre_emission  category Control points  not simulated in the preview, kept and saved as is
+Distance Between CPs To CP  section pre_emission  category Control points  simulated in the preview
 
 - m_nOutputCP  int  typical 6  range 3.000 to 6.000
 - m_flInputMin  float  typical 100  range 50.000 to 400.000
@@ -915,7 +915,7 @@ Age Noise  section initializer  category Movement and forces  simulated in the p
 
 (Sequence Life Time, initializer, used by 78 game systems)  Sets each particle's lifetime so its sheet sequence plays exactly once.
 
-Sequence Life Time  section initializer  category Lifetime  not simulated in the preview, kept and saved as is
+Sequence Life Time  section initializer  category Lifetime  simulated in the preview
 
 - m_flOpTimeOffsetMax  float  typical 1  range 1.000 to 1.000
 - m_flFramerate  float  typical 20  range 14.000 to 90.000
@@ -924,7 +924,7 @@ Sequence Life Time  section initializer  category Lifetime  not simulated in the
 
 (Set Single Control Point Position, pre_emission, used by 511 game systems)  Places a control point at a fixed or relative position.
 
-Set Single Control Point Position  section pre_emission  category Control points  not simulated in the preview, kept and saved as is
+Set Single Control Point Position  section pre_emission  category Control points  simulated in the preview
 
 - m_vecCP1Pos  vector  typical 0 0 0
 - m_bRunOnce  bool  typical true
@@ -939,7 +939,7 @@ Set Single Control Point Position  section pre_emission  category Control points
 
 (Stop After CP Duration, pre_emission, used by 97 game systems)  Stops the system after a duration, optionally killing its particles.
 
-Stop After CP Duration  section pre_emission  category Lifetime  not simulated in the preview, kept and saved as is
+Stop After CP Duration  section pre_emission  category Lifetime  simulated in the preview
 
 - m_flDuration  float input
 - m_bDestroyImmediately  bool  typical true
@@ -999,7 +999,7 @@ Position Place On Ground  section initializer  category Position and shape  simu
 
 (Render Projected, renderer, used by 25 game systems)  Projects a material onto surfaces as a decal.
 
-Render Projected  section renderer  category Rendering  not simulated in the preview, kept and saved as is
+Render Projected  section renderer  category Rendering  simulated in the preview
 
 - m_flMinProjectionDepth  float  typical -15  range âˆ’30.000 to âˆ’5.000
 - m_flMaxProjectionDepth  float  typical 5  range 5.000 to 30.000
@@ -1014,7 +1014,7 @@ Render Projected  section renderer  category Rendering  not simulated in the pre
 
 (Choose Random Children In Group, pre_emission, used by 36 game systems)  Enables a random subset of child systems from a group.
 
-Choose Random Children In Group  section pre_emission  category Children and events  not simulated in the preview, kept and saved as is
+Choose Random Children In Group  section pre_emission  category Children and events  simulated in the preview
 
 - m_bRunOnce  bool  typical true
 - m_nChildGroupID  int  typical 2  range 0.000 to 2.000
@@ -1381,7 +1381,7 @@ Movement Place On Ground  section operator  category Movement and forces  not si
 
 (Remap C Pto Scalar, operator, used by 11 game systems)  Sets a number attribute from one component of a control point.
 
-Remap C Pto Scalar  section operator  category Remap and attributes  not simulated in the preview, kept and saved as is
+Remap C Pto Scalar  section operator  category Remap and attributes  simulated in the preview
 
 - m_nCPInput  int  typical 1  range 1.000 to 21.000
 - m_nSetMethod  enum  typical PARTICLE_SET_SCALE_CURRENT_VALUE  options PARTICLE_SET_SCALE_CURRENT_VALUE, PARTICLE_SET_SCALE_INITIAL_VALUE
@@ -1473,7 +1473,7 @@ Set Control Point Orientation  section pre_emission  category Control points  no
 
 (Set Control Point To Player, pre_emission, used by 57 game systems)  Places a control point at the local player.
 
-Set Control Point To Player  section pre_emission  category Control points  not simulated in the preview, kept and saved as is
+Set Control Point To Player  section pre_emission  category Control points  simulated in the preview
 
 - m_nCP1  int  typical 12  range 3.000 to 12.000
 - m_bOrientToEyes  bool  typical true
@@ -1482,7 +1482,7 @@ Set Control Point To Player  section pre_emission  category Control points  not 
 
 (Remap Dot Product To Scalar, operator, used by 35 game systems)  Sets an attribute from the angle between two control point directions.
 
-Remap Dot Product To Scalar  section operator  category Remap and attributes  not simulated in the preview, kept and saved as is
+Remap Dot Product To Scalar  section operator  category Remap and attributes  simulated in the preview
 
 - m_nInputCP1  int  typical 11  range 1.000 to 11.000
 - m_nInputCP2  int  typical 12  range 1.000 to 12.000
@@ -1585,9 +1585,9 @@ Set Control Point To HMD  section pre_emission  category Control points  not sim
 
 ## C_INIT_CreateFromCPs
 
-(Create From C Ps, initializer, used by 2 game systems)  Places new particles at a range of control points in turn.
+(Create From CPs, initializer, used by 2 game systems)  Places new particles at a range of control points in turn.
 
-Create From C Ps  section initializer  category Position and shape  not simulated in the preview, kept and saved as is
+Create From CPs  section initializer  category Position and shape  not simulated in the preview, kept and saved as is
 
 - m_nMinCP  int  typical 1  range 1.000 to 1.000
 - m_nMaxCP  int  typical 4  range 4.000 to 4.000
@@ -1596,7 +1596,7 @@ Create From C Ps  section initializer  category Position and shape  not simulate
 
 (Remap C Pto Vector, operator, used by 78 game systems)  Sets a vector attribute from a control point's value.
 
-Remap C Pto Vector  section operator  category Remap and attributes  not simulated in the preview, kept and saved as is
+Remap C Pto Vector  section operator  category Remap and attributes  simulated in the preview
 
 - m_nCPInput  int  typical 16  range 1.000 to 16.000
 - m_nFieldOutput  int  typical 6  range 6.000 to 22.000
@@ -1651,7 +1651,7 @@ Calculate Vector Attribute  section operator  category Remap and attributes  sim
 
 (Set To CP, operator, used by 1 game systems)  Moves particles to a control point with an offset.
 
-Set To CP  section operator  category Control points  not simulated in the preview, kept and saved as is
+Set To CP  section operator  category Control points  simulated in the preview
 
 - m_nControlPointNumber  int  typical 3  range 3.000 to 3.000
 
@@ -1705,7 +1705,7 @@ Remap Initial Direction To Transform To Vector  section initializer  category Re
 
 (Render Omni 2 Light, renderer, used by 5 game systems)  Adds an omni or spot light at each particle using the newer light model.
 
-Render Omni 2 Light  section renderer  category Rendering  not simulated in the preview, kept and saved as is
+Render Omni 2 Light  section renderer  category Rendering  simulated in the preview
 
 - m_flBrightnessLumens  float input
 - m_flSkirt  float input
@@ -1785,7 +1785,7 @@ Remap Velocity To Vector  section operator  category Velocity  not simulated in 
 
 (Distance Between Transforms, operator, used by 11 game systems)  Sets a number attribute from the distance between two control points.
 
-Distance Between Transforms  section operator  category Collision and limits  not simulated in the preview, kept and saved as is
+Distance Between Transforms  section operator  category Collision and limits  simulated in the preview
 
 - m_nFieldOutput  int  typical 16  range 12.000 to 40.000
 - m_flInputMax  float  typical 10240  range 10240.000 to 10240.000
@@ -1867,7 +1867,7 @@ Maintain Sequential Path  section operator  category Position and shape  not sim
 
 (Remap Scalar, operator, used by 3 game systems)  Remaps one number attribute into another through an input and output range.
 
-Remap Scalar  section operator  category Remap and attributes  not simulated in the preview, kept and saved as is
+Remap Scalar  section operator  category Remap and attributes  simulated in the preview
 
 - m_nFieldInput  int  typical 8  range 8.000 to 8.000
 - m_flOutputMin  float  typical 3.5  range 0.100 to 3.500
@@ -2074,7 +2074,7 @@ Color Lit Per Particle  section initializer  category Color and alpha  not simul
 
 (Rt Env Cull, initializer, used by 34 game systems)  Removes new particles whose path to a control point is blocked by the world.
 
-Rt Env Cull  section initializer  category Collision and limits  not simulated in the preview, kept and saved as is
+Rt Env Cull  section initializer  category Collision and limits  simulated in the preview
 
 - m_bCullOnMiss  bool  typical true
 - m_bLifeAdjust  bool  typical true
@@ -2086,7 +2086,7 @@ Rt Env Cull  section initializer  category Collision and limits  not simulated i
 
 (Decay Maintain Count, operator, used by 1 game systems)  Kills the oldest particles so no more than a set count stay alive.
 
-Decay Maintain Count  section operator  category Lifetime  not simulated in the preview, kept and saved as is
+Decay Maintain Count  section operator  category Lifetime  simulated in the preview
 
 
 ## C_INIT_ScaleVelocity
@@ -2111,7 +2111,7 @@ Create Sequential Path  section initializer  category Position and shape  simula
 
 (Set Control Point To Center, pre_emission, used by 18 game systems)  Places a control point at the center of the system's particles.
 
-Set Control Point To Center  section pre_emission  category Control points  not simulated in the preview, kept and saved as is
+Set Control Point To Center  section pre_emission  category Control points  simulated in the preview
 
 - m_nCP1  int  typical 10  range 10.000 to 10.000
 
@@ -2128,7 +2128,7 @@ Velocity Matching Force  section operator  category Velocity  not simulated in t
 
 (Restart After Duration, operator, used by 21 game systems)  Restarts the system's emission after a duration.
 
-Restart After Duration  section operator  category Lifetime  not simulated in the preview, kept and saved as is
+Restart After Duration  section operator  category Lifetime  simulated in the preview
 
 - m_flDurationMin  float  typical 1  range 0.050 to 1.000
 - m_bOnlyChildren  bool  typical true
@@ -2336,7 +2336,7 @@ Create On Model At Height  section initializer  category Position and shape  sim
 
 (Remap C Pto CP, pre_emission, used by 3 game systems)  Copies one control point's value into another, remapped.
 
-Remap C Pto CP  section pre_emission  category Control points  not simulated in the preview, kept and saved as is
+Remap C Pto CP  section pre_emission  category Control points  simulated in the preview
 
 - m_nInputControlPoint  int  typical 5  range 5.000 to 6.000
 - m_nOutputControlPoint  int  typical 5  range 5.000 to 6.000

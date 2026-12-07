@@ -1,0 +1,20 @@
+plugin load vpk
+plugin load particles
+assets @archive particles/weapons/cs_weapon_fx/weapon_tracers_smg.vpcf_c
+frames 10
+editor pick
+frames 10
+edititem 4
+editseek 0.05
+frames 4
+shot cp-tracer
+assets @archive particles/weapons/cs_weapon_fx/weapon_muzzle_flash_assaultrifle_main.vpcf_c
+frames 10
+editor pick
+frames 10
+editseek 0.01
+frames 4
+shot cp-flash
+theme light
+frames 4
+shot cp-flash-light
