@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="src\plugins\particles\views\timeline">
+      <UniqueIdentifier>{6EA9D5F6-4E39-40DE-B4CF-A891D681732D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\particles\tools\save">
       <UniqueIdentifier>{9338F0DD-5BFB-42A5-BF5E-A47609A0DEB2}</UniqueIdentifier>
     </Filter>
@@ -570,6 +573,9 @@
     <ClCompile Include="src\plugins\particles\views\save\save.cpp">
       <Filter>src\plugins\particles\views\save</Filter>
     </ClCompile>
+    <ClCompile Include="src\plugins\particles\views\timeline\timeline.cpp">
+      <Filter>src\plugins\particles\views\timeline</Filter>
+    </ClCompile>
     <ClCompile Include="src\plugins\particles\core\core.cpp">
       <Filter>src\plugins\particles\core</Filter>
     </ClCompile>
@@ -859,6 +865,9 @@
     </ClInclude>
     <ClInclude Include="src\plugins\particles\views\save\save.h">
       <Filter>src\plugins\particles\views\save</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\views\timeline\timeline.h">
+      <Filter>src\plugins\particles\views\timeline</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\particles\core\core.h">
       <Filter>src\plugins\particles\core</Filter>

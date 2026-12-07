@@ -136,6 +136,26 @@ namespace particles {
 		plugin::scroller editor_save_scroll;
 		base::list < assets::effect_system > editor_snapshot;
 
+		void editor_seek ( float seconds );
+
+		void editor_step_frame ( int32_t direction );
+
+		void editor_timeline_tick ( );
+
+		float editor_timeline_end ( ) const;
+
+		void draw_editor_timeline ( math::rect area );
+
+		bool editor_timeline = true;
+		bool editor_onion = false;
+		float editor_loop_in = -1.0f;
+		float editor_loop_out = -1.0f;
+		int32_t editor_scrub = 0;
+		bool editor_scrub_resume = false;
+		float editor_ghost_next = 0.0f;
+		float editor_range_anchor = 0.0f;
+		plugin::scroller editor_lane_scroll;
+
 		base::list < uint8_t > editor_muted;
 		int32_t editor_solo = -1;
 		assets::kv3_tree editor_clip;

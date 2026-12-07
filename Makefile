@@ -805,6 +805,7 @@ SOURCES = \
 	src/ui/plugins/registry/registry.cpp \
 	src/ui/plugins/bridge/bridge.cpp \
 	src/plugins/particles/core/core.cpp \
+	src/plugins/particles/views/timeline/timeline.cpp \
 	src/plugins/particles/views/save/save.cpp \
 	src/plugins/particles/tools/save/save.cpp \
 	src/plugins/particles/views/actions/actions.cpp \

@@ -301,6 +301,21 @@ namespace base {
 
 		}
 
+		void swap ( list& other ) {
+
+			type* held_items = items;
+			size_t held_length = length;
+			size_t held_room = room;
+
+			items = other.items;
+			length = other.length;
+			room = other.room;
+			other.items = held_items;
+			other.length = held_length;
+			other.room = held_room;
+
+		}
+
 	private:
 
 		void grow ( ) {

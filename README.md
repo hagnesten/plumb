@@ -402,6 +402,7 @@ A plugin (load it under Plugins, then Ctrl+Alt+K) for building and editing Sourc
 - The module library (toolbar book icon) lists every class grouped by purpose, with search across names and help. Enter, double-click or dragging a row into the tree adds the module to the selected system.
 - Save (toolbar arrow) writes every system that is not a linked game file as KeyValues3 text (`.vpcf`) and as a compiled resource (`.vpcf_c`) into a folder, keeping the game paths, or packs them into one VPK. Linked game systems stay as game paths and are not written. The text writer prints reals in their shortest form that reads back exactly, and keeps value flags such as `resource_name:`. The compiled file is written by Plumb's own KV3 v4 encoder with its own LZ4 compressor, and keeps the original resource's other blocks when the system came from the game. The value types of game files (int8 to uint64, float or double, typed arrays) are kept.
 - Every one of the 386 CS2 systems on disk reloads identically after saving to `.vpcf_c` and after saving to `.vpcf` (`--particle-roundtrip <pak01_dir.vpk> --particle-out <report>`). The open button loads `.vpcf` and `.vpcf_c` files from disk, with child systems found next to them or in the open archive. The save pane lists the changes in the selected system against the file it came from.
+- The timeline under the preview (stopwatch button) has play, pause, frame steps, 0.05x to 4x speed and a ruler to scrub. Shift-dragging the ruler sets a loop range with handles. Each system has a lane showing its start delay, its emitters (bursts as ticks, continuous emission as bars) and its live particle count. Onion skin draws earlier frames faded. Scrubbing replays the effect from the start with a fixed step, so the same time always shows the same particles.
 - The preview uses the theme's background. The moon button switches it to a dark backdrop for additive effects.
 - Every edit goes into an undo history (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z, and a history list to jump to any state). Dragging one field is one step. Field edits rebuild the preview without restarting it; adding or removing child systems restarts it.
 - The preview orbits with the mouse and has play, pause, restart, speed and frame-to-fit.
@@ -411,6 +412,8 @@ A plugin (load it under Plugins, then Ctrl+Alt+K) for building and editing Sourc
 ![Particle Editor with the module library open and a module's unset fields listed](docs/media/particle-library.png)
 
 ![Particle Editor save pane with the grenade explosion and a new child system](docs/media/particle-save.png)
+
+![Particle Editor timeline with a loop range and onion skin on the grenade explosion](docs/media/particle-timeline.png)
 
 ## Binary info
 

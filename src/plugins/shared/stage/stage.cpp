@@ -178,6 +178,31 @@ void stage::particle_stage::render ( assets::particle_scene& scene, particle_pla
 			up [ i ] = -up [ i ];
 
 	assets::particle_quads ( scene, right, up, forward, vertices, batches );
+
+	float fade = ghost_fade;
+
+	for ( base::list < assets::particle_instance >& ghost : ghosts ) {
+
+		base::list < float > ghost_vertices;
+		base::list < int32_t > ghost_batches;
+		int32_t offset = vertices.count ( ) / assets::particle_vertex_floats;
+
+		scene.instances.swap ( ghost );
+		assets::particle_quads ( scene, right, up, forward, ghost_vertices, ghost_batches );
+		scene.instances.swap ( ghost );
+
+		for ( int32_t i = 8; i < ghost_vertices.count ( ); i += assets::particle_vertex_floats )
+			ghost_vertices [ static_cast < size_t > ( i ) ] *= fade;
+
+		for ( float value : ghost_vertices )
+			vertices.push ( value );
+
+		for ( int32_t i = 0; i < ghost_batches.count ( ); i++ )
+			batches.push ( ghost_batches [ static_cast < size_t > ( i ) ] + ( i % assets::particle_batch_ints == 0 ? offset : 0 ) );
+
+		fade *= 0.6f;
+
+	}
 	gpu->scene_show_mesh ( false );
 	gpu->particle_upload ( vertices.data ( ), vertices.count ( ) / assets::particle_vertex_floats, batches.data ( ), batches.count ( ) / assets::particle_batch_ints );
 	gpu->scene_render ( frame.matrix, frame.light, frame.eye, frame.width, frame.height, background );

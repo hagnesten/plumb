@@ -247,6 +247,33 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		editor_go ( editor_effect.at - 1 );
 	else if ( base::same_text ( word, L"editsavepane" ) )
 		editor_save_open = !editor_save_open;
+	else if ( base::same_text ( word, L"editseek" ) ) {
+
+		editor_player.playing = false;
+		editor_seek ( static_cast < float > ( line.number ( ) ) );
+
+	} else if ( base::same_text ( word, L"editstep" ) )
+		editor_step_frame ( static_cast < int32_t > ( line.whole ( ) ) );
+	else if ( base::same_text ( word, L"editplay" ) ) {
+
+		editor_player.playing = !editor_player.playing;
+		editor_player.clock = clock;
+
+	} else if ( base::same_text ( word, L"editloop" ) ) {
+
+		editor_loop_in = static_cast < float > ( line.number ( ) );
+		editor_loop_out = static_cast < float > ( line.number ( ) );
+
+	} else if ( base::same_text ( word, L"editonion" ) ) {
+
+		editor_onion = !editor_onion;
+		editor_stage.ghosts.clear ( );
+		editor_ghost_next = editor_scene.time;
+
+	} else if ( base::same_text ( word, L"edittimeline" ) )
+		editor_timeline = !editor_timeline;
+	else if ( base::same_text ( word, L"editspeed" ) )
+		editor_player.speed = base::clamp ( static_cast < float > ( line.number ( ) ), 0.05f, 4.0f );
 	else if ( base::same_text ( word, L"editsnapshot" ) )
 		editor_snapshot = editor_effect.systems;
 	else if ( base::same_text ( word, L"editcompare" ) ) {
@@ -422,6 +449,40 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 	editor_go ( 0 );
 	snapshot ( now );
 	verify ( same ( now, start ), L"undoing every module and child edit restores the new effect exactly" );
+
+	auto positions = [ & ] ( base::list < float >& out ) {
+
+		out.clear ( );
+
+		for ( const assets::particle_instance& instance : editor_scene.instances )
+			for ( const assets::particle& item : instance.particles )
+				for ( int32_t i = 0; i < 3; i++ )
+					out.push ( item.position [ i ] );
+
+	};
+
+	base::list < float > first_run;
+	base::list < float > second_run;
+	base::list < float > stepped;
+
+	editor_seek ( 1.25f );
+	positions ( first_run );
+	editor_seek ( 0.4f );
+	editor_seek ( 1.25f );
+	positions ( second_run );
+	editor_seek ( 1.25f - assets::particle_step * 10.0f );
+
+	for ( int32_t i = 0; i < 10; i++ )
+		editor_step_frame ( 1 );
+
+	positions ( stepped );
+
+	bool replay = !first_run.empty ( ) && first_run.count ( ) == second_run.count ( ) && first_run.count ( ) == stepped.count ( );
+
+	for ( int32_t i = 0; replay && i < first_run.count ( ); i++ )
+		replay = first_run [ static_cast < size_t > ( i ) ] == second_run [ static_cast < size_t > ( i ) ] && first_run [ static_cast < size_t > ( i ) ] == stepped [ static_cast < size_t > ( i ) ];
+
+	verify ( replay, L"seeking and frame stepping replay the same particles every time" );
 
 	editor_solo = 1;
 	editor_rebuild ( true );

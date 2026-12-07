@@ -18,6 +18,8 @@ namespace stage {
 
 	constexpr float particle_puff_brightness = 1.25f;
 
+	constexpr int32_t particle_ghost_limit = 4;
+
 	struct model_map {
 
 		base::list < uint8_t > pixels;
@@ -83,6 +85,8 @@ namespace stage {
 		base::list < assets::texture_sheet > sheets;
 		int32_t revision = 0;
 		int32_t uploaded = -1;
+		base::list < base::list < assets::particle_instance > > ghosts;
+		float ghost_fade = 0.35f;
 
 	};
 

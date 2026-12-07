@@ -1,5 +1,6 @@
 #include "plugins/particles/views/editor/editor.h"
 #include "plugins/particles/views/save/save.h"
+#include "plugins/particles/views/timeline/timeline.h"
 #include "plugins/particles/tools/edits/edits.h"
 #include "ui/style/icons/icons.h"
 #include "base/math/math.h"
@@ -140,6 +141,17 @@ void particles::editor::draw_particle_editor ( math::rect area ) {
 	editor_tree_area = tree;
 	draw_editor_tree ( tree );
 	draw_editor_inspector ( inspector );
+	if ( editor_timeline ) {
+
+		float lanes = static_cast < float > ( editor_scene.instances.count ( ) );
+		float height = base::clamp ( metric::field + 6.0f + editor_ruler_height + lanes * editor_lane_height + 10.0f, 96.0f, base::min ( 220.0f, preview.h * 0.4f ) );
+
+		preview.h -= height;
+		draw_editor_timeline ( math::rect ( preview.x, preview.bottom ( ), preview.w, height ) );
+
+	}
+
+	editor_timeline_tick ( );
 	editor_apply_visibility ( );
 	draw_editor_preview ( preview );
 	editor_finish_drag ( );
@@ -220,17 +232,23 @@ void particles::editor::draw_editor_toolbar ( math::rect bar ) {
 	x += editor_tool_button;
 
 	if ( icon_button ( make_id ( "editor_slower" ), math::vec2 ( x, cy ), editor_tool_button, icons::REMOVE, 10.0f, L"Slower" ) )
-		editor_player.speed = base::max ( editor_player.speed / stage::particle_speed_rate, 0.05f );
+		editor_player.speed = base::max ( editor_player.speed / stage::particle_speed_rate, editor_speed_min );
 
 	x += editor_tool_button * 0.5f + 4.0f;
 	x += c.text ( base::writer ( ).fixed ( editor_player.speed, 2 ).add ( L"\x00D7" ).text ( ), render::font::SMALL, math::vec2 ( x, cy ), ink ( tone::INK_SOFT ) ) + 4.0f + editor_tool_button * 0.5f;
 
 	if ( icon_button ( make_id ( "editor_faster" ), math::vec2 ( x, cy ), editor_tool_button, icons::ADD, 10.0f, L"Faster" ) )
-		editor_player.speed = base::min ( editor_player.speed * stage::particle_speed_rate, 8.0f );
+		editor_player.speed = base::min ( editor_player.speed * stage::particle_speed_rate, editor_speed_max );
 
 	x += editor_tool_button * 0.5f + 12.0f;
 
 	float right = bar.right ( ) - 6.0f - editor_tool_button * 0.5f;
+
+	if ( editor_timeline )
+		c.fill ( math::rect ( right - editor_tool_button * 0.5f - editor_tool_button * 2.0f, cy - editor_tool_button * 0.5f, editor_tool_button, editor_tool_button ), metric::radius, ink ( tone::SELECT ) );
+
+	if ( icon_button ( make_id ( "editor_timeline_toggle" ), math::vec2 ( right - editor_tool_button * 2.0f, cy ), editor_tool_button, icons::STOPWATCH, 11.0f, editor_timeline ? L"Hide the timeline" : L"Show the timeline" ) )
+		editor_timeline = !editor_timeline;
 
 	if ( icon_button ( make_id ( "editor_frame" ), math::vec2 ( right, cy ), editor_tool_button, icons::REFRESH, 11.0f, L"Frame the effect" ) )
 		editor_frame_camera ( );
