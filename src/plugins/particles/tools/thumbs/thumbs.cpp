@@ -38,7 +38,7 @@ void particles::thumb_step ( import_thumb& thumb, double now ) {
 	if ( thumb.carry > assets::particle_step * static_cast < float > ( thumb_steps ) )
 		thumb.carry = 0.0f;
 
-	if ( thumb.scene.time > thumb_loop && ( assets::live_particles ( thumb.scene ) == 0 || thumb.scene.time > thumb_loop * 2.0f ) )
+	if ( ( thumb.scene.time > thumb_rest && assets::live_particles ( thumb.scene ) == 0 ) || thumb.scene.time > thumb_loop * 2.0f )
 		assets::reset_particle_scene ( thumb.scene );
 
 	float low [ 3 ] = { };

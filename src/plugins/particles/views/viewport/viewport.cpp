@@ -507,6 +507,16 @@ void particles::editor::draw_editor_viewport ( math::rect view ) {
 
 	}
 
+	if ( !editor_ab.empty ( ) ) {
+
+		const wchar_t* badge = editor_ab_showing ? L"A  stored version" : L"B  current edits";
+		float badge_w = c.measure ( badge, render::font::SMALL_STRONG ) + 16.0f;
+
+		c.fill ( math::rect ( view.x + 8.0f, view.y + 30.0f, badge_w, 20.0f ), metric::radius, editor_ab_showing ? ink ( tone::ACCENT ) : ink ( tone::PANEL ).fade ( 0.85f ) );
+		c.text ( badge, render::font::SMALL_STRONG, math::vec2 ( view.x + 16.0f, view.y + 40.0f ), editor_ab_showing ? ink ( tone::PANEL ) : ink ( tone::INK ) );
+
+	}
+
 	float chip_h = metric::field - 4.0f;
 	float x = view.right ( ) - 10.0f;
 	float y = view.y + 6.0f;

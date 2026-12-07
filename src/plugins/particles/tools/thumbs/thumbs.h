@@ -8,6 +8,8 @@ namespace particles {
 
 	constexpr float thumb_loop = 3.0f;
 
+	constexpr float thumb_rest = 0.4f;
+
 	constexpr int32_t thumb_children = 12;
 
 	constexpr int32_t thumb_steps = 6;

@@ -359,7 +359,18 @@ bool particles::editor::editor_open_entry ( int32_t entry ) {
 
 void particles::editor::editor_rebuild ( bool reset ) {
 
-	assets::effect_scene ( editor_effect, editor_scene, reset );
+	if ( editor_ab_showing && !editor_ab.empty ( ) ) {
+
+		assets::particle_effect stored;
+
+		stored.name = editor_effect.name;
+		stored.systems = editor_ab;
+		assets::effect_scene ( stored, editor_scene, true );
+		reset = true;
+
+	} else
+		assets::effect_scene ( editor_effect, editor_scene, reset );
+
 	editor_stage.slots ( editor_scene );
 	editor_built = editor_effect.revision;
 

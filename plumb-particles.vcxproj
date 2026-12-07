@@ -144,6 +144,10 @@
     <ClCompile Include="src\plugins\particles\views\import\import.cpp" />
     <ClCompile Include="src\plugins\particles\tools\frames\frames.cpp" />
     <ClCompile Include="src\render\video\video.cpp" />
+    <ClCompile Include="src\plugins\particles\tools\templates\templates.cpp" />
+    <ClCompile Include="src\plugins\particles\tools\autosave\autosave.cpp" />
+    <ClCompile Include="src\plugins\particles\views\start\start.cpp" />
+    <ClCompile Include="src\plugins\particles\views\checks\checks.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\assets\anim\anim.h" />
@@ -259,6 +263,10 @@
     <ClInclude Include="src\plugins\particles\views\import\import.h" />
     <ClInclude Include="src\plugins\particles\tools\frames\frames.h" />
     <ClInclude Include="src\render\video\video.h" />
+    <ClInclude Include="src\plugins\particles\tools\templates\templates.h" />
+    <ClInclude Include="src\plugins\particles\tools\autosave\autosave.h" />
+    <ClInclude Include="src\plugins\particles\views\start\start.h" />
+    <ClInclude Include="src\plugins\particles\views\checks\checks.h" />
   </ItemGroup>  <ItemGroup>
     <ResourceCompile Include="assets\plugins\particles.rc" />
   </ItemGroup>

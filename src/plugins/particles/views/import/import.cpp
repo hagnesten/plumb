@@ -31,20 +31,27 @@ void particles::editor::draw_editor_thumb ( math::rect area, int32_t entry, int3
 	}
 
 	thumb_step ( *thumb, clock );
+	draw_editor_thumb_scene ( area, *thumb );
 
-	float scale = area.h * 0.42f / base::max ( thumb->reach, 1.0f );
+}
+
+void particles::editor::draw_editor_thumb_scene ( math::rect area, const import_thumb& thumb ) {
+
+	plugin::painter& c = paint ( );
+	float scale = area.h * 0.42f / base::max ( thumb.reach, 1.0f );
 	math::vec2 middle = area.center ( );
 
+	c.fill ( area, metric::radius, render::color ( editor_thumb_backdrop, editor_thumb_backdrop + 0.005f, editor_thumb_backdrop + 0.015f ) );
 	c.push_clip ( area );
 
-	for ( const assets::particle_instance& instance : thumb->scene.instances ) {
+	for ( const assets::particle_instance& instance : thumb.scene.instances ) {
 
 		for ( const assets::particle& item : instance.particles ) {
 
 			float u = 0.0f;
 			float v = 0.0f;
 
-			thumb_project ( *thumb, item.position, u, v );
+			thumb_project ( thumb, item.position, u, v );
 
 			float radius = base::clamp ( item.radius * scale * 0.6f, 0.8f, area.h * 0.3f );
 			float alpha = base::clamp ( item.alpha, 0.0f, 1.0f ) * 0.5f;

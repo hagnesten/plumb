@@ -243,6 +243,39 @@ namespace particles {
 
 		void draw_editor_thumb ( math::rect area, int32_t entry, int32_t& budget );
 
+		void draw_editor_thumb_scene ( math::rect area, const import_thumb& thumb );
+
+		void editor_new_template ( int32_t kind );
+
+		void editor_template_previews ( );
+
+		void draw_editor_start ( math::rect area );
+
+		bool editor_headless ( ) const;
+
+		bool editor_autosave_folder ( base::writer& out ) const;
+
+		bool editor_autosave_root ( base::writer& out ) const;
+
+		void editor_autosave_tick ( );
+
+		bool editor_recover ( );
+
+		void editor_ab_toggle ( );
+
+		void draw_editor_checks ( math::rect area );
+
+		bool editor_apply_preset ( int32_t preset );
+
+		bool editor_start_open = false;
+		plugin::scroller editor_start_scroll;
+		base::list < import_thumb > editor_template_thumbs;
+		double editor_autosave_clock = 0.0;
+		base::list < assets::effect_system > editor_ab;
+		bool editor_ab_showing = false;
+		bool editor_checks_open = false;
+		plugin::scroller editor_checks_scroll;
+
 		bool editor_import_open = false;
 		plugin::field editor_import_query;
 		uint32_t editor_import_revision = 0xFFFFFFFFu;

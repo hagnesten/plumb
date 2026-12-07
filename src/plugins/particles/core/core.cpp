@@ -8,6 +8,8 @@
 #include "plugins/particles/views/curve/curve.h"
 #include "plugins/particles/views/gradient/gradient.h"
 #include "plugins/particles/views/texture/texture.h"
+#include "plugins/particles/views/start/start.h"
+#include "plugins/particles/tools/templates/templates.h"
 #include "base/expression/expression.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
@@ -117,6 +119,52 @@ bool particles::editor::key ( uint32_t code ) {
 		editor_go ( code == 'Z' && !key_shift ? editor_effect.at - 1 : editor_effect.at + 1 );
 
 		return true;
+
+	}
+
+	if ( !owner->editing ( ) && !key_alt ) {
+
+		bool handled = true;
+
+		if ( key_control && code == 'N' )
+			editor_start_open = !editor_start_open;
+		else if ( key_control && code == 'I' )
+			editor_import_open = !editor_import_open;
+		else if ( key_control && code == 'L' )
+			editor_tree_mode = editor_tree_mode ? 0 : 1;
+		else if ( key_control && code == 'S' ) {
+
+			editor_save_open = true;
+
+			if ( editor_save_folder_field.length ) {
+
+				int32_t written = editor_save_folder ( editor_save_folder_field.text );
+
+				editor_save_note = base::text ( written < 0 ? L"Some files could not be written." : base::writer ( ).add ( L"Saved " ).number ( written ).add ( L" files." ).text ( ) );
+
+			} else
+				editor_save_note = base::text ( L"Type the folder to save into first." );
+
+		} else if ( key_control )
+			handled = false;
+		else if ( code == keys::SPACE ) {
+
+			editor_player.playing = !editor_player.playing;
+			editor_player.clock = clock;
+
+		} else if ( code == keys::HOME )
+			editor_seek ( 0.0f );
+		else if ( code == keys::OEM_COMMA )
+			editor_step_frame ( -1 );
+		else if ( code == keys::OEM_PERIOD )
+			editor_step_frame ( 1 );
+		else if ( code == 'F' )
+			editor_frame_camera ( );
+		else
+			handled = false;
+
+		if ( handled )
+			return true;
 
 	}
 
@@ -399,6 +447,16 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	} else if ( base::same_text ( word, L"editendcap" ) )
 		editor_set_stop ( static_cast < float > ( line.number ( ) ) );
+	else if ( base::same_text ( word, L"editstart" ) )
+		editor_start_open = !editor_start_open;
+	else if ( base::same_text ( word, L"edittemplate" ) )
+		editor_new_template ( static_cast < int32_t > ( line.whole ( ) ) );
+	else if ( base::same_text ( word, L"editchecks" ) )
+		editor_checks_open = !editor_checks_open;
+	else if ( base::same_text ( word, L"editab" ) )
+		editor_ab_toggle ( );
+	else if ( base::same_text ( word, L"editpreset" ) )
+		editor_apply_preset ( static_cast < int32_t > ( line.whole ( ) ) );
 	else if ( base::same_text ( word, L"editgrid" ) )
 		editor_grid = !editor_grid;
 	else if ( base::same_text ( word, L"editstats" ) )
@@ -853,6 +911,57 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 		inherited = math::abs ( family.instances [ 1 ].particles [ static_cast < size_t > ( k ) ].position [ 0 ] - 77.0f ) < 1e-3f;
 
 	verify ( inherited, L"children inherit positions from their parent's particles" );
+
+	int32_t lively_templates = 0;
+	base::writer dull_templates;
+
+	for ( int32_t kind = 0; kind < template_count; kind++ ) {
+
+		assets::particle_effect made;
+		assets::particle_scene played;
+
+		build_template ( static_cast < effect_template > ( kind ), template_files [ kind ], made );
+		assets::effect_scene ( made, played, true );
+		played.control_motion [ 0 ] = template_motions [ kind ];
+
+		int32_t peak = 0;
+
+		assets::reset_particle_scene ( played );
+
+		for ( int32_t step = 0; step < 90; step++ ) {
+
+			assets::step_particle_scene ( played, assets::particle_step );
+			peak = base::max ( peak, assets::live_particles ( played ) );
+
+		}
+
+		if ( peak > 0 && ( kind != static_cast < int32_t > ( effect_template::EXPLOSION ) || played.instances.count ( ) == 4 ) )
+			lively_templates++;
+		else
+			dull_templates.add ( template_names [ kind ] ).add ( L" " );
+
+	}
+
+	verify ( lively_templates == template_count, base::writer ( ).add ( L"every template makes live particles within 1.5 seconds; dull: " ).add ( dull_templates.text ( ) ).text ( ) );
+
+	editor_new_template ( static_cast < int32_t > ( effect_template::EXPLOSION ) );
+
+	int32_t template_systems = editor_effect.systems.count ( );
+
+	editor_ab_toggle ( );
+	editor_apply_preset ( 0 );
+	editor_ab_toggle ( );
+
+	bool showing_stored = editor_ab_showing;
+	int32_t stored_ops = editor_scene.entries.empty ( ) ? 0 : editor_scene.entries [ 0 ].system.operators.count ( );
+
+	editor_ab_toggle ( );
+
+	int32_t current_ops = editor_scene.entries.empty ( ) ? 0 : editor_scene.entries [ 0 ].system.operators.count ( );
+
+	verify ( template_systems == 4 && showing_stored && stored_ops + 1 == current_ops && !editor_ab_showing, L"the explosion template has four systems and A/B swaps the preview between the stored and current effect" );
+	editor_ab.clear ( );
+	editor_ab_showing = false;
 
 	render::bit_writer golomb;
 

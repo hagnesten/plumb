@@ -404,6 +404,10 @@ A plugin (load it under Plugins, then Ctrl+Alt+K) for building and editing Sourc
 - The tree has a System settings row, the five module sections and the children. Each system row shows its live particle count, a warning when it has no emitter or renderer, and buttons to hide it from the preview or show it alone (solo). Module rows show warnings (not simulated, no texture), the particle count on renderers, and an enable switch that writes `m_bDisableOperator`.
 - Modules can be moved (Alt+Up and Alt+Down, the arrows above the inspector, or by dragging within a section), duplicated (Ctrl+D), copied and pasted into any system (Ctrl+C, Ctrl+V), disabled and deleted (Del). Each is one undo step.
 - Child rows show their delay and end cap. Selecting one edits its entry (system, delay, end cap, disable, detail level), and the arrow opens the child system. The plus on Children adds a new child system made from the starter sprite emitter. Deleting the last reference to a child system removes that system, and undo brings it back. Control points reach children through the Set Per Child Control Point modules.
+- New (Ctrl+N) opens a start page of templates, each with a live thumbnail: sprite starter, smoke, sparks (trails), tracer, trail (behind a swaying control point), rope (behind an orbiting control point), and an explosion (a flash with sparks, embers and smoke child systems). A self-test checks that every template makes particles.
+- The library has one-click presets (gravity, drag, fade in and out, grow, warm colours, spin). The Checks pane (warning icon) lists every warning in every system; clicking one selects it. The same pane lists the keyboard shortcuts: Space, Home, comma and period, F, Ctrl+N, Ctrl+I, Ctrl+L and Ctrl+S, alongside the editing keys.
+- A/B (swap icon) stores the effect as A, then switches the preview between A and your current edits at the same moment on the timeline. Shift-click forgets A.
+- While there are unsaved edits, the effect is autosaved every minute to `%APPDATA%\Plumb\particle-autosave`, and the start page offers to recover it. Headless runs never autosave.
 - The game particle browser (toolbar import icon) lists every `.vpcf_c` in the open archive as animated thumbnails, each from a small live simulation of the system and its children. Search matches names, or with Contents on, every string inside a system (classes, textures, child systems); the index builds in the background. Systems whose archive part is not on disk are listed last. A picked system can be opened as a new effect, linked as a child (it stays a read-only game path), forked as a child (it and all its children are copied into the effect's folder and their child references rewritten), or have its modules merged into the selected system. Game files are never written.
 - A linked child has a Fork to edit button that copies it and its children into the effect's folder and points every reference at the copy. A new effect with a forked CS2 explosion and an edit, saved and reopened from `.vpcf` and from `.vpcf_c`, reloads with all 12 systems identical.
 - The module library (toolbar book icon) lists every class grouped by purpose, with search across names and help. Enter, double-click or dragging a row into the tree adds the module to the selected system.
@@ -433,6 +437,8 @@ A plugin (load it under Plugins, then Ctrl+Alt+K) for building and editing Sourc
 ![Particle Editor viewport with the ground grid, control point 0 and the stats line on the grenade explosion](docs/media/particle-viewport.png)
 
 ![Particle Editor game particle browser with animated thumbnails of CS2 explosion systems](docs/media/particle-import.png)
+
+![Particle Editor start page with live template thumbnails](docs/media/particle-start.png)
 
 ## Binary info
 

@@ -1,6 +1,7 @@
 #include "plugins/particles/views/library/library.h"
 #include "plugins/particles/views/editor/editor.h"
 #include "plugins/particles/views/tree/tree.h"
+#include "plugins/particles/views/checks/checks.h"
 #include "ui/style/icons/icons.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
@@ -31,6 +32,35 @@ void particles::editor::draw_editor_library ( math::rect area ) {
 	bool submitted = text_field ( make_id ( "editor_library_query" ), editor_library_query, math::rect ( left, y, right - left, metric::field ), L"Search modules", icons::SEARCH, render::font::UI );
 
 	y += metric::field + 6.0f;
+
+	float chip_h = metric::field - 4.0f;
+	float chip_x = left;
+
+	for ( int32_t p = 0; p < preset_count; p++ ) {
+
+		float w = chip_width ( preset_names [ p ] );
+
+		if ( chip_x + w > right && chip_x > left ) {
+
+			chip_x = left;
+			y += chip_h + 4.0f;
+
+		}
+
+		math::rect chip ( chip_x, y, w, chip_h );
+		uint64_t id = make_id ( "editor_preset", p );
+
+		if ( gauge_chip ( id, chip, preset_names [ p ], false, true ) )
+			editor_apply_preset ( p );
+
+		if ( over ( chip ) )
+			tip ( id, preset_notes [ p ], chip );
+
+		chip_x += w + 4.0f;
+
+	}
+
+	y += chip_h + 8.0f;
 	editor_library_filter ( );
 
 	const assets::schema_class* picked = editor_library_rows.empty ( ) ? nullptr : &editor_schema.classes [ static_cast < size_t > ( editor_library_rows [ static_cast < size_t > ( editor_library_pick ) ] ) ];

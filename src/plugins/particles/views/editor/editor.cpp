@@ -189,6 +189,16 @@ void particles::editor::draw_particle_editor ( math::rect area ) {
 
 	}
 
+	if ( editor_checks_open ) {
+
+		float height = base::min ( editor_save_height, inspector.h * 0.55f );
+		math::rect checks ( inspector.x, inspector.bottom ( ) - height, inspector.w, height );
+
+		inspector.h -= height;
+		draw_editor_checks ( checks );
+
+	}
+
 	if ( editor_tree_mode ) {
 
 		float library_h = base::max ( tree.h * 0.5f, base::min ( tree.h - 140.0f, 320.0f ) );
@@ -201,6 +211,17 @@ void particles::editor::draw_particle_editor ( math::rect area ) {
 	editor_tree_area = tree;
 	draw_editor_tree ( tree );
 	draw_editor_inspector ( inspector );
+
+	if ( editor_start_open ) {
+
+		editor_apply_visibility ( );
+		editor_autosave_tick ( );
+		draw_editor_start ( preview );
+		editor_finish_drag ( );
+
+		return;
+
+	}
 
 	if ( editor_timeline ) {
 
@@ -224,6 +245,7 @@ void particles::editor::draw_particle_editor ( math::rect area ) {
 
 	editor_timeline_tick ( );
 	editor_apply_visibility ( );
+	editor_autosave_tick ( );
 	draw_editor_preview ( preview );
 	editor_finish_drag ( );
 
@@ -239,8 +261,11 @@ void particles::editor::draw_editor_toolbar ( math::rect bar ) {
 	c.fill ( bar, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( bar.x, bar.bottom ( ) - 1.0f, bar.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 
-	if ( icon_button ( make_id ( "editor_new" ), math::vec2 ( x, cy ), editor_tool_button, icons::ADD, 11.0f, L"New effect" ) )
-		editor_new_effect ( );
+	if ( editor_start_open )
+		c.fill ( math::rect ( x - editor_tool_button * 0.5f, cy - editor_tool_button * 0.5f, editor_tool_button, editor_tool_button ), metric::radius, ink ( tone::SELECT ) );
+
+	if ( icon_button ( make_id ( "editor_new" ), math::vec2 ( x, cy ), editor_tool_button, icons::ADD, 11.0f, L"New effect from a template (Ctrl+N)" ) )
+		editor_start_open = !editor_start_open;
 
 	x += editor_tool_button;
 
@@ -294,6 +319,22 @@ void particles::editor::draw_editor_toolbar ( math::rect bar ) {
 
 	if ( icon_button ( make_id ( "editor_history" ), math::vec2 ( x, cy ), editor_tool_button, icons::HISTORY, 11.0f, editor_history ? L"Hide edit history" : L"Show edit history" ) )
 		editor_history = !editor_history;
+
+	x += editor_tool_button;
+
+	if ( editor_checks_open )
+		c.fill ( math::rect ( x - editor_tool_button * 0.5f, cy - editor_tool_button * 0.5f, editor_tool_button, editor_tool_button ), metric::radius, ink ( tone::SELECT ) );
+
+	if ( icon_button ( make_id ( "editor_checks" ), math::vec2 ( x, cy ), editor_tool_button, icons::WARNING, 11.0f, editor_checks_open ? L"Hide checks and shortcuts" : L"Checks: every warning in the effect, and the keyboard shortcuts" ) )
+		editor_checks_open = !editor_checks_open;
+
+	x += editor_tool_button;
+
+	if ( !editor_ab.empty ( ) )
+		c.fill ( math::rect ( x - editor_tool_button * 0.5f, cy - editor_tool_button * 0.5f, editor_tool_button, editor_tool_button ), metric::radius, ink ( editor_ab_showing ? tone::ACCENT : tone::SELECT ).fade ( editor_ab_showing ? 0.35f : 1.0f ) );
+
+	if ( icon_button ( make_id ( "editor_ab" ), math::vec2 ( x, cy ), editor_tool_button, icons::SWITCH, 11.0f, editor_ab.empty ( ) ? L"A/B compare: store the effect as it is now as A" : ( editor_ab_showing ? L"Showing A. Click to show your current edits (B); Shift+click forgets A" : L"Showing B, your current edits. Click to show A; Shift+click forgets A" ) ) )
+		editor_ab_toggle ( );
 
 	x += editor_tool_button + 8.0f;
 
