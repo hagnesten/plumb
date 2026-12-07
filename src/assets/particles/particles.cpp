@@ -119,6 +119,8 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_OP_DifferencePreviousParticle", particle_kind::OP_DIFFERENCE_PREVIOUS },
 	{ L"C_OP_RemapSpeedtoCP", particle_kind::PRE_SPEED_CP },
 	{ L"C_OP_RemapCPVelocityToVector", particle_kind::OP_CP_VELOCITY },
+	{ L"C_OP_SetCPtoVector", particle_kind::OP_CP_TO_VECTOR },
+	{ L"C_OP_RemapTransformVisibilityToScalar", particle_kind::OP_VISIBILITY },
 	{ L"C_OP_DistanceToTransform", particle_kind::OP_DISTANCE_CP },
 	{ L"C_OP_PlaneCull", particle_kind::OP_PLANE_CULL },
 	{ L"C_OP_DistanceCull", particle_kind::OP_DISTANCE_CULL },
@@ -1006,6 +1008,25 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 			break;
 
 		}
+
+		case particle_kind::OP_CP_TO_VECTOR: {
+
+			int32_t input = static_cast < int32_t > ( number ( L"m_nCPInput", static_cast < float > ( out.control ) ) );
+
+			out.control = input >= 0 && input < particle_control_limit ? input : 0;
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 0.0f ) );
+			break;
+
+		}
+
+		case particle_kind::OP_VISIBILITY:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 3.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flInputMin", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flInputMax", 1.0f );
+			out.scalars [ 2 ] = number ( L"m_flOutputMin", 0.0f );
+			out.scalars [ 3 ] = number ( L"m_flOutputMax", 1.0f );
+			out.scale_initial = base::contains_folded ( kv3_string ( document, node, L"m_nSetMethod" ), L"SCALE" );
+			break;
 
 		case particle_kind::OP_CP_VELOCITY:
 			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 0.0f ) );

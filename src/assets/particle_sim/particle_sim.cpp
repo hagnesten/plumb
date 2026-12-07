@@ -1632,6 +1632,21 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 				}
 
+				case particle_kind::OP_CP_TO_VECTOR:
+					if ( instance.control )
+						particle_field_write ( item, op.field, instance.control + op.control * 3, 3, false );
+					break;
+
+				case particle_kind::OP_VISIBILITY: {
+
+					float value = particle_remap ( 1.0f, op.scalars );
+
+					particle_field_write ( item, op.field, &value, 1, op.scale_initial );
+
+					break;
+
+				}
+
 				case particle_kind::OP_CP_VELOCITY: {
 
 					float value [ 3 ] = { instance.control_velocity [ op.control ] [ 0 ], instance.control_velocity [ op.control ] [ 1 ], instance.control_velocity [ op.control ] [ 2 ] };
