@@ -1,0 +1,897 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="src">
+      <UniqueIdentifier>{F324BAF9-07BA-4216-91DB-B2234F70EF61}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets">
+      <UniqueIdentifier>{CA9177B1-4EEB-4722-93EC-DB869F8ABC07}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\anim">
+      <UniqueIdentifier>{5C6EE36C-EA6B-4841-B27E-A038034256C2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\audio">
+      <UniqueIdentifier>{ED074BE0-84CE-4038-98F4-C5CA2AE4F418}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\audio\mp3">
+      <UniqueIdentifier>{41C083DD-019A-47A9-A1FB-A3918DB8E0E9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\audio\spec">
+      <UniqueIdentifier>{28DB1746-9545-4468-B8E7-65BD4B102620}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\audio\vsnd">
+      <UniqueIdentifier>{40AC05BD-823E-43D3-AA30-9B7B877BFE1E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\audio\wave">
+      <UniqueIdentifier>{E907CA7D-A724-465B-B1E6-85A3C4CEE596}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\bc6h">
+      <UniqueIdentifier>{719B2083-7D69-4333-B667-3282D901CA4C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\bcn">
+      <UniqueIdentifier>{5FF89595-5D50-42CF-B20D-F093F719E2C2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\decode">
+      <UniqueIdentifier>{46A8901E-ECC0-4465-8B0F-D2572F800751}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\etc">
+      <UniqueIdentifier>{143EA1D5-BC24-42F8-A173-3C4ACA9C4BE7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\exr">
+      <UniqueIdentifier>{C8E2D4E9-AC74-4061-A50F-CB16365F336A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\gltf">
+      <UniqueIdentifier>{DB11F36A-4E13-4A59-928D-251226D31AAF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\iostore">
+      <UniqueIdentifier>{DB752072-ED83-4918-94C7-8D646288D688}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\items">
+      <UniqueIdentifier>{AB67014E-9BAE-4515-AB5B-1C55126A3040}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\keyvalues">
+      <UniqueIdentifier>{2F7A28A3-24E0-4999-B347-A6C8BFA155F7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\kv3">
+      <UniqueIdentifier>{59AEB828-908A-4036-AE1D-98F8C47EE7CE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\kv3_edit">
+      <UniqueIdentifier>{AE39898E-33EA-486F-B2D5-4C85497E94B9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\kv3_numbers">
+      <UniqueIdentifier>{5666E3C5-FB71-4E00-A4F3-8E16F8C7ACA3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\kv3_text">
+      <UniqueIdentifier>{1656CD0C-AAC3-44CA-80FD-C081C233F2E5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\kv3_writer">
+      <UniqueIdentifier>{22386550-5C77-4EDA-B723-7B517901AA6B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\meshopt">
+      <UniqueIdentifier>{69E042C6-2F9C-4C0C-935E-EFBD722F723B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\model">
+      <UniqueIdentifier>{C52EDCA6-B00F-4EB0-A6CA-AC65024A455B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\model_doc">
+      <UniqueIdentifier>{2EEA76C7-8D44-4B7B-8948-5DDA867D65DA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\pak">
+      <UniqueIdentifier>{0F5A4D3C-257A-467C-B34B-DC8A4C050B71}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\panorama">
+      <UniqueIdentifier>{3E9B2309-4DDF-4982-800C-F26242950EFE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\particle_effect">
+      <UniqueIdentifier>{5B31CD0C-1E85-4243-8204-FB40BDB492F3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\particle_schema">
+      <UniqueIdentifier>{193F5A75-B817-440F-9171-610E3B0A9734}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\particle_sim">
+      <UniqueIdentifier>{2903DDD2-D07E-4983-BAFA-0375F7DF0755}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\particles">
+      <UniqueIdentifier>{F4EA1E02-8824-4CBE-8A69-D018DEE79935}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\resource">
+      <UniqueIdentifier>{1E50CAA8-CB44-4FF9-BFD0-6CD468D94C91}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\resource_writer">
+      <UniqueIdentifier>{044DFC4D-0EBA-43A8-81BE-164799141723}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\source2">
+      <UniqueIdentifier>{27750325-9676-4FEC-BE75-D6EEC1FDC621}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\tests">
+      <UniqueIdentifier>{D0365BC8-C98F-45B0-AE1D-695144EE353E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\texture">
+      <UniqueIdentifier>{0B0797D5-FD56-4446-8F73-3B8A7397BB57}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\unity">
+      <UniqueIdentifier>{64E2951B-9473-42E2-ACF9-F63CF13923AC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\vmat">
+      <UniqueIdentifier>{112EBBDD-F204-4680-8BF2-590391E059AA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\vmdl">
+      <UniqueIdentifier>{899619CF-04B9-4B53-AA79-5E187CB9F109}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\vpk">
+      <UniqueIdentifier>{16D312E1-B977-4A2D-9BE5-6E9B2B32B6B0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\writers">
+      <UniqueIdentifier>{5F235389-729D-449A-870E-B1E46D08A50E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base">
+      <UniqueIdentifier>{B60EB6D2-BE2E-4A25-9528-E83F2AA53B92}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\bytes">
+      <UniqueIdentifier>{320AAB68-6741-48D4-923B-8A7D7187C0D4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\clock">
+      <UniqueIdentifier>{2E653572-C692-46F7-98E1-180E2C8B1E27}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\colors">
+      <UniqueIdentifier>{786328C8-9F8F-4254-A69C-D766744EC3EE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\deflate">
+      <UniqueIdentifier>{6C4D4C8C-89C9-4536-93CC-E4C2CB90A8DD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\expression">
+      <UniqueIdentifier>{E3D63658-BEAB-48F1-8CBA-07F73C02FD37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\extended">
+      <UniqueIdentifier>{0A3F1ADF-5404-4A49-B13D-D18E28FE9068}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\files">
+      <UniqueIdentifier>{7C968880-E676-42CE-BE41-12374C15741D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\inflate">
+      <UniqueIdentifier>{D8A38AAB-5666-4402-A933-6F634C3A71B0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\json">
+      <UniqueIdentifier>{B016AA68-BBC5-4B62-8101-AA3D6233DFD1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\leb">
+      <UniqueIdentifier>{A6697037-19AC-4E92-A80B-E023DC529D74}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\list">
+      <UniqueIdentifier>{89B6E2E5-3718-487E-9C6C-4FDA560DDD3C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\lz4">
+      <UniqueIdentifier>{7D56180B-284D-4579-BEFB-FE3A9DB0B9FB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\lzma">
+      <UniqueIdentifier>{179F5411-7CD8-4100-9C60-CE0A77CE46BB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\math">
+      <UniqueIdentifier>{5938380D-AB66-4431-8963-1BFC037E0CA1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\md5">
+      <UniqueIdentifier>{E5FBE550-CAD3-45D2-BD41-5359A7983E9C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\random">
+      <UniqueIdentifier>{B41E288A-845C-4BAD-93C5-01B37EBFEAD4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\reals">
+      <UniqueIdentifier>{EBD025B9-24D8-44A4-AE54-72ED6D3FADE9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\sort">
+      <UniqueIdentifier>{3A568860-11B2-44CB-A6D7-08E339E4229C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\strings">
+      <UniqueIdentifier>{EFCD6B02-7F39-4876-B536-D8E546BFDDE3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\text">
+      <UniqueIdentifier>{E43659A4-944C-4BDF-A52D-8A4DD9B0E19C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\types">
+      <UniqueIdentifier>{076BB2B0-1AC9-459C-9752-C38784E94468}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\utf8">
+      <UniqueIdentifier>{9263C040-6B18-4C2E-85C1-2F676BA768BD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\utility">
+      <UniqueIdentifier>{8EC223F8-2D06-4279-AE59-3F3D17900AB6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\writer">
+      <UniqueIdentifier>{5347FA8A-579B-4525-861D-FB30EA5054CA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\zstd">
+      <UniqueIdentifier>{46236D1E-9C69-4367-A23B-52C2B5633837}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader">
+      <UniqueIdentifier>{221F6183-DE50-4BDB-B43E-5BE9EA0C2D6A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\loader\images">
+      <UniqueIdentifier>{4F773ECC-1A02-4A9A-AF30-199DB7B50CEB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform">
+      <UniqueIdentifier>{18CAA337-77E2-46D2-AAAF-BC0E169D0DBE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\audio">
+      <UniqueIdentifier>{AA6168E0-A345-423F-A5FB-CC8D46CD03CC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\clock">
+      <UniqueIdentifier>{415B985F-B9F7-42CF-8BA5-3BF17AAFB8EE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\desktop">
+      <UniqueIdentifier>{81F776DB-C4AD-4FFC-973C-0744A03622D0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\embedded">
+      <UniqueIdentifier>{4CDC677F-920E-461C-A28F-2B2B3F515F92}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\files">
+      <UniqueIdentifier>{BC21EC47-FE7A-421F-A693-87A3D9D098C8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\keys">
+      <UniqueIdentifier>{2B973656-DE89-40F4-8D0B-3820120D1EC1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\libraries">
+      <UniqueIdentifier>{BC47F92A-3E53-4032-90F2-993897E33AA1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\memory">
+      <UniqueIdentifier>{244917E7-0236-442D-8CCB-8DE9B9EAF5D4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\network">
+      <UniqueIdentifier>{1F9CD500-0517-4B70-BDDA-D6CE9BED461C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\process">
+      <UniqueIdentifier>{C8AB02BE-2DD9-4F76-ACF7-5D72CAD5AAD8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\syscalls">
+      <UniqueIdentifier>{0F0E73E7-B16D-4216-A1C6-DA9ABC4D2413}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\threads">
+      <UniqueIdentifier>{463DF90C-FEA7-4F42-8A64-54AC7EC22713}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins">
+      <UniqueIdentifier>{FABA1292-A70B-4648-A3A3-DD7A6A48F93A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\api">
+      <UniqueIdentifier>{28DCA5BB-6043-4E8C-989B-C72148D3EA50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\entry">
+      <UniqueIdentifier>{50BECEC6-AAE5-4285-A5C7-B2B8003861A6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\kit">
+      <UniqueIdentifier>{DBC2CC57-AB3C-445D-87DA-00426D8C8B1F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\models">
+      <UniqueIdentifier>{B2EC6A8A-3F50-476F-9E88-47A74FF628CA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\models\core">
+      <UniqueIdentifier>{2DE7BF30-A7F9-4D6F-A71C-C397F91BF995}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\models\export">
+      <UniqueIdentifier>{AA99633C-5288-4919-8A0B-5FB33C1C7F6B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\models\harness">
+      <UniqueIdentifier>{015D31D4-E02E-419F-88AA-5B5A990532F3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\models\harness\roundtrip">
+      <UniqueIdentifier>{BDCB9C8A-B67E-4122-9BFC-DB7E6421A672}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\models\views">
+      <UniqueIdentifier>{CC7D10E2-82D4-47AD-8BB6-7AB00DE1089C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\models\views\editor">
+      <UniqueIdentifier>{7170CA59-8513-4E1D-8346-B41335EC0B0A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\shared">
+      <UniqueIdentifier>{33658864-6ECE-4A12-A14F-5B6EE2B8D2AC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\shared\harness">
+      <UniqueIdentifier>{CD6C484E-A6E7-4A06-B7E4-C03C237A57B8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\shared\layout">
+      <UniqueIdentifier>{58E6C100-70C2-4B8E-98B3-FDF6CD3C250D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\shared\services">
+      <UniqueIdentifier>{830FF73A-FB5C-48C2-B195-A832AA0DEFA2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\shared\stage">
+      <UniqueIdentifier>{3A15D960-095F-443F-A9FC-A6D923ED4977}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render">
+      <UniqueIdentifier>{19D464BA-68DC-4304-ABBC-CACA9EC58C48}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\camera">
+      <UniqueIdentifier>{761BAB22-E4A0-4615-A60A-C4D9E8D02ED3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\colors">
+      <UniqueIdentifier>{AFDF3A0B-F61A-4320-BDA4-4E26A4331133}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\fonts">
+      <UniqueIdentifier>{B56586E3-11BB-490F-B896-44A783D8FC0C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\png">
+      <UniqueIdentifier>{C31AAEF5-E450-4A31-9541-D2C80B6E6618}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\video">
+      <UniqueIdentifier>{88A2394D-F376-423F-9639-D80515A78AC7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\runtime">
+      <UniqueIdentifier>{B7C225AC-E3D6-418F-BCB7-75095A4961D6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\runtime\arithmetic">
+      <UniqueIdentifier>{84BC52B1-6AC4-419F-8D5E-AC4D3ECC85BD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\runtime\memory">
+      <UniqueIdentifier>{43F6D02F-7665-43ED-A53A-EB9927AACD57}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\runtime\rounding">
+      <UniqueIdentifier>{E2224E98-0525-485F-9371-757D7E0E6853}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui">
+      <UniqueIdentifier>{1B7AC723-A3F2-4127-BEBE-D0280AA69B26}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\core">
+      <UniqueIdentifier>{A646DFC9-FCF7-42E5-9C40-4F703DCAC3BF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\core\status">
+      <UniqueIdentifier>{8ACC6A77-BF1A-46D9-91A8-F5B4E65944C5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\style">
+      <UniqueIdentifier>{1BC3DF99-F184-4110-8D37-8925D36E0916}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\style\icons">
+      <UniqueIdentifier>{FA9D9ED2-50D9-4896-81F9-D79E5F6830DD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\style\metrics">
+      <UniqueIdentifier>{9F6F791E-5E08-42B9-87B4-9210122A1674}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\assets\anim\anim.cpp">
+      <Filter>src\assets\anim</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\audio\mp3\mp3.cpp">
+      <Filter>src\assets\audio\mp3</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\audio\spec\spec.cpp">
+      <Filter>src\assets\audio\spec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\audio\vsnd\vsnd.cpp">
+      <Filter>src\assets\audio\vsnd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\audio\wave\wave.cpp">
+      <Filter>src\assets\audio\wave</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\bc6h\bc6h.cpp">
+      <Filter>src\assets\bc6h</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\bcn\bcn.cpp">
+      <Filter>src\assets\bcn</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\decode\decode.cpp">
+      <Filter>src\assets\decode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\etc\etc.cpp">
+      <Filter>src\assets\etc</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\exr\exr.cpp">
+      <Filter>src\assets\exr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\gltf\gltf.cpp">
+      <Filter>src\assets\gltf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\iostore\iostore.cpp">
+      <Filter>src\assets\iostore</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\items\items.cpp">
+      <Filter>src\assets\items</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\keyvalues\keyvalues.cpp">
+      <Filter>src\assets\keyvalues</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\kv3\kv3.cpp">
+      <Filter>src\assets\kv3</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\kv3_edit\kv3_edit.cpp">
+      <Filter>src\assets\kv3_edit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\kv3_numbers\kv3_numbers.cpp">
+      <Filter>src\assets\kv3_numbers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\kv3_text\kv3_text.cpp">
+      <Filter>src\assets\kv3_text</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\kv3_writer\kv3_writer.cpp">
+      <Filter>src\assets\kv3_writer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\meshopt\meshopt.cpp">
+      <Filter>src\assets\meshopt</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\model\model.cpp">
+      <Filter>src\assets\model</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\model_doc\model_doc.cpp">
+      <Filter>src\assets\model_doc</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\pak\pak.cpp">
+      <Filter>src\assets\pak</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\panorama\panorama.cpp">
+      <Filter>src\assets\panorama</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\particle_effect\particle_effect.cpp">
+      <Filter>src\assets\particle_effect</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\particle_schema\particle_schema.cpp">
+      <Filter>src\assets\particle_schema</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\particle_sim\particle_sim.cpp">
+      <Filter>src\assets\particle_sim</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\particles\particles.cpp">
+      <Filter>src\assets\particles</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\resource\resource.cpp">
+      <Filter>src\assets\resource</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\resource_writer\resource_writer.cpp">
+      <Filter>src\assets\resource_writer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\source2\source2.cpp">
+      <Filter>src\assets\source2</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\tests\tests.cpp">
+      <Filter>src\assets\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\texture\texture.cpp">
+      <Filter>src\assets\texture</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\unity\unity.cpp">
+      <Filter>src\assets\unity</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\vmat\vmat.cpp">
+      <Filter>src\assets\vmat</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\vmdl\vmdl.cpp">
+      <Filter>src\assets\vmdl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\vpk\vpk.cpp">
+      <Filter>src\assets\vpk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\writers\writers.cpp">
+      <Filter>src\assets\writers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\bytes\bytes.cpp">
+      <Filter>src\base\bytes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\clock\clock.cpp">
+      <Filter>src\base\clock</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\deflate\deflate.cpp">
+      <Filter>src\base\deflate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\expression\expression.cpp">
+      <Filter>src\base\expression</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\extended\extended.cpp">
+      <Filter>src\base\extended</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\files\files.cpp">
+      <Filter>src\base\files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\inflate\inflate.cpp">
+      <Filter>src\base\inflate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\json\json.cpp">
+      <Filter>src\base\json</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\leb\leb.cpp">
+      <Filter>src\base\leb</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\lz4\lz4.cpp">
+      <Filter>src\base\lz4</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\lzma\lzma.cpp">
+      <Filter>src\base\lzma</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\math\math.cpp">
+      <Filter>src\base\math</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\md5\md5.cpp">
+      <Filter>src\base\md5</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\random\random.cpp">
+      <Filter>src\base\random</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\reals\reals.cpp">
+      <Filter>src\base\reals</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\utf8\utf8.cpp">
+      <Filter>src\base\utf8</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\writer\writer.cpp">
+      <Filter>src\base\writer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\zstd\zstd.cpp">
+      <Filter>src\base\zstd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loader\images\images.cpp">
+      <Filter>src\loader\images</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\audio\audio.cpp">
+      <Filter>src\platform\audio</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\clock\clock.cpp">
+      <Filter>src\platform\clock</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\desktop\desktop.cpp">
+      <Filter>src\platform\desktop</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\embedded\embedded.cpp">
+      <Filter>src\platform\embedded</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\files\files.cpp">
+      <Filter>src\platform\files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\libraries\libraries.cpp">
+      <Filter>src\platform\libraries</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\memory\memory.cpp">
+      <Filter>src\platform\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\network\network.cpp">
+      <Filter>src\platform\network</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\process\process.cpp">
+      <Filter>src\platform\process</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\syscalls\syscalls.cpp">
+      <Filter>src\platform\syscalls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\threads\threads.cpp">
+      <Filter>src\platform\threads</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\entry\entry.cpp">
+      <Filter>src\plugins\entry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\kit\kit.cpp">
+      <Filter>src\plugins\kit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\models\core\core.cpp">
+      <Filter>src\plugins\models\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\models\export\export.cpp">
+      <Filter>src\plugins\models\export</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp">
+      <Filter>src\plugins\models\harness\roundtrip</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\models\views\editor\editor.cpp">
+      <Filter>src\plugins\models\views\editor</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\shared\harness\harness.cpp">
+      <Filter>src\plugins\shared\harness</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\shared\layout\layout.cpp">
+      <Filter>src\plugins\shared\layout</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\shared\stage\stage.cpp">
+      <Filter>src\plugins\shared\stage</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\camera\camera.cpp">
+      <Filter>src\render\camera</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\png\png.cpp">
+      <Filter>src\render\png</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\video\video.cpp">
+      <Filter>src\render\video</Filter>
+    </ClCompile>
+    <ClCompile Include="src\runtime\arithmetic\arithmetic.cpp">
+      <Filter>src\runtime\arithmetic</Filter>
+    </ClCompile>
+    <ClCompile Include="src\runtime\memory\memory.cpp">
+      <Filter>src\runtime\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\runtime\rounding\rounding.cpp">
+      <Filter>src\runtime\rounding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\core\status\status.cpp">
+      <Filter>src\ui\core\status</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\assets\anim\anim.h">
+      <Filter>src\assets\anim</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\audio\mp3\mp3.h">
+      <Filter>src\assets\audio\mp3</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\audio\spec\spec.h">
+      <Filter>src\assets\audio\spec</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\audio\vsnd\vsnd.h">
+      <Filter>src\assets\audio\vsnd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\audio\wave\wave.h">
+      <Filter>src\assets\audio\wave</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\bc6h\bc6h.h">
+      <Filter>src\assets\bc6h</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\bcn\bcn.h">
+      <Filter>src\assets\bcn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\decode\decode.h">
+      <Filter>src\assets\decode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\etc\etc.h">
+      <Filter>src\assets\etc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\exr\exr.h">
+      <Filter>src\assets\exr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\gltf\gltf.h">
+      <Filter>src\assets\gltf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\iostore\iostore.h">
+      <Filter>src\assets\iostore</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\items\items.h">
+      <Filter>src\assets\items</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\keyvalues\keyvalues.h">
+      <Filter>src\assets\keyvalues</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\kv3\kv3.h">
+      <Filter>src\assets\kv3</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\kv3_edit\kv3_edit.h">
+      <Filter>src\assets\kv3_edit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\kv3_numbers\kv3_numbers.h">
+      <Filter>src\assets\kv3_numbers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\kv3_text\kv3_text.h">
+      <Filter>src\assets\kv3_text</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\kv3_writer\kv3_writer.h">
+      <Filter>src\assets\kv3_writer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\meshopt\meshopt.h">
+      <Filter>src\assets\meshopt</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\model\model.h">
+      <Filter>src\assets\model</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\model_doc\model_doc.h">
+      <Filter>src\assets\model_doc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\pak\pak.h">
+      <Filter>src\assets\pak</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\panorama\panorama.h">
+      <Filter>src\assets\panorama</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\particle_effect\particle_effect.h">
+      <Filter>src\assets\particle_effect</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\particle_schema\particle_schema.h">
+      <Filter>src\assets\particle_schema</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\particle_sim\particle_sim.h">
+      <Filter>src\assets\particle_sim</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\particles\particles.h">
+      <Filter>src\assets\particles</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\resource\resource.h">
+      <Filter>src\assets\resource</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\resource_writer\resource_writer.h">
+      <Filter>src\assets\resource_writer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\source2\source2.h">
+      <Filter>src\assets\source2</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\tests\tests.h">
+      <Filter>src\assets\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\texture\texture.h">
+      <Filter>src\assets\texture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\unity\unity.h">
+      <Filter>src\assets\unity</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\vmat\vmat.h">
+      <Filter>src\assets\vmat</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\vmdl\vmdl.h">
+      <Filter>src\assets\vmdl</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\vpk\vpk.h">
+      <Filter>src\assets\vpk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\writers\writers.h">
+      <Filter>src\assets\writers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\bytes\bytes.h">
+      <Filter>src\base\bytes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\clock\clock.h">
+      <Filter>src\base\clock</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\colors\colors.h">
+      <Filter>src\base\colors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\deflate\deflate.h">
+      <Filter>src\base\deflate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\expression\expression.h">
+      <Filter>src\base\expression</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\extended\extended.h">
+      <Filter>src\base\extended</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\files\files.h">
+      <Filter>src\base\files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\inflate\inflate.h">
+      <Filter>src\base\inflate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\json\json.h">
+      <Filter>src\base\json</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\leb\leb.h">
+      <Filter>src\base\leb</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\list\list.h">
+      <Filter>src\base\list</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\lz4\lz4.h">
+      <Filter>src\base\lz4</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\lzma\lzma.h">
+      <Filter>src\base\lzma</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\math\math.h">
+      <Filter>src\base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\md5\md5.h">
+      <Filter>src\base\md5</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\random\random.h">
+      <Filter>src\base\random</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\reals\reals.h">
+      <Filter>src\base\reals</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\sort\sort.h">
+      <Filter>src\base\sort</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\strings\strings.h">
+      <Filter>src\base\strings</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\text\text.h">
+      <Filter>src\base\text</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\types\types.h">
+      <Filter>src\base\types</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\utf8\utf8.h">
+      <Filter>src\base\utf8</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\utility\utility.h">
+      <Filter>src\base\utility</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\writer\writer.h">
+      <Filter>src\base\writer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\zstd\zstd.h">
+      <Filter>src\base\zstd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loader\images\images.h">
+      <Filter>src\loader\images</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\audio\audio.h">
+      <Filter>src\platform\audio</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\clock\clock.h">
+      <Filter>src\platform\clock</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\desktop\desktop.h">
+      <Filter>src\platform\desktop</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\embedded\embedded.h">
+      <Filter>src\platform\embedded</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\files\files.h">
+      <Filter>src\platform\files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\keys\keys.h">
+      <Filter>src\platform\keys</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\libraries\libraries.h">
+      <Filter>src\platform\libraries</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\memory\memory.h">
+      <Filter>src\platform\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\network\network.h">
+      <Filter>src\platform\network</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\process\process.h">
+      <Filter>src\platform\process</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\syscalls\syscalls.h">
+      <Filter>src\platform\syscalls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\threads\threads.h">
+      <Filter>src\platform\threads</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\api\api.h">
+      <Filter>src\plugins\api</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\entry\entry.h">
+      <Filter>src\plugins\entry</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\kit\kit.h">
+      <Filter>src\plugins\kit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\models\core\core.h">
+      <Filter>src\plugins\models\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\models\export\export.h">
+      <Filter>src\plugins\models\export</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h">
+      <Filter>src\plugins\models\harness\roundtrip</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\models\views\editor\editor.h">
+      <Filter>src\plugins\models\views\editor</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\shared\harness\harness.h">
+      <Filter>src\plugins\shared\harness</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\shared\layout\layout.h">
+      <Filter>src\plugins\shared\layout</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\shared\services\services.h">
+      <Filter>src\plugins\shared\services</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\shared\stage\stage.h">
+      <Filter>src\plugins\shared\stage</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\camera\camera.h">
+      <Filter>src\render\camera</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\colors\colors.h">
+      <Filter>src\render\colors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\fonts\fonts.h">
+      <Filter>src\render\fonts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\png\png.h">
+      <Filter>src\render\png</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\video\video.h">
+      <Filter>src\render\video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\runtime\arithmetic\arithmetic.h">
+      <Filter>src\runtime\arithmetic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\runtime\memory\memory.h">
+      <Filter>src\runtime\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\runtime\rounding\rounding.h">
+      <Filter>src\runtime\rounding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\core\status\status.h">
+      <Filter>src\ui\core\status</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\style\icons\icons.h">
+      <Filter>src\ui\style\icons</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\style\metrics\metrics.h">
+      <Filter>src\ui\style\metrics</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

@@ -13,7 +13,7 @@ namespace assets {
 
 	constexpr uint32_t resource_entry_size = 12;
 
-	constexpr uint32_t resource_write_block_limit = 64;
+	constexpr uint32_t resource_write_block_limit = 4096;
 
 	struct resource_block_out {
 
