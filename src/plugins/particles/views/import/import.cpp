@@ -116,7 +116,7 @@ void particles::editor::draw_editor_import ( math::rect area ) {
 
 	y += chip_h + 8.0f;
 
-	float actions_h = row_h * 2.0f + 6.0f + 26.0f * 2.0f + 6.0f + 10.0f;
+	float actions_h = row_h * 3.0f + 6.0f + 26.0f * 2.0f + 6.0f + 10.0f;
 	math::rect grid ( area.x, y, area.w, area.bottom ( ) - actions_h - y );
 
 	if ( archive_count ( ) == 0 ) {
@@ -172,7 +172,7 @@ void particles::editor::draw_editor_import ( math::rect area ) {
 
 				if ( editor_import_click_entry == entry && clock - editor_import_click_time < 0.35 ) {
 
-					editor_open_entry ( entry );
+					editor_open_entry ( entry, true );
 					editor_import_click_entry = -1;
 
 				} else {
@@ -234,13 +234,26 @@ void particles::editor::draw_editor_import ( math::rect area ) {
 	base::writer info;
 
 	editor_import_info ( ready ? editor_import_pick : -1, info );
-	c.text ( info.text ( ), render::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_FAINT ), render::align::LEFT, right - left );
-	y += row_h + 6.0f;
+
+	bool conflicted = ready && editor_import_pick == editor_merge_entry && !editor_merge_note.empty ( );
+
+	c.push_clip ( math::rect ( left, y, right - left, row_h * 2.0f ) );
+
+	if ( conflicted ) {
+
+		c.icon ( icons::WARNING, math::vec2 ( left + 5.0f, y + row_h * 0.5f ), 9.0f, ink ( tone::WARNING ) );
+		c.paragraph ( info.text ( ), render::font::SMALL, math::vec2 ( left + 16.0f, y + 3.0f ), right - left - 16.0f, ink ( tone::INK_SOFT ) );
+
+	} else
+		c.paragraph ( info.text ( ), render::font::SMALL, math::vec2 ( left, y + 3.0f ), right - left, ink ( tone::INK_FAINT ) );
+
+	c.pop_clip ( );
+	y += row_h * 2.0f + 6.0f;
 
 	float half = ( right - left - 6.0f ) * 0.5f;
 	const wchar_t* labels [ 4 ] = { L"Open", L"Link child", L"Fork child", L"Merge" };
 	uint32_t glyphs [ 4 ] = { icons::FOLDER_OPEN, icons::LINK, icons::COPY, icons::LAYERS };
-	const wchar_t* tips [ 4 ] = { L"Open this game system and its children as a new effect", L"Add it to the selected system as a child that points at the game file (read-only)", L"Copy it and all its children into this effect's folder so they can be edited; references are rewritten", L"Copy all of its modules into the selected system" };
+	const wchar_t* tips [ 4 ] = { L"Open this game system as a new effect with every child forked into its folder, ready to edit", L"Add it to the selected system as a child that points at the game file (read-only)", L"Copy it and all its children into this effect's folder so they can be edited; references are rewritten", L"Copy all of its modules into the selected system" };
 
 	for ( int32_t b = 0; b < 4; b++ ) {
 
@@ -251,7 +264,7 @@ void particles::editor::draw_editor_import ( math::rect area ) {
 		if ( button ( id, place, labels [ b ], glyphs [ b ], b == 2 ) && allowed ) {
 
 			if ( b == 0 )
-				editor_open_entry ( editor_import_pick );
+				editor_open_entry ( editor_import_pick, true );
 			else if ( b == 1 )
 				editor_import_link ( editor_import_pick );
 			else if ( b == 2 )

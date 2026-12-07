@@ -109,6 +109,8 @@ namespace stage {
 		base::list < model_map > model_maps;
 		int32_t model_revision = 0;
 		int32_t model_uploaded = -1;
+		base::text stand_in;
+		int32_t stand_in_control = 0;
 		base::list < base::list < assets::particle_instance > > ghosts;
 		float ghost_fade = 0.35f;
 		base::list < float > overlay;

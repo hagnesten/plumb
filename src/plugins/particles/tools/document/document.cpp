@@ -310,7 +310,7 @@ void particles::editor::editor_load_children ( ) {
 
 }
 
-bool particles::editor::editor_open_entry ( int32_t entry ) {
+bool particles::editor::editor_open_entry ( int32_t entry, bool fork ) {
 
 	if ( entry < 0 || entry >= archive_count ( ) )
 		return false;
@@ -350,6 +350,10 @@ bool particles::editor::editor_open_entry ( int32_t entry ) {
 	editor_scene = assets::particle_scene ( );
 	assets::effect_commit ( editor_effect, L"Open", 0 );
 	editor_rebuild ( true );
+
+	if ( fork )
+		editor_fork_all ( );
+
 	editor_preview_controls ( );
 	editor_frame_camera ( );
 	show_particle_editor ( );

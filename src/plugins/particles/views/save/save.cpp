@@ -29,12 +29,27 @@ void particles::editor::draw_editor_save ( math::rect area ) {
 
 	bool has_folder = editor_save_folder_field.length > 0;
 	float half = ( right - left - 6.0f ) * 0.5f;
+	float chip_h = metric::field - 4.0f;
+	const wchar_t* whole_label = L"Self-contained";
+	math::rect whole_chip ( left, y, chip_width ( whole_label ), chip_h );
+
+	if ( gauge_chip ( make_id ( "editor_save_whole" ), whole_chip, whole_label, editor_save_whole, true ) )
+		editor_save_whole = !editor_save_whole;
+
+	if ( over ( whole_chip ) )
+		tip ( make_id ( "editor_save_whole" ), L"Fork every linked game system first, so the saved folder holds every system the effect needs and no game paths remain", whole_chip );
+
+	c.text ( editor_save_whole ? L"forks linked children before saving" : L"linked children stay game paths", render::font::SMALL, math::vec2 ( whole_chip.right ( ) + 8.0f, whole_chip.center ( ).y ), ink ( tone::INK_FAINT ), render::align::LEFT, right - whole_chip.right ( ) - 8.0f );
+	y += chip_h + 6.0f;
 
 	if ( button ( make_id ( "editor_save_files" ), math::rect ( left, y, half, 26.0f ), L"Save files", icons::EXPORT, true ) ) {
 
 		if ( !has_folder )
 			editor_save_note = base::text ( L"Type the folder to save into first." );
 		else {
+
+			if ( editor_save_whole )
+				editor_fork_all ( );
 
 			int32_t written = editor_save_folder ( editor_save_folder_field.text );
 
@@ -51,6 +66,9 @@ void particles::editor::draw_editor_save ( math::rect area ) {
 		else {
 
 			base::writer path;
+
+			if ( editor_save_whole )
+				editor_fork_all ( );
 
 			path.add ( editor_save_folder_field.text ).add ( L"\\" ).add ( editor_effect.name.get ( ) ).add ( L".vpk" );
 			editor_save_note = base::text ( editor_save_vpk ( path.text ( ) ) ? base::writer ( ).add ( L"Saved " ).add ( path.text ( ) ).text ( ) : L"The VPK could not be written." );

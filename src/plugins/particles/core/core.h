@@ -260,7 +260,11 @@ namespace particles {
 
 		bool editor_import_merge ( int32_t entry );
 
-		bool editor_fork_linked ( int32_t system );
+		bool editor_fork_linked ( int32_t system, bool commit = true );
+
+		int32_t editor_fork_all ( );
+
+		bool editor_save_whole = false;
 
 		void draw_editor_import ( math::rect area );
 
@@ -332,6 +336,8 @@ namespace particles {
 		int32_t editor_import_indexed = 0;
 		int32_t editor_import_archive = -1;
 		uint64_t editor_import_key = 0;
+		base::text editor_merge_note;
+		int32_t editor_merge_entry = -1;
 		bool editor_import_cached = false;
 
 		bool editor_index_file ( base::writer& out ) const;
@@ -369,6 +375,9 @@ namespace particles {
 		int32_t editor_control_pick = 0;
 		int32_t editor_control_drag = -1;
 		bool editor_gizmo_drag = false;
+		int32_t editor_stand_in = 0;
+
+		void editor_set_stand_in ( int32_t index );
 		base::list < uint32_t > editor_vector_links;
 
 		int32_t editor_gizmo_vector ( int32_t& cp ) const;
@@ -435,7 +444,7 @@ namespace particles {
 
 		void show_particle_editor ( );
 
-		bool editor_open_entry ( int32_t entry );
+		bool editor_open_entry ( int32_t entry, bool fork = false );
 
 		bool editor_add_module ( const wchar_t* name );
 
@@ -500,7 +509,11 @@ namespace particles {
 		double editor_drag_start = 0.0;
 		base::text editor_note;
 		bool editor_edited = false;
-		bool editor_dark_backdrop = false;
+		int32_t editor_backdrop = 0;
+
+		render::color editor_backdrop_color ( ) const;
+
+		float editor_grid_step ( ) const;
 		assets::particle_schema editor_schema;
 		bool editor_schema_loaded = false;
 		uint32_t editor_enum_open = 0;

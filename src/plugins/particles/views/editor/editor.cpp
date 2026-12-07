@@ -416,11 +416,13 @@ void particles::editor::draw_editor_toolbar ( math::rect bar ) {
 
 	right -= editor_tool_button;
 
-	if ( editor_dark_backdrop )
+	if ( editor_backdrop )
 		c.fill ( math::rect ( right - editor_tool_button * 0.5f, cy - editor_tool_button * 0.5f, editor_tool_button, editor_tool_button ), metric::radius, ink ( tone::SELECT ) );
 
-	if ( icon_button ( make_id ( "editor_backdrop" ), math::vec2 ( right, cy ), editor_tool_button, icons::MOON, 11.0f, editor_dark_backdrop ? L"Use the theme's backdrop" : L"Dark backdrop, for additive effects" ) )
-		editor_dark_backdrop = !editor_dark_backdrop;
+	const wchar_t* backdrop_tips [ 4 ] = { L"Backdrop: theme. Click for dark, for additive effects", L"Backdrop: dark. Click for mid grey", L"Backdrop: mid grey. Click for light", L"Backdrop: light. Click to follow the theme again" };
+
+	if ( icon_button ( make_id ( "editor_backdrop" ), math::vec2 ( right, cy ), editor_tool_button, editor_backdrop == 3 ? icons::SUN : icons::MOON, 11.0f, backdrop_tips [ editor_backdrop ] ) )
+		editor_backdrop = ( editor_backdrop + 1 ) % 4;
 
 	base::writer status;
 

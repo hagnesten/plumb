@@ -162,6 +162,51 @@ bool stage::particle_stage::model_ready ( const wchar_t* path ) const {
 int32_t stage::particle_stage::model_mesh ( const assets::particle_scene& scene, base::list < float >& packed, base::list < uint32_t >& indices, base::list < int32_t >& parts ) const {
 
 	int32_t vertex_total = 0;
+	int32_t stand_found = -1;
+
+	for ( int32_t i = 0; !stand_in.empty ( ) && i < model_names.count ( ) && stand_found < 0; i++ )
+		stand_found = !base::compare_folded ( model_names [ static_cast < size_t > ( i ) ].get ( ), stand_in.get ( ) ) && !models [ static_cast < size_t > ( i ) ].vertices.empty ( ) ? i : -1;
+
+	if ( stand_found >= 0 && stand_in_control >= 0 && stand_in_control < assets::particle_control_limit ) {
+
+		const assets::model_mesh& mesh = models [ static_cast < size_t > ( stand_found ) ];
+		const float* at = scene.control [ stand_in_control ];
+		int32_t first = indices.count ( );
+
+		for ( const assets::model_vertex& vertex : mesh.vertices ) {
+
+			packed.push ( at [ 0 ] + vertex.position [ 0 ] );
+			packed.push ( at [ 2 ] + vertex.position [ 1 ] );
+			packed.push ( -at [ 1 ] + vertex.position [ 2 ] );
+			packed.push ( vertex.normal [ 0 ] );
+			packed.push ( vertex.normal [ 1 ] );
+			packed.push ( vertex.normal [ 2 ] );
+			packed.push ( vertex.uv [ 0 ] );
+			packed.push ( vertex.uv [ 1 ] );
+
+		}
+
+		for ( const assets::model_part& part : mesh.parts ) {
+
+			if ( !( part.lod_mask & 1u ) || !( part.group_mask & mesh.default_groups ) )
+				continue;
+
+			for ( uint32_t k = 0; k < part.index_count && part.first_index + k < static_cast < uint32_t > ( mesh.indices.count ( ) ); k++ )
+				indices.push ( mesh.indices [ static_cast < size_t > ( part.first_index + k ) ] );
+
+		}
+
+		vertex_total += mesh.vertices.count ( );
+
+		if ( indices.count ( ) > first ) {
+
+			parts.push ( first );
+			parts.push ( indices.count ( ) - first );
+			parts.push ( stand_found );
+
+		}
+
+	}
 
 	for ( const assets::particle_instance& instance : scene.instances ) {
 

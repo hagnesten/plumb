@@ -11,6 +11,49 @@ const wchar_t* const particles::editor_motion_names [ static_cast < int32_t > ( 
 
 const wchar_t* const particles::editor_overlay_names [ editor_overlay_count ] = { L"Overlay", L"Velocity", L"Bounds", L"Age", L"Ids" };
 
+const wchar_t* const particles::editor_stand_in_names [ editor_stand_in_count ] = { L"Stand-in", L"AK-47", L"AWP", L"Knife" };
+
+const wchar_t* const particles::editor_stand_in_paths [ editor_stand_in_count ] = { L"", L"weapons/models/ak47/weapon_rif_ak47.vmdl", L"weapons/models/awp/weapon_snip_awp.vmdl", L"weapons/models/knife/knife_default_ct/weapon_knife_default_ct.vmdl" };
+
+render::color particles::editor::editor_backdrop_color ( ) const {
+
+	if ( editor_backdrop == 1 )
+		return render::color ( 0.085f, 0.09f, 0.1f );
+
+	if ( editor_backdrop == 2 )
+		return render::color ( 0.42f, 0.43f, 0.45f );
+
+	if ( editor_backdrop == 3 )
+		return render::color ( 0.93f, 0.93f, 0.94f );
+
+	return ink ( tone::SUNKEN );
+
+}
+
+float particles::editor::editor_grid_step ( ) const {
+
+	float step = 1.0f;
+
+	while ( step * 10.0f <= editor_camera.distance * 0.25f )
+		step *= 10.0f;
+
+	return step;
+
+}
+
+void particles::editor::editor_set_stand_in ( int32_t index ) {
+
+	editor_stand_in = base::clamp ( index, 0, editor_stand_in_count - 1 );
+	editor_stage.stand_in.set ( editor_stand_in_paths [ editor_stand_in ] );
+	editor_stage.stand_in_control = editor_control_pick;
+
+	if ( editor_stand_in && editor_stage.model ( editor_stand_in_paths [ editor_stand_in ] ) < 0 )
+		editor_note = base::text ( L"That model is not in the open archive; open pak01_dir.vpk in the VPK Browser" );
+
+	redraw ( 2 );
+
+}
+
 void particles::source_to_render ( const float* source, float* out ) {
 
 	out [ 0 ] = source [ 0 ];
@@ -404,11 +447,7 @@ void particles::editor::editor_build_overlay ( ) {
 
 	if ( editor_grid ) {
 
-		float step = 1.0f;
-
-		while ( step * 10.0f <= editor_camera.distance * 0.25f )
-			step *= 10.0f;
-
+		float step = editor_grid_step ( );
 		float half = step * static_cast < float > ( editor_grid_lines ) * 0.5f;
 		float origin_x = static_cast < float > ( static_cast < int64_t > ( editor_camera.center [ 0 ] / step ) ) * step;
 		float origin_z = static_cast < float > ( static_cast < int64_t > ( editor_camera.center [ 2 ] / step ) ) * step;
@@ -724,6 +763,8 @@ void particles::editor::draw_editor_viewport ( math::rect view ) {
 	plugin::painter& c = paint ( );
 	uint64_t used = editor_controls_used ( );
 
+	editor_stage.stand_in_control = editor_control_pick;
+
 	if ( editor_item != editor_highlight_item ) {
 
 		editor_highlight_item = editor_item;
@@ -900,20 +941,27 @@ void particles::editor::draw_editor_viewport ( math::rect view ) {
 
 	motion_label.add ( L"CP " ).number ( editor_control_pick ).add ( L": " ).add ( motion );
 
-	const wchar_t* labels [ 4 ] = { motion_label.text ( ), L"Stats", L"Grid", editor_overlay_names [ editor_overlay ] };
-	const char* names [ 4 ] = { "editor_view_motion", "editor_view_stats", "editor_view_grid", "editor_view_overlay" };
-	const wchar_t* tips [ 4 ] = { L"How the picked control point moves: still, orbit, sway or line. Drag a control point to place it, click one to pick it", L"Particle, quad and system counts and the simulation cost per step", L"Ground grid with the X and Y axes", L"Debug overlay: velocity arrows, system bounds, age color (green new, red old) or particle ids. Click to cycle" };
-	bool states [ 4 ] = { editor_control_motion [ editor_control_pick ] != 0, editor_stats, editor_grid, editor_overlay != 0 };
-	float row_w = 0.0f;
-	int32_t chips = 4;
+	base::writer grid_label;
 
-	for ( int32_t k = 0; k < 4; k++ )
+	grid_label.add ( L"Grid" );
+
+	if ( editor_grid )
+		grid_label.add ( L" " ).number ( static_cast < int64_t > ( editor_grid_step ( ) ) ).add ( L" u" );
+
+	const wchar_t* labels [ 5 ] = { motion_label.text ( ), L"Stats", grid_label.text ( ),editor_overlay_names [ editor_overlay ], editor_stand_in_names [ editor_stand_in ] };
+	const char* names [ 5 ] = { "editor_view_motion", "editor_view_stats", "editor_view_grid", "editor_view_overlay", "editor_view_stand_in" };
+	const wchar_t* tips [ 5 ] = { L"How the picked control point moves: still, orbit, sway or line. Drag a control point to place it, click one to pick it", L"Particle, quad and system counts and the simulation cost per step", L"Ground grid with the X and Y axes; the label gives the size of one cell in game units", L"Debug overlay: velocity arrows, system bounds, age color (green new, red old) or particle ids. Click to cycle", L"Stand-in model at the picked control point to judge scale: none, AK-47, AWP or knife. Click to cycle" };
+	bool states [ 5 ] = { editor_control_motion [ editor_control_pick ] != 0, editor_stats, editor_grid, editor_overlay != 0, editor_stand_in != 0 };
+	float row_w = 0.0f;
+	int32_t chips = 5;
+
+	for ( int32_t k = 0; k < 5; k++ )
 		row_w += chip_width ( labels [ k ] ) + 4.0f;
 
-	if ( row_w > view.w - 20.0f ) {
+	while ( chips > 3 && row_w > view.w - 20.0f ) {
 
-		row_w -= chip_width ( labels [ 3 ] ) + 4.0f;
-		chips = 3;
+		chips--;
+		row_w -= chip_width ( labels [ chips ] ) + 4.0f;
 
 	}
 
@@ -933,8 +981,10 @@ void particles::editor::draw_editor_viewport ( math::rect view ) {
 				editor_stats = !editor_stats;
 			else if ( k == 2 )
 				editor_grid = !editor_grid;
-			else
+			else if ( k == 3 )
 				editor_overlay = ( editor_overlay + 1 ) % editor_overlay_count;
+			else
+				editor_set_stand_in ( ( editor_stand_in + 1 ) % editor_stand_in_count );
 
 		}
 

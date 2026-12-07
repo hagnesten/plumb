@@ -16,6 +16,8 @@ namespace particles {
 
 	void game_path_of ( const wchar_t* entry_path, base::writer& out );
 
+	void merge_conflicts ( const assets::kv3_tree& ours, const assets::kv3_tree& theirs, base::text& out );
+
 	uint64_t import_index_key ( const base::list < const wchar_t* >& paths );
 
 	void import_index_write ( uint64_t key, const base::list < base::text >& words, const base::list < uint8_t >& ready, base::list < uint8_t >& out );

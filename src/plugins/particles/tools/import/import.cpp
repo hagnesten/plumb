@@ -148,6 +148,44 @@ bool particles::import_index_read ( const char* text, int64_t length, uint64_t k
 
 }
 
+void particles::merge_conflicts ( const assets::kv3_tree& ours, const assets::kv3_tree& theirs, base::text& out ) {
+
+	base::writer note;
+
+	auto modules = [ ] ( const assets::kv3_tree& tree, const wchar_t* key ) {
+
+		int32_t list = assets::tree_child ( tree, tree.root, key );
+		int32_t count = 0;
+
+		for ( int32_t k = 0; list >= 0 && k < tree.items [ static_cast < size_t > ( list ) ].children.count ( ); k++ )
+			count += tree.items [ static_cast < size_t > ( tree.items [ static_cast < size_t > ( list ) ].children [ static_cast < size_t > ( k ) ] ) ].alive ? 1 : 0;
+
+		return count;
+
+	};
+
+	int32_t our_emitters = modules ( ours, L"m_Emitters" );
+	int32_t their_emitters = modules ( theirs, L"m_Emitters" );
+	int32_t our_renderers = modules ( ours, L"m_Renderers" );
+	int32_t their_renderers = modules ( theirs, L"m_Renderers" );
+	double our_max = assets::tree_number ( ours, ours.root, L"m_nMaxParticles", 1000.0 );
+	double their_max = assets::tree_number ( theirs, theirs.root, L"m_nMaxParticles", 1000.0 );
+
+	auto join = [ & ] ( ) -> base::writer& { return note.size ( ) ? note.add ( L"; " ) : note; };
+
+	if ( our_emitters > 0 && their_emitters > 0 )
+		join ( ).number ( our_emitters + their_emitters ).add ( L" emitters" );
+
+	if ( our_renderers > 0 && their_renderers > 0 )
+		join ( ).number ( our_renderers + their_renderers ).add ( L" renderers" );
+
+	if ( our_max != their_max )
+		join ( ).add ( L"max particles " ).number ( static_cast < int64_t > ( our_max ) ).add ( L" kept, theirs " ).number ( static_cast < int64_t > ( their_max ) );
+
+	out.set ( note.text ( ) );
+
+}
+
 const wchar_t* particles::path_leaf ( const wchar_t* path ) {
 
 	const wchar_t* leaf = path ? path : L"";
@@ -252,6 +290,14 @@ void particles::editor::editor_import_info ( int32_t entry, base::writer& out ) 
 			out.add ( L", contents index loaded from cache" );
 		else
 			out.add ( L", contents indexed" );
+
+		return;
+
+	}
+
+	if ( entry == editor_merge_entry && !editor_merge_note.empty ( ) ) {
+
+		out.add ( L"Merge conflicts: " ).add ( editor_merge_note.get ( ) );
 
 		return;
 
@@ -654,6 +700,9 @@ bool particles::editor::editor_import_merge ( int32_t entry ) {
 	assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
 	int32_t added = 0;
 
+	merge_conflicts ( tree, source, editor_merge_note );
+	editor_merge_entry = entry;
+
 	for ( int32_t s = 0; s < assets::schema_section_count; s++ ) {
 
 		int32_t from = assets::tree_child ( source, source.root, assets::schema_section_keys [ s ] );
@@ -683,13 +732,63 @@ bool particles::editor::editor_import_merge ( int32_t entry ) {
 
 	game_path_of ( archive_path ( entry ), path );
 	label.add ( L"Merge " ).number ( added ).add ( added == 1 ? L" module from " : L" modules from " ).add ( path_leaf ( path.text ( ) ) );
+
+	if ( !editor_merge_note.empty ( ) )
+		label.add ( L" (conflicts)" );
+
 	editor_changed ( label.text ( ), 0 );
 
 	return true;
 
 }
 
-bool particles::editor::editor_fork_linked ( int32_t system ) {
+int32_t particles::editor::editor_fork_all ( ) {
+
+	base::list < base::text > paths;
+	int32_t forked = 0;
+
+	for ( const assets::effect_system& system : editor_effect.systems )
+		if ( system.linked )
+			paths.push ( system.path );
+
+	for ( const base::text& path : paths ) {
+
+		int32_t system = assets::effect_find_system ( editor_effect, path.get ( ) );
+		bool referenced = false;
+
+		for ( int32_t s = 0; system >= 0 && s < editor_effect.systems.count ( ) && !referenced; s++ ) {
+
+			const assets::effect_system& other = editor_effect.systems [ static_cast < size_t > ( s ) ];
+			base::list < int32_t > refs;
+
+			if ( other.linked )
+				continue;
+
+			editor_child_refs ( other.tree, refs );
+
+			for ( int32_t ref : refs )
+				referenced = referenced || ( other.tree.items [ static_cast < size_t > ( ref ) ].text.get ( ) && !base::compare_folded ( other.tree.items [ static_cast < size_t > ( ref ) ].text.get ( ), path.get ( ) ) );
+
+		}
+
+		if ( referenced && editor_fork_linked ( system, false ) )
+			forked++;
+
+	}
+
+	if ( forked ) {
+
+		editor_changed ( base::writer ( ).add ( L"Fork " ).number ( forked ).add ( forked == 1 ? L" game system" : L" game systems" ).text ( ), 0 );
+		editor_system = 0;
+		editor_item = 0;
+
+	}
+
+	return forked;
+
+}
+
+bool particles::editor::editor_fork_linked ( int32_t system, bool commit ) {
 
 	if ( system < 0 || system >= editor_effect.systems.count ( ) || !editor_effect.systems [ static_cast < size_t > ( system ) ].linked )
 		return false;
@@ -727,6 +826,9 @@ bool particles::editor::editor_fork_linked ( int32_t system ) {
 				assets::tree_set_string ( other.tree, ref, new_path.get ( ) );
 
 	}
+
+	if ( !commit )
+		return true;
 
 	base::writer label;
 

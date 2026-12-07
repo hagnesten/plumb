@@ -94,7 +94,7 @@ void particles::editor::render_scene ( ) {
 
 	scene_wanted = false;
 	sync ( );
-	editor_stage.render ( editor_scene, editor_player, editor_camera, preview_frame, editor_dark_backdrop ? render::color ( 0.085f, 0.09f, 0.1f ) : ink ( tone::SUNKEN ) );
+	editor_stage.render ( editor_scene, editor_player, editor_camera, preview_frame, editor_backdrop_color ( ) );
 	editor_export_capture ( );
 
 }
@@ -311,6 +311,18 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 	} else if ( base::same_text ( word, L"editwarning" ) ) {
 
 		editor_warning_jump = static_cast < int32_t > ( line.whole ( ) );
+
+	} else if ( base::same_text ( word, L"editstandin" ) ) {
+
+		editor_set_stand_in ( static_cast < int32_t > ( line.whole ( ) ) );
+
+	} else if ( base::same_text ( word, L"editforkall" ) ) {
+
+		editor_fork_all ( );
+
+	} else if ( base::same_text ( word, L"editsavewhole" ) ) {
+
+		editor_save_whole = !editor_save_whole;
 
 	} else if ( base::same_text ( word, L"editsavepreset" ) ) {
 
@@ -603,7 +615,7 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 	else if ( base::same_text ( word, L"edithistory" ) )
 		editor_history = !editor_history;
 	else if ( base::same_text ( word, L"editbackdrop" ) )
-		editor_dark_backdrop = !editor_dark_backdrop;
+		editor_backdrop = ( editor_backdrop + 1 ) % 4;
 	else if ( base::same_text ( word, L"editsystem" ) ) {
 
 		editor_system = base::clamp ( static_cast < int32_t > ( line.whole ( ) ), 0, editor_effect.systems.count ( ) - 1 );
@@ -1294,6 +1306,37 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	editor_item = 0;
 	verify ( dropped && drop_values && editor_eyedrop == 0, L"the eyedropper writes a picked particle colour into the colour field and ends" );
+
+	editor_new_template ( static_cast < int32_t > ( effect_template::SPARKS ) );
+
+	assets::kv3_tree merge_ours = editor_effect.systems [ 0 ].tree;
+
+	editor_new_template ( static_cast < int32_t > ( effect_template::SMOKE ) );
+
+	assets::kv3_tree merge_theirs = editor_effect.systems [ 0 ].tree;
+	base::text merge_note;
+	base::text merge_same;
+
+	merge_conflicts ( merge_ours, merge_theirs, merge_note );
+
+	assets::kv3_tree merge_empty = merge_theirs;
+	int32_t empty_emitters = assets::tree_child ( merge_empty, merge_empty.root, L"m_Emitters" );
+	int32_t empty_renderers = assets::tree_child ( merge_empty, merge_empty.root, L"m_Renderers" );
+
+	if ( empty_emitters >= 0 )
+		assets::tree_remove ( merge_empty, empty_emitters );
+
+	if ( empty_renderers >= 0 )
+		assets::tree_remove ( merge_empty, empty_renderers );
+
+	int32_t empty_max = assets::tree_child ( merge_empty, merge_empty.root, L"m_nMaxParticles" );
+
+	if ( empty_max < 0 )
+		empty_max = assets::tree_add ( merge_empty, merge_empty.root, -1, assets::kv3_kind::INTEGER, L"m_nMaxParticles" );
+
+	assets::tree_set_number ( merge_empty, empty_max, assets::tree_number ( merge_ours, merge_ours.root, L"m_nMaxParticles", 1000.0 ) );
+	merge_conflicts ( merge_ours, merge_empty, merge_same );
+	verify ( base::contains_folded ( merge_note.get ( ), L"emitters" ) && base::contains_folded ( merge_note.get ( ), L"renderers" ) && merge_same.empty ( ), L"merging flags two emitter sets, stacked renderers and different max particles, and nothing when they do not clash" );
 
 	base::list < const wchar_t* > index_paths;
 	base::list < base::text > index_words;

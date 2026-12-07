@@ -24,6 +24,12 @@ namespace particles {
 
 	extern const wchar_t* const editor_overlay_names [ editor_overlay_count ];
 
+	constexpr int32_t editor_stand_in_count = 4;
+
+	extern const wchar_t* const editor_stand_in_names [ editor_stand_in_count ];
+
+	extern const wchar_t* const editor_stand_in_paths [ editor_stand_in_count ];
+
 	constexpr int32_t editor_overlay_limit = 1500;
 
 	constexpr int32_t editor_id_limit = 80;
