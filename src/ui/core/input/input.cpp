@@ -305,6 +305,15 @@ void ui::app::handle_keys ( ) {
 		if ( manifold_focused && !key_control && !key_alt && !palette_open && !prompt_open && !history_open && manifold_active ( ) && ( ( !focused_field && ( scrolling || walking ) ) || ( focused_field == &filters [ classes ] && scrolling ) ) && manifold_key ( code ) )
 			continue;
 
+		if ( code == keys::ESCAPE && assets_fullscreen ) {
+
+			assets_fullscreen = false;
+			pending_request = request::WINDOWED;
+
+			continue;
+
+		}
+
 		if ( focused_field && edit_keys ( *focused_field, code ) )
 			continue;
 
@@ -450,6 +459,8 @@ void ui::app::handle_keys ( ) {
 				run ( command::XOR_DECODE );
 			else if ( code == 'T' )
 				run ( command::VIEW_TAP );
+			else if ( code == 'V' )
+				run ( command::VIEW_ASSETS );
 
 			continue;
 

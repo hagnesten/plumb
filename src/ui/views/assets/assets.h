@@ -16,4 +16,8 @@ namespace ui {
 
 	constexpr int32_t assets_line_samples = 300;
 
+	constexpr float assets_tree_indent = 16.0f;
+
+	constexpr float assets_tool_button = 24.0f;
+
 }

@@ -11,7 +11,7 @@ void ui::app::assets_open ( const wchar_t* path ) {
 
 	if ( !platform::map_file ( path, false, main_map ) || !main_map.data ) {
 
-		tap_note.set ( L"Could not read that file." );
+		assets_note.set ( L"Could not read that file." );
 
 		return;
 
@@ -27,7 +27,7 @@ void ui::app::assets_open ( const wchar_t* path ) {
 	if ( !assets::open_archive_view ( main_map.data, main_map.size, leaf, made ) ) {
 
 		assets::release_archive ( made );
-		tap_note.set ( L"Plumb does not recognise that file as a Source VPK, Unreal pak or IoStore, or a Unity bundle." );
+		assets_note.set ( L"Plumb does not recognise that file as a Source VPK, Unreal pak or IoStore, or a Unity bundle." );
 
 		return;
 
@@ -58,7 +58,7 @@ void ui::app::assets_open ( const wchar_t* path ) {
 			assets::data_view& view = made.part_views.emplace ( );
 
 			if ( !platform::exists ( sibling.text ( ) ) )
-				break;
+				continue;
 
 			if ( !platform::map_file ( sibling.text ( ), false, map ) || !map.data )
 				continue;
@@ -84,7 +84,7 @@ void ui::app::assets_open ( const wchar_t* path ) {
 		if ( !platform::map_file ( sibling.text ( ), false, map ) || !map.data ) {
 
 			assets::release_archive ( made );
-			tap_note.set ( L"The matching .ucas file is missing next to the .utoc." );
+			assets_note.set ( L"The matching .ucas file is missing next to the .utoc." );
 
 			return;
 
@@ -107,11 +107,27 @@ void ui::app::assets_open ( const wchar_t* path ) {
 	assets_kind = -1;
 	assets_scroll = scroller ( );
 	assets_open_folders.clear ( );
-	assets::sort_entries ( assets_archive, assets_order );
-	assets_refilter ( );
-	show_view ( view::TAP, 0 );
-	tap_mode = 7;
-	tap_note.set ( base::writer ( ).add ( assets::format_name ( assets_archive.format ) ).add ( L", " ).number ( assets_archive.entries.count ( ) ).add ( L" files" ).text ( ) );
+	assets_resort ( );
+	show_assets ( );
+
+}
+
+void ui::app::show_assets ( ) {
+
+	if ( file.loaded ( ) )
+		show_view ( view::ASSETS, 0 );
+	else
+		assets_alone = true;
+
+	pending = base::max ( pending, 2 );
+
+}
+
+void ui::app::assets_open_picked ( const wchar_t* path ) {
+
+	base::copy_text ( path, assets_path.text, 256 );
+	assets_path.length = base::text_length ( assets_path.text );
+	assets_open ( path );
 
 }
 
@@ -121,6 +137,21 @@ void ui::app::assets_capture ( const wchar_t* path, int32_t index ) {
 	assets_path.length = base::text_length ( assets_path.text );
 	assets_open ( path );
 	assets_select ( index );
+
+}
+
+void ui::app::assets_resort ( ) {
+
+	assets::sort_entries ( assets_archive, assets_sort, assets_order );
+	assets_refilter ( );
+
+}
+
+void ui::app::assets_sort_by ( assets::sort_key key ) {
+
+	assets_sort.descending = assets_sort.key == key ? !assets_sort.descending : false;
+	assets_sort.key = key;
+	assets_resort ( );
 
 }
 
@@ -265,13 +296,15 @@ void ui::app::assets_select ( int32_t index ) {
 	assets_vertices = 0;
 	assets_faces = 0;
 	assets_text_scroll = scroller ( );
+	assets_has_model = false;
+	assets_skins.clear ( );
 
 	if ( index < 0 || index >= assets_archive.entries.count ( ) )
 		return;
 
 	if ( !assets::extract_asset ( assets_archive, index, assets_bytes ) ) {
 
-		tap_note.set ( L"That file could not be unpacked (unsupported compression or a missing part)." );
+		assets_note.set ( L"That file could not be unpacked (unsupported compression or a missing part)." );
 
 		return;
 
@@ -285,6 +318,14 @@ void ui::app::assets_select ( int32_t index ) {
 	if ( assets::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vtex_c" ) ) {
 
 		assets::decode_vtex ( data, size, assets_image, assets_problem );
+
+		return;
+
+	}
+
+	if ( assets::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vmdl_c" ) ) {
+
+		assets_load_model ( index );
 
 		return;
 
@@ -304,7 +345,7 @@ void ui::app::assets_export ( bool everything ) {
 
 	if ( !assets_folder.length ) {
 
-		tap_note.set ( L"Type the folder to export into first." );
+		assets_note.set ( L"Type the folder to export into first." );
 
 		return;
 
@@ -333,7 +374,7 @@ void ui::app::assets_export ( bool everything ) {
 
 	}
 
-	tap_note.set ( done ? base::writer ( ).add ( L"Exported " ).number ( done ).add ( done == 1 ? L" file." : L" files." ).text ( ) : L"Nothing was exported. Check that the folder exists." );
+	assets_note.set ( done ? base::writer ( ).add ( L"Exported " ).number ( done ).add ( done == 1 ? L" file." : L" files." ).text ( ) : L"Nothing was exported. Check that the folder exists." );
 
 }
 

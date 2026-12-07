@@ -81,6 +81,27 @@ base::writer& base::writer::hex ( uint64_t value, int32_t digits ) {
 
 }
 
+base::writer& base::writer::bytes ( uint64_t value ) {
+
+	const wchar_t* units [ 4 ] = { L" KB", L" MB", L" GB", L" TB" };
+
+	if ( value < 1024 )
+		return number ( static_cast < int64_t > ( value ) ).add ( L" B" );
+
+	double scaled = static_cast < double > ( value ) / 1024.0;
+	int32_t unit = 0;
+
+	while ( scaled >= 1024.0 && unit < 3 ) {
+
+		scaled /= 1024.0;
+		unit++;
+
+	}
+
+	return fixed ( scaled, scaled < 10.0 ? 1 : 0 ).add ( units [ unit ] );
+
+}
+
 base::writer& base::writer::grouped ( uint64_t value ) {
 
 	wchar_t digits [ 32 ];

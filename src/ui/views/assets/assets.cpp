@@ -1,6 +1,70 @@
 #include "ui/views/assets/assets.h"
 #include "ui/views/wire/wire.h"
 #include "ui/style/icons/icons.h"
+#include "base/strings/strings.h"
+#include "base/clock/clock.h"
+
+void ui::app::draw_assets_tool ( math::rect area ) {
+
+	render::canvas& c = canvas;
+	math::rect header ( area.x, area.y, area.w, metric::header );
+	base::writer summary;
+
+	c.fill ( area, 0.0f, ink ( tone::BASE ) );
+	c.fill ( header, 0.0f, ink ( tone::PANEL ) );
+	c.fill ( math::rect ( header.x, header.bottom ( ) - 1.0f, header.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
+	c.icon ( icons::PACKAGE, math::vec2 ( area.x + 19.0f, header.center ( ).y ), 12.0f, ink ( tone::INK_SOFT ) );
+
+	float title_w = c.text ( L"VPK Browser", render::font::SMALL_STRONG, math::vec2 ( area.x + 32.0f, header.center ( ).y ), ink ( tone::INK_SOFT ) );
+
+	if ( assets_archive.entries.empty ( ) )
+		summary.add ( L"No archive open" );
+	else
+		summary.add ( assets::format_name ( assets_archive.format ) ).add ( L", " ).number ( assets_shown.count ( ) ).add ( L" of " ).number ( assets_archive.entries.count ( ) ).add ( L" files shown" );
+
+	float summary_x = area.x + 32.0f + title_w + 14.0f;
+	float summary_w = c.text ( summary.text ( ), render::font::SMALL, math::vec2 ( summary_x, header.center ( ).y ), ink ( tone::INK_FAINT ) );
+	float right = header.right ( ) - 14.0f;
+
+	if ( !file.loaded ( ) && assets_alone ) {
+
+		if ( icon_button ( make_id ( "assets_close_tool" ), math::vec2 ( header.right ( ) - 18.0f, header.center ( ).y ), 22.0f, icons::CANCEL, 9.0f, L"Close VPK Browser" ) )
+			assets_alone = false;
+
+		right -= 26.0f;
+
+	}
+
+	if ( !assets_note.empty ( ) )
+		c.text ( assets_note.get ( ), render::font::SMALL, math::vec2 ( right, header.center ( ).y ), ink ( tone::INK_FAINT ).fade ( assets_note.alpha ( base::seconds ( ) ) ), render::align::RIGHT, right - summary_x - summary_w - 40.0f );
+
+	draw_assets ( math::rect ( area.x, header.bottom ( ), area.w, area.bottom ( ) - header.bottom ( ) ) );
+
+}
+
+void ui::app::assets_sort_head ( math::rect area, const wchar_t* label, assets::sort_key key, bool right_aligned ) {
+
+	render::canvas& c = canvas;
+	uint64_t id = make_id ( "assets_sort_head", static_cast < int32_t > ( key ) );
+	widget& item = state ( id );
+	bool sorted = assets_sort.key == key;
+	float label_w = c.measure ( label, render::font::SMALL );
+
+	if ( interact ( id, area, item ) )
+		assets_sort_by ( key );
+
+	if ( item.hover > 0.5f )
+		wanted_cursor = pointer::HAND;
+
+	tone shade = sorted || item.hover > 0.5f ? tone::INK_SOFT : tone::INK_FAINT;
+	float text_x = right_aligned ? area.right ( ) : area.x;
+
+	c.text ( label, render::font::SMALL, math::vec2 ( text_x, area.center ( ).y ), ink ( shade ), right_aligned ? render::align::RIGHT : render::align::LEFT );
+
+	if ( sorted )
+		c.icon ( assets_sort.descending ? icons::CHEVRON_DOWN : icons::CHEVRON_UP, math::vec2 ( right_aligned ? area.right ( ) - label_w - 9.0f : area.x + label_w + 9.0f, area.center ( ).y ), 8.0f, ink ( tone::INK_FAINT ) );
+
+}
 
 void ui::app::draw_assets ( math::rect area ) {
 
@@ -25,7 +89,7 @@ void ui::app::draw_assets ( math::rect area ) {
 	float y = first_bar.y + 4.0f;
 	const wchar_t* open_label = L"Open";
 	float w = wire_chip_width ( c, open_label );
-	float field_w = base::max ( area.w - w - 34.0f, 160.0f );
+	float field_w = base::max ( area.w - w - 34.0f - assets_tool_button - 4.0f, 160.0f );
 
 	c.fill ( first_bar, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( second_bar, 0.0f, ink ( tone::PANEL ) );
@@ -34,7 +98,12 @@ void ui::app::draw_assets ( math::rect area ) {
 
 	bool submitted = text_field ( make_id ( "assets_path" ), assets_path, math::rect ( x, y, field_w, metric::field ), L"Archive: a .vpk, .pak, .utoc, Unity bundle or assets file", 0, render::font::MONO );
 
-	x += field_w + 6.0f;
+	x += field_w + 4.0f + assets_tool_button * 0.5f;
+
+	if ( icon_button ( make_id ( "assets_browse" ), math::vec2 ( x, first_bar.center ( ).y ), assets_tool_button, icons::FOLDER_OPEN, 13.0f, L"Browse for an archive" ) )
+		pending_request = request::OPEN_ARCHIVE;
+
+	x += assets_tool_button * 0.5f + 6.0f;
 
 	if ( gauge_chip ( make_id ( "assets_open" ), math::rect ( x, y + 2.0f, w, chip_h ), open_label, false, assets_path.length > 0 ) || submitted )
 		assets_open ( assets_path.text );
@@ -105,9 +174,9 @@ void ui::app::draw_assets ( math::rect area ) {
 	c.fill ( heads, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( heads.x, heads.bottom ( ) - 1.0f, heads.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 	c.fill ( list, 0.0f, ink ( tone::BASE ) );
-	c.text ( L"File", render::font::SMALL, math::vec2 ( x_path, heads.center ( ).y ), ink ( tone::INK_FAINT ) );
-	c.text ( L"Type", render::font::SMALL, math::vec2 ( x_kind, heads.center ( ).y ), ink ( tone::INK_FAINT ) );
-	c.text ( L"Size", render::font::SMALL, math::vec2 ( x_size, heads.center ( ).y ), ink ( tone::INK_FAINT ) );
+	assets_sort_head ( math::rect ( x_path, heads.y, w_path, heads.h ), L"File", assets::sort_key::NAME, false );
+	assets_sort_head ( math::rect ( x_kind, heads.y, w_kind, heads.h ), L"Type", assets::sort_key::TYPE, false );
+	assets_sort_head ( math::rect ( x_size, heads.y, w_size, heads.h ), L"Size", assets::sort_key::SIZE, true );
 
 	int32_t total = assets_rows.count ( );
 	int32_t first = 0;
@@ -133,25 +202,61 @@ void ui::app::draw_assets ( math::rect area ) {
 		const asset_row& row = assets_rows [ static_cast < size_t > ( first + k ) ];
 		float ry = list.y + static_cast < float > ( k ) * row_h - shift;
 		float cy = ry + row_h * 0.5f;
-		float indent = adv * 2.0f * static_cast < float > ( row.depth );
+		float indent = assets_tree_indent * static_cast < float > ( row.depth );
+		math::rect line ( list.x, ry, list.w, row_h );
 
 		if ( row.entry >= 0 && row.entry == assets_pick )
-			c.fill ( math::rect ( list.x, ry, list.w, row_h ), 0.0f, ink ( tone::SELECT ) );
+			c.fill ( line, 0.0f, ink ( tone::SELECT ) );
+		else if ( line.contains ( mouse ) && list.contains ( mouse ) )
+			c.fill ( line, 0.0f, ink ( tone::HOVER ) );
+
+		for ( int32_t d = 0; d < row.depth; d++ )
+			c.fill ( math::rect ( math::floor ( x_path + assets_tree_indent * static_cast < float > ( d ) + 6.0f ), ry, 1.0f, row_h ), 0.0f, ink ( tone::LINE ) );
+
+		float chevron_x = x_path + indent + 6.0f;
+		float icon_x = chevron_x + 16.0f;
+		float name_x = icon_x + 13.0f;
 
 		if ( row.entry < 0 ) {
 
-			c.text ( row.open ? L"-" : L"+", render::font::MONO, math::vec2 ( x_path + indent, cy ), ink ( tone::INK_SOFT ) );
-			c.text ( row.label.get ( ), render::font::MONO, math::vec2 ( x_path + indent + adv * 2.0f, cy ), ink ( tone::FUNCTION ), render::align::LEFT, w_path - indent - adv * 2.0f );
+			c.icon ( row.open ? icons::CHEVRON_DOWN : icons::CHEVRON_RIGHT, math::vec2 ( chevron_x, cy ), 9.0f, ink ( tone::INK_FAINT ) );
+			c.icon ( row.open ? icons::FOLDER_OPEN : icons::FOLDER, math::vec2 ( icon_x, cy ), 14.0f, ink ( tone::ACCENT ) );
+			c.text ( row.label.get ( ), render::font::UI, math::vec2 ( name_x, cy ), ink ( tone::INK ), render::align::LEFT, x_path + w_path - name_x );
 
 			continue;
 
 		}
 
 		const assets::asset_entry& entry = assets_archive.entries [ static_cast < size_t > ( row.entry ) ];
+		uint32_t glyph = icons::DOCUMENT;
+		tone glyph_tone = tone::INK_FAINT;
 
-		c.text ( row.label.get ( ), render::font::MONO, math::vec2 ( x_path + indent + adv * 2.0f, cy ), ink ( tone::INK ), render::align::LEFT, w_path - indent - adv * 2.0f );
-		c.text ( assets::kind_name ( entry.kind ), render::font::MONO, math::vec2 ( x_kind, cy ), entry.kind == assets::asset_kind::OTHER ? ink ( tone::INK_FAINT ) : ink ( tone::FUNCTION ) );
-		c.text ( base::writer ( ).grouped ( entry.size ).text ( ), render::font::MONO, math::vec2 ( x_size, cy ), ink ( tone::NUMBER ) );
+		if ( entry.kind == assets::asset_kind::TEXTURE ) {
+
+			glyph = icons::PICTURE;
+			glyph_tone = tone::STRING;
+
+		} else if ( entry.kind == assets::asset_kind::MESH ) {
+
+			glyph = icons::LAYERS;
+			glyph_tone = tone::FUNCTION;
+
+		} else if ( entry.kind == assets::asset_kind::SOUND ) {
+
+			glyph = icons::VOLUME;
+			glyph_tone = tone::NUMBER;
+
+		} else if ( entry.kind == assets::asset_kind::TEXT ) {
+
+			glyph = icons::FORM;
+			glyph_tone = tone::INK_SOFT;
+
+		}
+
+		c.icon ( glyph, math::vec2 ( icon_x, cy ), 13.0f, ink ( glyph_tone ) );
+		c.text ( row.label.get ( ), render::font::UI, math::vec2 ( name_x, cy ), ink ( tone::INK ), render::align::LEFT, x_path + w_path - name_x );
+		c.text ( assets::kind_name ( entry.kind ), render::font::SMALL, math::vec2 ( x_kind, cy ), ink ( tone::INK_FAINT ) );
+		c.text ( base::writer ( ).bytes ( entry.size ).text ( ), render::font::SMALL, math::vec2 ( x_size + w_size, cy ), ink ( tone::INK_SOFT ), render::align::RIGHT );
 
 	}
 
@@ -196,8 +301,11 @@ void ui::app::draw_assets_preview ( math::rect area ) {
 	if ( assets_has_sound )
 		detail.add ( L", " ).number ( assets_sound.channels ).add ( assets_sound.channels == 1 ? L" channel, " : L" channels, " ).number ( assets_sound.rate ).add ( L" Hz, " ).fixed ( static_cast < double > ( assets_sound.frames ) / assets_sound.rate, 2 ).add ( L" s" );
 
-	if ( !assets_lines.empty ( ) )
+	if ( !assets_lines.empty ( ) || assets_has_model )
 		detail.add ( L", " ).number ( assets_vertices ).add ( L" vertices, " ).number ( assets_faces ).add ( L" faces" );
+
+	if ( assets_has_model && !assets_skins.empty ( ) )
+		detail.add ( L", " ).number ( assets_skins.count ( ) ).add ( L" skins" );
 
 	c.text ( entry.path.get ( ), render::font::MONO, math::vec2 ( head.x + 12.0f, head.y + row_h * 0.5f + 4.0f ), ink ( tone::FUNCTION ), render::align::LEFT, head.w - 24.0f );
 	c.text ( detail.text ( ), render::font::SMALL, math::vec2 ( head.x + 12.0f, head.y + row_h * 1.5f + 4.0f ), ink ( tone::INK_FAINT ), render::align::LEFT, head.w - 24.0f );
@@ -213,6 +321,14 @@ void ui::app::draw_assets_preview ( math::rect area ) {
 	if ( !assets_problem.empty ( ) ) {
 
 		c.text ( assets_problem.get ( ), render::font::SMALL, math::vec2 ( body.x + 14.0f, body.y + 14.0f ), ink ( tone::INK_FAINT ), render::align::LEFT, body.w - 28.0f );
+
+		return;
+
+	}
+
+	if ( assets_has_model ) {
+
+		draw_assets_model ( body );
 
 		return;
 
@@ -391,6 +507,164 @@ void ui::app::draw_assets_preview ( math::rect area ) {
 		c.text ( base::writer ( ).hex ( static_cast < uint64_t > ( r * assets_hex_row ), 4 ).text ( ), render::font::MONO, math::vec2 ( body.x + 12.0f, cy ), ink ( tone::ADDRESS ) );
 		c.text ( hex.text ( ), render::font::MONO, math::vec2 ( body.x + 12.0f + adv * 6.0f, cy ), ink ( tone::INK ) );
 		c.text ( ascii.text ( ), render::font::MONO, math::vec2 ( body.x + 12.0f + adv * 6.0f + adv * 3.0f * static_cast < float > ( assets_hex_row ) + adv, cy ), ink ( tone::INK_SOFT ) );
+
+	}
+
+}
+
+void ui::app::draw_assets_model ( math::rect body ) {
+
+	render::canvas& c = canvas;
+	math::rect bar ( body.x, body.y, body.w, metric::field + 8.0f );
+	math::rect view ( body.x, bar.bottom ( ), body.w, body.bottom ( ) - bar.bottom ( ) );
+	float y = bar.y + 4.0f;
+	float x = bar.x + 10.0f;
+
+	c.fill ( bar, 0.0f, ink ( tone::PANEL ) );
+	c.fill ( math::rect ( bar.x, bar.bottom ( ) - 1.0f, bar.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
+
+	if ( !assets_skins.empty ( ) ) {
+
+		float field_w = base::min ( 180.0f, base::max ( body.w * 0.22f, 110.0f ) );
+
+		text_field ( make_id ( "assets_skin_find" ), assets_skin_field, math::rect ( x, y, field_w, metric::field ), L"Find a skin", icons::FILTER, render::font::UI );
+
+		if ( assets_skin_field.revision != assets_skin_field_revision ) {
+
+			assets_skin_field_revision = assets_skin_field.revision;
+
+			for ( int32_t i = 0; assets_skin_field.length && i < assets_skins.count ( ); i++ ) {
+
+				if ( base::contains_folded ( assets_archive.entries [ static_cast < size_t > ( assets_skins [ static_cast < size_t > ( i ) ] ) ].path.get ( ), assets_skin_field.text ) ) {
+
+					if ( i != assets_skin )
+						assets_pick_skin ( i );
+
+					break;
+
+				}
+
+			}
+
+		}
+
+		x += field_w + 6.0f + assets_tool_button * 0.5f;
+
+		if ( icon_button ( make_id ( "assets_skin_previous" ), math::vec2 ( x, bar.center ( ).y ), assets_tool_button, icons::CHEVRON_LEFT, 10.0f, L"Previous skin" ) )
+			assets_pick_skin ( assets_skin < 0 ? assets_skins.count ( ) - 1 : assets_skin - 1 );
+
+		x += assets_tool_button;
+
+		if ( icon_button ( make_id ( "assets_skin_next" ), math::vec2 ( x, bar.center ( ).y ), assets_tool_button, icons::CHEVRON_RIGHT, 10.0f, L"Next skin" ) )
+			assets_pick_skin ( assets_skin + 1 >= assets_skins.count ( ) ? -1 : assets_skin + 1 );
+
+		x += assets_tool_button * 0.5f + 8.0f;
+
+	}
+
+	float right = bar.right ( ) - 6.0f - assets_tool_button * 0.5f;
+
+	if ( icon_button ( make_id ( "assets_fullscreen" ), math::vec2 ( right, bar.center ( ).y ), assets_tool_button, assets_fullscreen ? icons::BACK_TO_WINDOW : icons::FULL_SCREEN, 12.0f, assets_fullscreen ? L"Exit fullscreen (Esc)" : L"Fullscreen" ) ) {
+
+		assets_fullscreen = !assets_fullscreen;
+		pending_request = assets_fullscreen ? request::FULLSCREEN : request::WINDOWED;
+
+	}
+
+	right -= assets_tool_button;
+
+	if ( icon_button ( make_id ( "assets_reset_view" ), math::vec2 ( right, bar.center ( ).y ), assets_tool_button, icons::REFRESH, 12.0f, L"Reset view" ) )
+		assets_frame_model ( );
+
+	right -= assets_tool_button * 0.5f + 10.0f;
+
+	base::writer skin_name;
+
+	if ( assets_skin < 0 )
+		skin_name.add ( assets_skins.empty ( ) ? L"Model material" : L"Default finish" );
+	else {
+
+		const wchar_t* path = assets_archive.entries [ static_cast < size_t > ( assets_skins [ static_cast < size_t > ( assets_skin ) ] ) ].path.get ( );
+		const wchar_t* leaf = path;
+
+		for ( const wchar_t* at = path; *at; at++ )
+			leaf = *at == L'/' ? at + 1 : leaf;
+
+		for ( const wchar_t* at = leaf; *at && *at != L'.'; at++ )
+			skin_name.add ( *at );
+
+		skin_name.add ( L"  " ).number ( assets_skin + 1 ).add ( L" of " ).number ( assets_skins.count ( ) );
+
+	}
+
+	if ( right - x > 40.0f )
+		c.text ( skin_name.text ( ), render::font::MONO, math::vec2 ( x, bar.center ( ).y ), assets_skin < 0 ? ink ( tone::INK_SOFT ) : ink ( tone::FUNCTION ), render::align::LEFT, right - x );
+
+	uint64_t orbit_id = make_id ( "assets_model_orbit" );
+	widget& orbit = state ( orbit_id );
+
+	interact ( orbit_id, view, orbit );
+	scroll_region ( orbit_id, view );
+
+	if ( active_id == orbit_id && mouse_down ) {
+
+		if ( !press_event ) {
+
+			assets_camera.yaw -= ( mouse.x - assets_grab.x ) * 0.01f;
+			assets_camera.pitch = base::clamp ( assets_camera.pitch + ( mouse.y - assets_grab.y ) * 0.01f, -1.5f, 1.5f );
+			pending = base::max ( pending, 2 );
+
+		}
+
+		assets_grab = mouse;
+
+	}
+
+	float wheel = take_wheel ( orbit_id );
+
+	if ( wheel != 0.0f ) {
+
+		assets_camera.distance = base::clamp ( assets_camera.distance * math::exp ( -wheel * 0.15f ), 0.5f, 100000.0f );
+		pending = base::max ( pending, 2 );
+
+	}
+
+	if ( orbit.hover > 0.5f )
+		wanted_cursor = pointer::HAND;
+
+	if ( view.w < 8.0f || view.h < 8.0f )
+		return;
+
+	float aspect = view.w / view.h;
+
+	if ( math::abs ( assets_view_aspect - aspect ) > 0.001f && assets_frame_pending ) {
+
+		assets_view_aspect = aspect;
+		assets_frame_model ( );
+
+	}
+
+	assets_view_aspect = aspect;
+	assets_frame_pending = false;
+	float near_plane = base::max ( assets_camera.distance * 0.01f, 0.05f );
+	float far_plane = assets_camera.distance * 20.0f + 100.0f;
+
+	render::orbit_matrix ( assets_camera, aspect, near_plane, far_plane, scene_matrix, scene_eye );
+
+	float to_eye [ 3 ] = { scene_eye [ 0 ] - assets_camera.center [ 0 ], scene_eye [ 1 ] - assets_camera.center [ 1 ], scene_eye [ 2 ] - assets_camera.center [ 2 ] };
+
+	scene_light [ 0 ] = to_eye [ 0 ] + to_eye [ 2 ] * 0.6f;
+	scene_light [ 1 ] = assets_camera.distance * 0.9f;
+	scene_light [ 2 ] = to_eye [ 2 ] - to_eye [ 0 ] * 0.6f;
+	scene_width = base::min ( static_cast < int32_t > ( view.w * dpi * 2.0f ), 4096 );
+	scene_height = base::min ( static_cast < int32_t > ( view.h * dpi * 2.0f ), 4096 );
+	scene_wanted = true;
+	c.scene ( view, 0.0f, 1.0f );
+	if ( orbit.hover > 0.01f ) {
+
+		c.push_alpha ( orbit.hover );
+		c.text ( L"Drag to turn, scroll to zoom", render::font::SMALL, math::vec2 ( view.right ( ) - 12.0f, view.bottom ( ) - 14.0f ), ink ( tone::INK_FAINT ), render::align::RIGHT );
+		c.pop ( );
 
 	}
 

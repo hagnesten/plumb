@@ -254,11 +254,32 @@ bool host::capture_mode ( ) {
 		else if ( base::same_text ( command, L"assets" ) ) {
 
 			wchar_t path [ 400 ];
-			int32_t index = 0;
+			wchar_t pick [ 400 ];
+			int64_t index = 0;
 
 			reader.word ( path, 400 );
-			index = static_cast < int32_t > ( reader.number ( ) );
-			app->assets_capture ( path, index );
+			reader.word ( pick, 400 );
+
+			if ( base::parse_integer ( pick, index ) )
+				app->assets_capture ( path, static_cast < int32_t > ( index ) );
+			else
+				app->assets_capture_entry ( path, pick );
+
+			step ( 3 );
+
+		}
+		else if ( base::same_text ( command, L"skin" ) ) {
+
+			wchar_t name [ 200 ];
+
+			reader.word ( name, 200 );
+			app->assets_capture_skin ( name );
+			step ( 3 );
+
+		}
+		else if ( base::same_text ( command, L"fullscreen" ) ) {
+
+			app->assets_fullscreen = !app->assets_fullscreen;
 			step ( 3 );
 
 		}

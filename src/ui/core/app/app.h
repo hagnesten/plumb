@@ -31,6 +31,9 @@
 #include "wire/crypt/automatic/automatic.h"
 #include "assets/model/model.h"
 #include "assets/decode/decode.h"
+#include "assets/vmdl/vmdl.h"
+#include "assets/source2/source2.h"
+#include "render/camera/camera.h"
 #include "wire/crypt/routines/routines.h"
 #include "debugger/taps/arguments/arguments.h"
 #include "gauge/scan/scan.h"
@@ -92,6 +95,9 @@ namespace ui {
 		OPEN,
 		COMPARE,
 		SCRIPT,
+		FULLSCREEN,
+		WINDOWED,
+		OPEN_ARCHIVE,
 
 	};
 
@@ -120,6 +126,7 @@ namespace ui {
 		DIFF,
 		WIRE,
 		TAP,
+		ASSETS,
 		COUNT,
 
 	};
@@ -306,6 +313,8 @@ namespace ui {
 		VIEW_TAP,
 		TAP_ADDRESS,
 		RUN_SCRIPT_INTERPRETED,
+		VIEW_ASSETS,
+		OPEN_ARCHIVE,
 		COUNT,
 
 	};
@@ -1020,6 +1029,9 @@ namespace ui {
 	void protocol_capture ( const wchar_t* path, const wchar_t* target );
 	void decrypt_capture ( const wchar_t* path, const wchar_t* keys );
 	void assets_capture ( const wchar_t* path, int32_t index );
+	void assets_capture_entry ( const wchar_t* path, const wchar_t* entry );
+	void assets_capture_skin ( const wchar_t* name );
+	void assets_open_picked ( const wchar_t* path );
 
 		void close_compare ( );
 
@@ -1649,6 +1661,8 @@ namespace ui {
 	uint64_t tap_pick_pc = 0;
 	scroller tap_scroll;
 	status_line tap_note;
+	status_line assets_note;
+	bool assets_alone = false;
 	bool tap_reads = true;
 	double tap_polled = 0.0;
 	int32_t tap_mode = 0;
@@ -1690,6 +1704,30 @@ namespace ui {
 	float assets_pitch = 0.45f;
 	float assets_zoom = 1.0f;
 	math::vec2 assets_grab;
+	assets::model_mesh assets_model;
+	bool assets_has_model = false;
+	int32_t assets_model_revision = 0;
+	int32_t assets_model_uploaded = -1;
+	base::list < uint8_t > assets_skin_pixels;
+	assets::vtex_info assets_skin_info;
+	int32_t assets_skin_revision = 0;
+	int32_t assets_skin_uploaded = -1;
+	base::list < int32_t > assets_skins;
+	int32_t assets_skin = -1;
+	int32_t assets_default_texture = -1;
+	field assets_skin_field;
+	uint32_t assets_skin_field_revision = 0;
+	render::orbit_camera assets_camera;
+	bool assets_fullscreen = false;
+	float assets_view_aspect = 1.6f;
+	assets::sort_options assets_sort;
+	bool assets_frame_pending = false;
+	bool scene_wanted = false;
+	float scene_matrix [ 16 ] = { };
+	float scene_eye [ 3 ] = { };
+	float scene_light [ 3 ] = { };
+	int32_t scene_width = 0;
+	int32_t scene_height = 0;
 	scroller assets_scroll;
 	scroller assets_text_scroll;
 	wire::decryptor decrypt_state [ 2 ];
@@ -2133,6 +2171,30 @@ namespace ui {
 	void assets_export ( bool everything );
 	void assets_command ( const wchar_t* rest );
 	void draw_assets_preview ( math::rect area );
+
+	void draw_assets_model ( math::rect body );
+
+	void draw_assets_tool ( math::rect area );
+
+	void show_assets ( );
+
+	void assets_resort ( );
+
+	void assets_sort_by ( assets::sort_key key );
+
+	void assets_sort_head ( math::rect area, const wchar_t* label, assets::sort_key key, bool right_aligned );
+
+	void render_scene ( );
+
+	void assets_load_model ( int32_t index );
+
+	bool assets_load_texture ( const wchar_t* material );
+
+	void assets_pick_skin ( int32_t skin );
+
+	int32_t assets_find_entry ( const wchar_t* path );
+
+	void assets_frame_model ( );
 	void decrypt_refresh ( );
 	void decrypt_recover ( );
 	void decrypt_begin ( );

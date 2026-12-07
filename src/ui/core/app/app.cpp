@@ -131,6 +131,8 @@ void ui::app::rebuild_gpu ( render::gpu* device ) {
 
 	gpu = device;
 	pending = base::max ( pending, 3 );
+	assets_model_uploaded = -1;
+	assets_skin_uploaded = -1;
 
 }
 
@@ -309,6 +311,7 @@ double ui::app::wake_after ( ) const {
 		consider ( 0.2 );
 
 	consider ( view_shown ( view::TAP ) ? tap_note.remaining ( now_time ) : -1.0 );
+	consider ( view_shown ( view::ASSETS ) || assets_alone ? assets_note.remaining ( now_time ) : -1.0 );
 
 	if ( best > 0.0 )
 		return best;
@@ -1061,8 +1064,35 @@ void ui::app::frame ( double seconds ) {
 	layout ( );
 	canvas.begin ( gpu, dpi, math::vec2 ( 0.0f, 0.0f ), static_cast < float > ( clock ) );
 	canvas.fill ( math::rect ( 0.0f, 0.0f, w, h ), 0.0f, ink ( tone::BASE ) );
+	scene_wanted = false;
 
-	if ( welcome_show > 0.01f )
+	if ( assets_fullscreen && !assets_has_model ) {
+
+		assets_fullscreen = false;
+		pending_request = request::WINDOWED;
+
+	}
+
+	if ( assets_fullscreen ) {
+
+		draw_assets_model ( math::rect ( 0.0f, 0.0f, w, h ) );
+		draw_tip ( );
+		end_input ( );
+		gpu->next_frame ( );
+		gpu->prepare ( width, height );
+		render_scene ( );
+		gpu->draw ( canvas, gpu->chrome, nullptr, true, ink ( tone::BASE ) );
+
+		if ( pending > 0 )
+			pending--;
+
+		return;
+
+	}
+
+	if ( !file.loaded ( ) && assets_alone )
+		draw_assets_tool ( math::rect ( 0.0f, title_area.bottom ( ), w, status_area.y - title_area.bottom ( ) ) );
+	else if ( welcome_show > 0.01f )
 		draw_welcome ( math::rect ( 0.0f, title_area.bottom ( ), w, status_area.y - title_area.bottom ( ) ) );
 
 	if ( file.loaded ( ) ) {
@@ -1106,9 +1136,67 @@ void ui::app::frame ( double seconds ) {
 	end_input ( );
 	gpu->next_frame ( );
 	gpu->prepare ( width, height );
+	render_scene ( );
 	gpu->draw ( canvas, gpu->chrome, nullptr, true, ink ( tone::BASE ) );
 
 	if ( pending > 0 )
 		pending--;
+
+}
+
+void ui::app::render_scene ( ) {
+
+	if ( !scene_wanted || !assets_has_model )
+		return;
+
+	if ( assets_model_uploaded != assets_model_revision ) {
+
+		base::list < float > packed;
+
+		packed.reserve ( static_cast < size_t > ( assets_model.vertices.count ( ) ) * 8 );
+
+		for ( const assets::model_vertex& vertex : assets_model.vertices ) {
+
+			for ( int32_t i = 0; i < 3; i++ )
+				packed.push ( vertex.position [ i ] );
+
+			for ( int32_t i = 0; i < 3; i++ )
+				packed.push ( vertex.normal [ i ] );
+
+			packed.push ( vertex.uv [ 0 ] );
+			packed.push ( vertex.uv [ 1 ] );
+
+		}
+
+		gpu->scene_mesh ( packed.data ( ), assets_model.vertices.count ( ), assets_model.indices.data ( ), assets_model.indices.count ( ) );
+		assets_model_uploaded = assets_model_revision;
+
+	}
+
+	if ( assets_skin_uploaded != assets_skin_revision ) {
+
+		int32_t format = 0;
+
+		if ( assets_skin_info.format == assets::vtex_bc7 )
+			format = 7;
+		else if ( assets_skin_info.format == assets::vtex_dxt1 )
+			format = 1;
+		else if ( assets_skin_info.format == assets::vtex_dxt5 )
+			format = 3;
+		else if ( assets_skin_info.format == assets::vtex_rgba8888 )
+			format = 8;
+		else if ( assets_skin_info.format == assets::vtex_bgra8888 )
+			format = 9;
+
+		if ( format && !assets_skin_pixels.empty ( ) )
+			gpu->scene_texture ( assets_skin_pixels.data ( ), assets_skin_info.width, assets_skin_info.height, format );
+		else
+			gpu->scene_forget_texture ( );
+
+		assets_skin_uploaded = assets_skin_revision;
+
+	}
+
+	gpu->scene_render ( scene_matrix, scene_light, scene_eye, scene_width, scene_height, ink ( tone::SUNKEN ) );
 
 }

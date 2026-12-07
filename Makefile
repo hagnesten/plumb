@@ -46,6 +46,10 @@ SOURCES = \
 	src/assets/writers/writers.cpp \
 	src/assets/decode/decode.cpp \
 	src/assets/source2/source2.cpp \
+	src/assets/kv3/kv3.cpp \
+	src/assets/meshopt/meshopt.cpp \
+	src/assets/vmdl/vmdl.cpp \
+	src/base/zstd/zstd.cpp \
 	src/assets/unity/unity.cpp \
 	src/assets/iostore/iostore.cpp \
 	src/assets/pak/pak.cpp \
@@ -772,6 +776,8 @@ SOURCES = \
 	src/ui/tools/protocol/actions/actions.cpp \
 	src/ui/tools/decrypt/actions/actions.cpp \
 	src/ui/tools/assets/actions/actions.cpp \
+	src/ui/tools/assets/model/model.cpp \
+	src/render/camera/camera.cpp \
 	src/ui/listing/arm64/arm64.cpp \
 	src/ui/listing/listing/listing.cpp \
 	src/ui/listing/machine/machine.cpp \

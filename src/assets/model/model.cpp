@@ -169,7 +169,74 @@ bool assets::extract_asset ( const asset_archive& archive, int32_t index, base::
 
 }
 
-void assets::sort_entries ( const asset_archive& archive, base::list < int32_t >& order ) {
+int32_t assets::compare_segment ( const wchar_t* a, int32_t a_length, const wchar_t* b, int32_t b_length ) {
+
+	int32_t shared = a_length < b_length ? a_length : b_length;
+
+	for ( int32_t i = 0; i < shared; i++ ) {
+
+		wchar_t x = base::fold_case ( a [ i ] );
+		wchar_t y = base::fold_case ( b [ i ] );
+
+		if ( x != y )
+			return x < y ? -1 : 1;
+
+	}
+
+	return a_length == b_length ? 0 : ( a_length < b_length ? -1 : 1 );
+
+}
+
+int32_t assets::compare_entries ( const asset_entry& a, const asset_entry& b, const sort_options& options ) {
+
+	const wchar_t* left = a.path.get ( );
+	const wchar_t* right = b.path.get ( );
+	int32_t flip = options.descending ? -1 : 1;
+
+	while ( true ) {
+
+		const wchar_t* left_end = left;
+		const wchar_t* right_end = right;
+
+		while ( *left_end && *left_end != L'/' )
+			left_end++;
+
+		while ( *right_end && *right_end != L'/' )
+			right_end++;
+
+		bool left_folder = *left_end == L'/';
+		bool right_folder = *right_end == L'/';
+		int32_t names = compare_segment ( left, static_cast < int32_t > ( left_end - left ), right, static_cast < int32_t > ( right_end - right ) );
+
+		if ( left_folder && right_folder && !names ) {
+
+			left = left_end + 1;
+			right = right_end + 1;
+
+			continue;
+
+		}
+
+		if ( options.folders_first && left_folder != right_folder )
+			return ( left_folder ? -1 : 1 ) * flip;
+
+		if ( left_folder || right_folder || options.key == sort_key::NAME )
+			return names ? names * ( options.key == sort_key::NAME ? flip : 1 ) : ( left_folder == right_folder ? 0 : ( left_folder ? -1 : 1 ) );
+
+		int32_t keyed = 0;
+
+		if ( options.key == sort_key::TYPE )
+			keyed = static_cast < int32_t > ( a.kind ) == static_cast < int32_t > ( b.kind ) ? 0 : ( static_cast < int32_t > ( a.kind ) < static_cast < int32_t > ( b.kind ) ? -1 : 1 );
+		else
+			keyed = a.size == b.size ? 0 : ( a.size < b.size ? -1 : 1 );
+
+		return keyed ? keyed * flip : names;
+
+	}
+
+}
+
+void assets::sort_entries ( const asset_archive& archive, const sort_options& options, base::list < int32_t >& order ) {
 
 	int32_t count = archive.entries.count ( );
 	base::list < int32_t > scratch;
@@ -195,7 +262,7 @@ void assets::sort_entries ( const asset_archive& archive, base::list < int32_t >
 
 			while ( a < middle && b < right ) {
 
-				bool take_left = base::compare_folded ( archive.entries [ static_cast < size_t > ( order [ static_cast < size_t > ( a ) ] ) ].path.get ( ), archive.entries [ static_cast < size_t > ( order [ static_cast < size_t > ( b ) ] ) ].path.get ( ) ) <= 0;
+				bool take_left = compare_entries ( archive.entries [ static_cast < size_t > ( order [ static_cast < size_t > ( a ) ] ) ], archive.entries [ static_cast < size_t > ( order [ static_cast < size_t > ( b ) ] ) ], options ) <= 0;
 
 				scratch [ static_cast < size_t > ( at++ ) ] = take_left ? order [ static_cast < size_t > ( a++ ) ] : order [ static_cast < size_t > ( b++ ) ];
 

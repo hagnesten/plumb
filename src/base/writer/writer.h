@@ -26,6 +26,8 @@ namespace base {
 
 		writer& grouped ( uint64_t value );
 
+		writer& bytes ( uint64_t value );
+
 		writer& fixed ( double value, int32_t decimals );
 
 		writer& signed_fixed ( double value, int32_t decimals );

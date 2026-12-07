@@ -118,7 +118,9 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Wire: capture, decode, compare and resend network packets", L"Ctrl+0" },
 	{ L"Tap: see which instructions read and write an address", L"Ctrl+Alt+T" },
 	{ L"What writes this address", L"W" },
-	{ L"Run script file without the JIT", L"Alt+Shift+F7" }
+	{ L"Run script file without the JIT", L"Alt+Shift+F7" },
+	{ L"VPK Browser: browse game archives, models and textures", L"Ctrl+Alt+V" },
+	{ L"Open VPK or game archive\x2026", L"" }
 };
 
 const wchar_t* ui::command_label ( command action ) {
@@ -166,6 +168,8 @@ bool ui::app::enabled ( command action ) const {
 		case command::SETTINGS:
 		case command::COLORS:
 		case command::NAME_VIRTUALS:
+		case command::VIEW_ASSETS:
+		case command::OPEN_ARCHIVE:
 			return true;
 
 		case command::BACK:
@@ -634,6 +638,15 @@ void ui::app::run ( command action ) {
 
 		case command::TAP_ADDRESS:
 			tap_from_cursor ( );
+			break;
+
+		case command::VIEW_ASSETS:
+			show_assets ( );
+			break;
+
+		case command::OPEN_ARCHIVE:
+			show_assets ( );
+			pending_request = request::OPEN_ARCHIVE;
 			break;
 
 		case command::VIEW_DIFF:

@@ -939,8 +939,14 @@
     <ClCompile Include="src\assets\tests\tests.cpp" />
     <ClCompile Include="src\ui\views\assets\assets.cpp" />
     <ClCompile Include="src\ui\tools\assets\actions\actions.cpp" />
+    <ClCompile Include="src\ui\tools\assets\model\model.cpp" />
+    <ClCompile Include="src\render\camera\camera.cpp" />
     <ClCompile Include="src\host\assets_test\assets_test.cpp" />
     <ClCompile Include="src\assets\source2\source2.cpp" />
+    <ClCompile Include="src\base\zstd\zstd.cpp" />
+    <ClCompile Include="src\assets\kv3\kv3.cpp" />
+    <ClCompile Include="src\assets\meshopt\meshopt.cpp" />
+    <ClCompile Include="src\assets\vmdl\vmdl.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\ui\views\tabs\tabs.h" />
@@ -1851,8 +1857,14 @@
     <ClInclude Include="src\assets\tests\tests.h" />
     <ClInclude Include="src\ui\views\assets\assets.h" />
     <ClInclude Include="src\ui\tools\assets\actions\actions.h" />
+    <ClInclude Include="src\ui\tools\assets\model\model.h" />
+    <ClInclude Include="src\render\camera\camera.h" />
     <ClInclude Include="src\host\assets_test\assets_test.h" />
     <ClInclude Include="src\assets\source2\source2.h" />
+    <ClInclude Include="src\base\zstd\zstd.h" />
+    <ClInclude Include="src\assets\kv3\kv3.h" />
+    <ClInclude Include="src\assets\meshopt\meshopt.h" />
+    <ClInclude Include="src\assets\vmdl\vmdl.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\plumb.manifest" />
@@ -1860,6 +1872,7 @@
   <ItemGroup>
     <None Include="src\render\shaders\post.hlsli" />
     <None Include="src\render\shaders\ui.hlsli" />
+    <None Include="src\render\shaders\scene.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="src\render\shaders\ui_vs.hlsl">
@@ -1897,6 +1910,18 @@
       <ShaderModel>5.0</ShaderModel>
       <EntryPointName>ps_cover</EntryPointName>
       <ObjectFileOutput>$(IntDir)shaders\cover_ps.cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="src\render\shaders\scene_vs.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+      <EntryPointName>vs_scene</EntryPointName>
+      <ObjectFileOutput>$(IntDir)shaders\scene_vs.cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="src\render\shaders\scene_ps.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+      <EntryPointName>ps_scene</EntryPointName>
+      <ObjectFileOutput>$(IntDir)shaders\scene_ps.cso</ObjectFileOutput>
     </FxCompile>
   </ItemGroup>
   <ItemGroup>

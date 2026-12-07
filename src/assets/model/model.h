@@ -74,6 +74,22 @@ namespace assets {
 
 	};
 
+	enum class sort_key : int32_t {
+
+		NAME,
+		TYPE,
+		SIZE,
+
+	};
+
+	struct sort_options {
+
+		sort_key key = sort_key::NAME;
+		bool descending = false;
+		bool folders_first = true;
+
+	};
+
 	const wchar_t* format_name ( archive_format format );
 
 	const wchar_t* kind_name ( asset_kind kind );
@@ -94,7 +110,11 @@ namespace assets {
 
 	bool extract_asset ( const asset_archive& archive, int32_t index, base::list < uint8_t >& out );
 
-	void sort_entries ( const asset_archive& archive, base::list < int32_t >& order );
+	int32_t compare_segment ( const wchar_t* a, int32_t a_length, const wchar_t* b, int32_t b_length );
+
+	int32_t compare_entries ( const asset_entry& a, const asset_entry& b, const sort_options& options );
+
+	void sort_entries ( const asset_archive& archive, const sort_options& options, base::list < int32_t >& order );
 
 	void classify_entries ( asset_archive& archive );
 

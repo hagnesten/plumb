@@ -19,6 +19,13 @@ void ui::app::draw_welcome ( math::rect area ) {
 	if ( button ( make_id ( "welcome_open" ), math::rect ( x + column - 132.0f, top + 4.0f, 132.0f, 30.0f ), L"Open file", icons::FOLDER_OPEN, true ) )
 		run ( command::OPEN );
 
+	math::rect vpk_slot ( x + column - 132.0f - 8.0f - 30.0f, top + 4.0f, 30.0f, 30.0f );
+
+	c.outline ( vpk_slot, metric::radius, ink ( tone::RAISED ), 1.0f, ink ( tone::LINE ) );
+
+	if ( icon_button ( make_id ( "welcome_vpk" ), vpk_slot.center ( ), 30.0f, icons::PACKAGE, 13.0f, L"VPK Browser (Ctrl+Alt+V)" ) )
+		run ( command::VIEW_ASSETS );
+
 	float y = top + 64.0f;
 
 	if ( !load_problem.empty ( ) ) {

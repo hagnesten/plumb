@@ -3175,11 +3175,29 @@
     <Filter Include="src\ui\tools\assets\actions">
       <UniqueIdentifier>{7D64B1CF-01D9-4052-8ABF-8704EB695818}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\tools\assets\model">
+      <UniqueIdentifier>{3E9A1C52-7B04-4D61-9F2E-61B0C8D4A715}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\camera">
+      <UniqueIdentifier>{C4F27D19-58A3-4E0B-A6D2-0F93B7E18C26}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\assets_test">
       <UniqueIdentifier>{48C38530-B067-4687-9735-81AD0864CC07}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\assets\source2">
       <UniqueIdentifier>{BC4C795A-54B8-40CA-A2FB-DE6757FD3DA2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\zstd">
+      <UniqueIdentifier>{74F11AAD-CD9C-462C-9D7E-25BE286DC31E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\kv3">
+      <UniqueIdentifier>{9840CAE6-2D5D-4D72-AC50-DB0332729AB4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\meshopt">
+      <UniqueIdentifier>{81C4F461-1D88-465B-A9EA-2B073D53CF1E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\vmdl">
+      <UniqueIdentifier>{CEE81BEA-94C0-4EB7-A692-0B132361D442}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -5814,11 +5832,29 @@
     <ClCompile Include="src\ui\tools\assets\actions\actions.cpp">
       <Filter>src\ui\tools\assets\actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\tools\assets\model\model.cpp">
+      <Filter>src\ui\tools\assets\model</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\camera\camera.cpp">
+      <Filter>src\render\camera</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\assets_test\assets_test.cpp">
       <Filter>src\host\assets_test</Filter>
     </ClCompile>
     <ClCompile Include="src\assets\source2\source2.cpp">
       <Filter>src\assets\source2</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\zstd\zstd.cpp">
+      <Filter>src\base\zstd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\kv3\kv3.cpp">
+      <Filter>src\assets\kv3</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\meshopt\meshopt.cpp">
+      <Filter>src\assets\meshopt</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\vmdl\vmdl.cpp">
+      <Filter>src\assets\vmdl</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8546,15 +8582,39 @@
     <ClInclude Include="src\ui\tools\assets\actions\actions.h">
       <Filter>src\ui\tools\assets\actions</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\tools\assets\model\model.h">
+      <Filter>src\ui\tools\assets\model</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\camera\camera.h">
+      <Filter>src\render\camera</Filter>
+    </ClInclude>
     <ClInclude Include="src\host\assets_test\assets_test.h">
       <Filter>src\host\assets_test</Filter>
     </ClInclude>
     <ClInclude Include="src\assets\source2\source2.h">
       <Filter>src\assets\source2</Filter>
     </ClInclude>
+    <ClInclude Include="src\base\zstd\zstd.h">
+      <Filter>src\base\zstd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\kv3\kv3.h">
+      <Filter>src\assets\kv3</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\meshopt\meshopt.h">
+      <Filter>src\assets\meshopt</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\vmdl\vmdl.h">
+      <Filter>src\assets\vmdl</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="src\render\shaders\cover_ps.hlsl">
+      <Filter>src\render\shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="src\render\shaders\scene_vs.hlsl">
+      <Filter>src\render\shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="src\render\shaders\scene_ps.hlsl">
       <Filter>src\render\shaders</Filter>
     </FxCompile>
     <FxCompile Include="src\render\shaders\down_ps.hlsl">
@@ -8586,6 +8646,9 @@
       <Filter>src\render\shaders</Filter>
     </None>
     <None Include="src\render\shaders\ui.hlsli">
+      <Filter>src\render\shaders</Filter>
+    </None>
+    <None Include="src\render\shaders\scene.hlsli">
       <Filter>src\render\shaders</Filter>
     </None>
   </ItemGroup>

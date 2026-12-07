@@ -848,6 +848,8 @@ bool ui::app::script_control ( script_context& call ) {
 			action = command::VIEW_WIRE;
 		else if ( kind == view::TAP )
 			action = command::VIEW_TAP;
+		else if ( kind == view::ASSETS )
+			action = command::VIEW_ASSETS;
 
 		if ( !enabled ( action ) ) {
 
