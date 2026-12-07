@@ -430,7 +430,7 @@ void particles::editor::editor_preview_controls ( ) {
 		const assets::particle_system& root = editor_scene.entries [ 0 ].system;
 
 		for ( int32_t cp = 0; cp < assets::particle_control_limit; cp++ )
-			if ( root.preview_mask & ( 1 << cp ) )
+			if ( root.preview_mask & ( 1ull << cp ) )
 				for ( int32_t i = 0; i < 3; i++ )
 					editor_control_base [ cp ] [ i ] = root.preview [ cp ] [ i ];
 

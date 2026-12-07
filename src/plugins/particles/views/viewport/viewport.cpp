@@ -121,9 +121,9 @@ void particles::editor::editor_heaviest ( base::writer& out ) const {
 
 }
 
-int32_t particles::editor::editor_controls_used ( ) const {
+uint64_t particles::editor::editor_controls_used ( ) const {
 
-	int32_t mask = 1;
+	uint64_t mask = 1;
 
 	for ( const assets::particle_entry& entry : editor_scene.entries ) {
 
@@ -131,7 +131,7 @@ int32_t particles::editor::editor_controls_used ( ) const {
 
 		for ( const base::list < assets::particle_op >* list : lists )
 			for ( const assets::particle_op& op : *list )
-				mask |= 1 << op.control;
+				mask |= 1ull << op.control;
 
 	}
 
@@ -151,6 +151,10 @@ void particles::editor::editor_control_tick ( ) {
 	}
 
 	editor_scene.stop_time = editor_stop_time;
+
+	if ( preview_frame.eye [ 0 ] != 0.0f || preview_frame.eye [ 1 ] != 0.0f || preview_frame.eye [ 2 ] != 0.0f )
+		render_to_source ( preview_frame.eye, editor_scene.viewer );
+
 	assets::move_controls ( editor_scene );
 
 }
@@ -327,12 +331,12 @@ void particles::editor::editor_build_overlay ( ) {
 
 	}
 
-	int32_t used = editor_controls_used ( );
+	uint64_t used = editor_controls_used ( );
 	float arm = editor_camera.distance * 0.04f;
 
 	for ( int32_t cp = 0; cp < assets::particle_control_limit; cp++ ) {
 
-		if ( !( used & ( 1 << cp ) ) )
+		if ( !( used & ( 1ull << cp ) ) )
 			continue;
 
 		float center [ 3 ] = { };
@@ -466,11 +470,11 @@ void particles::editor::editor_pick_particle ( math::rect view, math::vec2 at, f
 void particles::editor::draw_editor_viewport ( math::rect view ) {
 
 	plugin::painter& c = paint ( );
-	int32_t used = editor_controls_used ( );
+	uint64_t used = editor_controls_used ( );
 
 	for ( int32_t cp = 0; cp < assets::particle_control_limit; cp++ ) {
 
-		if ( !( used & ( 1 << cp ) ) )
+		if ( !( used & ( 1ull << cp ) ) )
 			continue;
 
 		float point [ 3 ] = { };

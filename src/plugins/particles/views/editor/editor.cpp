@@ -423,7 +423,7 @@ void particles::editor::draw_editor_preview ( math::rect view ) {
 			editor_view_press = mouse;
 			editor_control_drag = -1;
 
-			int32_t used = editor_controls_used ( );
+			uint64_t used = editor_controls_used ( );
 
 			for ( int32_t cp = 0; cp < assets::particle_control_limit; cp++ ) {
 
@@ -432,7 +432,7 @@ void particles::editor::draw_editor_preview ( math::rect view ) {
 
 				source_to_render ( editor_scene.control [ cp ], point );
 
-				if ( ( used & ( 1 << cp ) ) && editor_project ( point, view, screen ) && math::abs ( screen.x - mouse.x ) < editor_control_hit && math::abs ( screen.y - mouse.y ) < editor_control_hit ) {
+				if ( ( used & ( 1ull << cp ) ) && editor_project ( point, view, screen ) && math::abs ( screen.x - mouse.x ) < editor_control_hit && math::abs ( screen.y - mouse.y ) < editor_control_hit ) {
 
 					editor_control_drag = cp;
 					editor_control_pick = cp;

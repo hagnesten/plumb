@@ -310,7 +310,7 @@ namespace particles {
 
 		void editor_heaviest ( base::writer& out ) const;
 
-		int32_t editor_controls_used ( ) const;
+		uint64_t editor_controls_used ( ) const;
 
 		void editor_control_tick ( );
 
