@@ -64,6 +64,40 @@ namespace assets {
 
 	};
 
+	enum class vector_source : int32_t {
+
+		LITERAL,
+		CONTROL_POINT,
+		ATTRIBUTE,
+		CONTROL_DELTA,
+		VELOCITY,
+
+	};
+
+	struct particle_vector {
+
+		vector_source source = vector_source::LITERAL;
+		float value [ 3 ] = { };
+		float scale [ 3 ] = { 1.0f, 1.0f, 1.0f };
+		int32_t control = 0;
+		int32_t other = 0;
+		int32_t attribute = 0;
+
+	};
+
+	enum class vector_expression : int32_t {
+
+		ADD,
+		SUBTRACT,
+		MULTIPLY,
+		DIVIDE,
+		INPUT_1,
+		MIN,
+		MAX,
+		CROSS,
+
+	};
+
 	enum class particle_kind : int32_t {
 
 		UNKNOWN,
@@ -162,6 +196,17 @@ namespace assets {
 		PRE_CHOOSE_CHILDREN,
 		OP_CHILD_CP,
 		OP_CHILD_CPS,
+		PRE_CP_ORIENT,
+		PRE_CP_POINT_AT,
+		INIT_ORIENT_ROTATIONS,
+		OP_ORIENT_ROTATIONS,
+		OP_CP_ROTATION,
+		OP_CP_YAW,
+		INIT_NORMAL_ALIGN,
+		INIT_DIRECTION_VECTOR,
+		INIT_VECTOR_EXPRESSION,
+		OP_VECTOR_EXPRESSION,
+		INIT_VELOCITY_CP,
 		NOTHING,
 
 	};
@@ -194,6 +239,7 @@ namespace assets {
 		bool scale_initial = false;
 		float start = 0.0f;
 		particle_float inputs [ 3 ];
+		particle_vector vector_inputs [ 2 ];
 		float scalars [ 8 ] = { };
 		float vectors [ 4 ] [ 3 ] = { };
 		float colors [ 2 ] [ 4 ] = { };
@@ -279,6 +325,8 @@ namespace assets {
 	void kv3_color ( const kv3_document& document, int32_t node, const wchar_t* key, float* out );
 
 	particle_float read_particle_float ( const kv3_document& document, int32_t node, const wchar_t* key, float fallback );
+
+	particle_vector read_particle_vector ( const kv3_document& document, int32_t node, const wchar_t* key );
 
 	float particle_curve ( const float ( *keys ) [ 4 ], int32_t count, float x );
 

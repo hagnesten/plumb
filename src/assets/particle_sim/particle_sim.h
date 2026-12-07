@@ -20,6 +20,9 @@ namespace assets {
 		float base_alpha = 1.0f;
 		float roll = 0.0f;
 		float roll_speed = 0.0f;
+		float yaw = 0.0f;
+		float pitch = 0.0f;
+		float normal [ 3 ] = { 0.0f, 0.0f, 1.0f };
 		float color [ 3 ] = { 1.0f, 1.0f, 1.0f };
 		float base_color [ 3 ] = { 1.0f, 1.0f, 1.0f };
 		float sequence = 0.0f;
@@ -59,6 +62,7 @@ namespace assets {
 		const base::list < texture_sheet >* sheets = nullptr;
 		float restart = 0.0f;
 		float local [ particle_control_limit ] [ 3 ] = { };
+		float local_angles [ particle_control_limit ] [ 3 ] = { };
 		float forced [ particle_control_limit ] [ 3 ] = { };
 		uint64_t forced_mask = 0;
 		bool end_cap = false;
@@ -77,6 +81,7 @@ namespace assets {
 		float time = 0.0f;
 		float control [ particle_control_limit ] [ 3 ] = { };
 		float control_base [ particle_control_limit ] [ 3 ] = { };
+		float control_angles [ particle_control_limit ] [ 3 ] = { };
 		int32_t control_motion [ particle_control_limit ] = { };
 		float control_radius = 40.0f;
 		float viewer [ 3 ] = { -200.0f, 0.0f, 64.0f };
@@ -121,6 +126,12 @@ namespace assets {
 	void particle_field_write ( particle& item, int32_t field, const float* value, int32_t count, bool scale );
 
 	float particle_remap ( float value, const float* scalars );
+
+	void particle_angle_matrix ( const float* degrees, float* out );
+
+	void evaluate_particle_vector ( const particle_vector& input, const particle& item, const float* control, float* out );
+
+	void apply_vector_expression ( vector_expression expression, const float* a, const float* b, bool normalize, float* out );
 
 	float particle_noise ( const float* position, float time, float scale, uint32_t seed );
 

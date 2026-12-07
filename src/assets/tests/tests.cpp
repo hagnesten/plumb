@@ -696,6 +696,28 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( handed, L"per-child control points carry parent particle positions into each child system" );
 
+		particle_scene turned;
+		particle_entry& turned_entry = turned.entries.emplace ( );
+		particle_op& orient = turned_entry.system.pre_emission.emplace ( );
+		particle_op& aim = turned_entry.system.pre_emission.emplace ( );
+		particle_op& turned_emit = turned_entry.system.emitters.emplace ( );
+		particle_op& rotations = turned_entry.system.initializers.emplace ( );
+
+		orient.kind = particle_kind::PRE_CP_ORIENT;
+		orient.second = 1;
+		orient.vectors [ 0 ] [ 1 ] = orient.vectors [ 1 ] [ 1 ] = 90.0f;
+		aim.kind = particle_kind::PRE_CP_POINT_AT;
+		aim.control = 0;
+		aim.second = 2;
+		turned.control_base [ 2 ] [ 1 ] = -50.0f;
+		turned_emit.kind = particle_kind::EMIT_INSTANT;
+		turned_emit.inputs [ 0 ].value = 1.0f;
+		rotations.kind = particle_kind::INIT_ORIENT_ROTATIONS;
+		rotations.control = 1;
+		reset_particle_scene ( turned );
+		step_particle_scene ( turned, particle_step );
+		verify ( live_particles ( turned ) == 1 && math::abs ( turned.instances [ 0 ].particles [ 0 ].yaw - 90.0f * particle_degrees ) < 1e-4f && math::abs ( turned.instances [ 0 ].local_angles [ 2 ] [ 1 ] - 90.0f ) < 1e-3f, L"control point orientations are set, aimed at other control points and read into particle rotations" );
+
 		particle_float remap;
 		particle item;
 		uint32_t random = 7;

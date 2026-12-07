@@ -116,6 +116,8 @@ float* assets::particle_scalar ( particle& item, int32_t field ) {
 		case 7: return &item.alpha;
 		case 9: return &item.sequence;
 		case 10: return &item.trail;
+		case 12: return &item.yaw;
+		case 20: return &item.pitch;
 		case 18: return &item.scratch;
 		default: return nullptr;
 
@@ -145,6 +147,11 @@ int32_t assets::particle_field_read ( const particle& item, int32_t field, float
 		case 17:
 			for ( int32_t i = 0; i < 3; i++ )
 				out [ i ] = item.scratch_vector [ i ];
+			return 3;
+
+		case 21:
+			for ( int32_t i = 0; i < 3; i++ )
+				out [ i ] = item.normal [ i ];
 			return 3;
 
 		case 8:
@@ -184,6 +191,10 @@ void assets::particle_field_write ( particle& item, int32_t field, const float* 
 			target = item.scratch_vector;
 			break;
 
+		case 21:
+			target = item.normal;
+			break;
+
 		case 2: {
 
 			for ( int32_t i = 0; i < 3; i++ )
@@ -216,6 +227,94 @@ void assets::particle_field_write ( particle& item, int32_t field, const float* 
 
 	for ( int32_t i = 0; i < 3; i++ )
 		target [ i ] = scale ? target [ i ] * value [ count >= 3 ? i : 0 ] : value [ count >= 3 ? i : 0 ];
+
+}
+
+void assets::particle_angle_matrix ( const float* degrees, float* out ) {
+
+	float sp = math::sin ( degrees [ 0 ] * particle_degrees );
+	float cp = math::cos ( degrees [ 0 ] * particle_degrees );
+	float sy = math::sin ( degrees [ 1 ] * particle_degrees );
+	float cy = math::cos ( degrees [ 1 ] * particle_degrees );
+	float sr = math::sin ( degrees [ 2 ] * particle_degrees );
+	float cr = math::cos ( degrees [ 2 ] * particle_degrees );
+
+	out [ 0 ] = cp * cy;
+	out [ 3 ] = cp * sy;
+	out [ 6 ] = -sp;
+	out [ 1 ] = sr * sp * cy - cr * sy;
+	out [ 4 ] = sr * sp * sy + cr * cy;
+	out [ 7 ] = sr * cp;
+	out [ 2 ] = cr * sp * cy + sr * sy;
+	out [ 5 ] = cr * sp * sy - sr * cy;
+	out [ 8 ] = cr * cp;
+
+}
+
+void assets::evaluate_particle_vector ( const particle_vector& input, const particle& item, const float* control, float* out ) {
+
+	switch ( input.source ) {
+
+		case vector_source::CONTROL_POINT:
+			for ( int32_t i = 0; i < 3; i++ )
+				out [ i ] = control ? control [ input.control * 3 + i ] * input.scale [ i ] : 0.0f;
+			break;
+
+		case vector_source::ATTRIBUTE: {
+
+			float value [ 3 ] = { };
+			int32_t got = particle_field_read ( item, input.attribute, value );
+
+			for ( int32_t i = 0; i < 3; i++ )
+				out [ i ] = ( got == 3 ? value [ i ] : value [ 0 ] ) * input.scale [ i ];
+
+			break;
+
+		}
+
+		case vector_source::CONTROL_DELTA:
+			for ( int32_t i = 0; i < 3; i++ )
+				out [ i ] = control ? control [ input.control * 3 + i ] - control [ input.other * 3 + i ] : 0.0f;
+			break;
+
+		case vector_source::VELOCITY:
+			for ( int32_t i = 0; i < 3; i++ )
+				out [ i ] = item.velocity [ i ];
+			break;
+
+		default:
+			for ( int32_t i = 0; i < 3; i++ )
+				out [ i ] = input.value [ i ];
+			break;
+
+	}
+
+}
+
+void assets::apply_vector_expression ( vector_expression expression, const float* a, const float* b, bool normalize, float* out ) {
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		switch ( expression ) {
+
+			case vector_expression::SUBTRACT: out [ i ] = a [ i ] - b [ i ]; break;
+			case vector_expression::MULTIPLY: out [ i ] = a [ i ] * b [ i ]; break;
+			case vector_expression::DIVIDE: out [ i ] = math::abs ( b [ i ] ) > 1e-6f ? a [ i ] / b [ i ] : 0.0f; break;
+			case vector_expression::INPUT_1: out [ i ] = a [ i ]; break;
+			case vector_expression::MIN: out [ i ] = base::min ( a [ i ], b [ i ] ); break;
+			case vector_expression::MAX: out [ i ] = base::max ( a [ i ], b [ i ] ); break;
+			case vector_expression::CROSS: out [ i ] = a [ ( i + 1 ) % 3 ] * b [ ( i + 2 ) % 3 ] - a [ ( i + 2 ) % 3 ] * b [ ( i + 1 ) % 3 ]; break;
+			default: out [ i ] = a [ i ] + b [ i ]; break;
+
+		}
+
+	}
+
+	float length = math::sqrt ( out [ 0 ] * out [ 0 ] + out [ 1 ] * out [ 1 ] + out [ 2 ] * out [ 2 ] );
+
+	if ( normalize && length > 1e-6f )
+		for ( int32_t i = 0; i < 3; i++ )
+			out [ i ] /= length;
 
 }
 
@@ -376,7 +475,7 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 				float value = evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, random, system.max_particles, instance.control );
 				float* field = particle_scalar ( item, op.field );
 
-				if ( op.field == 4 || op.field == 5 )
+				if ( op.field == 4 || op.field == 5 || op.field == 12 || op.field == 20 )
 					value *= particle_degrees;
 
 				if ( field )
@@ -680,6 +779,86 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 			case particle_kind::INIT_NORMAL_VELOCITY:
 				item.velocity [ 2 ] += pick ( op.scalars [ 0 ], op.scalars [ 1 ] );
 				break;
+
+			case particle_kind::INIT_VECTOR_EXPRESSION: {
+
+				float a [ 3 ] = { };
+				float b [ 3 ] = { };
+				float value [ 3 ] = { };
+
+				evaluate_particle_vector ( op.vector_inputs [ 0 ], item, instance.control, a );
+				evaluate_particle_vector ( op.vector_inputs [ 1 ], item, instance.control, b );
+				apply_vector_expression ( static_cast < vector_expression > ( op.second ), a, b, op.scalars [ 0 ] > 0.5f, value );
+				particle_field_write ( item, op.field, value, 3, false );
+
+				break;
+
+			}
+
+			case particle_kind::INIT_VELOCITY_CP: {
+
+				float value [ 3 ] = { };
+
+				if ( op.scalars [ 2 ] > 0.5f )
+					evaluate_particle_vector ( op.vector_inputs [ 0 ], item, instance.control, value );
+
+				float length = math::sqrt ( value [ 0 ] * value [ 0 ] + value [ 1 ] * value [ 1 ] + value [ 2 ] * value [ 2 ] );
+				float factor = op.scalars [ 0 ] * ( op.scalars [ 1 ] > 0.5f && length > 1e-6f ? 1.0f / length : 1.0f );
+
+				for ( int32_t i = 0; i < 3; i++ )
+					item.velocity [ i ] += value [ i ] * factor;
+
+				break;
+
+			}
+
+			case particle_kind::INIT_ORIENT_ROTATIONS:
+			case particle_kind::INIT_NORMAL_ALIGN:
+			case particle_kind::INIT_DIRECTION_VECTOR: {
+
+				const float* angles = instance.local_angles [ op.control ];
+				float matrix [ 9 ] = { };
+
+				particle_angle_matrix ( angles, matrix );
+
+				if ( op.kind == particle_kind::INIT_ORIENT_ROTATIONS ) {
+
+					item.pitch = ( angles [ 0 ] + op.vectors [ 0 ] [ 0 ] ) * particle_degrees;
+					item.yaw = ( angles [ 1 ] + op.vectors [ 0 ] [ 1 ] ) * particle_degrees;
+					item.roll = ( angles [ 2 ] + op.vectors [ 0 ] [ 2 ] ) * particle_degrees;
+
+					if ( op.scalars [ 0 ] > 0.5f )
+						for ( int32_t i = 0; i < 3; i++ )
+							item.normal [ i ] = matrix [ i * 3 ];
+
+				} else if ( op.kind == particle_kind::INIT_NORMAL_ALIGN ) {
+
+					int32_t axis = static_cast < int32_t > ( op.scalars [ 0 ] );
+
+					for ( int32_t i = 0; i < 3; i++ )
+						item.normal [ i ] = matrix [ i * 3 + axis ] * op.scalars [ 1 ];
+
+				} else {
+
+					float length = math::sqrt ( item.velocity [ 0 ] * item.velocity [ 0 ] + item.velocity [ 1 ] * item.velocity [ 1 ] + item.velocity [ 2 ] * item.velocity [ 2 ] );
+					float value [ 3 ] = { };
+
+					for ( int32_t c = 0; c < 3; c++ ) {
+
+						for ( int32_t r = 0; r < 3; r++ )
+							value [ c ] += matrix [ r * 3 + c ] * item.velocity [ r ];
+
+						value [ c ] *= ( op.scalars [ 1 ] > 0.5f && length > 1e-5f ? 1.0f / length : 1.0f ) * op.scalars [ 0 ];
+
+					}
+
+					particle_field_write ( item, op.field, value, 3, false );
+
+				}
+
+				break;
+
+			}
 
 			case particle_kind::INIT_SEQUENCE_LIFE: {
 
@@ -1040,7 +1219,7 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 					float value = evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, instance.random, system.max_particles, instance.control );
 					float* field = particle_scalar ( item, op.field );
 
-					if ( op.field == 4 || op.field == 5 )
+					if ( op.field == 4 || op.field == 5 || op.field == 12 || op.field == 20 )
 						value *= particle_degrees;
 
 					if ( field )
@@ -1414,6 +1593,47 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 				}
 
+				case particle_kind::OP_VECTOR_EXPRESSION: {
+
+					float a [ 3 ] = { };
+					float b [ 3 ] = { };
+					float value [ 3 ] = { };
+
+					evaluate_particle_vector ( op.vector_inputs [ 0 ], item, instance.control, a );
+					evaluate_particle_vector ( op.vector_inputs [ 1 ], item, instance.control, b );
+					apply_vector_expression ( static_cast < vector_expression > ( op.second ), a, b, op.scalars [ 0 ] > 0.5f, value );
+					particle_field_write ( item, op.field, value, 3, false );
+
+					break;
+
+				}
+
+				case particle_kind::OP_ORIENT_ROTATIONS: {
+
+					const float* angles = instance.local_angles [ op.control ];
+
+					item.pitch = ( angles [ 0 ] + op.vectors [ 0 ] [ 0 ] ) * particle_degrees;
+					item.yaw = ( angles [ 1 ] + op.vectors [ 0 ] [ 1 ] ) * particle_degrees;
+					item.roll = ( angles [ 2 ] + op.vectors [ 0 ] [ 2 ] ) * particle_degrees;
+
+					break;
+
+				}
+
+				case particle_kind::OP_CP_ROTATION:
+				case particle_kind::OP_CP_YAW: {
+
+					const float* angles = instance.local_angles [ op.control ];
+					float* field = particle_scalar ( item, op.field );
+					float target = ( ( op.kind == particle_kind::OP_CP_YAW ? angles [ 1 ] : angles [ static_cast < int32_t > ( op.scalars [ 1 ] ) ] ) + op.scalars [ 0 ] ) * particle_degrees;
+
+					if ( field )
+						*field += ( target - *field ) * ( op.kind == particle_kind::OP_CP_YAW ? base::clamp ( op.scalars [ 1 ], 0.0f, 1.0f ) : 1.0f );
+
+					break;
+
+				}
+
 				case particle_kind::OP_REMAP_CP_VECTOR:
 				case particle_kind::OP_REMAP_CP_SCALAR: {
 
@@ -1762,9 +1982,15 @@ void assets::step_particle_scene ( particle_scene& scene, float dt ) {
 		bool inherited = instance.parent >= 0 && instance.parent < at;
 		const float* from = inherited ? &scene.instances [ static_cast < size_t > ( instance.parent ) ].local [ 0 ] [ 0 ] : &scene.control [ 0 ] [ 0 ];
 
+		const float* from_angles = inherited ? &scene.instances [ static_cast < size_t > ( instance.parent ) ].local_angles [ 0 ] [ 0 ] : &scene.control_angles [ 0 ] [ 0 ];
+
 		for ( int32_t cp = 0; cp < particle_control_limit; cp++ )
-			for ( int32_t i = 0; i < 3; i++ )
+			for ( int32_t i = 0; i < 3; i++ ) {
+
 				instance.local [ cp ] [ i ] = instance.forced_mask & ( 1ull << cp ) ? instance.forced [ cp ] [ i ] : from [ cp * 3 + i ];
+				instance.local_angles [ cp ] [ i ] = from_angles [ cp * 3 + i ];
+
+			}
 
 		if ( instance.entry >= 0 && instance.entry < scene.entries.count ( ) )
 			instance.sheets = &scene.entries [ static_cast < size_t > ( instance.entry ) ].sheets;
@@ -1850,6 +2076,40 @@ void assets::run_pre_emission ( const particle_system& system, particle_instance
 		const float* base_point = instance.local [ op.control ];
 
 		switch ( op.kind ) {
+
+			case particle_kind::PRE_CP_ORIENT: {
+
+				if ( op.second < 0 )
+					break;
+
+				float t = particle_unit ( static_cast < uint32_t > ( op.second ) * 7919u + 17u, 11 );
+
+				for ( int32_t i = 0; i < 3; i++ )
+					instance.local_angles [ op.second ] [ i ] = op.vectors [ 0 ] [ i ] + ( op.vectors [ 1 ] [ i ] - op.vectors [ 0 ] [ i ] ) * t;
+
+				break;
+
+			}
+
+			case particle_kind::PRE_CP_POINT_AT: {
+
+				if ( op.second < 0 )
+					break;
+
+				const float* target = instance.local [ op.second ];
+				float d [ 3 ] = { base_point [ 0 ] - target [ 0 ], base_point [ 1 ] - target [ 1 ], base_point [ 2 ] - target [ 2 ] };
+				float flat = math::sqrt ( d [ 0 ] * d [ 0 ] + d [ 1 ] * d [ 1 ] );
+
+				if ( flat < 1e-5f && math::abs ( d [ 2 ] ) < 1e-5f )
+					break;
+
+				instance.local_angles [ op.second ] [ 0 ] = -math::atan2 ( d [ 2 ], flat ) / particle_degrees;
+				instance.local_angles [ op.second ] [ 1 ] = math::atan2 ( d [ 1 ], d [ 0 ] ) / particle_degrees;
+				instance.local_angles [ op.second ] [ 2 ] = 0.0f;
+
+				break;
+
+			}
 
 			case particle_kind::PRE_PLAYER:
 			case particle_kind::PRE_CENTER: {

@@ -191,18 +191,25 @@ int32_t stage::particle_stage::model_mesh ( const assets::particle_scene& scene,
 					break;
 
 				float scale = renderer.ignore_radius ? 1.0f : item.radius;
-				float c = math::cos ( item.roll );
-				float s = math::sin ( item.roll );
+				float degrees [ 3 ] = { item.pitch / assets::particle_degrees, item.yaw / assets::particle_degrees, item.roll / assets::particle_degrees };
+				float m [ 9 ] = { };
 				uint32_t base_vertex = static_cast < uint32_t > ( vertex_total );
+
+				assets::particle_angle_matrix ( degrees, m );
 
 				for ( const assets::model_vertex& vertex : mesh.vertices ) {
 
-					float x = vertex.position [ 0 ] * scale;
-					float y = -vertex.position [ 2 ] * scale;
-					float world [ 3 ] = { item.position [ 0 ] + x * c - y * s, item.position [ 1 ] + x * s + y * c, item.position [ 2 ] + vertex.position [ 1 ] * scale };
-					float nx = vertex.normal [ 0 ];
-					float ny = -vertex.normal [ 2 ];
-					float normal [ 3 ] = { nx * c - ny * s, nx * s + ny * c, vertex.normal [ 1 ] };
+					float local [ 3 ] = { vertex.position [ 0 ] * scale, -vertex.position [ 2 ] * scale, vertex.position [ 1 ] * scale };
+					float turned [ 3 ] = { vertex.normal [ 0 ], -vertex.normal [ 2 ], vertex.normal [ 1 ] };
+					float world [ 3 ] = { };
+					float normal [ 3 ] = { };
+
+					for ( int32_t r = 0; r < 3; r++ ) {
+
+						world [ r ] = item.position [ r ] + m [ r * 3 ] * local [ 0 ] + m [ r * 3 + 1 ] * local [ 1 ] + m [ r * 3 + 2 ] * local [ 2 ];
+						normal [ r ] = m [ r * 3 ] * turned [ 0 ] + m [ r * 3 + 1 ] * turned [ 1 ] + m [ r * 3 + 2 ] * turned [ 2 ];
+
+					}
 
 					packed.push ( world [ 0 ] );
 					packed.push ( world [ 2 ] );

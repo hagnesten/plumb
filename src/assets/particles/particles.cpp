@@ -127,6 +127,19 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_OP_SetPerChildControlPointFromAttribute", particle_kind::OP_CHILD_CP },
 	{ L"C_OP_SetChildControlPoints", particle_kind::OP_CHILD_CPS },
 	{ L"C_INIT_ColorLitPerParticle", particle_kind::INIT_COLOR },
+	{ L"C_OP_SetControlPointOrientation", particle_kind::PRE_CP_ORIENT },
+	{ L"C_OP_SetCPOrientationToPointAtCP", particle_kind::PRE_CP_POINT_AT },
+	{ L"C_INIT_RemapTransformOrientationToRotations", particle_kind::INIT_ORIENT_ROTATIONS },
+	{ L"C_OP_RemapTransformOrientationToRotations", particle_kind::OP_ORIENT_ROTATIONS },
+	{ L"C_OP_RemapControlPointOrientationToRotation", particle_kind::OP_CP_ROTATION },
+	{ L"C_OP_RemapTransformOrientationToYaw", particle_kind::OP_CP_YAW },
+	{ L"C_INIT_NormalAlignToCP", particle_kind::INIT_NORMAL_ALIGN },
+	{ L"C_INIT_RemapInitialDirectionToTransformToVector", particle_kind::INIT_DIRECTION_VECTOR },
+	{ L"C_INIT_SetVectorAttributeToVectorExpression", particle_kind::INIT_VECTOR_EXPRESSION },
+	{ L"C_OP_SetVectorAttributeToVectorExpression", particle_kind::OP_VECTOR_EXPRESSION },
+	{ L"C_INIT_VelocityFromCP", particle_kind::INIT_VELOCITY_CP },
+	{ L"C_INIT_LifespanFromVelocity", particle_kind::NOTHING },
+	{ L"C_INIT_CreateFromPlaneCache", particle_kind::NOTHING },
 	{ L"C_OP_SpinYaw", particle_kind::NOTHING },
 	{ L"C_OP_RotateVector", particle_kind::NOTHING },
 
@@ -393,6 +406,55 @@ void assets::particle_gradient ( const particle_op& op, float t, float* out ) {
 
 	for ( int32_t i = 0; i < 3; i++ )
 		out [ i ] = op.gradient [ left ] [ i + 1 ] + ( op.gradient [ right ] [ i + 1 ] - op.gradient [ left ] [ i + 1 ] ) * mix;
+
+}
+
+assets::particle_vector assets::read_particle_vector ( const kv3_document& document, int32_t node, const wchar_t* key ) {
+
+	particle_vector out;
+	int32_t child = kv3_child ( document, node, key );
+
+	if ( child < 0 )
+		return out;
+
+	if ( document.nodes [ static_cast < size_t > ( child ) ].kind != kv3_kind::OBJECT ) {
+
+		kv3_vector ( document, node, key, out.value, 3, 0.0f );
+
+		return out;
+
+	}
+
+	const wchar_t* type = kv3_string ( document, child, L"m_nType" );
+	auto point = [ & ] ( const wchar_t* name ) {
+
+		int32_t cp = static_cast < int32_t > ( kv3_number ( document, child, name, 0.0f ) );
+
+		return cp >= 0 && cp < particle_control_limit ? cp : 0;
+
+	};
+
+	kv3_vector ( document, child, L"m_vLiteralValue", out.value, 3, 0.0f );
+	out.control = point ( L"m_nControlPoint" );
+	out.other = point ( L"m_nDeltaControlPoint" );
+	out.attribute = static_cast < int32_t > ( kv3_number ( document, child, L"m_nVectorAttribute", 0.0f ) );
+
+	if ( base::contains_folded ( type, L"CP_VALUE" ) ) {
+
+		out.source = vector_source::CONTROL_POINT;
+		kv3_vector ( document, child, L"m_vCPValueScale", out.scale, 3, 1.0f );
+
+	} else if ( base::contains_folded ( type, L"PARTICLE_VECTOR" ) ) {
+
+		out.source = vector_source::ATTRIBUTE;
+		kv3_vector ( document, child, L"m_vVectorAttributeScale", out.scale, 3, 1.0f );
+
+	} else if ( base::contains_folded ( type, L"PARTICLE_VELOCITY" ) )
+		out.source = vector_source::VELOCITY;
+	else if ( base::contains_folded ( type, L"CP_DELTA" ) || base::contains_folded ( type, L"CP_RELATIVE" ) )
+		out.source = vector_source::CONTROL_DELTA;
+
+	return out;
 
 }
 
@@ -1111,6 +1173,102 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flNumberOfChildren", 1.0f );
 			break;
 
+		case particle_kind::PRE_CP_ORIENT: {
+
+			int32_t cp = static_cast < int32_t > ( number ( L"m_nCP", 1.0f ) );
+
+			out.second = cp >= 0 && cp < particle_control_limit ? cp : -1;
+			vector ( 0, L"m_vecRotation", 0.0f );
+
+			if ( kv3_child ( document, node, L"m_vecRotationB" ) >= 0 )
+				vector ( 1, L"m_vecRotationB", 0.0f );
+			else
+				for ( int32_t i = 0; i < 3; i++ )
+					out.vectors [ 1 ] [ i ] = out.vectors [ 0 ] [ i ];
+
+			break;
+
+		}
+
+		case particle_kind::PRE_CP_POINT_AT: {
+
+			int32_t from = static_cast < int32_t > ( number ( L"m_nInputCP", 0.0f ) );
+			int32_t to = static_cast < int32_t > ( number ( L"m_nOutputCP", 1.0f ) );
+
+			out.control = from >= 0 && from < particle_control_limit ? from : 0;
+			out.second = to >= 0 && to < particle_control_limit ? to : -1;
+			break;
+
+		}
+
+		case particle_kind::INIT_ORIENT_ROTATIONS:
+		case particle_kind::OP_ORIENT_ROTATIONS:
+			vector ( 0, L"m_vecRotation", 0.0f );
+			out.scalars [ 0 ] = number ( L"m_bWriteNormal", 0.0f );
+			break;
+
+		case particle_kind::OP_CP_ROTATION:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 4.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flOffsetRot", 0.0f );
+			out.scalars [ 1 ] = base::clamp ( number ( L"m_nComponent", 2.0f ), 0.0f, 2.0f );
+			break;
+
+		case particle_kind::OP_CP_YAW:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 12.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flRotOffset", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flSpinStrength", 1.0f );
+			break;
+
+		case particle_kind::INIT_NORMAL_ALIGN: {
+
+			const wchar_t* axis = kv3_string ( document, node, L"m_nControlPointAxis" );
+
+			out.scalars [ 0 ] = base::contains_folded ( axis, L"_Y" ) ? 1.0f : ( base::contains_folded ( axis, L"_Z" ) ? 2.0f : 0.0f );
+			out.scalars [ 1 ] = base::contains_folded ( axis, L"NEGATIVE" ) ? -1.0f : 1.0f;
+			break;
+
+		}
+
+		case particle_kind::INIT_VECTOR_EXPRESSION:
+		case particle_kind::OP_VECTOR_EXPRESSION: {
+
+			const wchar_t* expression = kv3_string ( document, node, L"m_nExpression" );
+			const wchar_t* names [ 8 ] = { L"_ADD", L"_SUBTRACT", L"_MUL", L"_DIVIDE", L"_INPUT_1", L"_MIN", L"_MAX", L"_CROSSPRODUCT" };
+
+			out.vector_inputs [ 0 ] = read_particle_vector ( document, node, L"m_vInput1" );
+			out.vector_inputs [ 1 ] = read_particle_vector ( document, node, L"m_vInput2" );
+			out.field = static_cast < int32_t > ( number ( L"m_nOutputField", 6.0f ) );
+			out.scalars [ 0 ] = number ( L"m_bNormalizedOutput", 0.0f );
+			out.second = static_cast < int32_t > ( vector_expression::ADD );
+
+			for ( int32_t k = 0; k < 8; k++ )
+				if ( base::ends_with_folded ( expression, names [ k ] ) )
+					out.second = k;
+
+			break;
+
+		}
+
+		case particle_kind::INIT_VELOCITY_CP: {
+
+			int32_t transform = kv3_child ( document, node, L"m_transformInput" );
+			int32_t cp = transform >= 0 ? static_cast < int32_t > ( kv3_number ( document, transform, L"m_nControlPoint", 0.0f ) ) : static_cast < int32_t > ( number ( L"m_nControlPoint", 0.0f ) );
+
+			out.control = cp >= 0 && cp < particle_control_limit ? cp : 0;
+			out.vector_inputs [ 0 ] = read_particle_vector ( document, node, L"m_velocityInput" );
+			out.scalars [ 0 ] = number ( L"m_flVelocityScale", 1.0f );
+			out.scalars [ 1 ] = number ( L"m_bDirectionOnly", 0.0f );
+			out.scalars [ 2 ] = kv3_child ( document, node, L"m_velocityInput" ) >= 0 ? 1.0f : 0.0f;
+			break;
+
+		}
+
+		case particle_kind::INIT_DIRECTION_VECTOR:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 21.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flScale", 1.0f );
+			out.scalars [ 1 ] = number ( L"m_bNormalize", 0.0f );
+			break;
+
 		case particle_kind::OP_CHILD_CP:
 		case particle_kind::OP_CHILD_CPS: {
 
@@ -1185,7 +1343,7 @@ void assets::read_particle_renderer ( const kv3_document& document, int32_t node
 		out.draw = particle_draw::SPRITES;
 	else if ( base::same_text ( type, L"C_OP_RenderTrails" ) )
 		out.draw = particle_draw::TRAILS;
-	else if ( base::same_text ( type, L"C_OP_RenderRopes" ) )
+	else if ( base::same_text ( type, L"C_OP_RenderRopes" ) || base::same_text ( type, L"C_OP_RenderCables" ) )
 		out.draw = particle_draw::ROPES;
 	else if ( base::same_text ( type, L"C_OP_RenderModels" ) )
 		out.draw = particle_draw::MODELS;
