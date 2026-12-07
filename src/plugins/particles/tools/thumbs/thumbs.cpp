@@ -51,8 +51,12 @@ void particles::thumb_step ( import_thumb& thumb, double now ) {
 
 			for ( int32_t i = 0; i < 3; i++ ) {
 
-				low [ i ] = count ? base::min ( low [ i ], item.position [ i ] - item.radius ) : item.position [ i ] - item.radius;
-				high [ i ] = count ? base::max ( high [ i ], item.position [ i ] + item.radius ) : item.position [ i ] + item.radius;
+				float tail = item.position [ i ] - item.velocity [ i ] * item.trail;
+				float least = base::min ( item.position [ i ] - item.radius, tail );
+				float most = base::max ( item.position [ i ] + item.radius, tail );
+
+				low [ i ] = count ? base::min ( low [ i ], least ) : least;
+				high [ i ] = count ? base::max ( high [ i ], most ) : most;
 
 			}
 
@@ -65,18 +69,24 @@ void particles::thumb_step ( import_thumb& thumb, double now ) {
 	if ( !count )
 		return;
 
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		thumb.low [ i ] = thumb.spanned ? base::min ( thumb.low [ i ] + ( low [ i ] - thumb.low [ i ] ) * thumb_shrink, low [ i ] ) : low [ i ];
+		thumb.high [ i ] = thumb.spanned ? base::max ( thumb.high [ i ] + ( high [ i ] - thumb.high [ i ] ) * thumb_shrink, high [ i ] ) : high [ i ];
+
+	}
+
+	thumb.spanned = true;
+
 	float reach = 0.0f;
 
-	for ( int32_t i = 0; i < 3; i++ )
-		reach = base::max ( reach, ( high [ i ] - low [ i ] ) * 0.5f );
+	for ( int32_t i = 0; i < 3; i++ ) {
 
-	reach = base::max ( reach, 4.0f );
+		reach = base::max ( reach, ( thumb.high [ i ] - thumb.low [ i ] ) * 0.5f );
+		thumb.center [ i ] = ( thumb.low [ i ] + thumb.high [ i ] ) * 0.5f;
 
-	float blend = thumb.reach > 0.0f ? 0.08f : 1.0f;
+	}
 
-	for ( int32_t i = 0; i < 3; i++ )
-		thumb.center [ i ] += ( ( low [ i ] + high [ i ] ) * 0.5f - thumb.center [ i ] ) * blend;
-
-	thumb.reach += ( reach - thumb.reach ) * ( reach > thumb.reach ? base::max ( blend, 0.25f ) : blend * 0.5f );
+	thumb.reach = base::max ( reach, 4.0f );
 
 }

@@ -14,6 +14,8 @@ namespace particles {
 
 	constexpr int32_t thumb_steps = 6;
 
+	constexpr float thumb_shrink = 0.02f;
+
 	constexpr float thumb_angle = 0.6f;
 
 	struct import_thumb {
@@ -26,6 +28,9 @@ namespace particles {
 		bool ok = false;
 		float center [ 3 ] = { };
 		float reach = 0.0f;
+		float low [ 3 ] = { };
+		float high [ 3 ] = { };
+		bool spanned = false;
 
 	};
 
