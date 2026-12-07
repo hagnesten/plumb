@@ -223,13 +223,11 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 	verify ( name [ 0 ] == L'D' && name [ 3 ] == L'A' && name [ 4 ] == 0, L"block names read as four letters" );
 
 	assets::editable_doc saved_model = model;
-	base::list < model_step > saved_history = model_history;
-	int32_t saved_at = model_history_at;
+	doc_history::history saved_steps = model_steps;
 	int32_t root = -1;
 
 	model = assets::editable_doc ( );
-	model_history.clear ( );
-	model_history_at = 0;
+	model_steps.clear ( );
 
 	assets::editable_block& block = model.blocks.emplace ( );
 
@@ -282,12 +280,11 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	};
 
-	verify ( set_ok && value_ok && rejected && model_history.count ( ) == 3, L"fields take typed values and sums, broken input is refused, and each edit is one history step" );
+	verify ( set_ok && value_ok && rejected && model_steps.steps.count ( ) == 3, L"fields take typed values and sums, broken input is refused, and each edit is one history step" );
 	verify ( same ( original, undone ) && same ( edited, redone ), L"undoing every edit restores the model exactly and redoing restores the edits exactly" );
 
 	model = saved_model;
-	model_history = saved_history;
-	model_history_at = saved_at;
+	model_steps = saved_steps;
 
 	notes.add ( L"models: " ).number ( passed ).add ( L" passed, " ).number ( failed ).add ( L" failed" );
 

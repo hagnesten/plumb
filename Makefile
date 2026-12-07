@@ -852,6 +852,7 @@ SOURCES = \
 	src/plugins/shared/model_scene/model_scene.cpp \
 	src/plugins/shared/disk/disk.cpp \
 	src/plugins/shared/doc_gate/doc_gate.cpp \
+	src/plugins/shared/doc_history/doc_history.cpp \
 	src/plugins/shared/layout/layout.cpp \
 	src/plugins/kit/kit.cpp \
 	src/ui/core/commands/commands.cpp \

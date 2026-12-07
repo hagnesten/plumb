@@ -3,6 +3,7 @@
 #include "plugins/kit/kit.h"
 #include "plugins/shared/services/services.h"
 #include "plugins/shared/model_scene/model_scene.h"
+#include "plugins/shared/doc_history/doc_history.h"
 #include "render/camera/camera.h"
 #include "assets/editable_doc/editable_doc.h"
 #include "assets/model_outline/model_outline.h"
@@ -15,15 +16,6 @@ namespace models {
 	namespace metric = ui::metric;
 
 	constexpr int32_t plugin_command_count = 1;
-
-	struct model_step {
-
-		int32_t block = -1;
-		base::text label;
-		assets::kv3_tree before;
-		assets::kv3_tree after;
-
-	};
 
 	class editor : public plugin::kit, public plugin::tool, public services::model_editing {
 
@@ -59,8 +51,6 @@ namespace models {
 
 		bool model_set_value ( int32_t block, int32_t item, const wchar_t* text, const wchar_t* label );
 
-		void model_commit ( model_step&& step );
-
 		bool model_undo ( );
 
 		bool model_redo ( );
@@ -77,9 +67,7 @@ namespace models {
 
 		void model_rebuild ( );
 
-		base::list < model_step > model_history;
-
-		int32_t model_history_at = 0;
+		doc_history::history model_steps;
 
 		plugin::field inspector_edit;
 

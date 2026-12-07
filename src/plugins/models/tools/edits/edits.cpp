@@ -1,100 +1,22 @@
 #include "plugins/models/tools/edits/edits.h"
-#include "base/expression/expression.h"
 #include "base/strings/strings.h"
-
-bool models::parse_edit_value ( const wchar_t* text, assets::kv3_kind kind, double& number, bool& flag ) {
-
-	if ( kind == assets::kv3_kind::BOOLEAN ) {
-
-		if ( base::same_text ( text, L"true" ) || base::same_text ( text, L"1" ) || base::same_text ( text, L"on" ) )
-			flag = true;
-		else if ( base::same_text ( text, L"false" ) || base::same_text ( text, L"0" ) || base::same_text ( text, L"off" ) )
-			flag = false;
-		else
-			return false;
-
-		return true;
-
-	}
-
-	if ( kind == assets::kv3_kind::INTEGER || kind == assets::kv3_kind::REAL )
-		return base::evaluate ( text, number );
-
-	return kind == assets::kv3_kind::STRING;
-
-}
 
 bool models::editor::model_set_value ( int32_t block, int32_t item, const wchar_t* text, const wchar_t* label ) {
 
-	if ( block < 0 || block >= model.blocks.count ( ) || !model.blocks [ static_cast < size_t > ( block ) ].structured )
+	if ( !model_steps.set_value ( model, block, item, text, label ) )
 		return false;
 
-	assets::kv3_tree& tree = model.blocks [ static_cast < size_t > ( block ) ].tree;
-
-	if ( item < 0 || item >= tree.items.count ( ) )
-		return false;
-
-	assets::kv3_item& node = tree.items [ static_cast < size_t > ( item ) ];
-	double number = 0.0;
-	bool flag = false;
-
-	if ( !parse_edit_value ( text, node.kind, number, flag ) )
-		return false;
-
-	model_step step;
-
-	step.block = block;
-	step.before = tree;
-	step.label = base::text ( label );
-
-	if ( node.kind == assets::kv3_kind::BOOLEAN )
-		assets::tree_set_bool ( tree, item, flag );
-	else if ( node.kind == assets::kv3_kind::STRING )
-		assets::tree_set_string ( tree, item, text );
-	else if ( node.kind == assets::kv3_kind::INTEGER )
-		node.integer = static_cast < int64_t > ( number < 0.0 ? number - 0.5 : number + 0.5 );
-	else
-		assets::tree_set_number ( tree, item, number );
-
-	step.after = tree;
-	model_commit ( static_cast < model_step&& > ( step ) );
+	model_rebuild ( );
 
 	return true;
 
 }
 
-void models::editor::model_commit ( model_step&& step ) {
-
-	while ( model_history.count ( ) > model_history_at )
-		model_history.pop ( );
-
-	model_history.push ( static_cast < model_step&& > ( step ) );
-
-	if ( model_history.count ( ) > history_limit ) {
-
-		base::list < model_step > kept;
-
-		for ( int32_t k = 1; k < model_history.count ( ); k++ )
-			kept.push ( static_cast < model_step&& > ( model_history [ static_cast < size_t > ( k ) ] ) );
-
-		model_history = static_cast < base::list < model_step >&& > ( kept );
-
-	}
-
-	model_history_at = model_history.count ( );
-	model.blocks [ static_cast < size_t > ( model_history [ static_cast < size_t > ( model_history_at - 1 ) ].block ) ].changed = true;
-	model_rebuild ( );
-
-}
-
 bool models::editor::model_undo ( ) {
 
-	if ( model_history_at <= 0 )
+	if ( !model_steps.undo ( model ) )
 		return false;
 
-	const model_step& step = model_history [ static_cast < size_t > ( --model_history_at ) ];
-
-	model.blocks [ static_cast < size_t > ( step.block ) ].tree = step.before;
 	model_rebuild ( );
 
 	return true;
@@ -103,12 +25,9 @@ bool models::editor::model_undo ( ) {
 
 bool models::editor::model_redo ( ) {
 
-	if ( model_history_at >= model_history.count ( ) )
+	if ( !model_steps.redo ( model ) )
 		return false;
 
-	const model_step& step = model_history [ static_cast < size_t > ( model_history_at++ ) ];
-
-	model.blocks [ static_cast < size_t > ( step.block ) ].tree = step.after;
 	model_rebuild ( );
 
 	return true;
@@ -117,24 +36,7 @@ bool models::editor::model_redo ( ) {
 
 void models::editor::model_go ( int32_t at ) {
 
-	at = base::clamp ( at, 0, model_history.count ( ) );
-
-	while ( model_history_at > at ) {
-
-		const model_step& step = model_history [ static_cast < size_t > ( --model_history_at ) ];
-
-		model.blocks [ static_cast < size_t > ( step.block ) ].tree = step.before;
-
-	}
-
-	while ( model_history_at < at ) {
-
-		const model_step& step = model_history [ static_cast < size_t > ( model_history_at++ ) ];
-
-		model.blocks [ static_cast < size_t > ( step.block ) ].tree = step.after;
-
-	}
-
+	model_steps.go ( model, at );
 	model_rebuild ( );
 
 }

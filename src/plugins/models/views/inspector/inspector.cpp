@@ -34,7 +34,7 @@ void models::editor::draw_model_history ( math::rect area ) {
 	c.fill ( math::rect ( area.x, area.y, area.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 	c.fill ( math::rect ( area.x, area.y, 1.0f, area.h ), 0.0f, ink ( tone::LINE ) );
 	c.icon ( icons::HISTORY, math::vec2 ( left + 6.0f, y + row_h * 0.5f ), 11.0f, ink ( tone::INK_SOFT ) );
-	c.text ( base::writer ( ).add ( L"History  " ).number ( model_history.count ( ) ).text ( ), render::font::SMALL_STRONG, math::vec2 ( left + 20.0f, y + row_h * 0.5f ), ink ( tone::INK_SOFT ) );
+	c.text ( base::writer ( ).add ( L"History  " ).number ( model_steps.steps.count ( ) ).text ( ), render::font::SMALL_STRONG, math::vec2 ( left + 20.0f, y + row_h * 0.5f ), ink ( tone::INK_SOFT ) );
 
 	if ( icon_button ( make_id ( "model_redo" ), math::vec2 ( right - 10.0f, y + row_h * 0.5f ), 22.0f, icons::REDO, 11.0f, L"Redo (Ctrl+Y)" ) )
 		model_redo ( );
@@ -45,13 +45,13 @@ void models::editor::draw_model_history ( math::rect area ) {
 	y += row_h + 4.0f;
 	c.push_clip ( area );
 
-	for ( int32_t k = -1; k < model_history.count ( ) && y < area.bottom ( ); k++ ) {
+	for ( int32_t k = -1; k < model_steps.steps.count ( ) && y < area.bottom ( ); k++ ) {
 
 		math::rect line ( area.x + 4.0f, y, area.w - 8.0f, row_h );
 		uint64_t id = make_id ( "model_history_row", k + 1 );
 		plugin::widget& row = state ( id );
-		bool current = k + 1 == model_history_at;
-		bool future = k + 1 > model_history_at;
+		bool current = k + 1 == model_steps.at;
+		bool future = k + 1 > model_steps.at;
 
 		if ( interact ( id, line, row ) )
 			jump = k + 1;
@@ -61,7 +61,7 @@ void models::editor::draw_model_history ( math::rect area ) {
 		else if ( row.hover > 0.5f )
 			c.fill ( line, metric::radius, ink ( tone::HOVER ) );
 
-		c.text ( k < 0 ? L"Opened" : model_history [ static_cast < size_t > ( k ) ].label.get ( ), render::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), future ? ink ( tone::INK_FAINT ) : ink ( tone::INK ), render::align::LEFT, right - left );
+		c.text ( k < 0 ? L"Opened" : model_steps.steps [ static_cast < size_t > ( k ) ].label.get ( ), render::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), future ? ink ( tone::INK_FAINT ) : ink ( tone::INK ), render::align::LEFT, right - left );
 		y += row_h;
 
 	}
