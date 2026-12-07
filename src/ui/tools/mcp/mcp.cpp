@@ -1188,7 +1188,7 @@ bool ui::app::mcp_call ( const char* name, const json::value* args, base::list <
 
 		const json::value* same = args ? args->get ( "show_same" ) : nullptr;
 		bool show_same = same && same->kind == json::type::BOOLEAN && same->flag;
-		static const wchar_t* const states [ 4 ] = { L"same", L"changed", L"only here", L"only there" };
+		const wchar_t* const states [ 4 ] = { L"same", L"changed", L"only here", L"only there" };
 
 		if ( !buffer [ 0 ] || !compare_with ( buffer ) ) {
 
