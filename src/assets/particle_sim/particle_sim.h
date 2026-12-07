@@ -60,6 +60,8 @@ namespace assets {
 		const float* control = nullptr;
 		const particle_instance* source = nullptr;
 		const base::list < texture_sheet >* sheets = nullptr;
+		base::list < particle > killed;
+		const particle* spawning_from = nullptr;
 		float restart = 0.0f;
 		float local [ particle_control_limit ] [ 3 ] = { };
 		float local_angles [ particle_control_limit ] [ 3 ] = { };
@@ -92,6 +94,8 @@ namespace assets {
 	constexpr float particle_never = 1.0e9f;
 
 	constexpr float particle_cost_blend = 0.1f;
+
+	constexpr int32_t particle_killed_limit = 512;
 
 	enum class control_motion : int32_t {
 

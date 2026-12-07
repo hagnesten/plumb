@@ -557,6 +557,31 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 
 			}
 
+			case particle_kind::INIT_FROM_KILLED: {
+
+				const particle* from = instance.spawning_from;
+
+				if ( !from )
+					break;
+
+				if ( op.field < 0 || op.field == 0 )
+					for ( int32_t i = 0; i < 3; i++ )
+						item.position [ i ] = from->position [ i ];
+
+				if ( op.field > 0 ) {
+
+					float value [ 3 ] = { };
+					int32_t count = particle_field_read ( *from, op.field, value );
+
+					if ( count )
+						particle_field_write ( item, op.field, value, count, false );
+
+				}
+
+				break;
+
+			}
+
 			case particle_kind::INIT_INHERIT: {
 
 				const particle_instance* parent = instance.source;
@@ -969,7 +994,24 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 		particle none;
 		float& carry = instance.carry [ static_cast < size_t > ( e ) ];
 
-		if ( op.kind == particle_kind::EMIT_INSTANT ) {
+		if ( op.kind == particle_kind::EMIT_INSTANT && op.scalars [ 0 ] > 0.0f ) {
+
+			if ( !instance.source )
+				continue;
+
+			for ( const particle& dead : instance.source->killed ) {
+
+				if ( particle_unit ( dead.seed, 41 ) >= op.scalars [ 0 ] )
+					continue;
+
+				instance.spawning_from = &dead;
+				emit ( static_cast < int32_t > ( evaluate_particle_float ( op.inputs [ 0 ], dead, before, instance.random, system.max_particles, instance.control ) + 0.5f ) );
+
+			}
+
+			instance.spawning_from = nullptr;
+
+		} else if ( op.kind == particle_kind::EMIT_INSTANT ) {
 
 			if ( before <= op.start && op.start < now ) {
 
@@ -1763,10 +1805,18 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 	int32_t kept = 0;
 
+	instance.killed.clear ( );
+
 	for ( int32_t i = 0; i < instance.particles.count ( ); i++ ) {
 
-		if ( instance.particles [ static_cast < size_t > ( i ) ].dead )
+		if ( instance.particles [ static_cast < size_t > ( i ) ].dead ) {
+
+			if ( instance.killed.count ( ) < particle_killed_limit )
+				instance.killed.push ( instance.particles [ static_cast < size_t > ( i ) ] );
+
 			continue;
+
+		}
 
 		if ( kept != i )
 			instance.particles [ static_cast < size_t > ( kept ) ] = instance.particles [ static_cast < size_t > ( i ) ];

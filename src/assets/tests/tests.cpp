@@ -696,6 +696,41 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( handed, L"per-child control points carry parent particle positions into each child system" );
 
+		particle_scene drops;
+		particle_entry& drop_parent = drops.entries.emplace ( );
+		particle_entry& drop_child = drops.entries.emplace ( );
+		particle_op& drop_emit = drop_parent.system.emitters.emplace ( );
+		particle_op& drop_life = drop_parent.system.initializers.emplace ( );
+		particle_op& drop_offset = drop_parent.system.initializers.emplace ( );
+		particle_op& splash_emit = drop_child.system.emitters.emplace ( );
+
+		drop_child.path.set ( L"particles/splash.vpcf" );
+		drop_parent.system.children.emplace ( ).path.set ( L"particles/splash.vpcf" );
+		drop_parent.system.operators.emplace ( ).kind = particle_kind::OP_DECAY;
+		drop_emit.kind = particle_kind::EMIT_INSTANT;
+		drop_emit.inputs [ 0 ].value = 5.0f;
+		drop_life.kind = particle_kind::INIT_LIFETIME;
+		drop_life.scalars [ 0 ] = drop_life.scalars [ 1 ] = 0.01f;
+		drop_offset.kind = particle_kind::INIT_OFFSET;
+		drop_offset.vectors [ 0 ] [ 1 ] = drop_offset.vectors [ 1 ] [ 1 ] = 7.0f;
+		splash_emit.kind = particle_kind::EMIT_INSTANT;
+		splash_emit.inputs [ 0 ].value = 2.0f;
+		splash_emit.scalars [ 0 ] = 1.0f;
+		particle_op& from_killed = drop_child.system.initializers.emplace ( );
+
+		from_killed.kind = particle_kind::INIT_FROM_KILLED;
+		from_killed.field = -1;
+		reset_particle_scene ( drops );
+		step_particle_scene ( drops, particle_step );
+		step_particle_scene ( drops, particle_step );
+
+		bool splashed = drops.instances.count ( ) == 2 && drops.instances [ 1 ].particles.count ( ) == 10;
+
+		for ( const particle& item : drops.instances.count ( ) == 2 ? drops.instances [ 1 ].particles : drops.instances [ 0 ].particles )
+			splashed = splashed && item.position [ 1 ] == 7.0f;
+
+		verify ( splashed, L"child emitters spawn from killed parent particles at the place each one died" );
+
 		particle_scene turned;
 		particle_entry& turned_entry = turned.entries.emplace ( );
 		particle_op& orient = turned_entry.system.pre_emission.emplace ( );

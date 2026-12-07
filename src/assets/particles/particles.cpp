@@ -67,7 +67,7 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_INIT_InitFloatCollection", particle_kind::INIT_FLOAT },
 	{ L"C_OP_SetFloatCollection", particle_kind::OP_SET_FLOAT },
 	{ L"C_INIT_InheritFromParentParticles", particle_kind::INIT_INHERIT },
-	{ L"C_INIT_InitFromParentKilled", particle_kind::INIT_INHERIT },
+	{ L"C_INIT_InitFromParentKilled", particle_kind::INIT_FROM_KILLED },
 	{ L"C_INIT_CreateFromParentParticles", particle_kind::INIT_INHERIT },
 	{ L"C_INIT_DistanceToCPInit", particle_kind::INIT_DISTANCE_CP },
 	{ L"C_INIT_PositionWarp", particle_kind::INIT_WARP },
@@ -492,6 +492,11 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 		case particle_kind::EMIT_INSTANT:
 			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_nParticlesToEmit", 100.0f );
 			out.start = number ( L"m_flStartTime", 0.0f );
+			out.scalars [ 0 ] = number ( L"m_flInitFromKilledParentParticles", 0.0f );
+			break;
+
+		case particle_kind::INIT_FROM_KILLED:
+			out.field = static_cast < int32_t > ( number ( L"m_nAttributeToCopy", -1.0f ) );
 			break;
 
 		case particle_kind::EMIT_CONTINUOUS:
