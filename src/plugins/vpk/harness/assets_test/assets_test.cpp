@@ -297,14 +297,16 @@ bool harness::assets_mode ( plugin::host& owner ) {
 
 			const assets::kv3_document& document = entry.system.document;
 
-			for ( int32_t s = 0; s < 4; s++ ) {
+			const wchar_t* keys [ 5 ] = { assets::particle_section_keys [ 0 ], assets::particle_section_keys [ 1 ], assets::particle_section_keys [ 2 ], assets::particle_section_keys [ 3 ], L"m_PreEmissionOperators" };
 
-				int32_t section = assets::kv3_child ( document, 0, assets::particle_section_keys [ s ] );
+			for ( int32_t s = 0; s < 5; s++ ) {
+
+				int32_t section = assets::kv3_child ( document, 0, keys [ s ] );
 
 				for ( int32_t i = 0; section >= 0 && i < assets::kv3_count ( document, section ); i++ ) {
 
 					const wchar_t* name = assets::kv3_string ( document, assets::kv3_element ( document, section, i ), L"_class" );
-					bool known = s == 3 ? ( base::same_text ( name, L"C_OP_RenderSprites" ) || base::same_text ( name, L"C_OP_RenderTrails" ) || base::same_text ( name, L"C_OP_RenderRopes" ) || base::same_text ( name, L"C_OP_RenderDeferredLight" ) || base::same_text ( name, L"C_OP_RenderOmni2Light" ) || base::same_text ( name, L"C_OP_RenderStandardLight" ) ) : assets::particle_class_kind ( name ) != assets::particle_kind::UNKNOWN;
+					bool known = s == 3 ? ( base::same_text ( name, L"C_OP_RenderSprites" ) || base::same_text ( name, L"C_OP_RenderTrails" ) || base::same_text ( name, L"C_OP_RenderRopes" ) || base::same_text ( name, L"C_OP_RenderDeferredLight" ) || base::same_text ( name, L"C_OP_RenderOmni2Light" ) || base::same_text ( name, L"C_OP_RenderStandardLight" ) || base::same_text ( name, L"C_OP_RenderProjected" ) || base::same_text ( name, L"C_OP_RenderLights" ) ) : assets::particle_class_kind ( name ) != assets::particle_kind::UNKNOWN;
 					int32_t found = -1;
 
 					for ( int32_t k = 0; k < names.count ( ) && found < 0; k++ )
