@@ -49,6 +49,7 @@ SOURCES = \
 	src/assets/kv3/kv3.cpp \
 	src/assets/meshopt/meshopt.cpp \
 	src/assets/vmdl/vmdl.cpp \
+	src/assets/resource/resource.cpp \
 	src/base/zstd/zstd.cpp \
 	src/assets/unity/unity.cpp \
 	src/assets/iostore/iostore.cpp \

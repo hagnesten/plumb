@@ -10,6 +10,12 @@ namespace assets {
 
 	constexpr int32_t kv3_header_v5 = 120;
 
+	constexpr int32_t kv3_header_v4 = 72;
+
+	constexpr int32_t kv3_header_v3 = 64;
+
+	constexpr uint32_t kv3_magic_base = 0x4B563300;
+
 	constexpr uint32_t kv3_end_marker = 0xFFEEDD00;
 
 	constexpr int32_t kv3_depth_limit = 64;
@@ -29,6 +35,12 @@ namespace assets {
 
 	struct kv3_header {
 
+		int32_t version = 0;
+		uint32_t header_size = 0;
+		uint32_t plain_total = 0;
+		uint32_t packed_total = 0;
+		uint32_t block_count = 0;
+		uint32_t block_total = 0;
 		uint32_t compression = 0;
 		uint32_t bytes_one = 0;
 		uint32_t ints_one = 0;
@@ -87,6 +99,8 @@ namespace assets {
 		const uint8_t* counts = nullptr;
 		uint32_t count_total = 0;
 		uint32_t count_at = 0;
+		bool inline_counts = false;
+		int32_t blob_at = 0;
 		bool failed = false;
 
 	};
@@ -98,6 +112,8 @@ namespace assets {
 		base::list < int32_t > links;
 		base::list < uint8_t > first;
 		base::list < uint8_t > second;
+		int32_t error_type = -1;
+		uint32_t error_at = 0;
 
 	};
 
@@ -122,6 +138,8 @@ namespace assets {
 	int32_t read_kv3_value ( kv3_reader& reader, kv3_document& document, uint8_t type, kv3_stream& source, int32_t depth );
 
 	bool parse_kv3 ( const uint8_t* data, uint64_t size, kv3_document& out );
+
+	bool parse_kv3_single ( const uint8_t* data, uint64_t size, const kv3_header& header, kv3_document& out );
 
 	int32_t kv3_child ( const kv3_document& document, int32_t node, const wchar_t* key );
 

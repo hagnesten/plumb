@@ -10,6 +10,7 @@
 #include "assets/meshopt/meshopt.h"
 #include "assets/source2/source2.h"
 #include "assets/vmdl/vmdl.h"
+#include "assets/resource/resource.h"
 #include "platform/files/files.h"
 #include "base/files/files.h"
 #include "base/strings/strings.h"
@@ -150,6 +151,61 @@ bool host::assets_test_mode ( ) {
 
 	}
 
+	const wchar_t* resource_path = argument ( L"--resource-dump" );
+	const wchar_t* resource_out = argument ( L"--resource-out" );
+
+	if ( resource_path && resource_out ) {
+
+		base::list < char > raw;
+		base::list < char > report;
+		assets::resource_info info;
+
+		files::read_limited ( resource_path, raw, 1ll << 30 );
+
+		const uint8_t* data = reinterpret_cast < const uint8_t* > ( raw.data ( ) );
+		uint64_t size = static_cast < uint64_t > ( raw.count ( ) > 0 ? raw.count ( ) - 1 : 0 );
+		bool ok = assets::read_resource ( data, size, info );
+
+		append ( report, base::writer ( ).add ( ok ? L"ok" : L"FAIL" ).add ( L" version " ).number ( info.version ).add ( L" blocks " ).number ( info.blocks.count ( ) ).add ( L" references " ).number ( info.references.count ( ) ) );
+
+		for ( const assets::resource_block& block : info.blocks ) {
+
+			base::writer line;
+			assets::kv3_header header;
+
+			line.add ( block.name ).add ( L" at " ).number ( static_cast < int64_t > ( block.offset ) ).add ( L" size " ).number ( static_cast < int64_t > ( block.size ) );
+
+			if ( assets::read_kv3_header ( data + block.offset, block.size, header ) ) {
+
+				assets::kv3_document document;
+				bool parsed = assets::parse_kv3 ( data + block.offset, block.size, document );
+
+				line.add ( L" kv3 v" ).number ( header.version ).add ( L" method " ).number ( header.compression ).add ( L" bytes " ).number ( header.bytes_one ).add ( L" shorts " ).number ( header.shorts_one ).add ( L" ints " ).number ( header.ints_one ).add ( L" doubles " ).number ( header.doubles_one ).add ( L" types " ).number ( header.types ).add ( L" objects " ).number ( header.objects ).add ( L" arrays " ).number ( header.arrays ).add ( L" plain " ).number ( header.plain_total ).add ( L" packed " ).number ( header.packed_total ).add ( L" blocks " ).number ( header.block_count ).add ( L" block bytes " ).number ( header.block_total ).add ( parsed ? L" parsed" : L" FAILED" ).add ( L" nodes " ).number ( document.nodes.count ( ) ).add ( L" bad type " ).number ( document.error_type ).add ( L" at " ).number ( document.error_at ).add ( L" unpacked " ).number ( document.first.count ( ) );
+
+				if ( !document.first.empty ( ) ) {
+
+					line.add ( L" tail" );
+
+					for ( int32_t i = base::max ( 0, document.first.count ( ) - 48 ); i < document.first.count ( ); i++ )
+						line.add ( L" " ).hex ( document.first [ static_cast < size_t > ( i ) ], 2 );
+
+				}
+
+			}
+
+			append ( report, line );
+
+		}
+
+		for ( const assets::resource_reference& reference : info.references )
+			append ( report, base::writer ( ).add ( L"ref " ).hex ( reference.id, 16 ).add ( L" " ).add ( reference.name.get ( ) ) );
+
+		write_text ( resource_out, report );
+
+		return true;
+
+	}
+
 	const wchar_t* dump = argument ( L"--kv3-dump" );
 	const wchar_t* dump_out = argument ( L"--kv3-out" );
 
@@ -243,6 +299,118 @@ bool host::assets_test_mode ( ) {
 		}
 
 		append ( report, base::writer ( ).add ( assets::format_name ( archive.format ) ).add ( L" " ).number ( archive.entries.count ( ) ).add ( L" entries" ) );
+
+		if ( argument ( L"--assets-survey" ) ) {
+
+			base::list < base::text > keys;
+			base::list < int32_t > counts;
+			base::list < base::text > extensions;
+			base::list < int32_t > totals;
+			base::list < int32_t > sampled;
+			int32_t sample_limit = static_cast < int32_t > ( number_argument ( L"--survey-limit", 40 ) );
+			int32_t failures_listed = 0;
+
+			auto tally = [ & ] ( base::list < base::text >& names, base::list < int32_t >& values, const wchar_t* key ) -> int32_t& {
+
+				for ( int32_t i = 0; i < names.count ( ); i++ ) {
+
+					if ( base::same_text ( names [ static_cast < size_t > ( i ) ].get ( ), key ) )
+						return values [ static_cast < size_t > ( i ) ];
+
+				}
+
+				names.push ( base::text ( key ) );
+				values.push ( 0 );
+
+				return values [ static_cast < size_t > ( values.count ( ) - 1 ) ];
+
+			};
+
+			for ( int32_t i = 0; i < archive.entries.count ( ); i++ ) {
+
+				const assets::asset_entry& entry = archive.entries [ static_cast < size_t > ( i ) ];
+				const wchar_t* dot = nullptr;
+
+				for ( const wchar_t* at = entry.path.get ( ); *at; at++ )
+					dot = *at == L'.' ? at : ( *at == L'/' ? nullptr : dot );
+
+				const wchar_t* extension = dot ? dot : L"(none)";
+
+				tally ( extensions, totals, extension )++;
+
+				if ( !assets::ends_with_folded ( extension, L"_c" ) )
+					continue;
+
+				while ( sampled.count ( ) < totals.count ( ) )
+					sampled.push ( 0 );
+
+				int32_t& taken = tally ( extensions, sampled, extension );
+
+				if ( taken >= sample_limit )
+					continue;
+
+				base::list < uint8_t > bytes;
+				assets::resource_info info;
+
+				if ( !assets::extract_asset ( archive, i, bytes ) ) {
+
+					tally ( keys, counts, base::writer ( ).add ( extension ).add ( L" unreadable" ).text ( ) )++;
+
+					continue;
+
+				}
+
+				taken++;
+
+				if ( !assets::read_resource ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), info ) ) {
+
+					tally ( keys, counts, base::writer ( ).add ( extension ).add ( L" not a resource" ).text ( ) )++;
+
+					continue;
+
+				}
+
+				for ( const assets::resource_block& block : info.blocks ) {
+
+					base::writer key;
+					int32_t version = assets::kv3_version ( bytes.data ( ) + block.offset, block.size );
+
+					key.add ( extension ).add ( L" " ).add ( block.name ).add ( L" v" ).number ( info.version );
+
+					if ( version ) {
+
+						assets::kv3_document document;
+
+						bool parsed = assets::parse_kv3 ( bytes.data ( ) + block.offset, block.size, document );
+
+						key.add ( L" kv3 " ).number ( version ).add ( parsed ? L" parsed" : L" FAILED" );
+
+						if ( !parsed && failures_listed < 30 ) {
+
+							append ( report, base::writer ( ).add ( L"fail " ).add ( entry.path.get ( ) ).add ( L" " ).add ( block.name ).add ( L" nodes " ).number ( document.nodes.count ( ) ).add ( L" strings " ).number ( document.strings.count ( ) ) );
+							failures_listed++;
+
+						}
+
+					}
+
+					tally ( keys, counts, key.text ( ) )++;
+
+				}
+
+			}
+
+			for ( int32_t i = 0; i < extensions.count ( ); i++ )
+				append ( report, base::writer ( ).add ( L"ext " ).add ( extensions [ static_cast < size_t > ( i ) ].get ( ) ).add ( L" " ).number ( totals [ static_cast < size_t > ( i ) ] ) );
+
+			for ( int32_t i = 0; i < keys.count ( ); i++ )
+				append ( report, base::writer ( ).add ( L"block " ).add ( keys [ static_cast < size_t > ( i ) ].get ( ) ).add ( L" " ).number ( counts [ static_cast < size_t > ( i ) ] ) );
+
+			write_text ( probe_out, report );
+
+			return true;
+
+		}
 
 		int32_t shown = 0;
 

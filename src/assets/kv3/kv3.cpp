@@ -9,9 +9,41 @@ bool assets::read_kv3_header ( const uint8_t* data, uint64_t size, kv3_header& o
 
 	out = kv3_header ( );
 
-	if ( size < kv3_header_v5 || read_u32 ( data ) != kv3_magic_v5 )
+	if ( size < kv3_header_v3 )
 		return false;
 
+	uint32_t magic = read_u32 ( data );
+
+	if ( magic == kv3_magic_base + 3 || magic == kv3_magic_base + 4 ) {
+
+		out.version = static_cast < int32_t > ( magic - kv3_magic_base );
+		out.header_size = out.version == 4 ? kv3_header_v4 : kv3_header_v3;
+
+		if ( size < out.header_size )
+			return false;
+
+		out.compression = read_u32 ( data + 20 );
+		out.bytes_one = read_u32 ( data + 28 );
+		out.ints_one = read_u32 ( data + 32 );
+		out.doubles_one = read_u32 ( data + 36 );
+		out.types = read_u32 ( data + 40 );
+		out.objects = read_u16 ( data + 44 );
+		out.arrays = read_u16 ( data + 46 );
+		out.plain_total = read_u32 ( data + 48 );
+		out.packed_total = read_u32 ( data + 52 );
+		out.block_count = read_u32 ( data + 56 );
+		out.block_total = read_u32 ( data + 60 );
+		out.shorts_one = out.version == 4 ? read_u32 ( data + 64 ) : 0;
+
+		return true;
+
+	}
+
+	if ( size < kv3_header_v5 || magic != kv3_magic_v5 )
+		return false;
+
+	out.version = 5;
+	out.header_size = kv3_header_v5;
 	out.compression = read_u32 ( data + 20 );
 	out.bytes_one = read_u32 ( data + 28 );
 	out.ints_one = read_u32 ( data + 32 );
@@ -305,6 +337,11 @@ int32_t assets::read_kv3_value ( kv3_reader& reader, kv3_document& document, uin
 		made.integer = stream_byte ( source );
 		break;
 
+	case 7:
+		made.kind = kv3_kind::BLOB;
+		made.integer = reader.blob_at++;
+		break;
+
 	case 8:
 	case 9:
 	case 10:
@@ -314,6 +351,8 @@ int32_t assets::read_kv3_value ( kv3_reader& reader, kv3_document& document, uin
 
 	default:
 		reader.failed = true;
+		document.error_type = type;
+		document.error_at = reader.type_at;
 		return -1;
 
 	}
@@ -327,7 +366,7 @@ int32_t assets::read_kv3_value ( kv3_reader& reader, kv3_document& document, uin
 
 	if ( type == 9 ) {
 
-		if ( reader.count_at >= reader.count_total ) {
+		if ( !reader.inline_counts && reader.count_at >= reader.count_total ) {
 
 			reader.failed = true;
 
@@ -335,7 +374,7 @@ int32_t assets::read_kv3_value ( kv3_reader& reader, kv3_document& document, uin
 
 		}
 
-		uint32_t members = read_u32 ( reader.counts + 4 * reader.count_at++ );
+		uint32_t members = reader.inline_counts ? stream_int ( reader.main ) : read_u32 ( reader.counts + 4 * reader.count_at++ );
 
 		for ( uint32_t m = 0; m < members && !reader.failed; m++ ) {
 
@@ -411,7 +450,20 @@ bool assets::parse_kv3 ( const uint8_t* data, uint64_t size, kv3_document& out )
 
 	out = kv3_document ( );
 
-	if ( !read_kv3_header ( data, size, header ) || kv3_header_v5 + static_cast < uint64_t > ( header.first_packed ) + header.second_packed > size )
+	if ( !read_kv3_header ( data, size, header ) )
+		return false;
+
+	if ( header.version < 5 )
+		return parse_kv3_single ( data, size, header, out );
+
+	if ( header.compression == 0 ) {
+
+		header.first_packed = header.first_plain;
+		header.second_packed = header.second_plain;
+
+	}
+
+	if ( kv3_header_v5 + static_cast < uint64_t > ( header.first_packed ) + header.second_packed > size )
 		return false;
 
 	if ( !unpack_kv3_buffer ( data + kv3_header_v5, header.first_packed, header.compression, header.first_plain, out.first ) )
@@ -468,6 +520,66 @@ bool assets::parse_kv3 ( const uint8_t* data, uint64_t size, kv3_document& out )
 		out.strings.push ( base::text ( text.text ( ) ) );
 
 	}
+
+	uint8_t flag = 0;
+	uint8_t root_type = next_type ( reader, flag );
+
+	return read_kv3_value ( reader, out, root_type, reader.main, 0 ) == 0 && !reader.failed;
+
+}
+
+bool assets::parse_kv3_single ( const uint8_t* data, uint64_t size, const kv3_header& header, kv3_document& out ) {
+
+	if ( header.header_size + static_cast < uint64_t > ( header.packed_total ) > size && header.compression != 0 )
+		return false;
+
+	uint32_t plain = header.plain_total;
+	uint64_t packed = header.compression == 0 ? plain : header.packed_total;
+
+	if ( header.header_size + packed > size )
+		return false;
+
+	if ( !unpack_kv3_buffer ( data + header.header_size, packed, header.compression, plain, out.first ) )
+		return false;
+
+	kv3_reader reader;
+	uint32_t end = 0;
+	uint32_t total = static_cast < uint32_t > ( base::min ( out.first.count ( ), static_cast < int32_t > ( header.plain_total ) ) );
+
+	if ( !layout_stream ( out.first.data ( ), total, 0, header.bytes_one, header.shorts_one, header.ints_one, header.doubles_one, reader.main, end ) )
+		return false;
+
+	reader.inline_counts = true;
+
+	uint32_t string_count = stream_int ( reader.main );
+
+	end = align_up ( end, 8 );
+
+	uint32_t at = end;
+
+	for ( uint32_t s = 0; s < string_count; s++ ) {
+
+		base::writer text;
+
+		while ( at < total && out.first [ static_cast < size_t > ( at ) ] )
+			text.add ( static_cast < wchar_t > ( out.first [ static_cast < size_t > ( at++ ) ] ) );
+
+		if ( at >= total )
+			return false;
+
+		at++;
+		out.strings.push ( base::text ( text.text ( ) ) );
+
+	}
+
+	uint32_t used = at - end;
+
+	if ( used > header.types || at + ( header.types - used ) > total )
+		return false;
+
+	reader.types = out.first.data ( ) + at;
+	reader.type_count = header.types - used;
+	reader.side = reader.main;
 
 	uint8_t flag = 0;
 	uint8_t root_type = next_type ( reader, flag );

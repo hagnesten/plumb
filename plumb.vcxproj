@@ -947,6 +947,7 @@
     <ClCompile Include="src\assets\kv3\kv3.cpp" />
     <ClCompile Include="src\assets\meshopt\meshopt.cpp" />
     <ClCompile Include="src\assets\vmdl\vmdl.cpp" />
+    <ClCompile Include="src\assets\resource\resource.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\ui\views\tabs\tabs.h" />
@@ -1865,6 +1866,7 @@
     <ClInclude Include="src\assets\kv3\kv3.h" />
     <ClInclude Include="src\assets\meshopt\meshopt.h" />
     <ClInclude Include="src\assets\vmdl\vmdl.h" />
+    <ClInclude Include="src\assets\resource\resource.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\plumb.manifest" />

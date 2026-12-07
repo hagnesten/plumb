@@ -3199,6 +3199,9 @@
     <Filter Include="src\assets\vmdl">
       <UniqueIdentifier>{CEE81BEA-94C0-4EB7-A692-0B132361D442}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\assets\resource">
+      <UniqueIdentifier>{5B2E8F41-0C7D-4A93-B1E6-2D84F9A3C710}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\analysis\arm32\arm32.cpp">
@@ -5855,6 +5858,9 @@
     </ClCompile>
     <ClCompile Include="src\assets\vmdl\vmdl.cpp">
       <Filter>src\assets\vmdl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\resource\resource.cpp">
+      <Filter>src\assets\resource</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8605,6 +8611,9 @@
     </ClInclude>
     <ClInclude Include="src\assets\vmdl\vmdl.h">
       <Filter>src\assets\vmdl</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\resource\resource.h">
+      <Filter>src\assets\resource</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
