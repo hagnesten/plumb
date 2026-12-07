@@ -1,9 +1,11 @@
 #include "plugins/models/core/core.h"
 #include "plugins/models/harness/roundtrip/roundtrip.h"
 #include "plugins/models/harness/edit_all/edit_all.h"
+#include "plugins/models/harness/anim_roundtrip/anim_roundtrip.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
+#include "assets/nm_anim/nm_anim.h"
 #include "base/math/math.h"
 #include "base/writer/writer.h"
 #include "base/strings/strings.h"
@@ -354,6 +356,39 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 	fit_capsule ( low, high, end_a, end_b, radius );
 	verify ( radius == 1.0f && end_a [ 2 ] == 1.0f && end_b [ 2 ] == 9.0f && end_a [ 0 ] == 0.0f && end_b [ 1 ] == 0.0f, L"a fitted capsule runs along the longest side and its caps stay inside the bounds" );
 
+	float decoded [ 4 ] = { };
+	uint16_t encoded_x = static_cast < uint16_t > ( static_cast < int32_t > ( ( 0.6f - assets::nm_quaternion_low ) / assets::nm_quaternion_range * 32767.0f + 0.5f ) | 0x8000 );
+	uint16_t encoded_zero = static_cast < uint16_t > ( static_cast < int32_t > ( ( 0.0f - assets::nm_quaternion_low ) / assets::nm_quaternion_range * 32767.0f + 0.5f ) );
+	bool decoded_ok = assets::decode_nm_quaternion ( encoded_x, static_cast < uint16_t > ( encoded_zero | 0x8000 ), encoded_zero, decoded );
+	float broken [ 4 ] = { };
+	bool broken_ok = assets::decode_nm_quaternion ( 0x7FFF, 0x7FFF, 0x7FFF, broken );
+
+	verify ( decoded_ok && !broken_ok && math::abs ( decoded [ 0 ] - 0.6f ) < 0.0002f && math::abs ( decoded [ 1 ] ) < 0.0002f && math::abs ( decoded [ 3 ] - 0.8f ) < 0.0002f, L"48-bit clip rotations decode with the largest component rebuilt, and impossible ones are flagged" );
+
+	assets::nm_clip_data part;
+	assets::nm_track& track = part.tracks.emplace ( );
+	base::list < assets::nm_transform > sampled;
+
+	part.frames = 2;
+	part.frame_offsets.push ( 0 );
+	part.frame_offsets.push ( 6 );
+	track.rotation_static = false;
+	track.translation_static = false;
+	track.start [ 0 ] = 1.0f;
+	track.length [ 0 ] = 10.0f;
+	track.start [ 3 ] = 1.0f;
+
+	const uint16_t values [ 12 ] = { encoded_x, static_cast < uint16_t > ( encoded_zero | 0x8000 ), encoded_zero, 0, 0, 0, static_cast < uint16_t > ( encoded_zero | 0x8000 ), static_cast < uint16_t > ( encoded_zero | 0x8000 ), encoded_zero, 65535, 0, 0 };
+
+	for ( uint16_t value : values )
+		part.data.push ( value );
+
+	bool first_ok = assets::sample_nm_part ( part, 0, sampled ) && math::abs ( sampled [ 0 ].translation [ 0 ] - 1.0f ) < 0.0001f && math::abs ( sampled [ 0 ].rotation [ 0 ] - 0.6f ) < 0.0002f;
+	bool second_ok = assets::sample_nm_part ( part, 1, sampled ) && math::abs ( sampled [ 0 ].translation [ 0 ] - 11.0f ) < 0.0001f && math::abs ( sampled [ 0 ].rotation [ 3 ] - 1.0f ) < 0.0002f && sampled [ 0 ].scale == 1.0f;
+	part.frame_offsets [ 1 ] = 9;
+
+	verify ( first_ok && second_ok && !assets::sample_nm_part ( part, 1, sampled ), L"clip tracks read rotation then translation at each frame's offset, scale ranges apply, and reads past the data fail" );
+
 	notes.add ( L"models: " ).number ( passed ).add ( L" passed, " ).number ( failed ).add ( L" failed" );
 
 	int32_t length = 0;
@@ -371,7 +406,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) );
 
 #else
 

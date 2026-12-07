@@ -108,6 +108,8 @@ SOURCES = \
 	src/plugins/shared/effect_load/effect_load.cpp \
 	src/plugins/models/tools/save/save.cpp \
 	src/plugins/models/harness/edit_all/edit_all.cpp \
+	src/plugins/models/harness/anim_roundtrip/anim_roundtrip.cpp \
+	src/assets/nm_anim/nm_anim.cpp \
 	src/plugins/models/views/editor/editor.cpp \
 	src/plugins/models/views/outliner/outliner.cpp \
 	src/plugins/models/views/inspector/inspector.cpp \

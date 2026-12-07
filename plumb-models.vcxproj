@@ -68,6 +68,7 @@
     <ClCompile Include="src\assets\meshopt\meshopt.cpp" />
     <ClCompile Include="src\assets\model\model.cpp" />
     <ClCompile Include="src\assets\model_outline\model_outline.cpp" />
+    <ClCompile Include="src\assets\nm_anim\nm_anim.cpp" />
     <ClCompile Include="src\assets\pak\pak.cpp" />
     <ClCompile Include="src\assets\panorama\panorama.cpp" />
     <ClCompile Include="src\assets\particle_effect\particle_effect.cpp" />
@@ -118,6 +119,7 @@
     <ClCompile Include="src\plugins\kit\kit.cpp" />
     <ClCompile Include="src\plugins\models\core\core.cpp" />
     <ClCompile Include="src\plugins\models\export\export.cpp" />
+    <ClCompile Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\harness\edit_all\edit_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\tools\animation\animation.cpp" />
@@ -175,6 +177,7 @@
     <ClInclude Include="src\assets\meshopt\meshopt.h" />
     <ClInclude Include="src\assets\model\model.h" />
     <ClInclude Include="src\assets\model_outline\model_outline.h" />
+    <ClInclude Include="src\assets\nm_anim\nm_anim.h" />
     <ClInclude Include="src\assets\pak\pak.h" />
     <ClInclude Include="src\assets\panorama\panorama.h" />
     <ClInclude Include="src\assets\particle_effect\particle_effect.h" />
@@ -234,6 +237,7 @@
     <ClInclude Include="src\plugins\kit\kit.h" />
     <ClInclude Include="src\plugins\models\core\core.h" />
     <ClInclude Include="src\plugins\models\export\export.h" />
+    <ClInclude Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.h" />
     <ClInclude Include="src\plugins\models\harness\edit_all\edit_all.h" />
     <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h" />
     <ClInclude Include="src\plugins\models\tools\animation\animation.h" />
