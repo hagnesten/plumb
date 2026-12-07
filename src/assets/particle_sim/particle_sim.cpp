@@ -651,6 +651,36 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 
 			}
 
+			case particle_kind::INIT_GROUND:
+				item.position [ 2 ] = evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, random, system.max_particles, instance.control );
+				break;
+
+			case particle_kind::INIT_TRANSFORM_VECTOR: {
+
+				if ( !instance.control )
+					break;
+
+				float value [ 3 ] = { };
+
+				for ( int32_t i = 0; i < 3; i++ ) {
+
+					float span = op.vectors [ 1 ] [ i ] - op.vectors [ 0 ] [ i ];
+					float t = math::abs ( span ) > 1e-6f ? base::clamp ( ( instance.control [ op.control * 3 + i ] - op.vectors [ 0 ] [ i ] ) / span, 0.0f, 1.0f ) : 0.0f;
+
+					value [ i ] = op.vectors [ 2 ] [ i ] + ( op.vectors [ 3 ] [ i ] - op.vectors [ 2 ] [ i ] ) * t;
+
+				}
+
+				particle_field_write ( item, op.field, value, 3, op.scale_initial );
+
+				break;
+
+			}
+
+			case particle_kind::INIT_NORMAL_VELOCITY:
+				item.velocity [ 2 ] += pick ( op.scalars [ 0 ], op.scalars [ 1 ] );
+				break;
+
 			case particle_kind::INIT_CREATION_NOISE: {
 
 				float noise = particle_noise ( item.position, instance.time * op.scalars [ 2 ], op.scalars [ 5 ], item.seed & 0xFFu );
@@ -1300,6 +1330,45 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 						particle_field_write ( item, op.field, value, 3, false );
 
 					}
+
+					break;
+
+				}
+
+				case particle_kind::OP_VECTOR_ATTRIBUTE: {
+
+					float value [ 3 ] = { op.vectors [ 0 ] [ 0 ], op.vectors [ 0 ] [ 1 ], op.vectors [ 0 ] [ 2 ] };
+					float input [ 3 ] = { };
+					int32_t got = op.second >= 0 ? particle_field_read ( item, op.second, input ) : 0;
+					int32_t cp = static_cast < int32_t > ( op.scalars [ 1 ] );
+
+					for ( int32_t i = 0; i < got && got == 3; i++ )
+						value [ i ] += input [ i ] * op.scalars [ 0 ];
+
+					if ( got == 1 )
+						for ( int32_t i = 0; i < 3; i++ )
+							value [ i ] += input [ 0 ] * op.scalars [ 0 ];
+
+					if ( instance.control && cp >= 0 && cp < particle_control_limit )
+						for ( int32_t i = 0; i < 3; i++ )
+							value [ i ] += instance.control [ cp * 3 + i ] * op.scalars [ 2 ];
+
+					for ( int32_t i = 0; i < 3; i++ )
+						value [ i ] *= op.vectors [ 1 ] [ i ];
+
+					if ( op.field != 0 )
+						particle_field_write ( item, op.field, value, 3, false );
+
+					break;
+
+				}
+
+				case particle_kind::OP_ORIENT_2D: {
+
+					float speed = item.velocity [ 0 ] * item.velocity [ 0 ] + item.velocity [ 1 ] * item.velocity [ 1 ];
+
+					if ( speed > 1e-6f )
+						item.roll += ( math::atan2 ( item.velocity [ 1 ], item.velocity [ 0 ] ) + op.scalars [ 0 ] * particle_degrees - item.roll ) * base::clamp ( op.scalars [ 1 ], 0.0f, 1.0f );
 
 					break;
 

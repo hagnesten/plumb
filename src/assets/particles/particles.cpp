@@ -100,6 +100,11 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_OP_Cull", particle_kind::OP_CULL },
 	{ L"C_OP_MovementRotateParticleAroundAxis", particle_kind::OP_ROTATE_AXIS },
 	{ L"C_OP_NormalizeVector", particle_kind::OP_NORMALIZE },
+	{ L"C_INIT_PositionPlaceOnGround", particle_kind::INIT_GROUND },
+	{ L"C_INIT_RemapTransformToVector", particle_kind::INIT_TRANSFORM_VECTOR },
+	{ L"C_INIT_VelocityFromNormal", particle_kind::INIT_NORMAL_VELOCITY },
+	{ L"C_OP_CalculateVectorAttribute", particle_kind::OP_VECTOR_ATTRIBUTE },
+	{ L"C_OP_OrientTo2dDirection", particle_kind::OP_ORIENT_2D },
 	{ L"C_OP_SpinYaw", particle_kind::NOTHING },
 	{ L"C_OP_RotateVector", particle_kind::NOTHING },
 
@@ -868,6 +873,44 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 		case particle_kind::OP_NORMALIZE:
 			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 21.0f ) );
 			out.scalars [ 0 ] = number ( L"m_flScale", 1.0f );
+			break;
+
+		case particle_kind::INIT_GROUND:
+			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flOffset", 0.0f );
+			break;
+
+		case particle_kind::INIT_TRANSFORM_VECTOR:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 0.0f ) );
+			vector ( 0, L"m_vInputMin", 0.0f );
+			vector ( 1, L"m_vInputMax", 1.0f );
+			vector ( 2, L"m_vOutputMin", 0.0f );
+			vector ( 3, L"m_vOutputMax", 1.0f );
+			out.scale_initial = base::contains_folded ( kv3_string ( document, node, L"m_nSetMethod" ), L"SCALE" );
+			break;
+
+		case particle_kind::INIT_NORMAL_VELOCITY:
+			out.scalars [ 0 ] = number ( L"m_fSpeedMin", 1.0f );
+			out.scalars [ 1 ] = number ( L"m_fSpeedMax", 1.0f );
+			break;
+
+		case particle_kind::OP_VECTOR_ATTRIBUTE: {
+
+			int32_t point = kv3_child ( document, node, L"m_nControlPointInput1" );
+
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 6.0f ) );
+			out.second = static_cast < int32_t > ( number ( L"m_nFieldInput1", -1.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flInputScale1", 1.0f );
+			out.scalars [ 1 ] = point >= 0 ? kv3_number ( document, point, L"m_nControlPoint", -1.0f ) : -1.0f;
+			out.scalars [ 2 ] = number ( L"m_flControlPointScale1", 1.0f );
+			vector ( 0, L"m_vStartValue", 0.0f );
+			vector ( 1, L"m_vFinalOutputScale", 1.0f );
+			break;
+
+		}
+
+		case particle_kind::OP_ORIENT_2D:
+			out.scalars [ 0 ] = number ( L"m_flRotOffset", 90.0f );
+			out.scalars [ 1 ] = number ( L"m_flSpinStrength", 1.0f );
 			break;
 
 		case particle_kind::OP_MAX_VELOCITY:
