@@ -720,7 +720,7 @@ int32_t wire::wire_self_test ( wchar_t* report, int32_t room ) {
 	{
 
 		capture session;
-		static const uint8_t opcodes [ 12 ] = { 2, 3, 2, 4, 2, 3, 2, 4, 2, 3, 2, 4 };
+		const uint8_t opcodes [ 12 ] = { 2, 3, 2, 4, 2, 3, 2, 4, 2, 3, 2, 4 };
 
 		for ( int32_t i = 0; i < 12; i++ ) {
 
