@@ -448,6 +448,18 @@ void assets::particle_gradient ( const particle_op& op, float t, float* out ) {
 
 }
 
+bool assets::particle_renderer_known ( const wchar_t* name ) {
+
+	const wchar_t* known [ ] = { L"C_OP_RenderSprites", L"C_OP_RenderTrails", L"C_OP_RenderRopes", L"C_OP_RenderDeferredLight", L"C_OP_RenderOmni2Light", L"C_OP_RenderStandardLight", L"C_OP_RenderLights", L"C_OP_RenderProjected", L"C_OP_RenderModels", L"C_OP_RenderCables", L"C_OP_RenderSound" };
+
+	for ( const wchar_t* entry : known )
+		if ( base::same_text ( name, entry ) )
+			return true;
+
+	return false;
+
+}
+
 assets::particle_vector assets::read_particle_vector ( const kv3_document& document, int32_t node, const wchar_t* key ) {
 
 	particle_vector out;

@@ -359,6 +359,8 @@ namespace assets {
 
 	particle_vector read_particle_vector ( const kv3_document& document, int32_t node, const wchar_t* key );
 
+	bool particle_renderer_known ( const wchar_t* name );
+
 	float particle_curve ( const float ( *keys ) [ 4 ], int32_t count, float x );
 
 	void particle_gradient ( const particle_op& op, float t, float* out );
