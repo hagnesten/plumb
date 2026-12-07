@@ -34,6 +34,10 @@ Ctrl-drag in the viewport draws a box and selects the vertices inside it; Ctrl+S
 
 Picking a bone shows the vertices it moves as dots, more opaque where the weight is higher. CS2 characters often skin through `_ENV` helper bones; `model_bone_weights` lists the bones that actually carry weight. With vertices selected and a bone picked, the person button in the selection panel binds those vertices fully to that bone (`modelbind <bone>`, `model_bind_vertices`). The vertex buffers' blend indices and weights are rewritten. If the bone is not yet in the mesh's slice of `m_remappingTable`, it is inserted there and the starts of later meshes shift. The edit covers both blocks and the buffers in one undo step.
 
+## IK
+
+`modelik <bone> <x> <y> <z>` (or `model_ik` with mode `two_bone`) bends the bone's parent and grandparent so the bone reaches the target, like a foot or hand. The bend stays in the chain's current plane, and both bone lengths are kept. Out-of-reach targets straighten the chain toward them. `modellookat <bone> <x> <y> <z>` (mode `look_at`) turns the bone so its forward axis points at the target, like a head. Targets are in Source units. Each solve starts from the current pose, animated or bind, and the result skins the mesh like an animation frame. Picking another animation or stopping returns to normal playback. The self-test checks reach, length keeping, straightening and look-at direction.
+
 ## Physics shapes
 
 The shield button, or picking a physics part, draws the model's collision shapes on their bones: convex hulls from their vertex and half-edge data, spheres and capsules. The picked part is highlighted. A hull whose half-edges do not pair up (each edge's twin must point back to it) is skipped rather than drawn wrong.
