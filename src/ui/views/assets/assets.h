@@ -18,4 +18,6 @@ namespace ui {
 
 	constexpr float model_zoom_step = 0.22f;
 
+	constexpr float model_drag_speed = 0.005f;
+
 }

@@ -711,8 +711,8 @@ void ui::app::draw_assets_model ( math::rect body ) {
 
 		if ( !press_event ) {
 
-			assets_camera.yaw -= ( mouse.x - assets_grab.x ) * 0.01f;
-			assets_camera.pitch = base::clamp ( assets_camera.pitch + ( mouse.y - assets_grab.y ) * 0.01f, -1.5f, 1.5f );
+			assets_camera.yaw += ( mouse.x - assets_grab.x ) * model_drag_speed;
+			assets_camera.pitch = base::clamp ( assets_camera.pitch + ( mouse.y - assets_grab.y ) * model_drag_speed, -1.5f, 1.5f );
 			pending = base::max ( pending, 2 );
 
 		}
