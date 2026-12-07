@@ -620,6 +620,19 @@ bool assets::read_kv3_blobs ( const uint8_t* data, uint64_t size, const kv3_head
 
 		}
 
+	} else if ( header.compression == 2 ) {
+
+		if ( blob_at >= size )
+			return false;
+
+		base::list < uint8_t > unpacked;
+
+		if ( !base::zstd_decompress ( data + blob_at, size - blob_at, unpacked, header.block_total ) || static_cast < uint64_t > ( unpacked.count ( ) ) < header.block_total )
+			return false;
+
+		for ( uint32_t i = 0; i < header.block_total; i++ )
+			joined [ i ] = unpacked [ i ];
+
 	} else
 		return false;
 
