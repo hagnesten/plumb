@@ -10,6 +10,7 @@
 #include "plugins/particles/views/gradient/gradient.h"
 #include "plugins/particles/views/texture/texture.h"
 #include "plugins/particles/views/start/start.h"
+#include "plugins/particles/views/viewport/viewport.h"
 #include "plugins/particles/tools/templates/templates.h"
 #include "plugins/particles/tools/mcp/mcp.h"
 #include "base/expression/expression.h"
@@ -136,6 +137,12 @@ bool particles::editor::key ( uint32_t code ) {
 			editor_import_open = !editor_import_open;
 		else if ( key_control && code == 'L' )
 			editor_tree_mode = editor_tree_mode ? 0 : 1;
+		else if ( key_control && code == 'F' ) {
+
+			editor_tree_mode = 1;
+			focus ( make_id ( "editor_library_query" ), editor_library_query, true );
+
+		}
 		else if ( key_control && code == 'S' ) {
 
 			editor_save_open = true;
@@ -156,7 +163,7 @@ bool particles::editor::key ( uint32_t code ) {
 			editor_player.playing = !editor_player.playing;
 			editor_player.clock = clock;
 
-		} else if ( code == keys::HOME )
+		} else if ( code == keys::HOME || code == 'R' )
 			editor_seek ( 0.0f );
 		else if ( code == keys::OEM_COMMA )
 			editor_step_frame ( -1 );
@@ -169,6 +176,15 @@ bool particles::editor::key ( uint32_t code ) {
 
 		if ( handled )
 			return true;
+
+	}
+
+	if ( !owner->editing ( ) && !key_alt && editor_number_hover && ( code == keys::UP || code == keys::DOWN ) ) {
+
+		editor_number_nudge = ( code == keys::UP ? 1.0 : -1.0 ) * ( key_shift ? 0.1 : ( key_control ? 10.0 : 1.0 ) );
+		redraw ( 2 );
+
+		return true;
 
 	}
 
@@ -585,7 +601,9 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 		}
 
-	} else if ( base::same_text ( word, L"editpanereset" ) ) {
+	} else if ( base::same_text ( word, L"editoverlay" ) )
+		editor_overlay = base::clamp ( static_cast < int32_t > ( line.whole ( ) ), 0, editor_overlay_count - 1 );
+	else if ( base::same_text ( word, L"editpanereset" ) ) {
 
 		editor_layout_setup ( );
 		layout::reset ( editor_dock );

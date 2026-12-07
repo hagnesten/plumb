@@ -55,8 +55,22 @@ bool particles::editor::editor_number ( uint64_t id, math::rect area, double& va
 	if ( item.hover > 0.5f || active_id ( ) == id )
 		cursor ( plugin::pointer::HAND );
 
-	if ( item.hover > 0.5f )
-		tip ( id, L"Drag to change, Shift for fine and Ctrl for coarse steps, double-click to type a value or a sum like 2*60", area );
+	if ( item.hover > 0.5f ) {
+
+		tip ( id, L"Drag or press Up and Down to change, Shift for fine and Ctrl for coarse steps, double-click to type a value or a sum like 2*60", area );
+
+		if ( editor_number_hover == id && editor_number_nudge != 0.0 ) {
+
+			value += editor_number_nudge * step;
+			changed = true;
+
+		}
+
+		editor_number_hover = id;
+		editor_number_nudge = 0.0;
+
+	} else if ( editor_number_hover == id )
+		editor_number_hover = 0;
 
 	if ( active_id ( ) == id && mouse_down ) {
 

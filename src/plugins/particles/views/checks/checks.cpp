@@ -20,9 +20,9 @@ const wchar_t* const particles::preset_notes [ preset_count ] = {
 	L"Spin at 90 degrees per second"
 };
 
-const wchar_t* const particles::shortcut_keys [ shortcut_count ] = { L"Space", L"Home", L", and .", L"F", L"Ctrl+N", L"Ctrl+I", L"Ctrl+L", L"Ctrl+S", L"Ctrl+Z / Ctrl+Y", L"Ctrl+C / Ctrl+V", L"Ctrl+D", L"Del", L"Alt+Up / Alt+Down", L"W A S D Q E" };
+const wchar_t* const particles::shortcut_keys [ shortcut_count ] = { L"Space", L"R or Home", L", and .", L"F", L"Ctrl+N", L"Ctrl+I", L"Ctrl+L", L"Ctrl+F", L"Ctrl+S", L"Ctrl+Z / Ctrl+Y", L"Ctrl+C / Ctrl+V", L"Ctrl+D", L"Del", L"Alt+Up / Alt+Down", L"W A S D Q E" };
 
-const wchar_t* const particles::shortcut_actions [ shortcut_count ] = { L"Play or pause", L"Restart the preview", L"Step one frame back or forward", L"Frame the effect", L"New effect from a template", L"Game particle browser", L"Module library", L"Save into the folder in the save pane", L"Undo and redo", L"Copy and paste the selected module", L"Duplicate the selected module", L"Delete the selected module", L"Move the selected module", L"Fly the camera over the preview" };
+const wchar_t* const particles::shortcut_actions [ shortcut_count ] = { L"Play or pause", L"Restart the preview", L"Step one frame back or forward", L"Frame the effect", L"New effect from a template", L"Game particle browser", L"Module library", L"Search the module library", L"Save into the folder in the save pane", L"Undo and redo", L"Copy and paste the selected module", L"Duplicate the selected module", L"Delete the selected module", L"Move the selected module", L"Fly the camera over the preview" };
 
 bool particles::editor::editor_apply_preset ( int32_t preset ) {
 

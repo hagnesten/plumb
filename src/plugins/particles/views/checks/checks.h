@@ -6,7 +6,7 @@ namespace particles {
 
 	constexpr int32_t preset_count = 6;
 
-	constexpr int32_t shortcut_count = 14;
+	constexpr int32_t shortcut_count = 15;
 
 	extern const wchar_t* const preset_names [ preset_count ];
 

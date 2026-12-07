@@ -176,6 +176,10 @@ namespace particles {
 
 		void editor_timeline_tick ( );
 
+		void editor_lane_record ( );
+
+		void editor_onion_tick ( );
+
 		float editor_timeline_end ( ) const;
 
 		void draw_editor_timeline ( math::rect area );
@@ -455,6 +459,13 @@ namespace particles {
 		math::vec2 editor_orbit_grab;
 		bool scene_wanted = false;
 		stage::scene_frame preview_frame;
+		base::list < base::list < uint16_t > > editor_lane_counts;
+		uint32_t editor_lane_revision = 0;
+		int32_t editor_overlay = 0;
+		uint32_t editor_highlight_item = 0;
+		double editor_highlight_at = -10.0;
+		uint64_t editor_number_hover = 0;
+		double editor_number_nudge = 0.0;
 		layout::dock editor_dock;
 		int32_t editor_panes [ 4 ] = { -1, -1, -1, -1 };
 
