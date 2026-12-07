@@ -48,6 +48,15 @@ void ui::app::draw_particle_view ( math::rect body ) {
 
 	float right = bar.right ( ) - 6.0f - assets_tool_button * 0.5f;
 
+	if ( icon_button ( make_id ( "particle_fullscreen" ), math::vec2 ( right, cy ), assets_tool_button, assets_fullscreen ? icons::BACK_TO_WINDOW : icons::FULL_SCREEN, 12.0f, assets_fullscreen ? L"Exit fullscreen (Esc)" : L"Fullscreen" ) ) {
+
+		assets_fullscreen = !assets_fullscreen;
+		pending_request = assets_fullscreen ? request::FULLSCREEN : request::WINDOWED;
+
+	}
+
+	right -= assets_tool_button;
+
 	if ( assets_particle_panel )
 		c.fill ( math::rect ( right - assets_tool_button * 0.5f, cy - assets_tool_button * 0.5f, assets_tool_button, assets_tool_button ), metric::radius, ink ( tone::SELECT ) );
 

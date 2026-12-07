@@ -762,6 +762,68 @@ void assets::step_particle_scene ( particle_scene& scene, float dt ) {
 
 }
 
+float assets::lattice_noise ( int32_t x, int32_t y, uint32_t seed ) {
+
+	return particle_unit ( static_cast < uint32_t > ( x ) * 73856093u ^ static_cast < uint32_t > ( y ) * 19349663u, seed );
+
+}
+
+float assets::value_noise ( float x, float y, uint32_t seed ) {
+
+	int32_t ix = static_cast < int32_t > ( x >= 0.0f ? x : x - 1.0f );
+	int32_t iy = static_cast < int32_t > ( y >= 0.0f ? y : y - 1.0f );
+	float fx = x - static_cast < float > ( ix );
+	float fy = y - static_cast < float > ( iy );
+	float sx = fx * fx * ( 3.0f - 2.0f * fx );
+	float sy = fy * fy * ( 3.0f - 2.0f * fy );
+	float a = lattice_noise ( ix, iy, seed );
+	float b = lattice_noise ( ix + 1, iy, seed );
+	float c = lattice_noise ( ix, iy + 1, seed );
+	float d = lattice_noise ( ix + 1, iy + 1, seed );
+
+	return a + ( b - a ) * sx + ( c - a ) * sy + ( a - b - c + d ) * sx * sy;
+
+}
+
+void assets::particle_puff_texture ( int32_t size, base::list < uint8_t >& bgra ) {
+
+	bgra.resize ( static_cast < size_t > ( size ) * static_cast < size_t > ( size ) * 4 );
+
+	for ( int32_t y = 0; y < size; y++ ) {
+
+		for ( int32_t x = 0; x < size; x++ ) {
+
+			float u = ( static_cast < float > ( x ) + 0.5f ) / static_cast < float > ( size ) * 2.0f - 1.0f;
+			float v = ( static_cast < float > ( y ) + 0.5f ) / static_cast < float > ( size ) * 2.0f - 1.0f;
+			float fbm = 0.0f;
+			float amplitude = 0.5f;
+			float frequency = 3.0f;
+
+			for ( int32_t octave = 0; octave < 5; octave++ ) {
+
+				fbm += value_noise ( u * frequency + 17.0f, v * frequency + 31.0f, 9u + static_cast < uint32_t > ( octave ) ) * amplitude;
+				amplitude *= 0.5f;
+				frequency *= 2.0f;
+
+			}
+
+			float radius = math::sqrt ( u * u + v * v ) + ( fbm - 0.5f ) * 0.35f;
+			float edge = base::clamp ( 1.0f - radius, 0.0f, 1.0f );
+			float alpha = edge * edge * ( 0.35f + 0.65f * fbm );
+			float shade = 0.72f + 0.28f * fbm;
+			uint8_t* out = bgra.data ( ) + ( static_cast < size_t > ( y ) * static_cast < size_t > ( size ) + static_cast < size_t > ( x ) ) * 4;
+
+			out [ 0 ] = static_cast < uint8_t > ( shade * 255.0f );
+			out [ 1 ] = static_cast < uint8_t > ( shade * 255.0f );
+			out [ 2 ] = static_cast < uint8_t > ( shade * 255.0f );
+			out [ 3 ] = static_cast < uint8_t > ( base::clamp ( alpha, 0.0f, 1.0f ) * 255.0f );
+
+		}
+
+	}
+
+}
+
 int32_t assets::live_particles ( const particle_scene& scene ) {
 
 	int32_t total = 0;

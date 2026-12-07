@@ -349,6 +349,12 @@ bool host::capture_mode ( ) {
 			step ( 3 );
 
 		}
+		else if ( base::same_text ( command, L"modules" ) ) {
+
+			app->assets_particle_panel = !app->assets_particle_panel;
+			step ( 2 );
+
+		}
 		else if ( base::same_text ( command, L"snapptr" ) ) {
 
 			uint64_t global = static_cast < uint64_t > ( reader.number ( ) );

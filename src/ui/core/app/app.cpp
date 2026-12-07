@@ -1083,7 +1083,7 @@ void ui::app::frame ( double seconds ) {
 	canvas.fill ( math::rect ( 0.0f, 0.0f, w, h ), 0.0f, ink ( tone::BASE ) );
 	scene_wanted = false;
 
-	if ( assets_fullscreen && !assets_has_model ) {
+	if ( assets_fullscreen && !assets_has_model && !assets_has_particles ) {
 
 		assets_fullscreen = false;
 		pending_request = request::WINDOWED;
@@ -1092,7 +1092,10 @@ void ui::app::frame ( double seconds ) {
 
 	if ( assets_fullscreen ) {
 
-		draw_assets_model ( math::rect ( 0.0f, 0.0f, w, h ) );
+		if ( assets_has_particles )
+			draw_particle_view ( math::rect ( 0.0f, 0.0f, w, h ) );
+		else
+			draw_assets_model ( math::rect ( 0.0f, 0.0f, w, h ) );
 		draw_tip ( );
 		end_input ( );
 		gpu->next_frame ( );

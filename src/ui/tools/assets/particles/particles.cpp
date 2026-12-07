@@ -24,7 +24,7 @@ int32_t ui::app::assets_particle_texture ( const wchar_t* texture, assets::textu
 
 	}
 
-	if ( assets_particle_textures.count ( ) >= render::particle_texture_slots )
+	if ( assets_particle_textures.count ( ) >= particle_puff_slot )
 		return -1;
 
 	assets_particle_textures.push ( base::text ( texture ) );
@@ -113,8 +113,21 @@ bool ui::app::assets_load_particles ( int32_t index ) {
 		entry.sheets.resize ( static_cast < size_t > ( entry.system.renderers.count ( ) ) );
 		entry.slots.resize ( static_cast < size_t > ( entry.system.renderers.count ( ) ) );
 
-		for ( int32_t r = 0; r < entry.system.renderers.count ( ); r++ )
-			entry.slots [ static_cast < size_t > ( r ) ] = assets_particle_texture ( entry.system.renderers [ static_cast < size_t > ( r ) ].texture.get ( ), entry.sheets [ static_cast < size_t > ( r ) ] );
+		for ( int32_t r = 0; r < entry.system.renderers.count ( ); r++ ) {
+
+			assets::particle_renderer& renderer = entry.system.renderers [ static_cast < size_t > ( r ) ];
+			int32_t slot = assets_particle_texture ( renderer.texture.get ( ), entry.sheets [ static_cast < size_t > ( r ) ] );
+
+			if ( slot < 0 ) {
+
+				slot = particle_puff_slot;
+				renderer.overbright = base::min ( renderer.overbright, particle_puff_brightness );
+
+			}
+
+			entry.slots [ static_cast < size_t > ( r ) ] = slot;
+
+		}
 
 	}
 
@@ -185,7 +198,7 @@ void ui::app::assets_render_particles ( ) {
 
 	if ( assets_particle_uploaded != assets_particle_revision ) {
 
-		for ( int32_t slot = 0; slot < render::particle_texture_slots; slot++ ) {
+		for ( int32_t slot = 0; slot < particle_puff_slot; slot++ ) {
 
 			const model_map* map = slot < assets_particle_maps.count ( ) ? &assets_particle_maps [ static_cast < size_t > ( slot ) ] : nullptr;
 
@@ -195,6 +208,11 @@ void ui::app::assets_render_particles ( ) {
 				gpu->particle_texture ( slot, nullptr, 0, 0, 0 );
 
 		}
+
+		base::list < uint8_t > puff;
+
+		assets::particle_puff_texture ( particle_puff_size, puff );
+		gpu->particle_texture ( particle_puff_slot, puff.data ( ), particle_puff_size, particle_puff_size, 9 );
 
 		assets_particle_uploaded = assets_particle_revision;
 

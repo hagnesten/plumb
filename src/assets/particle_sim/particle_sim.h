@@ -91,4 +91,10 @@ namespace assets {
 
 	void particle_quads ( const particle_scene& scene, const float* right, const float* up, const float* forward, base::list < float >& vertices, base::list < int32_t >& batches );
 
+	float lattice_noise ( int32_t x, int32_t y, uint32_t seed );
+
+	float value_noise ( float x, float y, uint32_t seed );
+
+	void particle_puff_texture ( int32_t size, base::list < uint8_t >& bgra );
+
 }
