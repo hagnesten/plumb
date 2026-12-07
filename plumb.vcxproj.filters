@@ -3238,6 +3238,9 @@
     <Filter Include="src\ui\views\texture">
       <UniqueIdentifier>{C5A13E82-7D49-4B6F-9E20-1A8D4F6C3B70}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\views\model">
+      <UniqueIdentifier>{E4B2A7C9-3D61-4F85-9B0E-7C2A5D8F1E46}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\analysis\arm32\arm32.cpp">
@@ -5933,6 +5936,9 @@
     </ClCompile>
     <ClCompile Include="src\ui\views\texture\texture.cpp">
       <Filter>src\ui\views\texture</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\model\model.cpp">
+      <Filter>src\ui\views\model</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8722,6 +8728,9 @@
     </ClInclude>
     <ClInclude Include="src\ui\views\texture\texture.h">
       <Filter>src\ui\views\texture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\model\model.h">
+      <Filter>src\ui\views\model</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

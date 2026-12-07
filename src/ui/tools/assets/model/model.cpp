@@ -168,6 +168,78 @@ const wchar_t* ui::app::assets_part_material ( const assets::model_part& part ) 
 
 }
 
+void ui::app::assets_parse_body_groups ( ) {
+
+	assets_body_names.clear ( );
+	assets_group_body.clear ( );
+	assets_group_choice.clear ( );
+
+	for ( const base::text& group : assets_model.mesh_groups ) {
+
+		const wchar_t* name = group.get ( );
+		int32_t at = base::find_folded ( name, L"_@" );
+		int32_t choice_at = base::find_folded ( name, L"#&" );
+		base::writer body;
+		int32_t body_index = -1;
+
+		for ( int32_t i = 0; name [ i ] && ( at < 0 || i < at ); i++ )
+			body.add ( name [ i ] );
+
+		for ( int32_t i = 0; i < assets_body_names.count ( ); i++ ) {
+
+			if ( at >= 0 && base::same_text ( assets_body_names [ static_cast < size_t > ( i ) ].get ( ), body.text ( ) ) )
+				body_index = i;
+
+		}
+
+		if ( body_index < 0 ) {
+
+			assets_body_names.push ( base::text ( at >= 0 ? body.text ( ) : name ) );
+			body_index = assets_body_names.count ( ) - 1;
+
+		}
+
+		assets_group_body.push ( at >= 0 ? body_index : -1 - body_index );
+		assets_group_choice.push ( base::text ( choice_at >= 0 ? name + choice_at + 2 : name ) );
+
+	}
+
+}
+
+void ui::app::assets_build_overlay ( base::list < float >& lines ) {
+
+	lines.clear ( );
+
+	if ( !assets_show_bones )
+		return;
+
+	render::color tint = ink ( tone::ACCENT );
+
+	for ( const assets::model_bone& bone : assets_model.bones ) {
+
+		if ( bone.parent < 0 || bone.parent >= assets_model.bones.count ( ) )
+			continue;
+
+		const float* from = assets_model.bones [ static_cast < size_t > ( bone.parent ) ].world;
+		const float* points [ 2 ] = { from + 12, bone.world + 12 };
+
+		for ( const float* point : points ) {
+
+			lines.push ( point [ 0 ] );
+			lines.push ( point [ 1 ] );
+			lines.push ( point [ 2 ] );
+			lines.push ( tint.r );
+			lines.push ( tint.g );
+			lines.push ( tint.b );
+			lines.push ( 0.0f );
+			lines.push ( 0.0f );
+
+		}
+
+	}
+
+}
+
 void ui::app::assets_model_parts ( base::list < int32_t >& triples ) {
 
 	triples.clear ( );
@@ -237,6 +309,8 @@ void ui::app::assets_load_model ( int32_t index ) {
 	assets_model_groups = assets_model.default_groups;
 	assets_material_group = 0;
 	assets_paint_folder.set ( L"" );
+	assets_overlay_revision++;
+	assets_parse_body_groups ( );
 
 	if ( !assets_has_model )
 		return;

@@ -960,6 +960,7 @@
     <ClCompile Include="src\assets\exr\exr.cpp" />
     <ClCompile Include="src\ui\tools\assets\texture\texture.cpp" />
     <ClCompile Include="src\ui\views\texture\texture.cpp" />
+    <ClCompile Include="src\ui\views\model\model.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\ui\views\tabs\tabs.h" />
@@ -1891,6 +1892,7 @@
     <ClInclude Include="src\assets\exr\exr.h" />
     <ClInclude Include="src\ui\tools\assets\texture\texture.h" />
     <ClInclude Include="src\ui\views\texture\texture.h" />
+    <ClInclude Include="src\ui\views\model\model.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\plumb.manifest" />

@@ -277,6 +277,19 @@ bool host::capture_mode ( ) {
 			step ( 3 );
 
 		}
+		else if ( base::same_text ( command, L"panel" ) ) {
+
+			app->assets_model_panel = !app->assets_model_panel;
+			step ( 3 );
+
+		}
+		else if ( base::same_text ( command, L"bones" ) ) {
+
+			app->assets_show_bones = !app->assets_show_bones;
+			app->assets_overlay_revision++;
+			step ( 3 );
+
+		}
 		else if ( base::same_text ( command, L"inspect" ) ) {
 
 			app->assets_inspect = static_cast < int32_t > ( reader.number ( ) );

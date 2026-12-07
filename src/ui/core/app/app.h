@@ -1710,6 +1710,14 @@ namespace ui {
 	uint64_t assets_model_groups = ~0ull;
 	int32_t assets_material_group = 0;
 	base::text assets_paint_folder;
+	bool assets_model_panel = false;
+	bool assets_show_bones = false;
+	base::list < base::text > assets_body_names;
+	base::list < int32_t > assets_group_body;
+	base::list < base::text > assets_group_choice;
+	int32_t assets_overlay_revision = 0;
+	int32_t assets_overlay_uploaded = -1;
+	scroller assets_panel_scroll;
 	base::list < archive_tab > assets_tabs;
 	int32_t assets_tab = -1;
 	base::text assets_open_path;
@@ -2329,6 +2337,12 @@ namespace ui {
 	const wchar_t* assets_part_material ( const assets::model_part& part ) const;
 
 	void assets_model_parts ( base::list < int32_t >& triples );
+
+	void assets_parse_body_groups ( );
+
+	void assets_build_overlay ( base::list < float >& lines );
+
+	void draw_model_panel ( math::rect area );
 	void decrypt_refresh ( );
 	void decrypt_recover ( );
 	void decrypt_begin ( );

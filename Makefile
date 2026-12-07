@@ -57,6 +57,7 @@ SOURCES = \
 	src/assets/exr/exr.cpp \
 	src/ui/tools/assets/texture/texture.cpp \
 	src/ui/views/texture/texture.cpp \
+	src/ui/views/model/model.cpp \
 	src/base/zstd/zstd.cpp \
 	src/assets/unity/unity.cpp \
 	src/assets/iostore/iostore.cpp \

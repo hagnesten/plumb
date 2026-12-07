@@ -109,6 +109,8 @@ namespace render {
 
 		void scene_parts ( const int32_t* parts, int32_t count );
 
+		bool scene_lines ( const float* vertices, int32_t count );
+
 		bool scene_render ( const float* matrix, const float* light, const float* eye, int32_t width, int32_t height, color background );
 
 		bool scene_ready ( ) const;
@@ -200,6 +202,9 @@ namespace render {
 		ID3D11Texture2D* scene_colors [ scene_texture_slots ] = { };
 		ID3D11ShaderResourceView* scene_color_views [ scene_texture_slots ] = { };
 		base::list < int32_t > scene_part_list;
+		ID3D11Buffer* scene_line_buffer = nullptr;
+		int32_t scene_line_count = 0;
+		ID3D11DepthStencilState* scene_overlay_state = nullptr;
 		ID3D11Texture2D* scene_depth = nullptr;
 		ID3D11DepthStencilView* scene_depth_view = nullptr;
 		ID3D11DepthStencilState* scene_depth_state = nullptr;

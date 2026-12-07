@@ -238,6 +238,12 @@ bool render::gpu::make_shaders ( ) {
 	if ( FAILED ( device->CreateDepthStencilState ( &depth, &scene_depth_state ) ) )
 		return false;
 
+	depth.DepthEnable = FALSE;
+	depth.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+
+	if ( FAILED ( device->CreateDepthStencilState ( &depth, &scene_overlay_state ) ) )
+		return false;
+
 	D3D11_SAMPLER_DESC wrapping = { };
 
 	wrapping.Filter = D3D11_FILTER_ANISOTROPIC;
@@ -524,6 +530,9 @@ void render::gpu::shutdown ( ) {
 	drop ( scene_depth_view );
 	drop ( scene_depth );
 	scene_forget_textures ( );
+	drop ( scene_line_buffer );
+	drop ( scene_overlay_state );
+	scene_line_count = 0;
 	drop ( scene_vertices );
 	drop ( scene_indices );
 	drop ( scene_constants );
@@ -895,6 +904,31 @@ void render::gpu::scene_forget_textures ( ) {
 
 }
 
+bool render::gpu::scene_lines ( const float* vertices, int32_t count ) {
+
+	drop ( scene_line_buffer );
+	scene_line_count = 0;
+
+	if ( !device || !vertices || count <= 0 )
+		return false;
+
+	D3D11_BUFFER_DESC desc = { };
+	D3D11_SUBRESOURCE_DATA initial = { };
+
+	desc.ByteWidth = static_cast < UINT > ( count ) * 8 * sizeof ( float );
+	desc.Usage = D3D11_USAGE_IMMUTABLE;
+	desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	initial.pSysMem = vertices;
+
+	if ( FAILED ( device->CreateBuffer ( &desc, &initial, &scene_line_buffer ) ) )
+		return false;
+
+	scene_line_count = count;
+
+	return true;
+
+}
+
 void render::gpu::scene_parts ( const int32_t* parts, int32_t count ) {
 
 	scene_part_list.clear ( );
@@ -1028,7 +1062,7 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 	if ( !device || !scene_vertices || !scene_indices || target_width <= 0 || target_height <= 0 || !make_scene_target ( target_width, target_height ) )
 		return false;
 
-	auto set_constants = [ & ] ( bool textured ) -> bool {
+	auto set_constants = [ & ] ( bool textured, bool unlit ) -> bool {
 
 		D3D11_MAPPED_SUBRESOURCE mapped = { };
 
@@ -1050,7 +1084,7 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 		constants->light [ 3 ] = 0.0f;
 		constants->eye [ 3 ] = 1.0f;
 		constants->options [ 0 ] = textured ? 1.0f : 0.0f;
-		constants->options [ 1 ] = 0.0f;
+		constants->options [ 1 ] = unlit ? 1.0f : 0.0f;
 		constants->options [ 2 ] = 0.0f;
 		constants->options [ 3 ] = 0.0f;
 		context->Unmap ( scene_constants, 0 );
@@ -1084,7 +1118,7 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 
 	if ( scene_part_list.empty ( ) ) {
 
-		set_constants ( scene_color_views [ 0 ] != nullptr );
+		set_constants ( scene_color_views [ 0 ] != nullptr, false );
 		context->PSSetShaderResources ( 0, 1, &scene_color_views [ 0 ] );
 		context->DrawIndexed ( static_cast < UINT > ( scene_index_count ), 0, 0 );
 
@@ -1097,11 +1131,23 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 		int32_t slot = scene_part_list [ static_cast < size_t > ( p + 2 ) ];
 		ID3D11ShaderResourceView* view = slot >= 0 && slot < scene_texture_slots ? scene_color_views [ slot ] : nullptr;
 
-		if ( first < 0 || count <= 0 || first + count > scene_index_count || !set_constants ( view != nullptr ) )
+		if ( first < 0 || count <= 0 || first + count > scene_index_count || !set_constants ( view != nullptr, false ) )
 			continue;
 
 		context->PSSetShaderResources ( 0, 1, &view );
 		context->DrawIndexed ( static_cast < UINT > ( count ), static_cast < UINT > ( first ), 0 );
+
+	}
+
+	if ( scene_line_buffer && scene_line_count > 0 && set_constants ( false, true ) ) {
+
+		ID3D11ShaderResourceView* no_texture = nullptr;
+
+		context->OMSetDepthStencilState ( scene_overlay_state, 0 );
+		context->IASetPrimitiveTopology ( D3D11_PRIMITIVE_TOPOLOGY_LINELIST );
+		context->IASetVertexBuffers ( 0, 1, &scene_line_buffer, &stride, &offset );
+		context->PSSetShaderResources ( 0, 1, &no_texture );
+		context->Draw ( static_cast < UINT > ( scene_line_count ), 0 );
 
 	}
 

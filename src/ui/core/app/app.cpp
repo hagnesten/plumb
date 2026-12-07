@@ -135,6 +135,7 @@ void ui::app::rebuild_gpu ( render::gpu* device ) {
 	assets_skin_uploaded = -1;
 	assets_tex_uploaded = -1;
 	assets_textures_uploaded = -1;
+	assets_overlay_uploaded = -1;
 
 }
 
@@ -1206,6 +1207,16 @@ void ui::app::render_scene ( ) {
 			gpu->scene_texture ( render::scene_texture_slots - 1, nullptr, 0, 0, 0 );
 
 		assets_skin_uploaded = assets_skin_revision;
+
+	}
+
+	if ( assets_overlay_uploaded != assets_overlay_revision ) {
+
+		base::list < float > lines;
+
+		assets_build_overlay ( lines );
+		gpu->scene_lines ( lines.data ( ), lines.count ( ) / 8 );
+		assets_overlay_uploaded = assets_overlay_revision;
 
 	}
 

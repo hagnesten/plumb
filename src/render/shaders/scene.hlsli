@@ -42,6 +42,9 @@ scene_out vs_scene ( scene_in input ) {
 
 float4 ps_scene ( scene_out input, bool front : SV_IsFrontFace ) : SV_Target {
 
+	if ( options.y > 0.5 )
+		return float4 ( input.normal, 1.0 );
+
 	float3 n = normalize ( input.normal ) * ( front ? 1.0 : -1.0 );
 	float3 l = normalize ( light.xyz );
 	float3 v = normalize ( eye.xyz - input.world );

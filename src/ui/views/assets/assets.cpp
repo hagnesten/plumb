@@ -1,6 +1,7 @@
 #include "ui/views/assets/assets.h"
 #include "ui/views/wire/wire.h"
 #include "ui/style/icons/icons.h"
+#include "ui/views/model/model.h"
 #include "base/strings/strings.h"
 #include "base/clock/clock.h"
 
@@ -659,6 +660,14 @@ void ui::app::draw_assets_model ( math::rect body ) {
 	if ( icon_button ( make_id ( "assets_reset_view" ), math::vec2 ( right, bar.center ( ).y ), assets_tool_button, icons::REFRESH, 12.0f, L"Reset view" ) )
 		assets_frame_model ( );
 
+	right -= assets_tool_button;
+
+	if ( assets_model_panel )
+		c.fill ( math::rect ( right - assets_tool_button * 0.5f, bar.center ( ).y - assets_tool_button * 0.5f, assets_tool_button, assets_tool_button ), metric::radius, ink ( tone::SELECT ) );
+
+	if ( icon_button ( make_id ( "assets_model_options" ), math::vec2 ( right, bar.center ( ).y ), assets_tool_button, icons::LAYERS, 12.0f, assets_model_panel ? L"Hide model options" : L"Model options: LOD, body groups, skins, skeleton" ) )
+		assets_model_panel = !assets_model_panel;
+
 	right -= assets_tool_button * 0.5f + 10.0f;
 
 	base::writer skin_name;
@@ -682,6 +691,15 @@ void ui::app::draw_assets_model ( math::rect body ) {
 
 	if ( right - x > 40.0f )
 		c.text ( skin_name.text ( ), render::font::MONO, math::vec2 ( x, bar.center ( ).y ), assets_skin < 0 ? ink ( tone::INK_SOFT ) : ink ( tone::FUNCTION ), render::align::LEFT, right - x );
+
+	if ( assets_model_panel && view.w > model_panel_width * 1.6f ) {
+
+		math::rect panel ( view.right ( ) - model_panel_width, view.y, model_panel_width, view.h );
+
+		draw_model_panel ( panel );
+		view.w -= model_panel_width;
+
+	}
 
 	uint64_t orbit_id = make_id ( "assets_model_orbit" );
 	widget& orbit = state ( orbit_id );
