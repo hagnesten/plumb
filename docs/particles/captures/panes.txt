@@ -1,0 +1,21 @@
+plugin load vpk
+plugin load particles
+assets @archive particles/explosions_fx/explosion_hegrenade_brief.vpcf_c
+frames 10
+editor pick
+frames 10
+editseek 0.5
+frames 4
+shot panes-default
+editpanesize tree 380
+editpane timeline 1 -1
+editpane inspector 0 0
+frames 6
+shot panes-moved
+theme light
+frames 4
+shot panes-moved-light
+theme dark
+editpanereset
+frames 6
+shot panes-reset

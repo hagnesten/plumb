@@ -2,6 +2,7 @@
 
 #include "plugins/kit/kit.h"
 #include "plugins/shared/stage/stage.h"
+#include "plugins/shared/layout/layout.h"
 #include "plugins/shared/services/services.h"
 #include "assets/particle_sim/particle_sim.h"
 #include "assets/particle_effect/particle_effect.h"
@@ -454,6 +455,14 @@ namespace particles {
 		math::vec2 editor_orbit_grab;
 		bool scene_wanted = false;
 		stage::scene_frame preview_frame;
+		layout::dock editor_dock;
+		int32_t editor_panes [ 4 ] = { -1, -1, -1, -1 };
+
+		void editor_layout_setup ( );
+
+		void editor_layout_save ( );
+
+		bool editor_layout_file ( base::writer& out ) const;
 
 	};
 

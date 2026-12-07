@@ -557,6 +557,40 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	} else if ( base::same_text ( word, L"edittimeline" ) )
 		editor_timeline = !editor_timeline;
+	else if ( base::same_text ( word, L"editpane" ) || base::same_text ( word, L"editpanesize" ) ) {
+
+		wchar_t name [ 32 ] = { };
+		char key [ 32 ] = { };
+		bool sizing = base::same_text ( word, L"editpanesize" );
+
+		line.next ( name, 32 );
+
+		for ( int32_t i = 0; i < 31 && name [ i ]; i++ )
+			key [ i ] = static_cast < char > ( name [ i ] );
+
+		editor_layout_setup ( );
+
+		int32_t index = layout::find ( editor_dock, key );
+
+		if ( index >= 0 && sizing )
+			layout::set_slot_thickness ( editor_dock, editor_dock.panes [ index ].side, editor_dock.panes [ index ].slot, static_cast < float > ( line.number ( ) ) );
+		else if ( index >= 0 ) {
+
+			layout::drop where;
+
+			where.side = static_cast < layout::edge > ( base::clamp ( static_cast < int32_t > ( line.whole ( ) ), 0, static_cast < int32_t > ( layout::edge::COUNT ) - 1 ) );
+			where.slot = static_cast < int32_t > ( line.whole ( ) );
+			where.valid = true;
+			layout::move_pane ( editor_dock, index, where );
+
+		}
+
+	} else if ( base::same_text ( word, L"editpanereset" ) ) {
+
+		editor_layout_setup ( );
+		layout::reset ( editor_dock );
+
+	}
 	else if ( base::same_text ( word, L"editspeed" ) )
 		editor_player.speed = base::clamp ( static_cast < float > ( line.number ( ) ), 0.05f, 4.0f );
 	else if ( base::same_text ( word, L"editsnapshot" ) )
@@ -1139,6 +1173,76 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	} else
 		verify ( false, L"the system definition lists a max particles default" );
+
+	layout::dock panes;
+	layout::pane_spec left_spec = { "left", L"Left", layout::edge::LEFT, 0, 300.0f, 200.0f, 30.0f };
+	layout::pane_spec right_spec = { "right", L"Right", layout::edge::RIGHT, 0, 340.0f, 240.0f, 30.0f };
+	layout::pane_spec bottom_spec = { "bottom", L"Bottom", layout::edge::BOTTOM, 0, 170.0f, 96.0f, 30.0f };
+
+	panes.name = "test_dock";
+	panes.center_width = 300.0f;
+	panes.center_height = 180.0f;
+
+	int32_t left_pane = layout::add_pane ( panes, left_spec );
+	int32_t right_pane = layout::add_pane ( panes, right_spec );
+	int32_t bottom_pane = layout::add_pane ( panes, bottom_spec );
+
+	layout::arrange ( panes, math::rect ( 0.0f, 0.0f, 1000.0f, 600.0f ) );
+
+	bool placed = panes.panes [ left_pane ].area.w == 300.0f && panes.panes [ right_pane ].area.x == 660.0f && panes.center.w == 360.0f && panes.panes [ bottom_pane ].area.h == 170.0f && panes.center.h == 430.0f;
+
+	layout::arrange ( panes, math::rect ( 0.0f, 0.0f, 700.0f, 600.0f ) );
+
+	float side_total = panes.panes [ left_pane ].area.w + panes.panes [ right_pane ].area.w;
+	bool shrunk = math::abs ( side_total + panes.center.w - 700.0f ) < 0.01f && panes.center.w >= 299.9f && panes.panes [ left_pane ].area.w > 150.0f && panes.panes [ right_pane ].area.w > panes.panes [ left_pane ].area.w;
+
+	verify ( placed && shrunk, L"docked panes take their sizes and shrink in proportion when the window narrows" );
+
+	layout::drop onto_left;
+
+	onto_left.side = layout::edge::LEFT;
+	onto_left.slot = 0;
+	onto_left.valid = true;
+	layout::move_pane ( panes, right_pane, onto_left );
+	layout::arrange ( panes, math::rect ( 0.0f, 0.0f, 1000.0f, 600.0f ) );
+
+	bool stacked = panes.panes [ right_pane ].side == layout::edge::LEFT && panes.panes [ right_pane ].area.x == 0.0f && math::abs ( panes.panes [ left_pane ].area.h + panes.panes [ right_pane ].area.h - 600.0f ) < 0.01f;
+
+	layout::drop to_right;
+
+	to_right.side = layout::edge::RIGHT;
+	to_right.valid = true;
+	layout::move_pane ( panes, bottom_pane, to_right );
+	layout::arrange ( panes, math::rect ( 0.0f, 0.0f, 1000.0f, 600.0f ) );
+
+	bool turned = panes.panes [ bottom_pane ].side == layout::edge::RIGHT && panes.panes [ bottom_pane ].area.h == 600.0f && panes.panes [ bottom_pane ].area.right ( ) == 1000.0f;
+
+	verify ( stacked && turned, L"a pane dropped on another stacks with it, and one dropped on an empty edge docks there" );
+
+	base::writer saved;
+	base::list < char > saved_text;
+
+	layout::write ( panes, saved );
+
+	for ( const wchar_t* at = saved.text ( ); *at; at++ )
+		saved_text.push ( static_cast < char > ( *at ) );
+
+	saved_text.push ( 0 );
+
+	layout::dock reloaded;
+
+	reloaded.name = "test_dock";
+	layout::add_pane ( reloaded, left_spec );
+	layout::add_pane ( reloaded, right_spec );
+	layout::add_pane ( reloaded, bottom_spec );
+	layout::read ( reloaded, saved_text.data ( ) );
+
+	bool same_layout = true;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		same_layout = same_layout && reloaded.panes [ i ].side == panes.panes [ i ].side && reloaded.panes [ i ].slot == panes.panes [ i ].slot && reloaded.panes [ i ].size == panes.panes [ i ].size;
+
+	verify ( same_layout, L"a saved pane layout reads back the same sides, slots and sizes" );
 
 	base::writer line;
 

@@ -1,4 +1,5 @@
 #include "plugins/particles/views/editor/editor.h"
+#include "plugins/particles/tools/panes/panes.h"
 #include "plugins/particles/views/save/save.h"
 #include "plugins/particles/views/timeline/timeline.h"
 #include "plugins/particles/views/viewport/viewport.h"
@@ -164,11 +165,16 @@ void particles::editor::draw_particle_editor ( math::rect area ) {
 	draw_editor_toolbar ( bar );
 
 	math::rect body ( area.x, bar.bottom ( ), area.w, area.bottom ( ) - bar.bottom ( ) );
-	float tree_w = base::min ( editor_tree_width, body.w * 0.28f );
-	float inspector_w = base::min ( editor_inspector_width, body.w * 0.32f );
-	math::rect tree ( body.x, body.y, tree_w, body.h );
-	math::rect inspector ( body.right ( ) - inspector_w, body.y, inspector_w, body.h );
-	math::rect preview ( tree.right ( ), body.y, inspector.x - tree.right ( ), body.h );
+
+	editor_layout_setup ( );
+	layout::show ( editor_dock, editor_panes [ pane_timeline ], editor_timeline && !editor_start_open );
+	layout::show ( editor_dock, editor_panes [ pane_import ], editor_import_open && !editor_start_open );
+	layout::arrange ( editor_dock, body );
+	layout::handles ( editor_dock, *this );
+
+	math::rect tree = layout::area ( editor_dock, editor_panes [ pane_tree ] );
+	math::rect inspector = layout::area ( editor_dock, editor_panes [ pane_inspector ] );
+	math::rect preview = editor_dock.center;
 
 	if ( editor_save_open ) {
 
@@ -218,36 +224,26 @@ void particles::editor::draw_particle_editor ( math::rect area ) {
 		editor_autosave_tick ( );
 		draw_editor_start ( preview );
 		editor_finish_drag ( );
+		layout::overlay ( editor_dock, *this );
+		editor_layout_save ( );
 
 		return;
 
 	}
 
-	if ( editor_timeline ) {
+	if ( editor_timeline )
+		draw_editor_timeline ( layout::area ( editor_dock, editor_panes [ pane_timeline ] ) );
 
-		float lanes = static_cast < float > ( editor_scene.instances.count ( ) );
-		float height = base::clamp ( metric::field + 6.0f + editor_ruler_height + lanes * editor_lane_height + 10.0f, 96.0f, base::min ( 220.0f, preview.h * 0.4f ) );
-
-		preview.h -= height;
-		draw_editor_timeline ( math::rect ( preview.x, preview.bottom ( ), preview.w, height ) );
-
-	}
-
-	if ( editor_import_open ) {
-
-		float width = base::clamp ( preview.w - editor_preview_keep, editor_import_min, editor_import_width );
-
-		draw_editor_import ( math::rect ( preview.x, preview.y, width, preview.h ) );
-		preview.x += width;
-		preview.w -= width;
-
-	}
+	if ( editor_import_open )
+		draw_editor_import ( layout::area ( editor_dock, editor_panes [ pane_import ] ) );
 
 	editor_timeline_tick ( );
 	editor_apply_visibility ( );
 	editor_autosave_tick ( );
 	draw_editor_preview ( preview );
 	editor_finish_drag ( );
+	layout::overlay ( editor_dock, *this );
+	editor_layout_save ( );
 
 }
 

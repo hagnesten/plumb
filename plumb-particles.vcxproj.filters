@@ -310,6 +310,12 @@
     <Filter Include="src\plugins\shared\services">
       <UniqueIdentifier>{BBCAE170-B148-4806-A321-5422021112D5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\shared\layout">
+      <UniqueIdentifier>{7A3E5C21-9B4D-4F6E-8C12-3D5A7B9E1F42}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\particles\tools\panes">
+      <UniqueIdentifier>{2C8F4A61-5D3B-4E97-A0B4-6F1E8D2C3A57}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\shared\stage">
       <UniqueIdentifier>{60A1C3BF-FEFC-45DE-9000-69F2533E2D9F}</UniqueIdentifier>
     </Filter>
@@ -663,6 +669,12 @@
     <ClCompile Include="src\plugins\shared\stage\stage.cpp">
       <Filter>src\plugins\shared\stage</Filter>
     </ClCompile>
+    <ClCompile Include="src\plugins\shared\layout\layout.cpp">
+      <Filter>src\plugins\shared\layout</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\tools\panes\panes.cpp">
+      <Filter>src\plugins\particles\tools\panes</Filter>
+    </ClCompile>
     <ClCompile Include="src\render\camera\camera.cpp">
       <Filter>src\render\camera</Filter>
     </ClCompile>
@@ -1015,6 +1027,12 @@
     </ClInclude>
     <ClInclude Include="src\plugins\shared\stage\stage.h">
       <Filter>src\plugins\shared\stage</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\shared\layout\layout.h">
+      <Filter>src\plugins\shared\layout</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\tools\panes\panes.h">
+      <Filter>src\plugins\particles\tools\panes</Filter>
     </ClInclude>
     <ClInclude Include="src\render\camera\camera.h">
       <Filter>src\render\camera</Filter>
