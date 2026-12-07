@@ -175,6 +175,7 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_undo`, `model_redo`, `model_history` | | The edit history. |
 | `model_save` | `folder` | Writes the `.vmdl_c` under `folder` at its game path, then reloads and compares every block. |
 | `model_verify` | `folder` | Reopens what `model_save` wrote and compares it. |
+| `model_effect` | `row`, `path` | Plays a particle system with control point 0 on an attachment row, and reports how many particles it reaches and where they are. An empty path stops it. |
 | `model_fit_hitbox` | `row` | Fits a hitbox to the vertices weighted to its bone. Boxes take the bounds; capsules run along the longest side. |
 
 ## Example: a longer AK-47 hitbox
@@ -240,7 +241,7 @@ save_project
   Start-Process C:\tools\plumb\Plumb.exe -ArgumentList --mcp -RedirectStandardInput requests.txt -RedirectStandardOutput tools.txt -Wait
   ```
 
-  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 14 starting with `model_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
+  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 15 starting with `model_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
 - **Only the binary tools appear.** The `plugins` folder is not next to `Plumb.exe`. Copy the whole release folder, not just the executable.
 - **"No archive is open"**. Call `particle_archive` first, with the full path to `pak01_dir.vpk`.
 - **Textures draw as soft round sprites.** That part of the archive (`pak01_NNN.vpk`) is not on disk. Effects still edit and save correctly.
