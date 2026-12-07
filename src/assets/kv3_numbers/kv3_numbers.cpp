@@ -413,11 +413,13 @@ void assets::kv3_real_text ( double value, bool single, base::writer& out ) {
 
 	for ( int32_t count = 1; count <= 17 && !best_length; count++ ) {
 
-		double scaled = magnitude / kv3_power_of_ten ( exponent - count + 1 );
+		int32_t shift = exponent - count + 1;
+		double scaled = shift < 0 ? magnitude * kv3_power_of_ten ( -shift ) : magnitude / kv3_power_of_ten ( shift );
 		uint64_t rounded = static_cast < uint64_t > ( scaled + 0.5 );
 
-		for ( int32_t nudge = -1; nudge <= 1 && !best_length; nudge++ ) {
+		for ( int32_t step = 0; step < 5 && !best_length; step++ ) {
 
+			int32_t nudge = ( step + 1 ) / 2 * ( step % 2 ? -1 : 1 );
 			uint64_t candidate = static_cast < uint64_t > ( static_cast < int64_t > ( rounded ) + nudge );
 			int32_t point = exponent + 1;
 			int32_t width = count;

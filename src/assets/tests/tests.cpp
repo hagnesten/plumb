@@ -1057,6 +1057,28 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 		kv3_real_text ( 0.1, false, shortest );
 		verify ( base::same_text ( shortest.text ( ), L"0.1" ) && kv3_parse_real ( L"0.30000001192092893", 19, parsed ) && parsed == 0.30000001192092893, L"reals print in their shortest exact form and long decimals parse exactly" );
 
+		const float widened [ 6 ] = { 0.052f, 0.045f, 0.425f, 0.2f, 0.351f, 44.6907f };
+		bool widened_ok = true;
+		base::writer widened_note;
+
+		for ( float value : widened ) {
+
+			base::writer printed;
+			double back = 0.0;
+
+			kv3_real_text ( static_cast < double > ( value ), false, printed );
+
+			if ( !kv3_parse_real ( printed.text ( ), printed.size ( ), back ) || back != static_cast < double > ( value ) ) {
+
+				widened_ok = false;
+				widened_note.add ( printed.text ( ) ).add ( L" " );
+
+			}
+
+		}
+
+		verify ( widened_ok, base::writer ( ).add ( L"widened floats print and parse back exactly " ).add ( widened_note.text ( ) ).text ( ) );
+
 	}
 
 	base::writer line;
