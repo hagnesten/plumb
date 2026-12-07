@@ -22,6 +22,10 @@ Most CS2 agent models (`characters/models/ctm_*`, `tm_*`) in `pak01` are 24-vert
 
 Hitbox bounds are stored in Source's Z-up bone space, and the editor converts them for drawing. A hitbox's fit button (also `modelfit` and `model_fit_hitbox`) sizes it to the vertices whose strongest weight is its bone. If no vertex has that bone as its strongest weight, it uses every vertex the bone touches. Boxes take the bounds; capsules run along the longest side with the radius of the widest cross side. Bones that no vertex is weighted to are refused. Each fit is one undo step.
 
+## Physics shapes
+
+The shield button, or picking a physics part, draws the model's collision shapes on their bones: convex hulls from their vertex and half-edge data, spheres and capsules. The picked part is highlighted. A hull whose half-edges do not pair up (each edge's twin must point back to it) is skipped rather than drawn wrong.
+
 ## Particle effects on attachments
 
 Picking an attachment shows a field for a particle system: a game path such as `particles/unified_weapon_fx/uweapon_muzzleflash_pist_fire.vpcf`, or a `.vpcf_c` saved by the Particle Editor. The effect loops in the viewport with control point 0 held on the attachment, and it follows the attachment while an animation plays. The effect loader is shared with the VPK Browser, so child systems load the same way.
