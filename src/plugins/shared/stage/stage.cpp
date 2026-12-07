@@ -1,4 +1,5 @@
 #include "plugins/shared/stage/stage.h"
+#include "assets/vmdl/vmdl.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
@@ -34,12 +35,24 @@ int32_t stage::particle_stage::texture ( const wchar_t* name, assets::texture_sh
 	int32_t slot = textures.count ( ) - 1;
 	base::list < uint8_t > bytes;
 	assets::vtex_layout layout;
+	base::text resolved ( name );
 
-	if ( source && source->read_bytes ( base::writer ( ).add ( name ).add ( base::ends_with_folded ( name, L"_c" ) ? L"" : L"_c" ).text ( ), bytes ) && assets::read_vtex_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
+	if ( source && ( base::ends_with_folded ( name, L".vmat" ) || base::ends_with_folded ( name, L".vmat_c" ) ) ) {
+
+		base::text color;
+
+		if ( source->read_bytes ( base::writer ( ).add ( name ).add ( base::ends_with_folded ( name, L"_c" ) ? L"" : L"_c" ).text ( ), bytes ) && assets::material_texture ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), color ) )
+			resolved = color;
+
+		bytes.clear ( );
+
+	}
+
+	if ( source && source->read_bytes ( base::writer ( ).add ( resolved.get ( ) ).add ( base::ends_with_folded ( resolved.get ( ), L"_c" ) ? L"" : L"_c" ).text ( ), bytes ) && assets::read_vtex_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
 		assets::read_vtex_sheet ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, sheets [ static_cast < size_t > ( slot ) ] );
 
 	if ( source )
-		source->read_map ( name, maps [ static_cast < size_t > ( slot ) ] );
+		source->read_map ( resolved.get ( ), maps [ static_cast < size_t > ( slot ) ] );
 
 	sheet = sheets [ static_cast < size_t > ( slot ) ];
 	revision++;
