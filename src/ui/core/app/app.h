@@ -1693,6 +1693,23 @@ namespace ui {
 
 	};
 
+	struct model_texture {
+
+		base::text material;
+		base::list < uint8_t > pixels;
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t format = 0;
+
+	};
+
+	base::list < model_texture > assets_model_textures;
+	int32_t assets_textures_revision = 0;
+	int32_t assets_textures_uploaded = -1;
+	int32_t assets_model_lod = 0;
+	uint64_t assets_model_groups = ~0ull;
+	int32_t assets_material_group = 0;
+	base::text assets_paint_folder;
 	base::list < archive_tab > assets_tabs;
 	int32_t assets_tab = -1;
 	base::text assets_open_path;
@@ -2304,6 +2321,14 @@ namespace ui {
 	int32_t assets_find_entry ( const wchar_t* path );
 
 	void assets_frame_model ( );
+
+	bool assets_read_material ( const wchar_t* material, model_texture& out );
+
+	int32_t assets_material_slot ( const wchar_t* material );
+
+	const wchar_t* assets_part_material ( const assets::model_part& part ) const;
+
+	void assets_model_parts ( base::list < int32_t >& triples );
 	void decrypt_refresh ( );
 	void decrypt_recover ( );
 	void decrypt_begin ( );

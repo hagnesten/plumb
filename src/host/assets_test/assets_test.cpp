@@ -41,8 +41,19 @@ bool host::assets_test_mode ( ) {
 		append ( report, base::writer ( ).add ( ok ? L"ok " : L"FAIL " ).add ( problem.get ( ) ).add ( L" mesh " ).add ( loaded.name.get ( ) ).add ( L" vertices " ).number ( loaded.vertices.count ( ) ).add ( L" indices " ).number ( loaded.indices.count ( ) ).add ( L" parts " ).number ( loaded.parts.count ( ) ) );
 		append ( report, base::writer ( ).add ( L"bounds " ).fixed ( loaded.low [ 0 ], 2 ).add ( L" " ).fixed ( loaded.low [ 1 ], 2 ).add ( L" " ).fixed ( loaded.low [ 2 ], 2 ).add ( L" to " ).fixed ( loaded.high [ 0 ], 2 ).add ( L" " ).fixed ( loaded.high [ 1 ], 2 ).add ( L" " ).fixed ( loaded.high [ 2 ], 2 ) );
 
+		append ( report, base::writer ( ).add ( L"meshes " ).number ( loaded.mesh_names.count ( ) ).add ( L" lods " ).number ( loaded.lod_count ).add ( L" groups " ).number ( loaded.mesh_groups.count ( ) ).add ( L" material groups " ).number ( loaded.material_groups.count ( ) ).add ( L" bones " ).number ( loaded.bones.count ( ) ).add ( L" skinned " ).number ( loaded.skinned ? 1 : 0 ).add ( L" default groups " ).hex ( loaded.default_groups, 0 ) );
+
+		for ( const base::text& group : loaded.mesh_groups )
+			append ( report, base::writer ( ).add ( L"group " ).add ( group.get ( ) ) );
+
+		for ( const assets::material_group& group : loaded.material_groups )
+			append ( report, base::writer ( ).add ( L"skin " ).add ( group.name.get ( ) ).add ( L" " ).number ( group.materials.count ( ) ) );
+
+		for ( int32_t b = 0; b < loaded.bones.count ( ) && b < 6; b++ )
+			append ( report, base::writer ( ).add ( L"bone " ).add ( loaded.bones [ static_cast < size_t > ( b ) ].name.get ( ) ).add ( L" parent " ).number ( loaded.bones [ static_cast < size_t > ( b ) ].parent ).add ( L" at " ).fixed ( loaded.bones [ static_cast < size_t > ( b ) ].world [ 12 ], 2 ).add ( L" " ).fixed ( loaded.bones [ static_cast < size_t > ( b ) ].world [ 13 ], 2 ).add ( L" " ).fixed ( loaded.bones [ static_cast < size_t > ( b ) ].world [ 14 ], 2 ) );
+
 		for ( const assets::model_part& part : loaded.parts )
-			append ( report, base::writer ( ).add ( L"part " ).number ( part.first_index ).add ( L" +" ).number ( part.index_count ).add ( L" " ).add ( part.material.get ( ) ) );
+			append ( report, base::writer ( ).add ( L"part " ).number ( part.first_index ).add ( L" +" ).number ( part.index_count ).add ( L" mesh " ).number ( part.mesh ).add ( L" lods " ).hex ( part.lod_mask, 0 ).add ( L" groups " ).hex ( part.group_mask, 0 ).add ( L" " ).add ( part.material.get ( ) ) );
 
 		for ( int32_t v = 0; v < loaded.vertices.count ( ) && v < 4; v++ )
 			append ( report, base::writer ( ).add ( L"uv " ).fixed ( loaded.vertices [ static_cast < size_t > ( v ) ].uv [ 0 ], 4 ).add ( L" " ).fixed ( loaded.vertices [ static_cast < size_t > ( v ) ].uv [ 1 ], 4 ) );

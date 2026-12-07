@@ -134,6 +134,7 @@ void ui::app::rebuild_gpu ( render::gpu* device ) {
 	assets_model_uploaded = -1;
 	assets_skin_uploaded = -1;
 	assets_tex_uploaded = -1;
+	assets_textures_uploaded = -1;
 
 }
 
@@ -1174,30 +1175,41 @@ void ui::app::render_scene ( ) {
 
 	}
 
+	base::list < int32_t > parts;
+
+	assets_model_parts ( parts );
+
+	if ( assets_textures_uploaded != assets_textures_revision ) {
+
+		for ( int32_t slot = 0; slot < render::scene_texture_slots - 1; slot++ ) {
+
+			if ( slot < assets_model_textures.count ( ) && !assets_model_textures [ static_cast < size_t > ( slot ) ].pixels.empty ( ) ) {
+
+				const model_texture& item = assets_model_textures [ static_cast < size_t > ( slot ) ];
+
+				gpu->scene_texture ( slot, item.pixels.data ( ), item.width, item.height, item.format );
+
+			} else
+				gpu->scene_texture ( slot, nullptr, 0, 0, 0 );
+
+		}
+
+		assets_textures_uploaded = assets_textures_revision;
+
+	}
+
 	if ( assets_skin_uploaded != assets_skin_revision ) {
 
-		int32_t format = 0;
-
-		if ( assets_skin_info.format == assets::vtex_bc7 )
-			format = 7;
-		else if ( assets_skin_info.format == assets::vtex_dxt1 )
-			format = 1;
-		else if ( assets_skin_info.format == assets::vtex_dxt5 )
-			format = 3;
-		else if ( assets_skin_info.format == assets::vtex_rgba8888 )
-			format = 8;
-		else if ( assets_skin_info.format == assets::vtex_bgra8888 )
-			format = 9;
-
-		if ( format && !assets_skin_pixels.empty ( ) )
-			gpu->scene_texture ( assets_skin_pixels.data ( ), assets_skin_info.width, assets_skin_info.height, format );
+		if ( !assets_skin_pixels.empty ( ) )
+			gpu->scene_texture ( render::scene_texture_slots - 1, assets_skin_pixels.data ( ), assets_skin_info.width, assets_skin_info.height, assets_skin_info.format );
 		else
-			gpu->scene_forget_texture ( );
+			gpu->scene_texture ( render::scene_texture_slots - 1, nullptr, 0, 0, 0 );
 
 		assets_skin_uploaded = assets_skin_revision;
 
 	}
 
+	gpu->scene_parts ( parts.data ( ), parts.count ( ) / 3 );
 	gpu->scene_render ( scene_matrix, scene_light, scene_eye, scene_width, scene_height, ink ( tone::SUNKEN ) );
 
 }

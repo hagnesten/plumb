@@ -505,13 +505,17 @@ bool render::gpu::scene_mesh ( const float* vertices, int32_t vertex_count, cons
 
 }
 
-bool render::gpu::scene_texture ( const uint8_t* data, int32_t texture_width, int32_t texture_height, int32_t format ) {
+bool render::gpu::scene_texture ( int32_t slot, const uint8_t* data, int32_t texture_width, int32_t texture_height, int32_t format ) {
 
 	return false;
 
 }
 
-void render::gpu::scene_forget_texture ( ) {
+void render::gpu::scene_forget_textures ( ) {
+
+}
+
+void render::gpu::scene_parts ( const int32_t* parts, int32_t count ) {
 
 }
 

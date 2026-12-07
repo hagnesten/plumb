@@ -44,6 +44,8 @@ namespace render {
 
 	class canvas;
 
+	constexpr int32_t scene_texture_slots = 32;
+
 	class gpu {
 
 	public:
@@ -101,9 +103,11 @@ namespace render {
 
 		bool scene_mesh ( const float* vertices, int32_t vertex_count, const uint32_t* indices, int32_t index_count );
 
-		bool scene_texture ( const uint8_t* data, int32_t width, int32_t height, int32_t format );
+		bool scene_texture ( int32_t slot, const uint8_t* data, int32_t width, int32_t height, int32_t format );
 
-		void scene_forget_texture ( );
+		void scene_forget_textures ( );
+
+		void scene_parts ( const int32_t* parts, int32_t count );
 
 		bool scene_render ( const float* matrix, const float* light, const float* eye, int32_t width, int32_t height, color background );
 
@@ -193,8 +197,9 @@ namespace render {
 		ID3D11Buffer* scene_vertices = nullptr;
 		ID3D11Buffer* scene_indices = nullptr;
 		ID3D11Buffer* scene_constants = nullptr;
-		ID3D11Texture2D* scene_color = nullptr;
-		ID3D11ShaderResourceView* scene_color_view = nullptr;
+		ID3D11Texture2D* scene_colors [ scene_texture_slots ] = { };
+		ID3D11ShaderResourceView* scene_color_views [ scene_texture_slots ] = { };
+		base::list < int32_t > scene_part_list;
 		ID3D11Texture2D* scene_depth = nullptr;
 		ID3D11DepthStencilView* scene_depth_view = nullptr;
 		ID3D11DepthStencilState* scene_depth_state = nullptr;

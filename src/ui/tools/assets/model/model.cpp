@@ -66,11 +66,10 @@ void ui::app::assets_frame_model ( ) {
 
 }
 
-bool ui::app::assets_load_texture ( const wchar_t* material ) {
+bool ui::app::assets_read_material ( const wchar_t* material, model_texture& out ) {
 
-	assets_skin_pixels.clear ( );
-	assets_skin_info = assets::vtex_info ( );
-	assets_skin_revision++;
+	out = model_texture ( );
+	out.material.set ( material ? material : L"" );
 
 	if ( !material || !*material )
 		return false;
@@ -86,14 +85,125 @@ bool ui::app::assets_load_texture ( const wchar_t* material ) {
 		return false;
 
 	int32_t texture_entry = assets_find_entry ( texture.get ( ) );
+	assets::vtex_layout layout;
 	base::text problem;
 
 	bytes.clear ( );
 
-	if ( texture_entry < 0 || !assets::extract_asset ( assets_archive, texture_entry, bytes ) )
+	if ( texture_entry < 0 || !assets::extract_asset ( assets_archive, texture_entry, bytes ) || !assets::read_vtex_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
 		return false;
 
-	return assets::vtex_top_level ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), assets_skin_info, assets_skin_pixels, problem );
+	int32_t mip = 0;
+
+	while ( mip + 1 < layout.info.mips && assets::vtex_level_width ( layout, mip ) > assets_model_texture_limit )
+		mip++;
+
+	int32_t format = layout.info.format;
+	int32_t gpu_format = format == assets::vtex_dxt1 ? 1 : ( format == assets::vtex_dxt5 ? 3 : ( format == assets::vtex_ati1n ? 4 : ( format == assets::vtex_ati2n ? 5 : ( format == assets::vtex_bc6h ? 6 : ( format == assets::vtex_bc7 ? 7 : ( format == assets::vtex_rgba8888 ? 8 : ( format == assets::vtex_bgra8888 ? 9 : 0 ) ) ) ) ) ) );
+
+	out.width = assets::vtex_level_width ( layout, mip );
+	out.height = assets::vtex_level_height ( layout, mip );
+
+	if ( gpu_format && layout.faces == 1 && layout.depth == 1 && !layout.ycocg && assets::vtex_mip_bytes_at ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, mip, out.pixels, problem ) ) {
+
+		out.format = gpu_format;
+
+		return true;
+
+	}
+
+	assets::texture_image image;
+
+	if ( !assets::decode_vtex_image ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, mip, 0, image, problem ) )
+		return false;
+
+	assets::texture_display ( image, assets::channel_red | assets::channel_green | assets::channel_blue | assets::channel_alpha, 0.0f, out.pixels );
+	out.width = image.width;
+	out.height = image.height;
+	out.format = 9;
+
+	return true;
+
+}
+
+int32_t ui::app::assets_material_slot ( const wchar_t* material ) {
+
+	for ( int32_t i = 0; i < assets_model_textures.count ( ); i++ ) {
+
+		if ( !base::compare_folded ( assets_model_textures [ static_cast < size_t > ( i ) ].material.get ( ), material ) )
+			return i;
+
+	}
+
+	if ( assets_model_textures.count ( ) >= assets_model_slot_limit )
+		return -1;
+
+	model_texture& made = assets_model_textures.emplace ( );
+
+	assets_read_material ( material, made );
+	assets_textures_revision++;
+
+	return assets_model_textures.count ( ) - 1;
+
+}
+
+const wchar_t* ui::app::assets_part_material ( const assets::model_part& part ) const {
+
+	const wchar_t* material = part.material.get ( );
+
+	if ( assets_material_group <= 0 || assets_material_group >= assets_model.material_groups.count ( ) || assets_model.material_groups.empty ( ) )
+		return material;
+
+	const assets::material_group& base_group = assets_model.material_groups [ 0 ];
+	const assets::material_group& chosen = assets_model.material_groups [ static_cast < size_t > ( assets_material_group ) ];
+
+	for ( int32_t k = 0; k < base_group.materials.count ( ) && k < chosen.materials.count ( ); k++ ) {
+
+		if ( !base::compare_folded ( base_group.materials [ static_cast < size_t > ( k ) ].get ( ), material ) )
+			return chosen.materials [ static_cast < size_t > ( k ) ].get ( );
+
+	}
+
+	return material;
+
+}
+
+void ui::app::assets_model_parts ( base::list < int32_t >& triples ) {
+
+	triples.clear ( );
+
+	uint32_t lod_bit = 1u << base::clamp ( assets_model_lod, 0, 31 );
+	bool painted = assets_skin >= 0 && !assets_skin_pixels.empty ( ) && !assets_paint_folder.empty ( );
+
+	for ( const assets::model_part& part : assets_model.parts ) {
+
+		if ( !( part.lod_mask & lod_bit ) || !( part.group_mask & assets_model_groups ) || !part.index_count )
+			continue;
+
+		const wchar_t* material = assets_part_material ( part );
+		int32_t slot = painted && base::contains_folded ( material, assets_paint_folder.get ( ) ) ? assets_paint_slot : assets_material_slot ( material );
+
+		triples.push ( static_cast < int32_t > ( part.first_index ) );
+		triples.push ( static_cast < int32_t > ( part.index_count ) );
+		triples.push ( slot );
+
+	}
+
+}
+
+bool ui::app::assets_load_texture ( const wchar_t* material ) {
+
+	model_texture loaded;
+	bool ok = assets_read_material ( material, loaded );
+
+	assets_skin_pixels = base::move ( loaded.pixels );
+	assets_skin_info = assets::vtex_info ( );
+	assets_skin_info.width = loaded.width;
+	assets_skin_info.height = loaded.height;
+	assets_skin_info.format = loaded.format;
+	assets_skin_revision++;
+
+	return ok && !assets_skin_pixels.empty ( );
 
 }
 
@@ -103,7 +213,8 @@ void ui::app::assets_pick_skin ( int32_t skin ) {
 
 	if ( assets_skin < 0 ) {
 
-		assets_load_texture ( assets_model.parts.empty ( ) ? nullptr : assets_model.parts [ 0 ].material.get ( ) );
+		assets_skin_pixels.clear ( );
+		assets_skin_revision++;
 
 		return;
 
@@ -120,6 +231,12 @@ void ui::app::assets_load_model ( int32_t index ) {
 	assets_model_revision++;
 	assets_skins.clear ( );
 	assets_skin = -1;
+	assets_model_textures.clear ( );
+	assets_textures_revision++;
+	assets_model_lod = 0;
+	assets_model_groups = assets_model.default_groups;
+	assets_material_group = 0;
+	assets_paint_folder.set ( L"" );
 
 	if ( !assets_has_model )
 		return;
@@ -135,11 +252,20 @@ void ui::app::assets_load_model ( int32_t index ) {
 
 	if ( start >= 0 ) {
 
+		base::writer folder;
+
+		folder.add ( L"weapons/models/" );
 		suffix.add ( L"_" );
 
-		for ( const wchar_t* at = path + start + 15; *at && *at != L'/'; at++ )
-			suffix.add ( *at );
+		for ( const wchar_t* at = path + start + 15; *at && *at != L'/'; at++ ) {
 
+			suffix.add ( *at );
+			folder.add ( *at );
+
+		}
+
+		folder.add ( L"/" );
+		assets_paint_folder.set ( folder.text ( ) );
 		suffix.add ( L".vmat_c" );
 
 		for ( int32_t i = 0; i < assets_archive.entries.count ( ) && assets_skins.count ( ) < assets_skin_limit; i++ ) {

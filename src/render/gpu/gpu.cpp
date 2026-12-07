@@ -523,8 +523,7 @@ void render::gpu::shutdown ( ) {
 	free_surface ( scene_target );
 	drop ( scene_depth_view );
 	drop ( scene_depth );
-	drop ( scene_color_view );
-	drop ( scene_color );
+	scene_forget_textures ( );
 	drop ( scene_vertices );
 	drop ( scene_indices );
 	drop ( scene_constants );
@@ -885,32 +884,65 @@ bool render::gpu::scene_mesh ( const float* vertices, int32_t vertex_count, cons
 
 }
 
-void render::gpu::scene_forget_texture ( ) {
+void render::gpu::scene_forget_textures ( ) {
 
-	drop ( scene_color_view );
-	drop ( scene_color );
+	for ( int32_t i = 0; i < scene_texture_slots; i++ ) {
+
+		drop ( scene_color_views [ i ] );
+		drop ( scene_colors [ i ] );
+
+	}
 
 }
 
-bool render::gpu::scene_texture ( const uint8_t* data, int32_t texture_width, int32_t texture_height, int32_t format ) {
+void render::gpu::scene_parts ( const int32_t* parts, int32_t count ) {
 
-	scene_forget_texture ( );
+	scene_part_list.clear ( );
+
+	for ( int32_t i = 0; parts && i < count * 3; i++ )
+		scene_part_list.push ( parts [ i ] );
+
+}
+
+bool render::gpu::scene_texture ( int32_t slot, const uint8_t* data, int32_t texture_width, int32_t texture_height, int32_t format ) {
+
+	if ( slot < 0 || slot >= scene_texture_slots )
+		return false;
+
+	drop ( scene_color_views [ slot ] );
+	drop ( scene_colors [ slot ] );
 
 	if ( !device || !data || texture_width <= 0 || texture_height <= 0 )
 		return false;
 
 	DXGI_FORMAT chosen = DXGI_FORMAT_UNKNOWN;
 	UINT pitch = 0;
+	UINT blocks = static_cast < UINT > ( ( texture_width + 3 ) / 4 );
 
 	if ( format == 1 ) {
 
 		chosen = DXGI_FORMAT_BC1_UNORM;
-		pitch = static_cast < UINT > ( ( texture_width + 3 ) / 4 ) * 8;
+		pitch = blocks * 8;
 
 	} else if ( format == 3 ) {
 
 		chosen = DXGI_FORMAT_BC3_UNORM;
-		pitch = static_cast < UINT > ( ( texture_width + 3 ) / 4 ) * 16;
+		pitch = blocks * 16;
+
+	} else if ( format == 4 ) {
+
+		chosen = DXGI_FORMAT_BC4_UNORM;
+		pitch = blocks * 8;
+
+	} else if ( format == 5 ) {
+
+		chosen = DXGI_FORMAT_BC5_UNORM;
+		pitch = blocks * 16;
+
+	} else if ( format == 6 ) {
+
+		chosen = DXGI_FORMAT_BC6H_UF16;
+		pitch = blocks * 16;
 
 	} else if ( format == 7 ) {
 
@@ -944,12 +976,12 @@ bool render::gpu::scene_texture ( const uint8_t* data, int32_t texture_width, in
 	initial.pSysMem = data;
 	initial.SysMemPitch = pitch;
 
-	if ( FAILED ( device->CreateTexture2D ( &desc, &initial, &scene_color ) ) )
+	if ( FAILED ( device->CreateTexture2D ( &desc, &initial, &scene_colors [ slot ] ) ) )
 		return false;
 
-	if ( FAILED ( device->CreateShaderResourceView ( scene_color, nullptr, &scene_color_view ) ) ) {
+	if ( FAILED ( device->CreateShaderResourceView ( scene_colors [ slot ], nullptr, &scene_color_views [ slot ] ) ) ) {
 
-		drop ( scene_color );
+		drop ( scene_colors [ slot ] );
 
 		return false;
 
@@ -996,30 +1028,36 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 	if ( !device || !scene_vertices || !scene_indices || target_width <= 0 || target_height <= 0 || !make_scene_target ( target_width, target_height ) )
 		return false;
 
-	D3D11_MAPPED_SUBRESOURCE mapped = { };
+	auto set_constants = [ & ] ( bool textured ) -> bool {
 
-	if ( FAILED ( context->Map ( scene_constants, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped ) ) )
-		return false;
+		D3D11_MAPPED_SUBRESOURCE mapped = { };
 
-	scene_data* constants = static_cast < scene_data* > ( mapped.pData );
+		if ( FAILED ( context->Map ( scene_constants, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped ) ) )
+			return false;
 
-	for ( int32_t i = 0; i < 16; i++ )
-		constants->matrix [ i ] = matrix [ i ];
+		scene_data* constants = static_cast < scene_data* > ( mapped.pData );
 
-	for ( int32_t i = 0; i < 3; i++ ) {
+		for ( int32_t i = 0; i < 16; i++ )
+			constants->matrix [ i ] = matrix [ i ];
 
-		constants->light [ i ] = light [ i ];
-		constants->eye [ i ] = eye [ i ];
+		for ( int32_t i = 0; i < 3; i++ ) {
 
-	}
+			constants->light [ i ] = light [ i ];
+			constants->eye [ i ] = eye [ i ];
 
-	constants->light [ 3 ] = 0.0f;
-	constants->eye [ 3 ] = 1.0f;
-	constants->options [ 0 ] = scene_color_view ? 1.0f : 0.0f;
-	constants->options [ 1 ] = 0.0f;
-	constants->options [ 2 ] = 0.0f;
-	constants->options [ 3 ] = 0.0f;
-	context->Unmap ( scene_constants, 0 );
+		}
+
+		constants->light [ 3 ] = 0.0f;
+		constants->eye [ 3 ] = 1.0f;
+		constants->options [ 0 ] = textured ? 1.0f : 0.0f;
+		constants->options [ 1 ] = 0.0f;
+		constants->options [ 2 ] = 0.0f;
+		constants->options [ 3 ] = 0.0f;
+		context->Unmap ( scene_constants, 0 );
+
+		return true;
+
+	};
 
 	float clear [ 4 ] = { background.r, background.g, background.b, 1.0f };
 	D3D11_VIEWPORT viewport = { 0.0f, 0.0f, static_cast < float > ( target_width ), static_cast < float > ( target_height ), 0.0f, 1.0f };
@@ -1043,8 +1081,29 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 	context->PSSetShader ( scene_ps, nullptr, 0 );
 	context->PSSetConstantBuffers ( 0, 1, &scene_constants );
 	context->PSSetSamplers ( 0, 1, &scene_sampler );
-	context->PSSetShaderResources ( 0, 1, &scene_color_view );
-	context->DrawIndexed ( static_cast < UINT > ( scene_index_count ), 0, 0 );
+
+	if ( scene_part_list.empty ( ) ) {
+
+		set_constants ( scene_color_views [ 0 ] != nullptr );
+		context->PSSetShaderResources ( 0, 1, &scene_color_views [ 0 ] );
+		context->DrawIndexed ( static_cast < UINT > ( scene_index_count ), 0, 0 );
+
+	}
+
+	for ( int32_t p = 0; p + 2 < scene_part_list.count ( ); p += 3 ) {
+
+		int32_t first = scene_part_list [ static_cast < size_t > ( p ) ];
+		int32_t count = scene_part_list [ static_cast < size_t > ( p + 1 ) ];
+		int32_t slot = scene_part_list [ static_cast < size_t > ( p + 2 ) ];
+		ID3D11ShaderResourceView* view = slot >= 0 && slot < scene_texture_slots ? scene_color_views [ slot ] : nullptr;
+
+		if ( first < 0 || count <= 0 || first + count > scene_index_count || !set_constants ( view != nullptr ) )
+			continue;
+
+		context->PSSetShaderResources ( 0, 1, &view );
+		context->DrawIndexed ( static_cast < UINT > ( count ), static_cast < UINT > ( first ), 0 );
+
+	}
 
 	ID3D11RenderTargetView* none = nullptr;
 	ID3D11ShaderResourceView* no_view = nullptr;
