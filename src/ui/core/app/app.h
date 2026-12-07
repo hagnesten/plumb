@@ -35,6 +35,7 @@
 #include "assets/source2/source2.h"
 #include "assets/resource/resource.h"
 #include "assets/texture/texture.h"
+#include "assets/items/items.h"
 #include "render/camera/camera.h"
 #include "wire/crypt/routines/routines.h"
 #include "debugger/taps/arguments/arguments.h"
@@ -1710,6 +1711,10 @@ namespace ui {
 	uint64_t assets_model_groups = ~0ull;
 	int32_t assets_material_group = 0;
 	base::text assets_paint_folder;
+	assets::item_catalog assets_catalog;
+	bool assets_catalog_tried = false;
+	base::list < base::text > assets_skin_names;
+	base::list < base::text > assets_skin_rarity;
 	bool assets_model_panel = false;
 	bool assets_show_bones = false;
 	base::list < base::text > assets_body_names;
@@ -2339,6 +2344,10 @@ namespace ui {
 	void assets_model_parts ( base::list < int32_t >& triples );
 
 	void assets_parse_body_groups ( );
+
+	void assets_load_catalog ( );
+
+	void assets_collect_skins ( int32_t index );
 
 	void assets_build_overlay ( base::list < float >& lines );
 

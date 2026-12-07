@@ -12,6 +12,7 @@
 #include "assets/vmdl/vmdl.h"
 #include "assets/resource/resource.h"
 #include "assets/texture/texture.h"
+#include "assets/items/items.h"
 #include "render/png/png.h"
 #include "platform/files/files.h"
 #include "base/files/files.h"
@@ -164,6 +165,49 @@ bool host::assets_test_mode ( ) {
 
 	}
 
+	const wchar_t* items_path = argument ( L"--items-dump" );
+	const wchar_t* items_out = argument ( L"--items-out" );
+
+	if ( items_path && items_out ) {
+
+		base::list < char > items_raw;
+		base::list < char > english_raw;
+		base::list < char > report;
+		assets::item_catalog catalog;
+		const wchar_t* english_path = argument ( L"--items-english" );
+		const wchar_t* model_path = argument ( L"--items-model" );
+
+		files::read_limited ( items_path, items_raw, 1ll << 30 );
+
+		if ( english_path )
+			files::read_limited ( english_path, english_raw, 1ll << 30 );
+
+		bool ok = assets::load_catalog ( reinterpret_cast < const uint8_t* > ( items_raw.data ( ) ), static_cast < uint64_t > ( items_raw.count ( ) > 0 ? items_raw.count ( ) - 1 : 0 ), reinterpret_cast < const uint8_t* > ( english_raw.data ( ) ), static_cast < uint64_t > ( english_raw.count ( ) > 0 ? english_raw.count ( ) - 1 : 0 ), catalog );
+		const wchar_t* weapon = model_path ? assets::catalog_weapon_for_model ( catalog, model_path ) : nullptr;
+		base::list < int32_t > kits;
+
+		append ( report, base::writer ( ).add ( ok ? L"ok" : L"FAIL" ).add ( L" kits " ).number ( catalog.kits.count ( ) ).add ( L" pairs " ).number ( catalog.pair_kits.count ( ) ).add ( L" models " ).number ( catalog.model_paths.count ( ) ).add ( L" tokens " ).number ( catalog.token_keys.count ( ) ).add ( L" weapon " ).add ( weapon ? weapon : L"-" ) );
+
+		if ( weapon ) {
+
+			assets::catalog_kits_for_weapon ( catalog, weapon, kits );
+
+			for ( int32_t kit : kits ) {
+
+				const assets::paint_kit& item = catalog.kits [ static_cast < size_t > ( kit ) ];
+
+				append ( report, base::writer ( ).add ( item.name.get ( ) ).add ( L" | " ).add ( item.display.get ( ) ).add ( L" | " ).add ( item.rarity.get ( ) ).add ( L" | style " ).number ( item.style ) );
+
+			}
+
+		}
+
+		write_text ( items_out, report );
+
+		return true;
+
+	}
+
 	const wchar_t* texture_path = argument ( L"--texture-dump" );
 	const wchar_t* texture_png = argument ( L"--texture-png" );
 
@@ -244,6 +288,15 @@ bool host::assets_test_mode ( ) {
 
 				}
 
+				if ( !document.second.empty ( ) ) {
+
+					line.add ( L" second " ).number ( document.second.count ( ) ).add ( L" tail" );
+
+					for ( int32_t i = base::max ( 0, document.second.count ( ) - 72 ); i < document.second.count ( ); i++ )
+						line.add ( L" " ).hex ( document.second [ static_cast < size_t > ( i ) ], 2 );
+
+				}
+
 			}
 
 			append ( report, line );
@@ -279,7 +332,7 @@ bool host::assets_test_mode ( ) {
 		append ( report, base::writer ( ).add ( ok ? L"ok" : L"FAIL" ).add ( L" strings " ).number ( document.strings.count ( ) ).add ( L" nodes " ).number ( document.nodes.count ( ) ) );
 
 		if ( !document.nodes.empty ( ) )
-			assets::format_kv3 ( document, 0, 0, tree, 400000 );
+			assets::format_kv3 ( document, 0, 0, tree, 40000000 );
 
 		for ( wchar_t c : tree )
 			report.push ( static_cast < char > ( c < 128 ? c : '?' ) );

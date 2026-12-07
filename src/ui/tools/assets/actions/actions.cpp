@@ -163,6 +163,8 @@ void ui::app::assets_adopt ( assets::asset_archive& made, const wchar_t* path, b
 	assets_open_path.set ( path );
 	assets::release_archive ( assets_archive );
 	assets_archive = base::move ( made );
+	assets_catalog = assets::item_catalog ( );
+	assets_catalog_tried = false;
 	assets_pick = -1;
 	assets_previewed = -2;
 	assets_kind = -1;

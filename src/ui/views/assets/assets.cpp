@@ -619,7 +619,9 @@ void ui::app::draw_assets_model ( math::rect body ) {
 
 			for ( int32_t i = 0; assets_skin_field.length && i < assets_skins.count ( ); i++ ) {
 
-				if ( base::contains_folded ( assets_archive.entries [ static_cast < size_t > ( assets_skins [ static_cast < size_t > ( i ) ] ) ].path.get ( ), assets_skin_field.text ) ) {
+				const wchar_t* searched = i < assets_skin_names.count ( ) ? assets_skin_names [ static_cast < size_t > ( i ) ].get ( ) : L"";
+
+				if ( base::contains_folded ( searched, assets_skin_field.text ) || base::contains_folded ( assets_archive.entries [ static_cast < size_t > ( assets_skins [ static_cast < size_t > ( i ) ] ) ].path.get ( ), assets_skin_field.text ) ) {
 
 					if ( i != assets_skin )
 						assets_pick_skin ( i );
@@ -671,26 +673,24 @@ void ui::app::draw_assets_model ( math::rect body ) {
 	right -= assets_tool_button * 0.5f + 10.0f;
 
 	base::writer skin_name;
+	render::color skin_tone = ink ( tone::INK_SOFT );
 
 	if ( assets_skin < 0 )
 		skin_name.add ( assets_skins.empty ( ) ? L"Model material" : L"Default finish" );
 	else {
 
-		const wchar_t* path = assets_archive.entries [ static_cast < size_t > ( assets_skins [ static_cast < size_t > ( assets_skin ) ] ) ].path.get ( );
-		const wchar_t* leaf = path;
+		skin_name.add ( assets_skin < assets_skin_names.count ( ) ? assets_skin_names [ static_cast < size_t > ( assets_skin ) ].get ( ) : L"" );
 
-		for ( const wchar_t* at = path; *at; at++ )
-			leaf = *at == L'/' ? at + 1 : leaf;
+		int32_t rank = assets_skin < assets_skin_rarity.count ( ) ? assets::rarity_rank ( assets_skin_rarity [ static_cast < size_t > ( assets_skin ) ].get ( ) ) : 0;
 
-		for ( const wchar_t* at = leaf; *at && *at != L'.'; at++ )
-			skin_name.add ( *at );
-
-		skin_name.add ( L"  " ).number ( assets_skin + 1 ).add ( L" of " ).number ( assets_skins.count ( ) );
+		skin_tone = rank > 0 ? render::rgb ( assets::rarity_colors [ rank ] ) : ink ( tone::FUNCTION );
 
 	}
 
-	if ( right - x > 40.0f )
-		c.text ( skin_name.text ( ), render::font::MONO, math::vec2 ( x, bar.center ( ).y ), assets_skin < 0 ? ink ( tone::INK_SOFT ) : ink ( tone::FUNCTION ), render::align::LEFT, right - x );
+	float name_w = right - x > 40.0f ? c.text ( skin_name.text ( ), render::font::UI, math::vec2 ( x, bar.center ( ).y ), skin_tone, render::align::LEFT, right - x - 70.0f ) : 0.0f;
+
+	if ( assets_skin >= 0 && right - x > 120.0f )
+		c.text ( base::writer ( ).number ( assets_skin + 1 ).add ( L" of " ).number ( assets_skins.count ( ) ).text ( ), render::font::SMALL, math::vec2 ( x + name_w + 10.0f, bar.center ( ).y ), ink ( tone::INK_FAINT ) );
 
 	if ( assets_model_panel && view.w > model_panel_width * 1.6f ) {
 

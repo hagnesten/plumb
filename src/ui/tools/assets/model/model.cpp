@@ -292,8 +292,73 @@ void ui::app::assets_pick_skin ( int32_t skin ) {
 
 	}
 
-	if ( !assets_load_texture ( assets_archive.entries [ static_cast < size_t > ( assets_skins [ static_cast < size_t > ( assets_skin ) ] ) ].path.get ( ) ) )
-		assets_note.set ( L"That skin has no colour texture this viewer can show." );
+	const assets::asset_entry& entry = assets_archive.entries [ static_cast < size_t > ( assets_skins [ static_cast < size_t > ( assets_skin ) ] ) ];
+
+	if ( assets::entry_missing ( assets_archive, entry ) )
+		assets_note.set ( L"This skin's files are in a VPK part that is not downloaded." );
+	else if ( !assets_load_texture ( entry.path.get ( ) ) )
+		assets_note.set ( L"This skin's pattern texture is in a VPK part that is not downloaded." );
+
+}
+
+void ui::app::assets_load_catalog ( ) {
+
+	if ( assets_catalog_tried )
+		return;
+
+	assets_catalog_tried = true;
+
+	int32_t items = assets_find_entry ( L"scripts/items/items_game.txt" );
+	int32_t english = assets_find_entry ( L"resource/csgo_english.txt" );
+	base::list < uint8_t > items_bytes;
+	base::list < uint8_t > english_bytes;
+
+	if ( items < 0 || !assets::extract_asset ( assets_archive, items, items_bytes ) )
+		return;
+
+	if ( english >= 0 )
+		assets::extract_asset ( assets_archive, english, english_bytes );
+
+	assets::load_catalog ( items_bytes.data ( ), static_cast < uint64_t > ( items_bytes.count ( ) ), english_bytes.data ( ), static_cast < uint64_t > ( english_bytes.count ( ) ), assets_catalog );
+
+}
+
+void ui::app::assets_collect_skins ( int32_t index ) {
+
+	assets_load_catalog ( );
+
+	if ( !assets_catalog.ready )
+		return;
+
+	const wchar_t* weapon = assets::catalog_weapon_for_model ( assets_catalog, assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ) );
+	base::list < int32_t > kits;
+
+	if ( !weapon )
+		return;
+
+	assets::catalog_kits_for_weapon ( assets_catalog, weapon, kits );
+
+	for ( int32_t pass = 7; pass >= 0; pass-- ) {
+
+		for ( int32_t kit : kits ) {
+
+			const assets::paint_kit& item = assets_catalog.kits [ static_cast < size_t > ( kit ) ];
+
+			if ( assets::rarity_rank ( item.rarity.get ( ) ) != pass )
+				continue;
+
+			int32_t entry = assets_find_entry ( base::writer ( ).add ( L"materials/models/weapons/customization/paints/vmats/" ).add ( item.name.get ( ) ).add ( L".vmat_c" ).text ( ) );
+
+			if ( entry < 0 )
+				continue;
+
+			assets_skins.push ( entry );
+			assets_skin_names.push ( item.display );
+			assets_skin_rarity.push ( item.rarity );
+
+		}
+
+	}
 
 }
 
@@ -302,6 +367,8 @@ void ui::app::assets_load_model ( int32_t index ) {
 	assets_has_model = assets::load_vmdl ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_model, assets_problem );
 	assets_model_revision++;
 	assets_skins.clear ( );
+	assets_skin_names.clear ( );
+	assets_skin_rarity.clear ( );
 	assets_skin = -1;
 	assets_model_textures.clear ( );
 	assets_textures_revision++;
@@ -341,13 +408,29 @@ void ui::app::assets_load_model ( int32_t index ) {
 		folder.add ( L"/" );
 		assets_paint_folder.set ( folder.text ( ) );
 		suffix.add ( L".vmat_c" );
+		assets_collect_skins ( index );
 
-		for ( int32_t i = 0; i < assets_archive.entries.count ( ) && assets_skins.count ( ) < assets_skin_limit; i++ ) {
+		bool fallback = assets_skins.empty ( );
+
+		for ( int32_t i = 0; fallback && i < assets_archive.entries.count ( ) && assets_skins.count ( ) < assets_skin_limit; i++ ) {
 
 			const wchar_t* candidate = assets_archive.entries [ static_cast < size_t > ( i ) ].path.get ( );
 
-			if ( base::contains_folded ( candidate, L"customization/paints/vmats/" ) && base::ends_with_folded ( candidate, suffix.text ( ) ) )
-				assets_skins.push ( i );
+			if ( !base::contains_folded ( candidate, L"customization/paints/vmats/" ) || !base::ends_with_folded ( candidate, suffix.text ( ) ) )
+				continue;
+
+			base::writer label;
+			const wchar_t* leaf = candidate;
+
+			for ( const wchar_t* at = candidate; *at; at++ )
+				leaf = *at == L'/' ? at + 1 : leaf;
+
+			for ( const wchar_t* at = leaf; *at && *at != L'.'; at++ )
+				label.add ( *at );
+
+			assets_skins.push ( i );
+			assets_skin_names.push ( base::text ( label.text ( ) ) );
+			assets_skin_rarity.push ( base::text ( L"" ) );
 
 		}
 

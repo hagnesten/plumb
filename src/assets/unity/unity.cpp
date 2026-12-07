@@ -16,8 +16,18 @@ uint64_t assets::read_u64_be ( const uint8_t* data ) {
 
 bool assets::lz4_block ( const uint8_t* in, uint64_t size, uint8_t* out, uint64_t out_size ) {
 
+	uint64_t written = 0;
+
+	return lz4_chain ( in, size, out, 0, out_size, written ) && written == out_size;
+
+}
+
+bool assets::lz4_chain ( const uint8_t* in, uint64_t size, uint8_t* out, uint64_t start, uint64_t out_size, uint64_t& written ) {
+
 	uint64_t at = 0;
-	uint64_t put = 0;
+	uint64_t put = start;
+
+	written = start;
 
 	while ( at < size ) {
 
@@ -81,7 +91,9 @@ bool assets::lz4_block ( const uint8_t* in, uint64_t size, uint8_t* out, uint64_
 
 	}
 
-	return put == out_size;
+	written = put;
+
+	return true;
 
 }
 

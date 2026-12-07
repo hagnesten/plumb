@@ -55,6 +55,8 @@ SOURCES = \
 	src/assets/etc/etc.cpp \
 	src/assets/texture/texture.cpp \
 	src/assets/exr/exr.cpp \
+	src/assets/keyvalues/keyvalues.cpp \
+	src/assets/items/items.cpp \
 	src/ui/tools/assets/texture/texture.cpp \
 	src/ui/views/texture/texture.cpp \
 	src/ui/views/model/model.cpp \

@@ -23,6 +23,7 @@ bool assets::read_kv3_header ( const uint8_t* data, uint64_t size, kv3_header& o
 			return false;
 
 		out.compression = read_u32 ( data + 20 );
+		out.frame_size = read_u16 ( data + 26 );
 		out.bytes_one = read_u32 ( data + 28 );
 		out.ints_one = read_u32 ( data + 32 );
 		out.doubles_one = read_u32 ( data + 36 );
@@ -44,6 +45,9 @@ bool assets::read_kv3_header ( const uint8_t* data, uint64_t size, kv3_header& o
 
 	out.version = 5;
 	out.header_size = kv3_header_v5;
+	out.frame_size = read_u16 ( data + 26 );
+	out.block_count = read_u32 ( data + 56 );
+	out.block_total = read_u32 ( data + 60 );
 	out.compression = read_u32 ( data + 20 );
 	out.bytes_one = read_u32 ( data + 28 );
 	out.ints_one = read_u32 ( data + 32 );

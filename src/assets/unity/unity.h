@@ -18,6 +18,8 @@ namespace assets {
 
 	bool lz4_block ( const uint8_t* in, uint64_t size, uint8_t* out, uint64_t out_size );
 
+	bool lz4_chain ( const uint8_t* in, uint64_t size, uint8_t* out, uint64_t start, uint64_t out_size, uint64_t& written );
+
 	bool unpack_blocks ( const uint8_t* in, uint64_t size, int32_t method, uint64_t out_size, base::list < uint8_t >& out );
 
 	bool open_unity ( const uint8_t* data, uint64_t size, asset_archive& out );

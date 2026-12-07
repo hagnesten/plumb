@@ -44,6 +44,7 @@ namespace assets {
 		uint32_t packed_total = 0;
 		uint32_t block_count = 0;
 		uint32_t block_total = 0;
+		uint32_t frame_size = 0;
 		uint32_t compression = 0;
 		uint32_t bytes_one = 0;
 		uint32_t ints_one = 0;
@@ -115,6 +116,7 @@ namespace assets {
 		base::list < int32_t > links;
 		base::list < uint8_t > first;
 		base::list < uint8_t > second;
+		base::list < base::list < uint8_t > > blobs;
 		int32_t error_type = -1;
 		uint32_t error_at = 0;
 
@@ -143,6 +145,10 @@ namespace assets {
 	bool parse_kv3 ( const uint8_t* data, uint64_t size, kv3_document& out );
 
 	bool parse_kv3_single ( const uint8_t* data, uint64_t size, const kv3_header& header, kv3_document& out );
+
+	bool read_kv3_blobs ( const uint8_t* data, uint64_t size, const kv3_header& header, const base::list < uint8_t >& table, uint64_t blob_at, kv3_document& out );
+
+	const base::list < uint8_t >* kv3_blob ( const kv3_document& document, int32_t node, const wchar_t* key );
 
 	int32_t kv3_child ( const kv3_document& document, int32_t node, const wchar_t* key );
 

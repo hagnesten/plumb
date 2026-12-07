@@ -47,6 +47,8 @@ void ui::app::assets_restore_tab ( int32_t index ) {
 
 	assets_archive = base::move ( tab.archive );
 	assets_open_path = tab.path;
+	assets_catalog = assets::item_catalog ( );
+	assets_catalog_tried = false;
 	assets_order = base::move ( tab.order );
 	assets_open_folders = base::move ( tab.open_folders );
 	assets_status = base::move ( tab.status );
