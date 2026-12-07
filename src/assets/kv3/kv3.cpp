@@ -300,8 +300,10 @@ int32_t assets::read_kv3_value ( kv3_reader& reader, kv3_document& document, uin
 
 	case 15:
 	case 16:
+	case 26:
+	case 27:
 		made.kind = kv3_kind::INTEGER;
-		made.integer = type == 16 ? 1 : 0;
+		made.integer = type == 16 || type == 27 ? 1 : 0;
 		break;
 
 	case 17:
@@ -336,6 +338,10 @@ int32_t assets::read_kv3_value ( kv3_reader& reader, kv3_document& document, uin
 		break;
 
 	case 22:
+		made.kind = kv3_kind::INTEGER;
+		made.integer = static_cast < int8_t > ( stream_byte ( source ) );
+		break;
+
 	case 23:
 		made.kind = kv3_kind::INTEGER;
 		made.integer = stream_byte ( source );
