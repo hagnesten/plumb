@@ -155,6 +155,113 @@ bool assets::load_buffer ( const uint8_t* data, uint64_t size, const kv3_documen
 
 }
 
+void assets::set_vertex_field ( mesh_buffer& buffer, const wchar_t* semantic, int64_t index, const vertex_field& field ) {
+
+	if ( index != 0 )
+		return;
+
+	if ( !base::compare_folded ( semantic, L"POSITION" ) )
+		buffer.position = field;
+	else if ( !base::compare_folded ( semantic, L"TEXCOORD" ) )
+		buffer.texcoord = field;
+	else if ( !base::compare_folded ( semantic, L"BLENDINDICES" ) )
+		buffer.blend_indices = field;
+	else if ( !base::compare_folded ( semantic, L"BLENDWEIGHT" ) )
+		buffer.blend_weights = field;
+
+}
+
+bool assets::read_vbib ( const uint8_t* data, uint64_t size, int32_t block, base::list < mesh_buffer >& vertices, base::list < mesh_buffer >& indices ) {
+
+	uint64_t offset = 0;
+	uint64_t length = 0;
+
+	if ( !resource_block_at ( data, size, block, offset, length ) || length < 16 )
+		return false;
+
+	const uint8_t* start = data + offset;
+
+	for ( int32_t kind = 0; kind < 2; kind++ ) {
+
+		uint64_t table = static_cast < uint64_t > ( kind * 8 ) + read_u32 ( start + kind * 8 );
+		uint32_t count = read_u32 ( start + kind * 8 + 4 );
+
+		for ( uint32_t b = 0; b < count && b < 256; b++ ) {
+
+			uint64_t at = table + static_cast < uint64_t > ( b ) * vbib_buffer_bytes;
+
+			if ( at + vbib_buffer_bytes > length )
+				return false;
+
+			mesh_buffer& buffer = kind == 0 ? vertices.emplace ( ) : indices.emplace ( );
+			uint32_t raw_size = read_u32 ( start + at + 4 );
+			uint64_t attributes = at + 8 + read_u32 ( start + at + 8 );
+			uint32_t attribute_count = read_u32 ( start + at + 12 );
+			uint64_t payload = at + 16 + read_u32 ( start + at + 16 );
+			uint32_t payload_size = read_u32 ( start + at + 20 );
+
+			buffer.count = static_cast < int32_t > ( read_u32 ( start + at ) );
+			buffer.stride = static_cast < int32_t > ( raw_size & vbib_size_mask );
+
+			for ( uint32_t a = 0; kind == 0 && a < attribute_count && attributes + static_cast < uint64_t > ( a + 1 ) * vbib_attribute_bytes <= length; a++ ) {
+
+				const uint8_t* attribute = start + attributes + static_cast < uint64_t > ( a ) * vbib_attribute_bytes;
+				wchar_t semantic [ vbib_semantic_bytes + 1 ] = { };
+				vertex_field field;
+
+				for ( uint32_t k = 0; k < vbib_semantic_bytes && attribute [ k ]; k++ )
+					semantic [ k ] = static_cast < wchar_t > ( attribute [ k ] );
+
+				field.format = static_cast < int32_t > ( read_u32 ( attribute + vbib_semantic_bytes + 4 ) );
+				field.offset = static_cast < int32_t > ( read_u32 ( attribute + vbib_semantic_bytes + 8 ) );
+				set_vertex_field ( buffer, semantic, static_cast < int32_t > ( read_u32 ( attribute + vbib_semantic_bytes ) ), field );
+
+			}
+
+			if ( buffer.count <= 0 || buffer.stride <= 0 || payload + payload_size > length )
+				continue;
+
+			const uint8_t* bytes = start + payload;
+			uint64_t available = payload_size;
+			base::list < uint8_t > unpacked;
+			uint64_t plain = static_cast < uint64_t > ( buffer.count ) * static_cast < uint64_t > ( buffer.stride );
+
+			if ( raw_size & vbib_zstd_flag ) {
+
+				if ( !base::zstd_decompress ( bytes, available, unpacked, plain * 2 + 4096 ) )
+					continue;
+
+				bytes = unpacked.data ( );
+				available = static_cast < uint64_t > ( unpacked.count ( ) );
+
+			}
+
+			if ( available == plain ) {
+
+				if ( kind == 0 ) {
+
+					buffer.bytes.resize_raw ( static_cast < size_t > ( plain ) );
+
+					for ( uint64_t i = 0; i < plain; i++ )
+						buffer.bytes [ static_cast < size_t > ( i ) ] = bytes [ i ];
+
+				} else
+					for ( int32_t i = 0; i < buffer.count; i++ )
+						buffer.values.push ( buffer.stride == 2 ? read_u16 ( bytes + i * 2 ) : read_u32 ( bytes + i * 4 ) );
+
+				buffer.loaded = true;
+
+			} else
+				buffer.loaded = kind == 0 ? decode_vertices ( bytes, available, buffer.count, buffer.stride, buffer.bytes ) : decode_indices ( bytes, available, buffer.count, buffer.values );
+
+		}
+
+	}
+
+	return true;
+
+}
+
 void assets::smooth_normals ( model_mesh& mesh ) {
 
 	for ( model_vertex& vertex : mesh.vertices ) {
@@ -337,9 +444,10 @@ void assets::read_model_data ( const kv3_document& model, model_mesh& out ) {
 
 bool assets::load_embedded_mesh ( const uint8_t* data, uint64_t size, const kv3_document& control, int32_t embedded, const kv3_document& model, model_mesh& out ) {
 
-	int32_t mesh_index = static_cast < int32_t > ( kv3_integer ( control, embedded, L"m_nMeshIndex", 0 ) );
+	int32_t mesh_index = static_cast < int32_t > ( kv3_integer ( control, embedded, L"m_nMeshIndex", kv3_integer ( control, embedded, L"mesh_index", 0 ) ) );
 	int32_t vertex_list = kv3_child ( control, embedded, L"m_vertexBuffers" );
 	int32_t index_list = kv3_child ( control, embedded, L"m_indexBuffers" );
+	int32_t vbib_block = static_cast < int32_t > ( kv3_integer ( control, embedded, L"vbib_block", -1 ) );
 	int32_t group_masks = kv3_child ( model, 0, L"m_refMeshGroupMasks" );
 	int32_t lod_masks = kv3_child ( model, 0, L"m_refLODGroupMasks" );
 	int32_t remap = kv3_child ( model, 0, L"m_remappingTable" );
@@ -350,45 +458,62 @@ bool assets::load_embedded_mesh ( const uint8_t* data, uint64_t size, const kv3_
 	base::list < int32_t > offsets;
 	base::list < base::list < uint32_t > > index_buffers;
 
-	out.mesh_names.push ( base::text ( kv3_string ( control, embedded, L"m_Name" ) ) );
+	base::list < mesh_buffer > vertex_buffers;
+	base::list < mesh_buffer > index_sources;
+	const wchar_t* mesh_name = kv3_string ( control, embedded, L"m_Name" );
+
+	out.mesh_names.push ( base::text ( mesh_name && *mesh_name ? mesh_name : kv3_string ( control, embedded, L"name" ) ) );
+
+	if ( vertex_list < 0 && vbib_block >= 0 )
+		read_vbib ( data, size, vbib_block, vertex_buffers, index_sources );
 
 	for ( int32_t k = 0; k < kv3_count ( control, vertex_list ); k++ ) {
 
 		int32_t buffer = kv3_element ( control, vertex_list, k );
 		int32_t fields = kv3_child ( control, buffer, L"m_inputLayoutFields" );
-		vertex_field position;
-		vertex_field texcoord;
-		vertex_field blend_indices;
-		vertex_field blend_weights;
-		base::list < uint8_t > bytes;
+		mesh_buffer& made_buffer = vertex_buffers.emplace ( );
 		base::list < uint32_t > unused;
-		int32_t count = 0;
-		int32_t stride = 0;
-
-		offsets.push ( out.vertices.count ( ) );
 
 		for ( int32_t f = 0; f < kv3_count ( control, fields ); f++ ) {
 
 			int32_t field = kv3_element ( control, fields, f );
-			const wchar_t* semantic = kv3_string ( control, field, L"m_pSemanticName" );
-			int64_t semantic_index = kv3_integer ( control, field, L"m_nSemanticIndex", 0 );
 			vertex_field made;
 
 			made.format = static_cast < int32_t > ( kv3_integer ( control, field, L"m_Format", 0 ) );
 			made.offset = static_cast < int32_t > ( kv3_integer ( control, field, L"m_nOffset", -1 ) );
-
-			if ( !base::compare_folded ( semantic, L"POSITION" ) && semantic_index == 0 )
-				position = made;
-			else if ( !base::compare_folded ( semantic, L"TEXCOORD" ) && semantic_index == 0 )
-				texcoord = made;
-			else if ( !base::compare_folded ( semantic, L"BLENDINDICES" ) && semantic_index == 0 )
-				blend_indices = made;
-			else if ( !base::compare_folded ( semantic, L"BLENDWEIGHT" ) && semantic_index == 0 )
-				blend_weights = made;
+			set_vertex_field ( made_buffer, kv3_string ( control, field, L"m_pSemanticName" ), kv3_integer ( control, field, L"m_nSemanticIndex", 0 ), made );
 
 		}
 
-		if ( !load_buffer ( data, size, control, buffer, false, bytes, unused, count, stride ) || position.offset < 0 || ( position.format != format_float3 && position.format != format_float4 ) )
+		made_buffer.loaded = load_buffer ( data, size, control, buffer, false, made_buffer.bytes, unused, made_buffer.count, made_buffer.stride );
+
+	}
+
+	for ( int32_t k = 0; k < kv3_count ( control, index_list ); k++ ) {
+
+		mesh_buffer& made_buffer = index_sources.emplace ( );
+		base::list < uint8_t > unused;
+
+		made_buffer.loaded = load_buffer ( data, size, control, kv3_element ( control, index_list, k ), true, unused, made_buffer.values, made_buffer.count, made_buffer.stride );
+
+	}
+
+	for ( const mesh_buffer& source_buffer : index_sources )
+		index_buffers.push ( source_buffer.values );
+
+	for ( const mesh_buffer& source_buffer : vertex_buffers ) {
+
+		const base::list < uint8_t >& bytes = source_buffer.bytes;
+		const vertex_field& position = source_buffer.position;
+		const vertex_field& texcoord = source_buffer.texcoord;
+		const vertex_field& blend_indices = source_buffer.blend_indices;
+		const vertex_field& blend_weights = source_buffer.blend_weights;
+		int32_t count = source_buffer.count;
+		int32_t stride = source_buffer.stride;
+
+		offsets.push ( out.vertices.count ( ) );
+
+		if ( !source_buffer.loaded || position.offset < 0 || ( position.format != format_float3 && position.format != format_float4 ) || bytes.count ( ) < count * stride )
 			continue;
 
 		size_t start = static_cast < size_t > ( out.vertices.count ( ) );
@@ -435,21 +560,10 @@ bool assets::load_embedded_mesh ( const uint8_t* data, uint64_t size, const kv3_
 
 	}
 
-	for ( int32_t k = 0; k < kv3_count ( control, index_list ); k++ ) {
-
-		base::list < uint8_t > unused;
-		base::list < uint32_t >& values = index_buffers.emplace ( );
-		int32_t count = 0;
-		int32_t stride = 0;
-
-		load_buffer ( data, size, control, kv3_element ( control, index_list, k ), true, unused, values, count, stride );
-
-	}
-
 	uint64_t offset = 0;
 	uint64_t length = 0;
 	kv3_document mesh_data;
-	int32_t data_block = static_cast < int32_t > ( kv3_integer ( control, embedded, L"m_nDataBlock", -1 ) );
+	int32_t data_block = static_cast < int32_t > ( kv3_integer ( control, embedded, L"m_nDataBlock", kv3_integer ( control, embedded, L"data_block", -1 ) ) );
 
 	if ( !resource_block_at ( data, size, data_block, offset, length ) || !parse_kv3 ( data + offset, length, mesh_data ) )
 		return false;

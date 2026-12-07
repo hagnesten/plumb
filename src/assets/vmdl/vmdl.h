@@ -90,6 +90,30 @@ namespace assets {
 
 	};
 
+	struct mesh_buffer {
+
+		int32_t count = 0;
+		int32_t stride = 0;
+		base::list < uint8_t > bytes;
+		base::list < uint32_t > values;
+		vertex_field position;
+		vertex_field texcoord;
+		vertex_field blend_indices;
+		vertex_field blend_weights;
+		bool loaded = false;
+
+	};
+
+	constexpr uint32_t vbib_buffer_bytes = 24;
+
+	constexpr uint32_t vbib_attribute_bytes = 56;
+
+	constexpr uint32_t vbib_semantic_bytes = 32;
+
+	constexpr uint32_t vbib_size_mask = 0x3FFFFFF;
+
+	constexpr uint32_t vbib_zstd_flag = 0x8000000;
+
 	bool resource_block_at ( const uint8_t* data, uint64_t size, int32_t index, uint64_t& offset, uint64_t& length );
 
 	float half_to_float ( uint32_t bits );
@@ -97,6 +121,10 @@ namespace assets {
 	bool read_field ( const uint8_t* vertex, const vertex_field& field, int32_t components, float* out );
 
 	bool load_buffer ( const uint8_t* data, uint64_t size, const kv3_document& control, int32_t buffer, bool indices, base::list < uint8_t >& vertex_bytes, base::list < uint32_t >& index_values, int32_t& count, int32_t& stride );
+
+	void set_vertex_field ( mesh_buffer& buffer, const wchar_t* semantic, int64_t index, const vertex_field& field );
+
+	bool read_vbib ( const uint8_t* data, uint64_t size, int32_t block, base::list < mesh_buffer >& vertices, base::list < mesh_buffer >& indices );
 
 	void smooth_normals ( model_mesh& mesh );
 

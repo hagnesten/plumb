@@ -11,7 +11,7 @@ bool assets::find_resource_block ( const uint8_t* data, uint64_t size, const cha
 	uint64_t table = 8 + static_cast < uint64_t > ( read_u32 ( data + 8 ) );
 	uint32_t count = read_u32 ( data + 12 );
 
-	if ( table > size || count > 64 )
+	if ( table > size || count > 4096 || table + static_cast < uint64_t > ( count ) * 12 > size )
 		return false;
 
 	for ( uint32_t i = 0; i < count; i++ ) {
