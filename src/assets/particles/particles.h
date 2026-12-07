@@ -278,6 +278,17 @@ namespace assets {
 
 	};
 
+	enum class particle_orient : int32_t {
+
+		SCREEN,
+		SCREEN_Z,
+		WORLD_Z,
+		NORMAL,
+		SCREEN_NORMAL,
+		FULL,
+
+	};
+
 	struct particle_renderer {
 
 		particle_draw draw = particle_draw::SPRITES;
@@ -297,6 +308,18 @@ namespace assets {
 		float max_length = 2000.0f;
 		float min_length = 0.0f;
 		float overbright = 1.0f;
+		particle_orient orient = particle_orient::SCREEN;
+		float length_scale = 1.0f;
+		float length_fade = 0.0f;
+		float taper = 1.0f;
+		float tail_alpha = 1.0f;
+		float tail_color [ 3 ] = { 1.0f, 1.0f, 1.0f };
+		float v_world = 0.0f;
+		float v_scroll = 0.0f;
+		float v_offset = 0.0f;
+		int32_t tessellation = 0;
+		bool flip_u = false;
+		bool flip_v = false;
 
 	};
 

@@ -2827,14 +2827,55 @@ void assets::particle_quads ( const particle_scene& scene, const float* right, c
 
 	};
 
+	auto shaded = [ & ] ( const float* a, const float* b, const float* c, const float* d, const float* uv, const float* near_rgba, const float* far_rgba ) {
+
+		corner ( a, uv [ 0 ], uv [ 3 ], near_rgba );
+		corner ( b, uv [ 2 ], uv [ 3 ], near_rgba );
+		corner ( c, uv [ 2 ], uv [ 1 ], far_rgba );
+		corner ( a, uv [ 0 ], uv [ 3 ], near_rgba );
+		corner ( c, uv [ 2 ], uv [ 1 ], far_rgba );
+		corner ( d, uv [ 0 ], uv [ 1 ], far_rgba );
+
+	};
+
 	auto quad = [ & ] ( const float* a, const float* b, const float* c, const float* d, const float* uv, const float* rgba ) {
 
-		corner ( a, uv [ 0 ], uv [ 3 ], rgba );
-		corner ( b, uv [ 2 ], uv [ 3 ], rgba );
-		corner ( c, uv [ 2 ], uv [ 1 ], rgba );
-		corner ( a, uv [ 0 ], uv [ 3 ], rgba );
-		corner ( c, uv [ 2 ], uv [ 1 ], rgba );
-		corner ( d, uv [ 0 ], uv [ 1 ], rgba );
+		shaded ( a, b, c, d, uv, rgba, rgba );
+
+	};
+
+	auto unit = [ ] ( float* v, const float* fallback ) {
+
+		float length = math::sqrt ( v [ 0 ] * v [ 0 ] + v [ 1 ] * v [ 1 ] + v [ 2 ] * v [ 2 ] );
+
+		for ( int32_t i = 0; i < 3; i++ )
+			v [ i ] = length > 1e-5f ? v [ i ] / length : fallback [ i ];
+
+	};
+
+	auto spline = [ ] ( const float* p0, const float* p1, const float* p2, const float* p3, float t, float* out ) {
+
+		float t2 = t * t;
+		float t3 = t2 * t;
+
+		for ( int32_t i = 0; i < 3; i++ )
+			out [ i ] = 0.5f * ( 2.0f * p1 [ i ] + ( p2 [ i ] - p0 [ i ] ) * t + ( 2.0f * p0 [ i ] - 5.0f * p1 [ i ] + 4.0f * p2 [ i ] - p3 [ i ] ) * t2 + ( 3.0f * p1 [ i ] - p0 [ i ] - 3.0f * p2 [ i ] + p3 [ i ] ) * t3 );
+
+	};
+
+	auto facing = [ & ] ( float* axis ) {
+
+		if ( axis [ 0 ] * right [ 0 ] + axis [ 1 ] * right [ 1 ] + axis [ 2 ] * right [ 2 ] < 0.0f )
+			for ( int32_t i = 0; i < 3; i++ )
+				axis [ i ] = -axis [ i ];
+
+	};
+
+	auto cross = [ ] ( const float* a, const float* b, float* out ) {
+
+		out [ 0 ] = a [ 1 ] * b [ 2 ] - a [ 2 ] * b [ 1 ];
+		out [ 1 ] = a [ 2 ] * b [ 0 ] - a [ 0 ] * b [ 2 ];
+		out [ 2 ] = a [ 0 ] * b [ 1 ] - a [ 1 ] * b [ 0 ];
 
 	};
 
@@ -2896,6 +2937,8 @@ void assets::particle_quads ( const particle_scene& scene, const float* right, c
 
 			}
 
+			float travelled = 0.0f;
+
 			for ( int32_t k = 0; k < count; k++ ) {
 
 				const particle& item = instance.particles [ static_cast < size_t > ( order [ static_cast < size_t > ( k ) ] ) ];
@@ -2920,16 +2963,79 @@ void assets::particle_quads ( const particle_scene& scene, const float* right, c
 					for ( int32_t i = 0; i < 4; i++ )
 						uv [ i ] = frame->uv [ i ];
 
+				if ( renderer.flip_u ) {
+
+					float swap = uv [ 0 ];
+
+					uv [ 0 ] = uv [ 2 ];
+					uv [ 2 ] = swap;
+
+				}
+
+				if ( renderer.flip_v ) {
+
+					float swap = uv [ 1 ];
+
+					uv [ 1 ] = uv [ 3 ];
+					uv [ 3 ] = swap;
+
+				}
+
 				if ( renderer.draw == particle_draw::SPRITES || renderer.draw == particle_draw::LIGHTS ) {
 
 					float c = math::cos ( item.roll );
 					float s = math::sin ( item.roll );
 					float side [ 3 ] = { };
 					float top [ 3 ] = { };
-					const float flat_right [ 3 ] = { 1.0f, 0.0f, 0.0f };
-					const float flat_up [ 3 ] = { 0.0f, 0.0f, -1.0f };
-					const float* r_axis = renderer.flat ? flat_right : right;
-					const float* u_axis = renderer.flat ? flat_up : up;
+					float r_axis [ 3 ] = { right [ 0 ], right [ 1 ], right [ 2 ] };
+					float u_axis [ 3 ] = { up [ 0 ], up [ 1 ], up [ 2 ] };
+					float normal [ 3 ] = { };
+					const float world_up [ 3 ] = { 0.0f, 1.0f, 0.0f };
+
+					convert ( item.normal, normal );
+					unit ( normal, world_up );
+
+					if ( renderer.orient == particle_orient::WORLD_Z || renderer.flat ) {
+
+						r_axis [ 0 ] = 1.0f;
+						r_axis [ 1 ] = 0.0f;
+						r_axis [ 2 ] = 0.0f;
+						u_axis [ 0 ] = 0.0f;
+						u_axis [ 1 ] = 0.0f;
+						u_axis [ 2 ] = -1.0f;
+
+					} else if ( renderer.orient == particle_orient::SCREEN_Z ) {
+
+						cross ( world_up, forward, r_axis );
+						unit ( r_axis, right );
+						facing ( r_axis );
+
+						for ( int32_t i = 0; i < 3; i++ )
+							u_axis [ i ] = world_up [ i ];
+
+					} else if ( renderer.orient == particle_orient::NORMAL || renderer.orient == particle_orient::FULL ) {
+
+						const float* seed = math::abs ( normal [ 1 ] ) < 0.95f ? world_up : right;
+
+						cross ( seed, normal, r_axis );
+						unit ( r_axis, right );
+						cross ( normal, r_axis, u_axis );
+						unit ( u_axis, up );
+
+					} else if ( renderer.orient == particle_orient::SCREEN_NORMAL ) {
+
+						cross ( normal, forward, r_axis );
+						unit ( r_axis, right );
+						cross ( forward, r_axis, u_axis );
+						unit ( u_axis, up );
+
+						if ( u_axis [ 0 ] * normal [ 0 ] + u_axis [ 1 ] * normal [ 1 ] + u_axis [ 2 ] * normal [ 2 ] < 0.0f )
+							for ( int32_t i = 0; i < 3; i++ )
+								u_axis [ i ] = -u_axis [ i ];
+
+						facing ( r_axis );
+
+					}
 
 					for ( int32_t i = 0; i < 3; i++ ) {
 
@@ -2952,7 +3058,11 @@ void assets::particle_quads ( const particle_scene& scene, const float* right, c
 					convert ( item.velocity, motion );
 
 					float speed = math::sqrt ( motion [ 0 ] * motion [ 0 ] + motion [ 1 ] * motion [ 1 ] + motion [ 2 ] * motion [ 2 ] );
-					float length = base::clamp ( speed * item.trail, renderer.min_length, renderer.max_length );
+					float length = base::clamp ( speed * item.trail * renderer.length_scale, renderer.min_length, renderer.max_length );
+
+					if ( renderer.length_fade > 1e-5f )
+						length *= base::clamp ( item.age / renderer.length_fade, 0.0f, 1.0f );
+
 					float way [ 3 ] = { 0.0f, 1.0f, 0.0f };
 
 					if ( speed > 1e-4f )
@@ -2966,37 +3076,110 @@ void assets::particle_quads ( const particle_scene& scene, const float* right, c
 						side [ i ] = side_length > 1e-5f ? side [ i ] / side_length * size : right [ i ] * size;
 
 					float tail [ 3 ] = { center [ 0 ] - way [ 0 ] * length, center [ 1 ] - way [ 1 ] * length, center [ 2 ] - way [ 2 ] * length };
-					float a [ 3 ] = { tail [ 0 ] - side [ 0 ], tail [ 1 ] - side [ 1 ], tail [ 2 ] - side [ 2 ] };
-					float b [ 3 ] = { tail [ 0 ] + side [ 0 ], tail [ 1 ] + side [ 1 ], tail [ 2 ] + side [ 2 ] };
+					float taper = base::max ( renderer.taper, 0.0f );
+					float a [ 3 ] = { tail [ 0 ] - side [ 0 ] * taper, tail [ 1 ] - side [ 1 ] * taper, tail [ 2 ] - side [ 2 ] * taper };
+					float b [ 3 ] = { tail [ 0 ] + side [ 0 ] * taper, tail [ 1 ] + side [ 1 ] * taper, tail [ 2 ] + side [ 2 ] * taper };
 					float c3 [ 3 ] = { center [ 0 ] + side [ 0 ], center [ 1 ] + side [ 1 ], center [ 2 ] + side [ 2 ] };
 					float d [ 3 ] = { center [ 0 ] - side [ 0 ], center [ 1 ] - side [ 1 ], center [ 2 ] - side [ 2 ] };
+					float tail_rgba [ 4 ] = { rgba [ 0 ] * renderer.tail_color [ 0 ], rgba [ 1 ] * renderer.tail_color [ 1 ], rgba [ 2 ] * renderer.tail_color [ 2 ], base::clamp ( rgba [ 3 ] * renderer.tail_alpha, 0.0f, 1.0f ) };
 
-					quad ( a, b, c3, d, uv, rgba );
+					shaded ( a, b, c3, d, uv, tail_rgba, rgba );
 
 				} else if ( renderer.draw == particle_draw::ROPES && k + 1 < count ) {
 
 					const particle& next = instance.particles [ static_cast < size_t > ( order [ static_cast < size_t > ( k + 1 ) ] ) ];
+					const particle& before = instance.particles [ static_cast < size_t > ( order [ static_cast < size_t > ( k > 0 ? k - 1 : k ) ] ) ];
+					const particle& after = instance.particles [ static_cast < size_t > ( order [ static_cast < size_t > ( k + 2 < count ? k + 2 : k + 1 ) ] ) ];
 					float other [ 3 ] = { };
+					float prior [ 3 ] = { };
+					float later [ 3 ] = { };
 
 					convert ( next.position, other );
+					convert ( before.position, prior );
+					convert ( after.position, later );
 
-					float way [ 3 ] = { other [ 0 ] - center [ 0 ], other [ 1 ] - center [ 1 ], other [ 2 ] - center [ 2 ] };
-					float side [ 3 ] = { way [ 1 ] * forward [ 2 ] - way [ 2 ] * forward [ 1 ], way [ 2 ] * forward [ 0 ] - way [ 0 ] * forward [ 2 ], way [ 0 ] * forward [ 1 ] - way [ 1 ] * forward [ 0 ] };
-					float side_length = math::sqrt ( side [ 0 ] * side [ 0 ] + side [ 1 ] * side [ 1 ] + side [ 2 ] * side [ 2 ] );
 					float next_size = next.radius * renderer.radius_scale;
+					int32_t steps = base::clamp ( renderer.tessellation, 0, particle_rope_tessellation ) + 1;
 
-					if ( side_length < 1e-5f )
-						continue;
+					for ( int32_t step = 0; step < steps; step++ ) {
 
-					for ( int32_t i = 0; i < 3; i++ )
-						side [ i ] /= side_length;
+						float t0 = static_cast < float > ( step ) / static_cast < float > ( steps );
+						float t1 = static_cast < float > ( step + 1 ) / static_cast < float > ( steps );
+						float from [ 3 ] = { };
+						float to [ 3 ] = { };
 
-					float a [ 3 ] = { center [ 0 ] - side [ 0 ] * size, center [ 1 ] - side [ 1 ] * size, center [ 2 ] - side [ 2 ] * size };
-					float b [ 3 ] = { center [ 0 ] + side [ 0 ] * size, center [ 1 ] + side [ 1 ] * size, center [ 2 ] + side [ 2 ] * size };
-					float c3 [ 3 ] = { other [ 0 ] + side [ 0 ] * next_size, other [ 1 ] + side [ 1 ] * next_size, other [ 2 ] + side [ 2 ] * next_size };
-					float d [ 3 ] = { other [ 0 ] - side [ 0 ] * next_size, other [ 1 ] - side [ 1 ] * next_size, other [ 2 ] - side [ 2 ] * next_size };
+						spline ( prior, center, other, later, t0, from );
+						spline ( prior, center, other, later, t1, to );
 
-					quad ( a, b, c3, d, uv, rgba );
+						float from_size = size + ( next_size - size ) * t0;
+						float to_size = size + ( next_size - size ) * t1;
+						float way [ 3 ] = { to [ 0 ] - from [ 0 ], to [ 1 ] - from [ 1 ], to [ 2 ] - from [ 2 ] };
+						float side [ 3 ] = { way [ 1 ] * forward [ 2 ] - way [ 2 ] * forward [ 1 ], way [ 2 ] * forward [ 0 ] - way [ 0 ] * forward [ 2 ], way [ 0 ] * forward [ 1 ] - way [ 1 ] * forward [ 0 ] };
+						float side_length = math::sqrt ( side [ 0 ] * side [ 0 ] + side [ 1 ] * side [ 1 ] + side [ 2 ] * side [ 2 ] );
+
+						if ( side_length < 1e-5f )
+							continue;
+
+						for ( int32_t i = 0; i < 3; i++ )
+							side [ i ] /= side_length;
+
+						float a [ 3 ] = { from [ 0 ] - side [ 0 ] * from_size, from [ 1 ] - side [ 1 ] * from_size, from [ 2 ] - side [ 2 ] * from_size };
+						float b [ 3 ] = { from [ 0 ] + side [ 0 ] * from_size, from [ 1 ] + side [ 1 ] * from_size, from [ 2 ] + side [ 2 ] * from_size };
+						float c3 [ 3 ] = { to [ 0 ] + side [ 0 ] * to_size, to [ 1 ] + side [ 1 ] * to_size, to [ 2 ] + side [ 2 ] * to_size };
+						float d [ 3 ] = { to [ 0 ] - side [ 0 ] * to_size, to [ 1 ] - side [ 1 ] * to_size, to [ 2 ] - side [ 2 ] * to_size };
+						float span = math::sqrt ( way [ 0 ] * way [ 0 ] + way [ 1 ] * way [ 1 ] + way [ 2 ] * way [ 2 ] );
+
+						if ( renderer.v_world <= 1e-3f ) {
+
+							quad ( a, b, c3, d, uv, rgba );
+							continue;
+
+						}
+
+						float v_start = ( travelled + scene.time * renderer.v_scroll ) / renderer.v_world + renderer.v_offset;
+						float v_end = v_start + span / renderer.v_world;
+						float s0 = 0.0f;
+						int32_t pieces = 0;
+
+						travelled += span;
+
+						while ( s0 < 1.0f && pieces++ < particle_rope_pieces ) {
+
+							float v0 = v_start + ( v_end - v_start ) * s0;
+							float floor0 = static_cast < float > ( static_cast < int64_t > ( v0 ) );
+
+							if ( floor0 > v0 )
+								floor0 -= 1.0f;
+
+							if ( v0 - floor0 > 0.99999f )
+								floor0 += 1.0f;
+
+							float s1 = v_end - v_start > 1e-6f ? base::min ( ( floor0 + 1.0f - v_start ) / ( v_end - v_start ), 1.0f ) : 1.0f;
+							float f0 = v0 - floor0;
+							float f1 = s1 >= 1.0f ? v_end - floor0 : 1.0f;
+							float piece [ 4 ] [ 3 ] = { };
+
+							for ( int32_t i = 0; i < 3; i++ ) {
+
+								piece [ 0 ] [ i ] = a [ i ] + ( d [ i ] - a [ i ] ) * s0;
+								piece [ 1 ] [ i ] = b [ i ] + ( c3 [ i ] - b [ i ] ) * s0;
+								piece [ 2 ] [ i ] = b [ i ] + ( c3 [ i ] - b [ i ] ) * s1;
+								piece [ 3 ] [ i ] = a [ i ] + ( d [ i ] - a [ i ] ) * s1;
+
+							}
+
+							float piece_uv [ 4 ] = { uv [ 0 ], uv [ 3 ] + ( uv [ 1 ] - uv [ 3 ] ) * f1, uv [ 2 ], uv [ 3 ] + ( uv [ 1 ] - uv [ 3 ] ) * f0 };
+
+							quad ( piece [ 0 ], piece [ 1 ], piece [ 2 ], piece [ 3 ], piece_uv, rgba );
+
+							if ( s1 <= s0 )
+								break;
+
+							s0 = s1;
+
+						}
+
+					}
 
 				}
 

@@ -1660,6 +1660,58 @@ void assets::read_particle_renderer ( const kv3_document& document, int32_t node
 	out.min_length = kv3_number ( document, node, L"m_flMinLength", 0.0f );
 	out.overbright = kv3_number ( document, node, L"m_flOverbrightFactor", 1.0f );
 
+	auto literal = [ & ] ( const wchar_t* key, float fallback ) {
+
+		particle_float value = read_particle_float ( document, node, key, fallback );
+
+		return value.source == particle_source::LITERAL ? value.value : fallback;
+
+	};
+
+	int32_t orient_number = static_cast < int32_t > ( kv3_number ( document, node, L"m_nOrientationType", 0.0f ) );
+
+	if ( base::contains_folded ( orientation, L"SCREENALIGN_TO_PARTICLE_NORMAL" ) || orient_number == 4 )
+		out.orient = particle_orient::SCREEN_NORMAL;
+	else if ( base::contains_folded ( orientation, L"ALIGN_TO_PARTICLE_NORMAL" ) || orient_number == 3 )
+		out.orient = particle_orient::NORMAL;
+	else if ( base::contains_folded ( orientation, L"SCREEN_Z_ALIGNED" ) || orient_number == 1 )
+		out.orient = particle_orient::SCREEN_Z;
+	else if ( base::contains_folded ( orientation, L"FULL_3AXIS" ) || orient_number == 5 )
+		out.orient = particle_orient::FULL;
+	else if ( out.flat )
+		out.orient = particle_orient::WORLD_Z;
+
+	if ( out.draw == particle_draw::TRAILS ) {
+
+		out.length_scale = kv3_number ( document, node, L"m_flLengthScale", 1.0f );
+		out.length_fade = kv3_number ( document, node, L"m_flLengthFadeInTime", 0.0f );
+		out.taper = literal ( L"m_flRadiusTaper", 1.0f );
+		out.tail_alpha = literal ( L"m_flTailAlphaScale", 1.0f );
+		kv3_vector ( document, node, L"m_vecTailColorScale", out.tail_color, 3, 1.0f );
+
+	}
+
+	if ( out.draw == particle_draw::ROPES ) {
+
+		out.v_world = literal ( L"m_flTextureVWorldSize", 0.0f );
+		out.v_scroll = literal ( L"m_flTextureVScrollRate", 0.0f );
+		out.v_offset = literal ( L"m_flTextureVOffset", 0.0f );
+		out.tessellation = static_cast < int32_t > ( kv3_number ( document, node, L"m_nMaxTesselation", 0.0f ) );
+
+	}
+
+	int32_t controls = inputs >= 0 && kv3_count ( document, inputs ) > 0 ? kv3_child ( document, kv3_element ( document, inputs, 0 ), L"m_TextureControls" ) : -1;
+
+	if ( controls >= 0 ) {
+
+		particle_float scale_u = read_particle_float ( document, controls, L"m_flFinalTextureScaleU", 1.0f );
+		particle_float scale_v = read_particle_float ( document, controls, L"m_flFinalTextureScaleV", 1.0f );
+
+		out.flip_u = scale_u.source == particle_source::LITERAL && scale_u.value < 0.0f;
+		out.flip_v = scale_v.source == particle_source::LITERAL && scale_v.value < 0.0f;
+
+	}
+
 	if ( out.draw == particle_draw::LIGHTS ) {
 
 		out.blend = particle_blend::ADD;

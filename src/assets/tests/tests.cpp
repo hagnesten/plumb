@@ -1102,6 +1102,89 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( resting == 0.0f && math::abs ( moving - 1.0f ) < 1e-3f, L"remap speed to CP reads how fast a control point moves" );
 
+		particle_scene drawn;
+		particle_entry& drawn_entry = drawn.entries.emplace ( );
+		particle_renderer& sprite = drawn_entry.system.renderers.emplace ( );
+		particle_instance& drawn_instance = drawn.instances.emplace ( );
+		base::list < float > drawn_vertices;
+		base::list < int32_t > drawn_batches;
+		const float tilted_right [ 3 ] = { 1.0f, 0.0f, 0.0f };
+		const float tilted_up [ 3 ] = { 0.0f, 0.70710678f, -0.70710678f };
+		const float tilted_forward [ 3 ] = { 0.0f, -0.70710678f, -0.70710678f };
+
+		drawn_instance.entry = 0;
+		drawn_instance.particles.emplace ( );
+		sprite.orient = particle_orient::SCREEN_Z;
+		particle_quads ( drawn, tilted_right, tilted_up, tilted_forward, drawn_vertices, drawn_batches );
+
+		bool upright = drawn_vertices.count ( ) == 6 * particle_vertex_floats && math::abs ( drawn_vertices [ 0 ] + 5.0f ) < 1e-3f && math::abs ( drawn_vertices [ 1 ] + 5.0f ) < 1e-3f && math::abs ( drawn_vertices [ 2 ] ) < 1e-3f;
+
+		sprite.orient = particle_orient::NORMAL;
+		particle_quads ( drawn, tilted_right, tilted_up, tilted_forward, drawn_vertices, drawn_batches );
+
+		bool lying = drawn_vertices.count ( ) == 6 * particle_vertex_floats;
+
+		for ( int32_t v = 0; lying && v < 6; v++ )
+			lying = math::abs ( drawn_vertices [ static_cast < size_t > ( v * particle_vertex_floats + 1 ) ] ) < 1e-3f;
+
+		verify ( upright && lying, L"sprites stand upright for screen Z alignment and lie in the particle normal plane" );
+
+		const float straight_right [ 3 ] = { 1.0f, 0.0f, 0.0f };
+		const float straight_up [ 3 ] = { 0.0f, 1.0f, 0.0f };
+		const float straight_forward [ 3 ] = { 0.0f, 0.0f, -1.0f };
+
+		sprite.draw = particle_draw::TRAILS;
+		sprite.length_scale = 2.0f;
+		sprite.taper = 0.5f;
+		sprite.tail_alpha = 0.5f;
+		sprite.tail_color [ 0 ] = 0.0f;
+		drawn_instance.particles [ 0 ].velocity [ 2 ] = 100.0f;
+		drawn_instance.particles [ 0 ].age = 1.0f;
+		particle_quads ( drawn, straight_right, straight_up, straight_forward, drawn_vertices, drawn_batches );
+
+		bool tailed = drawn_vertices.count ( ) == 6 * particle_vertex_floats;
+
+		if ( tailed ) {
+
+			const float* tail_a = &drawn_vertices [ 0 ];
+			const float* tail_b = &drawn_vertices [ static_cast < size_t > ( particle_vertex_floats ) ];
+			const float* head_c = &drawn_vertices [ static_cast < size_t > ( 2 * particle_vertex_floats ) ];
+
+			tailed = math::abs ( tail_a [ 1 ] + 20.0f ) < 1e-3f && math::abs ( math::abs ( tail_a [ 0 ] - tail_b [ 0 ] ) - 5.0f ) < 1e-3f && tail_a [ 5 ] == 0.0f && math::abs ( tail_a [ 8 ] - 0.5f ) < 1e-4f && head_c [ 5 ] == 1.0f && head_c [ 8 ] == 1.0f;
+
+		}
+
+		sprite.length_fade = 2.0f;
+		particle_quads ( drawn, straight_right, straight_up, straight_forward, drawn_vertices, drawn_batches );
+
+		bool faded = drawn_vertices.count ( ) == 6 * particle_vertex_floats && math::abs ( drawn_vertices [ 1 ] + 10.0f ) < 1e-3f;
+
+		verify ( tailed && faded, L"trails scale, taper, fade in their length and shade their tail colour and alpha" );
+
+		sprite.draw = particle_draw::ROPES;
+		sprite.v_world = 20.0f;
+		drawn_instance.particles [ 0 ].velocity [ 2 ] = 0.0f;
+		drawn_instance.particles.emplace ( ).position [ 0 ] = 30.0f;
+		drawn_instance.particles.emplace ( ).position [ 0 ] = 60.0f;
+		drawn_instance.particles [ 1 ].id = 1;
+		drawn_instance.particles [ 2 ].id = 2;
+		particle_quads ( drawn, straight_right, straight_up, straight_forward, drawn_vertices, drawn_batches );
+
+		bool tiled = drawn_vertices.count ( ) == 24 * particle_vertex_floats;
+		float last_v = tiled ? drawn_vertices [ static_cast < size_t > ( 23 * particle_vertex_floats + 4 ) ] : -1.0f;
+
+		verify ( tiled && math::abs ( last_v ) < 1e-4f, L"rope textures tile along the rope's length in world units" );
+
+		sprite.v_world = 0.0f;
+		sprite.tessellation = 1;
+		sprite.flip_u = true;
+		particle_quads ( drawn, straight_right, straight_up, straight_forward, drawn_vertices, drawn_batches );
+
+		bool curved = drawn_vertices.count ( ) == 24 * particle_vertex_floats && math::abs ( drawn_vertices [ static_cast < size_t > ( 2 * particle_vertex_floats ) ] - 13.125f ) < 1e-3f;
+		bool flipped = !drawn_vertices.empty ( ) && drawn_vertices [ 3 ] == 1.0f;
+
+		verify ( curved && flipped, L"ropes tessellate into a smooth spline and texture controls flip U" );
+
 		particle_scene turned;
 		particle_entry& turned_entry = turned.entries.emplace ( );
 		particle_op& orient = turned_entry.system.pre_emission.emplace ( );

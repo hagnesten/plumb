@@ -97,6 +97,10 @@ namespace assets {
 
 	constexpr float particle_never = 1.0e9f;
 
+	constexpr int32_t particle_rope_pieces = 64;
+
+	constexpr int32_t particle_rope_tessellation = 16;
+
 	constexpr float particle_cost_blend = 0.1f;
 
 	constexpr int32_t particle_killed_limit = 512;
