@@ -1,6 +1,7 @@
 #include "plugins/models/views/overlays/overlays.h"
 #include "plugins/models/views/viewport/viewport.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
+#include "assets/anim/anim.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 
@@ -151,6 +152,147 @@ void models::push_overlay_capsule ( base::list < float >& lines, const float* wo
 					previous [ i ] = point [ i ];
 
 			}
+
+		}
+
+	}
+
+}
+
+const base::list < uint8_t >* models::tree_blob ( const assets::kv3_tree& tree, int32_t node, const wchar_t* key ) {
+
+	int32_t item = assets::tree_child ( tree, node, key );
+
+	return item >= 0 && tree.items [ static_cast < size_t > ( item ) ].kind == assets::kv3_kind::BLOB ? &tree.items [ static_cast < size_t > ( item ) ].blob : nullptr;
+
+}
+
+bool models::push_overlay_hull ( base::list < float >& lines, const float* world, const base::list < uint8_t >& positions, const base::list < uint8_t >& edges, render::color tint ) {
+
+	int32_t vertex_count = positions.count ( ) / 12;
+	int32_t edge_count = edges.count ( ) / 4;
+
+	if ( vertex_count <= 0 || edge_count <= 0 )
+		return false;
+
+	for ( int32_t e = 0; e < edge_count; e++ ) {
+
+		int32_t twin = edges [ static_cast < size_t > ( e * 4 + 1 ) ];
+		int32_t origin = edges [ static_cast < size_t > ( e * 4 + 2 ) ];
+
+		if ( twin >= edge_count || origin >= vertex_count || edges [ static_cast < size_t > ( twin * 4 + 1 ) ] != e )
+			return false;
+
+	}
+
+	auto position = [ & ] ( int32_t vertex, float* out ) {
+
+		float source [ 3 ] = { };
+		float view [ 3 ] = { };
+
+		for ( int32_t k = 0; k < 3; k++ )
+			source [ k ] = assets::read_float_bits ( positions.data ( ) + vertex * 12 + k * 4 );
+
+		source_to_view ( source, view );
+		stage::transform_point ( world, view, out );
+
+	};
+
+	for ( int32_t e = 0; e < edge_count; e++ ) {
+
+		int32_t twin = edges [ static_cast < size_t > ( e * 4 + 1 ) ];
+
+		if ( twin < e )
+			continue;
+
+		float a [ 3 ] = { };
+		float b [ 3 ] = { };
+
+		position ( edges [ static_cast < size_t > ( e * 4 + 2 ) ], a );
+		position ( edges [ static_cast < size_t > ( twin * 4 + 2 ) ], b );
+		push_overlay_line ( lines, a, b, tint );
+
+	}
+
+	return true;
+
+}
+
+void models::editor::build_physics_overlay ( ) {
+
+	render::color faint = ink ( tone::FUNCTION );
+	render::color accent = ink ( tone::ACCENT );
+	float identity [ 16 ] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
+
+	for ( int32_t r = 0; r < model_outline.count ( ); r++ ) {
+
+		const assets::outline_item& item = model_outline [ static_cast < size_t > ( r ) ];
+
+		if ( item.kind != assets::outline_kind::PHYSICS || item.block < 0 || item.node < 0 )
+			continue;
+
+		const assets::kv3_tree& tree = model.blocks [ static_cast < size_t > ( item.block ) ].tree;
+		int32_t bone = model_bone_index ( item.name.get ( ) );
+		const float* world = bone >= 0 ? bone_world ( bone ) : identity;
+		int32_t shape = assets::tree_child ( tree, item.node, L"m_rnShape" );
+		render::color tint = r == outline_pick ? accent : faint;
+		int32_t spheres = assets::tree_child ( tree, shape, L"m_spheres" );
+		int32_t capsules = assets::tree_child ( tree, shape, L"m_capsules" );
+		int32_t hulls = assets::tree_child ( tree, shape, L"m_hulls" );
+
+		for ( int32_t k = 0; spheres >= 0 && k < tree.items [ static_cast < size_t > ( spheres ) ].children.count ( ); k++ ) {
+
+			int32_t sphere = assets::tree_child ( tree, tree.items [ static_cast < size_t > ( spheres ) ].children [ static_cast < size_t > ( k ) ], L"m_Sphere" );
+			float center [ 3 ] = { };
+			float view [ 3 ] = { };
+
+			if ( !tree_vector ( tree, sphere, L"m_vCenter", center ) )
+				continue;
+
+			source_to_view ( center, view );
+			push_overlay_capsule ( model_lines, world, view, view, static_cast < float > ( assets::tree_number ( tree, sphere, L"m_flRadius", 0.0 ) ), tint );
+
+		}
+
+		for ( int32_t k = 0; capsules >= 0 && k < tree.items [ static_cast < size_t > ( capsules ) ].children.count ( ); k++ ) {
+
+			int32_t capsule = assets::tree_child ( tree, tree.items [ static_cast < size_t > ( capsules ) ].children [ static_cast < size_t > ( k ) ], L"m_Capsule" );
+			int32_t centers = assets::tree_child ( tree, capsule, L"m_vCenter" );
+
+			if ( centers < 0 || tree.items [ static_cast < size_t > ( centers ) ].children.count ( ) < 2 )
+				continue;
+
+			float ends [ 2 ] [ 3 ] = { };
+			float views [ 2 ] [ 3 ] = { };
+
+			for ( int32_t e = 0; e < 2; e++ ) {
+
+				int32_t end = tree.items [ static_cast < size_t > ( centers ) ].children [ static_cast < size_t > ( e ) ];
+
+				for ( int32_t i = 0; i < 3 && i < tree.items [ static_cast < size_t > ( end ) ].children.count ( ); i++ ) {
+
+					const assets::kv3_item& part = tree.items [ static_cast < size_t > ( tree.items [ static_cast < size_t > ( end ) ].children [ static_cast < size_t > ( i ) ] ) ];
+
+					ends [ e ] [ i ] = static_cast < float > ( part.kind == assets::kv3_kind::REAL ? part.real : static_cast < double > ( part.integer ) );
+
+				}
+
+				source_to_view ( ends [ e ], views [ e ] );
+
+			}
+
+			push_overlay_capsule ( model_lines, world, views [ 0 ], views [ 1 ], static_cast < float > ( assets::tree_number ( tree, capsule, L"m_flRadius", 0.0 ) ), tint );
+
+		}
+
+		for ( int32_t k = 0; hulls >= 0 && k < tree.items [ static_cast < size_t > ( hulls ) ].children.count ( ); k++ ) {
+
+			int32_t hull = assets::tree_child ( tree, tree.items [ static_cast < size_t > ( hulls ) ].children [ static_cast < size_t > ( k ) ], L"m_Hull" );
+			const base::list < uint8_t >* positions = tree_blob ( tree, hull, L"m_VertexPositions" );
+			const base::list < uint8_t >* edges = tree_blob ( tree, hull, L"m_Edges" );
+
+			if ( positions && edges )
+				push_overlay_hull ( model_lines, world, *positions, *edges, tint );
 
 		}
 

@@ -45,6 +45,9 @@ void models::editor::build_model_overlay ( ) {
 	if ( model_show_hitboxes )
 		build_hitbox_overlay ( );
 
+	if ( model_show_physics || ( outline_pick >= 0 && outline_pick < model_outline.count ( ) && model_outline [ static_cast < size_t > ( outline_pick ) ].kind == assets::outline_kind::PHYSICS ) )
+		build_physics_overlay ( );
+
 	model_lines_revision++;
 
 }
@@ -160,11 +163,11 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 	draw_model_markers ( view );
 
 	math::vec2 toggle ( view.x + 10.0f + viewport_toggle_size * 0.5f, view.y + 10.0f + viewport_toggle_size * 0.5f );
-	const bool* states [ 2 ] = { &model_show_bones, &model_show_hitboxes };
-	const uint32_t glyphs [ 2 ] = { icons::PERSON, icons::LAYERS };
-	const wchar_t* tips [ 2 ] = { L"Show bones", L"Show hitboxes of the picked set" };
+	const bool* states [ 3 ] = { &model_show_bones, &model_show_hitboxes, &model_show_physics };
+	const uint32_t glyphs [ 3 ] = { icons::PERSON, icons::LAYERS, icons::SHIELD };
+	const wchar_t* tips [ 3 ] = { L"Show bones", L"Show hitboxes of the picked set", L"Show physics shapes: hulls, spheres and capsules" };
 
-	for ( int32_t k = 0; k < 2; k++ ) {
+	for ( int32_t k = 0; k < 3; k++ ) {
 
 		if ( *states [ k ] )
 			c.fill ( math::rect ( toggle.x - viewport_toggle_size * 0.5f, toggle.y - viewport_toggle_size * 0.5f, viewport_toggle_size, viewport_toggle_size ), metric::radius, ink ( tone::SELECT ) );
@@ -173,8 +176,10 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 
 			if ( k == 0 )
 				model_show_bones = !model_show_bones;
-			else
+			else if ( k == 1 )
 				model_show_hitboxes = !model_show_hitboxes;
+			else
+				model_show_physics = !model_show_physics;
 
 			model_overlay_pick = -2;
 			redraw ( 2 );

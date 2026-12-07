@@ -112,6 +112,10 @@ namespace models {
 
 		void build_hitbox_overlay ( );
 
+		void build_physics_overlay ( );
+
+		bool model_show_physics = false;
+
 		bool model_fit_hitbox ( int32_t row );
 
 		bool model_play_effect ( int32_t row, const wchar_t* path );
