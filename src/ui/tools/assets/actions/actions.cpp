@@ -314,6 +314,10 @@ void ui::app::assets_select ( int32_t index ) {
 	uint64_t size = static_cast < uint64_t > ( assets_bytes.count ( ) );
 
 	assets_problem.set ( L"" );
+	assets_load_resource ( );
+
+	if ( assets_inspect == 0 || !assets_is_resource )
+		assets_inspect = 0;
 
 	if ( assets::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vtex_c" ) ) {
 

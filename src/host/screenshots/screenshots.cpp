@@ -277,6 +277,12 @@ bool host::capture_mode ( ) {
 			step ( 3 );
 
 		}
+		else if ( base::same_text ( command, L"inspect" ) ) {
+
+			app->assets_inspect = static_cast < int32_t > ( reader.number ( ) );
+			step ( 3 );
+
+		}
 		else if ( base::same_text ( command, L"fullscreen" ) ) {
 
 			app->assets_fullscreen = !app->assets_fullscreen;

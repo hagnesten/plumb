@@ -604,18 +604,8 @@ void assets::format_kv3 ( const kv3_document& document, int32_t node, int32_t de
 
 	if ( item.kind == kv3_kind::OBJECT )
 		line.add ( L"{" );
-	else if ( item.kind == kv3_kind::ARRAY )
-		line.add ( L"[ " ).number ( item.count ).add ( L" ]" );
-	else if ( item.kind == kv3_kind::STRING )
-		line.add ( L"\"" ).add ( kv3_string ( document, node, nullptr ) ).add ( L"\"" );
-	else if ( item.kind == kv3_kind::REAL )
-		line.fixed ( item.real, 4 );
-	else if ( item.kind == kv3_kind::BOOLEAN )
-		line.add ( item.integer ? L"true" : L"false" );
-	else if ( item.kind == kv3_kind::INTEGER )
-		line.number ( item.integer );
 	else
-		line.add ( L"null" );
+		kv3_value_text ( document, node, line );
 
 	for ( const wchar_t* at = line.text ( ); *at; at++ )
 		out.push ( *at );
@@ -638,6 +628,54 @@ void assets::format_kv3 ( const kv3_document& document, int32_t node, int32_t de
 		out.push ( L'\n' );
 
 	}
+
+}
+
+void assets::kv3_value_text ( const kv3_document& document, int32_t node, base::writer& out ) {
+
+	if ( node < 0 || node >= document.nodes.count ( ) )
+		return;
+
+	const kv3_node& item = document.nodes [ static_cast < size_t > ( node ) ];
+
+	if ( item.kind == kv3_kind::OBJECT )
+		out.add ( L"{ " ).number ( item.count ).add ( item.count == 1 ? L" member }" : L" members }" );
+	else if ( item.kind == kv3_kind::ARRAY )
+		out.add ( L"[ " ).number ( item.count ).add ( L" ]" );
+	else if ( item.kind == kv3_kind::STRING ) {
+
+		const wchar_t* text = kv3_string ( document, node, nullptr );
+		int32_t written = 0;
+
+		out.add ( L"\"" );
+
+		for ( const wchar_t* at = text ? text : L""; *at && written < kv3_string_shown; at++, written++ ) {
+
+			if ( *at == L'\n' )
+				out.add ( L"\\n" );
+			else if ( *at == L'\r' )
+				out.add ( L"\\r" );
+			else if ( *at == L'\t' )
+				out.add ( L"\\t" );
+			else if ( *at == L'"' )
+				out.add ( L"\\\"" );
+			else
+				out.add ( *at );
+
+		}
+
+		out.add ( written >= kv3_string_shown ? L"\x2026\"" : L"\"" );
+
+	} else if ( item.kind == kv3_kind::REAL )
+		out.fixed ( item.real, 4 );
+	else if ( item.kind == kv3_kind::BOOLEAN )
+		out.add ( item.integer ? L"true" : L"false" );
+	else if ( item.kind == kv3_kind::INTEGER )
+		out.number ( item.integer );
+	else if ( item.kind == kv3_kind::BLOB )
+		out.add ( L"binary block " ).number ( item.integer );
+	else
+		out.add ( L"null" );
 
 }
 

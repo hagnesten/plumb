@@ -47,4 +47,6 @@ namespace assets {
 
 	bool block_is_kv3 ( const uint8_t* data, uint64_t size, const resource_block& block );
 
+	const wchar_t* block_description ( const resource_block& block );
+
 }

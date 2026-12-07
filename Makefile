@@ -778,6 +778,8 @@ SOURCES = \
 	src/ui/tools/decrypt/actions/actions.cpp \
 	src/ui/tools/assets/actions/actions.cpp \
 	src/ui/tools/assets/model/model.cpp \
+	src/ui/tools/assets/inspect/inspect.cpp \
+	src/ui/views/resource/resource.cpp \
 	src/render/camera/camera.cpp \
 	src/ui/listing/arm64/arm64.cpp \
 	src/ui/listing/listing/listing.cpp \

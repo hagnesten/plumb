@@ -3,6 +3,7 @@
 #include "base/types/types.h"
 #include "base/list/list.h"
 #include "base/text/text.h"
+#include "base/writer/writer.h"
 
 namespace assets {
 
@@ -19,6 +20,8 @@ namespace assets {
 	constexpr uint32_t kv3_end_marker = 0xFFEEDD00;
 
 	constexpr int32_t kv3_depth_limit = 64;
+
+	constexpr int32_t kv3_string_shown = 400;
 
 	enum class kv3_kind : uint8_t {
 
@@ -154,5 +157,7 @@ namespace assets {
 	const wchar_t* kv3_key ( const kv3_document& document, int32_t node );
 
 	void format_kv3 ( const kv3_document& document, int32_t node, int32_t depth, base::list < wchar_t >& out, int32_t limit );
+
+	void kv3_value_text ( const kv3_document& document, int32_t node, base::writer& out );
 
 }

@@ -33,6 +33,7 @@
 #include "assets/decode/decode.h"
 #include "assets/vmdl/vmdl.h"
 #include "assets/source2/source2.h"
+#include "assets/resource/resource.h"
 #include "render/camera/camera.h"
 #include "wire/crypt/routines/routines.h"
 #include "debugger/taps/arguments/arguments.h"
@@ -1721,6 +1722,23 @@ namespace ui {
 	bool assets_fullscreen = false;
 	float assets_view_aspect = 1.6f;
 	assets::sort_options assets_sort;
+	assets::resource_info assets_resource;
+	bool assets_is_resource = false;
+	int32_t assets_inspect = 0;
+	int32_t assets_block = -1;
+	assets::kv3_document assets_kv3;
+	bool assets_kv3_ready = false;
+	bool assets_kv3_text = false;
+	base::list < int32_t > assets_kv3_rows;
+	base::list < int32_t > assets_kv3_depths;
+	base::list < int32_t > assets_kv3_slots;
+	base::list < uint8_t > assets_kv3_closed;
+	base::list < wchar_t > assets_kv3_flat;
+	base::list < int32_t > assets_kv3_lines;
+	scroller assets_inspect_scroll;
+	base::list < int32_t > assets_users;
+	int32_t assets_users_at = -1;
+	int32_t assets_users_for = -1;
 	bool assets_frame_pending = false;
 	bool scene_wanted = false;
 	float scene_matrix [ 16 ] = { };
@@ -2175,6 +2193,30 @@ namespace ui {
 	void draw_assets_model ( math::rect body );
 
 	void draw_assets_tool ( math::rect area );
+
+	void draw_assets_inspector ( math::rect body, bool viewer );
+
+	void draw_inspect_blocks ( math::rect body );
+
+	void draw_inspect_data ( math::rect body );
+
+	void draw_inspect_references ( math::rect body );
+
+	void draw_inspect_hex ( math::rect body );
+
+	void assets_load_resource ( );
+
+	void assets_pick_block ( int32_t block );
+
+	void assets_kv3_collect ( int32_t node, int32_t depth, int32_t slot );
+
+	void assets_kv3_refresh ( );
+
+	void assets_reveal ( int32_t index );
+
+	void assets_open_reference ( const wchar_t* name );
+
+	void assets_users_step ( );
 
 	void show_assets ( );
 

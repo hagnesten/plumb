@@ -318,6 +318,54 @@ void ui::app::draw_assets_preview ( math::rect area ) {
 
 	}
 
+	if ( assets_is_resource ) {
+
+		bool viewer = assets_has_model || assets_image.width || assets_has_sound || !assets_lines.empty ( );
+		math::rect strip ( body.x, body.y, body.w, metric::field + 8.0f );
+		const uint32_t glyphs [ 5 ] = { icons::PICTURE, icons::LIST, icons::CODE, icons::LINK, icons::CHIP };
+		const wchar_t* tips [ 5 ] = { L"Preview", L"Blocks", L"Data", L"References", L"Hex" };
+
+		if ( assets_inspect == 0 && !viewer && assets_problem.empty ( ) )
+			assets_inspect = assets_kv3_ready ? 2 : 1;
+
+		c.fill ( strip, 0.0f, ink ( tone::PANEL ) );
+		c.fill ( math::rect ( strip.x, strip.bottom ( ) - 1.0f, strip.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
+
+		float sx = strip.x + 10.0f + assets_tool_button * 0.5f;
+
+		for ( int32_t i = 0; i < 5; i++ ) {
+
+			if ( i == 0 && !viewer && assets_problem.empty ( ) )
+				continue;
+
+			math::vec2 at ( sx, strip.center ( ).y );
+
+			if ( assets_inspect == i )
+				c.fill ( math::rect ( at.x - assets_tool_button * 0.5f, at.y - assets_tool_button * 0.5f, assets_tool_button, assets_tool_button ), metric::radius, ink ( tone::SELECT ) );
+
+			if ( icon_button ( make_id ( "assets_inspect", i ), at, assets_tool_button, glyphs [ i ], 12.0f, tips [ i ] ) ) {
+
+				assets_inspect = i;
+				assets_inspect_scroll = scroller ( );
+
+			}
+
+			sx += assets_tool_button + 2.0f;
+
+		}
+
+		body = math::rect ( body.x, strip.bottom ( ), body.w, body.bottom ( ) - strip.bottom ( ) );
+
+		if ( assets_inspect != 0 ) {
+
+			draw_assets_inspector ( body, viewer );
+
+			return;
+
+		}
+
+	}
+
 	if ( !assets_problem.empty ( ) ) {
 
 		c.text ( assets_problem.get ( ), render::font::SMALL, math::vec2 ( body.x + 14.0f, body.y + 14.0f ), ink ( tone::INK_FAINT ), render::align::LEFT, body.w - 28.0f );

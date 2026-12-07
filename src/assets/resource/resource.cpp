@@ -102,6 +102,27 @@ int32_t assets::kv3_version ( const uint8_t* data, uint64_t size ) {
 
 }
 
+const wchar_t* assets::block_description ( const resource_block& block ) {
+
+	const char* names [ 14 ] = { "RERL", "REDI", "RED2", "NTRO", "DATA", "VBIB", "MVTX", "MIDX", "MBUF", "MDAT", "CTRL", "PHYS", "ANIM", "SNAP" };
+	const wchar_t* texts [ 14 ] = { L"External references", L"Edit info", L"Edit info", L"Introspection", L"Resource data", L"Vertex and index buffers", L"Vertex buffers", L"Index buffers", L"Mesh buffers", L"Mesh data", L"Model control", L"Physics", L"Animations", L"Snapshot data" };
+
+	for ( int32_t i = 0; i < 14; i++ ) {
+
+		bool same = true;
+
+		for ( int32_t k = 0; k < 4; k++ )
+			same = same && block.name [ k ] == names [ i ] [ k ];
+
+		if ( same )
+			return texts [ i ];
+
+	}
+
+	return L"Binary";
+
+}
+
 bool assets::block_is_kv3 ( const uint8_t* data, uint64_t size, const resource_block& block ) {
 
 	return block.offset + block.size <= size && kv3_version ( data + block.offset, block.size ) > 0;
