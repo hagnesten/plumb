@@ -9,6 +9,28 @@
 #include "base/strings/strings.h"
 #include "base/utf8/utf8.h"
 
+const wchar_t* const particles::game_roots [ game_root_count ] = { L"particles", L"models", L"materials", L"maps", L"weapons", L"characters" };
+
+const wchar_t* particles::game_path_start ( const wchar_t* path ) {
+
+	for ( int32_t r = 0; r < game_root_count; r++ ) {
+
+		int32_t length = base::text_length ( game_roots [ r ] );
+		const wchar_t* found = nullptr;
+
+		for ( const wchar_t* at = path; *at; at++ )
+			if ( ( at == path || at [ -1 ] == L'\\' || at [ -1 ] == L'/' ) && base::starts_with ( at, base::text_length ( at ), game_roots [ r ] ) && ( at [ length ] == L'\\' || at [ length ] == L'/' ) )
+				found = at;
+
+		if ( found )
+			return found;
+
+	}
+
+	return nullptr;
+
+}
+
 void particles::native_path ( const wchar_t* path, base::writer& out ) {
 
 	wchar_t separator = platform::path_separator ( );
@@ -241,13 +263,9 @@ bool particles::editor::editor_open_file ( const wchar_t* path ) {
 	for ( const wchar_t* at = leaf; *at && *at != L'.'; at++ )
 		name.add ( *at );
 
-	const wchar_t* particles_at = nullptr;
+	const wchar_t* game_at = game_path_start ( path );
 
-	for ( const wchar_t* at = path; *at; at++ )
-		if ( ( at == path || at [ -1 ] == L'\\' || at [ -1 ] == L'/' ) && base::starts_with ( at, base::text_length ( at ), L"particles" ) && ( at [ 9 ] == L'\\' || at [ 9 ] == L'/' ) )
-			particles_at = at;
-
-	for ( const wchar_t* at = particles_at ? particles_at : leaf; *at; at++ )
+	for ( const wchar_t* at = game_at ? game_at : leaf; *at; at++ )
 		relative.add ( *at == L'\\' ? L'/' : *at );
 
 	if ( compiled && relative.size ( ) > 2 ) {
@@ -263,7 +281,7 @@ bool particles::editor::editor_open_file ( const wchar_t* path ) {
 
 	base::writer root_folder;
 
-	for ( const wchar_t* at = path; at < ( particles_at ? particles_at : leaf ); at++ )
+	for ( const wchar_t* at = path; at < ( game_at ? game_at : leaf ); at++ )
 		root_folder.add ( *at );
 
 	assets::kv3_document document;
