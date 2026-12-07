@@ -120,6 +120,7 @@
     <ClCompile Include="src\plugins\models\export\export.cpp" />
     <ClCompile Include="src\plugins\models\harness\edit_all\edit_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp" />
+    <ClCompile Include="src\plugins\models\tools\animation\animation.cpp" />
     <ClCompile Include="src\plugins\models\tools\document\document.cpp" />
     <ClCompile Include="src\plugins\models\tools\edits\edits.cpp" />
     <ClCompile Include="src\plugins\models\tools\effects\effects.cpp" />
@@ -130,6 +131,7 @@
     <ClCompile Include="src\plugins\models\views\inspector\inspector.cpp" />
     <ClCompile Include="src\plugins\models\views\outliner\outliner.cpp" />
     <ClCompile Include="src\plugins\models\views\overlays\overlays.cpp" />
+    <ClCompile Include="src\plugins\models\views\timeline\timeline.cpp" />
     <ClCompile Include="src\plugins\models\views\viewport\viewport.cpp" />
     <ClCompile Include="src\plugins\shared\disk\disk.cpp" />
     <ClCompile Include="src\plugins\shared\doc_gate\doc_gate.cpp" />
@@ -234,6 +236,7 @@
     <ClInclude Include="src\plugins\models\export\export.h" />
     <ClInclude Include="src\plugins\models\harness\edit_all\edit_all.h" />
     <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h" />
+    <ClInclude Include="src\plugins\models\tools\animation\animation.h" />
     <ClInclude Include="src\plugins\models\tools\document\document.h" />
     <ClInclude Include="src\plugins\models\tools\edits\edits.h" />
     <ClInclude Include="src\plugins\models\tools\effects\effects.h" />
@@ -244,6 +247,7 @@
     <ClInclude Include="src\plugins\models\views\inspector\inspector.h" />
     <ClInclude Include="src\plugins\models\views\outliner\outliner.h" />
     <ClInclude Include="src\plugins\models\views\overlays\overlays.h" />
+    <ClInclude Include="src\plugins\models\views\timeline\timeline.h" />
     <ClInclude Include="src\plugins\models\views\viewport\viewport.h" />
     <ClInclude Include="src\plugins\shared\disk\disk.h" />
     <ClInclude Include="src\plugins\shared\doc_gate\doc_gate.h" />

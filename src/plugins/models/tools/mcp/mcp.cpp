@@ -22,6 +22,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_save", "Write the model as .vmdl_c into a folder, keeping its game path under it, then reload and compare every block.", "folder!:Folder to write into" },
 	{ "model_verify", "Reopen what model_save wrote and compare every block with the edited model.", "folder!:The folder given to model_save" },
 	{ "model_fit_hitbox", "Fit a hitbox to the vertices weighted to its bone: boxes take the bounds, capsules run along the longest side with the radius of the widest cross side. One undo step.", "row#!:Hitbox row from model_outline" },
+	{ "model_animations", "The model's animation clips with frame count, frames per second and whether they loop.", "filter:Part of the clip name" },
+	{ "model_pose", "Play a clip in the viewport, paused at a frame, and return every bone's animated world position at that frame. Sampling is deterministic. An empty clip returns to the bind pose.", "clip:Clip name from model_animations|frame#:Frame number, default 0|filter:Only bones whose name contains this" },
 	{ "model_effect", "Play a particle effect in the Model Editor viewport with control point 0 held on an attachment, such as a muzzle flash on muzzle_flash. The effect follows the attachment and loops. An empty path stops it.", "row#!:Attachment row from model_outline|path:Game path like particles/weapons/cs_weapon_fx/weapon_muzzle_flash_assaultrifle.vpcf, or a .vpcf_c file; empty stops" }
 };
 
@@ -494,6 +496,74 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 		}
 
 		case 14: {
+
+			const wchar_t* filter = mcp_args::mcp_text ( args, count, L"filter" );
+
+			for ( const assets::anim_clip& clip : model_anims.clips ) {
+
+				if ( filter && *filter && !base::contains_folded ( clip.name.get ( ), filter ) )
+					continue;
+
+				text.add ( clip.name.get ( ) ).add ( L"  " ).number ( clip.frames ).add ( L" frames at " ).fixed ( clip.fps, 1 ).add ( L" fps" ).add ( clip.looping ? L", loops" : L"" ).add ( clip.delta ? L", delta" : L"" ).add ( L'\n' );
+
+			}
+
+			text.number ( model_anims.clips.count ( ) ).add ( L" clips" );
+
+			break;
+
+		}
+
+		case 15: {
+
+			const wchar_t* name = mcp_args::mcp_text ( args, count, L"clip" );
+			const wchar_t* filter = mcp_args::mcp_text ( args, count, L"filter" );
+			int32_t frame = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"frame", 0.0 ) );
+
+			if ( !name || !*name ) {
+
+				model_pick_animation ( -1 );
+				text.add ( L"Back to the bind pose." );
+
+				break;
+
+			}
+
+			int32_t clip = model_clip_index ( name );
+
+			if ( clip < 0 ) {
+
+				fail ( L"The model has no clip with that name. model_animations lists them." );
+
+				break;
+
+			}
+
+			const assets::anim_clip& chosen = model_anims.clips [ static_cast < size_t > ( clip ) ];
+
+			model_pick_animation ( clip );
+			model_anim_playing = false;
+			model_anim_time = static_cast < double > ( base::clamp ( frame, 0, base::max ( chosen.frames - 1, 0 ) ) ) / static_cast < double > ( chosen.fps > 0.0f ? chosen.fps : 30.0f );
+			advance_model_animation ( );
+			text.add ( chosen.name.get ( ) ).add ( L" frame " ).number ( model_anim_frame ).add ( L" of " ).number ( chosen.frames ).add ( L'\n' );
+
+			for ( int32_t b = 0; b < model_mesh.bones.count ( ); b++ ) {
+
+				const wchar_t* bone = model_mesh.bones [ static_cast < size_t > ( b ) ].name.get ( );
+				const float* world = bone_world ( b );
+
+				if ( filter && *filter && !base::contains_folded ( bone, filter ) )
+					continue;
+
+				text.add ( bone ).add ( L"  " ).fixed ( world [ 12 ], 3 ).add ( L" " ).fixed ( world [ 13 ], 3 ).add ( L" " ).fixed ( world [ 14 ], 3 ).add ( L'\n' );
+
+			}
+
+			break;
+
+		}
+
+		case 16: {
 
 			int32_t row = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"row", -1.0 ) );
 			const wchar_t* path = mcp_args::mcp_text ( args, count, L"path" );

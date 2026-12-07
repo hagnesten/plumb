@@ -124,6 +124,30 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modelanim" ) ) {
+
+		model_pick_animation ( rest && *rest ? model_clip_index ( rest ) : -1 );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelframe" ) && rest && model_anim >= 0 ) {
+
+		double frame = 0.0;
+
+		if ( base::parse_real ( rest, frame ) ) {
+
+			model_anim_playing = false;
+			model_anim_time = frame / static_cast < double > ( model_anims.clips [ static_cast < size_t > ( model_anim ) ].fps );
+			advance_model_animation ( );
+
+		}
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"modelfit" ) )
 		return model_fit_hitbox ( outline_pick ) || true;
 

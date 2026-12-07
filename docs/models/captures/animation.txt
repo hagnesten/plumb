@@ -1,0 +1,21 @@
+plugin load vpk
+plugin load models
+assets @archive weapons/models/ak47/weapon_rif_ak47.vmdl_c
+frames 20
+modelopen weapons/models/ak47/weapon_rif_ak47.vmdl_c
+frames 10
+modelanim reload
+frames 4
+modelframe 30
+frames 8
+shot reload
+modelpick muzzle_flash
+modeleffect particles/critters/chicken/chicken_tased_sparks.vpcf
+modelanim shoot
+frames 6
+shot shoot
+theme light
+modelanim reload
+modelframe 40
+frames 8
+shot reloadlight

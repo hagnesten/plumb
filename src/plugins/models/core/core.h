@@ -9,6 +9,7 @@
 #include "assets/editable_doc/editable_doc.h"
 #include "assets/model_outline/model_outline.h"
 #include "assets/vmdl/vmdl.h"
+#include "assets/anim/anim.h"
 
 namespace models {
 
@@ -129,6 +130,40 @@ namespace models {
 		int32_t model_effect_row = -1;
 
 		plugin::field model_effect_field;
+
+		const float* bone_world ( int32_t bone ) const;
+
+		void model_load_animations ( const uint8_t* data, uint64_t size );
+
+		bool model_pick_animation ( int32_t clip );
+
+		void advance_model_animation ( );
+
+		void draw_model_timeline ( math::rect area );
+
+		int32_t model_clip_index ( const wchar_t* name ) const;
+
+		assets::anim_set model_anims;
+
+		int32_t model_anim = -1;
+
+		double model_anim_time = 0.0;
+
+		double model_anim_clock = 0.0;
+
+		bool model_anim_playing = true;
+
+		float model_anim_speed = 1.0f;
+
+		int32_t model_anim_frame = -1;
+
+		base::list < float > model_pose_world;
+
+		base::list < float > model_skinned;
+
+		bool model_skin_pending = false;
+
+		int32_t model_anim_row = -1;
 
 		math::vec2 model_drag_from;
 

@@ -231,6 +231,7 @@ void stage::model_scene::render ( plugin::host& gpu, const void* owner, const as
 
 		gpu.scene_mesh ( packed.data ( ), mesh.vertices.count ( ), mesh.indices.data ( ), mesh.indices.count ( ) );
 		mesh_uploaded = mesh_revision;
+		mesh_uploads++;
 
 	}
 

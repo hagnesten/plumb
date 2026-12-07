@@ -40,6 +40,9 @@ bool models::editor::open_model_bytes ( const uint8_t* data, uint64_t size, cons
 	model_stop_effect ( );
 	model_open = true;
 	outline_pick = -1;
+	model_pick_animation ( -1 );
+	model_anim_row = -1;
+	model_load_animations ( data, size );
 	assets::build_model_outline ( model, model_mesh, model_outline );
 	model_stage.forget ( );
 	model_mesh_revision++;

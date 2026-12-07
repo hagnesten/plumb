@@ -51,6 +51,8 @@ void models::editor::model_rebuild ( ) {
 
 		model_mesh = static_cast < assets::model_mesh&& > ( mesh );
 		model_mesh_revision++;
+		model_load_animations ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ) );
+		model_anim_frame = -1;
 
 	}
 

@@ -200,7 +200,7 @@ void models::editor::build_hitbox_overlay ( ) {
 		const wchar_t* bone_name = assets::tree_string ( tree, item.node, L"m_sBoneName" );
 		int32_t bone = model_bone_index ( bone_name );
 		float identity [ 16 ] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
-		const float* world = bone >= 0 ? model_mesh.bones [ static_cast < size_t > ( bone ) ].world : identity;
+		const float* world = bone >= 0 ? bone_world ( bone ) : identity;
 		float radius = static_cast < float > ( assets::tree_number ( tree, item.node, L"m_flShapeRadius", 0.0 ) );
 
 		if ( !tree_vector ( tree, item.node, L"m_vMinBounds", low ) || !tree_vector ( tree, item.node, L"m_vMaxBounds", high ) )

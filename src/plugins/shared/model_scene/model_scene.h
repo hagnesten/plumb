@@ -51,6 +51,7 @@ namespace stage {
 		int32_t textures_revision = 0;
 		int32_t textures_uploaded = -1;
 		int32_t mesh_uploaded = -1;
+		int32_t mesh_uploads = 0;
 		int32_t lines_uploaded = -1;
 
 	};

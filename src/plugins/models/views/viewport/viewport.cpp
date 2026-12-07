@@ -38,7 +38,7 @@ void models::editor::build_model_overlay ( ) {
 		if ( bone.parent < 0 || bone.parent >= model_mesh.bones.count ( ) )
 			continue;
 
-		push_overlay_line ( model_lines, model_mesh.bones [ static_cast < size_t > ( bone.parent ) ].world + 12, bone.world + 12, b == picked_bone ? accent : faint );
+		push_overlay_line ( model_lines, bone_world ( bone.parent ) + 12, bone_world ( b ) + 12, b == picked_bone ? accent : faint );
 
 	}
 
@@ -58,6 +58,29 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 	if ( view.w < 8.0f || view.h < 8.0f )
 		return;
 
+	if ( outline_pick != model_anim_row ) {
+
+		model_anim_row = outline_pick;
+
+		if ( outline_pick >= 0 && outline_pick < model_outline.count ( ) && ( model_outline [ static_cast < size_t > ( outline_pick ) ].kind == assets::outline_kind::ANIMATION || model_outline [ static_cast < size_t > ( outline_pick ) ].kind == assets::outline_kind::SEQUENCE ) ) {
+
+			int32_t clip = model_clip_index ( model_outline [ static_cast < size_t > ( outline_pick ) ].name.get ( ) );
+
+			if ( clip >= 0 )
+				model_pick_animation ( clip );
+
+		}
+
+	}
+
+	if ( model_anim >= 0 && view.h > timeline_height * 3.0f ) {
+
+		draw_model_timeline ( math::rect ( view.x, view.bottom ( ) - timeline_height, view.w, timeline_height ) );
+		view.h -= timeline_height;
+
+	}
+
+	advance_model_animation ( );
 	interact ( id, view, orbit );
 	scroll_region ( id, view );
 
@@ -219,7 +242,7 @@ bool models::editor::model_attachment_point ( int32_t row, float* out ) const {
 	float view [ 3 ] = { };
 
 	source_to_view ( local, view );
-	stage::transform_point ( model_mesh.bones [ static_cast < size_t > ( bone ) ].world, view, out );
+	stage::transform_point ( bone_world ( bone ), view, out );
 
 	return true;
 
@@ -236,7 +259,7 @@ void models::editor::draw_model_markers ( math::rect view ) {
 
 		math::vec2 at;
 
-		if ( !stage::project_point ( model_frame, view, model_mesh.bones [ static_cast < size_t > ( b ) ].world + 12, at ) )
+		if ( !stage::project_point ( model_frame, view, bone_world ( b ) + 12, at ) )
 			continue;
 
 		bool picked = b == picked_bone;
@@ -278,6 +301,15 @@ void models::editor::render_scene ( ) {
 	sync ( );
 	model_stage.source = archive_service ( );
 
+	int32_t uploads_before = model_stage.mesh_uploads;
+
+	if ( model_anim >= 0 && model_skin_pending && model_stage.mesh_uploaded == model_mesh_revision && model_skinned.count ( ) == model_mesh.vertices.count ( ) * stage::mesh_vertex_floats ) {
+
+		gpu->scene_update_vertices ( model_skinned.data ( ), model_mesh.vertices.count ( ) );
+		model_skin_pending = false;
+
+	}
+
 	base::list < float > quads;
 	base::list < int32_t > batches;
 	float point [ 3 ] = { };
@@ -302,6 +334,13 @@ void models::editor::render_scene ( ) {
 	}
 
 	model_stage.render ( *gpu, this, model_mesh, model_mesh_revision, 1u, model_mesh.default_groups, model_frame, ink ( tone::SUNKEN ), model_lines, model_lines_revision, model_effect.entries.empty ( ) ? nullptr : &model_effect_stage, &quads, &batches );
+
+	if ( model_anim >= 0 && model_stage.mesh_uploads != uploads_before ) {
+
+		model_skin_pending = true;
+		redraw ( 2 );
+
+	}
 
 }
 
