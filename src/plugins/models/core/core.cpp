@@ -3,6 +3,7 @@
 #include "plugins/models/harness/edit_all/edit_all.h"
 #include "plugins/models/harness/anim_roundtrip/anim_roundtrip.h"
 #include "plugins/models/harness/mesh_all/mesh_all.h"
+#include "plugins/models/harness/skin_all/skin_all.h"
 #include "plugins/models/tools/mesh/mesh.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
@@ -212,6 +213,9 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		return true;
 
 	}
+
+	if ( base::same_text ( word, L"modelbind" ) && rest )
+		return model_bind_selection ( model_bone_index ( rest ) ) >= 0;
 
 	if ( base::same_text ( word, L"modeldeletefaces" ) )
 		return model_delete_faces ( ) >= 0;
@@ -495,7 +499,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) );
 
 #else
 

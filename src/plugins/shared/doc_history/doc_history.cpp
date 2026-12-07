@@ -60,6 +60,10 @@ void doc_history::history::commit ( assets::editable_doc& doc, doc_step&& step )
 		if ( raw.block >= 0 && raw.block < doc.blocks.count ( ) )
 			doc.blocks [ static_cast < size_t > ( raw.block ) ].changed = true;
 
+	for ( const doc_tree& tree : steps [ static_cast < size_t > ( at - 1 ) ].trees )
+		if ( tree.block >= 0 && tree.block < doc.blocks.count ( ) )
+			doc.blocks [ static_cast < size_t > ( tree.block ) ].changed = true;
+
 }
 
 bool doc_history::history::undo ( assets::editable_doc& doc ) {
@@ -71,6 +75,15 @@ bool doc_history::history::undo ( assets::editable_doc& doc ) {
 
 	if ( step.block >= 0 && step.block < doc.blocks.count ( ) )
 		doc.blocks [ static_cast < size_t > ( step.block ) ].tree = step.before;
+
+	for ( int32_t k = step.trees.count ( ) - 1; k >= 0; k-- ) {
+
+		const doc_tree& tree = step.trees [ static_cast < size_t > ( k ) ];
+
+		if ( tree.block >= 0 && tree.block < doc.blocks.count ( ) )
+			doc.blocks [ static_cast < size_t > ( tree.block ) ].tree = tree.before;
+
+	}
 
 	for ( int32_t k = step.raws.count ( ) - 1; k >= 0; k-- ) {
 
@@ -94,6 +107,17 @@ bool doc_history::history::redo ( assets::editable_doc& doc ) {
 
 	if ( step.block >= 0 && step.block < doc.blocks.count ( ) )
 		doc.blocks [ static_cast < size_t > ( step.block ) ].tree = step.after;
+
+	for ( const doc_tree& tree : step.trees ) {
+
+		if ( tree.block >= 0 && tree.block < doc.blocks.count ( ) ) {
+
+			doc.blocks [ static_cast < size_t > ( tree.block ) ].tree = tree.after;
+			doc.blocks [ static_cast < size_t > ( tree.block ) ].changed = true;
+
+		}
+
+	}
 
 	for ( const doc_raw& raw : step.raws ) {
 

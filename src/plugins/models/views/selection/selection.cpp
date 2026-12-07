@@ -1,5 +1,6 @@
 #include "plugins/models/views/selection/selection.h"
 #include "plugins/models/tools/mesh/mesh.h"
+#include "plugins/models/tools/skin/skin.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 
@@ -33,6 +34,48 @@ void models::editor::draw_selection_marks ( math::rect view ) {
 
 }
 
+void models::editor::draw_weight_marks ( math::rect view ) {
+
+	if ( outline_pick < 0 || outline_pick >= model_outline.count ( ) || model_outline [ static_cast < size_t > ( outline_pick ) ].kind != assets::outline_kind::BONE )
+		return;
+
+	plugin::painter& c = paint ( );
+	int32_t bone = static_cast < int32_t > ( model_outline [ static_cast < size_t > ( outline_pick ) ].stat );
+	bool posed = model_animating ( ) && model_skinned.count ( ) == model_mesh.vertices.count ( ) * stage::mesh_vertex_floats;
+	int32_t step = base::max ( 1, model_mesh.vertices.count ( ) / weight_draw_limit );
+	render::color accent = ink ( tone::ACCENT );
+
+	c.push_clip ( view );
+
+	for ( int32_t v = 0; v < model_mesh.vertices.count ( ); v += step ) {
+
+		const assets::model_vertex& vertex = model_mesh.vertices [ static_cast < size_t > ( v ) ];
+		float weight = 0.0f;
+
+		for ( int32_t k = 0; k < 4; k++ )
+			if ( vertex.bones [ k ] == bone )
+				weight += vertex.weights [ k ];
+
+		if ( weight < 0.01f )
+			continue;
+
+		const float* position = posed ? model_skinned.data ( ) + static_cast < size_t > ( v ) * stage::mesh_vertex_floats : vertex.position;
+		math::vec2 at;
+
+		if ( !stage::project_point ( model_frame, view, position, at ) )
+			continue;
+
+		render::color tint = accent;
+
+		tint.a = 0.2f + 0.8f * base::min ( weight, 1.0f );
+		c.fill ( math::rect ( at.x - 1.5f, at.y - 1.5f, 3.0f, 3.0f ), 0.0f, tint );
+
+	}
+
+	c.pop_clip ( );
+
+}
+
 void models::editor::draw_selection_tools ( math::rect area ) {
 
 	plugin::painter& c = paint ( );
@@ -45,7 +88,7 @@ void models::editor::draw_selection_tools ( math::rect area ) {
 	c.fill ( area, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( area.x, area.bottom ( ) - 1.0f, area.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 	title.number ( model_selection.count ( ) ).add ( model_selection.count ( ) == 1 ? L" vertex selected" : L" vertices selected" );
-	c.text ( title.text ( ), render::font::UI_STRONG, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK ), render::align::LEFT, right - left - 84.0f );
+	c.text ( title.text ( ), render::font::UI_STRONG, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK ), render::align::LEFT, right - left - 110.0f );
 
 	if ( icon_button ( make_id ( "model_select_clear" ), math::vec2 ( right - 10.0f, y + row_h * 0.5f ), 22.0f, icons::CLOSE, 10.0f, L"Clear the selection" ) ) {
 
@@ -61,6 +104,11 @@ void models::editor::draw_selection_tools ( math::rect area ) {
 
 	if ( icon_button ( make_id ( "model_delete_faces" ), math::vec2 ( right - 62.0f, y + row_h * 0.5f ), 22.0f, icons::REMOVE, 10.0f, L"Delete the faces whose corners are all selected" ) )
 		model_delete_faces ( );
+
+	bool bone_picked = outline_pick >= 0 && outline_pick < model_outline.count ( ) && model_outline [ static_cast < size_t > ( outline_pick ) ].kind == assets::outline_kind::BONE;
+
+	if ( bone_picked && icon_button ( make_id ( "model_bind" ), math::vec2 ( right - 88.0f, y + row_h * 0.5f ), 22.0f, icons::PERSON, 10.0f, L"Bind the selected vertices fully to the picked bone" ) )
+		model_bind_selection ( static_cast < int32_t > ( model_outline [ static_cast < size_t > ( outline_pick ) ].stat ) );
 
 	y += row_h + 4.0f;
 	c.text ( L"Move: x y z in Source units, then scale about their center", render::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_SOFT ), render::align::LEFT, right - left );

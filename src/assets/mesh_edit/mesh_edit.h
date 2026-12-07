@@ -15,10 +15,24 @@ namespace assets {
 		int32_t stride = 0;
 		int32_t position_offset = -1;
 		int32_t position_format = 0;
+		int32_t index_offset = -1;
+		int32_t index_format = 0;
+		int32_t weight_offset = -1;
+		int32_t weight_format = 0;
 		int32_t descriptor = -1;
 		base::list < uint8_t > bytes;
 
 	};
+
+	int32_t embedded_mesh_index ( const editable_doc& doc, int32_t mesh );
+
+	int32_t ensure_remapped_bone ( editable_doc& doc, int32_t mesh_index, int32_t bone );
+
+	void note_vertex_field ( mesh_vertex_data& data, const wchar_t* semantic, int64_t index, int32_t format, int32_t offset );
+
+	bool read_blend ( const mesh_vertex_data& data, int32_t vertex, int32_t* indices, float* weights );
+
+	bool write_blend ( mesh_vertex_data& data, int32_t vertex, const int32_t* indices, const float* weights );
 
 	struct mesh_index_data {
 

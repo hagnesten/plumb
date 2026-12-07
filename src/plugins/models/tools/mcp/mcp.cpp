@@ -31,7 +31,9 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_effect", "Play a particle effect in the Model Editor viewport with control point 0 held on an attachment, such as a muzzle flash on muzzle_flash. The effect follows the attachment and loops. An empty path stops it.", "row#!:Attachment row from model_outline|path:Game path like particles/weapons/cs_weapon_fx/weapon_muzzle_flash_assaultrifle.vpcf, or a .vpcf_c file; empty stops" },
 	{ "model_select", "Select vertices: rule mesh (all vertices of mesh number value), above or below (vertices higher or lower than value in Source Z), grow (add vertices sharing a triangle with the selection) or clear. Returns the count.", "rule!:mesh, above, below, grow or clear|value:Mesh number or height|add:true to add to the selection" },
 	{ "model_move_selection", "Move the selected vertices by x y z in Source units and scale them about their center, as one undo step.", "x:Offset along X|y:Offset along Y|z:Offset along Z, up|scale:Uniform scale, default 1" },
-	{ "model_delete_faces", "Delete the faces whose three corners are all selected, as one undo step. The triangles are collapsed in the index buffer, so draw ranges stay valid.", "" }
+	{ "model_delete_faces", "Delete the faces whose three corners are all selected, as one undo step. The triangles are collapsed in the index buffer, so draw ranges stay valid.", "" },
+	{ "model_bind_vertices", "Bind the selected vertices fully to one bone (weight 1), rewriting their blend indices and weights. The bone is added to the mesh's bone remapping table when it is not there yet. One undo step.", "bone!:Bone name from model_bones" },
+	{ "model_bone_weights", "Skin influence per bone: how many vertices each bone moves and their summed weight, largest first. Bones that move no vertex are left out.", "limit#:Most bones listed, default 40" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -817,6 +819,74 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 			}
 
 			text.add ( L"Deleted " ).number ( removed ).add ( L" faces; triangles drawn " ).number ( before ).add ( L" -> " ).number ( count_live_triangles ( model_mesh ) );
+
+			break;
+
+		}
+
+		case 23: {
+
+			int32_t bone = model_bone_index ( mcp_args::mcp_text ( args, count, L"bone" ) );
+			int32_t bound = bone >= 0 ? model_bind_selection ( bone ) : 0;
+
+			if ( bound <= 0 ) {
+
+				fail ( bone < 0 ? L"The model has no bone with that name." : L"Nothing was bound: select vertices first; the mesh needs blend indices and a bone remapping table." );
+
+				break;
+
+			}
+
+			text.add ( L"Bound " ).number ( bound ).add ( L" vertices to " ).add ( model_mesh.bones [ static_cast < size_t > ( bone ) ].name.get ( ) );
+
+			break;
+
+		}
+
+		case 24: {
+
+			int32_t limit = base::clamp ( static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"limit", 40.0 ) ), 1, model_mcp_list_limit );
+			base::list < int32_t > touched;
+			base::list < float > summed;
+
+			for ( int32_t b = 0; b < model_mesh.bones.count ( ); b++ ) {
+
+				touched.push ( 0 );
+				summed.push ( 0.0f );
+
+			}
+
+			for ( const assets::model_vertex& vertex : model_mesh.vertices ) {
+
+				for ( int32_t k = 0; k < 4; k++ ) {
+
+					int32_t bone = vertex.bones [ k ];
+
+					if ( vertex.weights [ k ] <= 0.0f || bone >= model_mesh.bones.count ( ) )
+						continue;
+
+					touched [ static_cast < size_t > ( bone ) ]++;
+					summed [ static_cast < size_t > ( bone ) ] += vertex.weights [ k ];
+
+				}
+
+			}
+
+			for ( int32_t shown = 0; shown < limit; shown++ ) {
+
+				int32_t best = -1;
+
+				for ( int32_t b = 0; b < summed.count ( ); b++ )
+					if ( summed [ static_cast < size_t > ( b ) ] > 0.0f && ( best < 0 || summed [ static_cast < size_t > ( b ) ] > summed [ static_cast < size_t > ( best ) ] ) )
+						best = b;
+
+				if ( best < 0 )
+					break;
+
+				text.add ( model_mesh.bones [ static_cast < size_t > ( best ) ].name.get ( ) ).add ( L"  " ).number ( touched [ static_cast < size_t > ( best ) ] ).add ( L" vertices, weight " ).fixed ( summed [ static_cast < size_t > ( best ) ], 1 ).add ( L'\n' );
+				summed [ static_cast < size_t > ( best ) ] = 0.0f;
+
+			}
 
 			break;
 

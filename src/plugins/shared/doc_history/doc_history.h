@@ -17,6 +17,14 @@ namespace doc_history {
 
 	};
 
+	struct doc_tree {
+
+		int32_t block = -1;
+		assets::kv3_tree before;
+		assets::kv3_tree after;
+
+	};
+
 	struct doc_step {
 
 		int32_t block = -1;
@@ -24,6 +32,7 @@ namespace doc_history {
 		assets::kv3_tree before;
 		assets::kv3_tree after;
 		base::list < doc_raw > raws;
+		base::list < doc_tree > trees;
 
 	};
 

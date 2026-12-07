@@ -124,6 +124,7 @@
     <ClCompile Include="src\plugins\models\harness\edit_all\edit_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\mesh_all\mesh_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp" />
+    <ClCompile Include="src\plugins\models\harness\skin_all\skin_all.cpp" />
     <ClCompile Include="src\plugins\models\tools\animation\animation.cpp" />
     <ClCompile Include="src\plugins\models\tools\document\document.cpp" />
     <ClCompile Include="src\plugins\models\tools\edits\edits.cpp" />
@@ -134,6 +135,7 @@
     <ClCompile Include="src\plugins\models\tools\mesh\mesh.cpp" />
     <ClCompile Include="src\plugins\models\tools\save\save.cpp" />
     <ClCompile Include="src\plugins\models\tools\selection\selection.cpp" />
+    <ClCompile Include="src\plugins\models\tools\skin\skin.cpp" />
     <ClCompile Include="src\plugins\models\views\editor\editor.cpp" />
     <ClCompile Include="src\plugins\models\views\inspector\inspector.cpp" />
     <ClCompile Include="src\plugins\models\views\outliner\outliner.cpp" />
@@ -248,6 +250,7 @@
     <ClInclude Include="src\plugins\models\harness\edit_all\edit_all.h" />
     <ClInclude Include="src\plugins\models\harness\mesh_all\mesh_all.h" />
     <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h" />
+    <ClInclude Include="src\plugins\models\harness\skin_all\skin_all.h" />
     <ClInclude Include="src\plugins\models\tools\animation\animation.h" />
     <ClInclude Include="src\plugins\models\tools\document\document.h" />
     <ClInclude Include="src\plugins\models\tools\edits\edits.h" />
@@ -258,6 +261,7 @@
     <ClInclude Include="src\plugins\models\tools\mesh\mesh.h" />
     <ClInclude Include="src\plugins\models\tools\save\save.h" />
     <ClInclude Include="src\plugins\models\tools\selection\selection.h" />
+    <ClInclude Include="src\plugins\models\tools\skin\skin.h" />
     <ClInclude Include="src\plugins\models\views\editor\editor.h" />
     <ClInclude Include="src\plugins\models\views\inspector\inspector.h" />
     <ClInclude Include="src\plugins\models\views\outliner\outliner.h" />

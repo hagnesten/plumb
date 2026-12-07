@@ -65,14 +65,7 @@ bool assets::read_mesh_vertices ( const editable_doc& doc, int32_t mesh, base::l
 		for ( int32_t f = 0; fields >= 0 && f < tree.items [ static_cast < size_t > ( fields ) ].children.count ( ); f++ ) {
 
 			int32_t field = tree.items [ static_cast < size_t > ( fields ) ].children [ static_cast < size_t > ( f ) ];
-			const wchar_t* semantic = tree_string ( tree, field, L"m_pSemanticName" );
-
-			if ( semantic && !base::compare_folded ( semantic, L"POSITION" ) && tree_number ( tree, field, L"m_nSemanticIndex", 0.0 ) == 0.0 ) {
-
-				made.position_offset = static_cast < int32_t > ( tree_number ( tree, field, L"m_nOffset", -1.0 ) );
-				made.position_format = static_cast < int32_t > ( tree_number ( tree, field, L"m_Format", 0.0 ) );
-
-			}
+			note_vertex_field ( made, tree_string ( tree, field, L"m_pSemanticName" ), static_cast < int64_t > ( tree_number ( tree, field, L"m_nSemanticIndex", 0.0 ) ), static_cast < int32_t > ( tree_number ( tree, field, L"m_Format", 0.0 ) ), static_cast < int32_t > ( tree_number ( tree, field, L"m_nOffset", -1.0 ) ) );
 
 		}
 
@@ -109,6 +102,185 @@ bool assets::read_mesh_vertices ( const editable_doc& doc, int32_t mesh, base::l
 
 			for ( uint64_t k = 0; k < total; k++ )
 				made.bytes [ static_cast < size_t > ( k ) ] = bytes [ k ];
+
+		}
+
+	}
+
+	return true;
+
+}
+
+int32_t assets::embedded_mesh_index ( const editable_doc& doc, int32_t mesh ) {
+
+	int32_t block = control_block ( doc );
+
+	if ( block < 0 )
+		return -1;
+
+	const kv3_tree& tree = doc.blocks [ static_cast < size_t > ( block ) ].tree;
+	int32_t meshes = tree_child ( tree, tree.root, L"embedded_meshes" );
+
+	if ( meshes < 0 || mesh < 0 || mesh >= tree.items [ static_cast < size_t > ( meshes ) ].children.count ( ) )
+		return -1;
+
+	int32_t node = tree.items [ static_cast < size_t > ( meshes ) ].children [ static_cast < size_t > ( mesh ) ];
+
+	return static_cast < int32_t > ( tree_number ( tree, node, L"m_nMeshIndex", tree_number ( tree, node, L"mesh_index", 0.0 ) ) );
+
+}
+
+int32_t assets::ensure_remapped_bone ( editable_doc& doc, int32_t mesh_index, int32_t bone ) {
+
+	int32_t block = editable_doc_block ( doc, "DATA" );
+
+	if ( block < 0 || !doc.blocks [ static_cast < size_t > ( block ) ].structured || bone < 0 )
+		return -1;
+
+	kv3_tree& tree = doc.blocks [ static_cast < size_t > ( block ) ].tree;
+	int32_t table = tree_child ( tree, tree.root, L"m_remappingTable" );
+	int32_t starts = tree_child ( tree, tree.root, L"m_remappingTableStarts" );
+
+	if ( table < 0 || starts < 0 || mesh_index < 0 || mesh_index >= tree.items [ static_cast < size_t > ( starts ) ].children.count ( ) )
+		return -1;
+
+	auto value_at = [ & ] ( int32_t list, int32_t k ) {
+
+		return tree.items [ static_cast < size_t > ( tree.items [ static_cast < size_t > ( list ) ].children [ static_cast < size_t > ( k ) ] ) ].integer;
+
+	};
+
+	int32_t table_count = tree.items [ static_cast < size_t > ( table ) ].children.count ( );
+	int32_t start_count = tree.items [ static_cast < size_t > ( starts ) ].children.count ( );
+	int64_t start = value_at ( starts, mesh_index );
+	int64_t end = table_count;
+
+	for ( int32_t k = 0; k < start_count; k++ ) {
+
+		int64_t other = value_at ( starts, k );
+
+		if ( other > start && other < end )
+			end = other;
+
+	}
+
+	if ( start < 0 || start > table_count )
+		return -1;
+
+	for ( int64_t k = start; k < end; k++ )
+		if ( value_at ( table, static_cast < int32_t > ( k ) ) == bone )
+			return static_cast < int32_t > ( k - start );
+
+	kv3_kind kind = table_count > 0 ? tree.items [ static_cast < size_t > ( tree.items [ static_cast < size_t > ( table ) ].children [ 0 ] ) ].kind : kv3_kind::INTEGER;
+	int32_t added = tree_add ( tree, table, static_cast < int32_t > ( end ), kind, nullptr );
+
+	if ( added < 0 )
+		return -1;
+
+	tree.items [ static_cast < size_t > ( added ) ].integer = bone;
+
+	if ( kind == kv3_kind::REAL )
+		tree.items [ static_cast < size_t > ( added ) ].real = static_cast < double > ( bone );
+
+	for ( int32_t k = 0; k < start_count; k++ ) {
+
+		int32_t item = tree.items [ static_cast < size_t > ( starts ) ].children [ static_cast < size_t > ( k ) ];
+
+		if ( k != mesh_index && tree.items [ static_cast < size_t > ( item ) ].integer >= end )
+			tree.items [ static_cast < size_t > ( item ) ].integer++;
+
+	}
+
+	doc.blocks [ static_cast < size_t > ( block ) ].changed = true;
+
+	return static_cast < int32_t > ( end - start );
+
+}
+
+void assets::note_vertex_field ( mesh_vertex_data& data, const wchar_t* semantic, int64_t index, int32_t format, int32_t offset ) {
+
+	if ( !semantic || index != 0 )
+		return;
+
+	if ( !base::compare_folded ( semantic, L"POSITION" ) ) {
+
+		data.position_offset = offset;
+		data.position_format = format;
+
+	} else if ( !base::compare_folded ( semantic, L"BLENDINDICES" ) ) {
+
+		data.index_offset = offset;
+		data.index_format = format;
+
+	} else if ( !base::compare_folded ( semantic, L"BLENDWEIGHT" ) ) {
+
+		data.weight_offset = offset;
+		data.weight_format = format;
+
+	}
+
+}
+
+bool assets::read_blend ( const mesh_vertex_data& data, int32_t vertex, int32_t* indices, float* weights ) {
+
+	if ( data.index_offset < 0 || vertex < 0 || vertex >= data.count )
+		return false;
+
+	const uint8_t* at = data.bytes.data ( ) + static_cast < size_t > ( vertex ) * data.stride;
+
+	for ( int32_t k = 0; k < 4; k++ ) {
+
+		if ( data.index_format == format_rgba8_uint )
+			indices [ k ] = at [ data.index_offset + k ];
+		else if ( data.index_format == format_rgba16_uint )
+			indices [ k ] = at [ data.index_offset + k * 2 ] | at [ data.index_offset + k * 2 + 1 ] << 8;
+		else
+			return false;
+
+		if ( data.weight_offset < 0 )
+			weights [ k ] = k == 0 ? 1.0f : 0.0f;
+		else if ( data.weight_format == format_rgba8_unorm )
+			weights [ k ] = static_cast < float > ( at [ data.weight_offset + k ] ) / 255.0f;
+		else
+			return false;
+
+	}
+
+	return true;
+
+}
+
+bool assets::write_blend ( mesh_vertex_data& data, int32_t vertex, const int32_t* indices, const float* weights ) {
+
+	int32_t checked [ 4 ] = { };
+	float scratch [ 4 ] = { };
+
+	if ( !read_blend ( data, vertex, checked, scratch ) )
+		return false;
+
+	uint8_t* at = data.bytes.data ( ) + static_cast < size_t > ( vertex ) * data.stride;
+
+	for ( int32_t k = 0; k < 4; k++ ) {
+
+		if ( data.index_format == format_rgba8_uint ) {
+
+			if ( indices [ k ] < 0 || indices [ k ] > 255 )
+				return false;
+
+			at [ data.index_offset + k ] = static_cast < uint8_t > ( indices [ k ] );
+
+		} else {
+
+			at [ data.index_offset + k * 2 ] = static_cast < uint8_t > ( indices [ k ] );
+			at [ data.index_offset + k * 2 + 1 ] = static_cast < uint8_t > ( indices [ k ] >> 8 );
+
+		}
+
+		if ( data.weight_offset >= 0 ) {
+
+			float clamped = weights [ k ] < 0.0f ? 0.0f : ( weights [ k ] > 1.0f ? 1.0f : weights [ k ] );
+
+			at [ data.weight_offset + k ] = static_cast < uint8_t > ( clamped * 255.0f + 0.5f );
 
 		}
 
@@ -177,12 +349,7 @@ bool assets::read_vbib_vertices ( const editable_doc& doc, int32_t mesh, int32_t
 			for ( uint32_t k = 0; k < vbib_semantic_bytes && raw [ static_cast < size_t > ( attribute + k ) ]; k++ )
 				semantic [ k ] = static_cast < wchar_t > ( raw [ static_cast < size_t > ( attribute + k ) ] );
 
-			if ( !base::compare_folded ( semantic, L"POSITION" ) && raw_u32 ( raw, attribute + vbib_semantic_bytes ) == 0 ) {
-
-				made.position_format = static_cast < int32_t > ( raw_u32 ( raw, attribute + vbib_semantic_bytes + 4 ) );
-				made.position_offset = static_cast < int32_t > ( raw_u32 ( raw, attribute + vbib_semantic_bytes + 8 ) );
-
-			}
+			note_vertex_field ( made, semantic, raw_u32 ( raw, attribute + vbib_semantic_bytes ), static_cast < int32_t > ( raw_u32 ( raw, attribute + vbib_semantic_bytes + 4 ) ), static_cast < int32_t > ( raw_u32 ( raw, attribute + vbib_semantic_bytes + 8 ) ) );
 
 		}
 
