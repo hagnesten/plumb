@@ -41,4 +41,8 @@ namespace assets {
 
 	int32_t material_find_row ( const material_rows& rows, const wchar_t* name );
 
+	int32_t material_guess_kind ( const wchar_t* name );
+
+	int32_t material_add_param ( kv3_tree& tree, int32_t kind, const wchar_t* name, const double* numbers, int32_t count );
+
 }

@@ -86,6 +86,45 @@ bool materials::editor::material_set_value ( int32_t row, const wchar_t* text, c
 
 }
 
+bool materials::editor::material_add ( int32_t kind, const wchar_t* name, const wchar_t* text, const wchar_t* label ) {
+
+	int32_t row = assets::material_find_row ( material_table, name );
+
+	if ( row >= 0 )
+		return material_set_value ( row, text, label );
+
+	if ( kind < 0 )
+		kind = assets::material_guess_kind ( name );
+
+	double numbers [ vector_part_limit ] = { };
+	int32_t count = parse_numbers ( text, numbers, vector_part_limit );
+
+	if ( material_table.block < 0 || count <= 0 )
+		return false;
+
+	assets::kv3_tree& tree = material.blocks [ static_cast < size_t > ( material_table.block ) ].tree;
+	doc_history::doc_step step;
+
+	step.block = material_table.block;
+	step.before = tree;
+	step.label = base::text ( label );
+
+	if ( assets::material_add_param ( tree, kind, name, numbers, count ) < 0 ) {
+
+		tree = step.before;
+
+		return false;
+
+	}
+
+	step.after = tree;
+	material_steps.commit ( material, static_cast < doc_history::doc_step&& > ( step ) );
+	material_rebuild ( );
+
+	return true;
+
+}
+
 bool materials::editor::material_undo ( ) {
 
 	if ( !material_steps.undo ( material ) )
@@ -122,6 +161,28 @@ void materials::editor::material_rebuild ( ) {
 	if ( param_pick >= material_table.rows.count ( ) )
 		param_pick = -1;
 
+	const assets::kv3_tree& tree = material.blocks [ static_cast < size_t > ( material_table.block ) ].tree;
+	int32_t tint = assets::material_find_row ( material_table, L"g_vColorTint" );
+	int32_t color = assets::material_find_row ( material_table, L"g_tColor" );
+
+	for ( int32_t k = 0; k < 4; k++ )
+		preview_bytes.tint [ k ] = 1.0f;
+
+	if ( tint >= 0 ) {
+
+		const assets::kv3_item& value = tree.items [ static_cast < size_t > ( material_table.rows [ static_cast < size_t > ( tint ) ].value ) ];
+
+		for ( int32_t k = 0; k < 3 && k < value.children.count ( ); k++ ) {
+
+			const assets::kv3_item& part = tree.items [ static_cast < size_t > ( value.children [ static_cast < size_t > ( k ) ] ) ];
+
+			preview_bytes.tint [ k ] = static_cast < float > ( part.kind == assets::kv3_kind::REAL ? part.real : static_cast < double > ( part.integer ) );
+
+		}
+
+	}
+
+	preview_bytes.color_texture = color >= 0 ? tree.items [ static_cast < size_t > ( material_table.rows [ static_cast < size_t > ( color ) ].value ) ].text : base::text ( );
 	preview_bytes.material = material.path;
 	preview_bytes.bytes.clear ( );
 	assets::save_editable_doc ( material, preview_bytes.bytes );

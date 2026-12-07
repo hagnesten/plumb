@@ -73,6 +73,8 @@ namespace materials {
 
 		bool material_set_item ( int32_t item, const wchar_t* text, const wchar_t* label );
 
+		bool material_add ( int32_t kind, const wchar_t* name, const wchar_t* text, const wchar_t* label );
+
 		bool material_undo ( );
 
 		bool material_redo ( );

@@ -129,6 +129,73 @@ void assets::material_row_text ( const kv3_tree& tree, const material_row& row, 
 
 }
 
+int32_t assets::material_guess_kind ( const wchar_t* name ) {
+
+	if ( !name )
+		return -1;
+
+	if ( base::starts_with ( name, base::text_length ( name ), L"F_" ) || base::starts_with ( name, base::text_length ( name ), L"g_n" ) || base::starts_with ( name, base::text_length ( name ), L"g_b" ) )
+		return material_param_int;
+
+	if ( base::starts_with ( name, base::text_length ( name ), L"g_fl" ) )
+		return material_param_float;
+
+	if ( base::starts_with ( name, base::text_length ( name ), L"g_v" ) )
+		return material_param_vector;
+
+	return -1;
+
+}
+
+int32_t assets::material_add_param ( kv3_tree& tree, int32_t kind, const wchar_t* name, const double* numbers, int32_t count ) {
+
+	const wchar_t* list_key = kind == material_param_int ? L"m_intParams" : ( kind == material_param_float ? L"m_floatParams" : ( kind == material_param_vector ? L"m_vectorParams" : nullptr ) );
+
+	if ( !list_key || !name || !*name || tree.root < 0 || count <= 0 || count > 4 || ( kind != material_param_vector && count != 1 ) )
+		return -1;
+
+	int32_t list = tree_child ( tree, tree.root, list_key );
+
+	if ( list < 0 )
+		list = tree_add ( tree, tree.root, -1, kv3_kind::ARRAY, list_key );
+
+	int32_t position = 0;
+	const base::list < int32_t >& existing = tree.items [ static_cast < size_t > ( list ) ].children;
+
+	for ( ; position < existing.count ( ); position++ ) {
+
+		int32_t other = tree_child ( tree, existing [ static_cast < size_t > ( position ) ], L"m_name" );
+
+		if ( other >= 0 && base::compare_folded ( tree.items [ static_cast < size_t > ( other ) ].text.get ( ), name ) > 0 )
+			break;
+
+	}
+
+	int32_t param = tree_add ( tree, list, position, kv3_kind::OBJECT, nullptr );
+
+	tree_set_string ( tree, tree_add ( tree, param, -1, kv3_kind::STRING, L"m_name" ), name );
+
+	if ( kind == material_param_int ) {
+
+		int32_t value = tree_add ( tree, param, -1, kv3_kind::INTEGER, L"m_nValue" );
+
+		tree.items [ static_cast < size_t > ( value ) ].integer = static_cast < int64_t > ( numbers [ 0 ] < 0.0 ? numbers [ 0 ] - 0.5 : numbers [ 0 ] + 0.5 );
+
+	} else if ( kind == material_param_float )
+		tree_set_number ( tree, tree_add ( tree, param, -1, kv3_kind::REAL, L"m_flValue" ), numbers [ 0 ] );
+	else {
+
+		int32_t value = tree_add ( tree, param, -1, kv3_kind::ARRAY, L"m_value" );
+
+		for ( int32_t k = 0; k < 4; k++ )
+			tree_set_number ( tree, tree_add ( tree, value, -1, kv3_kind::REAL, nullptr ), k < count ? numbers [ k ] : 0.0 );
+
+	}
+
+	return param;
+
+}
+
 int32_t assets::material_find_row ( const material_rows& rows, const wchar_t* name ) {
 
 	for ( int32_t r = 0; name && r < rows.rows.count ( ); r++ )

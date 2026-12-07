@@ -123,6 +123,22 @@ bool materials::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"matadd" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t name [ 128 ] = { };
+
+		line.next ( name, 128 );
+
+		while ( line.cursor && *line.cursor == L' ' )
+			line.cursor++;
+
+		material_add ( -1, name, line.cursor ? line.cursor : L"", base::writer ( ).add ( L"Add " ).add ( name ).text ( ) );
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"matundo" ) )
 		return material_undo ( ) || true;
 
@@ -251,6 +267,12 @@ int32_t materials::editor::self_test ( wchar_t* report, int32_t room ) {
 	minus_ok = minus_ok && base::same_text ( negative.text ( ), L"-0.5000 1.0000 0.0000 1.0000" ) && material_set_value ( tint, negative.text ( ), L"Again" );
 
 	verify ( minus_ok, L"values shown with a minus sign can be typed back unchanged" );
+
+	bool added = material_add ( -1, L"F_DISABLE_Z_BUFFERING", L"1", L"Add" ) && material_add ( -1, L"g_flAlpha", L"0.5", L"Add" ) && !material_add ( -1, L"mystery", L"1", L"Add" );
+	int32_t flag = assets::material_find_row ( material_table, L"F_DISABLE_Z_BUFFERING" );
+	int32_t alpha = assets::material_find_row ( material_table, L"g_flAlpha" );
+
+	verify ( added && flag >= 0 && alpha >= 0 && material_table.rows [ static_cast < size_t > ( flag ) ].kind == assets::material_param_int && alpha < assets::material_find_row ( material_table, L"g_flSelfIllum" ), L"missing parameters are added by name with their kind, sorted into their list" );
 
 	while ( material_undo ( ) ) { }
 

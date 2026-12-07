@@ -6,7 +6,7 @@ namespace materials {
 
 	constexpr int32_t template_setting_limit = 6;
 
-	constexpr int32_t material_template_count = 4;
+	constexpr int32_t material_template_count = 6;
 
 	struct template_setting {
 

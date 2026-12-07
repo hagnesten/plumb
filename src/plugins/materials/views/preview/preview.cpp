@@ -73,6 +73,26 @@ void materials::editor::render_scene ( ) {
 	sync ( );
 	preview_bytes.archive = archive_service ( );
 	preview_stage.source = &preview_bytes;
+
+	int32_t slot = preview_stage.material_slot ( material.path.get ( ) );
+
+	if ( slot >= 0 && slot < preview_stage.textures.count ( ) && preview_stage.textures [ static_cast < size_t > ( slot ) ].pixels.empty ( ) ) {
+
+		stage::model_texture& flat = preview_stage.textures [ static_cast < size_t > ( slot ) ];
+
+		flat.pixels.clear ( );
+
+		for ( int32_t k = 0; k < 4; k++ )
+			flat.pixels.push ( 255 );
+
+		preview_bytes.tint_pixels ( flat.pixels );
+		flat.width = 1;
+		flat.height = 1;
+		flat.format = preview_bgra_format;
+		preview_stage.textures_revision++;
+
+	}
+
 	preview_stage.render ( *gpu, this, preview_mesh, preview_mesh_revision, 1u, ~0ull, preview_frame, ink ( tone::SUNKEN ), preview_lines, 0 );
 
 }

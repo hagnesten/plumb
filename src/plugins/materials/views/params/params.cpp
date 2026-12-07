@@ -16,7 +16,7 @@ void materials::editor::draw_material_params ( math::rect area ) {
 	float row_h = metric::list_row;
 	float left = area.x + 12.0f;
 	float right = area.right ( ) - 12.0f;
-	float key_right = left + ( right - left ) * 0.46f;
+	float key_right = left + ( right - left ) * 0.5f;
 	uint64_t scroll_id = make_id ( "material_params_scroll" );
 	uint64_t edit_id = make_id ( "material_param_edit" );
 	int32_t commit_item = -1;

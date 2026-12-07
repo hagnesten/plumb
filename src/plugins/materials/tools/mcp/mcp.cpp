@@ -18,7 +18,8 @@ const plugin::mcp_tool_info materials::material_mcp_tools [ material_mcp_count ]
 	{ "material_history", "The edit history, with the current step marked.", "" },
 	{ "material_save", "Write the material as compiled .vmat_c into a folder, keeping its game path under it, then reload and compare.", "folder!:Folder to write into" },
 	{ "material_verify", "Reopen what material_save wrote and compare every block with the edited material.", "folder!:The folder given to material_save" },
-	{ "material_new", "Start a new material from a template that forks a game material and saves under materials/custom: chams_xqz (flat colour drawn through walls), chams_flat (flat colour hidden by walls), map_surface (lit csgo_simple surface) or weapon_finish (csgo_customweapon paint). Needs an open archive.", "template!:chams_xqz, chams_flat, map_surface or weapon_finish|name:File name without extension|color:Up to four numbers for g_vColorTint, for chams" }
+	{ "material_new", "Start a new material from a template that forks a game material and saves under materials/custom: chams_xqz (solid colour drawn through walls), chams_flat (solid colour hidden by walls), chams_glow (self-lit colour), chams_lit (shaded colour), map_surface (lit csgo_simple surface) or weapon_finish (csgo_customweapon paint). Needs an open archive.", "template!:chams_xqz, chams_flat, chams_glow, chams_lit, map_surface or weapon_finish|name:File name without extension|color:Up to four numbers for g_vColorTint, for chams" },
+	{ "material_add", "Add a parameter the material does not have yet, such as a feature flag like F_DISABLE_Z_BUFFERING, or set it if it exists. The kind is guessed from the name prefix (F_, g_n and g_b integers, g_fl floats, g_v vectors) unless given.", "name!:Parameter name|value!:Number, or up to four numbers for a vector|kind:int, float or vector" }
 };
 
 int32_t materials::editor::mcp_tool_count ( ) const {
@@ -331,7 +332,7 @@ bool materials::editor::mcp_call ( int32_t index, const plugin::mcp_argument* ar
 
 			if ( made < 0 ) {
 
-				fail ( L"Unknown template. Use chams_xqz, chams_flat, map_surface or weapon_finish." );
+				fail ( L"Unknown template. Use chams_xqz, chams_flat, chams_glow, chams_lit, map_surface or weapon_finish." );
 
 				break;
 
@@ -354,6 +355,34 @@ bool materials::editor::mcp_call ( int32_t index, const plugin::mcp_argument* ar
 			}
 
 			show ( );
+
+			break;
+
+		}
+
+		case 13: {
+
+			const wchar_t* name = mcp_args::mcp_text ( args, count, L"name" );
+			const wchar_t* value = mcp_args::mcp_text ( args, count, L"value" );
+			const wchar_t* kind_text = mcp_args::mcp_text ( args, count, L"kind" );
+			int32_t kind = -1;
+
+			if ( kind_text && *kind_text )
+				kind = base::same_text ( kind_text, L"int" ) ? assets::material_param_int : ( base::same_text ( kind_text, L"float" ) ? assets::material_param_float : ( base::same_text ( kind_text, L"vector" ) ? assets::material_param_vector : -2 ) );
+
+			if ( kind == -2 || !name || !*name || !material_add ( kind, name, value ? value : L"", base::writer ( ).add ( L"Add " ).add ( name ).text ( ) ) ) {
+
+				fail ( L"The parameter could not be added. Give a kind of int, float or vector when the name has no F_, g_n, g_b, g_fl or g_v prefix, and numbers that fit it." );
+
+				break;
+
+			}
+
+			base::writer now;
+			int32_t row = assets::material_find_row ( material_table, name );
+
+			assets::material_row_text ( material.blocks [ static_cast < size_t > ( material_table.block ) ].tree, material_table.rows [ static_cast < size_t > ( row ) ], now );
+			text.add ( assets::material_section_names [ material_table.rows [ static_cast < size_t > ( row ) ].kind ] ).add ( L"  " ).add ( name ).add ( L" = " ).add ( now.text ( ) );
 
 			break;
 

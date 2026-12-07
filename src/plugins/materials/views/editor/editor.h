@@ -10,6 +10,6 @@ namespace materials {
 
 	constexpr float save_folder_width = 260.0f;
 
-	constexpr float params_width = 420.0f;
+	constexpr float params_width = 500.0f;
 
 }

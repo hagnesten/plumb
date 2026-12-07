@@ -1,10 +1,72 @@
 #include "plugins/materials/tools/source/source.h"
+#include "assets/texture/texture.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
+#include "base/writer/writer.h"
+
+bool materials::preview_source::is_color_texture ( const wchar_t* texture ) const {
+
+	if ( !texture || !color_texture.get ( ) || !*color_texture.get ( ) )
+		return false;
+
+	int32_t length = base::text_length ( texture );
+	int32_t wanted = base::text_length ( color_texture.get ( ) );
+
+	if ( base::ends_with_folded ( texture, L"_c" ) )
+		length -= 2;
+
+	return length == wanted && base::starts_with ( texture, length, color_texture.get ( ) );
+
+}
 
 bool materials::preview_source::read_map ( const wchar_t* texture, stage::model_map& out ) {
 
-	return archive && archive->read_map ( texture, out );
+	if ( !is_color_texture ( texture ) )
+		return archive && archive->read_map ( texture, out );
+
+	out = stage::model_map ( );
+
+	base::list < uint8_t > compiled;
+	assets::vtex_layout layout;
+	assets::texture_image image;
+	base::text problem;
+
+	if ( !read_bytes ( base::writer ( ).add ( texture ).add ( base::ends_with_folded ( texture, L"_c" ) ? L"" : L"_c" ).text ( ), compiled ) || !assets::read_vtex_layout ( compiled.data ( ), static_cast < uint64_t > ( compiled.count ( ) ), layout ) )
+		return false;
+
+	int32_t mip = 0;
+
+	while ( mip + 1 < layout.info.mips && assets::vtex_level_width ( layout, mip ) > preview_texture_limit )
+		mip++;
+
+	if ( !assets::decode_vtex_image ( compiled.data ( ), static_cast < uint64_t > ( compiled.count ( ) ), layout, mip, 0, image, problem ) )
+		return false;
+
+	assets::texture_display ( image, assets::channel_red | assets::channel_green | assets::channel_blue | assets::channel_alpha, 0.0f, out.pixels );
+	out.width = image.width;
+	out.height = image.height;
+	out.format = preview_bgra_format;
+	tint_pixels ( out.pixels );
+
+	return !out.pixels.empty ( );
+
+}
+
+void materials::preview_source::tint_pixels ( base::list < uint8_t >& pixels ) const {
+
+	const float order [ 3 ] = { tint [ 2 ], tint [ 1 ], tint [ 0 ] };
+
+	for ( int32_t at = 0; at + 3 < pixels.count ( ); at += 4 ) {
+
+		for ( int32_t c = 0; c < 3; c++ ) {
+
+			float value = static_cast < float > ( pixels [ static_cast < size_t > ( at + c ) ] ) * base::clamp ( order [ c ], 0.0f, 1.0f );
+
+			pixels [ static_cast < size_t > ( at + c ) ] = static_cast < uint8_t > ( value + 0.5f );
+
+		}
+
+	}
 
 }
 
