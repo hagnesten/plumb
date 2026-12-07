@@ -470,6 +470,8 @@ Picking an attachment shows a field for a particle system. Any CS2 effect (or a 
 
 ![Model Editor with the AK-47 hitbox fitted to its bone's vertices](docs/media/model-hitboxes.png)
 
+![Model Editor drawing the AK-47's convex physics hull](docs/media/model-physics.png)
+
 ![Model Editor playing CS2 sparks on the AK-47's muzzle_flash attachment](docs/media/model-effects.png)
 
 ![Model Editor paused on frame 30 of the AK-47 reload, with the magazine pulled out](docs/media/model-animation.png)
