@@ -358,6 +358,21 @@
     <Filter Include="src\ui\style\metrics">
       <UniqueIdentifier>{E03605F4-1362-46C6-A275-B18E5727C80C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\expression">
+      <UniqueIdentifier>{50A222AA-C145-4855-9242-06B89C166D3A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\particles\views\color">
+      <UniqueIdentifier>{851C5BF2-CC8A-45BA-9AEE-AE5154A5A2E1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\particles\views\curve">
+      <UniqueIdentifier>{7C81E7CA-3648-4247-A66D-D017AE32BE22}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\particles\views\gradient">
+      <UniqueIdentifier>{89F9D5CD-8FEE-4E3A-B2F8-FA52609C3A95}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\particles\views\texture">
+      <UniqueIdentifier>{B6FFF8DD-C21C-4D5B-ADA4-96E604573054}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\assets\anim\anim.cpp">
@@ -623,6 +638,21 @@
     </ClCompile>
     <ClCompile Include="src\ui\core\status\status.cpp">
       <Filter>src\ui\core\status</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\expression\expression.cpp">
+      <Filter>src\base\expression</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\views\color\color.cpp">
+      <Filter>src\plugins\particles\views\color</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\views\curve\curve.cpp">
+      <Filter>src\plugins\particles\views\curve</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\views\gradient\gradient.cpp">
+      <Filter>src\plugins\particles\views\gradient</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\views\texture\texture.cpp">
+      <Filter>src\plugins\particles\views\texture</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -931,6 +961,21 @@
     </ClInclude>
     <ClInclude Include="src\ui\style\metrics\metrics.h">
       <Filter>src\ui\style\metrics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\expression\expression.h">
+      <Filter>src\base\expression</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\views\color\color.h">
+      <Filter>src\plugins\particles\views\color</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\views\curve\curve.h">
+      <Filter>src\plugins\particles\views\curve</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\views\gradient\gradient.h">
+      <Filter>src\plugins\particles\views\gradient</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\views\texture\texture.h">
+      <Filter>src\plugins\particles\views\texture</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

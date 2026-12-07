@@ -5,6 +5,11 @@
 #include "assets/panorama/panorama.h"
 #include "plugins/particles/tools/document/document.h"
 #include "plugins/particles/tools/edits/edits.h"
+#include "plugins/particles/views/curve/curve.h"
+#include "plugins/particles/views/gradient/gradient.h"
+#include "plugins/particles/views/texture/texture.h"
+#include "base/expression/expression.h"
+#include "base/math/math.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "base/utility/utility.h"
@@ -203,7 +208,130 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 		editor_enum_open = found >= 0 ? tree.items [ static_cast < size_t > ( found ) ].id : 0;
 
-	} else if ( base::same_text ( word, L"editunset" ) )
+	} else if ( base::same_text ( word, L"editcolor" ) || base::same_text ( word, L"editreset" ) ) {
+
+		wchar_t key_name [ 200 ] = { };
+
+		line.next ( key_name, 200 );
+
+		assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
+		int32_t picked = editor_item ? assets::tree_find_id ( tree, editor_item ) : tree.root;
+		int32_t found = assets::tree_child ( tree, picked, key_name );
+
+		if ( base::same_text ( word, L"editcolor" ) )
+			editor_color_open = found >= 0 ? tree.items [ static_cast < size_t > ( found ) ].id : 0;
+		else if ( found >= 0 ) {
+
+			const assets::schema_class* owner = editor_item ? assets::schema_find ( editor_schema, assets::tree_string ( tree, picked, L"_class" ) ) : assets::schema_find ( editor_schema, L"CParticleSystemDefinition" );
+			const assets::schema_param* param = assets::schema_find_param ( owner, key_name );
+
+			if ( param && editor_reset_value ( tree, found, *param ) )
+				editor_changed ( base::writer ( ).add ( L"Reset " ).add ( param->label.get ( ) ).text ( ), 0 );
+
+		}
+
+	} else if ( base::same_text ( word, L"editstop" ) || base::same_text ( word, L"editkey" ) ) {
+
+		int32_t wanted = static_cast < int32_t > ( line.whole ( ) );
+		bool stops = base::same_text ( word, L"editstop" );
+		const assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
+		int32_t picked = editor_item ? assets::tree_find_id ( tree, editor_item ) : tree.root;
+		base::list < int32_t > pending;
+
+		if ( picked >= 0 )
+			pending.push ( picked );
+
+		while ( !pending.empty ( ) ) {
+
+			int32_t next = pending [ 0 ];
+
+			pending.remove_at ( 0 );
+
+			if ( assets::tree_child ( tree, next, stops ? L"m_Stops" : L"m_spline" ) >= 0 ) {
+
+				if ( stops ) {
+
+					editor_stop_owner = tree.items [ static_cast < size_t > ( next ) ].id;
+					editor_stop = wanted;
+
+				} else {
+
+					editor_curve_owner = tree.items [ static_cast < size_t > ( next ) ].id;
+					editor_curve_key = wanted;
+
+				}
+
+				break;
+
+			}
+
+			for ( int32_t child : tree.items [ static_cast < size_t > ( next ) ].children )
+				if ( tree.items [ static_cast < size_t > ( child ) ].alive )
+					pending.push ( child );
+
+		}
+
+	} else if ( base::same_text ( word, L"edittexture" ) ) {
+
+		wchar_t query [ 200 ] = { };
+
+		line.next ( query, 200 );
+
+		const assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
+		int32_t picked = editor_item ? assets::tree_find_id ( tree, editor_item ) : tree.root;
+		base::list < int32_t > pending;
+
+		editor_texture_open = 0;
+
+		if ( picked >= 0 )
+			pending.push ( picked );
+
+		while ( !pending.empty ( ) && !editor_texture_open ) {
+
+			int32_t next = pending [ 0 ];
+
+			pending.remove_at ( 0 );
+
+			if ( editor_texture_field ( tree.items [ static_cast < size_t > ( next ) ] ) )
+				editor_texture_open = tree.items [ static_cast < size_t > ( next ) ].id;
+
+			for ( int32_t child : tree.items [ static_cast < size_t > ( next ) ].children )
+				if ( tree.items [ static_cast < size_t > ( child ) ].alive )
+					pending.push ( child );
+
+		}
+
+		set_field_text ( editor_texture_query, base::same_text ( query, L"-" ) ? L"" : query );
+
+	} else if ( base::same_text ( word, L"edittexturepick" ) ) {
+
+		int32_t wanted = static_cast < int32_t > ( line.whole ( ) );
+		assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
+		int32_t target = editor_texture_open ? assets::tree_find_id ( tree, editor_texture_open ) : -1;
+
+		editor_texture_filter ( );
+
+		if ( target >= 0 && wanted >= 0 && wanted < editor_texture_rows.count ( ) ) {
+
+			const wchar_t* path = archive_path ( editor_texture_rows [ static_cast < size_t > ( wanted ) ] );
+			base::writer value;
+
+			for ( int32_t k = 0; k + 2 < base::text_length ( path ); k++ )
+				value.add ( path [ k ] );
+
+			assets::tree_set_string ( tree, target, value.text ( ) );
+			editor_changed ( L"Set Texture", 0 );
+
+		}
+
+	} else if ( base::same_text ( word, L"editscroll" ) ) {
+
+		editor_inspector_scroll.target = static_cast < float > ( line.number ( ) );
+		editor_inspector_scroll.offset = editor_inspector_scroll.target;
+
+	} else if ( base::same_text ( word, L"editadvanced" ) )
+		editor_advanced_open = !editor_advanced_open;
+	else if ( base::same_text ( word, L"editunset" ) )
 		editor_unset_open = !editor_unset_open;
 	else if ( base::same_text ( word, L"edithistory" ) )
 		editor_history = !editor_history;
@@ -489,6 +617,70 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 	editor_apply_visibility ( );
 	verify ( editor_scene.entries.count ( ) >= 1 && editor_scene.entries [ 0 ].hidden, L"solo hides every other system in the preview" );
 	editor_solo = -1;
+
+	double typed = 0.0;
+	double broken = 0.0;
+
+	verify ( base::evaluate ( L"2*60", typed ) && typed == 120.0 && base::evaluate ( L" (1 + 2) * -3 ", typed ) && typed == -9.0 && base::evaluate ( L"3e2/4", typed ) && typed == 75.0 && !base::evaluate ( L"1/0", broken ) && !base::evaluate ( L"2*", broken ), L"number fields evaluate typed sums and reject broken ones" );
+
+	float line_keys [ 2 ] [ 4 ] = { { 0.0f, 0.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f } };
+
+	verify ( math::abs ( assets::particle_curve ( line_keys, 2, 0.25f ) - 0.25f ) < 1e-5f && assets::particle_curve ( line_keys, 2, -1.0f ) == 0.0f && assets::particle_curve ( line_keys, 2, 2.0f ) == 1.0f, L"a straight curve evaluates to its input and clamps at both ends" );
+
+	assets::kv3_tree scratch;
+	assets::kv3_item& scratch_root = scratch.items.emplace ( );
+
+	scratch_root.kind = assets::kv3_kind::OBJECT;
+	scratch.root = 0;
+
+	int32_t curve = assets::tree_add ( scratch, scratch.root, -1, assets::kv3_kind::OBJECT, L"m_Curve" );
+	float shape [ 3 ] [ 4 ] = { { 0.0f, 0.0f, 0.0f, 0.0f }, { 0.5f, 2.0f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f, 0.0f } };
+	float back [ 4 ] [ 4 ] = { };
+	int32_t back_items [ 4 ] = { };
+
+	curve_rebuild ( scratch, curve, shape, 3, L"CURVE_TANGENT_SPLINE" );
+	curve_smooth ( scratch, assets::tree_child ( scratch, curve, L"m_tangents" ), shape, 3 );
+
+	int32_t read_keys = curve_read ( scratch, assets::tree_child ( scratch, curve, L"m_spline" ), back, back_items, 4 );
+
+	verify ( read_keys == 3 && back [ 1 ] [ 0 ] == 0.5f && back [ 1 ] [ 1 ] == 2.0f && shape [ 1 ] [ 2 ] == 0.0f && shape [ 0 ] [ 3 ] == 4.0f && scratch.items [ static_cast < size_t > ( scratch.items [ static_cast < size_t > ( assets::tree_child ( scratch, curve, L"m_vDomainMaxs" ) ) ].children [ 1 ] ) ].real == 2.0 &&math::abs ( assets::particle_curve ( shape, 3, 0.5f ) - 2.0f ) < 1e-5f, L"curve keys are written in the game layout and smoothed as splines" );
+
+	int32_t stops = assets::tree_add ( scratch, scratch.root, -1, assets::kv3_kind::ARRAY, L"m_Stops" );
+	float white [ 3 ] = { 255.0f, 255.0f, 255.0f };
+	float black [ 3 ] = { 0.0f, 0.0f, 0.0f };
+	float middle [ 3 ] = { };
+	float stop_values [ 4 ] [ 4 ] = { };
+	int32_t stop_items [ 4 ] = { };
+
+	gradient_add_stop ( scratch, stops, 1.0f, black );
+	gradient_add_stop ( scratch, stops, 0.0f, white );
+
+	int32_t stop_count = gradient_read ( scratch, stops, stop_values, stop_items, 4 );
+
+	gradient_color ( stop_values, stop_count, 0.5f, middle );
+	gradient_add_stop ( scratch, stops, 0.5f, middle );
+	stop_count = gradient_read ( scratch, stops, stop_values, stop_items, 4 );
+	verify ( stop_count == 3 && stop_values [ 0 ] [ 0 ] == 0.0f && stop_values [ 1 ] [ 0 ] == 0.5f && math::abs ( middle [ 0 ] - 127.5f ) < 0.01f && stop_values [ 1 ] [ 1 ] == 128.0f, L"gradient stops stay in order and new stops take the colour under them" );
+
+	assets::kv3_tree& settings = editor_effect.systems [ 0 ].tree;
+	const assets::schema_class* definition = assets::schema_find ( editor_schema, L"CParticleSystemDefinition" );
+	const assets::schema_param* limit = assets::schema_find_param ( definition, L"m_nMaxParticles" );
+	int32_t limit_item = assets::tree_child ( settings, settings.root, L"m_nMaxParticles" );
+
+	if ( limit && limit_item >= 0 ) {
+
+		int32_t place = assets::tree_position ( settings, limit_item );
+
+		assets::tree_set_number ( settings, limit_item, 12345.0 );
+
+		bool changed = !editor_is_default ( settings, limit_item, *limit );
+		bool reset = editor_reset_value ( settings, assets::tree_child ( settings, settings.root, L"m_nMaxParticles" ), *limit );
+		int32_t again = assets::tree_child ( settings, settings.root, L"m_nMaxParticles" );
+
+		verify ( changed && reset && again >= 0 && editor_is_default ( settings, again, *limit ) && assets::tree_position ( settings, again ) == place, L"a changed field shows as changed and resets to its default in place" );
+
+	} else
+		verify ( false, L"the system definition lists a max particles default" );
 
 	base::writer line;
 

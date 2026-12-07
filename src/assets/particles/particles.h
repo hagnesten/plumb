@@ -19,6 +19,8 @@ namespace assets {
 
 	};
 
+	constexpr int32_t particle_curve_keys = 16;
+
 	struct particle_float {
 
 		particle_source source = particle_source::LITERAL;
@@ -31,6 +33,10 @@ namespace assets {
 		float out1 = 1.0f;
 		int32_t attribute = 0;
 		bool remap = false;
+		float factor = 1.0f;
+		bool multiply = false;
+		int32_t keys = 0;
+		float curve [ particle_curve_keys ] [ 4 ] = { };
 
 	};
 
@@ -185,6 +191,8 @@ namespace assets {
 	void kv3_color ( const kv3_document& document, int32_t node, const wchar_t* key, float* out );
 
 	particle_float read_particle_float ( const kv3_document& document, int32_t node, const wchar_t* key, float fallback );
+
+	float particle_curve ( const float ( *keys ) [ 4 ], int32_t count, float x );
 
 	void read_particle_op ( const kv3_document& document, int32_t node, particle_op& out );
 

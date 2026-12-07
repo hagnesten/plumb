@@ -6,10 +6,43 @@
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 #include "base/utility/utility.h"
+#include "base/expression/expression.h"
+#include "assets/kv3_numbers/kv3_numbers.h"
 
 bool particles::editor::editor_number ( uint64_t id, math::rect area, double& value, double step ) {
 
 	plugin::painter& c = paint ( );
+	uint64_t type_id = make_id ( "editor_type_field" );
+
+	if ( editor_typing == id ) {
+
+		bool submitted = text_field ( type_id, editor_type_field, area, L"", 0, render::font::MONO );
+
+		if ( submitted ) {
+
+			double typed = 0.0;
+
+			editor_typing = 0;
+
+			if ( base::evaluate ( editor_type_field.text, typed ) && typed != value ) {
+
+				value = typed;
+
+				return true;
+
+			}
+
+			return false;
+
+		}
+
+		if ( !focused ( editor_type_field ) && clock - editor_type_start > 0.25 )
+			editor_typing = 0;
+
+		return false;
+
+	}
+
 	widget& item = state ( id );
 	bool changed = false;
 
@@ -18,10 +51,34 @@ bool particles::editor::editor_number ( uint64_t id, math::rect area, double& va
 	if ( item.hover > 0.5f || active_id ( ) == id )
 		cursor ( plugin::pointer::HAND );
 
+	if ( item.hover > 0.5f )
+		tip ( id, L"Drag to change, Shift for fine and Ctrl for coarse steps, double-click to type a value or a sum like 2*60", area );
+
 	if ( active_id ( ) == id && mouse_down ) {
+
+		if ( press_event && editor_click_id == id && clock - editor_click_time < 0.35 ) {
+
+			base::writer shown;
+
+			if ( value == static_cast < double > ( static_cast < int64_t > ( value ) ) && math::abs ( static_cast < float > ( value ) ) < 1e9f )
+				shown.number ( static_cast < int64_t > ( value ) );
+			else
+				assets::kv3_real_text ( value, false, shown );
+
+			editor_typing = id;
+			editor_type_start = clock;
+			editor_click_id = 0;
+			set_field_text ( editor_type_field, shown.text ( ) );
+			focus ( type_id, editor_type_field, true );
+
+			return false;
+
+		}
 
 		if ( press_event ) {
 
+			editor_click_id = id;
+			editor_click_time = clock;
 			editor_grab = mouse;
 			editor_drag_start = value;
 

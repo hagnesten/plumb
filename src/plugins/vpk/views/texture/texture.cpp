@@ -201,10 +201,11 @@ void vpk::browser::draw_texture_view ( math::rect body ) {
 
 	}
 
-	if ( assets_tex_uploaded != assets_tex_revision ) {
+	if ( assets_tex_uploaded != assets_tex_revision || assets_tex_stamp != gpu->picture_stamp ( ) ) {
 
 		gpu->picture_upload ( assets_tex_bgra.data ( ), assets_tex_image.width, assets_tex_image.height );
 		assets_tex_uploaded = assets_tex_revision;
+		assets_tex_stamp = gpu->picture_stamp ( );
 
 	}
 

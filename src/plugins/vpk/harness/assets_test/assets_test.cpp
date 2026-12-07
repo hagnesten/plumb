@@ -57,6 +57,7 @@ bool harness::assets_mode ( plugin::host& owner ) {
 		int32_t binary_same = 0;
 		bool binary_dumped = false;
 		int32_t text_same = 0;
+		int32_t found_texts = 0;
 		int64_t original_bytes = 0;
 		int64_t written_bytes = 0;
 
@@ -104,6 +105,40 @@ bool harness::assets_mode ( plugin::host& owner ) {
 
 				if ( !equal || !clone_equal )
 					append ( report, base::writer ( ).add ( L"DIFFERS " ).add ( entry.path.get ( ) ) );
+
+				const wchar_t* find = harness::argument ( L"--particle-find" );
+
+				if ( find && found_texts < 3 ) {
+
+					base::list < char > text;
+
+					assets::kv3_write_text ( tree, text );
+
+					bool hit = false;
+					int32_t length = static_cast < int32_t > ( base::text_length ( find ) );
+
+					for ( int32_t k = 0; !hit && k + length <= text.count ( ); k++ ) {
+
+						hit = true;
+
+						for ( int32_t m = 0; hit && m < length; m++ )
+							hit = text [ static_cast < size_t > ( k + m ) ] == static_cast < char > ( find [ m ] );
+
+					}
+
+					if ( hit ) {
+
+						found_texts++;
+						append ( report, base::writer ( ).add ( L"TEXT " ).add ( entry.path.get ( ) ) );
+
+						for ( char letter : text )
+							report.push ( letter );
+
+						report.push ( '\n' );
+
+					}
+
+				}
 
 				base::list < uint8_t > kv3;
 				base::list < uint8_t > resource;

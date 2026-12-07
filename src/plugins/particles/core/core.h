@@ -156,6 +156,58 @@ namespace particles {
 		float editor_range_anchor = 0.0f;
 		plugin::scroller editor_lane_scroll;
 
+		bool editor_reset_value ( assets::kv3_tree& tree, int32_t item, const assets::schema_param& param );
+
+		bool editor_is_default ( const assets::kv3_tree& tree, int32_t item, const assets::schema_param& param ) const;
+
+		bool draw_editor_picker ( uint32_t owner_id, float left, float right, float& y, double* rgb );
+
+		void draw_editor_swatch ( math::rect area, const double* rgb );
+
+		bool draw_editor_curve ( assets::kv3_tree& tree, int32_t curve, float left, float right, float& y );
+
+		bool draw_editor_gradient ( assets::kv3_tree& tree, int32_t gradient, float left, float right, float& y );
+
+		void editor_texture_filter ( );
+
+		void editor_preview_texture ( const wchar_t* path );
+
+		bool draw_editor_texture ( assets::kv3_tree& tree, int32_t item, float left, float right, float& y );
+
+		uint32_t editor_texture_open = 0;
+		plugin::field editor_texture_query;
+		uint32_t editor_texture_revision = 0xFFFFFFFFu;
+		int32_t editor_texture_archive = -1;
+		base::list < int32_t > editor_texture_rows;
+		int32_t editor_texture_total = 0;
+		base::text editor_preview_path;
+		uint32_t editor_preview_stamp = 0xFFFFFFFFu;
+		bool editor_preview_ok = false;
+		bool editor_preview_found = false;
+		int32_t editor_preview_width = 0;
+		int32_t editor_preview_height = 0;
+		int32_t editor_preview_image_width = 0;
+		int32_t editor_preview_image_height = 0;
+		int32_t editor_preview_sequences = 0;
+		int32_t editor_preview_frames = 0;
+		base::list < uint8_t > editor_preview_bgra;
+
+		bool editor_advanced_open = false;
+		uint64_t editor_typing = 0;
+		double editor_type_start = 0.0;
+		plugin::field editor_type_field;
+		uint64_t editor_click_id = 0;
+		double editor_click_time = 0.0;
+		uint32_t editor_color_open = 0;
+		uint32_t editor_hue_owner = 0;
+		float editor_hue = 0.0f;
+		plugin::field editor_hex_field;
+		uint32_t editor_hex_owner = 0;
+		int32_t editor_curve_key = -1;
+		uint32_t editor_curve_owner = 0;
+		int32_t editor_stop = -1;
+		uint32_t editor_stop_owner = 0;
+
 		base::list < uint8_t > editor_muted;
 		int32_t editor_solo = -1;
 		assets::kv3_tree editor_clip;

@@ -56,6 +56,8 @@ namespace plugin {
 
 		bool focused ( const field& value ) const { return owner->focused ( value ); }
 
+		void focus ( uint64_t id, field& value, bool select ) { owner->focus ( id, value, select ); }
+
 		bool gauge_chip ( uint64_t id, math::rect area, const wchar_t* label, bool picked, bool enabled ) { return owner->chip ( id, area, label, picked, enabled ); }
 
 		float chip_width ( const wchar_t* label ) { return owner->chip_width ( label ); }

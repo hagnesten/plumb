@@ -43,6 +43,8 @@ namespace ui {
 
 		bool focused ( const plugin::field& value ) const override;
 
+		void focus ( uint64_t id, plugin::field& value, bool select ) override;
+
 		bool editing ( ) const override;
 
 		bool chip ( uint64_t id, math::rect area, const wchar_t* label, bool picked, bool enabled ) override;
@@ -110,6 +112,8 @@ namespace ui {
 		bool picture_upload ( const uint8_t* bgra, int32_t width, int32_t height ) override;
 
 		void picture_forget ( ) override;
+
+		uint32_t picture_stamp ( ) const override;
 
 		float text ( const wchar_t* value, render::font role, math::vec2 at, render::color tint, render::align placement, float max_width ) override;
 

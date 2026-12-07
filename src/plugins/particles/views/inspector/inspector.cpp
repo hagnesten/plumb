@@ -3,6 +3,10 @@
 #include "plugins/particles/views/tree/tree.h"
 #include "plugins/particles/tools/edits/edits.h"
 #include "plugins/particles/tools/document/document.h"
+#include "plugins/particles/views/color/color.h"
+#include "plugins/particles/views/curve/curve.h"
+#include "plugins/particles/views/gradient/gradient.h"
+#include "plugins/particles/views/texture/texture.h"
 #include "ui/style/icons/icons.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
@@ -37,6 +41,17 @@ bool particles::editor_enum_like ( const wchar_t* text ) {
 	}
 
 	return score;
+
+}
+
+bool particles::editor_advanced_key ( const wchar_t* key ) {
+
+	if ( !key )
+		return false;
+
+	int32_t length = base::text_length ( key );
+
+	return base::starts_with ( key, length, L"m_flOp" ) || base::starts_with ( key, length, L"m_nOp" ) || base::starts_with ( key, length, L"m_bOp" ) || base::same_text ( key, L"m_Notes" ) || base::same_text ( key, L"m_bDisableOperator" ) || base::same_text ( key, L"m_bNormalizeToStopTime" );
 
 }
 
@@ -117,6 +132,50 @@ bool particles::editor::draw_editor_field ( assets::kv3_tree& tree, int32_t item
 		editor_edited = true;
 
 	};
+
+	if ( param && !linked && assets::schema_addable ( *param ) && !editor_is_default ( tree, item, *param ) ) {
+
+		math::rect dot ( label_area.x - 11.0f, y, 10.0f, row_h );
+		uint64_t dot_id = make_id ( "editor_reset", static_cast < int32_t > ( node.id ) );
+		widget& dot_state = state ( dot_id );
+
+		if ( interact ( dot_id, dot, dot_state ) && editor_reset_value ( tree, item, *param ) ) {
+
+			commit ( L"Reset", 0 );
+
+			return false;
+
+		}
+
+		if ( dot_state.hover > 0.01f ) {
+
+			c.icon ( icons::UNDO, dot.center ( ), 9.0f, ink ( tone::ACCENT ) );
+			tip ( dot_id, base::writer ( ).add ( L"Changed from the default. Click to reset it to " ).add ( param->fallback.empty ( ) ? L"the default" : param->fallback.get ( ) ).text ( ), dot );
+
+		} else
+			c.circle ( dot.center ( ), 2.5f, ink ( tone::ACCENT ) );
+
+	}
+
+	if ( node.kind == assets::kv3_kind::OBJECT && ( assets::tree_child ( tree, item, L"m_spline" ) >= 0 || assets::tree_child ( tree, item, L"m_Stops" ) >= 0 ) ) {
+
+		bool curve = assets::tree_child ( tree, item, L"m_spline" ) >= 0;
+		int32_t entries = assets::tree_child ( tree, item, curve ? L"m_spline" : L"m_Stops" );
+		int32_t count = tree.items [ static_cast < size_t > ( entries ) ].children.count ( );
+		base::writer summary;
+
+		summary.number ( count ).add ( curve ? ( count == 1 ? L" key" : L" keys" ) : ( count == 1 ? L" stop" : L" stops" ) );
+		c.text ( summary.text ( ), render::font::SMALL, math::vec2 ( value_area.x, value_area.center ( ).y ), ink ( tone::INK_FAINT ) );
+		y += row_h;
+
+		float inner_left = left + indent + 4.0f;
+
+		if ( curve ? draw_editor_curve ( tree, item, inner_left, right, y ) : draw_editor_gradient ( tree, item, inner_left, right, y ) )
+			commit ( L"Edit", editor_merge_base ^ node.id );
+
+		return false;
+
+	}
 
 	auto enum_field = [ & ] ( int32_t target, math::rect area, const assets::schema_param* choices ) {
 
@@ -252,22 +311,44 @@ bool particles::editor::draw_editor_field ( assets::kv3_tree& tree, int32_t item
 		int32_t count = node.children.count ( );
 		bool colored = ( param && param->type == assets::schema_type::COLOR ) || ( node.keyed && count >= 3 && ( base::contains_folded ( node.key.get ( ), L"color" ) || base::contains_folded ( node.key.get ( ), L"tint" ) ) );
 		math::rect cells = value_area;
+		double rgb [ 3 ] = { };
+		bool picking = false;
 
 		if ( colored ) {
-
-			float rgb [ 3 ] = { };
 
 			for ( int32_t k = 0; k < 3; k++ ) {
 
 				const assets::kv3_item& part = tree.items [ static_cast < size_t > ( node.children [ static_cast < size_t > ( k ) ] ) ];
 
-				rgb [ k ] = static_cast < float > ( part.kind == assets::kv3_kind::REAL ? part.real : static_cast < double > ( part.integer ) ) / 255.0f;
+				rgb [ k ] = part.kind == assets::kv3_kind::REAL ? part.real : static_cast < double > ( part.integer );
 
 			}
 
 			math::rect swatch ( cells.x, cells.center ( ).y - editor_swatch * 0.5f, editor_swatch, editor_swatch );
+			uint64_t swatch_id = make_id ( "editor_swatch", static_cast < int32_t > ( node.id ) );
+			widget& swatch_state = state ( swatch_id );
 
-			c.outline ( swatch, 3.0f, render::color ( base::clamp ( rgb [ 0 ], 0.0f, 1.0f ), base::clamp ( rgb [ 1 ], 0.0f, 1.0f ), base::clamp ( rgb [ 2 ], 0.0f, 1.0f ) ), 1.0f, ink ( tone::LINE_STRONG ) );
+			picking = editor_color_open == node.id && !linked;
+
+			if ( !linked && interact ( swatch_id, swatch, swatch_state ) ) {
+
+				editor_color_open = picking ? 0 : node.id;
+				picking = !picking;
+
+			}
+
+			if ( swatch_state.hover > 0.5f && !linked ) {
+
+				cursor ( plugin::pointer::HAND );
+				tip ( swatch_id, picking ? L"Close the colour picker" : L"Open the colour picker", swatch );
+
+			}
+
+			draw_editor_swatch ( swatch, rgb );
+
+			if ( picking )
+				c.outline ( math::rect ( swatch.x - 2.0f, swatch.y - 2.0f, swatch.w + 4.0f, swatch.h + 4.0f ), 4.0f, render::color ( 0.0f, 0.0f, 0.0f, 0.0f ), 1.5f, ink ( tone::ACCENT ) );
+
 			cells.x += editor_swatch + 6.0f;
 			cells.w -= editor_swatch + 6.0f;
 
@@ -307,6 +388,29 @@ bool particles::editor::draw_editor_field ( assets::kv3_tree& tree, int32_t item
 
 		y += row_h;
 
+		if ( picking ) {
+
+			y += 4.0f;
+
+			if ( draw_editor_picker ( node.id, left + indent + 4.0f, right, y, rgb ) ) {
+
+				for ( int32_t k = 0; k < 3; k++ ) {
+
+					int32_t child = node.children [ static_cast < size_t > ( k ) ];
+
+					if ( tree.items [ static_cast < size_t > ( child ) ].kind == assets::kv3_kind::NONE )
+						tree.items [ static_cast < size_t > ( child ) ].kind = assets::kv3_kind::INTEGER;
+
+					assets::tree_set_number ( tree, child, tree.items [ static_cast < size_t > ( child ) ].kind == assets::kv3_kind::INTEGER ? static_cast < double > ( static_cast < int64_t > ( rgb [ k ] + 0.5 ) ) : rgb [ k ] );
+
+				}
+
+				commit ( L"Colour", editor_merge_base ^ node.id );
+
+			}
+
+		}
+
 		return false;
 
 	}
@@ -314,6 +418,48 @@ bool particles::editor::draw_editor_field ( assets::kv3_tree& tree, int32_t item
 	if ( node.kind == assets::kv3_kind::STRING && ( ( param && param->type == assets::schema_type::ENUM ) || editor_enum_like ( node.text.get ( ) ) ) ) {
 
 		enum_field ( item, value_area, param );
+
+		return false;
+
+	}
+
+	if ( editor_texture_field ( node ) ) {
+
+		uint64_t pick_id = make_id ( "editor_texture_pick", static_cast < int32_t > ( node.id ) );
+		widget& pick_state = state ( pick_id );
+		bool open = editor_texture_open == node.id && !linked;
+		const wchar_t* value = node.text.get ( ) && *node.text.get ( ) ? node.text.get ( ) : nullptr;
+
+		if ( !linked && interact ( pick_id, value_area, pick_state ) ) {
+
+			editor_texture_open = open ? 0 : node.id;
+			open = !open;
+
+			if ( open )
+				set_field_text ( editor_texture_query, L"" );
+
+		}
+
+		c.fill ( value_area, metric::radius, ink ( open ? tone::SELECT : pick_state.hover > 0.01f && !linked ? tone::HOVER : tone::SUNKEN ) );
+		c.icon ( icons::PICTURE, math::vec2 ( value_area.x + 10.0f, value_area.center ( ).y ), 10.0f, ink ( tone::INK_SOFT ) );
+		c.text ( value ? editor_leaf ( value ) : L"(none)", render::font::SMALL, math::vec2 ( value_area.x + 22.0f, value_area.center ( ).y ), linked ? ink ( tone::INK_FAINT ) : ink ( tone::INK ), render::align::LEFT, value_area.w - 40.0f );
+
+		if ( !linked )
+			c.icon ( open ? icons::CHEVRON_UP : icons::CHEVRON_DOWN, math::vec2 ( value_area.right ( ) - 10.0f, value_area.center ( ).y ), 8.0f, ink ( tone::INK_FAINT ) );
+
+		if ( pick_state.hover > 0.5f )
+			tip ( pick_id, value ? value : L"No texture set", value_area );
+
+		y += row_h;
+
+		if ( open ) {
+
+			y += 4.0f;
+
+			if ( draw_editor_texture ( tree, item, left + indent + 4.0f, right, y ) )
+				commit ( L"Set", 0 );
+
+		}
 
 		return false;
 
@@ -565,26 +711,66 @@ void particles::editor::draw_editor_inspector ( math::rect area ) {
 	if ( item >= 0 ) {
 
 		base::list < int32_t > fields = tree.items [ static_cast < size_t > ( item ) ].children;
+		int32_t advanced = 0;
 
-		for ( int32_t child : fields ) {
+		for ( int32_t pass = 0; pass < 2; pass++ ) {
 
-			if ( editor_edited )
-				break;
+			if ( pass == 1 ) {
 
-			const assets::kv3_item& node = tree.items [ static_cast < size_t > ( child ) ];
+				if ( advanced == 0 || editor_edited )
+					break;
 
-			if ( !node.alive )
-				continue;
+				y += 6.0f;
 
-			bool listed = false;
+				math::rect head ( left - 6.0f, y, right - left + 12.0f, row_h );
+				uint64_t head_id = make_id ( "editor_advanced_head" );
+				widget& head_state = state ( head_id );
 
-			for ( int32_t s = 0; s < assets::schema_section_count && !editor_item; s++ )
-				listed = listed || ( node.keyed && base::same_text ( node.key.get ( ), assets::schema_section_keys [ s ] ) );
+				if ( interact ( head_id, head, head_state ) )
+					editor_advanced_open = !editor_advanced_open;
 
-			if ( listed || ( !editor_item && node.keyed && base::same_text ( node.key.get ( ), L"m_Children" ) ) )
-				continue;
+				if ( head_state.hover > 0.01f )
+					c.fill ( head, metric::radius, ink ( tone::HOVER ).fade ( head_state.hover ) );
 
-			draw_editor_value ( tree, child, owner, 0, left, right, y );
+				c.icon ( editor_advanced_open ? icons::CHEVRON_DOWN : icons::CHEVRON_RIGHT, math::vec2 ( left + 4.0f, head.center ( ).y ), 8.0f, ink ( tone::INK_FAINT ) );
+				c.text ( base::writer ( ).add ( L"Advanced  " ).number ( advanced ).text ( ), render::font::SMALL_STRONG, math::vec2 ( left + 16.0f, head.center ( ).y ), ink ( tone::INK_SOFT ) );
+				c.text ( L"strength, fades, timing, end cap", render::font::SMALL, math::vec2 ( right, head.center ( ).y ), ink ( tone::INK_FAINT ), render::align::RIGHT, ( right - left ) * 0.55f );
+				y += row_h;
+
+				if ( !editor_advanced_open )
+					break;
+
+			}
+
+			for ( int32_t child : fields ) {
+
+				if ( editor_edited )
+					break;
+
+				const assets::kv3_item& node = tree.items [ static_cast < size_t > ( child ) ];
+
+				if ( !node.alive )
+					continue;
+
+				bool listed = false;
+
+				for ( int32_t s = 0; s < assets::schema_section_count && !editor_item; s++ )
+					listed = listed || ( node.keyed && base::same_text ( node.key.get ( ), assets::schema_section_keys [ s ] ) );
+
+				if ( listed || ( !editor_item && node.keyed && base::same_text ( node.key.get ( ), L"m_Children" ) ) )
+					continue;
+
+				bool extra = editor_item && !child_entry && node.keyed && editor_advanced_key ( node.key.get ( ) );
+
+				if ( pass == 0 && extra )
+					advanced++;
+
+				if ( extra != ( pass == 1 ) )
+					continue;
+
+				draw_editor_value ( tree, child, owner, 0, left, right, y );
+
+			}
 
 		}
 

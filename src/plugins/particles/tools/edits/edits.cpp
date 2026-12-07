@@ -4,6 +4,7 @@
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "base/utility/utility.h"
+#include "assets/kv3_text/kv3_text.h"
 
 int32_t particles::section_of_class ( const assets::particle_schema& schema, const wchar_t* name ) {
 
@@ -416,5 +417,42 @@ bool particles::editor::editor_system_warning ( int32_t system, base::writer& ou
 		out.add ( L"No renderer, so its particles are not drawn." );
 
 	return out.size ( ) > 0;
+
+}
+
+bool particles::editor::editor_is_default ( const assets::kv3_tree& tree, int32_t item, const assets::schema_param& param ) const {
+
+	if ( !assets::schema_addable ( param ) || item < 0 || item >= tree.items.count ( ) )
+		return true;
+
+	assets::kv3_tree fresh;
+	assets::kv3_item& top = fresh.items.emplace ( );
+	base::writer where;
+
+	top.kind = assets::kv3_kind::OBJECT;
+	fresh.root = 0;
+
+	int32_t made = assets::schema_add_value ( fresh, fresh.root, param );
+
+	return made < 0 || assets::kv3_trees_equal ( fresh, made, tree, item, false, where );
+
+}
+
+bool particles::editor::editor_reset_value ( assets::kv3_tree& tree, int32_t item, const assets::schema_param& param ) {
+
+	if ( !assets::schema_addable ( param ) || item < 0 || item >= tree.items.count ( ) )
+		return false;
+
+	int32_t parent = tree.items [ static_cast < size_t > ( item ) ].parent;
+	int32_t position = assets::tree_position ( tree, item );
+
+	if ( parent < 0 || position < 0 )
+		return false;
+
+	assets::tree_remove ( tree, item );
+
+	int32_t made = assets::schema_add_value ( tree, parent, param );
+
+	return made >= 0 && assets::tree_move ( tree, made, parent, position );
 
 }

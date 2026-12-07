@@ -70,6 +70,7 @@ SOURCES = \
 	src/assets/kv3_text/kv3_text.cpp \
 	src/assets/kv3_numbers/kv3_numbers.cpp \
 	src/base/lz4/lz4.cpp \
+	src/base/expression/expression.cpp \
 	src/assets/gltf/gltf.cpp \
 	src/assets/particle_sim/particle_sim.cpp \
 	src/assets/particles/particles.cpp \
@@ -806,6 +807,10 @@ SOURCES = \
 	src/ui/plugins/bridge/bridge.cpp \
 	src/plugins/particles/core/core.cpp \
 	src/plugins/particles/views/timeline/timeline.cpp \
+	src/plugins/particles/views/gradient/gradient.cpp \
+	src/plugins/particles/views/texture/texture.cpp \
+	src/plugins/particles/views/curve/curve.cpp \
+	src/plugins/particles/views/color/color.cpp \
 	src/plugins/particles/views/save/save.cpp \
 	src/plugins/particles/tools/save/save.cpp \
 	src/plugins/particles/views/actions/actions.cpp \

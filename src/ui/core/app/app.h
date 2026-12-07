@@ -1296,6 +1296,7 @@ namespace ui {
 		uint32_t frame_index = 1;
 		uint64_t focus_id = 0;
 		field* focused_field = nullptr;
+		uint32_t picture_stamp = 0;
 		bool focus_drawn = false;
 		bool field_submit = false;
 		double caret_time = 0.0;

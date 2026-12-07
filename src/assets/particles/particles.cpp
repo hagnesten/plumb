@@ -190,6 +190,23 @@ assets::particle_float assets::read_particle_float ( const kv3_document& documen
 	out.out1 = kv3_number ( document, child, L"m_flOutput1", 1.0f );
 	out.attribute = static_cast < int32_t > ( kv3_number ( document, child, L"m_nScalarAttribute", 3.0f ) );
 	out.remap = base::contains_folded ( map, L"REMAP" );
+	out.multiply = base::contains_folded ( map, L"MULT" );
+	out.factor = kv3_number ( document, child, L"m_flMultFactor", 1.0f );
+
+	int32_t curve = base::contains_folded ( map, L"CURVE" ) ? kv3_child ( document, child, L"m_Curve" ) : -1;
+	int32_t spline = curve >= 0 ? kv3_child ( document, curve, L"m_spline" ) : -1;
+
+	for ( int32_t k = 0; spline >= 0 && k < kv3_count ( document, spline ) && out.keys < particle_curve_keys; k++ ) {
+
+		int32_t key_node = kv3_element ( document, spline, k );
+
+		out.curve [ out.keys ] [ 0 ] = kv3_number ( document, key_node, L"x", 0.0f );
+		out.curve [ out.keys ] [ 1 ] = kv3_number ( document, key_node, L"y", 0.0f );
+		out.curve [ out.keys ] [ 2 ] = kv3_number ( document, key_node, L"m_flSlopeIncoming", 0.0f );
+		out.curve [ out.keys ] [ 3 ] = kv3_number ( document, key_node, L"m_flSlopeOutgoing", 0.0f );
+		out.keys++;
+
+	}
 
 	if ( base::contains_folded ( type, L"DETAIL_LEVEL" ) )
 		out.value = kv3_number ( document, child, L"m_flLOD3", out.value );
@@ -207,6 +224,41 @@ assets::particle_float assets::read_particle_float ( const kv3_document& documen
 		out.source = particle_source::SYSTEM_AGE;
 
 	return out;
+
+}
+
+float assets::particle_curve ( const float ( *keys ) [ 4 ], int32_t count, float x ) {
+
+	if ( count <= 0 )
+		return 0.0f;
+
+	if ( x <= keys [ 0 ] [ 0 ] )
+		return keys [ 0 ] [ 1 ];
+
+	if ( x >= keys [ count - 1 ] [ 0 ] )
+		return keys [ count - 1 ] [ 1 ];
+
+	int32_t at = 0;
+
+	while ( at + 1 < count - 1 && x > keys [ at + 1 ] [ 0 ] )
+		at++;
+
+	float x0 = keys [ at ] [ 0 ];
+	float x1 = keys [ at + 1 ] [ 0 ];
+	float span = x1 - x0;
+
+	if ( span <= 1e-6f )
+		return keys [ at + 1 ] [ 1 ];
+
+	float t = ( x - x0 ) / span;
+	float t2 = t * t;
+	float t3 = t2 * t;
+	float h00 = 2.0f * t3 - 3.0f * t2 + 1.0f;
+	float h10 = t3 - 2.0f * t2 + t;
+	float h01 = -2.0f * t3 + 3.0f * t2;
+	float h11 = t3 - t2;
+
+	return h00 * keys [ at ] [ 1 ] + h10 * span * keys [ at ] [ 3 ] + h01 * keys [ at + 1 ] [ 1 ] + h11 * span * keys [ at + 1 ] [ 2 ];
 
 }
 

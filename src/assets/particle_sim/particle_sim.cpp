@@ -73,6 +73,12 @@ float assets::evaluate_particle_float ( const particle_float& input, const parti
 
 	}
 
+	if ( input.keys > 0 )
+		return particle_curve ( input.curve, input.keys, x );
+
+	if ( input.multiply )
+		return x * input.factor;
+
 	if ( !input.remap )
 		return x;
 

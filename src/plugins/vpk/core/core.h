@@ -406,6 +406,7 @@ namespace vpk {
 		base::list < int32_t > assets_source_rows;
 		int32_t assets_tex_revision = 0;
 		int32_t assets_tex_uploaded = -1;
+		uint32_t assets_tex_stamp = 0xFFFFFFFFu;
 		float assets_tex_zoom = 0.0f;
 		math::vec2 assets_tex_center = math::vec2 ( 0.5f, 0.5f );
 		math::vec2 assets_tex_grab;

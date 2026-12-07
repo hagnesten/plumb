@@ -133,6 +133,11 @@
     <ClCompile Include="src\runtime\memory\memory.cpp" />
     <ClCompile Include="src\runtime\rounding\rounding.cpp" />
     <ClCompile Include="src\ui\core\status\status.cpp" />
+    <ClCompile Include="src\base\expression\expression.cpp" />
+    <ClCompile Include="src\plugins\particles\views\color\color.cpp" />
+    <ClCompile Include="src\plugins\particles\views\curve\curve.cpp" />
+    <ClCompile Include="src\plugins\particles\views\gradient\gradient.cpp" />
+    <ClCompile Include="src\plugins\particles\views\texture\texture.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\assets\anim\anim.h" />
@@ -237,6 +242,11 @@
     <ClInclude Include="src\ui\core\status\status.h" />
     <ClInclude Include="src\ui\style\icons\icons.h" />
     <ClInclude Include="src\ui\style\metrics\metrics.h" />
+    <ClInclude Include="src\base\expression\expression.h" />
+    <ClInclude Include="src\plugins\particles\views\color\color.h" />
+    <ClInclude Include="src\plugins\particles\views\curve\curve.h" />
+    <ClInclude Include="src\plugins\particles\views\gradient\gradient.h" />
+    <ClInclude Include="src\plugins\particles\views\texture\texture.h" />
   </ItemGroup>  <ItemGroup>
     <ResourceCompile Include="assets\plugins\particles.rc" />
   </ItemGroup>

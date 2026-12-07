@@ -16,4 +16,6 @@ namespace particles {
 
 	bool editor_input_class ( const assets::schema_class* owner );
 
+	bool editor_advanced_key ( const wchar_t* key );
+
 }

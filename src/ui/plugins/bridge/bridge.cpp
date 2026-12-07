@@ -123,6 +123,12 @@ bool ui::plugin_bridge::focused ( const plugin::field& value ) const {
 
 }
 
+void ui::plugin_bridge::focus ( uint64_t id, plugin::field& value, bool select ) {
+
+	owner.focus_field ( id, reinterpret_cast < field& > ( value ), select );
+
+}
+
 bool ui::plugin_bridge::editing ( ) const {
 
 	return owner.focused_field != nullptr;
@@ -352,14 +358,24 @@ bool ui::plugin_bridge::particle_upload ( const float* vertices, int32_t count, 
 
 bool ui::plugin_bridge::picture_upload ( const uint8_t* bgra, int32_t width, int32_t height ) {
 
+	owner.picture_stamp++;
+
 	return owner.gpu && owner.gpu->picture_upload ( bgra, width, height );
 
 }
 
 void ui::plugin_bridge::picture_forget ( ) {
 
+	owner.picture_stamp++;
+
 	if ( owner.gpu )
 		owner.gpu->picture_forget ( );
+
+}
+
+uint32_t ui::plugin_bridge::picture_stamp ( ) const {
+
+	return owner.picture_stamp;
 
 }
 

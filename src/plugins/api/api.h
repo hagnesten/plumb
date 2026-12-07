@@ -7,7 +7,7 @@
 
 namespace plugin {
 
-	constexpr uint32_t api_version = 2;
+	constexpr uint32_t api_version = 3;
 
 	constexpr const char* entry_name = "plumb_plugin";
 
@@ -249,6 +249,8 @@ namespace plugin {
 
 		virtual bool focused ( const field& value ) const = 0;
 
+		virtual void focus ( uint64_t id, field& value, bool select ) = 0;
+
 		virtual bool editing ( ) const = 0;
 
 		virtual bool chip ( uint64_t id, math::rect area, const wchar_t* label, bool picked, bool enabled ) = 0;
@@ -316,6 +318,8 @@ namespace plugin {
 		virtual bool picture_upload ( const uint8_t* bgra, int32_t width, int32_t height ) = 0;
 
 		virtual void picture_forget ( ) = 0;
+
+		virtual uint32_t picture_stamp ( ) const = 0;
 
 	};
 
