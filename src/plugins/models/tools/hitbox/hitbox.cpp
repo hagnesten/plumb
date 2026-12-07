@@ -98,6 +98,39 @@ void models::fit_capsule ( const float* low, const float* high, float* a, float*
 
 }
 
+bool models::editor::model_transform_physics ( int32_t row, const float* offset, float scale ) {
+
+	if ( row < 0 || row >= model_outline.count ( ) || model_outline [ static_cast < size_t > ( row ) ].kind != assets::outline_kind::PHYSICS )
+		return false;
+
+	const assets::outline_item& item = model_outline [ static_cast < size_t > ( row ) ];
+
+	if ( item.block < 0 || item.node < 0 )
+		return false;
+
+	assets::kv3_tree& tree = model.blocks [ static_cast < size_t > ( item.block ) ].tree;
+	doc_history::doc_step step;
+
+	step.block = item.block;
+	step.before = tree;
+
+	if ( !assets::transform_physics_part ( tree, item.node, offset, scale ) ) {
+
+		tree = step.before;
+
+		return false;
+
+	}
+
+	step.after = tree;
+	step.label = base::text ( base::writer ( ).add ( L"Transform physics " ).add ( item.name.get ( ) ).text ( ) );
+	model_steps.commit ( model, static_cast < doc_history::doc_step&& > ( step ) );
+	model_rebuild ( );
+
+	return true;
+
+}
+
 bool models::editor::model_fit_hitbox ( int32_t row ) {
 
 	if ( row < 0 || row >= model_outline.count ( ) || model_outline [ static_cast < size_t > ( row ) ].kind != assets::outline_kind::HITBOX )

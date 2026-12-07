@@ -129,6 +129,8 @@ namespace models {
 
 		bool model_fit_hitbox ( int32_t row );
 
+		bool model_transform_physics ( int32_t row, const float* offset, float scale );
+
 		bool model_transform_mesh ( int32_t mesh, const float* offset, float scale );
 
 		int32_t model_mesh_number ( int32_t row ) const;

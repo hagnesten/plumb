@@ -78,6 +78,7 @@
     <ClCompile Include="src\assets\particle_schema\particle_schema.cpp" />
     <ClCompile Include="src\assets\particle_sim\particle_sim.cpp" />
     <ClCompile Include="src\assets\particles\particles.cpp" />
+    <ClCompile Include="src\assets\phys_edit\phys_edit.cpp" />
     <ClCompile Include="src\assets\resource\resource.cpp" />
     <ClCompile Include="src\assets\resource_writer\resource_writer.cpp" />
     <ClCompile Include="src\assets\source2\source2.cpp" />
@@ -126,6 +127,7 @@
     <ClCompile Include="src\plugins\models\harness\edit_all\edit_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\graph_all\graph_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\mesh_all\mesh_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\physics_all\physics_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\harness\skin_all\skin_all.cpp" />
     <ClCompile Include="src\plugins\models\tools\animation\animation.cpp" />
@@ -202,6 +204,7 @@
     <ClInclude Include="src\assets\particle_schema\particle_schema.h" />
     <ClInclude Include="src\assets\particle_sim\particle_sim.h" />
     <ClInclude Include="src\assets\particles\particles.h" />
+    <ClInclude Include="src\assets\phys_edit\phys_edit.h" />
     <ClInclude Include="src\assets\resource\resource.h" />
     <ClInclude Include="src\assets\resource_writer\resource_writer.h" />
     <ClInclude Include="src\assets\source2\source2.h" />
@@ -259,6 +262,7 @@
     <ClInclude Include="src\plugins\models\harness\edit_all\edit_all.h" />
     <ClInclude Include="src\plugins\models\harness\graph_all\graph_all.h" />
     <ClInclude Include="src\plugins\models\harness\mesh_all\mesh_all.h" />
+    <ClInclude Include="src\plugins\models\harness\physics_all\physics_all.h" />
     <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h" />
     <ClInclude Include="src\plugins\models\harness\skin_all\skin_all.h" />
     <ClInclude Include="src\plugins\models\tools\animation\animation.h" />

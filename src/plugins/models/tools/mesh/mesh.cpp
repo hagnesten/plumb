@@ -415,7 +415,9 @@ float models::editor::draw_mesh_tools ( float y, float left, float right ) {
 	float row_h = metric::list_row;
 	math::rect field ( left, y + row_h + 2.0f, right - left - 30.0f, 24.0f );
 
-	c.text ( L"Move and scale this mesh: x y z in Source units, then scale", render::font::SMALL_STRONG, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_SOFT ), render::align::LEFT, right - left );
+	bool physics = outline_pick >= 0 && outline_pick < model_outline.count ( ) && model_outline [ static_cast < size_t > ( outline_pick ) ].kind == assets::outline_kind::PHYSICS;
+
+	c.text ( physics ? L"Move and scale this physics part: x y z, then scale" : L"Move and scale this mesh: x y z in Source units, then scale", render::font::SMALL_STRONG, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_SOFT ), render::align::LEFT, right - left );
 
 	bool entered = text_field ( make_id ( "model_mesh_move" ), model_mesh_field, field, L"0 0 4 1.5", icons::EXPORT, render::font::MONO );
 
@@ -442,7 +444,10 @@ float models::editor::draw_mesh_tools ( float y, float left, float right ) {
 
 		float offset [ 3 ] = { static_cast < float > ( values [ 0 ] ), static_cast < float > ( values [ 1 ] ), static_cast < float > ( values [ 2 ] ) };
 
-		model_transform_mesh ( model_mesh_number ( outline_pick ), offset, static_cast < float > ( values [ 3 ] ) );
+		if ( physics )
+			model_transform_physics ( outline_pick, offset, static_cast < float > ( values [ 3 ] ) );
+		else
+			model_transform_mesh ( model_mesh_number ( outline_pick ), offset, static_cast < float > ( values [ 3 ] ) );
 
 	}
 

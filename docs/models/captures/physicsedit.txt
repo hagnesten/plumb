@@ -1,0 +1,13 @@
+plugin load vpk
+plugin load models
+assets @archive weapons/models/ak47/weapon_rif_ak47.vmdl_c
+frames 20
+modelopen weapons/models/ak47/weapon_rif_ak47.vmdl_c
+frames 10
+modelpick physics:weapon_offset
+modelmovephysics 0 0 4 1.3
+frames 8
+shot physicsedit
+theme light
+frames 6
+shot physicseditlight

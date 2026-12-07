@@ -113,6 +113,8 @@ SOURCES = \
 	src/plugins/models/harness/mesh_all/mesh_all.cpp \
 	src/plugins/models/harness/skin_all/skin_all.cpp \
 	src/plugins/models/harness/graph_all/graph_all.cpp \
+	src/plugins/models/harness/physics_all/physics_all.cpp \
+	src/assets/phys_edit/phys_edit.cpp \
 	src/assets/nm_graph/nm_graph.cpp \
 	src/plugins/models/tools/skin/skin.cpp \
 	src/plugins/models/tools/ik/ik.cpp \

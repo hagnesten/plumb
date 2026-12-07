@@ -1,6 +1,7 @@
 #pragma once
 
 #include "plugins/models/core/core.h"
+#include "assets/phys_edit/phys_edit.h"
 
 namespace models {
 

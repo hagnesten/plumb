@@ -5,6 +5,7 @@
 #include "plugins/models/harness/mesh_all/mesh_all.h"
 #include "plugins/models/harness/skin_all/skin_all.h"
 #include "plugins/models/harness/graph_all/graph_all.h"
+#include "plugins/models/harness/physics_all/physics_all.h"
 #include "plugins/models/tools/mesh/mesh.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
@@ -167,6 +168,27 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 			model_pick_animation ( -1 );
 
 		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelmovephysics" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t parts [ 4 ] [ 32 ] = { };
+		double values [ 4 ] = { 0.0, 0.0, 0.0, 1.0 };
+
+		for ( int32_t k = 0; k < 4; k++ ) {
+
+			line.next ( parts [ k ], 32 );
+
+			if ( parts [ k ] [ 0 ] )
+				base::parse_real ( parts [ k ], values [ k ] );
+
+		}
+
+		float offset [ 3 ] = { static_cast < float > ( values [ 0 ] ), static_cast < float > ( values [ 1 ] ), static_cast < float > ( values [ 2 ] ) };
+
+		return model_transform_physics ( outline_pick, offset, static_cast < float > ( values [ 3 ] ) ) || true;
 
 	}
 
@@ -624,7 +646,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) );
 
 #else
 

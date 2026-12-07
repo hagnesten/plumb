@@ -38,7 +38,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_graph", "Open a Counter-Strike 2 animation graph (.vnmgraph) for the open model, evaluate it with default parameters and play the clip it reaches. Returns the control parameters, the active node chain from the root to the clip, and the clip.", "path!:Graph path like animation/graphs/chicken/chicken.vnmgraph" },
 	{ "model_graph_set", "Set a control parameter of the open graph (IDs as text, bools as true or false, floats as numbers), evaluate the graph again and play the clip it now reaches.", "parameter!:Parameter name from model_graph|value!:New value" },
 	{ "model_clip_rotate", "Edit the playing game clip: rotate one bone by an angle about an axis in its parent space on every frame. Animated tracks are re-encoded frame by frame, still tracks get a new constant rotation. The model shows the edited clip at once.", "bone!:Bone name|x!:Axis X|y!:Axis Y|z!:Axis Z|degrees!:Angle" },
-	{ "model_clip_save", "Save the playing game clip, with its edits, as .vnmclip_c under a folder at its game path, then reload it and compare every frame.", "folder!:Folder to write into" }
+	{ "model_clip_save", "Save the playing game clip, with its edits, as .vnmclip_c under a folder at its game path, then reload it and compare every frame.", "folder!:Folder to write into" },
+	{ "model_transform_physics", "Move and scale a physics part: convex hull vertices, hull planes, bounds, centroid and radii, spheres and capsules. Scale is about the part's center. One undo step.", "row#!:Physics row from model_outline|x:Offset along X|y:Offset along Y|z:Offset along Z, up|scale:Uniform scale, default 1" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1010,6 +1011,25 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 
 			ok = model_save_clip ( mcp_args::mcp_text ( args, count, L"folder" ), note );
 			text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 30: {
+
+			int32_t row = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"row", -1.0 ) );
+			float offset [ 3 ] = { static_cast < float > ( mcp_args::mcp_number ( args, count, L"x", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"y", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"z", 0.0 ) ) };
+
+			if ( !model_transform_physics ( row, offset, static_cast < float > ( mcp_args::mcp_number ( args, count, L"scale", 1.0 ) ) ) ) {
+
+				fail ( L"That row is not a physics part with hulls, spheres or capsules." );
+
+				break;
+
+			}
+
+			text.add ( L"Transformed " ).add ( model_outline [ static_cast < size_t > ( row ) ].name.get ( ) );
 
 			break;
 
