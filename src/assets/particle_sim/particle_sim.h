@@ -106,7 +106,7 @@ namespace assets {
 
 	float particle_unit ( uint32_t seed, uint32_t salt );
 
-	float evaluate_particle_float ( const particle_float& input, const particle& item, float time, uint32_t& random, int32_t limit );
+	float evaluate_particle_float ( const particle_float& input, const particle& item, float time, uint32_t& random, int32_t limit, const float* control = nullptr );
 
 	float* particle_scalar ( particle& item, int32_t field );
 

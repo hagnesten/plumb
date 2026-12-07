@@ -16,6 +16,7 @@ namespace assets {
 		AGE_FRACTION,
 		SYSTEM_AGE,
 		PARTICLE_NUMBER,
+		CONTROL_POINT,
 
 	};
 
@@ -53,6 +54,8 @@ namespace assets {
 		float out0 = 0.0f;
 		float out1 = 1.0f;
 		int32_t attribute = 0;
+		int32_t control = 0;
+		int32_t component = 0;
 		bool remap = false;
 		float factor = 1.0f;
 		bool multiply = false;

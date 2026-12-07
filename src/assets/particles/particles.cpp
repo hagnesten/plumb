@@ -235,7 +235,12 @@ assets::particle_float assets::read_particle_float ( const kv3_document& documen
 
 	}
 
-	if ( base::contains_folded ( type, L"DETAIL_LEVEL" ) )
+	out.control = base::clamp ( static_cast < int32_t > ( kv3_number ( document, child, L"m_nControlPoint", 0.0f ) ), 0, particle_control_limit - 1 );
+	out.component = base::clamp ( static_cast < int32_t > ( kv3_number ( document, child, L"m_nVectorComponent", 0.0f ) ), 0, 2 );
+
+	if ( base::contains_folded ( type, L"CONTROL_POINT_COMPONENT" ) )
+		out.source = particle_source::CONTROL_POINT;
+	else if ( base::contains_folded ( type, L"DETAIL_LEVEL" ) )
 		out.value = kv3_number ( document, child, L"m_flLOD3", out.value );
 	else if ( base::contains_folded ( type, L"RANDOM" ) )
 		out.source = particle_source::RANDOM;

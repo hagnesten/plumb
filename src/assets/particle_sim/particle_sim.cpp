@@ -28,11 +28,26 @@ float assets::particle_unit ( uint32_t seed, uint32_t salt ) {
 
 }
 
-float assets::evaluate_particle_float ( const particle_float& input, const particle& item, float time, uint32_t& random, int32_t limit ) {
+float assets::evaluate_particle_float ( const particle_float& input, const particle& item, float time, uint32_t& random, int32_t limit, const float* control ) {
 
 	float x = 0.0f;
 
 	switch ( input.source ) {
+
+		case particle_source::CONTROL_POINT: {
+
+			const float* point = control ? control + input.control * 3 : nullptr;
+
+			bool unplaced = !point || ( point [ 0 ] == 0.0f && point [ 1 ] == 0.0f && point [ 2 ] == 0.0f );
+
+			if ( unplaced && !input.remap && !input.multiply && input.keys == 0 )
+				return input.value;
+
+			x = unplaced ? 0.0f : point [ input.component ];
+
+			break;
+
+		}
 
 		case particle_source::LITERAL:
 			return input.value;
@@ -358,7 +373,7 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 
 			case particle_kind::INIT_FLOAT: {
 
-				float value = evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, random, system.max_particles );
+				float value = evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, random, system.max_particles, instance.control );
 				float* field = particle_scalar ( item, op.field );
 
 				if ( op.field == 4 || op.field == 5 )
@@ -381,7 +396,7 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 
 				if ( op.stops > 0 ) {
 
-					float input = evaluate_particle_float ( op.inputs [ 2 ], item, instance.time, random, system.max_particles );
+					float input = evaluate_particle_float ( op.inputs [ 2 ], item, instance.time, random, system.max_particles, instance.control );
 					float span = op.scalars [ 7 ] - op.scalars [ 6 ];
 
 					particle_gradient ( op, math::abs ( span ) > 1e-6f ? ( input - op.scalars [ 6 ] ) / span : 0.0f, value );
@@ -605,7 +620,7 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 			if ( before <= op.start && op.start < now ) {
 
-				float count = evaluate_particle_float ( op.inputs [ 0 ], none, before, instance.random, system.max_particles );
+				float count = evaluate_particle_float ( op.inputs [ 0 ], none, before, instance.random, system.max_particles, instance.control );
 
 				emit ( static_cast < int32_t > ( count + 0.5f ) );
 
@@ -613,12 +628,12 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 		} else if ( op.kind == particle_kind::EMIT_CONTINUOUS ) {
 
-			float duration = evaluate_particle_float ( op.inputs [ 1 ], none, before, instance.random, system.max_particles );
+			float duration = evaluate_particle_float ( op.inputs [ 1 ], none, before, instance.random, system.max_particles, instance.control );
 			bool active = now > op.start && ( duration <= 0.0f || before < op.start + duration );
 
 			if ( active ) {
 
-				carry += evaluate_particle_float ( op.inputs [ 0 ], none, before, instance.random, system.max_particles ) * dt;
+				carry += evaluate_particle_float ( op.inputs [ 0 ], none, before, instance.random, system.max_particles, instance.control ) * dt;
 
 				int32_t whole = static_cast < int32_t > ( carry );
 
@@ -629,7 +644,7 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 		} else if ( op.kind == particle_kind::EMIT_MAINTAIN && now > op.start ) {
 
-			int32_t wanted = static_cast < int32_t > ( evaluate_particle_float ( op.inputs [ 0 ], none, before, instance.random, system.max_particles ) );
+			int32_t wanted = static_cast < int32_t > ( evaluate_particle_float ( op.inputs [ 0 ], none, before, instance.random, system.max_particles, instance.control ) );
 
 			emit ( wanted - instance.particles.count ( ) );
 
@@ -846,7 +861,7 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 				case particle_kind::OP_SET_FLOAT: {
 
-					float value = evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, instance.random, system.max_particles );
+					float value = evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, instance.random, system.max_particles, instance.control );
 					float* field = particle_scalar ( item, op.field );
 
 					if ( op.field == 4 || op.field == 5 )
@@ -892,7 +907,7 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 				case particle_kind::OP_SET_VECTOR:
 					if ( op.stops > 0 ) {
 
-						float input = evaluate_particle_float ( op.inputs [ 2 ], item, instance.time, instance.random, system.max_particles );
+						float input = evaluate_particle_float ( op.inputs [ 2 ], item, instance.time, instance.random, system.max_particles, instance.control );
 						float span = op.scalars [ 7 ] - op.scalars [ 6 ];
 						float value [ 3 ] = { };
 
@@ -1009,7 +1024,7 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 					float from [ 3 ] = { };
 					float to [ 3 ] = { };
 					int32_t count = particle_field_read ( item, op.field, to );
-					float t = base::clamp ( evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, instance.random, system.max_particles ), 0.0f, 1.0f );
+					float t = base::clamp ( evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, instance.random, system.max_particles, instance.control ), 0.0f, 1.0f );
 
 					if ( !count || particle_field_read ( item, op.second, from ) != count )
 						break;
@@ -1025,8 +1040,8 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 				case particle_kind::OP_EXPRESSION: {
 
-					float a = evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, instance.random, system.max_particles );
-					float b = evaluate_particle_float ( op.inputs [ 1 ], item, instance.time, instance.random, system.max_particles );
+					float a = evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, instance.random, system.max_particles, instance.control );
+					float b = evaluate_particle_float ( op.inputs [ 1 ], item, instance.time, instance.random, system.max_particles, instance.control );
 					float value = a;
 
 					switch ( static_cast < scalar_expression > ( op.second ) ) {
