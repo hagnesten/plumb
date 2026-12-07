@@ -105,6 +105,24 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_INIT_VelocityFromNormal", particle_kind::INIT_NORMAL_VELOCITY },
 	{ L"C_OP_CalculateVectorAttribute", particle_kind::OP_VECTOR_ATTRIBUTE },
 	{ L"C_OP_OrientTo2dDirection", particle_kind::OP_ORIENT_2D },
+	{ L"C_INIT_SequenceLifeTime", particle_kind::INIT_SEQUENCE_LIFE },
+	{ L"C_OP_RemapCPtoVector", particle_kind::OP_REMAP_CP_VECTOR },
+	{ L"C_OP_RemapCPtoScalar", particle_kind::OP_REMAP_CP_SCALAR },
+	{ L"C_OP_RemapDotProductToScalar", particle_kind::OP_DOT_PRODUCT },
+	{ L"C_OP_RestartAfterDuration", particle_kind::OP_RESTART },
+	{ L"C_OP_DistanceBetweenTransforms", particle_kind::OP_CP_DISTANCE },
+	{ L"C_OP_SetToCP", particle_kind::OP_SET_TO_CP },
+	{ L"C_OP_DecayMaintainCount", particle_kind::OP_DECAY_MAINTAIN },
+	{ L"C_OP_RemapScalar", particle_kind::OP_REMAP_SCALAR },
+	{ L"C_INIT_RtEnvCull", particle_kind::NOTHING },
+	{ L"C_OP_SetSingleControlPointPosition", particle_kind::PRE_SET_CP },
+	{ L"C_OP_SetControlPointPositions", particle_kind::PRE_SET_CPS },
+	{ L"C_OP_DistanceBetweenCPsToCP", particle_kind::PRE_CP_DISTANCE },
+	{ L"C_OP_RemapCPtoCP", particle_kind::PRE_REMAP_CP },
+	{ L"C_OP_StopAfterCPDuration", particle_kind::PRE_STOP_AFTER },
+	{ L"C_OP_SetControlPointToPlayer", particle_kind::PRE_PLAYER },
+	{ L"C_OP_SetControlPointToCenter", particle_kind::PRE_CENTER },
+	{ L"C_OP_ChooseRandomChildrenInGroup", particle_kind::PRE_CHOOSE_CHILDREN },
 	{ L"C_OP_SpinYaw", particle_kind::NOTHING },
 	{ L"C_OP_RotateVector", particle_kind::NOTHING },
 
@@ -251,7 +269,8 @@ assets::particle_float assets::read_particle_float ( const kv3_document& documen
 
 	}
 
-	out.control = base::clamp ( static_cast < int32_t > ( kv3_number ( document, child, L"m_nControlPoint", 0.0f ) ), 0, particle_control_limit - 1 );
+	out.control = static_cast < int32_t > ( kv3_number ( document, child, L"m_nControlPoint", 0.0f ) );
+	out.control = out.control >= 0 && out.control < particle_control_limit ? out.control : -1;
 	out.component = base::clamp ( static_cast < int32_t > ( kv3_number ( document, child, L"m_nVectorComponent", 0.0f ) ), 0, 2 );
 
 	if ( base::contains_folded ( type, L"CONTROL_POINT_COMPONENT" ) )
@@ -388,7 +407,7 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 	else if ( kv3_child ( document, node, L"m_nCP" ) >= 0 )
 		out.control = static_cast < int32_t > ( kv3_number ( document, node, L"m_nCP", 0.0f ) );
 
-	out.control = base::clamp ( out.control, 0, particle_control_limit - 1 );
+	out.control = out.control >= 0 && out.control < particle_control_limit ? out.control : 0;
 
 	auto number = [ & ] ( const wchar_t* key, float fallback ) {
 
@@ -913,6 +932,190 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 			out.scalars [ 1 ] = number ( L"m_flSpinStrength", 1.0f );
 			break;
 
+		case particle_kind::INIT_SEQUENCE_LIFE:
+			out.scalars [ 0 ] = number ( L"m_flFramerate", 30.0f );
+			break;
+
+		case particle_kind::OP_REMAP_CP_VECTOR:
+		case particle_kind::OP_REMAP_CP_SCALAR: {
+
+			int32_t cp = static_cast < int32_t > ( number ( L"m_nCPInput", 0.0f ) );
+			bool vector_out = out.kind == particle_kind::OP_REMAP_CP_VECTOR;
+
+			out.second = cp >= 0 && cp < particle_control_limit ? cp : -1;
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", vector_out ? 6.0f : 3.0f ) );
+			out.scale_initial = base::contains_folded ( kv3_string ( document, node, L"m_nSetMethod" ), L"SCALE" );
+
+			if ( vector_out ) {
+
+				vector ( 0, L"m_vInputMin", 0.0f );
+				vector ( 1, L"m_vInputMax", 1.0f );
+				vector ( 2, L"m_vOutputMin", 0.0f );
+				vector ( 3, L"m_vOutputMax", 1.0f );
+
+			} else {
+
+				out.scalars [ 0 ] = number ( L"m_flInputMin", 0.0f );
+				out.scalars [ 1 ] = number ( L"m_flInputMax", 1.0f );
+				out.scalars [ 2 ] = number ( L"m_flOutputMin", 0.0f );
+				out.scalars [ 3 ] = number ( L"m_flOutputMax", 1.0f );
+				out.scalars [ 4 ] = base::clamp ( number ( L"m_nField", 0.0f ), 0.0f, 2.0f );
+
+			}
+
+			break;
+
+		}
+
+		case particle_kind::OP_DOT_PRODUCT:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 3.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flInputMin", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flInputMax", 1.0f );
+			out.scalars [ 2 ] = number ( L"m_flOutputMin", 0.0f );
+			out.scalars [ 3 ] = number ( L"m_flOutputMax", 1.0f );
+			out.scalars [ 4 ] = number ( L"m_bActiveRange", 0.0f );
+			out.scale_initial = base::contains_folded ( kv3_string ( document, node, L"m_nSetMethod" ), L"SCALE" );
+			break;
+
+		case particle_kind::OP_RESTART:
+			out.scalars [ 0 ] = number ( L"m_flDurationMin", 1.0f );
+			out.scalars [ 1 ] = number ( L"m_flDurationMax", out.scalars [ 0 ] );
+			out.scalars [ 2 ] = number ( L"m_bOnlyChildren", 0.0f );
+			break;
+
+		case particle_kind::OP_CP_DISTANCE: {
+
+			int32_t start = static_cast < int32_t > ( kv3_number ( document, kv3_child ( document, node, L"m_TransformStart" ), L"m_nControlPoint", 0.0f ) );
+			int32_t end = static_cast < int32_t > ( kv3_number ( document, kv3_child ( document, node, L"m_TransformEnd" ), L"m_nControlPoint", 1.0f ) );
+
+			out.control = start >= 0 && start < particle_control_limit ? start : 0;
+			out.second = end >= 0 && end < particle_control_limit ? end : 0;
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 3.0f ) );
+			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flInputMin", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flInputMax", 128.0f );
+			out.scalars [ 2 ] = number ( L"m_flOutputMin", 0.0f );
+			out.scalars [ 3 ] = number ( L"m_flOutputMax", 1.0f );
+			out.scale_initial = base::contains_folded ( kv3_string ( document, node, L"m_nSetMethod" ), L"SCALE" );
+			break;
+
+		}
+
+		case particle_kind::OP_SET_TO_CP:
+			vector ( 0, L"m_vecOffset", 0.0f );
+			break;
+
+		case particle_kind::OP_DECAY_MAINTAIN:
+			out.scalars [ 0 ] = number ( L"m_nParticlesToMaintain", 100.0f );
+			break;
+
+		case particle_kind::PRE_SET_CP:
+		case particle_kind::PRE_SET_CPS: {
+
+			auto point = [ & ] ( const wchar_t* key, float fallback ) {
+
+				int32_t cp = static_cast < int32_t > ( number ( key, fallback ) );
+
+				return static_cast < float > ( cp >= 0 && cp < particle_control_limit ? cp : -1 );
+
+			};
+
+			auto place = [ & ] ( int32_t index, const wchar_t* key, float x, float y, float z ) {
+
+				int32_t child = kv3_child ( document, node, key );
+				float fallback [ 3 ] = { x, y, z };
+
+				for ( int32_t i = 0; i < 3; i++ )
+					out.vectors [ index ] [ i ] = fallback [ i ];
+
+				if ( child >= 0 && document.nodes [ static_cast < size_t > ( child ) ].kind == kv3_kind::OBJECT )
+					kv3_vector ( document, child, L"m_vLiteralValue", out.vectors [ index ], 3, 0.0f );
+				else if ( child >= 0 )
+					kv3_vector ( document, node, key, out.vectors [ index ], 3, 0.0f );
+
+			};
+
+			out.scalars [ 4 ] = number ( L"m_bUseWorldLocation", 0.0f );
+
+			if ( out.kind == particle_kind::PRE_SET_CP ) {
+
+				int32_t transform = kv3_child ( document, node, L"m_transformInput" );
+				int32_t base_cp = transform >= 0 ? static_cast < int32_t > ( kv3_number ( document, transform, L"m_nControlPoint", 0.0f ) ) : static_cast < int32_t > ( number ( L"m_nHeadLocation", 0.0f ) );
+
+				out.control = base_cp >= 0 && base_cp < particle_control_limit ? base_cp : 0;
+				out.scalars [ 0 ] = point ( L"m_nCP1", 1.0f );
+				place ( 0, L"m_vecCP1Pos", 128.0f, 0.0f, 0.0f );
+
+			} else {
+
+				int32_t head = static_cast < int32_t > ( number ( L"m_nHeadLocation", 0.0f ) );
+
+				out.control = head >= 0 && head < particle_control_limit ? head : 0;
+				out.scalars [ 0 ] = point ( L"m_nCP1", 1.0f );
+				out.scalars [ 1 ] = point ( L"m_nCP2", 2.0f );
+				out.scalars [ 2 ] = point ( L"m_nCP3", 3.0f );
+				out.scalars [ 3 ] = point ( L"m_nCP4", 4.0f );
+				place ( 0, L"m_vecCP1Pos", 128.0f, 0.0f, 0.0f );
+				place ( 1, L"m_vecCP2Pos", 0.0f, 128.0f, 0.0f );
+				place ( 2, L"m_vecCP3Pos", -128.0f, 0.0f, 0.0f );
+				place ( 3, L"m_vecCP4Pos", 0.0f, -128.0f, 0.0f );
+
+			}
+
+			break;
+
+		}
+
+		case particle_kind::PRE_CP_DISTANCE:
+		case particle_kind::PRE_REMAP_CP: {
+
+			bool distance = out.kind == particle_kind::PRE_CP_DISTANCE;
+			int32_t from = static_cast < int32_t > ( number ( distance ? L"m_nStartCP" : L"m_nInputControlPoint", 0.0f ) );
+			int32_t to = static_cast < int32_t > ( number ( distance ? L"m_nOutputCP" : L"m_nOutputControlPoint", distance ? 2.0f : 1.0f ) );
+			int32_t end = static_cast < int32_t > ( number ( L"m_nEndCP", 1.0f ) );
+
+			out.control = from >= 0 && from < particle_control_limit ? from : 0;
+			out.second = to >= 0 && to < particle_control_limit ? to : -1;
+			out.scalars [ 0 ] = number ( L"m_flInputMin", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flInputMax", 128.0f );
+			out.scalars [ 2 ] = number ( L"m_flOutputMin", 0.0f );
+			out.scalars [ 3 ] = number ( L"m_flOutputMax", distance ? 1.0f : 128.0f );
+			out.scalars [ 4 ] = static_cast < float > ( end >= 0 && end < particle_control_limit ? end : 0 );
+			out.scalars [ 5 ] = base::clamp ( number ( distance ? L"m_nOutputCPField" : L"m_nOutputField", 0.0f ), 0.0f, 2.0f );
+			out.scalars [ 6 ] = base::clamp ( number ( L"m_nInputField", 0.0f ), 0.0f, 2.0f );
+			break;
+
+		}
+
+		case particle_kind::PRE_STOP_AFTER:
+			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flDuration", 1.0f );
+			out.scalars [ 0 ] = number ( L"m_bDestroyImmediately", 0.0f );
+			break;
+
+		case particle_kind::PRE_PLAYER:
+		case particle_kind::PRE_CENTER: {
+
+			int32_t cp = static_cast < int32_t > ( number ( L"m_nCP1", 1.0f ) );
+
+			out.scalars [ 0 ] = static_cast < float > ( cp >= 0 && cp < particle_control_limit ? cp : -1 );
+			vector ( 0, L"m_vecCP1Pos", 0.0f );
+			break;
+
+		}
+
+		case particle_kind::PRE_CHOOSE_CHILDREN:
+			out.scalars [ 0 ] = number ( L"m_nChildGroupID", 0.0f );
+			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flNumberOfChildren", 1.0f );
+			break;
+
+		case particle_kind::OP_REMAP_SCALAR:
+			out.second = static_cast < int32_t > ( number ( L"m_nFieldInput", 3.0f ) );
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 3.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flInputMin", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flInputMax", 1.0f );
+			out.scalars [ 2 ] = number ( L"m_flOutputMin", 0.0f );
+			out.scalars [ 3 ] = number ( L"m_flOutputMax", 1.0f );
+			break;
+
 		case particle_kind::OP_MAX_VELOCITY:
 			out.scalars [ 0 ] = number ( L"m_flMaxVelocity", 1000.0f );
 			break;
@@ -983,10 +1186,19 @@ void assets::read_particle_renderer ( const kv3_document& document, int32_t node
 	if ( !texture || !*texture )
 		texture = kv3_string ( document, node, L"m_hTexture" );
 
+	if ( base::same_text ( type, L"C_OP_RenderProjected" ) ) {
+
+		int32_t materials = kv3_child ( document, node, L"m_vecProjectedMaterials" );
+
+		out.draw = particle_draw::SPRITES;
+		texture = materials >= 0 && kv3_count ( document, materials ) > 0 ? kv3_string ( document, kv3_element ( document, materials, 0 ), L"m_hMaterial" ) : kv3_string ( document, node, L"m_hProjectedMaterial" );
+
+	}
+
 	out.texture.set ( texture ? texture : L"" );
 	out.animation_rate = kv3_number ( document, node, L"m_flAnimationRate", 0.1f );
 	out.fit_lifetime = base::contains_folded ( animation, L"FIT_LIFETIME" ) || kv3_number ( document, node, L"m_bFitCycleToLifetime", 0.0f ) > 0.5f;
-	out.flat = base::contains_folded ( orientation, L"WORLD_Z" ) || kv3_number ( document, node, L"m_nOrientationType", 0.0f ) == 2.0f;
+	out.flat = base::contains_folded ( orientation, L"WORLD_Z" ) || kv3_number ( document, node, L"m_nOrientationType", 0.0f ) == 2.0f || base::same_text ( type, L"C_OP_RenderProjected" );
 	out.radius_scale = kv3_number ( document, node, L"m_flRadiusScale", 1.0f );
 	out.alpha_scale = kv3_number ( document, node, L"m_flAlphaScale", 1.0f );
 	out.max_length = kv3_number ( document, node, L"m_flMaxLength", 2000.0f );
@@ -1023,6 +1235,7 @@ bool assets::read_particle_definition ( particle_system& out ) {
 	if ( out.document.nodes.empty ( ) )
 		return false;
 
+	out.pre_emission.clear ( );
 	out.emitters.clear ( );
 	out.initializers.clear ( );
 	out.operators.clear ( );
@@ -1075,6 +1288,19 @@ bool assets::read_particle_definition ( particle_system& out ) {
 
 	}
 
+	int32_t pre = kv3_child ( document, 0, L"m_PreEmissionOperators" );
+
+	for ( int32_t i = 0; pre >= 0 && i < kv3_count ( document, pre ); i++ ) {
+
+		particle_op& op = out.pre_emission.emplace ( );
+
+		read_particle_op ( document, kv3_element ( document, pre, i ), op );
+
+		if ( op.kind == particle_kind::UNKNOWN )
+			out.unsupported++;
+
+	}
+
 	int32_t renderers = kv3_child ( document, 0, particle_section_keys [ 3 ] );
 
 	for ( int32_t i = 0; renderers >= 0 && i < kv3_count ( document, renderers ); i++ )
@@ -1092,7 +1318,7 @@ bool assets::read_particle_definition ( particle_system& out ) {
 			continue;
 
 		kv3_vector ( document, driver, L"m_vecOffset", out.preview [ cp ], 3, 0.0f );
-		out.preview_mask |= 1 << cp;
+		out.preview_mask |= 1ull << cp;
 
 	}
 
@@ -1111,6 +1337,7 @@ bool assets::read_particle_definition ( particle_system& out ) {
 		child.path.set ( path );
 		child.delay = kv3_number ( document, item, L"m_flDelay", 0.0f );
 		child.end_cap = kv3_number ( document, item, L"m_bEndCap", 0.0f ) > 0.5f;
+		child.group = static_cast < int32_t > ( kv3_number ( document, item, L"m_nChildGroupID", 0.0f ) );
 
 	}
 

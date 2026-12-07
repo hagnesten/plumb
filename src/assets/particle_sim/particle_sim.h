@@ -56,6 +56,8 @@ namespace assets {
 		base::list < float > carry;
 		const float* control = nullptr;
 		const particle_instance* source = nullptr;
+		const base::list < texture_sheet >* sheets = nullptr;
+		float restart = 0.0f;
 		bool end_cap = false;
 		bool stopped = false;
 		float stop_age = 0.0f;
@@ -74,6 +76,7 @@ namespace assets {
 		float control_base [ particle_control_limit ] [ 3 ] = { };
 		int32_t control_motion [ particle_control_limit ] = { };
 		float control_radius = 40.0f;
+		float viewer [ 3 ] = { -200.0f, 0.0f, 64.0f };
 		float stop_time = -1.0f;
 
 	};
@@ -125,6 +128,8 @@ namespace assets {
 	void reset_particle_scene ( particle_scene& scene );
 
 	void step_particle_scene ( particle_scene& scene, float dt );
+
+	void run_pre_emission ( const particle_system& system, const particle_instance& instance, particle_scene& scene );
 
 	void move_controls ( particle_scene& scene );
 

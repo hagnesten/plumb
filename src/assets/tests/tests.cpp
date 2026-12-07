@@ -616,6 +616,59 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( early == 10 && live_particles ( scene ) == 0, L"an instant emitter spawns its particles and decay removes them after their lifetime" );
 
+		particle_scene flash;
+		particle_entry& flash_entry = flash.entries.emplace ( );
+		particle_op& flash_emit = flash_entry.system.emitters.emplace ( );
+		particle_op& flash_life = flash_entry.system.initializers.emplace ( );
+
+		flash_emit.kind = particle_kind::EMIT_INSTANT;
+		flash_emit.inputs [ 0 ].value = 5.0f;
+		flash_life.kind = particle_kind::INIT_LIFETIME;
+		flash_life.scalars [ 0 ] = flash_life.scalars [ 1 ] = 0.01f;
+		flash_entry.system.operators.emplace ( ).kind = particle_kind::OP_DECAY;
+		reset_particle_scene ( flash );
+		step_particle_scene ( flash, particle_step );
+
+		int32_t born = live_particles ( flash );
+
+		step_particle_scene ( flash, particle_step );
+		verify ( born == 5 && live_particles ( flash ) == 0, L"particles shorter than a step still show in the frame they are born" );
+
+		particle_scene points;
+		particle_entry& points_entry = points.entries.emplace ( );
+		particle_op& place = points_entry.system.pre_emission.emplace ( );
+		particle_op& measure = points_entry.system.pre_emission.emplace ( );
+
+		place.kind = particle_kind::PRE_SET_CP;
+		place.scalars [ 0 ] = 3.0f;
+		place.vectors [ 0 ] [ 0 ] = 10.0f;
+		measure.kind = particle_kind::PRE_CP_DISTANCE;
+		measure.control = 0;
+		measure.second = 4;
+		measure.scalars [ 1 ] = 20.0f;
+		measure.scalars [ 3 ] = 1.0f;
+		measure.scalars [ 4 ] = 3.0f;
+		points.control_base [ 0 ] [ 2 ] = 5.0f;
+		reset_particle_scene ( points );
+		step_particle_scene ( points, particle_step );
+		verify ( points.control [ 3 ] [ 0 ] == 10.0f && points.control [ 3 ] [ 2 ] == 5.0f && math::abs ( points.control [ 4 ] [ 0 ] - 0.5f ) < 1e-5f, L"pre-emission operators place control points and write their distance into another" );
+
+		particle_scene stopped;
+		particle_entry& stopped_entry = stopped.entries.emplace ( );
+		particle_op& stream = stopped_entry.system.emitters.emplace ( );
+		particle_op& stop = stopped_entry.system.pre_emission.emplace ( );
+
+		stream.kind = particle_kind::EMIT_CONTINUOUS;
+		stream.inputs [ 0 ].value = 100.0f;
+		stop.kind = particle_kind::PRE_STOP_AFTER;
+		stop.inputs [ 0 ].value = 0.1f;
+		reset_particle_scene ( stopped );
+
+		for ( int32_t i = 0; i < 30; i++ )
+			step_particle_scene ( stopped, particle_step );
+
+		verify ( live_particles ( stopped ) >= 9 && live_particles ( stopped ) <= 12, L"stop after duration ends emission at its time" );
+
 		particle_float remap;
 		particle item;
 		uint32_t random = 7;

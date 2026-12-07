@@ -22,7 +22,7 @@ namespace assets {
 
 	constexpr int32_t particle_curve_keys = 16;
 
-	constexpr int32_t particle_control_limit = 8;
+	constexpr int32_t particle_control_limit = 64;
 
 	constexpr int32_t particle_gradient_stops = 8;
 
@@ -143,6 +143,23 @@ namespace assets {
 		INIT_NORMAL_VELOCITY,
 		OP_VECTOR_ATTRIBUTE,
 		OP_ORIENT_2D,
+		INIT_SEQUENCE_LIFE,
+		OP_REMAP_CP_VECTOR,
+		OP_REMAP_CP_SCALAR,
+		OP_DOT_PRODUCT,
+		OP_RESTART,
+		OP_CP_DISTANCE,
+		OP_SET_TO_CP,
+		OP_DECAY_MAINTAIN,
+		OP_REMAP_SCALAR,
+		PRE_SET_CP,
+		PRE_SET_CPS,
+		PRE_CP_DISTANCE,
+		PRE_REMAP_CP,
+		PRE_STOP_AFTER,
+		PRE_PLAYER,
+		PRE_CENTER,
+		PRE_CHOOSE_CHILDREN,
 		NOTHING,
 
 	};
@@ -205,6 +222,7 @@ namespace assets {
 
 		base::text path;
 		float delay = 0.0f;
+		int32_t group = 0;
 		bool end_cap = false;
 
 	};
@@ -221,6 +239,7 @@ namespace assets {
 		float rotation_speed = 0.0f;
 		int32_t sequence = 0;
 		float bounds [ 6 ] = { -64.0f, -64.0f, -64.0f, 64.0f, 64.0f, 64.0f };
+		base::list < particle_op > pre_emission;
 		base::list < particle_op > emitters;
 		base::list < particle_op > initializers;
 		base::list < particle_op > operators;
@@ -228,7 +247,7 @@ namespace assets {
 		base::list < particle_child > children;
 		int32_t unsupported = 0;
 		float preview [ particle_control_limit ] [ 3 ] = { };
-		int32_t preview_mask = 0;
+		uint64_t preview_mask = 0;
 
 	};
 
