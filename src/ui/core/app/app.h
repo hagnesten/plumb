@@ -38,6 +38,8 @@
 #include "assets/items/items.h"
 #include "assets/anim/anim.h"
 #include "assets/vmat/vmat.h"
+#include "assets/audio/vsnd/vsnd.h"
+#include "platform/audio/audio.h"
 #include "render/camera/camera.h"
 #include "wire/crypt/routines/routines.h"
 #include "debugger/taps/arguments/arguments.h"
@@ -1793,6 +1795,15 @@ namespace ui {
 	assets::texture_image assets_tex_image;
 	base::list < uint8_t > assets_tex_bgra;
 	base::text assets_tex_problem;
+	bool assets_is_vsnd = false;
+	bool assets_has_pcm = false;
+	assets::vsnd_info assets_vsnd;
+	assets::sound_pcm assets_pcm;
+	base::list < int16_t > assets_wave;
+	platform::audio_out assets_audio;
+	int64_t assets_play_at = 0;
+	bool assets_play_loop = false;
+	bool assets_seek_resume = false;
 	int32_t assets_tex_revision = 0;
 	int32_t assets_tex_uploaded = -1;
 	float assets_tex_zoom = 0.0f;
@@ -2289,6 +2300,20 @@ namespace ui {
 	void assets_texture_display ( );
 
 	void assets_export_texture ( );
+
+	void assets_load_sound_view ( );
+
+	void assets_sound_wave ( );
+
+	void assets_sound_play ( int64_t from );
+
+	void assets_sound_stop ( );
+
+	int64_t assets_sound_position ( );
+
+	void assets_export_sound ( );
+
+	void draw_sound_view ( math::rect body );
 
 	void draw_assets_inspector ( math::rect body, bool viewer );
 

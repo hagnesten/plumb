@@ -661,6 +661,9 @@
     <Filter Include="src\debugger\remote\control">
       <UniqueIdentifier>{F1B16C4C-2A6D-4EC4-93F7-5B4C9A0E2D6D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\platform\audio">
+      <UniqueIdentifier>{9ADB4D8C-9511-4C12-93CE-3534AC6B797D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\platform\clock">
       <UniqueIdentifier>{3E9B7D1C-8F52-4A6E-9C13-6D4F8B2E7A85}</UniqueIdentifier>
     </Filter>
@@ -3241,11 +3244,32 @@
     <Filter Include="src\assets\anim">
       <UniqueIdentifier>{B3E7D951-4C26-4A8F-9D03-5F8A1C6E2B74}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\assets\audio">
+      <UniqueIdentifier>{2F6A9C41-7D3B-4E85-A1C9-6B0E8D4F3A27}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\audio\spec">
+      <UniqueIdentifier>{8C1D5E73-2A9F-4B60-9E47-D3F1A6C82B95}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\audio\wave">
+      <UniqueIdentifier>{5B7E2F19-C4A8-4D36-8F21-9A6C0E3D7B48}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\audio\vsnd">
+      <UniqueIdentifier>{7A2C4E91-5B3D-4F68-A0E7-3D9B1C6F8E52}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\audio\mp3">
+      <UniqueIdentifier>{E4A93C62-1F7B-4A58-B6D2-0C8F5E9A1D37}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\assets\vmat">
       <UniqueIdentifier>{D4A86E13-5B92-4F07-8C41-7E3B9A2D6F85}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\views\sound">
+      <UniqueIdentifier>{B348226B-A4DD-404A-A3BC-F3F79AA298C2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\views\material">
       <UniqueIdentifier>{61C9F2B8-3E54-4A7D-A0B6-8D2F4E9C1A37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\assets\sound">
+      <UniqueIdentifier>{EE75D4F0-98BF-401F-B5CF-8F5AD9997482}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ui\tools\assets\texture">
       <UniqueIdentifier>{2D8F4A63-9B15-4E7C-A2D0-6F1B3C8E5A97}</UniqueIdentifier>
@@ -3845,6 +3869,9 @@
     </ClCompile>
     <ClCompile Include="src\debugger\remote\control\control.cpp">
       <Filter>src\debugger\remote\control</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\audio\audio.cpp">
+      <Filter>src\platform\audio</Filter>
     </ClCompile>
     <ClCompile Include="src\platform\clock\clock.cpp">
       <Filter>src\platform\clock</Filter>
@@ -5952,14 +5979,32 @@
     <ClCompile Include="src\assets\items\items.cpp">
       <Filter>src\assets\items</Filter>
     </ClCompile>
+    <ClCompile Include="src\assets\audio\spec\spec.cpp">
+      <Filter>src\assets\audio\spec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\audio\wave\wave.cpp">
+      <Filter>src\assets\audio\wave</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\audio\vsnd\vsnd.cpp">
+      <Filter>src\assets\audio\vsnd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\audio\mp3\mp3.cpp">
+      <Filter>src\assets\audio\mp3</Filter>
+    </ClCompile>
     <ClCompile Include="src\assets\anim\anim.cpp">
       <Filter>src\assets\anim</Filter>
     </ClCompile>
     <ClCompile Include="src\assets\vmat\vmat.cpp">
       <Filter>src\assets\vmat</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\views\sound\sound.cpp">
+      <Filter>src\ui\views\sound</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\views\material\material.cpp">
       <Filter>src\ui\views\material</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\assets\sound\sound.cpp">
+      <Filter>src\ui\tools\assets\sound</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\tools\assets\texture\texture.cpp">
       <Filter>src\ui\tools\assets\texture</Filter>
@@ -6559,6 +6604,9 @@
     </ClInclude>
     <ClInclude Include="src\debugger\remote\control\control.h">
       <Filter>src\debugger\remote\control</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\audio\audio.h">
+      <Filter>src\platform\audio</Filter>
     </ClInclude>
     <ClInclude Include="src\platform\clock\clock.h">
       <Filter>src\platform\clock</Filter>
@@ -8759,14 +8807,32 @@
     <ClInclude Include="src\assets\items\items.h">
       <Filter>src\assets\items</Filter>
     </ClInclude>
+    <ClInclude Include="src\assets\audio\spec\spec.h">
+      <Filter>src\assets\audio\spec</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\audio\wave\wave.h">
+      <Filter>src\assets\audio\wave</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\audio\vsnd\vsnd.h">
+      <Filter>src\assets\audio\vsnd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\audio\mp3\mp3.h">
+      <Filter>src\assets\audio\mp3</Filter>
+    </ClInclude>
     <ClInclude Include="src\assets\anim\anim.h">
       <Filter>src\assets\anim</Filter>
     </ClInclude>
     <ClInclude Include="src\assets\vmat\vmat.h">
       <Filter>src\assets\vmat</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\views\sound\sound.h">
+      <Filter>src\ui\views\sound</Filter>
+    </ClInclude>
     <ClInclude Include="src\ui\views\material\material.h">
       <Filter>src\ui\views\material</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\assets\sound\sound.h">
+      <Filter>src\ui\tools\assets\sound</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\tools\assets\texture\texture.h">
       <Filter>src\ui\tools\assets\texture</Filter>

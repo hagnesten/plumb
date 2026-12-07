@@ -58,9 +58,15 @@ SOURCES = \
 	src/assets/keyvalues/keyvalues.cpp \
 	src/assets/items/items.cpp \
 	src/assets/anim/anim.cpp \
+	src/assets/audio/spec/spec.cpp \
+	src/assets/audio/wave/wave.cpp \
+	src/assets/audio/mp3/mp3.cpp \
+	src/assets/audio/vsnd/vsnd.cpp \
 	src/assets/vmat/vmat.cpp \
 	src/ui/views/material/material.cpp \
+	src/ui/views/sound/sound.cpp \
 	src/ui/tools/assets/texture/texture.cpp \
+	src/ui/tools/assets/sound/sound.cpp \
 	src/ui/views/texture/texture.cpp \
 	src/ui/views/model/model.cpp \
 	src/base/zstd/zstd.cpp \
@@ -697,6 +703,7 @@ SOURCES = \
 	src/loader/symbols/symbols.cpp \
 	src/main.cpp \
 	src/platform/clock/clock.cpp \
+	src/platform/audio/audio.cpp \
 	src/platform/desktop/desktop.cpp \
 	src/platform/files/files.cpp \
 	src/platform/memory/memory.cpp \

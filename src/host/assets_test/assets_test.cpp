@@ -14,6 +14,8 @@
 #include "assets/texture/texture.h"
 #include "assets/items/items.h"
 #include "assets/anim/anim.h"
+#include "assets/audio/vsnd/vsnd.h"
+#include "base/clock/clock.h"
 #include "base/math/math.h"
 #include "render/png/png.h"
 #include "platform/files/files.h"
@@ -29,6 +31,56 @@ bool host::assets_test_mode ( ) {
 
 	const wchar_t* model = argument ( L"--vmdl-dump" );
 	const wchar_t* model_out = argument ( L"--vmdl-out" );
+
+	const wchar_t* sound = argument ( L"--sound-dump" );
+	const wchar_t* sound_out = argument ( L"--sound-out" );
+
+	if ( sound && sound_out ) {
+
+		base::list < char > raw;
+		base::list < char > report;
+		assets::vsnd_info info;
+		assets::sound_pcm pcm;
+
+		files::read_limited ( sound, raw, 1ll << 30 );
+
+		const uint8_t* bytes = reinterpret_cast < const uint8_t* > ( raw.data ( ) );
+		uint64_t length = raw.count ( ) > 1 ? static_cast < uint64_t > ( raw.count ( ) - 1 ) : 0;
+		bool parsed = length > 0 && assets::read_vsnd ( bytes, length, info );
+		double started = base::seconds ( );
+		bool decoded = parsed && assets::decode_vsnd ( bytes, length, info, pcm );
+		double seconds = base::seconds ( ) - started;
+		int64_t peak = 0;
+		double energy = 0.0;
+
+		for ( int16_t sample : pcm.samples ) {
+
+			int64_t magnitude = sample < 0 ? -static_cast < int64_t > ( sample ) : sample;
+
+			peak = base::max ( peak, magnitude );
+			energy += static_cast < double > ( sample ) * static_cast < double > ( sample );
+
+		}
+
+		double rms = pcm.samples.empty ( ) ? 0.0 : math::sqrt ( energy / static_cast < double > ( pcm.samples.count ( ) ) );
+
+		append ( report, base::writer ( ).add ( parsed ? L"ok " : L"FAIL " ).add ( assets::vsnd_format_name ( info.format ) ).add ( L" container " ).add ( info.container.get ( ) ? info.container.get ( ) : L"-" ).add ( L" rate " ).number ( info.rate ).add ( L" channels " ).number ( info.channels ).add ( L" samples " ).number ( info.sample_count ).add ( L" duration " ).fixed ( info.duration, 3 ).add ( L" payload " ).number ( static_cast < int64_t > ( info.payload_size ) ) );
+		append ( report, base::writer ( ).add ( decoded ? L"decoded " : L"FAIL decode " ).add ( L"rate " ).number ( pcm.rate ).add ( L" channels " ).number ( pcm.channels ).add ( L" frames " ).number ( assets::sound_frames ( pcm ) ).add ( L" peak " ).number ( peak ).add ( L" rms " ).fixed ( rms, 1 ).add ( L" ms " ).fixed ( seconds * 1000.0, 1 ) );
+
+		if ( decoded && argument ( L"--sound-wav" ) ) {
+
+			base::list < uint8_t > wav;
+
+			assets::build_wav ( pcm, wav );
+			files::write ( argument ( L"--sound-wav" ), reinterpret_cast < const char* > ( wav.data ( ) ), static_cast < int32_t > ( wav.count ( ) ) );
+
+		}
+
+		write_text ( sound_out, report );
+
+		return true;
+
+	}
 
 	if ( model && model_out ) {
 

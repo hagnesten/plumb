@@ -383,6 +383,10 @@ void ui::app::assets_select ( int32_t index ) {
 	assets_skins.clear ( );
 	assets_is_texture = false;
 	assets_is_material = false;
+	assets_sound_stop ( );
+	assets_is_vsnd = false;
+	assets_has_pcm = false;
+	assets_seek_resume = false;
 	assets_tex_image = assets::texture_image ( );
 	assets_tex_bgra.clear ( );
 
@@ -417,6 +421,14 @@ void ui::app::assets_select ( int32_t index ) {
 	if ( assets::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vmdl_c" ) ) {
 
 		assets_load_model ( index );
+
+		return;
+
+	}
+
+	if ( assets::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vsnd_c" ) ) {
+
+		assets_load_sound_view ( );
 
 		return;
 

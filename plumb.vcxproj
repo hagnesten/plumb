@@ -294,6 +294,7 @@
     <ClCompile Include="src\debugger\remote\maps\maps.cpp" />
     <ClCompile Include="src\debugger\remote\control\control.cpp" />
     <ClCompile Include="src\platform\clock\clock.cpp" />
+    <ClCompile Include="src\platform\audio\audio.cpp" />
     <ClCompile Include="src\platform\memory\memory.cpp" />
     <ClCompile Include="src\platform\files\files.cpp" />
     <ClCompile Include="src\platform\process\process.cpp" />
@@ -961,9 +962,15 @@
     <ClCompile Include="src\assets\keyvalues\keyvalues.cpp" />
     <ClCompile Include="src\assets\items\items.cpp" />
     <ClCompile Include="src\assets\anim\anim.cpp" />
+    <ClCompile Include="src\assets\audio\spec\spec.cpp" />
+    <ClCompile Include="src\assets\audio\wave\wave.cpp" />
+    <ClCompile Include="src\assets\audio\mp3\mp3.cpp" />
+    <ClCompile Include="src\assets\audio\vsnd\vsnd.cpp" />
     <ClCompile Include="src\assets\vmat\vmat.cpp" />
     <ClCompile Include="src\ui\views\material\material.cpp" />
+    <ClCompile Include="src\ui\views\sound\sound.cpp" />
     <ClCompile Include="src\ui\tools\assets\texture\texture.cpp" />
+    <ClCompile Include="src\ui\tools\assets\sound\sound.cpp" />
     <ClCompile Include="src\ui\views\texture\texture.cpp" />
     <ClCompile Include="src\ui\views\model\model.cpp" />
   </ItemGroup>
@@ -1270,6 +1277,7 @@
     <ClInclude Include="src\debugger\remote\maps\maps.h" />
     <ClInclude Include="src\debugger\remote\control\control.h" />
     <ClInclude Include="src\platform\clock\clock.h" />
+    <ClInclude Include="src\platform\audio\audio.h" />
     <ClInclude Include="src\platform\memory\memory.h" />
     <ClInclude Include="src\platform\files\files.h" />
     <ClInclude Include="src\platform\process\process.h" />
@@ -1898,9 +1906,15 @@
     <ClInclude Include="src\assets\keyvalues\keyvalues.h" />
     <ClInclude Include="src\assets\items\items.h" />
     <ClInclude Include="src\assets\anim\anim.h" />
+    <ClInclude Include="src\assets\audio\spec\spec.h" />
+    <ClInclude Include="src\assets\audio\wave\wave.h" />
+    <ClInclude Include="src\assets\audio\mp3\mp3.h" />
+    <ClInclude Include="src\assets\audio\vsnd\vsnd.h" />
     <ClInclude Include="src\assets\vmat\vmat.h" />
     <ClInclude Include="src\ui\views\material\material.h" />
+    <ClInclude Include="src\ui\views\sound\sound.h" />
     <ClInclude Include="src\ui\tools\assets\texture\texture.h" />
+    <ClInclude Include="src\ui\tools\assets\sound\sound.h" />
     <ClInclude Include="src\ui\views\texture\texture.h" />
     <ClInclude Include="src\ui\views\model\model.h" />
   </ItemGroup>

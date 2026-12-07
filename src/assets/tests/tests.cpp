@@ -13,6 +13,8 @@
 #include "assets/etc/etc.h"
 #include "assets/exr/exr.h"
 #include "assets/texture/texture.h"
+#include "assets/audio/wave/wave.h"
+#include "assets/audio/mp3/mp3.h"
 #include "base/md5/md5.h"
 #include "base/inflate/inflate.h"
 #include "base/strings/strings.h"
@@ -407,6 +409,59 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 		base::list < uint8_t > exr;
 
 		verify ( build_exr ( pixel, 1, 1, exr ) && exr.count ( ) > 100 && exr [ 0 ] == 0x76 && exr [ 1 ] == 0x2F && exr [ 2 ] == 0x31 && exr [ 3 ] == 0x01, L"an EXR file starts with its magic" );
+
+	}
+
+	{
+
+		sound_pcm pcm;
+		base::list < uint8_t > wav;
+		sound_info info;
+
+		pcm.rate = 22050;
+		pcm.channels = 2;
+
+		for ( int32_t i = 0; i < 200; i++ )
+			pcm.samples.push ( static_cast < int16_t > ( i * 100 - 10000 ) );
+
+		build_wav ( pcm, wav );
+		verify ( read_wav ( wav.data ( ), static_cast < uint64_t > ( wav.count ( ) ), info ) && info.rate == 22050 && info.channels == 2 && info.frames == 100, L"a written WAV reads back with its rate, channels and length" );
+
+		const uint8_t adpcm [ 8 ] = { 0, 16, 0, 100, 0, 50, 0, 0x00 };
+		sound_pcm decoded;
+
+		verify ( decode_ms_adpcm ( adpcm, 8, 1, 8, decoded ) && decoded.samples.count ( ) == 4 && decoded.samples [ 0 ] == 50 && decoded.samples [ 1 ] == 100 && decoded.samples [ 3 ] == 100, L"an MS ADPCM block decodes its header samples and predictions" );
+
+		const uint8_t code [ 1 ] = { 0x40 };
+		mp3_bits bits = { code, 1, 0 };
+		int32_t x = -1;
+		int32_t y = -1;
+
+		verify ( mp3_huffman_pair ( bits, 1, x, y ) && x == 1 && y == 0 && bits.pos == 2, L"an MP3 Huffman code walks its tree to the right pair" );
+
+		base::list < uint8_t > frame;
+		mp3_header header;
+
+		frame.resize ( 417 * 3 );
+
+		for ( int32_t f = 0; f < 3; f++ ) {
+
+			frame [ static_cast < size_t > ( f * 417 ) ] = 0xFF;
+			frame [ static_cast < size_t > ( f * 417 + 1 ) ] = 0xFB;
+			frame [ static_cast < size_t > ( f * 417 + 2 ) ] = 0x90;
+			frame [ static_cast < size_t > ( f * 417 + 3 ) ] = 0xC4;
+
+		}
+
+		verify ( read_mp3_header ( frame.data ( ), 417, header ) && !header.lsf && header.rate == 44100 && header.bitrate == 128 && header.channels == 1 && header.length == 417, L"an MP3 frame header gives its rate, bitrate, channels and length" );
+
+		sound_pcm silent;
+		bool quiet = decode_mp3 ( frame.data ( ), static_cast < uint64_t > ( frame.count ( ) ), silent ) && silent.channels == 1 && silent.rate == 44100 && silent.samples.count ( ) == 1152 * 3;
+
+		for ( int16_t sample : silent.samples )
+			quiet = quiet && sample == 0;
+
+		verify ( quiet, L"empty MP3 frames decode to silence of the right length" );
 
 	}
 

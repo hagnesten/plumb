@@ -401,7 +401,7 @@ void ui::app::draw_assets_preview ( math::rect area ) {
 
 	if ( assets_is_resource ) {
 
-		bool viewer = assets_has_model || assets_is_texture || assets_is_material || assets_has_sound || !assets_lines.empty ( );
+		bool viewer = assets_has_model || assets_is_texture || assets_is_material || assets_is_vsnd || assets_has_sound || !assets_lines.empty ( );
 		math::rect strip ( body.x, body.y, body.w, metric::field + 8.0f );
 		const uint32_t glyphs [ 5 ] = { icons::PICTURE, icons::LIST, icons::CODE, icons::LINK, icons::CHIP };
 		const wchar_t* tips [ 5 ] = { L"Preview", L"Blocks", L"Data", L"References", L"Hex" };
@@ -474,6 +474,14 @@ void ui::app::draw_assets_preview ( math::rect area ) {
 	if ( assets_is_material ) {
 
 		draw_material_view ( body );
+
+		return;
+
+	}
+
+	if ( assets_is_vsnd ) {
+
+		draw_sound_view ( body );
 
 		return;
 
