@@ -811,6 +811,69 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( placed, L"radial velocity, orient to a control point, place on ground and control points from particles simulate" );
 
+		particle_scene pointed;
+		particle_system& point_system = pointed.entries.emplace ( ).system;
+
+		{
+
+			particle_op& op = point_system.emitters.emplace ( );
+
+			op.kind = particle_kind::EMIT_INSTANT;
+			op.inputs [ 0 ].value = 2.0f;
+
+		}
+
+		{
+
+			particle_op& op = point_system.initializers.emplace ( );
+
+			op.kind = particle_kind::INIT_OFFSET;
+			op.vectors [ 1 ] [ 0 ] = 50.0f;
+			op.vectors [ 1 ] [ 1 ] = 50.0f;
+
+		}
+
+		{
+
+			particle_op& op = point_system.initializers.emplace ( );
+
+			op.kind = particle_kind::INIT_EXPRESSION;
+			op.field = 3;
+			op.second = static_cast < int32_t > ( scalar_expression::MULTIPLY );
+			op.inputs [ 0 ].value = 3.0f;
+			op.inputs [ 1 ].value = 4.0f;
+
+		}
+
+		{
+
+			particle_op& op = point_system.operators.emplace ( );
+
+			op.kind = particle_kind::OP_POINT_NEXT;
+			op.field = 21;
+			op.inputs [ 0 ].value = 1.0f;
+
+		}
+
+		reset_particle_scene ( pointed );
+		step_particle_scene ( pointed, particle_step );
+
+		bool pointing = pointed.instances.count ( ) == 1 && pointed.instances [ 0 ].particles.count ( ) == 2;
+
+		if ( pointing ) {
+
+			const particle& a = pointed.instances [ 0 ].particles [ 0 ];
+			const particle& b = pointed.instances [ 0 ].particles [ 1 ];
+			float way [ 3 ] = { b.position [ 0 ] - a.position [ 0 ], b.position [ 1 ] - a.position [ 1 ], b.position [ 2 ] - a.position [ 2 ] };
+			float length = math::sqrt ( way [ 0 ] * way [ 0 ] + way [ 1 ] * way [ 1 ] + way [ 2 ] * way [ 2 ] );
+			float dot = length > 1e-4f ? ( way [ 0 ] * a.normal [ 0 ] + way [ 1 ] * a.normal [ 1 ] + way [ 2 ] * a.normal [ 2 ] ) / length : 0.0f;
+
+			pointing = math::abs ( a.radius - 12.0f ) < 1e-4f && dot > 0.999f;
+
+		}
+
+		verify ( pointing, L"scalar expression initializers and point vector at next particle simulate" );
+
 		particle_scene turned;
 		particle_entry& turned_entry = turned.entries.emplace ( );
 		particle_op& orient = turned_entry.system.pre_emission.emplace ( );

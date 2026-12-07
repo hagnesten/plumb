@@ -28,6 +28,26 @@ float assets::particle_unit ( uint32_t seed, uint32_t salt ) {
 
 }
 
+float assets::particle_expression ( const particle_op& op, const particle& item, float time, uint32_t& random, int32_t limit, const float* control ) {
+
+	float a = evaluate_particle_float ( op.inputs [ 0 ], item, time, random, limit, control );
+	float b = evaluate_particle_float ( op.inputs [ 1 ], item, time, random, limit, control );
+
+	switch ( static_cast < scalar_expression > ( op.second ) ) {
+
+		case scalar_expression::ADD: return a + b;
+		case scalar_expression::SUBTRACT: return a - b;
+		case scalar_expression::MULTIPLY: return a * b;
+		case scalar_expression::DIVIDE: return math::abs ( b ) > 1e-6f ? a / b : 0.0f;
+		case scalar_expression::MIN: return base::min ( a, b );
+		case scalar_expression::MAX: return base::max ( a, b );
+		case scalar_expression::MOD: return math::abs ( b ) > 1e-6f ? a - b * static_cast < float > ( static_cast < int32_t > ( a / b ) ) : 0.0f;
+		default: return a;
+
+	}
+
+}
+
 float assets::evaluate_particle_float ( const particle_float& input, const particle& item, float time, uint32_t& random, int32_t limit, const float* control ) {
 
 	float x = 0.0f;
@@ -812,6 +832,16 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 
 			}
 
+			case particle_kind::INIT_EXPRESSION: {
+
+				float value = particle_expression ( op, item, instance.time, random, system.max_particles, instance.control );
+
+				particle_field_write ( item, op.field, &value, 1, op.scale_initial );
+
+				break;
+
+			}
+
 			case particle_kind::INIT_ORIENT_CP: {
 
 				float* field = particle_scalar ( item, op.field );
@@ -1484,24 +1514,34 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 				case particle_kind::OP_EXPRESSION: {
 
-					float a = evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, instance.random, system.max_particles, instance.control );
-					float b = evaluate_particle_float ( op.inputs [ 1 ], item, instance.time, instance.random, system.max_particles, instance.control );
-					float value = a;
-
-					switch ( static_cast < scalar_expression > ( op.second ) ) {
-
-						case scalar_expression::ADD: value = a + b; break;
-						case scalar_expression::SUBTRACT: value = a - b; break;
-						case scalar_expression::MULTIPLY: value = a * b; break;
-						case scalar_expression::DIVIDE: value = math::abs ( b ) > 1e-6f ? a / b : 0.0f; break;
-						case scalar_expression::MIN: value = base::min ( a, b ); break;
-						case scalar_expression::MAX: value = base::max ( a, b ); break;
-						case scalar_expression::MOD: value = math::abs ( b ) > 1e-6f ? a - b * static_cast < float > ( static_cast < int32_t > ( a / b ) ) : 0.0f; break;
-						default: break;
-
-					}
+					float value = particle_expression ( op, item, instance.time, instance.random, system.max_particles, instance.control );
 
 					particle_field_write ( item, op.field, &value, 1, op.scale_initial );
+
+					break;
+
+				}
+
+				case particle_kind::OP_POINT_NEXT: {
+
+					if ( slot + 1 >= instance.particles.count ( ) )
+						break;
+
+					const particle& next = instance.particles [ static_cast < size_t > ( slot + 1 ) ];
+					float way [ 3 ] = { next.position [ 0 ] - item.position [ 0 ], next.position [ 1 ] - item.position [ 1 ], next.position [ 2 ] - item.position [ 2 ] };
+					float length = math::sqrt ( way [ 0 ] * way [ 0 ] + way [ 1 ] * way [ 1 ] + way [ 2 ] * way [ 2 ] );
+
+					if ( length < 1e-5f )
+						break;
+
+					float current [ 3 ] = { };
+					float blend = base::clamp ( evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, instance.random, system.max_particles, instance.control ), 0.0f, 1.0f );
+					int32_t got = particle_field_read ( item, op.field, current );
+
+					for ( int32_t i = 0; i < 3; i++ )
+						way [ i ] = ( got == 3 ? current [ i ] : 0.0f ) + ( way [ i ] / length - ( got == 3 ? current [ i ] : 0.0f ) ) * blend;
+
+					particle_field_write ( item, op.field, way, 3, false );
 
 					break;
 

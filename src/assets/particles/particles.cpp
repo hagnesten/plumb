@@ -72,6 +72,7 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_OP_SnapshotSkinToBones", particle_kind::NOTHING },
 	{ L"C_OP_RenderSound", particle_kind::NOTHING },
 	{ L"C_OP_SetControlPointToHMD", particle_kind::NOTHING },
+	{ L"C_OP_ControlpointLight", particle_kind::NOTHING },
 	{ L"C_INIT_VelocityRadialRandom", particle_kind::INIT_VELOCITY_RADIAL },
 	{ L"C_INIT_InitVecCollection", particle_kind::INIT_VECTOR },
 	{ L"C_OP_SetControlPointsToModelParticles", particle_kind::OP_MODEL_CPS },
@@ -93,6 +94,8 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_OP_VectorNoise", particle_kind::OP_VECTOR_NOISE },
 	{ L"C_OP_LerpToOtherAttribute", particle_kind::OP_LERP_ATTRIBUTE },
 	{ L"C_OP_SetAttributeToScalarExpression", particle_kind::OP_EXPRESSION },
+	{ L"C_INIT_SetAttributeToScalarExpression", particle_kind::INIT_EXPRESSION },
+	{ L"C_OP_PointVectorAtNextParticle", particle_kind::OP_POINT_NEXT },
 	{ L"C_OP_DistanceToTransform", particle_kind::OP_DISTANCE_CP },
 	{ L"C_OP_PlaneCull", particle_kind::OP_PLANE_CULL },
 	{ L"C_OP_DistanceCull", particle_kind::OP_DISTANCE_CULL },
@@ -852,6 +855,12 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 			out.second = static_cast < int32_t > ( number ( L"m_nFieldInput", 0.0f ) );
 			break;
 
+		case particle_kind::OP_POINT_NEXT:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 21.0f ) );
+			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flInterpolation", 1.0f );
+			break;
+
+		case particle_kind::INIT_EXPRESSION:
 		case particle_kind::OP_EXPRESSION: {
 
 			const wchar_t* expression = kv3_string ( document, node, L"m_nExpression" );

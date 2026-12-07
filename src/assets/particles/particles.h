@@ -213,6 +213,8 @@ namespace assets {
 		INIT_ORIENT_CP,
 		OP_ORIENT_CP,
 		OP_MODEL_CPS,
+		INIT_EXPRESSION,
+		OP_POINT_NEXT,
 		NOTHING,
 
 	};

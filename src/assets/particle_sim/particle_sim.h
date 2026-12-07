@@ -124,6 +124,8 @@ namespace assets {
 
 	float evaluate_particle_float ( const particle_float& input, const particle& item, float time, uint32_t& random, int32_t limit, const float* control = nullptr );
 
+	float particle_expression ( const particle_op& op, const particle& item, float time, uint32_t& random, int32_t limit, const float* control );
+
 	float* particle_scalar ( particle& item, int32_t field );
 
 	int32_t particle_field_read ( const particle& item, int32_t field, float* out );
