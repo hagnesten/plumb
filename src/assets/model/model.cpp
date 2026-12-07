@@ -50,6 +50,18 @@ const wchar_t* assets::kind_name ( asset_kind kind ) {
 	case asset_kind::SOUND:
 		return L"sound";
 
+	case asset_kind::MATERIAL:
+		return L"material";
+
+	case asset_kind::PARTICLE:
+		return L"particle";
+
+	case asset_kind::ANIMATION:
+		return L"animation";
+
+	case asset_kind::DATA:
+		return L"data";
+
 	case asset_kind::OTHER:
 		break;
 
@@ -78,6 +90,21 @@ assets::asset_kind assets::classify_asset ( const wchar_t* path, const uint8_t* 
 
 	if ( ends_with_folded ( path, L".obj" ) || ends_with_folded ( path, L".stl" ) || ends_with_folded ( path, L".mdl" ) || ends_with_folded ( path, L".vvd" ) || ends_with_folded ( path, L".fbx" ) || ends_with_folded ( path, L".vmdl_c" ) || ends_with_folded ( path, L".vmesh_c" ) || ends_with_folded ( path, L".phy" ) || ends_with_folded ( path, L".vtx" ) )
 		return asset_kind::MESH;
+
+	if ( ends_with_folded ( path, L".vmat_c" ) || ends_with_folded ( path, L".vcompmat_c" ) )
+		return asset_kind::MATERIAL;
+
+	if ( ends_with_folded ( path, L".vpcf_c" ) )
+		return asset_kind::PARTICLE;
+
+	if ( ends_with_folded ( path, L".vnmclip_c" ) || ends_with_folded ( path, L".vnmgraph_c" ) || ends_with_folded ( path, L".vnmskel_c" ) || ends_with_folded ( path, L".vanim_c" ) || ends_with_folded ( path, L".vagrp_c" ) || ends_with_folded ( path, L".vseq_c" ) )
+		return asset_kind::ANIMATION;
+
+	if ( ends_with_folded ( path, L".vdata_c" ) || ends_with_folded ( path, L".vsndevts_c" ) || ends_with_folded ( path, L".vpost_c" ) || ends_with_folded ( path, L".vrman_c" ) || ends_with_folded ( path, L".vsmart_c" ) || ends_with_folded ( path, L".vsnap_c" ) || ends_with_folded ( path, L".vmix_c" ) || ends_with_folded ( path, L".vpulse_c" ) || ends_with_folded ( path, L".vrr_c" ) || ends_with_folded ( path, L".vsndstck_c" ) || ends_with_folded ( path, L".vsurf_c" ) || ends_with_folded ( path, L".vdsp_c" ) || ends_with_folded ( path, L".vts_c" ) )
+		return asset_kind::DATA;
+
+	if ( ends_with_folded ( path, L".vxml_c" ) || ends_with_folded ( path, L".vcss_c" ) || ends_with_folded ( path, L".vjs_c" ) || ends_with_folded ( path, L".vsvg_c" ) )
+		return asset_kind::TEXT;
 
 	if ( ends_with_folded ( path, L".txt" ) || ends_with_folded ( path, L".cfg" ) || ends_with_folded ( path, L".json" ) || ends_with_folded ( path, L".ini" ) || ends_with_folded ( path, L".xml" ) || ends_with_folded ( path, L".lua" ) || ends_with_folded ( path, L".nut" ) || ends_with_folded ( path, L".res" ) || ends_with_folded ( path, L".vmt" ) || ends_with_folded ( path, L".csv" ) )
 		return asset_kind::TEXT;

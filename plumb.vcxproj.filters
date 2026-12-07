@@ -3241,6 +3241,12 @@
     <Filter Include="src\assets\anim">
       <UniqueIdentifier>{B3E7D951-4C26-4A8F-9D03-5F8A1C6E2B74}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\assets\vmat">
+      <UniqueIdentifier>{D4A86E13-5B92-4F07-8C41-7E3B9A2D6F85}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\material">
+      <UniqueIdentifier>{61C9F2B8-3E54-4A7D-A0B6-8D2F4E9C1A37}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\tools\assets\texture">
       <UniqueIdentifier>{2D8F4A63-9B15-4E7C-A2D0-6F1B3C8E5A97}</UniqueIdentifier>
     </Filter>
@@ -5948,6 +5954,12 @@
     </ClCompile>
     <ClCompile Include="src\assets\anim\anim.cpp">
       <Filter>src\assets\anim</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\vmat\vmat.cpp">
+      <Filter>src\assets\vmat</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\material\material.cpp">
+      <Filter>src\ui\views\material</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\tools\assets\texture\texture.cpp">
       <Filter>src\ui\tools\assets\texture</Filter>
@@ -8749,6 +8761,12 @@
     </ClInclude>
     <ClInclude Include="src\assets\anim\anim.h">
       <Filter>src\assets\anim</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\vmat\vmat.h">
+      <Filter>src\assets\vmat</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\material\material.h">
+      <Filter>src\ui\views\material</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\tools\assets\texture\texture.h">
       <Filter>src\ui\tools\assets\texture</Filter>

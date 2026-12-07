@@ -961,6 +961,8 @@
     <ClCompile Include="src\assets\keyvalues\keyvalues.cpp" />
     <ClCompile Include="src\assets\items\items.cpp" />
     <ClCompile Include="src\assets\anim\anim.cpp" />
+    <ClCompile Include="src\assets\vmat\vmat.cpp" />
+    <ClCompile Include="src\ui\views\material\material.cpp" />
     <ClCompile Include="src\ui\tools\assets\texture\texture.cpp" />
     <ClCompile Include="src\ui\views\texture\texture.cpp" />
     <ClCompile Include="src\ui\views\model\model.cpp" />
@@ -1896,6 +1898,8 @@
     <ClInclude Include="src\assets\keyvalues\keyvalues.h" />
     <ClInclude Include="src\assets\items\items.h" />
     <ClInclude Include="src\assets\anim\anim.h" />
+    <ClInclude Include="src\assets\vmat\vmat.h" />
+    <ClInclude Include="src\ui\views\material\material.h" />
     <ClInclude Include="src\ui\tools\assets\texture\texture.h" />
     <ClInclude Include="src\ui\views\texture\texture.h" />
     <ClInclude Include="src\ui\views\model\model.h" />

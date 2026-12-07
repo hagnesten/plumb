@@ -131,12 +131,15 @@ void ui::app::draw_assets ( math::rect area ) {
 
 	x += 206.0f;
 
-	const wchar_t* kinds [ 5 ] = { L"All", L"Textures", L"Meshes", L"Sounds", L"Text" };
-	int32_t kind_values [ 5 ] = { -1, 2, 3, 4, 1 };
+	const wchar_t* kinds [ 9 ] = { L"All", L"Textures", L"Meshes", L"Materials", L"Particles", L"Animations", L"Sounds", L"Text", L"Data" };
+	int32_t kind_values [ 9 ] = { -1, 2, 3, 5, 6, 7, 4, 1, 8 };
 
-	for ( int32_t i = 0; i < 5; i++ ) {
+	for ( int32_t i = 0; i < 9; i++ ) {
 
 		w = wire_chip_width ( c, kinds [ i ] );
+
+		if ( x + w > area.right ( ) - 10.0f )
+			break;
 
 		if ( gauge_chip ( make_id ( "assets_kind", i ), math::rect ( x, y + 2.0f, w, chip_h ), kinds [ i ], assets_kind == kind_values [ i ], true ) ) {
 
@@ -299,6 +302,26 @@ void ui::app::draw_assets ( math::rect area ) {
 			glyph = icons::FORM;
 			glyph_tone = tone::INK_SOFT;
 
+		} else if ( entry.kind == assets::asset_kind::MATERIAL ) {
+
+			glyph = icons::THEME;
+			glyph_tone = tone::KEYWORD;
+
+		} else if ( entry.kind == assets::asset_kind::PARTICLE ) {
+
+			glyph = icons::BOLT;
+			glyph_tone = tone::WARNING;
+
+		} else if ( entry.kind == assets::asset_kind::ANIMATION ) {
+
+			glyph = icons::PLAY;
+			glyph_tone = tone::TYPE;
+
+		} else if ( entry.kind == assets::asset_kind::DATA ) {
+
+			glyph = icons::TILES;
+			glyph_tone = tone::INK_SOFT;
+
 		}
 
 		bool missing = assets::entry_missing ( assets_archive, entry );
@@ -378,7 +401,7 @@ void ui::app::draw_assets_preview ( math::rect area ) {
 
 	if ( assets_is_resource ) {
 
-		bool viewer = assets_has_model || assets_is_texture || assets_has_sound || !assets_lines.empty ( );
+		bool viewer = assets_has_model || assets_is_texture || assets_is_material || assets_has_sound || !assets_lines.empty ( );
 		math::rect strip ( body.x, body.y, body.w, metric::field + 8.0f );
 		const uint32_t glyphs [ 5 ] = { icons::PICTURE, icons::LIST, icons::CODE, icons::LINK, icons::CHIP };
 		const wchar_t* tips [ 5 ] = { L"Preview", L"Blocks", L"Data", L"References", L"Hex" };
@@ -443,6 +466,14 @@ void ui::app::draw_assets_preview ( math::rect area ) {
 	if ( assets_is_texture ) {
 
 		draw_texture_view ( body );
+
+		return;
+
+	}
+
+	if ( assets_is_material ) {
+
+		draw_material_view ( body );
 
 		return;
 

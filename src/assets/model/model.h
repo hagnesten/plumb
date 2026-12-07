@@ -26,6 +26,10 @@ namespace assets {
 		TEXTURE,
 		MESH,
 		SOUND,
+		MATERIAL,
+		PARTICLE,
+		ANIMATION,
+		DATA,
 
 	};
 

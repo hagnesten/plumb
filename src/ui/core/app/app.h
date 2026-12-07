@@ -37,6 +37,7 @@
 #include "assets/texture/texture.h"
 #include "assets/items/items.h"
 #include "assets/anim/anim.h"
+#include "assets/vmat/vmat.h"
 #include "render/camera/camera.h"
 #include "wire/crypt/routines/routines.h"
 #include "debugger/taps/arguments/arguments.h"
@@ -1712,6 +1713,10 @@ namespace ui {
 	uint64_t assets_model_groups = ~0ull;
 	int32_t assets_material_group = 0;
 	base::text assets_paint_folder;
+	assets::material_info assets_material;
+	bool assets_is_material = false;
+	base::list < int32_t > assets_material_rows;
+	scroller assets_material_scroll;
 	assets::item_catalog assets_catalog;
 	bool assets_catalog_tried = false;
 	base::list < base::text > assets_skin_names;
@@ -2269,6 +2274,10 @@ namespace ui {
 	void draw_assets_tool ( math::rect area );
 
 	void draw_texture_view ( math::rect body );
+
+	void draw_material_view ( math::rect body );
+
+	void assets_load_material_view ( );
 
 	void assets_load_texture_view ( );
 
