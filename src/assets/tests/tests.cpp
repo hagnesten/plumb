@@ -8,6 +8,11 @@
 #include "assets/source2/source2.h"
 #include "assets/iostore/iostore.h"
 #include "assets/kv3/kv3.h"
+#include "assets/bcn/bcn.h"
+#include "assets/bc6h/bc6h.h"
+#include "assets/etc/etc.h"
+#include "assets/exr/exr.h"
+#include "assets/texture/texture.h"
 #include "base/md5/md5.h"
 #include "base/inflate/inflate.h"
 #include "base/strings/strings.h"
@@ -331,6 +336,77 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 		const wchar_t* name = parse_kv3 ( kv3.data ( ), static_cast < uint64_t > ( kv3.count ( ) ), document ) ? kv3_string ( document, 0, L"name" ) : nullptr;
 
 		verify ( name && base::same_text ( name, L"awp" ), L"a KeyValues3 v3 document parses" );
+
+	}
+
+	{
+
+		const uint8_t bc1 [ 8 ] = { 0x00, 0xF8, 0x1F, 0x00, 0x00, 0x00, 0x00, 0x00 };
+		uint8_t rgba [ 64 ];
+
+		decode_bc1_block ( bc1, rgba, true );
+		verify ( rgba [ 0 ] == 255 && rgba [ 1 ] == 0 && rgba [ 2 ] == 0 && rgba [ 63 ] == 255, L"a BC1 block decodes its first colour" );
+
+		uint8_t bc7 [ 16 ] = { };
+		int32_t at = 0;
+		auto put_bits = [ & ] ( uint32_t value, int32_t count ) {
+
+			for ( int32_t i = 0; i < count; i++, at++ ) {
+
+				if ( ( value >> i ) & 1 )
+					bc7 [ at >> 3 ] = static_cast < uint8_t > ( bc7 [ at >> 3 ] | ( 1 << ( at & 7 ) ) );
+
+			}
+
+		};
+
+		put_bits ( 1u << 6, 7 );
+
+		for ( int32_t i = 0; i < 8; i++ )
+			put_bits ( 0x7F, 7 );
+
+		put_bits ( 1, 1 );
+		put_bits ( 1, 1 );
+		decode_bc7_block ( bc7, rgba );
+		verify ( rgba [ 0 ] == 255 && rgba [ 1 ] == 255 && rgba [ 2 ] == 255 && rgba [ 3 ] == 255 && rgba [ 60 ] == 255, L"a solid BC7 mode 6 block decodes to white" );
+
+		uint8_t bc6 [ 16 ] = { };
+		float hdr [ 64 ];
+
+		at = 0;
+
+		auto put_six = [ & ] ( uint32_t value, int32_t count ) {
+
+			for ( int32_t i = 0; i < count; i++, at++ ) {
+
+				if ( ( value >> i ) & 1 )
+					bc6 [ at >> 3 ] = static_cast < uint8_t > ( bc6 [ at >> 3 ] | ( 1 << ( at & 7 ) ) );
+
+			}
+
+		};
+
+		put_six ( 0x03, 5 );
+
+		for ( int32_t i = 0; i < 6; i++ )
+			put_six ( 1023, 10 );
+
+		decode_bc6h_block ( bc6, hdr, false );
+		verify ( hdr [ 0 ] > 65000.0f && hdr [ 2 ] > 65000.0f && hdr [ 3 ] == 1.0f, L"a BC6H mode 11 block decodes its endpoints" );
+
+		const uint8_t etc [ 8 ] = { };
+		const uint8_t eac [ 8 ] = { 128, 0, 0, 0, 0, 0, 0, 0 };
+
+		decode_etc2_block ( etc, rgba, false );
+		verify ( rgba [ 0 ] == 2 && rgba [ 1 ] == 2 && rgba [ 2 ] == 2, L"an ETC2 block decodes its base colour" );
+		decode_eac_block ( eac, rgba, 3, false );
+		verify ( rgba [ 3 ] == 128 && rgba [ 63 ] == 128, L"an EAC alpha block decodes its base value" );
+		verify ( half_bits_to_float ( 0x3C00 ) == 1.0f && float_to_half ( 1.0f ) == 0x3C00 && float_to_half ( -2.0f ) == 0xC000, L"half floats convert both ways" );
+
+		const float pixel [ 4 ] = { 1.0f, 0.5f, 0.25f, 1.0f };
+		base::list < uint8_t > exr;
+
+		verify ( build_exr ( pixel, 1, 1, exr ) && exr.count ( ) > 100 && exr [ 0 ] == 0x76 && exr [ 1 ] == 0x2F && exr [ 2 ] == 0x31 && exr [ 3 ] == 0x01, L"an EXR file starts with its magic" );
 
 	}
 
