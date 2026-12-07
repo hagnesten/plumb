@@ -160,6 +160,8 @@ namespace assets {
 		PRE_PLAYER,
 		PRE_CENTER,
 		PRE_CHOOSE_CHILDREN,
+		OP_CHILD_CP,
+		OP_CHILD_CPS,
 		NOTHING,
 
 	};

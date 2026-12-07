@@ -123,6 +123,10 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_OP_SetControlPointToPlayer", particle_kind::PRE_PLAYER },
 	{ L"C_OP_SetControlPointToCenter", particle_kind::PRE_CENTER },
 	{ L"C_OP_ChooseRandomChildrenInGroup", particle_kind::PRE_CHOOSE_CHILDREN },
+	{ L"C_OP_SetPerChildControlPoint", particle_kind::OP_CHILD_CP },
+	{ L"C_OP_SetPerChildControlPointFromAttribute", particle_kind::OP_CHILD_CP },
+	{ L"C_OP_SetChildControlPoints", particle_kind::OP_CHILD_CPS },
+	{ L"C_INIT_ColorLitPerParticle", particle_kind::INIT_COLOR },
 	{ L"C_OP_SpinYaw", particle_kind::NOTHING },
 	{ L"C_OP_RotateVector", particle_kind::NOTHING },
 
@@ -1106,6 +1110,21 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 			out.scalars [ 0 ] = number ( L"m_nChildGroupID", 0.0f );
 			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flNumberOfChildren", 1.0f );
 			break;
+
+		case particle_kind::OP_CHILD_CP:
+		case particle_kind::OP_CHILD_CPS: {
+
+			int32_t source = kv3_child ( document, node, L"m_nFirstSourcePoint" );
+
+			out.scalars [ 0 ] = number ( L"m_nFirstControlPoint", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_nNumControlPoints", 1.0f );
+			out.scalars [ 2 ] = source >= 0 && document.nodes [ static_cast < size_t > ( source ) ].kind == kv3_kind::OBJECT ? kv3_number ( document, source, L"m_flLiteralValue", 0.0f ) : number ( L"m_nFirstSourcePoint", 0.0f );
+			out.scalars [ 3 ] = kv3_child ( document, node, L"m_nAttributeToRead" ) >= 0 ? number ( L"m_nAttributeToRead", 0.0f ) : 0.0f;
+			out.scalars [ 4 ] = base::clamp ( number ( L"m_nCPField", 0.0f ), 0.0f, 2.0f );
+			out.scalars [ 5 ] = number ( L"m_bNumBasedOnParticleCount", 0.0f );
+			break;
+
+		}
 
 		case particle_kind::OP_REMAP_SCALAR:
 			out.second = static_cast < int32_t > ( number ( L"m_nFieldInput", 3.0f ) );

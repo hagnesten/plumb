@@ -58,6 +58,9 @@ namespace assets {
 		const particle_instance* source = nullptr;
 		const base::list < texture_sheet >* sheets = nullptr;
 		float restart = 0.0f;
+		float local [ particle_control_limit ] [ 3 ] = { };
+		float forced [ particle_control_limit ] [ 3 ] = { };
+		uint64_t forced_mask = 0;
 		bool end_cap = false;
 		bool stopped = false;
 		float stop_age = 0.0f;
@@ -129,7 +132,9 @@ namespace assets {
 
 	void step_particle_scene ( particle_scene& scene, float dt );
 
-	void run_pre_emission ( const particle_system& system, const particle_instance& instance, particle_scene& scene );
+	void run_pre_emission ( const particle_system& system, particle_instance& instance, particle_scene& scene );
+
+	void set_child_controls ( const particle_system& system, int32_t at, particle_scene& scene );
 
 	void move_controls ( particle_scene& scene );
 

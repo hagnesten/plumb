@@ -1756,12 +1756,20 @@ void assets::step_particle_scene ( particle_scene& scene, float dt ) {
 
 	}
 
-	for ( particle_instance& instance : scene.instances ) {
+	for ( int32_t at = 0; at < scene.instances.count ( ); at++ ) {
+
+		particle_instance& instance = scene.instances [ static_cast < size_t > ( at ) ];
+		bool inherited = instance.parent >= 0 && instance.parent < at;
+		const float* from = inherited ? &scene.instances [ static_cast < size_t > ( instance.parent ) ].local [ 0 ] [ 0 ] : &scene.control [ 0 ] [ 0 ];
+
+		for ( int32_t cp = 0; cp < particle_control_limit; cp++ )
+			for ( int32_t i = 0; i < 3; i++ )
+				instance.local [ cp ] [ i ] = instance.forced_mask & ( 1ull << cp ) ? instance.forced [ cp ] [ i ] : from [ cp * 3 + i ];
 
 		if ( instance.entry >= 0 && instance.entry < scene.entries.count ( ) )
 			instance.sheets = &scene.entries [ static_cast < size_t > ( instance.entry ) ].sheets;
 
-		instance.control = &scene.control [ 0 ] [ 0 ];
+		instance.control = &instance.local [ 0 ] [ 0 ];
 		instance.source = instance.parent >= 0 && instance.parent < scene.instances.count ( ) ? &scene.instances [ static_cast < size_t > ( instance.parent ) ] : nullptr;
 		instance.stopped = stopping && !instance.end_cap;
 		instance.stop_age = stopping ? scene.time - scene.stop_time : 0.0f;
@@ -1773,16 +1781,73 @@ void assets::step_particle_scene ( particle_scene& scene, float dt ) {
 
 		run_pre_emission ( system, instance, scene );
 		step_particle_instance ( system, instance, dt );
+		set_child_controls ( system, at, scene );
+
+	}
+
+	if ( !scene.instances.empty ( ) )
+		for ( int32_t cp = 0; cp < particle_control_limit; cp++ )
+			for ( int32_t i = 0; i < 3; i++ )
+				scene.control [ cp ] [ i ] = scene.instances [ 0 ].local [ cp ] [ i ];
+
+}
+
+void assets::set_child_controls ( const particle_system& system, int32_t at, particle_scene& scene ) {
+
+	const particle_instance& owner = scene.instances [ static_cast < size_t > ( at ) ];
+
+	for ( const particle_op& op : system.operators ) {
+
+		if ( op.kind != particle_kind::OP_CHILD_CP && op.kind != particle_kind::OP_CHILD_CPS )
+			continue;
+
+		int32_t first = static_cast < int32_t > ( op.scalars [ 0 ] );
+		int32_t count = op.scalars [ 5 ] > 0.5f ? owner.particles.count ( ) : static_cast < int32_t > ( op.scalars [ 1 ] );
+		int32_t source = static_cast < int32_t > ( op.scalars [ 2 ] );
+		int32_t attribute = static_cast < int32_t > ( op.scalars [ 3 ] );
+		int32_t child = 0;
+
+		for ( particle_instance& target : scene.instances ) {
+
+			if ( target.parent != at )
+				continue;
+
+			int32_t slots = op.kind == particle_kind::OP_CHILD_CPS ? count : 1;
+
+			for ( int32_t k = 0; k < slots; k++ ) {
+
+				int32_t cp = first + k;
+				int32_t pick = source + ( op.kind == particle_kind::OP_CHILD_CPS ? k : child );
+				float value [ 3 ] = { };
+
+				if ( cp < 0 || cp >= particle_control_limit || pick < 0 || pick >= owner.particles.count ( ) || ( op.kind == particle_kind::OP_CHILD_CP && child >= count ) )
+					continue;
+
+				int32_t got = particle_field_read ( owner.particles [ static_cast < size_t > ( pick ) ], attribute, value );
+
+				for ( int32_t i = 0; i < 3; i++ )
+					target.forced [ cp ] [ i ] = got == 3 ? value [ i ] : ( target.forced_mask & ( 1ull << cp ) ? target.forced [ cp ] [ i ] : 0.0f );
+
+				if ( got == 1 )
+					target.forced [ cp ] [ static_cast < int32_t > ( op.scalars [ 4 ] ) ] = value [ 0 ];
+
+				target.forced_mask |= 1ull << cp;
+
+			}
+
+			child++;
+
+		}
 
 	}
 
 }
 
-void assets::run_pre_emission ( const particle_system& system, const particle_instance& instance, particle_scene& scene ) {
+void assets::run_pre_emission ( const particle_system& system, particle_instance& instance, particle_scene& scene ) {
 
 	for ( const particle_op& op : system.pre_emission ) {
 
-		const float* base_point = scene.control [ op.control ];
+		const float* base_point = instance.local [ op.control ];
 
 		switch ( op.kind ) {
 
@@ -1813,7 +1878,7 @@ void assets::run_pre_emission ( const particle_system& system, const particle_in
 				}
 
 				for ( int32_t i = 0; i < 3; i++ )
-					scene.control [ target ] [ i ] = at [ i ] + op.vectors [ 0 ] [ i ];
+					instance.local [ target ] [ i ] = at [ i ] + op.vectors [ 0 ] [ i ];
 
 				break;
 
@@ -1836,7 +1901,7 @@ void assets::run_pre_emission ( const particle_system& system, const particle_in
 						continue;
 
 					for ( int32_t i = 0; i < 3; i++ )
-						scene.control [ target ] [ i ] = origin [ i ] + op.vectors [ k ] [ i ];
+						instance.local [ target ] [ i ] = origin [ i ] + op.vectors [ k ] [ i ];
 
 				}
 
@@ -1854,7 +1919,7 @@ void assets::run_pre_emission ( const particle_system& system, const particle_in
 
 				if ( op.kind == particle_kind::PRE_CP_DISTANCE ) {
 
-					const float* end = scene.control [ static_cast < int32_t > ( op.scalars [ 4 ] ) ];
+					const float* end = instance.local [ static_cast < int32_t > ( op.scalars [ 4 ] ) ];
 					float d [ 3 ] = { end [ 0 ] - base_point [ 0 ], end [ 1 ] - base_point [ 1 ], end [ 2 ] - base_point [ 2 ] };
 
 					input = math::sqrt ( d [ 0 ] * d [ 0 ] + d [ 1 ] * d [ 1 ] + d [ 2 ] * d [ 2 ] );
@@ -1862,7 +1927,7 @@ void assets::run_pre_emission ( const particle_system& system, const particle_in
 				} else
 					input = base_point [ static_cast < int32_t > ( op.scalars [ 6 ] ) ];
 
-				scene.control [ op.second ] [ static_cast < int32_t > ( op.scalars [ 5 ] ) ] = particle_remap ( input, op.scalars );
+				instance.local [ op.second ] [ static_cast < int32_t > ( op.scalars [ 5 ] ) ] = particle_remap ( input, op.scalars );
 
 				break;
 

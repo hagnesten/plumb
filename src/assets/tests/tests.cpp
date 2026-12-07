@@ -669,6 +669,33 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( live_particles ( stopped ) >= 9 && live_particles ( stopped ) <= 12, L"stop after duration ends emission at its time" );
 
+		particle_scene kin;
+		particle_entry& kin_parent = kin.entries.emplace ( );
+		particle_entry& kin_child = kin.entries.emplace ( );
+		particle_op& kin_emit = kin_parent.system.emitters.emplace ( );
+		particle_op& kin_offset = kin_parent.system.initializers.emplace ( );
+		particle_op& kin_hand = kin_parent.system.operators.emplace ( );
+
+		kin_child.path.set ( L"particles/child.vpcf" );
+		kin_parent.system.children.emplace ( ).path.set ( L"particles/child.vpcf" );
+		kin_parent.system.children.emplace ( ).path.set ( L"particles/child.vpcf" );
+		kin_emit.kind = particle_kind::EMIT_INSTANT;
+		kin_emit.inputs [ 0 ].value = 2.0f;
+		kin_offset.kind = particle_kind::INIT_OFFSET;
+		kin_offset.vectors [ 0 ] [ 0 ] = kin_offset.vectors [ 1 ] [ 0 ] = 5.0f;
+		kin_hand.kind = particle_kind::OP_CHILD_CP;
+		kin_hand.scalars [ 0 ] = 2.0f;
+		kin_hand.scalars [ 1 ] = 2.0f;
+		reset_particle_scene ( kin );
+		step_particle_scene ( kin, particle_step );
+
+		bool handed = kin.instances.count ( ) == 3 && kin.instances [ 0 ].local [ 2 ] [ 0 ] == 0.0f;
+
+		for ( int32_t k = 1; handed && k < 3; k++ )
+			handed = kin.instances [ static_cast < size_t > ( k ) ].local [ 2 ] [ 0 ] == 5.0f;
+
+		verify ( handed, L"per-child control points carry parent particle positions into each child system" );
+
 		particle_float remap;
 		particle item;
 		uint32_t random = 7;
