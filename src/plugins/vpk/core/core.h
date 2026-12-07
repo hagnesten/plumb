@@ -2,6 +2,7 @@
 
 #include "plugins/kit/kit.h"
 #include "plugins/shared/stage/stage.h"
+#include "plugins/shared/model_scene/model_scene.h"
 #include "plugins/shared/layout/layout.h"
 #include "plugins/shared/services/services.h"
 #include "ui/core/status/status.h"
@@ -28,6 +29,7 @@ namespace vpk {
 	using plugin::scroller;
 	using plugin::widget;
 	using stage::model_map;
+	using stage::model_texture;
 	using stage::particle_player;
 
 	namespace metric = ui::metric;
@@ -35,18 +37,6 @@ namespace vpk {
 	class browser : public plugin::kit, public plugin::tool, public services::archive_access {
 
 	public:
-
-		struct model_texture {
-	
-			base::text material;
-			base::list < uint8_t > pixels;
-			int32_t width = 0;
-			int32_t height = 0;
-			int32_t format = 0;
-			model_map maps [ 3 ];
-			int32_t flags = 0;
-	
-		};
 
 		struct archive_tab {
 	

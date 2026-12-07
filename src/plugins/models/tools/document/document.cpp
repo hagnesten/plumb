@@ -35,6 +35,10 @@ bool models::editor::open_model_bytes ( const uint8_t* data, uint64_t size, cons
 	model_open = true;
 	outline_pick = -1;
 	assets::build_model_outline ( model, model_mesh, model_outline );
+	model_stage.forget ( );
+	model_mesh_revision++;
+	model_overlay_pick = -2;
+	model_frame_pending = true;
 	redraw ( 2 );
 
 	return true;

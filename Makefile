@@ -102,6 +102,7 @@ SOURCES = \
 	src/plugins/models/views/editor/editor.cpp \
 	src/plugins/models/views/outliner/outliner.cpp \
 	src/plugins/models/views/inspector/inspector.cpp \
+	src/plugins/models/views/viewport/viewport.cpp \
 	src/assets/model_outline/model_outline.cpp \
 	src/plugins/vpk/views/texture/texture.cpp \
 	src/plugins/vpk/views/model/model.cpp \
@@ -845,6 +846,7 @@ SOURCES = \
 	src/plugins/vpk/core/core.cpp \
 	src/plugins/shared/harness/harness.cpp \
 	src/plugins/shared/stage/stage.cpp \
+	src/plugins/shared/model_scene/model_scene.cpp \
 	src/plugins/shared/layout/layout.cpp \
 	src/plugins/kit/kit.cpp \
 	src/ui/core/commands/commands.cpp \

@@ -123,8 +123,10 @@
     <ClCompile Include="src\plugins\models\views\editor\editor.cpp" />
     <ClCompile Include="src\plugins\models\views\inspector\inspector.cpp" />
     <ClCompile Include="src\plugins\models\views\outliner\outliner.cpp" />
+    <ClCompile Include="src\plugins\models\views\viewport\viewport.cpp" />
     <ClCompile Include="src\plugins\shared\harness\harness.cpp" />
     <ClCompile Include="src\plugins\shared\layout\layout.cpp" />
+    <ClCompile Include="src\plugins\shared\model_scene\model_scene.cpp" />
     <ClCompile Include="src\plugins\shared\stage\stage.cpp" />
     <ClCompile Include="src\render\camera\camera.cpp" />
     <ClCompile Include="src\render\png\png.cpp" />
@@ -222,8 +224,10 @@
     <ClInclude Include="src\plugins\models\views\editor\editor.h" />
     <ClInclude Include="src\plugins\models\views\inspector\inspector.h" />
     <ClInclude Include="src\plugins\models\views\outliner\outliner.h" />
+    <ClInclude Include="src\plugins\models\views\viewport\viewport.h" />
     <ClInclude Include="src\plugins\shared\harness\harness.h" />
     <ClInclude Include="src\plugins\shared\layout\layout.h" />
+    <ClInclude Include="src\plugins\shared\model_scene\model_scene.h" />
     <ClInclude Include="src\plugins\shared\services\services.h" />
     <ClInclude Include="src\plugins\shared\stage\stage.h" />
     <ClInclude Include="src\render\camera\camera.h" />

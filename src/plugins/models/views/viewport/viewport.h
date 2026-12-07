@@ -1,0 +1,13 @@
+#pragma once
+
+#include "plugins/models/core/core.h"
+
+namespace models {
+
+	constexpr float viewport_drag_speed = 0.006f;
+
+	constexpr float viewport_zoom_step = 0.18f;
+
+	void push_overlay_line ( base::list < float >& lines, const float* a, const float* b, render::color tint );
+
+}

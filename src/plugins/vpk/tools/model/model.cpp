@@ -42,95 +42,13 @@ void vpk::browser::assets_capture_skin ( const wchar_t* name ) {
 
 void vpk::browser::assets_frame_model ( ) {
 
-	float half [ 3 ] = { };
-
-	for ( int32_t i = 0; i < 3; i++ ) {
-
-		half [ i ] = ( assets_model.high [ i ] - assets_model.low [ i ] ) * 0.5f;
-		assets_camera.center [ i ] = ( assets_model.high [ i ] + assets_model.low [ i ] ) * 0.5f;
-
-	}
-
-	float sine = 0.0f;
-	float cosine = 1.0f;
-
-	math::sin_cos ( assets_camera.field * 0.5f, sine, cosine );
-
-	float vertical = cosine > 0.0f ? sine / cosine : 1.0f;
-	float horizontal = vertical * base::max ( assets_view_aspect, 0.2f );
-	float across = math::sqrt ( half [ 0 ] * half [ 0 ] + half [ 2 ] * half [ 2 ] );
-
-	assets_camera.distance = base::max ( base::max ( across / horizontal, half [ 1 ] / vertical ), 1.0f ) * assets_frame_margin;
-	assets_camera.yaw = 0.6f;
-	assets_camera.pitch = 0.3f;
+	stage::frame_model ( assets_model, assets_view_aspect, assets_camera );
 
 }
 
 bool vpk::browser::assets_read_material ( const wchar_t* material, model_texture& out ) {
 
-	out = model_texture ( );
-	out.material.set ( material ? material : L"" );
-
-	if ( !material || !*material )
-		return false;
-
-	int32_t material_entry = assets_find_entry ( base::writer ( ).add ( material ).add ( base::ends_with_folded ( material, L"_c" ) ? L"" : L"_c" ).text ( ) );
-	base::list < uint8_t > bytes;
-	base::text texture;
-
-	if ( material_entry < 0 || !assets::extract_asset ( assets_archive, material_entry, bytes ) )
-		return false;
-
-	assets::material_info info;
-
-	if ( assets::read_material ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), info ) ) {
-
-		const wchar_t* names [ 3 ] [ 2 ] = { { L"g_tNormal", L"g_tNormalRoughness" }, { L"g_tMetalness", L"g_tRoughness" }, { L"g_tAmbientOcclusion", L"g_tAmbientOcclusion" } };
-		const int32_t bits [ 3 ] = { plugin::scene_flag_normal, plugin::scene_flag_material, plugin::scene_flag_occlusion };
-
-		for ( int32_t m = 0; m < 3; m++ ) {
-
-			for ( const assets::material_param& param : info.params ) {
-
-				bool first = base::same_text ( param.name.get ( ), names [ m ] [ 0 ] );
-				bool second = base::same_text ( param.name.get ( ), names [ m ] [ 1 ] );
-
-				if ( ( !first && !second ) || !assets_read_map ( param.value.get ( ), out.maps [ m ] ) )
-					continue;
-
-				out.flags |= bits [ m ];
-
-				if ( m == 0 && out.maps [ m ].hemi )
-					out.flags |= plugin::scene_flag_hemi;
-
-				if ( m == 0 && out.maps [ m ].format == 5 )
-					out.flags |= plugin::scene_flag_two_channel;
-
-				if ( m == 1 && ( second || out.maps [ m ].format == 4 ) )
-					out.flags |= plugin::scene_flag_rough_only;
-
-				break;
-
-			}
-
-		}
-
-	}
-
-	if ( !assets::material_texture ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), texture ) )
-		return false;
-
-	model_map color;
-
-	if ( !assets_read_map ( texture.get ( ), color ) )
-		return false;
-
-	out.pixels = base::move ( color.pixels );
-	out.width = color.width;
-	out.height = color.height;
-	out.format = color.format;
-
-	return true;
+	return stage::read_material ( *this, material, out );
 
 }
 

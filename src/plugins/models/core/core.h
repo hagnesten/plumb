@@ -2,6 +2,8 @@
 
 #include "plugins/kit/kit.h"
 #include "plugins/shared/services/services.h"
+#include "plugins/shared/model_scene/model_scene.h"
+#include "render/camera/camera.h"
 #include "assets/model_doc/model_doc.h"
 #include "assets/model_outline/model_outline.h"
 #include "assets/vmdl/vmdl.h"
@@ -33,6 +35,44 @@ namespace models {
 		bool alone ( ) const override;
 
 		bool script ( const wchar_t* word, const wchar_t* rest ) override;
+
+		bool wants_scene ( ) const override;
+
+		void render_scene ( ) override;
+
+		void lost_device ( ) override;
+
+		void draw_model_viewport ( math::rect view );
+
+		void build_model_overlay ( );
+
+		void draw_model_markers ( math::rect view );
+
+		int32_t model_bone_index ( const wchar_t* name ) const;
+
+		bool model_attachment_point ( int32_t row, float* out ) const;
+
+		render::orbit_camera model_camera;
+
+		stage::model_scene model_stage;
+
+		stage::scene_frame model_frame;
+
+		base::list < float > model_lines;
+
+		int32_t model_lines_revision = 0;
+
+		int32_t model_mesh_revision = 0;
+
+		int32_t model_overlay_pick = -2;
+
+		plugin::scene_view model_render_mode = plugin::scene_view::LIT;
+
+		bool model_scene_wanted = false;
+
+		bool model_frame_pending = false;
+
+		math::vec2 model_drag_from;
 
 		int32_t self_test ( wchar_t* report, int32_t room ) override;
 

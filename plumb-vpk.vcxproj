@@ -114,6 +114,7 @@
     <ClCompile Include="src\plugins\kit\kit.cpp" />
     <ClCompile Include="src\plugins\shared\harness\harness.cpp" />
     <ClCompile Include="src\plugins\shared\stage\stage.cpp" />
+    <ClCompile Include="src\plugins\shared\model_scene\model_scene.cpp" />
     <ClCompile Include="src\plugins\shared\layout\layout.cpp" />
     <ClCompile Include="src\plugins\vpk\tools\panes\panes.cpp" />
     <ClCompile Include="src\plugins\vpk\core\core.cpp" />
@@ -225,6 +226,7 @@
     <ClInclude Include="src\plugins\shared\harness\harness.h" />
     <ClInclude Include="src\plugins\shared\services\services.h" />
     <ClInclude Include="src\plugins\shared\stage\stage.h" />
+    <ClInclude Include="src\plugins\shared\model_scene\model_scene.h" />
     <ClInclude Include="src\plugins\shared\layout\layout.h" />
     <ClInclude Include="src\plugins\vpk\tools\panes\panes.h" />
     <ClInclude Include="src\plugins\vpk\core\core.h" />

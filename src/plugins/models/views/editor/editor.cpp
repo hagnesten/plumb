@@ -42,6 +42,6 @@ void models::editor::draw_model_editor ( math::rect area ) {
 
 	draw_model_outliner ( outline_area );
 	draw_model_inspector ( inspect_area );
-	c.text ( L"Viewport", render::font::SMALL, math::vec2 ( view.center ( ).x, view.center ( ).y ), ink ( tone::INK_FAINT ), render::align::CENTER );
+	draw_model_viewport ( view );
 
 }

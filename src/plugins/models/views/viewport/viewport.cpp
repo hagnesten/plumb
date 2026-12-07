@@ -1,0 +1,256 @@
+#include "plugins/models/views/viewport/viewport.h"
+#include "base/math/math.h"
+#include "base/strings/strings.h"
+
+void models::push_overlay_line ( base::list < float >& lines, const float* a, const float* b, render::color tint ) {
+
+	const float* points [ 2 ] = { a, b };
+
+	for ( const float* point : points ) {
+
+		lines.push ( point [ 0 ] );
+		lines.push ( point [ 1 ] );
+		lines.push ( point [ 2 ] );
+		lines.push ( tint.r );
+		lines.push ( tint.g );
+		lines.push ( tint.b );
+		lines.push ( 0.0f );
+		lines.push ( 0.0f );
+
+	}
+
+}
+
+void models::editor::build_model_overlay ( ) {
+
+	model_lines.clear ( );
+
+	int32_t picked_bone = outline_pick >= 0 && outline_pick < model_outline.count ( ) && model_outline [ static_cast < size_t > ( outline_pick ) ].kind == assets::outline_kind::BONE ? static_cast < int32_t > ( model_outline [ static_cast < size_t > ( outline_pick ) ].stat ) : -1;
+	render::color faint = ink ( tone::INK_FAINT );
+	render::color accent = ink ( tone::ACCENT );
+
+	for ( int32_t b = 0; b < model_mesh.bones.count ( ); b++ ) {
+
+		const assets::model_bone& bone = model_mesh.bones [ static_cast < size_t > ( b ) ];
+
+		if ( bone.parent < 0 || bone.parent >= model_mesh.bones.count ( ) )
+			continue;
+
+		push_overlay_line ( model_lines, model_mesh.bones [ static_cast < size_t > ( bone.parent ) ].world + 12, bone.world + 12, b == picked_bone ? accent : faint );
+
+	}
+
+	model_lines_revision++;
+
+}
+
+void models::editor::draw_model_viewport ( math::rect view ) {
+
+	plugin::painter& c = paint ( );
+	uint64_t id = make_id ( "model_viewport" );
+	plugin::widget& orbit = state ( id );
+
+	if ( view.w < 8.0f || view.h < 8.0f )
+		return;
+
+	interact ( id, view, orbit );
+	scroll_region ( id, view );
+
+	if ( model_frame_pending ) {
+
+		stage::frame_model ( model_mesh, view.w / view.h, model_camera );
+		model_frame_pending = false;
+
+	}
+
+	if ( active_id ( ) == id && mouse_down && !press_event ) {
+
+		float dx = mouse.x - model_drag_from.x;
+		float dy = mouse.y - model_drag_from.y;
+
+		if ( key_shift ) {
+
+			float scale = model_camera.distance * 0.0016f;
+			float yaw_sine = 0.0f;
+			float yaw_cosine = 1.0f;
+
+			math::sin_cos ( model_camera.yaw, yaw_sine, yaw_cosine );
+			model_camera.center [ 0 ] += yaw_cosine * dx * scale;
+			model_camera.center [ 2 ] -= yaw_sine * dx * scale;
+			model_camera.center [ 1 ] += dy * scale;
+
+		} else {
+
+			model_camera.yaw -= dx * viewport_drag_speed;
+			model_camera.pitch = base::clamp ( model_camera.pitch + dy * viewport_drag_speed, -1.5f, 1.5f );
+
+		}
+
+		redraw ( 2 );
+
+	}
+
+	model_drag_from = mouse;
+
+	float wheel = take_wheel ( id );
+
+	if ( wheel != 0.0f ) {
+
+		model_camera.distance = base::clamp ( model_camera.distance * math::exp ( -wheel * viewport_zoom_step ), 0.5f, 100000.0f );
+		redraw ( 2 );
+
+	}
+
+	if ( model_overlay_pick != outline_pick ) {
+
+		model_overlay_pick = outline_pick;
+		build_model_overlay ( );
+
+	}
+
+	stage::prepare_frame ( model_camera, view, dpi, model_frame );
+	model_scene_wanted = true;
+
+	if ( gpu ) {
+
+		float middle [ 3 ] = { };
+		float reach = 0.0f;
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			middle [ i ] = ( model_mesh.high [ i ] + model_mesh.low [ i ] ) * 0.5f;
+			reach += ( model_mesh.high [ i ] - model_mesh.low [ i ] ) * ( model_mesh.high [ i ] - model_mesh.low [ i ] ) * 0.25f;
+
+		}
+
+		gpu->scene_mode ( model_render_mode );
+		gpu->scene_shadow_bounds ( middle, math::sqrt ( reach ) * 1.05f, true );
+
+	}
+
+	c.scene ( view, 0.0f, 1.0f );
+	draw_model_markers ( view );
+
+	if ( orbit.hover > 0.5f )
+		cursor ( plugin::pointer::HAND );
+
+}
+
+int32_t models::editor::model_bone_index ( const wchar_t* name ) const {
+
+	for ( int32_t b = 0; name && b < model_mesh.bones.count ( ); b++ )
+		if ( base::same_text ( model_mesh.bones [ static_cast < size_t > ( b ) ].name.get ( ), name ) )
+			return b;
+
+	return -1;
+
+}
+
+bool models::editor::model_attachment_point ( int32_t row, float* out ) const {
+
+	if ( row < 0 || row >= model_outline.count ( ) )
+		return false;
+
+	const assets::outline_item& item = model_outline [ static_cast < size_t > ( row ) ];
+
+	if ( item.kind != assets::outline_kind::ATTACHMENT || item.block < 0 || item.node < 0 )
+		return false;
+
+	const assets::kv3_tree& tree = model.blocks [ static_cast < size_t > ( item.block ) ].tree;
+	int32_t value = assets::tree_child ( tree, item.node, L"value" );
+	int32_t names = value >= 0 ? assets::tree_child ( tree, value, L"m_influenceNames" ) : -1;
+	int32_t offsets = value >= 0 ? assets::tree_child ( tree, value, L"m_vInfluenceOffsets" ) : -1;
+
+	if ( names < 0 || offsets < 0 || tree.items [ static_cast < size_t > ( names ) ].children.empty ( ) || tree.items [ static_cast < size_t > ( offsets ) ].children.empty ( ) )
+		return false;
+
+	int32_t bone = model_bone_index ( tree.items [ static_cast < size_t > ( tree.items [ static_cast < size_t > ( names ) ].children [ 0 ] ) ].text.get ( ) );
+	int32_t offset = tree.items [ static_cast < size_t > ( offsets ) ].children [ 0 ];
+	float local [ 3 ] = { };
+
+	for ( int32_t i = 0; i < 3 && i < tree.items [ static_cast < size_t > ( offset ) ].children.count ( ); i++ ) {
+
+		const assets::kv3_item& part = tree.items [ static_cast < size_t > ( tree.items [ static_cast < size_t > ( offset ) ].children [ static_cast < size_t > ( i ) ] ) ];
+
+		local [ i ] = static_cast < float > ( part.kind == assets::kv3_kind::REAL ? part.real : static_cast < double > ( part.integer ) );
+
+	}
+
+	if ( bone < 0 ) {
+
+		for ( int32_t i = 0; i < 3; i++ )
+			out [ i ] = local [ i ];
+
+		return true;
+
+	}
+
+	stage::transform_point ( model_mesh.bones [ static_cast < size_t > ( bone ) ].world, local, out );
+
+	return true;
+
+}
+
+void models::editor::draw_model_markers ( math::rect view ) {
+
+	plugin::painter& c = paint ( );
+	int32_t picked_bone = outline_pick >= 0 && outline_pick < model_outline.count ( ) && model_outline [ static_cast < size_t > ( outline_pick ) ].kind == assets::outline_kind::BONE ? static_cast < int32_t > ( model_outline [ static_cast < size_t > ( outline_pick ) ].stat ) : -1;
+
+	c.push_clip ( view );
+
+	for ( int32_t b = 0; b < model_mesh.bones.count ( ); b++ ) {
+
+		math::vec2 at;
+
+		if ( !stage::project_point ( model_frame, view, model_mesh.bones [ static_cast < size_t > ( b ) ].world + 12, at ) )
+			continue;
+
+		bool picked = b == picked_bone;
+
+		c.circle ( at, picked ? 5.0f : 2.5f, picked ? ink ( tone::ACCENT ) : ink ( tone::INK_FAINT ) );
+
+		if ( picked )
+			c.text ( model_mesh.bones [ static_cast < size_t > ( b ) ].name.get ( ), render::font::SMALL, math::vec2 ( at.x + 9.0f, at.y - 9.0f ), ink ( tone::ACCENT ) );
+
+	}
+
+	float point [ 3 ] = { };
+	math::vec2 at;
+
+	if ( model_attachment_point ( outline_pick, point ) && stage::project_point ( model_frame, view, point, at ) ) {
+
+		c.ring ( at, 6.0f, 1.5f, 0.0f, 6.2832f, ink ( tone::ACCENT ) );
+		c.circle ( at, 2.0f, ink ( tone::ACCENT ) );
+		c.text ( model_outline [ static_cast < size_t > ( outline_pick ) ].name.get ( ), render::font::SMALL, math::vec2 ( at.x + 10.0f, at.y - 10.0f ), ink ( tone::ACCENT ) );
+
+	}
+
+	c.pop_clip ( );
+
+}
+
+bool models::editor::wants_scene ( ) const {
+
+	return model_scene_wanted;
+
+}
+
+void models::editor::render_scene ( ) {
+
+	if ( !model_scene_wanted || !gpu )
+		return;
+
+	model_scene_wanted = false;
+	sync ( );
+	model_stage.source = archive_service ( );
+	model_stage.render ( *gpu, this, model_mesh, model_mesh_revision, 1u, model_mesh.default_groups, model_frame, ink ( tone::SUNKEN ), model_lines, model_lines_revision );
+
+}
+
+void models::editor::lost_device ( ) {
+
+	model_stage.textures_uploaded = -1;
+	model_stage.mesh_uploaded = -1;
+	model_stage.lines_uploaded = -1;
+
+}
