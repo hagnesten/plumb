@@ -1804,7 +1804,11 @@ namespace ui {
 
 	void plugins_stop ( );
 
-	bool plugin_load ( int32_t index );
+	bool plugin_load ( int32_t index, bool remember = true );
+
+	bool mcp_plugin_call ( const char* name, const json::value* args, base::list < wchar_t >& out, bool& found );
+
+	void mcp_plugin_tools ( json::writer& reply );
 
 	void plugin_unload ( int32_t index );
 

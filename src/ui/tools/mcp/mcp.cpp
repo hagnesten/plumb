@@ -524,6 +524,12 @@ bool ui::app::mcp_call ( const char* name, const json::value* args, base::list <
 
 	};
 
+	bool found = false;
+	bool plugin_ok = mcp_plugin_call ( name, args, out, found );
+
+	if ( found )
+		return plugin_ok;
+
 	if ( base::same_text ( name, "open_binary" ) ) {
 
 		text_arg ( args, "path", buffer, 1024 );
@@ -1292,6 +1298,113 @@ bool ui::app::mcp_call ( const char* name, const json::value* args, base::list <
 
 }
 
+void ui::app::mcp_plugin_tools ( json::writer& reply ) {
+
+	for ( plugin_slot& slot : plugins ) {
+
+		if ( !slot.loaded || !slot.tool )
+			continue;
+
+		for ( int32_t k = 0; k < slot.tool->mcp_tool_count ( ); k++ ) {
+
+			const plugin::mcp_tool_info* info = slot.tool->mcp_tool ( k );
+
+			if ( !info || !info->name )
+				continue;
+
+			reply.open_object ( ).key ( "name" ).string ( info->name ).key ( "description" ).string ( info->description ? info->description : "" ).key ( "inputSchema" );
+			write_schema ( info->params ? info->params : "", reply );
+			reply.close_object ( );
+
+		}
+
+	}
+
+}
+
+bool ui::app::mcp_plugin_call ( const char* name, const json::value* args, base::list < wchar_t >& out, bool& found ) {
+
+	found = false;
+
+	for ( plugin_slot& slot : plugins ) {
+
+		if ( !slot.loaded || !slot.tool )
+			continue;
+
+		for ( int32_t k = 0; k < slot.tool->mcp_tool_count ( ); k++ ) {
+
+			const plugin::mcp_tool_info* info = slot.tool->mcp_tool ( k );
+
+			if ( !info || !base::same_text ( info->name, name ) )
+				continue;
+
+			found = true;
+
+			base::list < base::list < wchar_t > > keys;
+			base::list < base::list < wchar_t > > values;
+			base::list < plugin::mcp_argument > passed;
+			int32_t given = args && args->kind == json::type::OBJECT ? args->keys.count ( ) : 0;
+
+			for ( int32_t a = 0; a < given; a++ ) {
+
+				const json::value& item = args->items [ static_cast < size_t > ( a ) ];
+				base::list < wchar_t >& key = keys.emplace ( );
+				base::list < wchar_t >& value = values.emplace ( );
+				base::writer text;
+
+				key.resize ( static_cast < size_t > ( args->keys [ static_cast < size_t > ( a ) ].count ( ) ) + 2 );
+				json::to_wide ( args->keys [ static_cast < size_t > ( a ) ].data ( ), key.data ( ), key.count ( ) );
+
+				if ( item.kind == json::type::STRING ) {
+
+					value.resize ( static_cast < size_t > ( item.text.count ( ) ) + 2 );
+					json::to_wide ( item.string ( ), value.data ( ), value.count ( ) );
+
+				} else {
+
+					if ( item.kind == json::type::BOOLEAN )
+						text.add ( item.flag ? L"true" : L"false" );
+					else if ( item.kind == json::type::NUMBER && item.number == static_cast < double > ( static_cast < int64_t > ( item.number ) ) )
+						text.number ( static_cast < int64_t > ( item.number ) );
+					else if ( item.kind == json::type::NUMBER )
+						text.fixed ( item.number, 6 );
+
+					for ( int32_t c = 0; c <= text.size ( ); c++ )
+						value.push ( c < text.size ( ) ? text.text ( ) [ c ] : 0 );
+
+				}
+
+			}
+
+			for ( int32_t a = 0; a < given; a++ )
+				passed.push ( plugin::mcp_argument { keys [ static_cast < size_t > ( a ) ].data ( ), values [ static_cast < size_t > ( a ) ].data ( ) } );
+
+			base::list < wchar_t > buffer;
+
+			buffer.resize ( plugin::mcp_reply_room );
+			buffer [ 0 ] = 0;
+
+			bool ok = slot.tool->mcp_call ( k, passed.data ( ), passed.count ( ), buffer.data ( ), buffer.count ( ) );
+
+			out.clear ( );
+
+			for ( int32_t c = 0; c < buffer.count ( ) && buffer [ static_cast < size_t > ( c ) ]; c++ )
+				out.push ( buffer [ static_cast < size_t > ( c ) ] );
+
+			if ( out.empty ( ) )
+				for ( const wchar_t* at = ok ? L"Done." : L"The call failed."; *at; at++ )
+					out.push ( *at );
+
+			return ok;
+
+		}
+
+	}
+
+	return false;
+
+}
+
 void ui::app::mcp_message ( const json::value& message, json::writer& reply ) {
 
 	const json::value* id = message.get ( "id" );
@@ -1312,7 +1425,7 @@ void ui::app::mcp_message ( const json::value& message, json::writer& reply ) {
 		reply.key ( "protocolVersion" ).string ( version && version->kind == json::type::STRING ? version->string ( ) : "2025-06-18" );
 		reply.key ( "capabilities" ).open_object ( ).key ( "tools" ).open_object ( ).key ( "listChanged" ).boolean ( false ).close_object ( ).close_object ( );
 		reply.key ( "serverInfo" ).open_object ( ).key ( "name" ).string ( "plumb" ).key ( "version" ).string ( "0.4" ).close_object ( );
-		reply.key ( "instructions" ).string ( "Plumb is a disassembler, decompiler and debugger for Windows, Linux and macOS binaries (PE, ELF and Mach-O; x86, x64 and ARM64). Open a file with open_binary (unless one was given on the command line), then explore with list_functions, query_functions, decompile, disassemble, xrefs_to and calls_from. Record findings with rename, set_note, set_comment and set_prototype, and call save_project to keep them in the .plumb project that the Plumb app opens." );
+		reply.key ( "instructions" ).string ( "Plumb is a disassembler, decompiler and debugger for Windows, Linux and macOS binaries (PE, ELF and Mach-O; x86, x64 and ARM64). Open a file with open_binary (unless one was given on the command line), then explore with list_functions, query_functions, decompile, disassemble, xrefs_to and calls_from. Record findings with rename, set_note, set_comment and set_prototype, and call save_project to keep them in the .plumb project that the Plumb app opens. The particle_ tools drive the Particle Editor: open a Source 2 archive with particle_archive, start an effect with particle_new or particle_open, inspect it with particle_effect and particle_module, edit with particle_set, particle_add_module, particle_add_child and the rest, check it with particle_simulate and particle_checks, then write .vpcf and .vpcf_c files with particle_save wherever you like and confirm with particle_verify." );
 		reply.close_object ( );
 
 	} else if ( base::same_text ( name, "ping" ) ) {
@@ -1340,6 +1453,7 @@ void ui::app::mcp_message ( const json::value& message, json::writer& reply ) {
 
 		}
 
+		mcp_plugin_tools ( reply );
 		reply.close_array ( ).close_object ( );
 
 	} else if ( base::same_text ( name, "tools/call" ) ) {
@@ -1372,6 +1486,9 @@ int32_t ui::app::serve_mcp ( ) {
 
 	if ( input < 0 || output_handle < 0 )
 		return 1;
+
+	for ( int32_t i = 0; i < plugins.count ( ); i++ )
+		plugin_load ( i, false );
 
 	while ( true ) {
 

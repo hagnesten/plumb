@@ -821,6 +821,8 @@ SOURCES = \
 	src/plugins/particles/tools/templates/templates.cpp \
 	src/plugins/particles/views/import/import.cpp \
 	src/plugins/particles/tools/import/import.cpp \
+	src/plugins/particles/tools/mcp/mcp.cpp \
+	src/plugins/particles/tools/archive/archive.cpp \
 	src/plugins/particles/tools/thumbs/thumbs.cpp \
 	src/plugins/particles/views/curve/curve.cpp \
 	src/plugins/particles/views/color/color.cpp \

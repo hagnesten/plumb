@@ -9,6 +9,7 @@
 #include "render/camera/camera.h"
 #include "plugins/particles/tools/thumbs/thumbs.h"
 #include "render/video/video.h"
+#include "plugins/particles/tools/archive/archive.h"
 
 namespace particles {
 
@@ -64,6 +65,14 @@ namespace particles {
 		bool harness ( ) override;
 
 		void* service ( const wchar_t* name ) override;
+
+		int32_t mcp_tool_count ( ) const override;
+
+		const plugin::mcp_tool_info* mcp_tool ( int32_t index ) const override;
+
+		bool mcp_call ( int32_t index, const plugin::mcp_argument* args, int32_t count, wchar_t* out, int32_t room ) override;
+
+		local_archive editor_local_archive;
 
 		bool open_entry ( int32_t entry ) override;
 
@@ -246,7 +255,7 @@ namespace particles {
 
 		void draw_editor_thumb_scene ( math::rect area, const import_thumb& thumb );
 
-		void editor_new_template ( int32_t kind );
+		void editor_new_template ( int32_t kind, const wchar_t* name = nullptr );
 
 		void editor_preview_controls ( );
 

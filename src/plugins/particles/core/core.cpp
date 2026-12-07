@@ -11,6 +11,7 @@
 #include "plugins/particles/views/texture/texture.h"
 #include "plugins/particles/views/start/start.h"
 #include "plugins/particles/tools/templates/templates.h"
+#include "plugins/particles/tools/mcp/mcp.h"
 #include "base/expression/expression.h"
 #include "base/deflate/deflate.h"
 #include "base/inflate/inflate.h"
@@ -986,6 +987,33 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 	verify ( template_systems == 4 && showing_stored && stored_ops + 1 == current_ops && !editor_ab_showing, L"the explosion template has four systems and A/B swaps the preview between the stored and current effect" );
 	editor_ab.clear ( );
 	editor_ab_showing = false;
+
+	base::list < wchar_t > reply;
+
+	reply.resize ( 65536 );
+
+	auto tool_call = [ & ] ( const char* name, const plugin::mcp_argument* arguments, int32_t given ) {
+
+		for ( int32_t k = 0; k < mcp_tool_count ( ); k++ )
+			if ( base::same_text ( mcp_tool ( k )->name, name ) )
+				return mcp_call ( k, arguments, given, reply.data ( ), reply.count ( ) );
+
+		return false;
+
+	};
+
+	const plugin::mcp_argument make [ 2 ] = { { L"template", L"sparks" }, { L"name", L"mcp_test" } };
+	const plugin::mcp_argument setting [ 4 ] = { { L"system", L"0" }, { L"module", L"0" }, { L"key", L"m_nParticlesToEmit" }, { L"value", L"75" } };
+	const plugin::mcp_argument preset_args [ 1 ] = { { L"preset", L"drag" } };
+	const plugin::mcp_argument run_args [ 1 ] = { { L"seconds", L"0.3" } };
+
+	bool made = tool_call ( "particle_new", make, 2 ) && base::same_text ( editor_effect.systems [ 0 ].path.get ( ), L"particles/mcp_test.vpcf" );
+	bool set_ok = tool_call ( "particle_set", setting, 4 ) && assets::tree_number ( editor_effect.systems [ 0 ].tree, module_at ( L"m_Emitters", 0 ), L"m_nParticlesToEmit", 0.0 ) == 75.0;
+	bool preset_ok = tool_call ( "particle_preset", preset_args, 1 );
+	bool ran = tool_call ( "particle_simulate", run_args, 1 ) && assets::live_particles ( editor_scene ) == 75;
+	bool undone = tool_call ( "particle_undo", nullptr, 0 ) && editor_effect.at == 1;
+
+	verify ( made && set_ok && preset_ok && ran && undone, L"the MCP tools create, edit, simulate and undo an effect" );
 
 	base::list < uint8_t > sample;
 	base::list < uint8_t > squeezed;

@@ -9,10 +9,10 @@
 
 const wchar_t* const particles::template_files [ ] = { L"untitled", L"smoke", L"sparks", L"tracer", L"trail", L"rope", L"explosion" };
 
-void particles::editor::editor_new_template ( int32_t kind ) {
+void particles::editor::editor_new_template ( int32_t kind, const wchar_t* name ) {
 
 	kind = base::clamp ( kind, 0, template_count - 1 );
-	build_template ( static_cast < effect_template > ( kind ), template_files [ kind ], editor_effect );
+	build_template ( static_cast < effect_template > ( kind ), name ? name : template_files [ kind ], editor_effect );
 	editor_disk_root = base::text ( );
 	editor_open = true;
 	editor_system = 0;

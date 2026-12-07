@@ -7,7 +7,7 @@
 
 namespace plugin {
 
-	constexpr uint32_t api_version = 4;
+	constexpr uint32_t api_version = 5;
 
 	constexpr const char* entry_name = "plumb_plugin";
 
@@ -153,6 +153,23 @@ namespace plugin {
 		const bool* held = nullptr;
 
 	};
+
+	struct mcp_tool_info {
+
+		const char* name;
+		const char* description;
+		const char* params;
+
+	};
+
+	struct mcp_argument {
+
+		const wchar_t* key;
+		const wchar_t* value;
+
+	};
+
+	constexpr int32_t mcp_reply_room = 1 << 20;
 
 	struct command_info {
 
@@ -374,6 +391,19 @@ namespace plugin {
 		virtual bool harness ( ) { return false; }
 
 		virtual void* service ( const wchar_t* ) { return nullptr; }
+
+		virtual int32_t mcp_tool_count ( ) const { return 0; }
+
+		virtual const mcp_tool_info* mcp_tool ( int32_t ) const { return nullptr; }
+
+		virtual bool mcp_call ( int32_t, const mcp_argument*, int32_t, wchar_t* out, int32_t room ) {
+
+			if ( out && room > 0 )
+				out [ 0 ] = 0;
+
+			return false;
+
+		}
 
 	};
 

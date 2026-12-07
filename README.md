@@ -346,7 +346,7 @@ The Decrypt tab recovers the keys of an encrypted game connection from the runni
 Tools that are not reverse engineering are plugins. The Plugins tab (Plugins > Plugins, or the puzzle button on the start screen) lists them, loads and unloads them, and shows their commands. A loaded plugin adds its tab, its commands to the Plugins menu with their shortcuts, and a start-screen button. Plumb remembers which plugins are loaded. Two plugins ship with Plumb: the VPK Browser and the Particle Editor.
 
 - On Windows each plugin is a DLL in the `plugins` folder next to Plumb.exe that exports `plumb_plugin`. Plumb finds them at start, and they share nothing with the executable except the API. The Linux build compiles them in.
-- A plugin implements `plugin::tool` from `src/plugins/api/api.h` and reaches Plumb only through `plugin::host`. That covers drawing, widgets (buttons, fields with focus, chips, lists, scrollbars, tooltips), input state, the 3D scene and particle pipeline, a shared picture slot with a stamp that tells a plugin when another one replaced its image, reading back the rendered 3D scene, file-open requests, the log, recent files and command-line arguments. The API version is 4; plugins built for another version are not loaded.
+- A plugin implements `plugin::tool` from `src/plugins/api/api.h` and reaches Plumb only through `plugin::host`. That covers drawing, widgets (buttons, fields with focus, chips, lists, scrollbars, tooltips), input state, the 3D scene and particle pipeline, a shared picture slot with a stamp that tells a plugin when another one replaced its image, reading back the rendered 3D scene, file-open requests, the log, recent files and command-line arguments. The API version is 5; plugins built for another version are not loaded.
 - Plugins can publish services to each other by name. The VPK Browser publishes its open archive (find, extract, read textures), and the Particle Editor uses it to load game systems. The Particle Editor publishes "open this system", which adds an edit button to the VPK Browser's particle view.
 - `src/plugins/kit` has a base class with the usual helpers (IDs, ink, widgets, input mirrored each frame), so a tool reads like the rest of Plumb.
 - Plugins take part in headless runs: capture scripts load them with `plugin load <id>` and send them their own script commands, their self-tests run under `--self-test`, and their harness modes (`--particle-roundtrip`, `--particle-schema` and the archive tests) run when their arguments are given.
@@ -526,6 +526,19 @@ Scripts run with Alt+F7, rerun with Ctrl+F7, or by dropping the file on the wind
 ```
 
 Tools: `open_binary`, `binary_info`, `list_functions`, `disassemble`, `decompile`, `xrefs_to`, `calls_from`, `list_strings`, `list_imports`, `list_exports`, `search_code`, `query_functions`, `read_bytes`, `emulate`, `compare_with`, `rename`, `set_comment`, `set_note`, `set_prototype`, `run_script`, `save_project`.
+
+Plugins can add their own tools through the plugin API (`mcp_tool_count`, `mcp_tool`, `mcp_call`). The server loads every plugin for the session without changing which plugins the app has enabled. The Particle Editor adds 24 `particle_` tools that need no binary open:
+
+- `particle_archive`, `particle_list_systems`: open a Source 2 archive and list its systems.
+- `particle_new` (sprite, smoke, sparks, tracer, trail, rope or explosion, with a name), `particle_open` (a game path, or a `.vpcf` or `.vpcf_c` on disk).
+- `particle_effect` (systems and numbered modules), `particle_module`, `particle_text`, `particle_classes`, `particle_class`.
+- `particle_set` (dotted field paths, vectors as space-separated numbers), `particle_add_module`, `particle_remove_module`, `particle_move_module`, `particle_preset`.
+- `particle_add_child` (new, link or fork), `particle_fork` (make a linked game system editable).
+- `particle_control_point`, `particle_simulate` (live particles per system, bounds and module cost, with an optional stop time for end caps), `particle_checks`.
+- `particle_undo`, `particle_redo`, `particle_history`.
+- `particle_save` writes `.vpcf` and `.vpcf_c` files into any folder, or one `.vpk`. `particle_verify` reopens both formats and compares them with the edited effect.
+
+A test session over stdio opens the CS2 grenade explosion and edits two fields. It forks a game system in as a child, forks a linked child, and adds a module and a preset. It then moves control point 0, simulates, saves, and verifies that 3 of 3 saved systems reload identically from `.vpcf` and from `.vpcf_c`.
 
 ## Keys
 

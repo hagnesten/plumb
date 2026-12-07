@@ -145,7 +145,7 @@ void ui::app::plugins_stop ( ) {
 
 }
 
-bool ui::app::plugin_load ( int32_t index ) {
+bool ui::app::plugin_load ( int32_t index, bool remember ) {
 
 	if ( index < 0 || index >= plugins.count ( ) || index >= plugin_view_slots )
 		return false;
@@ -172,7 +172,9 @@ bool ui::app::plugin_load ( int32_t index ) {
 	item.tool->attach ( *item.bridge );
 	item.loaded = true;
 	item.failed = false;
-	plugins_remember ( );
+
+	if ( remember )
+		plugins_remember ( );
 	pending = base::max ( pending, 3 );
 
 	return true;
