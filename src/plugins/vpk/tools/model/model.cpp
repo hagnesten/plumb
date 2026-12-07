@@ -451,6 +451,12 @@ void vpk::browser::assets_collect_skins ( int32_t index ) {
 
 	assets::catalog_kits_for_weapon ( assets_catalog, weapon, kits );
 
+	base::list < int32_t > composites;
+
+	for ( int32_t i = 0; i < assets_archive.entries.count ( ); i++ )
+		if ( base::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( i ) ].path.get ( ), L".vcompmat_c" ) )
+			composites.push ( i );
+
 	for ( int32_t pass = 7; pass >= 0; pass-- ) {
 
 		for ( int32_t kit : kits ) {
@@ -461,6 +467,13 @@ void vpk::browser::assets_collect_skins ( int32_t index ) {
 				continue;
 
 			int32_t entry = assets_find_entry ( base::writer ( ).add ( L"materials/models/weapons/customization/paints/vmats/" ).add ( item.name.get ( ) ).add ( L".vmat_c" ).text ( ) );
+			base::writer leaf;
+
+			leaf.add ( L"/" ).add ( item.name.get ( ) ).add ( L".vcompmat_c" );
+
+			for ( int32_t k = 0; entry < 0 && k < composites.count ( ); k++ )
+				if ( base::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( composites [ static_cast < size_t > ( k ) ] ) ].path.get ( ), leaf.text ( ) ) )
+					entry = composites [ static_cast < size_t > ( k ) ];
 
 			if ( entry < 0 )
 				continue;

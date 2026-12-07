@@ -748,6 +748,22 @@ bool assets::material_texture ( const uint8_t* data, uint64_t size, base::text& 
 
 	const wchar_t* chosen = custom && pattern ? pattern : color;
 
+	for ( int32_t pass = 0; pass < 3 && !chosen; pass++ ) {
+
+		const wchar_t* wanted [ 3 ] = { L"albedo", L"color", L"" };
+
+		for ( const base::text& value : material.strings ) {
+
+			const wchar_t* path = value.get ( );
+			bool other_map = base::contains_folded ( path, L"rough" ) || base::contains_folded ( path, L"normal" ) || base::contains_folded ( path, L"mask" ) || base::contains_folded ( path, L"metal" ) || base::contains_folded ( path, L"_ao" );
+
+			if ( !chosen && !other_map && base::ends_with_folded ( path, L".vtex" ) && ( !*wanted [ pass ] || base::contains_folded ( path, wanted [ pass ] ) ) )
+				chosen = path;
+
+		}
+
+	}
+
 	if ( !chosen )
 		return false;
 
