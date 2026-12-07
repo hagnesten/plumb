@@ -12,9 +12,9 @@ namespace ui {
 
 	};
 
-	constexpr int32_t builtin_plugin_count = 2;
+	extern const builtin_plugin builtin_plugins [ ];
 
-	extern const builtin_plugin builtin_plugins [ builtin_plugin_count ];
+	extern const int32_t builtin_plugin_count;
 
 	extern const wchar_t* plugin_command_labels [ plugin_command_slots ];
 

@@ -345,6 +345,7 @@ The Decrypt tab recovers the keys of an encrypted game connection from the runni
 
 Tools that are not reverse engineering are plugins. The Plugins tab (Plugins > Plugins, or the puzzle button on the start screen) lists them, loads and unloads them, and shows their commands. A loaded plugin adds its tab, its commands to the Plugins menu with their shortcuts, and a start-screen button. Plumb remembers which plugins are loaded. Two plugins ship with Plumb: the VPK Browser and the Particle Editor.
 
+- On Windows each plugin is a DLL in the `plugins` folder next to Plumb.exe that exports `plumb_plugin`. Plumb finds them at start, and they share nothing with the executable except the API. The Linux build compiles them in.
 - A plugin implements `plugin::tool` from `src/plugins/api/api.h` and reaches Plumb only through `plugin::host`. That covers drawing, widgets (buttons, fields, chips, lists, scrollbars, tooltips), input state, the 3D scene and particle pipeline, file-open requests, the log, recent files and command-line arguments.
 - Plugins can publish services to each other by name. The VPK Browser publishes its open archive (find, extract, read textures), and the Particle Editor uses it to load game systems. The Particle Editor publishes "open this system", which adds an edit button to the VPK Browser's particle view.
 - `src/plugins/kit` has a base class with the usual helpers (IDs, ink, widgets, input mirrored each frame), so a tool reads like the rest of Plumb.
@@ -528,7 +529,7 @@ Windows:
 msbuild plumb.sln -p:Configuration=Release -p:Platform=x64
 ```
 
-Output: `build\release\windows\Plumb.exe`. `--software` selects the CPU renderer.
+Output: `build\release\windows\Plumb.exe`, with the plugins in `build\release\windows\plugins\` (`vpk.dll`, `particles.dll`). `--software` selects the CPU renderer.
 
 Linux (static executable with its own X11 client, renderer and font engine, cross-built from Windows):
 
@@ -536,7 +537,7 @@ Linux (static executable with its own X11 client, renderer and font engine, cros
 msbuild props\unix.proj
 ```
 
-Output: `build\release\linux\plumb`.
+Output: `build\release\linux\plumb`. The Linux build is one static executable, so the VPK Browser and Particle Editor are compiled in and listed as built-in plugins.
 
 ## Support
 

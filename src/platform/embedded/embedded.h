@@ -20,4 +20,6 @@ namespace platform {
 
 	bool embedded_data ( int32_t index, const uint8_t*& data, uint64_t& size );
 
+	extern void* resource_module;
+
 }

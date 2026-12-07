@@ -62,7 +62,12 @@ void ui::app::draw_plugins ( math::rect area ) {
 		float name_w = c.text ( item.name.get ( ), render::font::UI_STRONG, math::vec2 ( text_x, y + 9.0f ), ink ( tone::INK ), render::align::LEFT, button_x - text_x - 12.0f );
 		base::writer detail;
 
-		detail.add ( L"version " ).add ( item.version.get ( ) ).add ( item.built_in ? L", built in" : L"" ).add ( L", id " ).add ( item.id.get ( ) );
+		const wchar_t* leaf = item.file.get ( );
+
+		for ( const wchar_t* at = leaf; *at; at++ )
+			leaf = *at == L'\\' || *at == L'/' ? at + 1 : leaf;
+
+		detail.add ( L"version " ).add ( item.version.get ( ) ).add ( L", id " ).add ( item.id.get ( ) ).add ( L", " ).add ( item.built_in ? L"built in" : leaf );
 
 		if ( item.failed )
 			detail.add ( L", could not start" );
@@ -130,6 +135,14 @@ void ui::app::draw_plugins ( math::rect area ) {
 
 	}
 
+	if ( plugins.empty ( ) ) {
+
+		c.fill ( math::rect ( left, y, column, 1.0f ), 0.0f, ink ( tone::LINE ) );
+		y += 14.0f;
+		y += c.paragraph ( L"No plugins were found. Plugins are DLLs in the plugins folder next to Plumb.exe.", render::font::UI, math::vec2 ( left, y ), column, ink ( tone::INK_FAINT ) ) + 14.0f;
+
+	}
+
 	c.fill ( math::rect ( left, y, column, 1.0f ), 0.0f, ink ( tone::LINE ) );
 	y += 16.0f;
 	c.text ( L"Writing a plugin", render::font::UI_STRONG, math::vec2 ( left, y + 8.0f ), ink ( tone::INK_SOFT ) );
@@ -137,7 +150,7 @@ void ui::app::draw_plugins ( math::rect area ) {
 
 	base::writer api;
 
-	api.add ( L"A plugin implements plugin::tool from plugins/api/api.h (API version " ).number ( plugin::api_version ).add ( L") and talks to Plumb only through plugin::host: drawing, widgets, input, the 3D scene, file requests, logging and services other plugins publish. plugins/kit gives a base class with the usual helpers." );
+	api.add ( L"A plugin implements plugin::tool from plugins/api/api.h (API version " ).number ( plugin::api_version ).add ( L") and talks to Plumb only through plugin::host: drawing, widgets, input, the 3D scene, file requests, logging and services other plugins publish. plugins/kit gives a base class with the usual helpers. Build it as a DLL that exports plumb_plugin and put it in the plugins folder." );
 	y += c.paragraph ( api.text ( ), render::font::SMALL, math::vec2 ( left, y ), column, ink ( tone::INK_FAINT ) ) + 20.0f;
 
 	c.pop_clip ( );

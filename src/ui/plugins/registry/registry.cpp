@@ -2,16 +2,12 @@
 #include "ui/plugins/bridge/bridge.h"
 #include "ui/views/tabs/tabs.h"
 #include "ui/style/icons/icons.h"
-#include "plugins/vpk/core/core.h"
-#include "plugins/particles/core/core.h"
+#include "platform/libraries/libraries.h"
+#include "platform/process/process.h"
+#include "platform/files/files.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "base/utility/utility.h"
-
-const ui::builtin_plugin ui::builtin_plugins [ builtin_plugin_count ] = {
-	{ L"vpk", vpk::create },
-	{ L"particles", particles::create }
-};
 
 const wchar_t* ui::plugin_command_labels [ plugin_command_slots ] = { };
 
@@ -39,35 +35,90 @@ bool ui::plugin_in_list ( const wchar_t* list, const wchar_t* id ) {
 
 }
 
+void ui::app::plugin_adopt ( plugin::entry create, void* library, const wchar_t* file, bool built_in ) {
+
+	plugin_slot& made = plugins.emplace ( );
+
+	made.create = create;
+	made.library = library;
+	made.file = base::text ( file );
+	made.built_in = built_in;
+
+	plugin::tool* probe = create ? create ( plugin::api_version ) : nullptr;
+
+	if ( !probe ) {
+
+		made.id = base::text ( file );
+		made.name = base::text ( file );
+		made.summary = base::text ( L"This plugin was built for a different plugin API version." );
+		made.failed = true;
+
+		return;
+
+	}
+
+	const plugin::about& info = probe->describe ( );
+
+	made.id = base::text ( info.id );
+	made.name = base::text ( info.name );
+	made.summary = base::text ( info.summary );
+	made.version = base::text ( info.version );
+	made.glyph = info.glyph;
+	delete probe;
+
+}
+
 void ui::app::plugins_start ( ) {
 
 	if ( !plugins.empty ( ) )
 		return;
 
-	for ( int32_t i = 0; i < builtin_plugin_count; i++ ) {
+	wchar_t executable [ 520 ] = { };
+	int32_t length = platform::executable_path ( executable, 520 );
 
-		plugin_slot& made = plugins.emplace ( );
+	while ( length > 0 && executable [ length - 1 ] != L'\\' && executable [ length - 1 ] != L'/' )
+		length--;
 
-		made.id = base::text ( builtin_plugins [ i ].id );
-		made.create = builtin_plugins [ i ].create;
-		made.built_in = true;
+	base::writer folder;
 
-		plugin::tool* probe = made.create ( plugin::api_version );
+	for ( int32_t i = 0; i < length; i++ )
+		folder.add ( executable [ i ] );
 
-		if ( probe ) {
+	folder.add ( L"plugins" );
 
-			const plugin::about& info = probe->describe ( );
+	base::list < platform::folder_entry > entries;
 
-			made.name = base::text ( info.name );
-			made.summary = base::text ( info.summary );
-			made.version = base::text ( info.version );
-			made.glyph = info.glyph;
-			delete probe;
+	if ( length > 0 && platform::list_folder ( folder.text ( ), entries ) ) {
 
-		} else
-			made.failed = true;
+		for ( const platform::folder_entry& entry : entries ) {
+
+			if ( entry.folder || !base::ends_with_folded ( entry.name.get ( ), L".dll" ) || plugins.count ( ) >= plugin_view_slots )
+				continue;
+
+			base::writer path;
+
+			path.add ( folder.text ( ) ).add ( L"\\" ).add ( entry.name.get ( ) );
+
+			void* library = platform::open_library ( path.text ( ) );
+			plugin::entry create = reinterpret_cast < plugin::entry > ( platform::library_symbol ( library, plugin::entry_name ) );
+
+			if ( !create ) {
+
+				platform::close_library ( library );
+
+				continue;
+
+			}
+
+			plugin_adopt ( create, library, path.text ( ), false );
+
+		}
 
 	}
+
+	for ( int32_t i = 0; i < builtin_plugin_count && plugins.count ( ) < plugin_view_slots; i++ )
+		if ( builtin_plugins [ i ].create && plugin_find ( builtin_plugins [ i ].id ) < 0 )
+			plugin_adopt ( builtin_plugins [ i ].create, nullptr, builtin_plugins [ i ].id, true );
 
 	for ( int32_t i = 0; i < plugins.count ( ); i++ )
 		if ( plugin_in_list ( plugins_wanted.get ( ), plugins [ static_cast < size_t > ( i ) ].id.get ( ) ) )
@@ -76,11 +127,21 @@ void ui::app::plugins_start ( ) {
 	plugins_remember ( );
 
 }
-
 void ui::app::plugins_stop ( ) {
 
 	for ( int32_t i = 0; i < plugins.count ( ); i++ )
 		plugin_unload ( i );
+
+	for ( plugin_slot& item : plugins ) {
+
+		delete item.bridge;
+		item.bridge = nullptr;
+		platform::close_library ( item.library );
+		item.library = nullptr;
+
+	}
+
+	plugins.clear ( );
 
 }
 

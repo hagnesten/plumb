@@ -7,6 +7,10 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "plumb", "plumb.vcxproj", "{
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "plumb-unix", "plumb-unix.vcxproj", "{8F2D6C41-3B7E-4A95-9C08-5E1B7D3A2F64}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "plumb-vpk", "plumb-vpk.vcxproj", "{6B1E2F0A-7C3D-4E59-9A21-3F8D5C6E7B10}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "plumb-particles", "plumb-particles.vcxproj", "{0D4C8A7E-2B6F-4F13-8E95-7A1C3B5D9E24}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -51,6 +55,14 @@ Global
 		{8F2D6C41-3B7E-4A95-9C08-5E1B7D3A2F64}.Debug|Linux ARM64.Build.0 = Linux ARM64 Debug|x64
 		{8F2D6C41-3B7E-4A95-9C08-5E1B7D3A2F64}.Release|Linux ARM64.ActiveCfg = Linux ARM64 Release|x64
 		{8F2D6C41-3B7E-4A95-9C08-5E1B7D3A2F64}.Release|Linux ARM64.Build.0 = Linux ARM64 Release|x64
+		{6B1E2F0A-7C3D-4E59-9A21-3F8D5C6E7B10}.Debug|x64.ActiveCfg = Debug|x64
+		{6B1E2F0A-7C3D-4E59-9A21-3F8D5C6E7B10}.Debug|x64.Build.0 = Debug|x64
+		{6B1E2F0A-7C3D-4E59-9A21-3F8D5C6E7B10}.Release|x64.ActiveCfg = Release|x64
+		{6B1E2F0A-7C3D-4E59-9A21-3F8D5C6E7B10}.Release|x64.Build.0 = Release|x64
+		{0D4C8A7E-2B6F-4F13-8E95-7A1C3B5D9E24}.Debug|x64.ActiveCfg = Debug|x64
+		{0D4C8A7E-2B6F-4F13-8E95-7A1C3B5D9E24}.Debug|x64.Build.0 = Debug|x64
+		{0D4C8A7E-2B6F-4F13-8E95-7A1C3B5D9E24}.Release|x64.ActiveCfg = Release|x64
+		{0D4C8A7E-2B6F-4F13-8E95-7A1C3B5D9E24}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

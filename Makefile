@@ -3,7 +3,7 @@ LD ?= ld.lld
 ARCH ?= x86_64
 TARGET ?= $(ARCH)-linux-gnu
 OUT ?= build/linux
-FLAGS = --target=$(TARGET) -std=c++20 -O2 -ffreestanding -fno-exceptions -fno-rtti -fshort-wchar -fno-stack-protector -fno-threadsafe-statics -fno-math-errno -ffast-math -fno-pic -mno-red-zone -Wno-unused-parameter -Wno-missing-braces -Isrc
+FLAGS = --target=$(TARGET) -std=c++20 -O2 -ffreestanding -fno-exceptions -fno-rtti -fshort-wchar -fno-stack-protector -fno-threadsafe-statics -fno-math-errno -ffast-math -fno-pic -mno-red-zone -Wno-unused-parameter -Wno-missing-braces -DPLUMB_STATIC_PLUGINS -Isrc
 
 SOURCES = \
 	src/analysis/arm32/arm32.cpp \
@@ -791,6 +791,11 @@ SOURCES = \
 	src/script/clike/clike.cpp \
 	src/script/tests/tests.cpp \
 	src/ui/core/app/app.cpp \
+	src/plugins/particles/export/export.cpp \
+	src/plugins/vpk/export/export.cpp \
+	src/plugins/entry/entry.cpp \
+	src/ui/plugins/builtin/builtin.cpp \
+	src/platform/libraries/libraries.cpp \
 	src/ui/plugins/manager/manager.cpp \
 	src/ui/plugins/registry/registry.cpp \
 	src/ui/plugins/bridge/bridge.cpp \

@@ -1,5 +1,7 @@
 #include "platform/embedded/embedded.h"
 
+void* platform::resource_module = nullptr;
+
 #if defined ( _WIN32 )
 
 #include <windows.h>
@@ -38,9 +40,10 @@ bool platform::embedded_data ( int32_t index, const uint8_t*& data, uint64_t& si
 	if ( index < 0 || index >= embedded_data_count )
 		return false;
 
-	HRSRC found = FindResourceW ( nullptr, MAKEINTRESOURCEW ( embedded_data_base + index ), MAKEINTRESOURCEW ( 10 ) );
-	HGLOBAL loaded = found ? LoadResource ( nullptr, found ) : nullptr;
-	DWORD length = found ? SizeofResource ( nullptr, found ) : 0;
+	HMODULE owner = static_cast < HMODULE > ( resource_module );
+	HRSRC found = FindResourceW ( owner, MAKEINTRESOURCEW ( embedded_data_base + index ), MAKEINTRESOURCEW ( 10 ) );
+	HGLOBAL loaded = found ? LoadResource ( owner, found ) : nullptr;
+	DWORD length = found ? SizeofResource ( owner, found ) : 0;
 
 	if ( !loaded || !length )
 		return false;

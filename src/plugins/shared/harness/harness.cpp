@@ -1,6 +1,8 @@
 #include "plugins/shared/harness/harness.h"
 #include "platform/files/files.h"
 #include "base/utf8/utf8.h"
+#include "base/writer/writer.h"
+#include "base/strings/strings.h"
 
 plugin::host* harness::bound = nullptr;
 
@@ -71,5 +73,31 @@ void harness::write_text ( const wchar_t* path, const base::list < char >& out )
 
 	platform::write ( handle, out.data ( ), static_cast < uint64_t > ( out.size ( ) ) );
 	platform::close ( handle );
+
+}
+
+void harness::map_archive_parts ( const wchar_t* path, assets::asset_archive& archive ) {
+
+	int32_t length = base::text_length ( path );
+
+	for ( int32_t part = 0; part < 1000 && assets::ends_with_folded ( path, L"_dir.vpk" ); part++ ) {
+
+		base::writer sibling;
+		platform::mapping part_map;
+		assets::data_view& view = archive.part_views.emplace ( );
+
+		for ( int32_t i = 0; i < length - 8; i++ )
+			sibling.add ( path [ i ] );
+
+		sibling.add ( L"_" ).add ( part < 100 ? L"0" : L"" ).add ( part < 10 ? L"0" : L"" ).number ( part ).add ( L".vpk" );
+
+		if ( platform::exists ( sibling.text ( ) ) && platform::map_file ( sibling.text ( ), false, part_map ) && part_map.data ) {
+
+			view.data = part_map.data;
+			view.size = part_map.size;
+
+		}
+
+	}
 
 }

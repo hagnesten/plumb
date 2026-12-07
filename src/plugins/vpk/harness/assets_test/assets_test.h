@@ -7,6 +7,4 @@ namespace harness {
 
 	bool assets_mode ( plugin::host& owner );
 
-	void map_archive_parts ( const wchar_t* path, assets::asset_archive& archive );
-
 }

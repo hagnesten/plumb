@@ -1,7 +1,6 @@
 #ifdef PLUMB_HARNESS
 
 #include "plugins/particles/harness/schema/schema.h"
-#include "plugins/vpk/harness/assets_test/assets_test.h"
 #include "plugins/shared/harness/harness.h"
 #include "assets/particle_sim/particle_sim.h"
 #include "assets/particle_schema/particle_schema.h"

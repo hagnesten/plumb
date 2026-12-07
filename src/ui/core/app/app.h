@@ -1799,6 +1799,8 @@ namespace ui {
 
 	void plugins_start ( );
 
+	void plugin_adopt ( plugin::entry create, void* library, const wchar_t* file, bool built_in );
+
 	void plugins_stop ( );
 
 	bool plugin_load ( int32_t index );
