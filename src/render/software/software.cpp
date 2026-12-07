@@ -499,6 +499,34 @@ bool render::gpu::has_family ( const wchar_t* name ) {
 
 }
 
+bool render::gpu::scene_mesh ( const float* vertices, int32_t vertex_count, const uint32_t* indices, int32_t index_count ) {
+
+	return false;
+
+}
+
+bool render::gpu::scene_texture ( const uint8_t* data, int32_t texture_width, int32_t texture_height, int32_t format ) {
+
+	return false;
+
+}
+
+void render::gpu::scene_forget_texture ( ) {
+
+}
+
+bool render::gpu::scene_render ( const float* matrix, const float* light, const float* eye, int32_t target_width, int32_t target_height, color background ) {
+
+	return false;
+
+}
+
+bool render::gpu::scene_ready ( ) const {
+
+	return false;
+
+}
+
 bool render::gpu::prepare ( int32_t target_width, int32_t target_height ) {
 
 	raster_store& store = software_store_of ( raster_state );

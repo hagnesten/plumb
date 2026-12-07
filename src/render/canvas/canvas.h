@@ -37,6 +37,8 @@ namespace render {
 
 		void texture ( math::rect area, float radius, math::rect uv, float alpha );
 
+		void scene ( math::rect area, float radius, float alpha );
+
 		void gradient ( math::rect area, float radius, math::vec2 from, math::vec2 to, color start, color end );
 
 		void polygon ( math::vec2 a, math::vec2 b, math::vec2 c, math::vec2 d, float rounding, color tint );

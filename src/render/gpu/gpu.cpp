@@ -194,6 +194,21 @@ bool render::gpu::make_shaders ( ) {
 	if ( !resource ( 106, data, size ) || FAILED ( device->CreatePixelShader ( data, size, nullptr, &cover_ps ) ) )
 		return false;
 
+	if ( !resource ( 107, data, size ) || FAILED ( device->CreateVertexShader ( data, size, nullptr, &scene_vs ) ) )
+		return false;
+
+	D3D11_INPUT_ELEMENT_DESC scene_elements [ ] = {
+		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 24, D3D11_INPUT_PER_VERTEX_DATA, 0 }
+	};
+
+	if ( FAILED ( device->CreateInputLayout ( scene_elements, 3, data, size, &scene_layout ) ) )
+		return false;
+
+	if ( !resource ( 108, data, size ) || FAILED ( device->CreatePixelShader ( data, size, nullptr, &scene_ps ) ) )
+		return false;
+
 	D3D11_BUFFER_DESC constants = { };
 
 	constants.ByteWidth = sizeof ( frame_data );
@@ -207,6 +222,32 @@ bool render::gpu::make_shaders ( ) {
 	constants.ByteWidth = sizeof ( post_data );
 
 	if ( FAILED ( device->CreateBuffer ( &constants, nullptr, &post_constants ) ) )
+		return false;
+
+	constants.ByteWidth = sizeof ( scene_data );
+
+	if ( FAILED ( device->CreateBuffer ( &constants, nullptr, &scene_constants ) ) )
+		return false;
+
+	D3D11_DEPTH_STENCIL_DESC depth = { };
+
+	depth.DepthEnable = TRUE;
+	depth.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+	depth.DepthFunc = D3D11_COMPARISON_LESS;
+
+	if ( FAILED ( device->CreateDepthStencilState ( &depth, &scene_depth_state ) ) )
+		return false;
+
+	D3D11_SAMPLER_DESC wrapping = { };
+
+	wrapping.Filter = D3D11_FILTER_ANISOTROPIC;
+	wrapping.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
+	wrapping.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
+	wrapping.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
+	wrapping.MaxLOD = D3D11_FLOAT32_MAX;
+	wrapping.MaxAnisotropy = 8;
+
+	if ( FAILED ( device->CreateSamplerState ( &wrapping, &scene_sampler ) ) )
 		return false;
 
 	D3D11_BLEND_DESC blending = { };
@@ -235,6 +276,9 @@ bool render::gpu::make_shaders ( ) {
 	rasterizer.DepthClipEnable = TRUE;
 
 	if ( FAILED ( device->CreateRasterizerState ( &rasterizer, &raster ) ) )
+		return false;
+
+	if ( FAILED ( device->CreateRasterizerState ( &rasterizer, &scene_raster ) ) )
 		return false;
 
 	D3D11_SAMPLER_DESC sampling = { };
@@ -470,6 +514,21 @@ void render::gpu::shutdown ( ) {
 	blurred = surface ( );
 	free_surface ( scene );
 	free_surface ( chrome );
+	free_surface ( scene_target );
+	drop ( scene_depth_view );
+	drop ( scene_depth );
+	drop ( scene_color_view );
+	drop ( scene_color );
+	drop ( scene_vertices );
+	drop ( scene_indices );
+	drop ( scene_constants );
+	drop ( scene_depth_state );
+	drop ( scene_raster );
+	drop ( scene_sampler );
+	drop ( scene_layout );
+	drop ( scene_ps );
+	drop ( scene_vs );
+	scene_index_count = 0;
 
 	for ( int32_t i = 0; i < static_cast < int32_t > ( font::COUNT ); i++ ) {
 
@@ -730,12 +789,229 @@ void render::gpu::finish ( ) {
 
 }
 
+bool render::gpu::scene_ready ( ) const {
+
+	return scene_vertices && scene_indices && scene_index_count > 0 && scene_target.view;
+
+}
+
+bool render::gpu::scene_mesh ( const float* vertices, int32_t vertex_count, const uint32_t* indices, int32_t index_count ) {
+
+	drop ( scene_vertices );
+	drop ( scene_indices );
+	scene_index_count = 0;
+
+	if ( !device || vertex_count <= 0 || index_count <= 0 )
+		return false;
+
+	D3D11_BUFFER_DESC desc = { };
+	D3D11_SUBRESOURCE_DATA initial = { };
+
+	desc.ByteWidth = static_cast < UINT > ( vertex_count ) * 8 * sizeof ( float );
+	desc.Usage = D3D11_USAGE_IMMUTABLE;
+	desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	initial.pSysMem = vertices;
+
+	if ( FAILED ( device->CreateBuffer ( &desc, &initial, &scene_vertices ) ) )
+		return false;
+
+	desc.ByteWidth = static_cast < UINT > ( index_count ) * sizeof ( uint32_t );
+	desc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+	initial.pSysMem = indices;
+
+	if ( FAILED ( device->CreateBuffer ( &desc, &initial, &scene_indices ) ) ) {
+
+		drop ( scene_vertices );
+
+		return false;
+
+	}
+
+	scene_index_count = index_count;
+
+	return true;
+
+}
+
+void render::gpu::scene_forget_texture ( ) {
+
+	drop ( scene_color_view );
+	drop ( scene_color );
+
+}
+
+bool render::gpu::scene_texture ( const uint8_t* data, int32_t texture_width, int32_t texture_height, int32_t format ) {
+
+	scene_forget_texture ( );
+
+	if ( !device || !data || texture_width <= 0 || texture_height <= 0 )
+		return false;
+
+	DXGI_FORMAT chosen = DXGI_FORMAT_UNKNOWN;
+	UINT pitch = 0;
+
+	if ( format == 1 ) {
+
+		chosen = DXGI_FORMAT_BC1_UNORM;
+		pitch = static_cast < UINT > ( ( texture_width + 3 ) / 4 ) * 8;
+
+	} else if ( format == 3 ) {
+
+		chosen = DXGI_FORMAT_BC3_UNORM;
+		pitch = static_cast < UINT > ( ( texture_width + 3 ) / 4 ) * 16;
+
+	} else if ( format == 7 ) {
+
+		chosen = DXGI_FORMAT_BC7_UNORM;
+		pitch = static_cast < UINT > ( ( texture_width + 3 ) / 4 ) * 16;
+
+	} else if ( format == 8 ) {
+
+		chosen = DXGI_FORMAT_R8G8B8A8_UNORM;
+		pitch = static_cast < UINT > ( texture_width ) * 4;
+
+	} else if ( format == 9 ) {
+
+		chosen = DXGI_FORMAT_B8G8R8A8_UNORM;
+		pitch = static_cast < UINT > ( texture_width ) * 4;
+
+	} else
+		return false;
+
+	D3D11_TEXTURE2D_DESC desc = { };
+	D3D11_SUBRESOURCE_DATA initial = { };
+
+	desc.Width = static_cast < UINT > ( texture_width );
+	desc.Height = static_cast < UINT > ( texture_height );
+	desc.MipLevels = 1;
+	desc.ArraySize = 1;
+	desc.Format = chosen;
+	desc.SampleDesc.Count = 1;
+	desc.Usage = D3D11_USAGE_IMMUTABLE;
+	desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+	initial.pSysMem = data;
+	initial.SysMemPitch = pitch;
+
+	if ( FAILED ( device->CreateTexture2D ( &desc, &initial, &scene_color ) ) )
+		return false;
+
+	if ( FAILED ( device->CreateShaderResourceView ( scene_color, nullptr, &scene_color_view ) ) ) {
+
+		drop ( scene_color );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+bool render::gpu::make_scene_target ( int32_t target_width, int32_t target_height ) {
+
+	if ( scene_target.view && scene_target.width == target_width && scene_target.height == target_height && scene_depth_view )
+		return true;
+
+	drop ( scene_depth_view );
+	drop ( scene_depth );
+
+	if ( !make_surface ( scene_target, target_width, target_height, false ) )
+		return false;
+
+	scene_target.width = target_width;
+	scene_target.height = target_height;
+
+	D3D11_TEXTURE2D_DESC desc = { };
+
+	desc.Width = static_cast < UINT > ( base::max ( target_width, 1 ) );
+	desc.Height = static_cast < UINT > ( base::max ( target_height, 1 ) );
+	desc.MipLevels = 1;
+	desc.ArraySize = 1;
+	desc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	desc.SampleDesc.Count = 1;
+	desc.Usage = D3D11_USAGE_DEFAULT;
+	desc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+
+	if ( FAILED ( device->CreateTexture2D ( &desc, nullptr, &scene_depth ) ) )
+		return false;
+
+	return SUCCEEDED ( device->CreateDepthStencilView ( scene_depth, nullptr, &scene_depth_view ) );
+
+}
+
+bool render::gpu::scene_render ( const float* matrix, const float* light, const float* eye, int32_t target_width, int32_t target_height, color background ) {
+
+	if ( !device || !scene_vertices || !scene_indices || target_width <= 0 || target_height <= 0 || !make_scene_target ( target_width, target_height ) )
+		return false;
+
+	D3D11_MAPPED_SUBRESOURCE mapped = { };
+
+	if ( FAILED ( context->Map ( scene_constants, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped ) ) )
+		return false;
+
+	scene_data* constants = static_cast < scene_data* > ( mapped.pData );
+
+	for ( int32_t i = 0; i < 16; i++ )
+		constants->matrix [ i ] = matrix [ i ];
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		constants->light [ i ] = light [ i ];
+		constants->eye [ i ] = eye [ i ];
+
+	}
+
+	constants->light [ 3 ] = 0.0f;
+	constants->eye [ 3 ] = 1.0f;
+	constants->options [ 0 ] = scene_color_view ? 1.0f : 0.0f;
+	constants->options [ 1 ] = 0.0f;
+	constants->options [ 2 ] = 0.0f;
+	constants->options [ 3 ] = 0.0f;
+	context->Unmap ( scene_constants, 0 );
+
+	float clear [ 4 ] = { background.r, background.g, background.b, 1.0f };
+	D3D11_VIEWPORT viewport = { 0.0f, 0.0f, static_cast < float > ( target_width ), static_cast < float > ( target_height ), 0.0f, 1.0f };
+	UINT stride = 8 * sizeof ( float );
+	UINT offset = 0;
+	float factor [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+	context->OMSetRenderTargets ( 1, &scene_target.target, scene_depth_view );
+	context->ClearRenderTargetView ( scene_target.target, clear );
+	context->ClearDepthStencilView ( scene_depth_view, D3D11_CLEAR_DEPTH, 1.0f, 0 );
+	context->RSSetViewports ( 1, &viewport );
+	context->RSSetState ( scene_raster );
+	context->OMSetDepthStencilState ( scene_depth_state, 0 );
+	context->OMSetBlendState ( opaque, factor, 0xFFFFFFFF );
+	context->IASetInputLayout ( scene_layout );
+	context->IASetPrimitiveTopology ( D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST );
+	context->IASetVertexBuffers ( 0, 1, &scene_vertices, &stride, &offset );
+	context->IASetIndexBuffer ( scene_indices, DXGI_FORMAT_R32_UINT, 0 );
+	context->VSSetShader ( scene_vs, nullptr, 0 );
+	context->VSSetConstantBuffers ( 0, 1, &scene_constants );
+	context->PSSetShader ( scene_ps, nullptr, 0 );
+	context->PSSetConstantBuffers ( 0, 1, &scene_constants );
+	context->PSSetSamplers ( 0, 1, &scene_sampler );
+	context->PSSetShaderResources ( 0, 1, &scene_color_view );
+	context->DrawIndexed ( static_cast < UINT > ( scene_index_count ), 0, 0 );
+
+	ID3D11RenderTargetView* none = nullptr;
+	ID3D11ShaderResourceView* no_view = nullptr;
+
+	context->OMSetRenderTargets ( 1, &none, nullptr );
+	context->PSSetShaderResources ( 0, 1, &no_view );
+	context->OMSetDepthStencilState ( nullptr, 0 );
+	context->RSSetState ( nullptr );
+
+	return true;
+
+}
+
 void render::gpu::bind_quads ( ID3D11RenderTargetView* target, int32_t target_width, int32_t target_height, const surface* backdrop, canvas& source ) {
 
 	UINT stride = sizeof ( quad );
 	UINT offset = 0;
 	D3D11_VIEWPORT viewport = { 0.0f, 0.0f, static_cast < float > ( target_width ), static_cast < float > ( target_height ), 0.0f, 1.0f };
-	ID3D11ShaderResourceView* views [ 4 ] = { backdrop ? backdrop->view : nullptr, backdrop ? blurred.view : nullptr, cover_view, thumb_view };
+	ID3D11ShaderResourceView* views [ 5 ] = { backdrop ? backdrop->view : nullptr, backdrop ? blurred.view : nullptr, cover_view, thumb_view, scene_target.view };
 	float factor [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
 	context->IASetInputLayout ( ui_layout );
@@ -747,7 +1023,7 @@ void render::gpu::bind_quads ( ID3D11RenderTargetView* target, int32_t target_wi
 	context->PSSetConstantBuffers ( 0, 1, &frame_constants );
 	context->PSSetSamplers ( 0, 1, &sampler );
 	context->OMSetRenderTargets ( 1, &target, nullptr );
-	context->PSSetShaderResources ( 0, 4, views );
+	context->PSSetShaderResources ( 0, 5, views );
 	context->OMSetBlendState ( blend, factor, 0xFFFFFFFF );
 	context->OMSetDepthStencilState ( nullptr, 0 );
 	context->RSSetState ( raster );

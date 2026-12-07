@@ -11,6 +11,7 @@ Texture2D source_texture : register ( t0 );
 Texture2D blur_texture : register ( t1 );
 Texture2DArray cover_texture : register ( t2 );
 Texture2DArray thumb_texture : register ( t3 );
+Texture2D scene_texture : register ( t4 );
 SamplerState linear_clamp : register ( s0 );
 
 struct instance {
@@ -47,6 +48,7 @@ static const uint KIND_GLASS = 4;
 static const uint KIND_GRADIENT = 5;
 static const uint KIND_POLYGON = 6;
 static const uint KIND_RING = 7;
+static const uint KIND_SCENE = 8;
 
 vs_out vs_main ( instance input, uint vertex : SV_VertexID ) {
 
@@ -307,6 +309,15 @@ float4 ps_main ( vs_out input ) : SV_Target {
 		float4 texel = source_texture.Sample ( linear_clamp, uv );
 
 		result = texel * input.fill.a * coverage;
+
+	} else if ( kind == KIND_SCENE ) {
+
+		float d = rounded_box ( local, half_size, radius );
+		float coverage = saturate ( 0.5 - d );
+		float2 uv = saturate ( ( p - input.rect.xy ) / max ( input.rect.zw, 1.0 ) );
+		float4 texel = scene_texture.Sample ( linear_clamp, uv );
+
+		result = float4 ( texel.rgb, 1.0 ) * input.fill.a * coverage;
 
 	} else if ( kind == KIND_GLASS ) {
 

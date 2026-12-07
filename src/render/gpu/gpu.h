@@ -19,6 +19,8 @@ struct ID3D11InputLayout;
 struct ID3D11BlendState;
 struct ID3D11RasterizerState;
 struct ID3D11SamplerState;
+struct ID3D11DepthStencilView;
+struct ID3D11DepthStencilState;
 struct IDXGISwapChain1;
 struct IDXGIFactory2;
 struct IDCompositionDevice;
@@ -97,6 +99,16 @@ namespace render {
 
 		bool has_family ( const wchar_t* name );
 
+		bool scene_mesh ( const float* vertices, int32_t vertex_count, const uint32_t* indices, int32_t index_count );
+
+		bool scene_texture ( const uint8_t* data, int32_t width, int32_t height, int32_t format );
+
+		void scene_forget_texture ( );
+
+		bool scene_render ( const float* matrix, const float* light, const float* eye, int32_t width, int32_t height, color background );
+
+		bool scene_ready ( ) const;
+
 		wchar_t font_names [ 3 ] [ 64 ] = { };
 		float font_sizes [ 3 ] = { };
 		wchar_t family_used [ 3 ] [ 64 ] = { };
@@ -170,6 +182,22 @@ namespace render {
 		int32_t thumb_mips = 0;
 		surface down [ 4 ];
 		surface up [ 3 ];
+		bool make_scene_target ( int32_t target_width, int32_t target_height );
+		ID3D11VertexShader* scene_vs = nullptr;
+		ID3D11PixelShader* scene_ps = nullptr;
+		ID3D11InputLayout* scene_layout = nullptr;
+		ID3D11Buffer* scene_vertices = nullptr;
+		ID3D11Buffer* scene_indices = nullptr;
+		ID3D11Buffer* scene_constants = nullptr;
+		ID3D11Texture2D* scene_color = nullptr;
+		ID3D11ShaderResourceView* scene_color_view = nullptr;
+		ID3D11Texture2D* scene_depth = nullptr;
+		ID3D11DepthStencilView* scene_depth_view = nullptr;
+		ID3D11DepthStencilState* scene_depth_state = nullptr;
+		ID3D11RasterizerState* scene_raster = nullptr;
+		ID3D11SamplerState* scene_sampler = nullptr;
+		surface scene_target;
+		int32_t scene_index_count = 0;
 		text_entry* entries = nullptr;
 		int32_t entry_count = 0;
 		static constexpr int32_t entry_room = 16384;
@@ -197,6 +225,15 @@ namespace render {
 		float source_size [ 2 ];
 		float light [ 4 ];
 		float tuning [ 4 ];
+
+	};
+
+	struct scene_data {
+
+		float matrix [ 16 ];
+		float light [ 4 ];
+		float eye [ 4 ];
+		float options [ 4 ];
 
 	};
 

@@ -269,6 +269,23 @@ void render::canvas::thumb ( math::rect area, float radius, int32_t slice, float
 
 }
 
+void render::canvas::scene ( math::rect area, float radius, float alpha_by ) {
+
+	float a = alpha ( ) * alpha_by;
+
+	if ( a <= 0.0f )
+		return;
+
+	quad& item = emit ( kind::SCENE, area, radius );
+
+	item.fill [ 3 ] = a;
+	item.data [ 0 ] = 0.0f;
+	item.data [ 1 ] = 0.0f;
+	item.data [ 2 ] = 1.0f;
+	item.data [ 3 ] = 1.0f;
+
+}
+
 void render::canvas::texture ( math::rect area, float radius, math::rect uv, float alpha_by ) {
 
 	float a = alpha ( ) * alpha_by;
