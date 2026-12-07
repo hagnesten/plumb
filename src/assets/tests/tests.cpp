@@ -16,6 +16,8 @@
 #include "assets/audio/wave/wave.h"
 #include "assets/audio/mp3/mp3.h"
 #include "assets/panorama/panorama.h"
+#include "render/camera/camera.h"
+#include "base/math/math.h"
 #include "base/md5/md5.h"
 #include "base/inflate/inflate.h"
 #include "base/strings/strings.h"
@@ -521,6 +523,34 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 		kv3_text ( document, 0, 0, text );
 		text.push ( 0 );
 		verify ( base::same_text ( text.data ( ), L"{\n\ta = -3\n\t\"b c\" = [ 1.5, true ]\n}" ), L"KeyValues3 data is written back as valid text" );
+
+	}
+
+	{
+
+		render::orbit_camera camera;
+		float before [ 3 ] = { };
+		float after [ 3 ] = { };
+		float direction [ 3 ] = { };
+
+		camera.distance = 10.0f;
+		render::orbit_eye ( camera, before );
+		camera.yaw += 0.7f;
+		camera.pitch -= 0.2f;
+		render::orbit_keep_eye ( camera, before );
+		render::orbit_eye ( camera, after );
+
+		float drift = math::abs ( after [ 0 ] - before [ 0 ] ) + math::abs ( after [ 1 ] - before [ 1 ] ) + math::abs ( after [ 2 ] - before [ 2 ] );
+
+		verify ( drift < 0.001f, L"looking around with the free camera keeps the eye in place" );
+
+		render::orbit_direction ( camera, direction );
+		render::orbit_fly ( camera, 2.0f, 0.0f, 1.0f );
+		render::orbit_eye ( camera, before );
+
+		float error = math::abs ( before [ 0 ] - ( after [ 0 ] - direction [ 0 ] * 2.0f ) ) + math::abs ( before [ 1 ] - ( after [ 1 ] - direction [ 1 ] * 2.0f + 1.0f ) ) + math::abs ( before [ 2 ] - ( after [ 2 ] - direction [ 2 ] * 2.0f ) );
+
+		verify ( error < 0.001f, L"flying forward and up moves the eye along the view and up" );
 
 	}
 

@@ -565,6 +565,12 @@ bool render::gpu::brand_ready ( ) const {
 
 }
 
+void render::gpu::scene_mode ( scene_view mode ) {
+
+	scene_render_mode = static_cast < int32_t > ( mode );
+
+}
+
 bool render::gpu::prepare ( int32_t target_width, int32_t target_height ) {
 
 	raster_store& store = software_store_of ( raster_state );

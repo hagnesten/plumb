@@ -826,6 +826,10 @@ namespace ui {
 
 		void key ( uint32_t code, bool control, bool shift, bool alt );
 
+	void key_release ( uint32_t code );
+
+	void release_keys ( );
+
 		void character ( wchar_t value );
 
 		hit hit_test ( float x, float y ) const;
@@ -1252,6 +1256,7 @@ namespace ui {
 		base::list < wchar_t > typed;
 		bool key_control = false;
 		bool key_shift = false;
+	bool keys_held [ 256 ] = { };
 		bool key_alt = false;
 		request pending_request = request::NONE;
 		pointer wanted_cursor = pointer::ARROW;
@@ -1783,6 +1788,10 @@ namespace ui {
 	field assets_skin_field;
 	uint32_t assets_skin_field_revision = 0;
 	render::orbit_camera assets_camera;
+	render::scene_view assets_render_mode = render::scene_view::LIT;
+	bool assets_fly = false;
+	float assets_fly_speed = 1.0f;
+	double assets_fly_clock = 0.0;
 	bool assets_fullscreen = false;
 	float assets_view_aspect = 1.6f;
 	assets::sort_options assets_sort;

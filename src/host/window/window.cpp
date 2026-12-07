@@ -259,6 +259,15 @@ LRESULT __stdcall host::procedure ( HWND window, UINT message, WPARAM wide, LPAR
 
 			return 0;
 
+		case WM_KEYUP:
+		case WM_SYSKEYUP:
+			program->key_release ( static_cast < uint32_t > ( wide ) );
+			break;
+
+		case WM_KILLFOCUS:
+			program->release_keys ( );
+			break;
+
 		case WM_SYSCHAR:
 			return 0;
 

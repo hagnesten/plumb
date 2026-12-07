@@ -4,6 +4,7 @@
 #include "ui/views/model/model.h"
 #include "base/strings/strings.h"
 #include "base/clock/clock.h"
+#include "platform/keys/keys.h"
 
 void ui::app::draw_assets_tool ( math::rect area ) {
 
@@ -711,6 +712,18 @@ void ui::app::draw_assets_model ( math::rect body ) {
 
 	right -= assets_tool_button;
 
+	if ( assets_fly )
+		c.fill ( math::rect ( right - assets_tool_button * 0.5f, bar.center ( ).y - assets_tool_button * 0.5f, assets_tool_button, assets_tool_button ), metric::radius, ink ( tone::SELECT ) );
+
+	if ( icon_button ( make_id ( "assets_fly" ), math::vec2 ( right, bar.center ( ).y ), assets_tool_button, icons::FLY, 12.0f, assets_fly ? L"Back to orbiting" : L"Free camera: WASD to fly, Q and E down and up" ) ) {
+
+		assets_fly = !assets_fly;
+		assets_fly_clock = 0.0;
+
+	}
+
+	right -= assets_tool_button;
+
 	if ( assets_model_panel )
 		c.fill ( math::rect ( right - assets_tool_button * 0.5f, bar.center ( ).y - assets_tool_button * 0.5f, assets_tool_button, assets_tool_button ), metric::radius, ink ( tone::SELECT ) );
 
@@ -758,8 +771,15 @@ void ui::app::draw_assets_model ( math::rect body ) {
 
 		if ( !press_event ) {
 
+			float eye [ 3 ] = { };
+
+			render::orbit_eye ( assets_camera, eye );
 			assets_camera.yaw += ( mouse.x - assets_grab.x ) * model_drag_speed;
 			assets_camera.pitch = base::clamp ( assets_camera.pitch + ( mouse.y - assets_grab.y ) * model_drag_speed, -1.5f, 1.5f );
+
+			if ( assets_fly )
+				render::orbit_keep_eye ( assets_camera, eye );
+
 			pending = base::max ( pending, 2 );
 
 		}
@@ -769,6 +789,37 @@ void ui::app::draw_assets_model ( math::rect body ) {
 	}
 
 	float wheel = take_wheel ( orbit_id );
+
+	if ( assets_fly ) {
+
+		if ( wheel != 0.0f )
+			assets_fly_speed = base::clamp ( assets_fly_speed * math::exp ( wheel * 0.2231436f ), 0.05f, 50.0f );
+
+		wheel = 0.0f;
+
+		float forward = ( keys_held [ 'W' ] ? 1.0f : 0.0f ) - ( keys_held [ 'S' ] ? 1.0f : 0.0f );
+		float across = ( keys_held [ 'D' ] ? 1.0f : 0.0f ) - ( keys_held [ 'A' ] ? 1.0f : 0.0f );
+		float rise = ( keys_held [ 'E' ] ? 1.0f : 0.0f ) - ( keys_held [ 'Q' ] ? 1.0f : 0.0f );
+		bool moving = !focused_field && ( forward != 0.0f || across != 0.0f || rise != 0.0f );
+
+		if ( moving ) {
+
+			double step = assets_fly_clock > 0.0 ? base::min ( clock - assets_fly_clock, 0.1 ) : 0.0;
+			float size = 0.0f;
+
+			for ( int32_t i = 0; i < 3; i++ )
+				size += ( assets_model.high [ i ] - assets_model.low [ i ] ) * ( assets_model.high [ i ] - assets_model.low [ i ] );
+
+			float speed = base::max ( math::sqrt ( size ), 1.0f ) * 0.6f * assets_fly_speed * ( key_shift || keys_held [ keys::SHIFT ] ? model_fly_fast : 1.0f ) * static_cast < float > ( step );
+
+			render::orbit_fly ( assets_camera, forward * speed, across * speed, rise * speed );
+			assets_fly_clock = clock;
+			pending = base::max ( pending, 2 );
+
+		} else
+			assets_fly_clock = 0.0;
+
+	}
 
 	if ( wheel != 0.0f && view.w > 8.0f && view.h > 8.0f ) {
 
@@ -831,11 +882,16 @@ void ui::app::draw_assets_model ( math::rect body ) {
 	scene_width = base::min ( static_cast < int32_t > ( view.w * dpi * 2.0f ), 4096 );
 	scene_height = base::min ( static_cast < int32_t > ( view.h * dpi * 2.0f ), 4096 );
 	scene_wanted = true;
+
+	if ( gpu )
+		gpu->scene_mode ( assets_render_mode );
+
 	c.scene ( view, 0.0f, 1.0f );
+
 	if ( orbit.hover > 0.01f ) {
 
 		c.push_alpha ( orbit.hover );
-		c.text ( L"Drag to turn, scroll to zoom", render::font::SMALL, math::vec2 ( view.right ( ) - 12.0f, view.bottom ( ) - 14.0f ), ink ( tone::INK_FAINT ), render::align::RIGHT );
+		c.text ( assets_fly ? L"Drag to look, WASD to fly, Q and E down and up, Shift for speed, scroll to change speed" : L"Drag to turn, scroll to zoom", render::font::SMALL, math::vec2 ( view.right ( ) - 12.0f, view.bottom ( ) - 14.0f ), ink ( tone::INK_FAINT ), render::align::RIGHT, view.w - 24.0f );
 		c.pop ( );
 
 	}

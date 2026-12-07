@@ -346,7 +346,7 @@ The VPK Browser (Ctrl+Alt+V, or its button on the start screen) opens game archi
 - Source VPK (version 1 and 2, which covers Source 2 games such as Counter-Strike 2). The directory file and its numbered `_000.vpk` parts are memory-mapped rather than loaded, so archives of tens of gigabytes open at once. Files whose part is not on disk are flagged as missing, and the archive can be checked against its CRC32 and MD5 chunk hashes. Nested VPKs open in a new tab. This was tested against the real Counter-Strike 2 `pak01_dir.vpk`.
 - Any compiled Source 2 resource (`_c`) can be inspected. The inspector lists its blocks with offsets and sizes, shows KeyValues3 (versions 3, 4 and 5, including binary blobs) as a tree or as text, and shows the referenced files as links that open them. It also finds which files refer to the current one and gives a hex view of each block.
 - `.vtex_c` textures decode BC1, BC3, BC4, BC5, BC6H, BC7, ETC2 and EAC, plain 8- and 16-bit and float formats, YCoCg and hemi-octahedral normals. A texture view has pickers for mip level, cube face and slice, toggles for the RGBA channels, exposure for HDR, zoom and pan, and PNG or EXR export, all with Plumb's own encoders.
-- `.vmdl_c` models draw every mesh with its textures, LODs, body groups and material groups. The skeleton can be shown as an overlay, and animations from the model's animation group play with a timeline, speed control and frame stepping. On a weapon, the skins named in `items_game.txt` are listed with their real names and rarities.
+- `.vmdl_c` models draw every mesh with its textures, LODs, body groups and material groups. The skeleton can be shown as an overlay, and animations from the model's animation group play with a timeline, speed control and frame stepping. On a weapon, the skins named in `items_game.txt` are listed with their real names and rarities. The View section of the model options switches between lit, albedo, normals, UV, clay, wireframe and overdraw rendering, and sets the field of view. The fly button turns the orbit camera into a free camera: drag to look, WASD to move, Q and E for down and up, and Shift to go faster. Scrolling changes the fly speed.
 - `.vmat_c` materials list the shader, every parameter and the textures, which open when clicked.
 - `.vsnd_c` sounds decode MP3 (MPEG-1, 2 and 2.5 Layer III, with Plumb's own decoder), 16- and 8-bit PCM and MS ADPCM. The sound view draws one waveform per channel and has play, pause, loop, a timer, click-to-seek and WAV export. On real Counter-Strike 2 sounds, the decoded MP3 audio matches the Windows decoder to within about 90 dB.
 - Panorama files show their source. Scripts (`.vjs_c`) and TypeScript (`.vts_c`) show as written, style sheets (`.vcss_c`) are laid out one rule per line, and SVGs (`.vsvg_c`) show as XML. Compiled layouts (`.vxml_c`) are rebuilt as XML from their layout tree.
@@ -360,6 +360,8 @@ The VPK Browser (Ctrl+Alt+V, or its button on the start screen) opens game archi
 ![VPK Browser playing a Counter-Strike 2 announcement, one waveform per channel](docs/media/vpk-sound.png)
 
 ![VPK Browser showing a compiled Panorama layout rebuilt as XML](docs/media/vpk-source.png)
+
+![VPK Browser drawing the Counter-Strike 2 FBI agent in wireframe, with the view options open](docs/media/vpk-model-modes.png)
 
 ## Binary info
 

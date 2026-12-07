@@ -455,8 +455,22 @@ void ui::app::mouse_wheel ( float steps, bool horizontal, bool control ) {
 
 }
 
+void ui::app::key_release ( uint32_t code ) {
+
+	keys_held [ code & 0xFF ] = false;
+
+}
+
+void ui::app::release_keys ( ) {
+
+	for ( bool& held : keys_held )
+		held = false;
+
+}
+
 void ui::app::key ( uint32_t code, bool control, bool shift, bool alt ) {
 
+	keys_held [ code & 0xFF ] = true;
 	keys.push ( code );
 	key_control = control;
 	key_shift = shift;

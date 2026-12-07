@@ -20,6 +20,53 @@ void render::multiply_matrix ( const float* a, const float* b, float* out ) {
 
 }
 
+void render::orbit_direction ( const orbit_camera& camera, float* out ) {
+
+	float cos_pitch = math::cos ( camera.pitch );
+
+	out [ 0 ] = cos_pitch * math::sin ( camera.yaw );
+	out [ 1 ] = math::sin ( camera.pitch );
+	out [ 2 ] = cos_pitch * math::cos ( camera.yaw );
+
+}
+
+void render::orbit_eye ( const orbit_camera& camera, float* eye ) {
+
+	float direction [ 3 ] = { };
+
+	orbit_direction ( camera, direction );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		eye [ i ] = camera.center [ i ] + camera.distance * direction [ i ];
+
+}
+
+void render::orbit_keep_eye ( orbit_camera& camera, const float* eye ) {
+
+	float direction [ 3 ] = { };
+
+	orbit_direction ( camera, direction );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		camera.center [ i ] = eye [ i ] - camera.distance * direction [ i ];
+
+}
+
+void render::orbit_fly ( orbit_camera& camera, float forward, float across, float rise ) {
+
+	float direction [ 3 ] = { };
+
+	orbit_direction ( camera, direction );
+
+	float right [ 3 ] = { -math::cos ( camera.yaw ), 0.0f, math::sin ( camera.yaw ) };
+
+	for ( int32_t i = 0; i < 3; i++ )
+		camera.center [ i ] += -direction [ i ] * forward + right [ i ] * across;
+
+	camera.center [ 1 ] += rise;
+
+}
+
 void render::orbit_matrix ( const orbit_camera& camera, float aspect, float near_plane, float far_plane, float* matrix, float* eye ) {
 
 	float cos_pitch = math::cos ( camera.pitch );

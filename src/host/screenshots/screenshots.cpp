@@ -283,6 +283,21 @@ bool host::capture_mode ( ) {
 			step ( 3 );
 
 		}
+		else if ( base::same_text ( command, L"view" ) ) {
+
+			int32_t mode = static_cast < int32_t > ( reader.number ( ) );
+
+			app->assets_render_mode = static_cast < render::scene_view > ( base::clamp ( mode, 0, static_cast < int32_t > ( render::scene_view::COUNT ) - 1 ) );
+			step ( 3 );
+
+		}
+		else if ( base::same_text ( command, L"fly" ) ) {
+
+			app->assets_fly = !app->assets_fly;
+			app->assets_fly_clock = 0.0;
+			step ( 3 );
+
+		}
 		else if ( base::same_text ( command, L"anim" ) ) {
 
 			app->assets_anim = static_cast < int32_t > ( reader.number ( ) );
@@ -510,6 +525,28 @@ bool host::capture_mode ( ) {
 
 			if ( code )
 				app->key ( code, control, shift, alt );
+
+			step ( 1 );
+
+		} else if ( base::same_text ( command, L"hold" ) ) {
+
+			wchar_t name [ 64 ];
+			bool control = false;
+			bool shift = false;
+			bool alt = false;
+
+			reader.word ( name, 64 );
+
+			uint32_t code = key_code ( name, control, shift, alt );
+			int32_t frames = static_cast < int32_t > ( reader.number ( ) );
+
+			if ( code ) {
+
+				app->key ( code, control, shift, alt );
+				step ( base::max ( frames, 1 ) );
+				app->key_release ( code );
+
+			}
 
 			step ( 1 );
 

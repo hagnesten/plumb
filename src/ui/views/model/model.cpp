@@ -2,6 +2,9 @@
 #include "ui/views/assets/assets.h"
 #include "ui/views/wire/wire.h"
 #include "ui/style/icons/icons.h"
+#include "base/math/math.h"
+
+const wchar_t* const ui::model_view_names [ static_cast < int32_t > ( render::scene_view::COUNT ) ] = { L"Lit", L"Albedo", L"Normals", L"UV", L"Clay", L"Wireframe", L"Overdraw" };
 
 void ui::app::draw_model_panel ( math::rect area ) {
 
@@ -38,6 +41,61 @@ void ui::app::draw_model_panel ( math::rect area ) {
 		}
 
 	};
+
+	heading ( L"View" );
+
+	{
+
+		float x = left;
+
+		for ( int32_t m = 0; m < static_cast < int32_t > ( render::scene_view::COUNT ); m++ ) {
+
+			float w = wire_chip_width ( c, model_view_names [ m ] );
+
+			chip_row ( x, w );
+
+			if ( gauge_chip ( make_id ( "model_view_mode", m ), math::rect ( x, y, w, chip_h ), model_view_names [ m ], static_cast < int32_t > ( assets_render_mode ) == m, true ) ) {
+
+				assets_render_mode = static_cast < render::scene_view > ( m );
+				pending = base::max ( pending, 2 );
+
+			}
+
+			x += w + 2.0f;
+
+		}
+
+		y += chip_h + 10.0f;
+
+		float cy = y + chip_h * 0.5f;
+
+		x = left + assets_tool_button * 0.5f;
+
+		if ( icon_button ( make_id ( "model_field_narrow" ), math::vec2 ( x, cy ), assets_tool_button, icons::REMOVE, 10.0f, L"Narrower field of view" ) )
+			assets_camera.field = base::max ( assets_camera.field - model_field_step, model_field_min );
+
+		x += assets_tool_button * 0.5f + 6.0f;
+		x += c.text ( base::writer ( ).add ( L"Field of view " ).number ( static_cast < int64_t > ( assets_camera.field * math::radians_to_degrees + 0.5f ) ).add ( L"\x00B0" ).text ( ), render::font::SMALL, math::vec2 ( x, cy ), ink ( tone::INK ) ) + 6.0f + assets_tool_button * 0.5f;
+
+		if ( icon_button ( make_id ( "model_field_wide" ), math::vec2 ( x, cy ), assets_tool_button, icons::ADD, 10.0f, L"Wider field of view" ) )
+			assets_camera.field = base::min ( assets_camera.field + model_field_step, model_field_max );
+
+		y += chip_h + 6.0f;
+		cy = y + chip_h * 0.5f;
+		x = left + assets_tool_button * 0.5f;
+
+		if ( icon_button ( make_id ( "model_fly_slower" ), math::vec2 ( x, cy ), assets_tool_button, icons::REMOVE, 10.0f, L"Fly slower" ) )
+			assets_fly_speed = base::max ( assets_fly_speed / model_fly_rate, 0.05f );
+
+		x += assets_tool_button * 0.5f + 6.0f;
+		x += c.text ( base::writer ( ).add ( L"Fly speed " ).fixed ( assets_fly_speed, 2 ).add ( L"\x00D7" ).text ( ), render::font::SMALL, math::vec2 ( x, cy ), ink ( tone::INK ) ) + 6.0f + assets_tool_button * 0.5f;
+
+		if ( icon_button ( make_id ( "model_fly_faster" ), math::vec2 ( x, cy ), assets_tool_button, icons::ADD, 10.0f, L"Fly faster" ) )
+			assets_fly_speed = base::min ( assets_fly_speed * model_fly_rate, 50.0f );
+
+		y += chip_h + 14.0f;
+
+	}
 
 	if ( assets_model.lod_count > 1 ) {
 

@@ -287,6 +287,21 @@ bool render::gpu::make_shaders ( ) {
 	if ( FAILED ( device->CreateRasterizerState ( &rasterizer, &scene_raster ) ) )
 		return false;
 
+	rasterizer.FillMode = D3D11_FILL_WIREFRAME;
+	rasterizer.AntialiasedLineEnable = TRUE;
+
+	if ( FAILED ( device->CreateRasterizerState ( &rasterizer, &scene_wire_raster ) ) )
+		return false;
+
+	blending.RenderTarget [ 0 ].BlendEnable = TRUE;
+	blending.RenderTarget [ 0 ].SrcBlend = D3D11_BLEND_ONE;
+	blending.RenderTarget [ 0 ].DestBlend = D3D11_BLEND_ONE;
+	blending.RenderTarget [ 0 ].SrcBlendAlpha = D3D11_BLEND_ONE;
+	blending.RenderTarget [ 0 ].DestBlendAlpha = D3D11_BLEND_ONE;
+
+	if ( FAILED ( device->CreateBlendState ( &blending, &scene_additive ) ) )
+		return false;
+
 	D3D11_SAMPLER_DESC sampling = { };
 
 	sampling.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
@@ -538,6 +553,8 @@ void render::gpu::shutdown ( ) {
 	drop ( scene_constants );
 	drop ( scene_depth_state );
 	drop ( scene_raster );
+	drop ( scene_wire_raster );
+	drop ( scene_additive );
 	drop ( scene_sampler );
 	drop ( scene_layout );
 	drop ( scene_ps );
@@ -889,6 +906,12 @@ bool render::gpu::brand_upload ( const uint8_t* bgra, int32_t edge ) {
 
 }
 
+void render::gpu::scene_mode ( scene_view mode ) {
+
+	scene_render_mode = static_cast < int32_t > ( mode );
+
+}
+
 bool render::gpu::brand_ready ( ) const {
 
 	return brand_view != nullptr;
@@ -1155,7 +1178,7 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 		constants->eye [ 3 ] = 1.0f;
 		constants->options [ 0 ] = textured ? 1.0f : 0.0f;
 		constants->options [ 1 ] = unlit ? 1.0f : 0.0f;
-		constants->options [ 2 ] = 0.0f;
+		constants->options [ 2 ] = static_cast < float > ( scene_render_mode );
 		constants->options [ 3 ] = 0.0f;
 		context->Unmap ( scene_constants, 0 );
 
@@ -1172,10 +1195,13 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 	context->OMSetRenderTargets ( 1, &scene_target.target, scene_depth_view );
 	context->ClearRenderTargetView ( scene_target.target, clear );
 	context->ClearDepthStencilView ( scene_depth_view, D3D11_CLEAR_DEPTH, 1.0f, 0 );
+	bool wire = scene_render_mode == static_cast < int32_t > ( scene_view::WIREFRAME ) && scene_wire_raster;
+	bool overdraw = scene_render_mode == static_cast < int32_t > ( scene_view::OVERDRAW ) && scene_additive;
+
 	context->RSSetViewports ( 1, &viewport );
-	context->RSSetState ( scene_raster );
-	context->OMSetDepthStencilState ( scene_depth_state, 0 );
-	context->OMSetBlendState ( opaque, factor, 0xFFFFFFFF );
+	context->RSSetState ( wire ? scene_wire_raster : scene_raster );
+	context->OMSetDepthStencilState ( overdraw ? scene_overlay_state : scene_depth_state, 0 );
+	context->OMSetBlendState ( overdraw ? scene_additive : opaque, factor, 0xFFFFFFFF );
 	context->IASetInputLayout ( scene_layout );
 	context->IASetPrimitiveTopology ( D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST );
 	context->IASetVertexBuffers ( 0, 1, &scene_vertices, &stride, &offset );

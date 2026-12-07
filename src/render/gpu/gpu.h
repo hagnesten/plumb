@@ -46,6 +46,19 @@ namespace render {
 
 	constexpr int32_t scene_texture_slots = 32;
 
+	enum class scene_view : int32_t {
+
+		LIT,
+		ALBEDO,
+		NORMALS,
+		UV,
+		CLAY,
+		WIREFRAME,
+		OVERDRAW,
+		COUNT,
+
+	};
+
 	class gpu {
 
 	public:
@@ -116,6 +129,8 @@ namespace render {
 		bool scene_render ( const float* matrix, const float* light, const float* eye, int32_t width, int32_t height, color background );
 
 		bool scene_ready ( ) const;
+
+		void scene_mode ( scene_view mode );
 
 		bool picture_upload ( const uint8_t* bgra, int32_t picture_width, int32_t picture_height );
 
@@ -215,6 +230,9 @@ namespace render {
 		ID3D11DepthStencilView* scene_depth_view = nullptr;
 		ID3D11DepthStencilState* scene_depth_state = nullptr;
 		ID3D11RasterizerState* scene_raster = nullptr;
+		ID3D11RasterizerState* scene_wire_raster = nullptr;
+		ID3D11BlendState* scene_additive = nullptr;
+		int32_t scene_render_mode = 0;
 		ID3D11SamplerState* scene_sampler = nullptr;
 		surface scene_target;
 		int32_t scene_index_count = 0;
