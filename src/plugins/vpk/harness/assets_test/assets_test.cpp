@@ -306,7 +306,7 @@ bool harness::assets_mode ( plugin::host& owner ) {
 				for ( int32_t i = 0; section >= 0 && i < assets::kv3_count ( document, section ); i++ ) {
 
 					const wchar_t* name = assets::kv3_string ( document, assets::kv3_element ( document, section, i ), L"_class" );
-					bool known = s == 3 ? ( base::same_text ( name, L"C_OP_RenderSprites" ) || base::same_text ( name, L"C_OP_RenderTrails" ) || base::same_text ( name, L"C_OP_RenderRopes" ) || base::same_text ( name, L"C_OP_RenderDeferredLight" ) || base::same_text ( name, L"C_OP_RenderOmni2Light" ) || base::same_text ( name, L"C_OP_RenderStandardLight" ) || base::same_text ( name, L"C_OP_RenderProjected" ) || base::same_text ( name, L"C_OP_RenderLights" ) ) : assets::particle_class_kind ( name ) != assets::particle_kind::UNKNOWN;
+					bool known = s == 3 ? ( base::same_text ( name, L"C_OP_RenderSprites" ) || base::same_text ( name, L"C_OP_RenderTrails" ) || base::same_text ( name, L"C_OP_RenderRopes" ) || base::same_text ( name, L"C_OP_RenderDeferredLight" ) || base::same_text ( name, L"C_OP_RenderOmni2Light" ) || base::same_text ( name, L"C_OP_RenderStandardLight" ) || base::same_text ( name, L"C_OP_RenderProjected" ) || base::same_text ( name, L"C_OP_RenderLights" ) || base::same_text ( name, L"C_OP_RenderModels" ) ) : assets::particle_class_kind ( name ) != assets::particle_kind::UNKNOWN;
 					int32_t found = -1;
 
 					for ( int32_t k = 0; k < names.count ( ) && found < 0; k++ )
@@ -582,6 +582,50 @@ bool harness::assets_mode ( plugin::host& owner ) {
 
 		append ( report, base::writer ( ).add ( ok ? L"ok " : L"FAIL " ).add ( problem.get ( ) ).add ( L" mesh " ).add ( loaded.name.get ( ) ).add ( L" vertices " ).number ( loaded.vertices.count ( ) ).add ( L" indices " ).number ( loaded.indices.count ( ) ).add ( L" parts " ).number ( loaded.parts.count ( ) ) );
 		append ( report, base::writer ( ).add ( L"bounds " ).fixed ( loaded.low [ 0 ], 2 ).add ( L" " ).fixed ( loaded.low [ 1 ], 2 ).add ( L" " ).fixed ( loaded.low [ 2 ], 2 ).add ( L" to " ).fixed ( loaded.high [ 0 ], 2 ).add ( L" " ).fixed ( loaded.high [ 1 ], 2 ).add ( L" " ).fixed ( loaded.high [ 2 ], 2 ) );
+
+		uint64_t control_at = 0;
+		uint64_t control_size = 0;
+		assets::kv3_document control;
+
+		if ( raw.count ( ) > 1 && assets::find_resource_block ( reinterpret_cast < const uint8_t* > ( raw.data ( ) ), static_cast < uint64_t > ( raw.count ( ) - 1 ), "CTRL", control_at, control_size ) && assets::parse_kv3 ( reinterpret_cast < const uint8_t* > ( raw.data ( ) ) + control_at, control_size, control ) ) {
+
+			int32_t first = assets::kv3_element ( control, assets::kv3_child ( control, 0, L"embedded_meshes" ), 0 );
+			int32_t buffers = assets::kv3_child ( control, first, L"m_vertexBuffers" );
+			base::writer keys;
+
+			keys.add ( L"embedded mesh keys:" );
+
+			for ( int32_t k = 0; first >= 0 && k < assets::kv3_count ( control, first ); k++ ) {
+
+				int32_t child = assets::kv3_element ( control, first, k );
+
+				keys.add ( L" " ).add ( assets::kv3_key ( control, child ) ).add ( L"=" ).number ( assets::kv3_integer ( control, child, nullptr, -1 ) );
+
+			}
+
+			append ( report, keys );
+
+			for ( int32_t k = 0; k < assets::kv3_count ( control, buffers ); k++ ) {
+
+				int32_t buffer = assets::kv3_element ( control, buffers, k );
+				int32_t fields = assets::kv3_child ( control, buffer, L"m_inputLayoutFields" );
+				base::writer line;
+
+				line.add ( L"vertex buffer " ).number ( k ).add ( L" block " ).number ( assets::kv3_integer ( control, buffer, L"m_nBlockIndex", -1 ) ).add ( L" count " ).number ( assets::kv3_integer ( control, buffer, L"m_nElementCount", -1 ) ).add ( L" stride " ).number ( assets::kv3_integer ( control, buffer, L"m_nElementSizeInBytes", -1 ) ).add ( L":" );
+
+				for ( int32_t f = 0; f < assets::kv3_count ( control, fields ); f++ ) {
+
+					int32_t field = assets::kv3_element ( control, fields, f );
+
+					line.add ( L" " ).add ( assets::kv3_string ( control, field, L"m_pSemanticName" ) ).number ( assets::kv3_integer ( control, field, L"m_nSemanticIndex", 0 ) ).add ( L"=" ).number ( assets::kv3_integer ( control, field, L"m_Format", 0 ) ).add ( L"@" ).number ( assets::kv3_integer ( control, field, L"m_nOffset", -1 ) );
+
+				}
+
+				append ( report, line );
+
+			}
+
+		}
 
 		append ( report, base::writer ( ).add ( L"meshes " ).number ( loaded.mesh_names.count ( ) ).add ( L" lods " ).number ( loaded.lod_count ).add ( L" groups " ).number ( loaded.mesh_groups.count ( ) ).add ( L" material groups " ).number ( loaded.material_groups.count ( ) ).add ( L" bones " ).number ( loaded.bones.count ( ) ).add ( L" skinned " ).number ( loaded.skinned ? 1 : 0 ).add ( L" default groups " ).hex ( loaded.default_groups, 0 ) );
 
