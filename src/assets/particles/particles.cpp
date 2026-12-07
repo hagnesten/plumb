@@ -109,6 +109,9 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_OP_SelectivelyEnableChildren", particle_kind::PRE_ENABLE_CHILDREN },
 	{ L"C_OP_SetControlPointToVectorExpression", particle_kind::PRE_CP_EXPRESSION },
 	{ L"C_OP_SetGravityToCP", particle_kind::PRE_GRAVITY_CP },
+	{ L"C_OP_MaintainSequentialPath", particle_kind::OP_PATH },
+	{ L"C_OP_VelocityMatchingForce", particle_kind::OP_VELOCITY_MATCH },
+	{ L"C_OP_DecayOffscreen", particle_kind::NOTHING },
 	{ L"C_OP_DistanceToTransform", particle_kind::OP_DISTANCE_CP },
 	{ L"C_OP_PlaneCull", particle_kind::OP_PLANE_CULL },
 	{ L"C_OP_DistanceCull", particle_kind::OP_DISTANCE_CULL },
@@ -981,6 +984,12 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 			out.scalars [ 0 ] = number ( L"m_flDecayTime", 1.0f );
 			break;
 
+		case particle_kind::OP_VELOCITY_MATCH:
+			out.scalars [ 0 ] = number ( L"m_flDirScale", 0.01f );
+			out.scalars [ 1 ] = number ( L"m_flSpdScale", 0.01f );
+			break;
+
+		case particle_kind::OP_PATH:
 		case particle_kind::INIT_PATH: {
 
 			int32_t path = kv3_child ( document, node, L"m_PathParams" );
@@ -989,6 +998,7 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 			out.scalars [ 1 ] = kv3_number ( document, path, L"m_nEndControlPointNumber", 1.0f );
 			out.scalars [ 2 ] = kv3_child ( document, node, L"m_flNumToAssign" ) >= 0 ? 1.0f : 0.0f;
 			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flNumToAssign", 16.0f );
+			out.scalars [ 3 ] = number ( L"m_bUseParticleCount", 0.0f );
 			break;
 
 		}

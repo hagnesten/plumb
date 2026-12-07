@@ -1011,6 +1011,39 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( fallen, L"set gravity to CP places a control point below its input" );
 
+		particle_scene path;
+		particle_system& path_system = path.entries.emplace ( ).system;
+
+		{
+
+			particle_op& op = path_system.emitters.emplace ( );
+
+			op.kind = particle_kind::EMIT_INSTANT;
+			op.inputs [ 0 ].value = 3.0f;
+
+		}
+
+		{
+
+			particle_op& op = path_system.operators.emplace ( );
+
+			op.kind = particle_kind::OP_PATH;
+			op.scalars [ 1 ] = 1.0f;
+			op.scalars [ 3 ] = 1.0f;
+
+		}
+
+		path.control [ 1 ] [ 0 ] = path.control_base [ 1 ] [ 0 ] = 30.0f;
+		reset_particle_scene ( path );
+		step_particle_scene ( path, particle_step );
+
+		bool spaced = path.instances.count ( ) == 1 && path.instances [ 0 ].particles.count ( ) == 3;
+
+		for ( int32_t k = 0; spaced && k < 3; k++ )
+			spaced = math::abs ( path.instances [ 0 ].particles [ static_cast < size_t > ( k ) ].position [ 0 ] - 15.0f * static_cast < float > ( k ) ) < 1e-3f;
+
+		verify ( spaced, L"maintain sequential path spreads particles evenly between two control points" );
+
 		particle_scene turned;
 		particle_entry& turned_entry = turned.entries.emplace ( );
 		particle_op& orient = turned_entry.system.pre_emission.emplace ( );

@@ -1609,6 +1609,66 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 				}
 
+				case particle_kind::OP_PATH: {
+
+					if ( !instance.control )
+						break;
+
+					int32_t from = base::clamp ( static_cast < int32_t > ( op.scalars [ 0 ] ), 0, particle_control_limit - 1 );
+					int32_t to = base::clamp ( static_cast < int32_t > ( op.scalars [ 1 ] ), 0, particle_control_limit - 1 );
+					int32_t steps = op.scalars [ 3 ] > 0.5f ? instance.particles.count ( ) : static_cast < int32_t > ( evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, instance.random, system.max_particles, instance.control ) );
+					float t = steps > 1 ? static_cast < float > ( slot % steps ) / static_cast < float > ( steps - 1 ) : 0.0f;
+
+					for ( int32_t i = 0; i < 3; i++ )
+						item.position [ i ] = instance.control [ from * 3 + i ] + ( instance.control [ to * 3 + i ] - instance.control [ from * 3 + i ] ) * t;
+
+					break;
+
+				}
+
+				case particle_kind::OP_VELOCITY_MATCH: {
+
+					float average [ 3 ] = { };
+					int32_t counted = 0;
+
+					for ( const particle& other : instance.particles ) {
+
+						if ( other.dead )
+							continue;
+
+						for ( int32_t i = 0; i < 3; i++ )
+							average [ i ] += other.velocity [ i ];
+
+						counted++;
+
+					}
+
+					if ( counted < 2 )
+						break;
+
+					float speed = math::sqrt ( item.velocity [ 0 ] * item.velocity [ 0 ] + item.velocity [ 1 ] * item.velocity [ 1 ] + item.velocity [ 2 ] * item.velocity [ 2 ] );
+					float mean [ 3 ] = { average [ 0 ] / static_cast < float > ( counted ), average [ 1 ] / static_cast < float > ( counted ), average [ 2 ] / static_cast < float > ( counted ) };
+					float mean_speed = math::sqrt ( mean [ 0 ] * mean [ 0 ] + mean [ 1 ] * mean [ 1 ] + mean [ 2 ] * mean [ 2 ] );
+					float turn = base::clamp ( op.scalars [ 0 ], 0.0f, 1.0f );
+					float pace = base::clamp ( op.scalars [ 1 ], 0.0f, 1.0f );
+
+					if ( speed < 1e-5f || mean_speed < 1e-5f )
+						break;
+
+					float target = speed + ( mean_speed - speed ) * pace;
+
+					for ( int32_t i = 0; i < 3; i++ ) {
+
+						float way = item.velocity [ i ] / speed + ( mean [ i ] / mean_speed - item.velocity [ i ] / speed ) * turn;
+
+						item.velocity [ i ] = way * target;
+
+					}
+
+					break;
+
+				}
+
 				case particle_kind::OP_POINT_NEXT: {
 
 					if ( slot + 1 >= instance.particles.count ( ) )
