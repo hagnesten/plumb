@@ -246,7 +246,7 @@ namespace vpk {
 
 		void assets_sort_head ( math::rect area, const wchar_t* label, assets::sort_key key, bool right_aligned );
 
-		void render_scene ( );
+		void render_scene ( ) override;
 
 		void assets_load_model ( int32_t index );
 

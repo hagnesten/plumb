@@ -478,7 +478,62 @@ void particles::editor::editor_frame_camera ( ) {
 
 	editor_camera = render::orbit_camera ( );
 
-	if ( !editor_scene.entries.empty ( ) )
+	if ( editor_scene.entries.empty ( ) )
+		return;
+
+	assets::particle_scene probe = editor_scene;
+	double sum [ 3 ] = { };
+	double square [ 3 ] = { };
+	double radius = 0.0;
+	double weight = 0.0;
+
+	assets::reset_particle_scene ( probe );
+
+	for ( int32_t sample = 0; sample < editor_frame_samples; sample++ ) {
+
+		assets::step_particle_scene ( probe, editor_frame_spacing );
+
+		for ( const assets::particle_instance& instance : probe.instances ) {
+
+			for ( const assets::particle& item : instance.particles ) {
+
+				for ( int32_t i = 0; i < 3; i++ ) {
+
+					sum [ i ] += item.position [ i ];
+					square [ i ] += static_cast < double > ( item.position [ i ] ) * item.position [ i ];
+
+				}
+
+				radius += item.radius;
+				weight += 1.0;
+
+			}
+
+		}
+
+	}
+
+	if ( weight < 1.0 ) {
+
 		stage::frame_particles ( editor_scene.entries [ 0 ].system.bounds, editor_camera );
+		return;
+
+	}
+
+	float bounds [ 6 ] = { };
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		double mean = sum [ i ] / weight;
+		double spread = math::sqrt ( static_cast < float > ( base::max ( square [ i ] / weight - mean * mean, 0.0 ) ) );
+		float half = static_cast < float > ( spread * editor_frame_sigma + radius / weight );
+
+		half = base::max ( half, editor_frame_least );
+		bounds [ i ] = static_cast < float > ( mean ) - half;
+		bounds [ i + 3 ] = static_cast < float > ( mean ) + half;
+
+	}
+
+	stage::frame_particles ( bounds, editor_camera );
 
 }
