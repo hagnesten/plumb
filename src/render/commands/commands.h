@@ -27,6 +27,7 @@ namespace render {
 		POLYGON,
 		RING,
 		SCENE,
+		PICTURE,
 
 	};
 	struct quad {

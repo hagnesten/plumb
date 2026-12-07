@@ -3217,6 +3217,27 @@
     <Filter Include="src\assets\resource">
       <UniqueIdentifier>{5B2E8F41-0C7D-4A93-B1E6-2D84F9A3C710}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\assets\bcn">
+      <UniqueIdentifier>{1C6E3A92-8F47-4B05-9D21-E7A4B8C30F56}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\bc6h">
+      <UniqueIdentifier>{6A2F8D15-3B9C-4E71-A604-5D8E1F2B7C93}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\etc">
+      <UniqueIdentifier>{B8D4E2A7-1F63-4C9B-8E05-2A7C9D4F1B38}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\texture">
+      <UniqueIdentifier>{3F7A9C24-6D18-4B5E-A193-8E2D5C7B4F01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\exr">
+      <UniqueIdentifier>{7E2B9D41-5C83-4A16-B0F7-3D9A6E1C8B25}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\assets\texture">
+      <UniqueIdentifier>{2D8F4A63-9B15-4E7C-A2D0-6F1B3C8E5A97}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\texture">
+      <UniqueIdentifier>{C5A13E82-7D49-4B6F-9E20-1A8D4F6C3B70}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\analysis\arm32\arm32.cpp">
@@ -5891,6 +5912,27 @@
     </ClCompile>
     <ClCompile Include="src\assets\resource\resource.cpp">
       <Filter>src\assets\resource</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\bcn\bcn.cpp">
+      <Filter>src\assets\bcn</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\bc6h\bc6h.cpp">
+      <Filter>src\assets\bc6h</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\etc\etc.cpp">
+      <Filter>src\assets\etc</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\texture\texture.cpp">
+      <Filter>src\assets\texture</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\exr\exr.cpp">
+      <Filter>src\assets\exr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\assets\texture\texture.cpp">
+      <Filter>src\ui\tools\assets\texture</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\texture\texture.cpp">
+      <Filter>src\ui\views\texture</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8659,6 +8701,27 @@
     </ClInclude>
     <ClInclude Include="src\assets\resource\resource.h">
       <Filter>src\assets\resource</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\bcn\bcn.h">
+      <Filter>src\assets\bcn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\bc6h\bc6h.h">
+      <Filter>src\assets\bc6h</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\etc\etc.h">
+      <Filter>src\assets\etc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\texture\texture.h">
+      <Filter>src\assets\texture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\exr\exr.h">
+      <Filter>src\assets\exr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\assets\texture\texture.h">
+      <Filter>src\ui\tools\assets\texture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\texture\texture.h">
+      <Filter>src\ui\views\texture</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

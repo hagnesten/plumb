@@ -291,7 +291,13 @@ bool render::gpu::make_shaders ( ) {
 	sampling.MipLODBias = -0.35f;
 	sampling.MaxAnisotropy = 1;
 
-	return SUCCEEDED ( device->CreateSamplerState ( &sampling, &sampler ) );
+	if ( FAILED ( device->CreateSamplerState ( &sampling, &sampler ) ) )
+		return false;
+
+	sampling.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
+	sampling.MipLODBias = 0.0f;
+
+	return SUCCEEDED ( device->CreateSamplerState ( &sampling, &point_sampler ) );
 
 }
 
@@ -529,6 +535,9 @@ void render::gpu::shutdown ( ) {
 	drop ( scene_ps );
 	drop ( scene_vs );
 	scene_index_count = 0;
+	drop ( picture_view );
+	drop ( picture );
+	drop ( point_sampler );
 
 	for ( int32_t i = 0; i < static_cast < int32_t > ( font::COUNT ); i++ ) {
 
@@ -789,6 +798,49 @@ void render::gpu::finish ( ) {
 
 }
 
+void render::gpu::picture_forget ( ) {
+
+	drop ( picture_view );
+	drop ( picture );
+
+}
+
+bool render::gpu::picture_upload ( const uint8_t* bgra, int32_t picture_width, int32_t picture_height ) {
+
+	picture_forget ( );
+
+	if ( !device || !bgra || picture_width <= 0 || picture_height <= 0 )
+		return false;
+
+	D3D11_TEXTURE2D_DESC desc = { };
+	D3D11_SUBRESOURCE_DATA initial = { };
+
+	desc.Width = static_cast < UINT > ( picture_width );
+	desc.Height = static_cast < UINT > ( picture_height );
+	desc.MipLevels = 1;
+	desc.ArraySize = 1;
+	desc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+	desc.SampleDesc.Count = 1;
+	desc.Usage = D3D11_USAGE_IMMUTABLE;
+	desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+	initial.pSysMem = bgra;
+	initial.SysMemPitch = static_cast < UINT > ( picture_width ) * 4;
+
+	if ( FAILED ( device->CreateTexture2D ( &desc, &initial, &picture ) ) )
+		return false;
+
+	if ( FAILED ( device->CreateShaderResourceView ( picture, nullptr, &picture_view ) ) ) {
+
+		drop ( picture );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
 bool render::gpu::scene_ready ( ) const {
 
 	return scene_vertices && scene_indices && scene_index_count > 0 && scene_target.view;
@@ -1011,7 +1063,8 @@ void render::gpu::bind_quads ( ID3D11RenderTargetView* target, int32_t target_wi
 	UINT stride = sizeof ( quad );
 	UINT offset = 0;
 	D3D11_VIEWPORT viewport = { 0.0f, 0.0f, static_cast < float > ( target_width ), static_cast < float > ( target_height ), 0.0f, 1.0f };
-	ID3D11ShaderResourceView* views [ 5 ] = { backdrop ? backdrop->view : nullptr, backdrop ? blurred.view : nullptr, cover_view, thumb_view, scene_target.view };
+	ID3D11ShaderResourceView* views [ 6 ] = { backdrop ? backdrop->view : nullptr, backdrop ? blurred.view : nullptr, cover_view, thumb_view, scene_target.view, picture_view };
+	ID3D11SamplerState* samplers [ 2 ] = { sampler, point_sampler };
 	float factor [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
 	context->IASetInputLayout ( ui_layout );
@@ -1021,9 +1074,9 @@ void render::gpu::bind_quads ( ID3D11RenderTargetView* target, int32_t target_wi
 	context->VSSetConstantBuffers ( 0, 1, &frame_constants );
 	context->PSSetShader ( ui_ps, nullptr, 0 );
 	context->PSSetConstantBuffers ( 0, 1, &frame_constants );
-	context->PSSetSamplers ( 0, 1, &sampler );
+	context->PSSetSamplers ( 0, 2, samplers );
 	context->OMSetRenderTargets ( 1, &target, nullptr );
-	context->PSSetShaderResources ( 0, 5, views );
+	context->PSSetShaderResources ( 0, 6, views );
 	context->OMSetBlendState ( blend, factor, 0xFFFFFFFF );
 	context->OMSetDepthStencilState ( nullptr, 0 );
 	context->RSSetState ( raster );
@@ -1562,10 +1615,13 @@ uint64_t render::text_key ( const wchar_t* text, font role, float max_width ) {
 
 render::text_entry* render::gpu::layout ( const wchar_t* text, font role, float max_width, bool wrap ) {
 
-	static text_entry blank;
+	if ( !text || !text [ 0 ] ) {
 
-	if ( !text || !text [ 0 ] )
-		return &blank;
+		blank_entry = text_entry ( );
+
+		return &blank_entry;
+
+	}
 
 	max_width = max_width > 0.0f ? math::floor ( max_width * 2.0f ) * 0.5f : 0.0f;
 
@@ -1591,15 +1647,25 @@ render::text_entry* render::gpu::layout ( const wchar_t* text, font role, float 
 
 	}
 
-	if ( entry_count >= entry_room - 64 )
-		return &blank;
+	if ( entry_count >= entry_room - 64 ) {
+
+		blank_entry = text_entry ( );
+
+		return &blank_entry;
+
+	}
 
 	int32_t index = static_cast < int32_t > ( role );
 	UINT32 length = static_cast < UINT32 > ( base::text_length ( text ) );
 	IDWriteTextLayout* created = nullptr;
 
-	if ( FAILED ( dwrite->CreateTextLayout ( text, length, formats [ index ], max_width > 0.0f ? max_width : 100000.0f, 1000.0f, &created ) ) )
-		return &blank;
+	if ( FAILED ( dwrite->CreateTextLayout ( text, length, formats [ index ], max_width > 0.0f ? max_width : 100000.0f, 1000.0f, &created ) ) ) {
+
+		blank_entry = text_entry ( );
+
+		return &blank_entry;
+
+	}
 
 	DWRITE_TEXT_RANGE range = { 0, length };
 

@@ -286,6 +286,26 @@ void render::canvas::scene ( math::rect area, float radius, float alpha_by ) {
 
 }
 
+void render::canvas::picture ( math::rect area, math::rect uv, bool sharp, float light, float dark ) {
+
+	float a = alpha ( );
+
+	if ( a <= 0.0f )
+		return;
+
+	quad& item = emit ( kind::PICTURE, area, 0.0f );
+
+	item.fill [ 3 ] = a;
+	item.data [ 0 ] = uv.x;
+	item.data [ 1 ] = uv.y;
+	item.data [ 2 ] = uv.right ( );
+	item.data [ 3 ] = uv.bottom ( );
+	item.extra [ 0 ] = sharp ? 1.0f : 0.0f;
+	item.stroke [ 0 ] = light;
+	item.stroke [ 1 ] = dark;
+
+}
+
 void render::canvas::texture ( math::rect area, float radius, math::rect uv, float alpha_by ) {
 
 	float a = alpha ( ) * alpha_by;

@@ -50,6 +50,13 @@ SOURCES = \
 	src/assets/meshopt/meshopt.cpp \
 	src/assets/vmdl/vmdl.cpp \
 	src/assets/resource/resource.cpp \
+	src/assets/bcn/bcn.cpp \
+	src/assets/bc6h/bc6h.cpp \
+	src/assets/etc/etc.cpp \
+	src/assets/texture/texture.cpp \
+	src/assets/exr/exr.cpp \
+	src/ui/tools/assets/texture/texture.cpp \
+	src/ui/views/texture/texture.cpp \
 	src/base/zstd/zstd.cpp \
 	src/assets/unity/unity.cpp \
 	src/assets/iostore/iostore.cpp \

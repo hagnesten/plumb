@@ -352,8 +352,8 @@ void ui::app::draw_assets_preview ( math::rect area ) {
 
 	detail.add ( assets::kind_name ( entry.kind ) ).add ( L", " ).grouped ( static_cast < uint64_t > ( assets_bytes.count ( ) ) ).add ( L" bytes" );
 
-	if ( assets_image.width )
-		detail.add ( L", " ).number ( assets_image.width ).add ( L" x " ).number ( assets_image.height );
+	if ( assets_tex_image.width )
+		detail.add ( L", " ).number ( assets_tex_image.width ).add ( L" x " ).number ( assets_tex_image.height );
 
 	if ( assets_has_sound )
 		detail.add ( L", " ).number ( assets_sound.channels ).add ( assets_sound.channels == 1 ? L" channel, " : L" channels, " ).number ( assets_sound.rate ).add ( L" Hz, " ).fixed ( static_cast < double > ( assets_sound.frames ) / assets_sound.rate, 2 ).add ( L" s" );
@@ -377,7 +377,7 @@ void ui::app::draw_assets_preview ( math::rect area ) {
 
 	if ( assets_is_resource ) {
 
-		bool viewer = assets_has_model || assets_image.width || assets_has_sound || !assets_lines.empty ( );
+		bool viewer = assets_has_model || assets_is_texture || assets_has_sound || !assets_lines.empty ( );
 		math::rect strip ( body.x, body.y, body.w, metric::field + 8.0f );
 		const uint32_t glyphs [ 5 ] = { icons::PICTURE, icons::LIST, icons::CODE, icons::LINK, icons::CHIP };
 		const wchar_t* tips [ 5 ] = { L"Preview", L"Blocks", L"Data", L"References", L"Hex" };
@@ -439,31 +439,9 @@ void ui::app::draw_assets_preview ( math::rect area ) {
 
 	}
 
-	if ( assets_image.width ) {
+	if ( assets_is_texture ) {
 
-		float shown = static_cast < float > ( assets_preview_cells * assets_preview_cell );
-		int32_t cells_x = base::min ( assets_image.width, assets_preview_cells );
-		int32_t cells_y = base::min ( assets_image.height, assets_preview_cells );
-		float cell = shown / static_cast < float > ( base::max ( cells_x, cells_y ) );
-
-		c.fill ( math::rect ( body.x + 12.0f, body.y + 12.0f, cell * static_cast < float > ( cells_x ), cell * static_cast < float > ( cells_y ) ), 0.0f, ink ( tone::SUNKEN ) );
-
-		for ( int32_t py = 0; py < cells_y; py++ ) {
-
-			for ( int32_t px = 0; px < cells_x; px++ ) {
-
-				int32_t sx = px * assets_image.width / cells_x;
-				int32_t sy = py * assets_image.height / cells_y;
-				const uint8_t* p = assets_image.bgra.data ( ) + ( sy * assets_image.width + sx ) * 4;
-
-				if ( p [ 3 ] < 16 )
-					continue;
-
-				c.fill ( math::rect ( body.x + 12.0f + cell * static_cast < float > ( px ), body.y + 12.0f + cell * static_cast < float > ( py ), math::ceil ( cell ), math::ceil ( cell ) ), 0.0f, render::color ( p [ 2 ] / 255.0f, p [ 1 ] / 255.0f, p [ 0 ] / 255.0f, 1.0f ) );
-
-			}
-
-		}
+		draw_texture_view ( body );
 
 		return;
 

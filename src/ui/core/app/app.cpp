@@ -133,6 +133,7 @@ void ui::app::rebuild_gpu ( render::gpu* device ) {
 	pending = base::max ( pending, 3 );
 	assets_model_uploaded = -1;
 	assets_skin_uploaded = -1;
+	assets_tex_uploaded = -1;
 
 }
 

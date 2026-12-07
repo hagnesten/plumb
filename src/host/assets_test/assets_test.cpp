@@ -11,6 +11,8 @@
 #include "assets/source2/source2.h"
 #include "assets/vmdl/vmdl.h"
 #include "assets/resource/resource.h"
+#include "assets/texture/texture.h"
+#include "render/png/png.h"
 #include "platform/files/files.h"
 #include "base/files/files.h"
 #include "base/strings/strings.h"
@@ -146,6 +148,46 @@ bool host::assets_test_mode ( ) {
 
 		files::write ( obj_path.text ( ), obj.data ( ), obj.count ( ) );
 		write_text ( mesh_out, report );
+
+		return true;
+
+	}
+
+	const wchar_t* texture_path = argument ( L"--texture-dump" );
+	const wchar_t* texture_png = argument ( L"--texture-png" );
+
+	if ( texture_path && texture_png ) {
+
+		base::list < char > raw;
+		base::list < char > report;
+		assets::vtex_layout layout;
+		assets::texture_image image;
+		base::list < uint8_t > bgra;
+		base::text problem;
+		int32_t mip = static_cast < int32_t > ( number_argument ( L"--texture-mip", 0 ) );
+		int32_t surface = static_cast < int32_t > ( number_argument ( L"--texture-surface", 0 ) );
+		int32_t exposure = static_cast < int32_t > ( number_argument ( L"--texture-exposure", 0 ) );
+
+		files::read_limited ( texture_path, raw, 1ll << 30 );
+
+		const uint8_t* data = reinterpret_cast < const uint8_t* > ( raw.data ( ) );
+		uint64_t size = static_cast < uint64_t > ( raw.count ( ) > 0 ? raw.count ( ) - 1 : 0 );
+		bool ok = assets::read_vtex_layout ( data, size, layout ) && assets::decode_vtex_image ( data, size, layout, mip, surface, image, problem );
+
+		if ( ok ) {
+
+			assets::texture_display ( image, static_cast < uint32_t > ( number_argument ( L"--texture-channels", 15 ) ), static_cast < float > ( exposure ), bgra );
+			render::write_png ( texture_png, bgra.data ( ), image.width, image.height );
+
+		}
+
+		base::writer line;
+
+		line.add ( ok ? L"ok " : L"FAIL " ).add ( problem.get ( ) ).add ( L" format " ).add ( assets::texture_format_name ( layout.info.format ) ).add ( L" " ).number ( image.width ).add ( L"x" ).number ( image.height ).add ( L" mips " ).number ( layout.info.mips ).add ( L" faces " ).number ( layout.faces ).add ( L" depth " ).number ( layout.depth ).add ( L" flags " ).hex ( layout.flags, 4 ).add ( L" hdr " ).number ( image.hdr ? 1 : 0 ).add ( L" ycocg " ).number ( layout.ycocg ? 1 : 0 ).add ( L" hemi " ).number ( layout.hemi_normal ? 1 : 0 ).add ( L" crop " ).number ( layout.crop_width ).add ( L"x" ).number ( layout.crop_height );
+		append ( report, line );
+
+		if ( argument ( L"--texture-out" ) )
+			write_text ( argument ( L"--texture-out" ), report );
 
 		return true;
 
@@ -367,6 +409,30 @@ bool host::assets_test_mode ( ) {
 					tally ( keys, counts, base::writer ( ).add ( extension ).add ( L" not a resource" ).text ( ) )++;
 
 					continue;
+
+				}
+
+				if ( assets::ends_with_folded ( extension, L".vtex_c" ) ) {
+
+					uint64_t data_at = 0;
+					uint64_t data_size = 0;
+
+					if ( assets::find_resource_block ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), "DATA", data_at, data_size ) && data_size >= 40 ) {
+
+						const uint8_t* header = bytes.data ( ) + data_at;
+						base::writer texture_key;
+						uint64_t extra_at = data_at + 32 + assets::read_u32 ( header + 32 );
+						uint32_t extra_count = assets::read_u32 ( header + 36 );
+
+						texture_key.add ( L"vtex format " ).number ( header [ 26 ] ).add ( L" flags " ).hex ( assets::read_u16 ( header + 2 ), 4 ).add ( L" depth " ).number ( assets::read_u16 ( header + 24 ) > 1 ? 2 : 1 );
+
+						for ( uint32_t k = 0; k < extra_count && k < 8; k++ )
+							texture_key.add ( L" extra " ).number ( assets::read_u32 ( bytes.data ( ) + extra_at + k * 12 ) );
+
+						if ( ++tally ( keys, counts, texture_key.text ( ) ) == 1 )
+							append ( report, base::writer ( ).add ( L"example " ).add ( texture_key.text ( ) ).add ( L" " ).add ( entry.path.get ( ) ) );
+
+					}
 
 				}
 

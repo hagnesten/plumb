@@ -12,7 +12,9 @@ Texture2D blur_texture : register ( t1 );
 Texture2DArray cover_texture : register ( t2 );
 Texture2DArray thumb_texture : register ( t3 );
 Texture2D scene_texture : register ( t4 );
+Texture2D picture_texture : register ( t5 );
 SamplerState linear_clamp : register ( s0 );
+SamplerState point_clamp : register ( s1 );
 
 struct instance {
 
@@ -49,6 +51,7 @@ static const uint KIND_GRADIENT = 5;
 static const uint KIND_POLYGON = 6;
 static const uint KIND_RING = 7;
 static const uint KIND_SCENE = 8;
+static const uint KIND_PICTURE = 9;
 
 vs_out vs_main ( instance input, uint vertex : SV_VertexID ) {
 
@@ -318,6 +321,18 @@ float4 ps_main ( vs_out input ) : SV_Target {
 		float4 texel = scene_texture.Sample ( linear_clamp, uv );
 
 		result = float4 ( texel.rgb, 1.0 ) * input.fill.a * coverage;
+
+	} else if ( kind == KIND_PICTURE ) {
+
+		float2 t = ( p - input.rect.xy ) / max ( input.rect.zw, 1.0 );
+		float2 uv = lerp ( input.data.xy, input.data.zw, t );
+		float4 texel = input.extra.x > 0.5 ? picture_texture.Sample ( point_clamp, uv ) : picture_texture.Sample ( linear_clamp, uv );
+		float2 cell = floor ( ( p - input.rect.xy ) / 8.0 );
+		float checker = fmod ( cell.x + cell.y, 2.0 ) < 1.0 ? input.stroke.r : input.stroke.g;
+		float inside = uv.x >= 0.0 && uv.y >= 0.0 && uv.x <= 1.0 && uv.y <= 1.0 ? 1.0 : 0.0;
+		float3 color = lerp ( float3 ( checker, checker, checker ), texel.rgb, texel.a );
+
+		result = float4 ( color, 1.0 ) * inside * input.fill.a;
 
 	} else if ( kind == KIND_GLASS ) {
 

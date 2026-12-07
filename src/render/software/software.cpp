@@ -527,6 +527,16 @@ bool render::gpu::scene_ready ( ) const {
 
 }
 
+bool render::gpu::picture_upload ( const uint8_t* bgra, int32_t picture_width, int32_t picture_height ) {
+
+	return bgra && picture_width > 0 && picture_height > 0 && false;
+
+}
+
+void render::gpu::picture_forget ( ) {
+
+}
+
 bool render::gpu::prepare ( int32_t target_width, int32_t target_height ) {
 
 	raster_store& store = software_store_of ( raster_state );
@@ -651,10 +661,13 @@ uint64_t render::text_key ( const wchar_t* text, font role, float max_width ) {
 
 render::text_entry* render::gpu::layout ( const wchar_t* text, font role, float max_width, bool wrap ) {
 
-	static text_entry blank;
+	if ( !text || !text [ 0 ] || !raster_state || !software_store_of ( raster_state ).present [ 0 ] ) {
 
-	if ( !text || !text [ 0 ] || !raster_state || !software_store_of ( raster_state ).present [ 0 ] )
-		return &blank;
+		blank_entry = text_entry ( );
+
+		return &blank_entry;
+
+	}
 
 	max_width = max_width > 0.0f ? math::floor ( max_width * 2.0f ) * 0.5f : 0.0f;
 
@@ -680,8 +693,13 @@ render::text_entry* render::gpu::layout ( const wchar_t* text, font role, float 
 
 	}
 
-	if ( entry_count >= entry_room - 64 )
-		return &blank;
+	if ( entry_count >= entry_room - 64 ) {
+
+		blank_entry = text_entry ( );
+
+		return &blank_entry;
+
+	}
 
 	text_entry& entry = entries [ slot ];
 

@@ -34,6 +34,7 @@
 #include "assets/vmdl/vmdl.h"
 #include "assets/source2/source2.h"
 #include "assets/resource/resource.h"
+#include "assets/texture/texture.h"
 #include "render/camera/camera.h"
 #include "wire/crypt/routines/routines.h"
 #include "debugger/taps/arguments/arguments.h"
@@ -1737,6 +1738,21 @@ namespace ui {
 	bool assets_fullscreen = false;
 	float assets_view_aspect = 1.6f;
 	assets::sort_options assets_sort;
+	assets::vtex_layout assets_vtex;
+	bool assets_is_texture = false;
+	bool assets_tex_vtex = false;
+	int32_t assets_tex_mip = 0;
+	int32_t assets_tex_surface = 0;
+	uint32_t assets_tex_channels = 15;
+	float assets_tex_exposure = 0.0f;
+	assets::texture_image assets_tex_image;
+	base::list < uint8_t > assets_tex_bgra;
+	base::text assets_tex_problem;
+	int32_t assets_tex_revision = 0;
+	int32_t assets_tex_uploaded = -1;
+	float assets_tex_zoom = 0.0f;
+	math::vec2 assets_tex_center = math::vec2 ( 0.5f, 0.5f );
+	math::vec2 assets_tex_grab;
 	base::list < uint8_t > assets_status;
 	int32_t assets_verify_at = -1;
 	int32_t assets_verify_chunk = -1;
@@ -2212,6 +2228,18 @@ namespace ui {
 	void draw_assets_model ( math::rect body );
 
 	void draw_assets_tool ( math::rect area );
+
+	void draw_texture_view ( math::rect body );
+
+	void assets_load_texture_view ( );
+
+	void assets_picture_texture ( const loader::picture& picture );
+
+	void assets_decode_texture ( );
+
+	void assets_texture_display ( );
+
+	void assets_export_texture ( );
 
 	void draw_assets_inspector ( math::rect body, bool viewer );
 

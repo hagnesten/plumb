@@ -379,6 +379,9 @@ void ui::app::assets_select ( int32_t index ) {
 	assets_text_scroll = scroller ( );
 	assets_has_model = false;
 	assets_skins.clear ( );
+	assets_is_texture = false;
+	assets_tex_image = assets::texture_image ( );
+	assets_tex_bgra.clear ( );
 
 	if ( index < 0 || index >= assets_archive.entries.count ( ) )
 		return;
@@ -402,7 +405,7 @@ void ui::app::assets_select ( int32_t index ) {
 
 	if ( assets::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vtex_c" ) ) {
 
-		assets::decode_vtex ( data, size, assets_image, assets_problem );
+		assets_load_texture_view ( );
 
 		return;
 
@@ -416,8 +419,13 @@ void ui::app::assets_select ( int32_t index ) {
 
 	}
 
-	if ( assets::decode_asset_image ( data, size, assets_image ) )
+	if ( assets::decode_asset_image ( data, size, assets_image ) ) {
+
+		assets_picture_texture ( assets_image );
+
 		return;
+
+	}
 
 	assets_has_sound = assets::read_wav ( data, size, assets_sound );
 
