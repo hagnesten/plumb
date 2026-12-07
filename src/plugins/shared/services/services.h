@@ -11,6 +11,8 @@ namespace services {
 
 	constexpr const wchar_t* model_editor_name = L"models.editor";
 
+	constexpr const wchar_t* material_editor_name = L"materials.editor";
+
 	class archive_access : public stage::texture_source {
 
 	public:
@@ -42,6 +44,16 @@ namespace services {
 		virtual ~model_editing ( ) = default;
 
 		virtual bool open_model_entry ( int32_t entry ) = 0;
+
+	};
+
+	class material_editing {
+
+	public:
+
+		virtual ~material_editing ( ) = default;
+
+		virtual bool open_material_entry ( int32_t entry ) = 0;
 
 	};
 

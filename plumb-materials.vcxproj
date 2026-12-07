@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{7C2B5E91-3A64-4F08-9D17-B6E40A8C2F35}</ProjectGuid>
+    <RootNamespace>plumb_materials</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="props\plumb.props" />
+  </ImportGroup>
+  <PropertyGroup>
+    <TargetName>materials</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions>PLUMB_PLUGIN_DLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)plugins\materials\%(RelativeDir)</ObjectFileName>
+    </ClCompile>
+    <Link>
+      <EntryPointSymbol>plugin_entry</EntryPointSymbol>
+      <SubSystem>Windows</SubSystem>
+      <OutputFile>$(OutDir)plugins\$(TargetName)$(TargetExt)</OutputFile>
+      <ImportLibrary>$(IntDir)plugins\materials\$(TargetName).lib</ImportLibrary>
+      <ProgramDatabaseFile>$(IntDir)plugins\materials\$(TargetName).pdb</ProgramDatabaseFile>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\assets\anim\anim.cpp" />
+    <ClCompile Include="src\assets\audio\mp3\mp3.cpp" />
+    <ClCompile Include="src\assets\audio\spec\spec.cpp" />
+    <ClCompile Include="src\assets\audio\vsnd\vsnd.cpp" />
+    <ClCompile Include="src\assets\audio\wave\wave.cpp" />
+    <ClCompile Include="src\assets\bc6h\bc6h.cpp" />
+    <ClCompile Include="src\assets\bcn\bcn.cpp" />
+    <ClCompile Include="src\assets\decode\decode.cpp" />
+    <ClCompile Include="src\assets\editable_doc\editable_doc.cpp" />
+    <ClCompile Include="src\assets\etc\etc.cpp" />
+    <ClCompile Include="src\assets\exr\exr.cpp" />
+    <ClCompile Include="src\assets\gltf\gltf.cpp" />
+    <ClCompile Include="src\assets\iostore\iostore.cpp" />
+    <ClCompile Include="src\assets\items\items.cpp" />
+    <ClCompile Include="src\assets\keyvalues\keyvalues.cpp" />
+    <ClCompile Include="src\assets\kv3\kv3.cpp" />
+    <ClCompile Include="src\assets\kv3_edit\kv3_edit.cpp" />
+    <ClCompile Include="src\assets\kv3_numbers\kv3_numbers.cpp" />
+    <ClCompile Include="src\assets\kv3_text\kv3_text.cpp" />
+    <ClCompile Include="src\assets\kv3_writer\kv3_writer.cpp" />
+    <ClCompile Include="src\assets\material_params\material_params.cpp" />
+    <ClCompile Include="src\assets\meshopt\meshopt.cpp" />
+    <ClCompile Include="src\assets\model\model.cpp" />
+    <ClCompile Include="src\assets\pak\pak.cpp" />
+    <ClCompile Include="src\assets\panorama\panorama.cpp" />
+    <ClCompile Include="src\assets\particle_effect\particle_effect.cpp" />
+    <ClCompile Include="src\assets\particle_schema\particle_schema.cpp" />
+    <ClCompile Include="src\assets\particle_sim\particle_sim.cpp" />
+    <ClCompile Include="src\assets\particles\particles.cpp" />
+    <ClCompile Include="src\assets\resource\resource.cpp" />
+    <ClCompile Include="src\assets\resource_writer\resource_writer.cpp" />
+    <ClCompile Include="src\assets\source2\source2.cpp" />
+    <ClCompile Include="src\assets\tests\tests.cpp" />
+    <ClCompile Include="src\assets\texture\texture.cpp" />
+    <ClCompile Include="src\assets\unity\unity.cpp" />
+    <ClCompile Include="src\assets\vmat\vmat.cpp" />
+    <ClCompile Include="src\assets\vmdl\vmdl.cpp" />
+    <ClCompile Include="src\assets\vpk\vpk.cpp" />
+    <ClCompile Include="src\assets\writers\writers.cpp" />
+    <ClCompile Include="src\base\bytes\bytes.cpp" />
+    <ClCompile Include="src\base\clock\clock.cpp" />
+    <ClCompile Include="src\base\deflate\deflate.cpp" />
+    <ClCompile Include="src\base\expression\expression.cpp" />
+    <ClCompile Include="src\base\extended\extended.cpp" />
+    <ClCompile Include="src\base\files\files.cpp" />
+    <ClCompile Include="src\base\inflate\inflate.cpp" />
+    <ClCompile Include="src\base\json\json.cpp" />
+    <ClCompile Include="src\base\leb\leb.cpp" />
+    <ClCompile Include="src\base\lz4\lz4.cpp" />
+    <ClCompile Include="src\base\lzma\lzma.cpp" />
+    <ClCompile Include="src\base\math\math.cpp" />
+    <ClCompile Include="src\base\md5\md5.cpp" />
+    <ClCompile Include="src\base\random\random.cpp" />
+    <ClCompile Include="src\base\reals\reals.cpp" />
+    <ClCompile Include="src\base\utf8\utf8.cpp" />
+    <ClCompile Include="src\base\writer\writer.cpp" />
+    <ClCompile Include="src\base\zstd\zstd.cpp" />
+    <ClCompile Include="src\loader\images\images.cpp" />
+    <ClCompile Include="src\platform\audio\audio.cpp" />
+    <ClCompile Include="src\platform\clock\clock.cpp" />
+    <ClCompile Include="src\platform\desktop\desktop.cpp" />
+    <ClCompile Include="src\platform\embedded\embedded.cpp" />
+    <ClCompile Include="src\platform\files\files.cpp" />
+    <ClCompile Include="src\platform\libraries\libraries.cpp" />
+    <ClCompile Include="src\platform\memory\memory.cpp" />
+    <ClCompile Include="src\platform\network\network.cpp" />
+    <ClCompile Include="src\platform\process\process.cpp" />
+    <ClCompile Include="src\platform\syscalls\syscalls.cpp" />
+    <ClCompile Include="src\platform\threads\threads.cpp" />
+    <ClCompile Include="src\plugins\entry\entry.cpp" />
+    <ClCompile Include="src\plugins\kit\kit.cpp" />
+    <ClCompile Include="src\plugins\materials\core\core.cpp" />
+    <ClCompile Include="src\plugins\materials\export\export.cpp" />
+    <ClCompile Include="src\plugins\materials\harness\roundtrip\roundtrip.cpp" />
+    <ClCompile Include="src\plugins\materials\tools\document\document.cpp" />
+    <ClCompile Include="src\plugins\materials\tools\edits\edits.cpp" />
+    <ClCompile Include="src\plugins\materials\tools\save\save.cpp" />
+    <ClCompile Include="src\plugins\materials\tools\source\source.cpp" />
+    <ClCompile Include="src\plugins\materials\views\editor\editor.cpp" />
+    <ClCompile Include="src\plugins\materials\views\history\history.cpp" />
+    <ClCompile Include="src\plugins\materials\views\params\params.cpp" />
+    <ClCompile Include="src\plugins\materials\views\preview\preview.cpp" />
+    <ClCompile Include="src\plugins\shared\disk\disk.cpp" />
+    <ClCompile Include="src\plugins\shared\doc_gate\doc_gate.cpp" />
+    <ClCompile Include="src\plugins\shared\doc_history\doc_history.cpp" />
+    <ClCompile Include="src\plugins\shared\harness\harness.cpp" />
+    <ClCompile Include="src\plugins\shared\layout\layout.cpp" />
+    <ClCompile Include="src\plugins\shared\model_scene\model_scene.cpp" />
+    <ClCompile Include="src\plugins\shared\stage\stage.cpp" />
+    <ClCompile Include="src\render\camera\camera.cpp" />
+    <ClCompile Include="src\render\png\png.cpp" />
+    <ClCompile Include="src\render\video\video.cpp" />
+    <ClCompile Include="src\runtime\arithmetic\arithmetic.cpp" />
+    <ClCompile Include="src\runtime\memory\memory.cpp" />
+    <ClCompile Include="src\runtime\rounding\rounding.cpp" />
+    <ClCompile Include="src\ui\core\status\status.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\assets\anim\anim.h" />
+    <ClInclude Include="src\assets\audio\mp3\mp3.h" />
+    <ClInclude Include="src\assets\audio\spec\spec.h" />
+    <ClInclude Include="src\assets\audio\vsnd\vsnd.h" />
+    <ClInclude Include="src\assets\audio\wave\wave.h" />
+    <ClInclude Include="src\assets\bc6h\bc6h.h" />
+    <ClInclude Include="src\assets\bcn\bcn.h" />
+    <ClInclude Include="src\assets\decode\decode.h" />
+    <ClInclude Include="src\assets\editable_doc\editable_doc.h" />
+    <ClInclude Include="src\assets\etc\etc.h" />
+    <ClInclude Include="src\assets\exr\exr.h" />
+    <ClInclude Include="src\assets\gltf\gltf.h" />
+    <ClInclude Include="src\assets\iostore\iostore.h" />
+    <ClInclude Include="src\assets\items\items.h" />
+    <ClInclude Include="src\assets\keyvalues\keyvalues.h" />
+    <ClInclude Include="src\assets\kv3\kv3.h" />
+    <ClInclude Include="src\assets\kv3_edit\kv3_edit.h" />
+    <ClInclude Include="src\assets\kv3_numbers\kv3_numbers.h" />
+    <ClInclude Include="src\assets\kv3_text\kv3_text.h" />
+    <ClInclude Include="src\assets\kv3_writer\kv3_writer.h" />
+    <ClInclude Include="src\assets\material_params\material_params.h" />
+    <ClInclude Include="src\assets\meshopt\meshopt.h" />
+    <ClInclude Include="src\assets\model\model.h" />
+    <ClInclude Include="src\assets\pak\pak.h" />
+    <ClInclude Include="src\assets\panorama\panorama.h" />
+    <ClInclude Include="src\assets\particle_effect\particle_effect.h" />
+    <ClInclude Include="src\assets\particle_schema\particle_schema.h" />
+    <ClInclude Include="src\assets\particle_sim\particle_sim.h" />
+    <ClInclude Include="src\assets\particles\particles.h" />
+    <ClInclude Include="src\assets\resource\resource.h" />
+    <ClInclude Include="src\assets\resource_writer\resource_writer.h" />
+    <ClInclude Include="src\assets\source2\source2.h" />
+    <ClInclude Include="src\assets\tests\tests.h" />
+    <ClInclude Include="src\assets\texture\texture.h" />
+    <ClInclude Include="src\assets\unity\unity.h" />
+    <ClInclude Include="src\assets\vmat\vmat.h" />
+    <ClInclude Include="src\assets\vmdl\vmdl.h" />
+    <ClInclude Include="src\assets\vpk\vpk.h" />
+    <ClInclude Include="src\assets\writers\writers.h" />
+    <ClInclude Include="src\base\bytes\bytes.h" />
+    <ClInclude Include="src\base\clock\clock.h" />
+    <ClInclude Include="src\base\colors\colors.h" />
+    <ClInclude Include="src\base\deflate\deflate.h" />
+    <ClInclude Include="src\base\expression\expression.h" />
+    <ClInclude Include="src\base\extended\extended.h" />
+    <ClInclude Include="src\base\files\files.h" />
+    <ClInclude Include="src\base\inflate\inflate.h" />
+    <ClInclude Include="src\base\json\json.h" />
+    <ClInclude Include="src\base\leb\leb.h" />
+    <ClInclude Include="src\base\list\list.h" />
+    <ClInclude Include="src\base\lz4\lz4.h" />
+    <ClInclude Include="src\base\lzma\lzma.h" />
+    <ClInclude Include="src\base\math\math.h" />
+    <ClInclude Include="src\base\md5\md5.h" />
+    <ClInclude Include="src\base\random\random.h" />
+    <ClInclude Include="src\base\reals\reals.h" />
+    <ClInclude Include="src\base\sort\sort.h" />
+    <ClInclude Include="src\base\strings\strings.h" />
+    <ClInclude Include="src\base\text\text.h" />
+    <ClInclude Include="src\base\types\types.h" />
+    <ClInclude Include="src\base\utf8\utf8.h" />
+    <ClInclude Include="src\base\utility\utility.h" />
+    <ClInclude Include="src\base\writer\writer.h" />
+    <ClInclude Include="src\base\zstd\zstd.h" />
+    <ClInclude Include="src\loader\images\images.h" />
+    <ClInclude Include="src\platform\audio\audio.h" />
+    <ClInclude Include="src\platform\clock\clock.h" />
+    <ClInclude Include="src\platform\desktop\desktop.h" />
+    <ClInclude Include="src\platform\embedded\embedded.h" />
+    <ClInclude Include="src\platform\files\files.h" />
+    <ClInclude Include="src\platform\keys\keys.h" />
+    <ClInclude Include="src\platform\libraries\libraries.h" />
+    <ClInclude Include="src\platform\memory\memory.h" />
+    <ClInclude Include="src\platform\network\network.h" />
+    <ClInclude Include="src\platform\process\process.h" />
+    <ClInclude Include="src\platform\syscalls\syscalls.h" />
+    <ClInclude Include="src\platform\threads\threads.h" />
+    <ClInclude Include="src\plugins\api\api.h" />
+    <ClInclude Include="src\plugins\entry\entry.h" />
+    <ClInclude Include="src\plugins\kit\kit.h" />
+    <ClInclude Include="src\plugins\materials\core\core.h" />
+    <ClInclude Include="src\plugins\materials\export\export.h" />
+    <ClInclude Include="src\plugins\materials\harness\roundtrip\roundtrip.h" />
+    <ClInclude Include="src\plugins\materials\tools\document\document.h" />
+    <ClInclude Include="src\plugins\materials\tools\edits\edits.h" />
+    <ClInclude Include="src\plugins\materials\tools\save\save.h" />
+    <ClInclude Include="src\plugins\materials\tools\source\source.h" />
+    <ClInclude Include="src\plugins\materials\views\editor\editor.h" />
+    <ClInclude Include="src\plugins\materials\views\history\history.h" />
+    <ClInclude Include="src\plugins\materials\views\params\params.h" />
+    <ClInclude Include="src\plugins\materials\views\preview\preview.h" />
+    <ClInclude Include="src\plugins\shared\disk\disk.h" />
+    <ClInclude Include="src\plugins\shared\doc_gate\doc_gate.h" />
+    <ClInclude Include="src\plugins\shared\doc_history\doc_history.h" />
+    <ClInclude Include="src\plugins\shared\harness\harness.h" />
+    <ClInclude Include="src\plugins\shared\layout\layout.h" />
+    <ClInclude Include="src\plugins\shared\model_scene\model_scene.h" />
+    <ClInclude Include="src\plugins\shared\services\services.h" />
+    <ClInclude Include="src\plugins\shared\stage\stage.h" />
+    <ClInclude Include="src\render\camera\camera.h" />
+    <ClInclude Include="src\render\colors\colors.h" />
+    <ClInclude Include="src\render\fonts\fonts.h" />
+    <ClInclude Include="src\render\png\png.h" />
+    <ClInclude Include="src\render\video\video.h" />
+    <ClInclude Include="src\runtime\arithmetic\arithmetic.h" />
+    <ClInclude Include="src\runtime\memory\memory.h" />
+    <ClInclude Include="src\runtime\rounding\rounding.h" />
+    <ClInclude Include="src\ui\core\status\status.h" />
+    <ClInclude Include="src\ui\style\icons\icons.h" />
+    <ClInclude Include="src\ui\style\metrics\metrics.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

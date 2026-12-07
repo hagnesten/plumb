@@ -107,6 +107,18 @@ SOURCES = \
 	src/plugins/models/views/inspector/inspector.cpp \
 	src/plugins/models/views/viewport/viewport.cpp \
 	src/assets/model_outline/model_outline.cpp \
+	src/assets/material_params/material_params.cpp \
+	src/plugins/materials/core/core.cpp \
+	src/plugins/materials/export/export.cpp \
+	src/plugins/materials/harness/roundtrip/roundtrip.cpp \
+	src/plugins/materials/tools/document/document.cpp \
+	src/plugins/materials/tools/edits/edits.cpp \
+	src/plugins/materials/tools/save/save.cpp \
+	src/plugins/materials/tools/source/source.cpp \
+	src/plugins/materials/views/editor/editor.cpp \
+	src/plugins/materials/views/params/params.cpp \
+	src/plugins/materials/views/history/history.cpp \
+	src/plugins/materials/views/preview/preview.cpp \
 	src/plugins/vpk/views/texture/texture.cpp \
 	src/plugins/vpk/views/model/model.cpp \
 	src/base/zstd/zstd.cpp \

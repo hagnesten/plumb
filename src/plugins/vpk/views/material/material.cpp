@@ -1,4 +1,5 @@
 #include "plugins/vpk/views/material/material.h"
+#include "plugins/vpk/views/browser/browser.h"
 #include "ui/style/icons/icons.h"
 #include "base/strings/strings.h"
 
@@ -46,8 +47,14 @@ void vpk::browser::draw_material_view ( math::rect body ) {
 	c.fill ( head, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( head.x, head.bottom ( ) - 1.0f, head.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 	c.icon ( icons::LAYERS, math::vec2 ( head.x + 20.0f, head.y + row_h * 0.5f + 5.0f ), 12.0f, ink ( tone::INK_SOFT ) );
-	c.text ( assets_material.shader.get ( ), render::font::UI_STRONG, math::vec2 ( head.x + 34.0f, head.y + row_h * 0.5f + 5.0f ), ink ( tone::INK ), render::align::LEFT, head.w - 48.0f );
-	c.text ( assets_material.name.get ( ), render::font::SMALL, math::vec2 ( head.x + 34.0f, head.y + row_h * 1.5f + 5.0f ), ink ( tone::INK_FAINT ), render::align::LEFT, head.w - 48.0f );
+	services::material_editing* material_editor = static_cast < services::material_editing* > ( owner->service ( services::material_editor_name ) );
+	float text_room = head.w - 48.0f - ( material_editor ? assets_tool_button + 8.0f : 0.0f );
+
+	c.text ( assets_material.shader.get ( ), render::font::UI_STRONG, math::vec2 ( head.x + 34.0f, head.y + row_h * 0.5f + 5.0f ), ink ( tone::INK ), render::align::LEFT, text_room );
+	c.text ( assets_material.name.get ( ), render::font::SMALL, math::vec2 ( head.x + 34.0f, head.y + row_h * 1.5f + 5.0f ), ink ( tone::INK_FAINT ), render::align::LEFT, text_room );
+
+	if ( material_editor && icon_button ( make_id ( "assets_material_edit" ), math::vec2 ( head.right ( ) - 10.0f - assets_tool_button * 0.5f, head.center ( ).y ), assets_tool_button, icons::PENCIL, 12.0f, L"Edit in the Material Editor" ) )
+		material_editor->open_material_entry ( assets_pick );
 
 	int32_t total = assets_material_rows.count ( );
 	int32_t first = 0;
