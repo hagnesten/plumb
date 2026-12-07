@@ -1,0 +1,72 @@
+# Model Editor
+
+The Model Editor is a plugin for opening, inspecting and editing Counter-Strike 2 models (`.vmdl_c`). It edits the compiled model directly: every resource block is kept, edited blocks are rewritten, and a saved model reloads with identical blocks.
+
+## Setup
+
+1. Load the VPK Browser and the Model Editor from the Plugins tab. The Particle Editor and Material Editor are optional.
+2. Open `game\csgo\pak01_dir.vpk` in the VPK Browser.
+3. Pick a `.vmdl_c` and press the pencil button in its toolbar, or open the Model Editor tab with Ctrl+Alt+M.
+
+Most CS2 agent models (`characters/models/ctm_*`, `tm_*`) in `pak01` are 24-vertex placeholder cubes. Weapons, props and creatures such as the chicken are full models.
+
+## Window
+
+- **Outliner** (left): meshes with vertex counts, materials, body groups, LODs, the bone tree, attachments, hitbox sets and their hitboxes, physics parts, animations and sequences. Groups fold.
+- **Viewport** (middle): the model with its textures. Drag to orbit, Shift-drag to pan, scroll to zoom. Bones draw as lines and dots, the picked bone and attachment are highlighted, and the hitboxes of the picked set draw as boxes and capsules on their bones. Buttons in the top left turn bones and hitboxes off.
+- **Inspector** (right): the picked item's fields. Click any number, text or flag to change it. Numbers take sums such as `8*2`. Bones show their columns from the skeleton arrays.
+- **History** (below the inspector): one step per edit. Click a step to go back to it, or use Ctrl+Z and Ctrl+Y.
+- **Save** (header): a folder field and a save button. The model is written as `.vmdl_c` under the folder at its game path, then read back and compared block by block.
+
+## Hitboxes
+
+Hitbox bounds are stored in Source's Z-up bone space, and the editor converts them for drawing. A hitbox's fit button (also `modelfit` and `model_fit_hitbox`) sizes it to the vertices whose strongest weight is its bone. If no vertex has that bone as its strongest weight, it uses every vertex the bone touches. Boxes take the bounds; capsules run along the longest side with the radius of the widest cross side. Bones that no vertex is weighted to are refused. Each fit is one undo step.
+
+## Particle effects on attachments
+
+Picking an attachment shows a field for a particle system: a game path such as `particles/unified_weapon_fx/uweapon_muzzleflash_pist_fire.vpcf`, or a `.vpcf_c` saved by the Particle Editor. The effect loops in the viewport with control point 0 held on the attachment, and it follows the attachment while an animation plays. The effect loader is shared with the VPK Browser, so child systems load the same way.
+
+## Animation
+
+Picking an animation or sequence in the outliner plays it, with a timeline under the viewport:
+
+- play and pause, stop (back to the bind pose), scrub by dragging, and speed from 0.05x to 4x;
+- frames are sampled by number, so a given frame always gives the same pose;
+- bones, hitboxes, attachments and effects follow the animated skeleton.
+
+Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `model_game_clips` or the `modelgameclip` command finds clips whose skeleton shares bones with the model and maps their tracks onto it by name. A clip with secondary skeletons (a viewmodel clip carries the weapon's skeleton) uses the part that matches best, so `weapon_rif_ak47.vmdl` plays `rifle_ak/draw_ak`, `reload_ak` and the inspect clips. Root bones keep their bind position.
+
+## Script commands
+
+| Command | What it does |
+| --- | --- |
+| `modelopen <game path>` | Opens a model from the open archive. |
+| `modelpick [kind:]<name>` | Picks an outline row. Kinds: group, mesh, material, body, lod, bone, attachment, hitboxset, hitbox, physics, animation, sequence. |
+| `modelset <field> <value>` | Sets a field under the picked row. |
+| `modelfit` | Fits the picked hitbox. |
+| `modeleffect <path>` | Plays an effect on the picked attachment; no path stops it. |
+| `modelanim <clip>` | Plays an embedded clip; no name stops. |
+| `modelgameclip <path>` | Plays a `.vnmclip`; no path stops. |
+| `modelframe <n>` | Pauses on frame n. |
+| `modelundo`, `modelredo` | Undo and redo. |
+| `modelsave <folder>` | Saves and compares. |
+
+The scripts in [captures](captures) produce the README screenshots: `open.txt`, `edit.txt`, `hitboxes.txt`, `effects.txt`, `animation.txt` and `gameclips.txt`.
+
+## MCP
+
+19 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
+
+## Gates
+
+| Command | Result on Counter-Strike 2 |
+| --- | --- |
+| `--model-roundtrip <pak01_dir.vpk> --model-out <report>` | All 14,001 models load, save and reload with identical blocks and the same meshes. |
+| `--model-edit-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` | Every model gets a surface property, physics shape and bone sphere edit, is saved to disk and reloads identically: 14,001 of 14,001. |
+| `--anim-roundtrip <pak01_dir.vpk> --model-out <report>` | All 2,841 `.vnmclip_c` decode; all 391,198 frames sample with 0 invalid rotations out of 10.4 million and no reads outside the data; track counts match all 70 skeletons; all clips, skeletons and 232 graphs save and reload identically. |
+| `--weapons-test <pak01_dir.vpk> --weapons-out <report>` | 71 weapon models and 1,456 skins load. |
+| `--self-test <report>` | Undo exactness, typed and summed input, minus signs that type back, bone matrix inversion, capsule fitting, clip rotation decoding, and clip track reads. |
+
+## Not done yet
+
+Mesh editing, weight painting, IK, the anim graph editor, physics shape editing, importers (glTF, OBJ, SMD, DMX), `.vmdl` text output, writing new animation data, and dockable panes are on the plan in `plumb-model-editor-plan.md` and are not in the editor yet.
