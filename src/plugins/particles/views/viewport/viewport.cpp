@@ -8,6 +8,8 @@
 
 const wchar_t* const particles::editor_motion_names [ static_cast < int32_t > ( assets::control_motion::COUNT ) ] = { L"Still", L"Orbit", L"Sway", L"Line" };
 
+const wchar_t* const particles::editor_overlay_names [ editor_overlay_count ] = { L"Overlay", L"Velocity", L"Bounds", L"Age", L"Ids" };
+
 void particles::source_to_render ( const float* source, float* out ) {
 
 	out [ 0 ] = source [ 0 ];
@@ -401,6 +403,83 @@ void particles::editor::editor_build_overlay ( ) {
 
 	}
 
+	int32_t drawn = 0;
+
+	for ( const assets::particle_instance& instance : editor_scene.instances ) {
+
+		if ( editor_overlay == 0 || editor_overlay == 4 || instance.entry < 0 || instance.entry >= editor_scene.entries.count ( ) || editor_scene.entries [ static_cast < size_t > ( instance.entry ) ].hidden )
+			continue;
+
+		if ( editor_overlay == 2 ) {
+
+			const float* bounds = editor_scene.entries [ static_cast < size_t > ( instance.entry ) ].system.bounds;
+			const float* origin = instance.control ? instance.control : editor_scene.control [ 0 ];
+			render::color tint = instance.entry == editor_system ? ink ( tone::ACCENT ) : ink ( tone::INK_FAINT );
+
+			for ( int32_t edge = 0; edge < 12; edge++ ) {
+
+				int32_t axis = edge / 4;
+				int32_t other_a = ( axis + 1 ) % 3;
+				int32_t other_b = ( axis + 2 ) % 3;
+				float a [ 3 ] = { };
+				float b [ 3 ] = { };
+				float ra [ 3 ] = { };
+				float rb [ 3 ] = { };
+
+				a [ axis ] = origin [ axis ] + bounds [ axis ];
+				b [ axis ] = origin [ axis ] + bounds [ axis + 3 ];
+				a [ other_a ] = b [ other_a ] = origin [ other_a ] + bounds [ ( edge & 1 ) ? other_a + 3 : other_a ];
+				a [ other_b ] = b [ other_b ] = origin [ other_b ] + bounds [ ( edge & 2 ) ? other_b + 3 : other_b ];
+				source_to_render ( a, ra );
+				source_to_render ( b, rb );
+				overlay_line ( lines, ra, rb, tint );
+
+			}
+
+			continue;
+
+		}
+
+		for ( const assets::particle& item : instance.particles ) {
+
+			if ( drawn++ >= editor_overlay_limit )
+				break;
+
+			float center [ 3 ] = { };
+
+			source_to_render ( item.position, center );
+
+			if ( editor_overlay == 1 ) {
+
+				float tip [ 3 ] = { };
+				float ahead [ 3 ] = { item.position [ 0 ] + item.velocity [ 0 ] * editor_velocity_scale, item.position [ 1 ] + item.velocity [ 1 ] * editor_velocity_scale, item.position [ 2 ] + item.velocity [ 2 ] * editor_velocity_scale };
+
+				source_to_render ( ahead, tip );
+				overlay_line ( lines, center, tip, render::color ( 0.35f, 0.7f, 0.95f ) );
+
+			} else {
+
+				float t = item.lifetime > 1e-4f ? base::clamp ( item.age / item.lifetime, 0.0f, 1.0f ) : 0.0f;
+				render::color tint ( 0.3f + 0.65f * t, 0.85f - 0.55f * t, 0.35f );
+				float arm = base::max ( item.radius * 0.6f, editor_camera.distance * 0.006f );
+
+				for ( int32_t axis = 0; axis < 3; axis++ ) {
+
+					float a [ 3 ] = { center [ 0 ], center [ 1 ], center [ 2 ] };
+					float b [ 3 ] = { center [ 0 ], center [ 1 ], center [ 2 ] };
+
+					a [ axis ] -= arm;
+					b [ axis ] += arm;
+					overlay_line ( lines, a, b, tint );
+
+				}
+
+			}
+
+		}
+
+	}
+
 }
 
 void particles::editor::editor_pick_particle ( math::rect view, math::vec2 at, float reach ) {
@@ -471,6 +550,59 @@ void particles::editor::draw_editor_viewport ( math::rect view ) {
 
 	plugin::painter& c = paint ( );
 	uint64_t used = editor_controls_used ( );
+
+	if ( editor_item != editor_highlight_item ) {
+
+		editor_highlight_item = editor_item;
+		editor_highlight_at = editor_item ? clock : -10.0;
+
+	}
+
+	float pulse = static_cast < float > ( 1.0 - ( clock - editor_highlight_at ) / editor_highlight_hold );
+	int32_t labelled = 0;
+	int32_t ringed = 0;
+
+	c.push_clip ( view );
+
+	for ( const assets::particle_instance& instance : editor_scene.instances ) {
+
+		bool picked = pulse > 0.0f && instance.entry == editor_system;
+
+		if ( ( editor_overlay != 4 && !picked ) || instance.entry < 0 || instance.entry >= editor_scene.entries.count ( ) || editor_scene.entries [ static_cast < size_t > ( instance.entry ) ].hidden )
+			continue;
+
+		for ( const assets::particle& item : instance.particles ) {
+
+			float point [ 3 ] = { };
+			math::vec2 screen;
+
+			source_to_render ( item.position, point );
+
+			if ( !editor_project ( point, view, screen ) )
+				continue;
+
+			if ( picked && ringed < editor_highlight_limit ) {
+
+				c.ring ( screen, 6.0f, 1.5f, 0.0f, 6.2832f, ink ( tone::ACCENT ).fade ( pulse ) );
+				ringed++;
+
+			}
+
+			if ( editor_overlay == 4 && labelled < editor_id_limit ) {
+
+				c.text ( base::writer ( ).number ( static_cast < int64_t > ( item.id ) ).text ( ), render::font::SMALL, math::vec2 ( screen.x + 5.0f, screen.y - 6.0f ), ink ( tone::INK ) );
+				labelled++;
+
+			}
+
+		}
+
+	}
+
+	c.pop_clip ( );
+
+	if ( pulse > 0.0f )
+		redraw ( 2 );
 
 	for ( int32_t cp = 0; cp < assets::particle_control_limit; cp++ ) {
 
@@ -547,18 +679,26 @@ void particles::editor::draw_editor_viewport ( math::rect view ) {
 
 	motion_label.add ( L"CP " ).number ( editor_control_pick ).add ( L": " ).add ( motion );
 
-	const wchar_t* labels [ 3 ] = { motion_label.text ( ), L"Stats", L"Grid" };
-	const char* names [ 3 ] = { "editor_view_motion", "editor_view_stats", "editor_view_grid" };
-	const wchar_t* tips [ 3 ] = { L"How the picked control point moves: still, orbit, sway or line. Drag a control point to place it, click one to pick it", L"Particle, quad and system counts and the simulation cost per step", L"Ground grid with the X and Y axes" };
-	bool states [ 3 ] = { editor_control_motion [ editor_control_pick ] != 0, editor_stats, editor_grid };
+	const wchar_t* labels [ 4 ] = { motion_label.text ( ), L"Stats", L"Grid", editor_overlay_names [ editor_overlay ] };
+	const char* names [ 4 ] = { "editor_view_motion", "editor_view_stats", "editor_view_grid", "editor_view_overlay" };
+	const wchar_t* tips [ 4 ] = { L"How the picked control point moves: still, orbit, sway or line. Drag a control point to place it, click one to pick it", L"Particle, quad and system counts and the simulation cost per step", L"Ground grid with the X and Y axes", L"Debug overlay: velocity arrows, system bounds, age color (green new, red old) or particle ids. Click to cycle" };
+	bool states [ 4 ] = { editor_control_motion [ editor_control_pick ] != 0, editor_stats, editor_grid, editor_overlay != 0 };
 	float row_w = 0.0f;
+	int32_t chips = 4;
 
-	for ( int32_t k = 0; k < 3; k++ )
+	for ( int32_t k = 0; k < 4; k++ )
 		row_w += chip_width ( labels [ k ] ) + 4.0f;
+
+	if ( row_w > view.w - 20.0f ) {
+
+		row_w -= chip_width ( labels [ 3 ] ) + 4.0f;
+		chips = 3;
+
+	}
 
 	c.fill ( math::rect ( x - row_w - 2.0f, y - 3.0f, row_w + 8.0f, chip_h + 6.0f ), metric::radius, ink ( tone::PANEL ).fade ( 0.82f ) );
 
-	for ( int32_t k = 0; k < 3; k++ ) {
+	for ( int32_t k = 0; k < chips; k++ ) {
 
 		float w = chip_width ( labels [ k ] );
 		math::rect chip ( x - w, y, w, chip_h );
@@ -570,8 +710,10 @@ void particles::editor::draw_editor_viewport ( math::rect view ) {
 				editor_control_motion [ editor_control_pick ] = ( editor_control_motion [ editor_control_pick ] + 1 ) % static_cast < int32_t > ( assets::control_motion::COUNT );
 			else if ( k == 1 )
 				editor_stats = !editor_stats;
-			else
+			else if ( k == 2 )
 				editor_grid = !editor_grid;
+			else
+				editor_overlay = ( editor_overlay + 1 ) % editor_overlay_count;
 
 		}
 

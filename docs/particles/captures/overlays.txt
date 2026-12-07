@@ -1,0 +1,29 @@
+plugin load vpk
+plugin load particles
+editor new
+frames 4
+editstart
+frames 4
+edittemplate 2
+frames 10
+editseek 0.5
+editoverlay 1
+frames 4
+shot overlay-velocity
+editoverlay 2
+frames 4
+shot overlay-bounds
+editoverlay 3
+frames 4
+shot overlay-age
+editoverlay 4
+frames 4
+shot overlay-ids
+editoverlay 0
+edititem 2
+frames 2
+shot overlay-highlight
+theme light
+editoverlay 1
+frames 4
+shot overlay-velocity-light

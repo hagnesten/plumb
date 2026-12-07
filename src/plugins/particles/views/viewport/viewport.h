@@ -20,6 +20,20 @@ namespace particles {
 
 	extern const wchar_t* const editor_motion_names [ static_cast < int32_t > ( assets::control_motion::COUNT ) ];
 
+	constexpr int32_t editor_overlay_count = 5;
+
+	extern const wchar_t* const editor_overlay_names [ editor_overlay_count ];
+
+	constexpr int32_t editor_overlay_limit = 1500;
+
+	constexpr int32_t editor_id_limit = 80;
+
+	constexpr int32_t editor_highlight_limit = 300;
+
+	constexpr double editor_highlight_hold = 1.4;
+
+	constexpr float editor_velocity_scale = 0.08f;
+
 	void overlay_line ( base::list < float >& lines, const float* a, const float* b, render::color tint );
 
 	void source_to_render ( const float* source, float* out );
