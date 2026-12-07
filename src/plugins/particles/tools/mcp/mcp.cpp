@@ -39,6 +39,44 @@ const plugin::mcp_tool_info particles::particle_mcp_tools [ particle_mcp_count ]
 	{ "particle_preset", "Add a ready-made module set to a system: gravity, drag, fade, grow, warm or spin.", "system#:System index, default 0|preset!:gravity, drag, fade, grow, warm or spin" }
 };
 
+particles::mcp_output& particles::mcp_output::add ( const wchar_t* value ) {
+
+	for ( const wchar_t* at = value; at && *at; at++ )
+		chars.push ( *at );
+
+	return *this;
+
+}
+
+particles::mcp_output& particles::mcp_output::add ( wchar_t value ) {
+
+	chars.push ( value );
+
+	return *this;
+
+}
+
+particles::mcp_output& particles::mcp_output::number ( int64_t value ) {
+
+	return add ( base::writer ( ).number ( value ).text ( ) );
+
+}
+
+particles::mcp_output& particles::mcp_output::fixed ( double value, int32_t decimals ) {
+
+	return add ( base::writer ( ).fixed ( value, decimals ).text ( ) );
+
+}
+
+const wchar_t* particles::mcp_output::text ( ) {
+
+	chars.push ( 0 );
+	chars.pop ( );
+
+	return chars.data ( ) ? chars.data ( ) : L"";
+
+}
+
 const wchar_t* particles::mcp_text ( const plugin::mcp_argument* args, int32_t count, const wchar_t* key ) {
 
 	for ( int32_t i = 0; i < count; i++ )
@@ -159,9 +197,9 @@ bool particles::editor::mcp_call ( int32_t index, const plugin::mcp_argument* ar
 	if ( !editor_open && index != 0 && index != 1 && index != 2 && index != 3 && index != 11 && index != 12 )
 		editor_new_template ( 0 );
 
-	base::writer text;
+	mcp_output text;
 	bool ok = true;
-	int32_t system = base::clamp ( static_cast < int32_t > ( mcp_number ( args, count, L"system", 0.0 ) ), 0, base::max ( editor_effect.systems.count ( ) - 1, 0 ) );
+	int32_t system =base::clamp ( static_cast < int32_t > ( mcp_number ( args, count, L"system", 0.0 ) ), 0, base::max ( editor_effect.systems.count ( ) - 1, 0 ) );
 
 	auto line = [ & ] ( const wchar_t* value ) {
 
@@ -744,7 +782,11 @@ bool particles::editor::mcp_call ( int32_t index, const plugin::mcp_argument* ar
 				text.add ( L", spanning " ).fixed ( high [ 0 ] - low [ 0 ], 1 ).add ( L" x " ).fixed ( high [ 1 ] - low [ 1 ], 1 ).add ( L" x " ).fixed ( high [ 2 ] - low [ 2 ], 1 ).add ( L" units" );
 
 			text.add ( L'\n' );
-			editor_heaviest ( text );
+
+			base::writer heavy;
+
+			editor_heaviest ( heavy );
+			text.add ( heavy.text ( ) );
 
 			break;
 
