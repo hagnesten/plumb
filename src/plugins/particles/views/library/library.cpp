@@ -60,6 +60,41 @@ void particles::editor::draw_editor_library ( math::rect area ) {
 
 	}
 
+	int32_t saved = editor_user_preset_count ( );
+
+	for ( int32_t p = 0; p <= saved; p++ ) {
+
+		const wchar_t* name = p < saved ? editor_user_preset_name ( p ) : L"+ Save selected";
+		float w = chip_width ( name );
+
+		if ( chip_x + w > right && chip_x > left ) {
+
+			chip_x = left;
+			y += chip_h + 4.0f;
+
+		}
+
+		math::rect chip ( chip_x, y, base::min ( w, right - left ), chip_h );
+		uint64_t id = make_id ( "editor_user_preset", p );
+
+		if ( gauge_chip ( id, chip, name, p < saved, true ) ) {
+
+			if ( p == saved )
+				editor_save_user_preset ( );
+			else if ( key_shift )
+				editor_delete_user_preset ( p );
+			else
+				editor_apply_user_preset ( p );
+
+		}
+
+		if ( over ( chip ) )
+			tip ( id, p < saved ? L"Your preset: click to add it to the selected system, Shift+click to delete it" : L"Save the selected module with its settings as your own preset", chip );
+
+		chip_x += w + 4.0f;
+
+	}
+
 	y += chip_h + 8.0f;
 	editor_library_filter ( );
 

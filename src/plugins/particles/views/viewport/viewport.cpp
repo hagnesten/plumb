@@ -582,6 +582,79 @@ void particles::editor::editor_build_overlay ( ) {
 
 }
 
+bool particles::editor::editor_sample_color ( math::rect view, math::vec2 at, float reach, double* rgb ) const {
+
+	float nearest = reach;
+	bool found = false;
+
+	for ( const assets::particle_instance& instance : editor_scene.instances ) {
+
+		if ( instance.entry < 0 || instance.entry >= editor_scene.entries.count ( ) || editor_scene.entries [ static_cast < size_t > ( instance.entry ) ].hidden )
+			continue;
+
+		for ( const assets::particle& item : instance.particles ) {
+
+			float point [ 3 ] = { };
+			math::vec2 screen;
+
+			source_to_render ( item.position, point );
+
+			if ( !editor_project ( point, view, screen ) )
+				continue;
+
+			float distance = math::abs ( screen.x - at.x ) + math::abs ( screen.y - at.y );
+
+			if ( distance < nearest ) {
+
+				nearest = distance;
+				found = true;
+
+				for ( int32_t k = 0; k < 3; k++ )
+					rgb [ k ] = static_cast < double > ( base::clamp ( item.color [ k ], 0.0f, 1.0f ) ) * 255.0;
+
+			}
+
+		}
+
+	}
+
+	return found;
+
+}
+
+bool particles::editor::editor_eyedrop_apply ( const double* rgb ) {
+
+	uint32_t target = editor_eyedrop;
+
+	editor_eyedrop = 0;
+
+	if ( !target || editor_system < 0 || editor_system >= editor_effect.systems.count ( ) || editor_effect.systems [ static_cast < size_t > ( editor_system ) ].linked )
+		return false;
+
+	assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
+	int32_t vector = assets::tree_find_id ( tree, target );
+
+	if ( vector < 0 || tree.items [ static_cast < size_t > ( vector ) ].children.count ( ) < 3 )
+		return false;
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		int32_t part = tree.items [ static_cast < size_t > ( vector ) ].children [ static_cast < size_t > ( k ) ];
+		bool whole = tree.items [ static_cast < size_t > ( part ) ].kind != assets::kv3_kind::REAL;
+
+		if ( whole )
+			tree.items [ static_cast < size_t > ( part ) ].kind = assets::kv3_kind::INTEGER;
+
+		assets::tree_set_number ( tree, part, whole ? static_cast < double > ( static_cast < int64_t > ( rgb [ k ] + 0.5 ) ) : rgb [ k ] );
+
+	}
+
+	editor_changed ( L"Pick colour from preview", 0 );
+
+	return true;
+
+}
+
 void particles::editor::editor_pick_particle ( math::rect view, math::vec2 at, float reach ) {
 
 	float nearest = reach;
@@ -789,6 +862,23 @@ void particles::editor::draw_editor_viewport ( math::rect view ) {
 
 		c.fill ( math::rect ( view.x + 6.0f, view.bottom ( ) - 24.0f, line_w + 12.0f, 20.0f ), metric::radius, ink ( tone::PANEL ).fade ( 0.82f ) );
 		c.text ( line.text ( ), render::font::MONO, math::vec2 ( view.x + 12.0f, view.bottom ( ) - 14.0f ), ink ( tone::INK_SOFT ), render::align::LEFT, view.w - 24.0f );
+
+	}
+
+	if ( editor_eyedrop ) {
+
+		const wchar_t* hint = L"Click a particle to take its colour";
+		float hint_w = base::min ( c.measure ( hint, render::font::SMALL_STRONG ) + 16.0f, view.w - 16.0f );
+
+		c.fill ( math::rect ( view.x + 8.0f, view.y + 54.0f, hint_w, 20.0f ), metric::radius, ink ( tone::ACCENT ) );
+		c.text ( hint, render::font::SMALL_STRONG, math::vec2 ( view.x + 16.0f, view.y + 64.0f ), ink ( tone::PANEL ), render::align::LEFT, view.w - 32.0f );
+
+		if ( over ( view ) ) {
+
+			cursor ( plugin::pointer::HAND );
+			c.ring ( mouse, 7.0f, 1.5f, 0.0f, 6.2832f, ink ( tone::ACCENT ) );
+
+		}
 
 	}
 

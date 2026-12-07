@@ -147,6 +147,7 @@
     <ClCompile Include="src\plugins\particles\tools\frames\frames.cpp" />
     <ClCompile Include="src\render\video\video.cpp" />
     <ClCompile Include="src\plugins\particles\tools\templates\templates.cpp" />
+    <ClCompile Include="src\plugins\particles\tools\presets\presets.cpp" />
     <ClCompile Include="src\plugins\particles\tools\autosave\autosave.cpp" />
     <ClCompile Include="src\plugins\particles\views\start\start.cpp" />
     <ClCompile Include="src\plugins\particles\views\checks\checks.cpp" />
@@ -272,6 +273,7 @@
     <ClInclude Include="src\plugins\particles\tools\frames\frames.h" />
     <ClInclude Include="src\render\video\video.h" />
     <ClInclude Include="src\plugins\particles\tools\templates\templates.h" />
+    <ClInclude Include="src\plugins\particles\tools\presets\presets.h" />
     <ClInclude Include="src\plugins\particles\tools\autosave\autosave.h" />
     <ClInclude Include="src\plugins\particles\views\start\start.h" />
     <ClInclude Include="src\plugins\particles\views\checks\checks.h" />

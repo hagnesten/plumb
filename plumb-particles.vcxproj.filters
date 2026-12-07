@@ -400,6 +400,9 @@
     <Filter Include="src\plugins\particles\tools\templates">
       <UniqueIdentifier>{DD8E09DE-F932-4B06-994E-5734011E46A3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\particles\tools\presets">
+      <UniqueIdentifier>{5B3E2C71-8A4F-4D2E-9C61-7E0F4A9B2D13}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\particles\tools\autosave">
       <UniqueIdentifier>{5D1852C8-81B0-4F40-A5E4-8A4D05C0F9BC}</UniqueIdentifier>
     </Filter>
@@ -728,6 +731,9 @@
     </ClCompile>
     <ClCompile Include="src\plugins\particles\tools\templates\templates.cpp">
       <Filter>src\plugins\particles\tools\templates</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\tools\presets\presets.cpp">
+      <Filter>src\plugins\particles\tools\presets</Filter>
     </ClCompile>
     <ClCompile Include="src\plugins\particles\tools\autosave\autosave.cpp">
       <Filter>src\plugins\particles\tools\autosave</Filter>
@@ -1099,6 +1105,9 @@
     </ClInclude>
     <ClInclude Include="src\plugins\particles\tools\templates\templates.h">
       <Filter>src\plugins\particles\tools\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\tools\presets\presets.h">
+      <Filter>src\plugins\particles\tools\presets</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\particles\tools\autosave\autosave.h">
       <Filter>src\plugins\particles\tools\autosave</Filter>

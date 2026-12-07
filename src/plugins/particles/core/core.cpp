@@ -14,6 +14,7 @@
 #include "plugins/particles/tools/templates/templates.h"
 #include "plugins/particles/tools/mcp/mcp.h"
 #include "plugins/particles/tools/import/import.h"
+#include "plugins/particles/tools/presets/presets.h"
 #include "base/expression/expression.h"
 #include "base/deflate/deflate.h"
 #include "base/inflate/inflate.h"
@@ -278,6 +279,36 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 		if ( found >= 0 && !editor_vector_linked ( tree.items [ static_cast < size_t > ( found ) ].id ) )
 			editor_vector_links.push ( tree.items [ static_cast < size_t > ( found ) ].id );
+
+	} else if ( base::same_text ( word, L"editeyedrop" ) ) {
+
+		wchar_t key_name [ 200 ] = { };
+
+		line.next ( key_name, 200 );
+
+		const assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
+		int32_t picked = editor_item ? assets::tree_find_id ( tree, editor_item ) : -1;
+		int32_t found = picked >= 0 ? assets::tree_child ( tree, picked, key_name ) : -1;
+
+		editor_eyedrop = found >= 0 ? tree.items [ static_cast < size_t > ( found ) ].id : 0;
+
+	} else if ( base::same_text ( word, L"editsavepreset" ) ) {
+
+		editor_save_user_preset ( );
+
+	} else if ( base::same_text ( word, L"edittree" ) ) {
+
+		editor_tree_mode = 0;
+
+	} else if ( base::same_text ( word, L"editsample" ) ) {
+
+		double sampled [ 3 ] = { };
+		float fx = static_cast < float > ( line.number ( ) );
+		float fy = static_cast < float > ( line.number ( ) );
+		math::vec2 at ( editor_preview_area.x + editor_preview_area.w * fx, editor_preview_area.y + editor_preview_area.h * fy );
+
+		if ( editor_sample_color ( editor_preview_area, at, 100000.0f, sampled ) )
+			editor_eyedrop_apply ( sampled );
 
 	} else if ( base::same_text ( word, L"editenum" ) ) {
 
@@ -1180,6 +1211,69 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	editor_item = 0;
 	verify ( found_vector == gizmo_vector && gizmo_cp == 0 && gizmo_moved && moved_x > 2.999 && moved_x < 3.001 && moved_y > 1.999 && moved_y < 2.001 && scaled_z > 16.999 && scaled_z < 17.001 && undone_x > 1.999 && undone_x < 2.001, L"the viewport gizmo moves a module's offset vector, linked parts scale together, and undo restores it" );
+
+	editor_presets = assets::kv3_tree ( );
+	editor_presets_loaded = true;
+	editor_new_template ( static_cast < int32_t > ( effect_template::SPARKS ) );
+
+	assets::kv3_tree& preset_tree = editor_effect.systems [ 0 ].tree;
+	int32_t preset_ops = assets::tree_child ( preset_tree, preset_tree.root, L"m_Operators" );
+	int32_t preset_source = preset_ops >= 0 && !preset_tree.items [ static_cast < size_t > ( preset_ops ) ].children.empty ( ) ? preset_tree.items [ static_cast < size_t > ( preset_ops ) ].children [ 0 ] : -1;
+	base::text preset_class ( preset_source >= 0 ? assets::tree_string ( preset_tree, preset_source, L"_class" ) : L"" );
+
+	editor_item = preset_source >= 0 ? preset_tree.items [ static_cast < size_t > ( preset_source ) ].id : 0;
+
+	bool preset_saved = editor_save_user_preset ( ) && editor_save_user_preset ( );
+	bool preset_named = editor_user_preset_count ( ) == 2 && !base::same_text ( editor_user_preset_name ( 0 ), editor_user_preset_name ( 1 ) );
+	base::list < char > preset_text;
+	assets::kv3_tree preset_back;
+	base::text preset_problem;
+
+	assets::kv3_write_text ( editor_presets, preset_text );
+
+	bool preset_reads = assets::kv3_read_text ( reinterpret_cast < const uint8_t* > ( preset_text.data ( ) ), static_cast < uint64_t > ( preset_text.count ( ) ), preset_back, preset_problem ) && presets_entry ( preset_back, 1 ) >= 0 && presets_entry ( preset_back, 2 ) < 0;
+
+	editor_new_template ( static_cast < int32_t > ( effect_template::SMOKE ) );
+
+	const assets::kv3_tree& applied_tree = editor_effect.systems [ 0 ].tree;
+	int32_t applied_ops = assets::tree_child ( applied_tree, applied_tree.root, L"m_Operators" );
+	int32_t ops_before = applied_ops >= 0 ? applied_tree.items [ static_cast < size_t > ( applied_ops ) ].children.count ( ) : 0;
+	bool preset_applied = editor_apply_user_preset ( 0 );
+	int32_t applied_item = assets::tree_find_id ( editor_effect.systems [ 0 ].tree, editor_item );
+	bool preset_class_kept = applied_item >= 0 && base::same_text ( assets::tree_string ( editor_effect.systems [ 0 ].tree, applied_item, L"_class" ), preset_class.get ( ) );
+	int32_t ops_after = assets::tree_child ( editor_effect.systems [ 0 ].tree, editor_effect.systems [ 0 ].tree.root, L"m_Operators" );
+	bool preset_grew = ops_after >= 0 && editor_effect.systems [ 0 ].tree.items [ static_cast < size_t > ( ops_after ) ].children.count ( ) == ops_before + 1;
+	bool preset_deleted = editor_delete_user_preset ( 0 ) && editor_user_preset_count ( ) == 1;
+
+	editor_presets = assets::kv3_tree ( );
+	editor_item = 0;
+	verify ( preset_source >= 0 && preset_saved && preset_named && preset_reads && preset_applied && preset_class_kept && preset_grew && preset_deleted, L"a module saved as a user preset round-trips through KV3 text, adds to another effect and can be deleted" );
+
+	editor_new_template ( static_cast < int32_t > ( effect_template::SMOKE ) );
+	editor_apply_preset ( 4 );
+
+	assets::kv3_tree& drop_tree = editor_effect.systems [ 0 ].tree;
+	int32_t drop_module = assets::tree_find_id ( drop_tree, editor_item );
+	int32_t drop_vector = drop_module >= 0 ? assets::tree_child ( drop_tree, drop_module, L"m_ColorMin" ) : -1;
+	const double drop_rgb [ 3 ] = { 12.0, 140.0, 251.0 };
+
+	editor_eyedrop = drop_vector >= 0 ? drop_tree.items [ static_cast < size_t > ( drop_vector ) ].id : 0;
+
+	bool dropped = editor_eyedrop && editor_eyedrop_apply ( drop_rgb );
+	const assets::kv3_tree& dropped_tree = editor_effect.systems [ 0 ].tree;
+	bool drop_values = drop_vector >= 0;
+
+	for ( int32_t k = 0; drop_values && k < 3; k++ ) {
+
+		const assets::kv3_item& part = dropped_tree.items [ static_cast < size_t > ( dropped_tree.items [ static_cast < size_t > ( drop_vector ) ].children [ static_cast < size_t > ( k ) ] ) ];
+		double value = part.kind == assets::kv3_kind::REAL ? part.real : static_cast < double > ( part.integer );
+
+		drop_values = value > drop_rgb [ k ] - 0.01 && value < drop_rgb [ k ] + 0.01;
+
+	}
+
+	editor_item = 0;
+	verify ( dropped && drop_values && editor_eyedrop == 0, L"the eyedropper writes a picked particle colour into the colour field and ends" );
 
 	base::list < const wchar_t* > index_paths;
 	base::list < base::text > index_words;

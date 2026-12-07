@@ -431,7 +431,17 @@ bool particles::editor::draw_editor_field ( assets::kv3_tree& tree, int32_t item
 
 		if ( picking ) {
 
-			y += 4.0f;
+			bool dropping = editor_eyedrop == node.id;
+			math::rect drop ( left + indent + 4.0f, y + 2.0f, right - left - indent - 4.0f, row_h - 2.0f );
+			uint64_t drop_id = make_id ( "editor_eyedrop", static_cast < int32_t > ( node.id ) );
+
+			if ( button ( drop_id, drop, dropping ? L"Click a particle in the preview\x2026" : L"Pick from the preview", icons::LOCATION, dropping ) )
+				editor_eyedrop = dropping ? 0 : node.id;
+
+			if ( over ( drop ) )
+				tip ( drop_id, dropping ? L"Click again to cancel" : L"Take this colour from a particle in the preview", drop );
+
+			y += row_h + 10.0f;
 
 			if ( draw_editor_picker ( node.id, left + indent + 4.0f, right, y, rgb ) ) {
 

@@ -514,7 +514,11 @@ void particles::editor::draw_editor_preview ( math::rect view ) {
 
 		editor_view_pressed = false;
 
-		if ( !editor_view_moved && editor_control_drag < 0 && !editor_gizmo_drag )
+		double sampled [ 3 ] = { };
+
+		if ( !editor_view_moved && editor_eyedrop && editor_sample_color ( view, editor_view_press, editor_pick_radius * 2.0f, sampled ) )
+			editor_eyedrop_apply ( sampled );
+		else if ( !editor_view_moved && editor_control_drag < 0 && !editor_gizmo_drag )
 			editor_pick_particle ( view, editor_view_press, editor_pick_radius );
 
 		editor_control_drag = -1;

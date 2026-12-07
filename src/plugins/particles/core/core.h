@@ -292,6 +292,25 @@ namespace particles {
 
 		bool editor_apply_preset ( int32_t preset );
 
+		bool editor_presets_file ( base::writer& out ) const;
+
+		void editor_presets_load ( );
+
+		void editor_presets_store ( );
+
+		bool editor_save_user_preset ( );
+
+		bool editor_apply_user_preset ( int32_t index );
+
+		bool editor_delete_user_preset ( int32_t index );
+
+		int32_t editor_user_preset_count ( );
+
+		const wchar_t* editor_user_preset_name ( int32_t index );
+
+		assets::kv3_tree editor_presets;
+		bool editor_presets_loaded = false;
+
 		services::archive_access* editor_archive_override = nullptr;
 		bool editor_start_open = false;
 		plugin::scroller editor_start_scroll;
@@ -359,6 +378,12 @@ namespace particles {
 		bool editor_gizmo_move ( const float* moved );
 
 		bool editor_vector_linked ( uint32_t id ) const;
+
+		uint32_t editor_eyedrop = 0;
+
+		bool editor_sample_color ( math::rect view, math::vec2 at, float reach, double* rgb ) const;
+
+		bool editor_eyedrop_apply ( const double* rgb );
 		bool editor_view_pressed = false;
 		bool editor_view_moved = false;
 		math::vec2 editor_view_press;

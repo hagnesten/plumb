@@ -821,6 +821,7 @@ SOURCES = \
 	src/plugins/particles/tools/autosave/autosave.cpp \
 	src/plugins/particles/tools/panes/panes.cpp \
 	src/plugins/particles/tools/templates/templates.cpp \
+	src/plugins/particles/tools/presets/presets.cpp \
 	src/plugins/particles/views/import/import.cpp \
 	src/plugins/particles/tools/import/import.cpp \
 	src/plugins/particles/tools/mcp/mcp.cpp \

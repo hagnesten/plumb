@@ -1,0 +1,23 @@
+plugin load vpk
+plugin load particles
+editor new
+frames 4
+edittemplate 1
+frames 20
+editpreset 4
+frames 4
+editsavepreset
+editlibrary -
+frames 10
+shot presets
+edittree
+editcolor m_ColorMin
+editeyedrop m_ColorMin
+frames 30
+shot eyedrop
+editsample 0.5 0.5
+frames 10
+shot picked
+theme light
+frames 4
+shot pickedlight
