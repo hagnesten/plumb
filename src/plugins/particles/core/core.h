@@ -53,6 +53,8 @@ namespace particles {
 
 		bool script ( const wchar_t* word, const wchar_t* rest ) override;
 
+		int32_t self_test ( wchar_t* report, int32_t room ) override;
+
 		bool harness ( ) override;
 
 		void* service ( const wchar_t* name ) override;
@@ -70,6 +72,52 @@ namespace particles {
 		bool archive_extract ( int32_t entry, base::list < uint8_t >& out ) const;
 
 		int32_t archive_pick ( ) const;
+
+		bool editor_editable ( ) const;
+
+		int32_t editor_selected ( ) const;
+
+		bool editor_read_only ( );
+
+		void editor_move_module ( int32_t delta );
+
+		void editor_place_module ( uint32_t id, int32_t list, int32_t position );
+
+		void editor_copy_module ( );
+
+		void editor_paste_module ( );
+
+		void editor_duplicate_module ( );
+
+		void editor_delete_selected ( );
+
+		void editor_toggle_module ( uint32_t id );
+
+		void editor_new_child ( );
+
+		void editor_prune_systems ( );
+
+		int32_t editor_system_particles ( int32_t system ) const;
+
+		void editor_apply_visibility ( );
+
+		bool editor_module_warning ( const assets::kv3_tree& tree, int32_t item, int32_t section, base::writer& out ) const;
+
+		bool editor_system_warning ( int32_t system, base::writer& out ) const;
+
+		void draw_editor_actions ( float left, float right, float& y );
+
+		base::list < uint8_t > editor_muted;
+		int32_t editor_solo = -1;
+		assets::kv3_tree editor_clip;
+		int32_t editor_clip_section = -1;
+		bool editor_clip_ready = false;
+		uint32_t editor_drag_module = 0;
+		uint32_t editor_press_module = 0;
+		math::vec2 editor_drag_press;
+		int32_t editor_drop_list = -1;
+		int32_t editor_drop_at = -1;
+		float editor_drop_y = 0.0f;
 
 		void show_particle_editor ( );
 

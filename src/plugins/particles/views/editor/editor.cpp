@@ -1,4 +1,5 @@
 #include "plugins/particles/views/editor/editor.h"
+#include "plugins/particles/tools/edits/edits.h"
 #include "ui/style/icons/icons.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
@@ -128,6 +129,7 @@ void particles::editor::draw_particle_editor ( math::rect area ) {
 	editor_tree_area = tree;
 	draw_editor_tree ( tree );
 	draw_editor_inspector ( inspector );
+	editor_apply_visibility ( );
 	draw_editor_preview ( preview );
 	editor_finish_drag ( );
 

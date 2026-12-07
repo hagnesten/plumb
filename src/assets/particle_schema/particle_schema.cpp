@@ -403,6 +403,45 @@ void assets::schema_add_help ( const uint8_t* data, uint64_t size, particle_sche
 		if ( *c != L'\t' )
 			continue;
 
+		if ( base::same_text ( name.text ( ), L"param" ) ) {
+
+			base::writer parts [ 4 ];
+			int32_t part = 0;
+
+			for ( c++; *c && part < 4; c++ ) {
+
+				if ( *c == L'\t' ) {
+
+					part++;
+
+					continue;
+
+				}
+
+				parts [ part ].add ( *c );
+
+			}
+
+			for ( schema_class& owner : schema.classes ) {
+
+				if ( !base::same_text ( owner.name.get ( ), parts [ 0 ].text ( ) ) || schema_find_param ( &owner, parts [ 1 ].text ( ) ) )
+					continue;
+
+				schema_param& made = owner.params.emplace ( );
+				base::writer label;
+
+				made.key = base::text ( parts [ 1 ].text ( ) );
+				made.type = schema_type_named ( parts [ 2 ].text ( ), made.size );
+				made.fallback = base::text ( parts [ 3 ].text ( ) );
+				schema_label ( made.key.get ( ), label );
+				made.label = base::text ( label.text ( ) );
+
+			}
+
+			continue;
+
+		}
+
 		if ( base::same_text ( name.text ( ), L"option" ) ) {
 
 			base::writer key;

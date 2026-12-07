@@ -108,6 +108,8 @@
     <ClCompile Include="src\plugins\entry\entry.cpp" />
     <ClCompile Include="src\plugins\kit\kit.cpp" />
     <ClCompile Include="src\plugins\particles\core\core.cpp" />
+    <ClCompile Include="src\plugins\particles\views\actions\actions.cpp" />
+    <ClCompile Include="src\plugins\particles\tools\edits\edits.cpp" />
     <ClCompile Include="src\plugins\particles\export\export.cpp" />
     <ClCompile Include="src\plugins\particles\harness\schema\schema.cpp" />
     <ClCompile Include="src\plugins\particles\tools\document\document.cpp" />
@@ -197,6 +199,8 @@
     <ClInclude Include="src\plugins\entry\entry.h" />
     <ClInclude Include="src\plugins\kit\kit.h" />
     <ClInclude Include="src\plugins\particles\core\core.h" />
+    <ClInclude Include="src\plugins\particles\views\actions\actions.h" />
+    <ClInclude Include="src\plugins\particles\tools\edits\edits.h" />
     <ClInclude Include="src\plugins\particles\export\export.h" />
     <ClInclude Include="src\plugins\particles\harness\schema\schema.h" />
     <ClInclude Include="src\plugins\particles\tools\document\document.h" />

@@ -38,6 +38,7 @@ namespace assets {
 		base::text path;
 		base::list < texture_sheet > sheets;
 		base::list < int32_t > slots;
+		bool hidden = false;
 
 	};
 

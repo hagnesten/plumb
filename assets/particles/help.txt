@@ -127,3 +127,6 @@ C_OP_RenderStandardLight	Adds a dynamic light at each particle.
 option	m_nOutputBlendMode	PARTICLE_OUTPUT_BLEND_MODE_ALPHA
 option	m_nOutputBlendMode	PARTICLE_OUTPUT_BLEND_MODE_BLEND_ADD
 option	m_nOutputBlendMode	PARTICLE_OUTPUT_BLEND_MODE_NEG_HALF_BLEND_ADD
+param	ParticleChildrenInfo_t	m_bEndCap	bool	false
+param	ParticleChildrenInfo_t	m_bDisableChild	bool	false
+option	m_nDetailLevel	PARTICLEDETAIL_LOW

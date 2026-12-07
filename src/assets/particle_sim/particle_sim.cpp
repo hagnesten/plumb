@@ -882,6 +882,9 @@ void assets::particle_quads ( const particle_scene& scene, const float* right, c
 
 		const particle_entry& entry = scene.entries [ static_cast < size_t > ( instance.entry ) ];
 
+		if ( entry.hidden )
+			continue;
+
 		for ( int32_t r = 0; r < entry.system.renderers.count ( ); r++ ) {
 
 			const particle_renderer& renderer = entry.system.renderers [ static_cast < size_t > ( r ) ];

@@ -1,6 +1,9 @@
 #include "plugins/particles/core/core.h"
 #include "plugins/particles/harness/schema/schema.h"
 #include "platform/keys/keys.h"
+#include "assets/panorama/panorama.h"
+#include "plugins/particles/tools/document/document.h"
+#include "plugins/particles/tools/edits/edits.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "base/utility/utility.h"
@@ -110,7 +113,23 @@ bool particles::editor::key ( uint32_t code ) {
 
 	}
 
-	return false;
+	if ( owner->editing ( ) || !editor_item )
+		return false;
+
+	if ( key_control && !key_alt && code == 'C' )
+		editor_copy_module ( );
+	else if ( key_control && !key_alt && code == 'V' )
+		editor_paste_module ( );
+	else if ( key_control && !key_alt && code == 'D' )
+		editor_duplicate_module ( );
+	else if ( !key_control && !key_alt && code == keys::DELETE_KEY )
+		editor_delete_selected ( );
+	else if ( key_alt && !key_control && ( code == keys::UP || code == keys::DOWN ) )
+		editor_move_module ( code == keys::UP ? -1 : 1 );
+	else
+		return false;
+
+	return true;
 
 }
 
@@ -129,8 +148,14 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 		if ( base::same_text ( which, L"pick" ) )
 			editor_open_entry ( archive_pick ( ) );
-		else
+		else {
+
 			show_particle_editor ( );
+
+			if ( base::same_text ( which, L"new" ) )
+				editor_new_effect ( );
+
+		}
 
 	} else if ( base::same_text ( word, L"edititem" ) ) {
 
@@ -140,9 +165,15 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 		editor_item = 0;
 
-		for ( const assets::kv3_item& item : tree.items )
-			if ( item.alive && item.kind == assets::kv3_kind::OBJECT && item.parent >= 0 && seen++ == wanted )
-				editor_item = item.id;
+		for ( int32_t s = 0; s <= assets::schema_section_count; s++ ) {
+
+			int32_t list = assets::tree_child ( tree, tree.root, s < assets::schema_section_count ? assets::schema_section_keys [ s ] : L"m_Children" );
+
+			for ( int32_t i = 0; list >= 0 && i < tree.items [ static_cast < size_t > ( list ) ].children.count ( ); i++ )
+				if ( seen++ == wanted )
+					editor_item = tree.items [ static_cast < size_t > ( tree.items [ static_cast < size_t > ( list ) ].children [ static_cast < size_t > ( i ) ] ) ].id;
+
+		}
 
 	} else if ( base::same_text ( word, L"editlibrary" ) ) {
 
@@ -177,10 +208,174 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		editor_history = !editor_history;
 	else if ( base::same_text ( word, L"editbackdrop" ) )
 		editor_dark_backdrop = !editor_dark_backdrop;
+	else if ( base::same_text ( word, L"editsystem" ) ) {
+
+		editor_system = base::clamp ( static_cast < int32_t > ( line.whole ( ) ), 0, editor_effect.systems.count ( ) - 1 );
+		editor_item = 0;
+
+	} else if ( base::same_text ( word, L"editmute" ) ) {
+
+		int32_t s = static_cast < int32_t > ( line.whole ( ) );
+
+		editor_muted.resize ( static_cast < size_t > ( editor_effect.systems.count ( ) ) );
+
+		if ( s >= 0 && s < editor_muted.count ( ) )
+			editor_muted [ static_cast < size_t > ( s ) ] = editor_muted [ static_cast < size_t > ( s ) ] ? 0 : 1;
+
+	} else if ( base::same_text ( word, L"editsolo" ) ) {
+
+		int32_t s = static_cast < int32_t > ( line.whole ( ) );
+
+		editor_solo = editor_solo == s ? -1 : s;
+
+	} else if ( base::same_text ( word, L"editmove" ) )
+		editor_move_module ( static_cast < int32_t > ( line.whole ( ) ) );
+	else if ( base::same_text ( word, L"editcopy" ) )
+		editor_copy_module ( );
+	else if ( base::same_text ( word, L"editpaste" ) )
+		editor_paste_module ( );
+	else if ( base::same_text ( word, L"editduplicate" ) )
+		editor_duplicate_module ( );
+	else if ( base::same_text ( word, L"editdelete" ) )
+		editor_delete_selected ( );
+	else if ( base::same_text ( word, L"edittoggle" ) )
+		editor_toggle_module ( editor_item );
+	else if ( base::same_text ( word, L"editchild" ) )
+		editor_new_child ( );
+	else if ( base::same_text ( word, L"editundo" ) )
+		editor_go ( editor_effect.at - 1 );
 	else
 		return false;
 
 	return true;
+
+}
+
+int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
+
+	int32_t passed = 0;
+	int32_t failed = 0;
+	base::writer notes;
+
+	auto verify = [ & ] ( bool ok, const wchar_t* what ) {
+
+		if ( ok ) {
+
+			passed++;
+
+			return;
+
+		}
+
+		failed++;
+		notes.add ( L"particles fail " ).add ( what ).add ( L"\n" );
+
+	};
+
+	auto snapshot = [ & ] ( base::list < wchar_t >& out ) {
+
+		out.clear ( );
+
+		for ( const assets::effect_system& system : editor_effect.systems ) {
+
+			assets::kv3_document written;
+
+			assets::tree_to_document ( system.tree, written );
+			assets::kv3_text ( written, 0, 0, out );
+			out.push ( L'#' );
+
+		}
+
+	};
+
+	auto same = [ ] ( const base::list < wchar_t >& a, const base::list < wchar_t >& b ) {
+
+		if ( a.count ( ) != b.count ( ) )
+			return false;
+
+		for ( int32_t i = 0; i < a.count ( ); i++ )
+			if ( a [ static_cast < size_t > ( i ) ] != b [ static_cast < size_t > ( i ) ] )
+				return false;
+
+		return true;
+
+	};
+
+	auto module_at = [ & ] ( const wchar_t* key, int32_t index ) -> int32_t {
+
+		const assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
+		int32_t list = assets::tree_child ( tree, tree.root, key );
+
+		return list >= 0 && index < tree.items [ static_cast < size_t > ( list ) ].children.count ( ) ? tree.items [ static_cast < size_t > ( list ) ].children [ static_cast < size_t > ( index ) ] : -1;
+
+	};
+
+	auto class_at = [ & ] ( const wchar_t* key, int32_t index ) {
+
+		return assets::tree_string ( editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree, module_at ( key, index ), L"_class" );
+
+	};
+
+	editor_load_schema ( );
+	editor_new_effect ( );
+
+	base::list < wchar_t > start;
+	base::list < wchar_t > now;
+
+	snapshot ( start );
+
+	const assets::kv3_tree& first = editor_effect.systems [ 0 ].tree;
+
+	editor_item = first.items [ static_cast < size_t > ( module_at ( L"m_Operators", 1 ) ) ].id;
+	editor_move_module ( -1 );
+	verify ( base::same_text ( class_at ( L"m_Operators", 0 ), L"C_OP_BasicMovement" ) && base::same_text ( class_at ( L"m_Operators", 1 ), L"C_OP_Decay" ), L"moving a module up swaps it with the one above" );
+
+	editor_duplicate_module ( );
+	verify ( base::same_text ( class_at ( L"m_Operators", 1 ), L"C_OP_BasicMovement" ) && editor_effect.systems [ 0 ].tree.items [ static_cast < size_t > ( editor_selected ( ) ) ].parent == assets::tree_child ( editor_effect.systems [ 0 ].tree, editor_effect.systems [ 0 ].tree.root, L"m_Operators" ), L"duplicating puts the copy right after the module and selects it" );
+
+	editor_toggle_module ( editor_item );
+	verify ( assets::tree_number ( editor_effect.systems [ 0 ].tree, editor_selected ( ), L"m_bDisableOperator", 0.0 ) > 0.5, L"disabling a module writes m_bDisableOperator" );
+
+	editor_copy_module ( );
+	editor_new_child ( );
+	verify ( editor_effect.systems.count ( ) == 2 && assets::effect_find_system ( editor_effect, editor_effect.systems [ 1 ].path.get ( ) ) == 1, L"a new child system is added and referenced by the parent" );
+
+	editor_system = 1;
+	editor_item = editor_effect.systems [ 1 ].tree.items [ static_cast < size_t > ( module_at ( L"m_Operators", 0 ) ) ].id;
+	editor_paste_module ( );
+	verify ( base::same_text ( class_at ( L"m_Operators", 1 ), L"C_OP_BasicMovement" ), L"a module copied in one system pastes into another" );
+
+	editor_system = 0;
+	editor_item = editor_effect.systems [ 0 ].tree.items [ static_cast < size_t > ( module_at ( L"m_Children", 0 ) ) ].id;
+	editor_delete_selected ( );
+	verify ( editor_effect.systems.count ( ) == 1, L"deleting the only reference to a child system removes that system" );
+
+	editor_go ( editor_effect.at - 1 );
+	verify ( editor_effect.systems.count ( ) == 2, L"undo brings a deleted child system back" );
+
+	editor_go ( 0 );
+	snapshot ( now );
+	verify ( same ( now, start ), L"undoing every module and child edit restores the new effect exactly" );
+
+	editor_solo = 1;
+	editor_rebuild ( true );
+	editor_apply_visibility ( );
+	verify ( editor_scene.entries.count ( ) >= 1 && editor_scene.entries [ 0 ].hidden, L"solo hides every other system in the preview" );
+	editor_solo = -1;
+
+	base::writer line;
+
+	line.add ( notes.text ( ) ).add ( L"particles: " ).number ( passed ).add ( L" passed, " ).number ( failed ).add ( L" failed" );
+
+	int32_t length = line.size ( ) < room - 1 ? line.size ( ) : room - 1;
+
+	for ( int32_t i = 0; i < length; i++ )
+		report [ i ] = line.text ( ) [ i ];
+
+	report [ length ] = 0;
+	editor_open = false;
+
+	return failed;
 
 }
 

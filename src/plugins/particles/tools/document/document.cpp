@@ -1,4 +1,5 @@
 #include "plugins/particles/tools/document/document.h"
+#include "plugins/particles/tools/edits/edits.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "base/utility/utility.h"
@@ -133,12 +134,10 @@ bool particles::editor::editor_showing ( ) const {
 
 }
 
-void particles::editor::editor_new_effect ( ) {
+void particles::default_system ( assets::kv3_tree& tree ) {
 
-	assets::effect_begin ( editor_effect, L"untitled" );
+	tree = assets::kv3_tree ( );
 
-	assets::effect_system& root = editor_effect.systems.emplace ( );
-	assets::kv3_tree& tree = root.tree;
 	assets::kv3_item& top = tree.items.emplace ( );
 
 	top.kind = assets::kv3_kind::OBJECT;
@@ -229,9 +228,19 @@ void particles::editor::editor_new_effect ( ) {
 	add_string ( sprites, L"m_nOutputBlendMode", L"PARTICLE_OUTPUT_BLEND_MODE_ADD" );
 	assets::tree_add ( tree, 0, -1, assets::kv3_kind::ARRAY, L"m_Children" );
 
+}
+
+void particles::editor::editor_new_effect ( ) {
+
+	assets::effect_begin ( editor_effect, L"untitled" );
+
+	particles::default_system ( editor_effect.systems.emplace ( ).tree );
+
 	editor_open = true;
 	editor_system = 0;
 	editor_item = 0;
+	editor_muted.clear ( );
+	editor_solo = -1;
 	assets::effect_commit ( editor_effect, L"New effect", 0 );
 	editor_rebuild ( true );
 	editor_frame_camera ( );
@@ -318,6 +327,8 @@ bool particles::editor::editor_open_entry ( int32_t entry ) {
 	editor_open = true;
 	editor_system = 0;
 	editor_item = 0;
+	editor_muted.clear ( );
+	editor_solo = -1;
 	editor_scene = assets::particle_scene ( );
 	assets::effect_commit ( editor_effect, L"Open", 0 );
 	editor_rebuild ( true );
@@ -343,8 +354,12 @@ void particles::editor::editor_changed ( const wchar_t* label, uint64_t merge ) 
 
 	bool structural = editor_effect.history.empty ( ) || !assets::effect_same_children ( editor_effect.history [ static_cast < size_t > ( editor_effect.at ) ].systems, editor_effect.systems );
 
-	if ( structural )
+	if ( structural ) {
+
 		editor_load_children ( );
+		editor_prune_systems ( );
+
+	}
 
 	assets::effect_commit ( editor_effect, label, merge );
 	editor_rebuild ( structural );

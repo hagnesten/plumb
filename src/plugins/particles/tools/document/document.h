@@ -8,4 +8,6 @@ namespace particles {
 
 	constexpr uint64_t editor_merge_base = 0x5045000000000000ull;
 
+	void default_system ( assets::kv3_tree& tree );
+
 }

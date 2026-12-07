@@ -800,6 +800,8 @@ SOURCES = \
 	src/ui/plugins/registry/registry.cpp \
 	src/ui/plugins/bridge/bridge.cpp \
 	src/plugins/particles/core/core.cpp \
+	src/plugins/particles/views/actions/actions.cpp \
+	src/plugins/particles/tools/edits/edits.cpp \
 	src/plugins/vpk/core/core.cpp \
 	src/plugins/shared/harness/harness.cpp \
 	src/plugins/shared/stage/stage.cpp \

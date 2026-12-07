@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="src\plugins\particles\tools\edits">
+      <UniqueIdentifier>{9BAB54D3-4C95-4480-91B0-DD5A99D024BA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\particles\views\actions">
+      <UniqueIdentifier>{7A5592BC-7941-4301-93DF-6A4699887C97}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src">
       <UniqueIdentifier>{4FB0D6BF-196F-450D-850A-C56CD6804871}</UniqueIdentifier>
     </Filter>
@@ -516,6 +522,12 @@
     <ClCompile Include="src\plugins\kit\kit.cpp">
       <Filter>src\plugins\kit</Filter>
     </ClCompile>
+    <ClCompile Include="src\plugins\particles\tools\edits\edits.cpp">
+      <Filter>src\plugins\particles\tools\edits</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\views\actions\actions.cpp">
+      <Filter>src\plugins\particles\views\actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\plugins\particles\core\core.cpp">
       <Filter>src\plugins\particles\core</Filter>
     </ClCompile>
@@ -778,6 +790,12 @@
     </ClInclude>
     <ClInclude Include="src\plugins\kit\kit.h">
       <Filter>src\plugins\kit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\tools\edits\edits.h">
+      <Filter>src\plugins\particles\tools\edits</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\views\actions\actions.h">
+      <Filter>src\plugins\particles\views\actions</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\particles\core\core.h">
       <Filter>src\plugins\particles\core</Filter>

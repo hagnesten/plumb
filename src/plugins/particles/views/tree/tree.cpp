@@ -1,5 +1,6 @@
 #include "plugins/particles/views/tree/tree.h"
 #include "plugins/particles/views/editor/editor.h"
+#include "plugins/particles/tools/edits/edits.h"
 #include "ui/style/icons/icons.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
@@ -102,6 +103,7 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 	float left = area.x + editor_pane_gap;
 	float right = area.right ( ) - editor_pane_gap;
 	uint64_t scroll_id = make_id ( "editor_tree_scroll" );
+	bool editable = editor_editable ( );
 
 	c.fill ( area, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( area.right ( ) - 1.0f, area.y, 1.0f, area.h ), 0.0f, ink ( tone::LINE ) );
@@ -111,12 +113,19 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 	c.push_clip ( area );
 
 	float y = area.y + 8.0f - editor_tree_scroll.offset;
+	float row_y = y;
+	float side_x = right;
+	bool row_hot = false;
 
-	auto row = [ & ] ( uint64_t id, float indent, const wchar_t* label, bool picked, bool faint, uint32_t glyph ) -> bool {
+	auto row = [ & ] ( uint64_t id, float indent, const wchar_t* label, bool picked, bool faint, uint32_t glyph, float reserve ) -> bool {
 
 		math::rect line ( area.x, y, area.w, row_h );
 		widget& item = state ( id );
 		bool clicked = interact ( id, line, item );
+
+		row_y = y;
+		side_x = right - 8.0f;
+		row_hot = over ( line );
 
 		if ( picked )
 			c.fill ( math::rect ( area.x + 4.0f, y + 1.0f, area.w - 8.0f, row_h - 2.0f ), metric::radius, ink ( tone::SELECT ) );
@@ -132,15 +141,65 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 
 		}
 
-		c.text ( label, render::font::SMALL, math::vec2 ( text_x, line.center ( ).y ), faint ? ink ( tone::INK_FAINT ) : ink ( tone::INK ), render::align::LEFT, right - text_x );
+		c.text ( label, render::font::SMALL, math::vec2 ( text_x, line.center ( ).y ), faint ? ink ( tone::INK_FAINT ) : ink ( tone::INK ), render::align::LEFT, right - text_x - reserve );
 		y += row_h;
 
 		return clicked;
 
 	};
 
+	auto side = [ & ] ( uint64_t id, uint32_t glyph, const wchar_t* tip_text, bool lit, bool show ) -> bool {
+
+		math::vec2 at ( side_x, row_y + row_h * 0.5f );
+		bool hit = false;
+
+		if ( show || lit ) {
+
+			if ( lit )
+				c.fill ( math::rect ( at.x - 9.0f, at.y - 9.0f, 18.0f, 18.0f ), metric::radius, ink ( tone::ACCENT ).fade ( 0.18f ) );
+
+			hit = icon_button ( id, at, 18.0f, glyph, 9.0f, tip_text );
+
+		}
+
+		side_x -= 20.0f;
+
+		return hit;
+
+	};
+
+	auto warn = [ & ] ( uint64_t id, const base::writer& text ) {
+
+		if ( !text.size ( ) )
+			return;
+
+		math::rect spot ( side_x - 9.0f, row_y + 1.0f, 18.0f, row_h - 2.0f );
+
+		c.icon ( icons::WARNING, spot.center ( ), 9.0f, ink ( tone::WARNING ) );
+
+		if ( over ( spot ) )
+			tip ( id, text.text ( ), spot );
+
+		side_x -= 20.0f;
+
+	};
+
+	auto count_text = [ & ] ( int32_t value ) {
+
+		if ( value <= 0 )
+			return;
+
+		base::writer text;
+
+		text.number ( value );
+		side_x -= c.text ( text.text ( ), render::font::SMALL, math::vec2 ( side_x + 8.0f, row_y + row_h * 0.5f ), ink ( tone::INK_FAINT ), render::align::RIGHT ) + 6.0f;
+
+	};
+
 	auto heading = [ & ] ( uint32_t glyph, const wchar_t* title, int32_t count ) {
 
+		row_y = y;
+		side_x = right - 8.0f;
 		c.icon ( glyph, math::vec2 ( left + 6.0f, y + row_h * 0.5f ), 11.0f, ink ( tone::INK_SOFT ) );
 
 		float w = c.text ( title, render::font::SMALL_STRONG, math::vec2 ( left + 20.0f, y + row_h * 0.5f ), ink ( tone::INK_SOFT ) );
@@ -178,25 +237,47 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 
 	}
 
+	editor_muted.resize ( static_cast < size_t > ( editor_effect.systems.count ( ) ) );
 	heading ( icons::LAYERS, L"Systems", editor_effect.systems.count ( ) );
 
 	for ( int32_t s = 0; s < editor_effect.systems.count ( ); s++ ) {
 
 		const assets::effect_system& system = editor_effect.systems [ static_cast < size_t > ( s ) ];
 		base::writer label;
+		base::writer problem;
+		bool muted = editor_muted [ static_cast < size_t > ( s ) ] != 0;
+		bool hidden = editor_solo >= 0 ? editor_solo != s : muted;
 
 		if ( s == 0 )
 			label.add ( editor_effect.name.get ( ) );
 		else
 			editor_system_label ( system.path.get ( ), editor_effect.name.get ( ), label );
 
-		if ( row ( make_id ( "editor_system", s ), static_cast < float > ( depth [ static_cast < size_t > ( s ) ] ) * editor_row_indent, label.text ( ), s == editor_system && editor_item == 0, false, system.linked ? icons::LINK : icons::STAR ) ) {
+		if ( row ( make_id ( "editor_system", s ), static_cast < float > ( depth [ static_cast < size_t > ( s ) ] ) * editor_row_indent, label.text ( ), s == editor_system && editor_item == 0, hidden, system.linked ? icons::LINK : icons::STAR, 92.0f ) ) {
 
 			editor_system = s;
 			editor_item = 0;
 			editor_inspector_scroll = scroller ( );
 
 		}
+
+		if ( side ( make_id ( "editor_mute", s ), icons::VIEW, muted ? L"Show this system in the preview" : L"Hide this system in the preview", muted, row_hot ) ) {
+
+			editor_muted [ static_cast < size_t > ( s ) ] = muted ? 0 : 1;
+			redraw ( 2 );
+
+		}
+
+		if ( side ( make_id ( "editor_solo", s ), icons::PIN, editor_solo == s ? L"Show every system again" : L"Show only this system in the preview", editor_solo == s, row_hot ) ) {
+
+			editor_solo = editor_solo == s ? -1 : s;
+			redraw ( 2 );
+
+		}
+
+		editor_system_warning ( s, problem );
+		warn ( make_id ( "editor_system_warning", s ), problem );
+		count_text ( editor_system_particles ( s ) );
 
 	}
 
@@ -210,46 +291,103 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 
 	}
 
-	const assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
+	assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( editor_system ) ].tree;
+	int32_t live = editor_system_particles ( editor_system );
+	bool dropped = false;
+
+	if ( row ( make_id ( "editor_settings_row" ), 8.0f, L"System settings", editor_item == 0, false, icons::SETTINGS, 0.0f ) ) {
+
+		editor_item = 0;
+		editor_inspector_scroll = scroller ( );
+
+	}
+
+	y += 8.0f;
 
 	for ( int32_t s = 0; s < editor_section_count; s++ ) {
 
 		int32_t list = assets::tree_child ( tree, tree.root, editor_section_keys [ s ] );
-		int32_t count = 0;
-
-		for ( int32_t i = 0; list >= 0 && i < tree.items [ static_cast < size_t > ( list ) ].children.count ( ); i++ )
-			count += tree.items [ static_cast < size_t > ( tree.items [ static_cast < size_t > ( list ) ].children [ static_cast < size_t > ( i ) ] ) ].alive ? 1 : 0;
+		int32_t count = list >= 0 ? tree.items [ static_cast < size_t > ( list ) ].children.count ( ) : 0;
 
 		if ( s == 0 && count == 0 )
 			continue;
 
 		heading ( editor_section_icons [ s ], editor_section_titles [ s ], count );
 
-		for ( int32_t i = 0; list >= 0 && i < tree.items [ static_cast < size_t > ( list ) ].children.count ( ); i++ ) {
+		bool dragging_here = false;
+
+		if ( editor_drag_module ) {
+
+			int32_t dragged = assets::tree_find_id ( tree, editor_drag_module );
+
+			dragging_here = dragged >= 0 && tree.items [ static_cast < size_t > ( dragged ) ].parent == list;
+
+		}
+
+		float list_top = y;
+
+		for ( int32_t i = 0; i < count; i++ ) {
 
 			int32_t module = tree.items [ static_cast < size_t > ( list ) ].children [ static_cast < size_t > ( i ) ];
 			const assets::kv3_item& node = tree.items [ static_cast < size_t > ( module ) ];
-
-			if ( !node.alive )
-				continue;
-
 			const wchar_t* name = assets::tree_string ( tree, module, L"_class" );
 			const assets::schema_class* owner = assets::schema_find ( editor_schema, name );
 			bool known = editor_simulated ( name, assets::schema_section_names [ s ] );
+			bool disabled = assets::tree_number ( tree, module, L"m_bDisableOperator", 0.0 ) > 0.5;
+			uint64_t id = make_id ( "editor_module", static_cast < int32_t > ( node.id ) );
 			base::writer friendly;
+			base::writer problem;
 
 			if ( owner )
 				friendly.add ( owner->friendly.get ( ) );
 			else
 				assets::schema_friendly ( name, friendly );
-			bool disabled = assets::tree_number ( tree, module, L"m_bDisableOperator", 0.0 ) > 0.5;
 
-			if ( row ( make_id ( "editor_module", static_cast < int32_t > ( node.id ) ), 8.0f, friendly.text ( ), node.id == editor_item, !known || disabled, editor_category_icon ( owner ? owner->category : assets::schema_category_of ( name, assets::schema_section_names [ s ] ) ) ) ) {
+			if ( row ( id, 8.0f, friendly.text ( ), node.id == editor_item, !known || disabled, editor_category_icon ( owner ? owner->category : assets::schema_category_of ( name, assets::schema_section_names [ s ] ) ), 64.0f ) ) {
 
 				editor_item = node.id;
 				editor_inspector_scroll = scroller ( );
 
 			}
+
+			if ( editable && side ( make_id ( "editor_enable", static_cast < int32_t > ( node.id ) ), disabled ? icons::CANCEL : icons::CHECK, disabled ? L"Enable this module" : L"Disable this module", disabled, row_hot ) )
+				editor_toggle_module ( node.id );
+
+			editor_module_warning ( tree, module, s, problem );
+			warn ( make_id ( "editor_module_warning", static_cast < int32_t > ( node.id ) ), problem );
+
+			if ( s == editor_section_count - 1 && !disabled )
+				count_text ( live );
+
+			if ( editable && active_id ( ) == id && mouse_down ) {
+
+				if ( press_event ) {
+
+					editor_press_module = node.id;
+					editor_drag_press = mouse;
+
+				} else if ( editor_press_module == node.id && !editor_drag_module && math::abs ( mouse.y - editor_drag_press.y ) > editor_drag_start_distance )
+					editor_drag_module = node.id;
+
+			}
+
+			if ( dragging_here && mouse.y >= row_y && mouse.y < row_y + row_h ) {
+
+				editor_drop_list = list;
+				editor_drop_at = mouse.y > row_y + row_h * 0.5f ? i + 1 : i;
+				editor_drop_y = mouse.y > row_y + row_h * 0.5f ? row_y + row_h : row_y;
+				dropped = true;
+
+			}
+
+		}
+
+		if ( dragging_here && !dropped ) {
+
+			editor_drop_list = list;
+			editor_drop_at = mouse.y < list_top ? 0 : count;
+			editor_drop_y = mouse.y < list_top ? list_top : y;
+			dropped = true;
 
 		}
 
@@ -257,32 +395,73 @@ void particles::editor::draw_editor_tree ( math::rect area ) {
 
 	}
 
-	base::list < base::text > children;
+	int32_t children = assets::tree_child ( tree, tree.root, L"m_Children" );
+	int32_t child_count = children >= 0 ? tree.items [ static_cast < size_t > ( children ) ].children.count ( ) : 0;
 
-	assets::effect_children ( editor_effect.systems [ static_cast < size_t > ( editor_system ) ], children );
-	heading ( icons::BRANCH, L"Children", children.count ( ) );
+	heading ( icons::BRANCH, L"Children", child_count );
 
-	for ( int32_t k = 0; k < children.count ( ); k++ ) {
+	if ( editable && icon_button ( make_id ( "editor_child_new" ), math::vec2 ( right - 8.0f, row_y + row_h * 0.5f ), 18.0f, icons::ADD, 9.0f, L"New child system" ) )
+		editor_new_child ( );
 
-		base::writer path;
+	for ( int32_t k = 0; k < child_count; k++ ) {
 
-		for ( const wchar_t* at = children [ static_cast < size_t > ( k ) ].get ( ); at && *at && *at != L'|'; at++ )
-			path.add ( *at );
-
-		int32_t child = assets::effect_find_system ( editor_effect, path.text ( ) );
-
+		int32_t entry = tree.items [ static_cast < size_t > ( children ) ].children [ static_cast < size_t > ( k ) ];
+		const assets::kv3_item& node = tree.items [ static_cast < size_t > ( entry ) ];
+		const wchar_t* path = assets::tree_string ( tree, entry, L"m_ChildRef" );
+		int32_t child = assets::effect_find_system ( editor_effect, path );
+		bool disabled = assets::tree_number ( tree, entry, L"m_bDisableChild", 0.0 ) > 0.5;
+		bool end_cap = assets::tree_number ( tree, entry, L"m_bEndCap", 0.0 ) > 0.5;
+		double delay = assets::tree_number ( tree, entry, L"m_flDelay", 0.0 );
 		base::writer label;
+		base::writer problem;
 
-		editor_system_label ( path.text ( ), editor_effect.name.get ( ), label );
+		editor_system_label ( path, editor_effect.name.get ( ), label );
 
-		if ( row ( make_id ( "editor_child_row", k ), 8.0f, label.text ( ), false, child < 0, icons::LINK ) && child >= 0 ) {
+		if ( row ( make_id ( "editor_child_row", static_cast < int32_t > ( node.id ) ), 8.0f, label.text ( ), node.id == editor_item, child < 0 || disabled, child >= 0 && editor_effect.systems [ static_cast < size_t > ( child ) ].linked ? icons::LINK : icons::STAR, 100.0f ) ) {
 
-			editor_system = child;
-			editor_item = 0;
+			editor_item = node.id;
+			editor_inspector_scroll = scroller ( );
 
 		}
 
+		if ( child >= 0 && side ( make_id ( "editor_child_go", static_cast < int32_t > ( node.id ) ), icons::FORWARD, L"Open this child system", false, row_hot ) ) {
+
+			editor_system = child;
+			editor_item = 0;
+			editor_inspector_scroll = scroller ( );
+
+		}
+
+		if ( editable && side ( make_id ( "editor_child_enable", static_cast < int32_t > ( node.id ) ), disabled ? icons::CANCEL : icons::CHECK, disabled ? L"Enable this child" : L"Disable this child", disabled, row_hot ) )
+			editor_toggle_module ( node.id );
+
+		editor_module_warning ( tree, entry, editor_children_section, problem );
+		warn ( make_id ( "editor_child_warning", static_cast < int32_t > ( node.id ) ), problem );
+
+		if ( end_cap ) {
+
+			side_x -= c.text ( L"end cap", render::font::SMALL, math::vec2 ( side_x + 8.0f, row_y + row_h * 0.5f ), ink ( tone::INK_FAINT ), render::align::RIGHT ) + 6.0f;
+
+		}
+
+		if ( delay > 0.0 )
+			c.text ( base::writer ( ).add ( L"+" ).fixed ( delay, 2 ).add ( L" s" ).text ( ), render::font::SMALL, math::vec2 ( side_x + 8.0f, row_y + row_h * 0.5f ), ink ( tone::INK_FAINT ), render::align::RIGHT );
+
 	}
+
+	if ( editor_drag_module && dropped )
+		c.fill ( math::rect ( left, editor_drop_y - 1.0f, right - left, 2.0f ), 1.0f, ink ( tone::ACCENT ) );
+
+	if ( editor_drag_module && !mouse_down ) {
+
+		if ( dropped )
+			editor_place_module ( editor_drag_module, editor_drop_list, editor_drop_at );
+
+		editor_drag_module = 0;
+		editor_press_module = 0;
+
+	} else if ( !mouse_down )
+		editor_press_module = 0;
 
 	y += 10.0f;
 	c.pop_clip ( );

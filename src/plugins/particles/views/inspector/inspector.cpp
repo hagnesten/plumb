@@ -1,6 +1,7 @@
 #include "plugins/particles/views/inspector/inspector.h"
 #include "plugins/particles/views/editor/editor.h"
 #include "plugins/particles/views/tree/tree.h"
+#include "plugins/particles/tools/edits/edits.h"
 #include "plugins/particles/tools/document/document.h"
 #include "ui/style/icons/icons.h"
 #include "base/math/math.h"
@@ -498,13 +499,19 @@ void particles::editor::draw_editor_inspector ( math::rect area ) {
 	assets::effect_system& system = editor_effect.systems [ static_cast < size_t > ( editor_system ) ];
 	assets::kv3_tree& tree = system.tree;
 	int32_t item = editor_item ? assets::tree_find_id ( tree, editor_item ) : tree.root;
-	const wchar_t* class_name = editor_item ? assets::tree_string ( tree, item, L"_class" ) : L"CParticleSystemDefinition";
+	bool child_entry = item >= 0 && editor_item && section_of_list ( tree, tree.items [ static_cast < size_t > ( item ) ].parent ) == editor_children_section;
+	const wchar_t* class_name = !editor_item ? L"CParticleSystemDefinition" : child_entry ? L"ParticleChildrenInfo_t" : assets::tree_string ( tree, item, L"_class" );
 	const assets::schema_class* owner = assets::schema_find ( editor_schema, class_name );
 	base::writer title;
 
 	if ( !editor_item )
 		title.add ( L"System settings" );
-	else if ( owner )
+	else if ( child_entry ) {
+
+		title.add ( L"Child: " );
+		editor_system_label ( assets::tree_string ( tree, item, L"m_ChildRef" ), editor_effect.name.get ( ), title );
+
+	} else if ( owner )
 		title.add ( owner->friendly.get ( ) );
 	else
 		assets::schema_friendly ( class_name, title );
@@ -529,7 +536,7 @@ void particles::editor::draw_editor_inspector ( math::rect area ) {
 	c.text ( sub.text ( ), render::font::SMALL, math::vec2 ( left + 18.0f, y + row_h * 0.5f ), ink ( tone::INK_FAINT ), render::align::LEFT, right - left - 18.0f );
 	y += row_h;
 
-	if ( editor_item && !editor_simulated ( class_name, owner ? owner->section.get ( ) : L"" ) ) {
+	if ( editor_item && !child_entry && !editor_simulated ( class_name, owner ? owner->section.get ( ) : L"" ) ) {
 
 		c.icon ( icons::WARNING, math::vec2 ( left + 6.0f, y + row_h * 0.5f ), 10.0f, ink ( tone::INK_SOFT ) );
 		c.text ( L"Not simulated in the preview yet; kept and saved as is", render::font::SMALL, math::vec2 ( left + 18.0f, y + row_h * 0.5f ), ink ( tone::INK_FAINT ), render::align::LEFT, right - left - 18.0f );
@@ -547,6 +554,9 @@ void particles::editor::draw_editor_inspector ( math::rect area ) {
 
 	if ( owner && owner->help.get ( ) && *owner->help.get ( ) )
 		y += c.paragraph ( owner->help.get ( ), render::font::SMALL, math::vec2 ( left, y + 4.0f ), right - left, ink ( tone::INK_SOFT ) ) + 8.0f;
+
+	if ( editor_item && item >= 0 )
+		draw_editor_actions ( left, right, y );
 
 	y += 6.0f;
 	c.fill ( math::rect ( left, y, right - left, 1.0f ), 0.0f, ink ( tone::LINE ) );
