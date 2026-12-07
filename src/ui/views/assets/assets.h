@@ -16,4 +16,6 @@ namespace ui {
 
 	constexpr float assets_tool_button = 24.0f;
 
+	constexpr float model_zoom_step = 0.22f;
+
 }

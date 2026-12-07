@@ -482,7 +482,7 @@ bool host::assets_test_mode ( ) {
 
 		for ( const assets::asset_entry& entry : archive.entries ) {
 
-			if ( shown < 400 && ( !match || base::contains_folded ( entry.path.get ( ), match ) ) ) {
+			if ( shown < static_cast < int32_t > ( number_argument ( L"--assets-limit", 400 ) ) && ( !match || base::contains_folded ( entry.path.get ( ), match ) ) ) {
 
 				append ( report, base::writer ( ).add ( entry.path.get ( ) ).add ( L" part " ).number ( entry.part ).add ( L" at " ).number ( static_cast < int64_t > ( entry.offset ) ).add ( L" size " ).number ( static_cast < int64_t > ( entry.size ) ) );
 				shown++;

@@ -705,9 +705,33 @@ void ui::app::draw_assets_model ( math::rect body ) {
 
 	float wheel = take_wheel ( orbit_id );
 
-	if ( wheel != 0.0f ) {
+	if ( wheel != 0.0f && view.w > 8.0f && view.h > 8.0f ) {
 
-		assets_camera.distance = base::clamp ( assets_camera.distance * math::exp ( -wheel * 0.15f ), 0.5f, 100000.0f );
+		float before = assets_camera.distance;
+		float after = base::clamp ( before * math::exp ( -wheel * model_zoom_step ), 0.5f, 100000.0f );
+		float sine = 0.0f;
+		float cosine = 1.0f;
+		float yaw_sine = 0.0f;
+		float yaw_cosine = 1.0f;
+		float pitch_sine = 0.0f;
+		float pitch_cosine = 1.0f;
+
+		math::sin_cos ( assets_camera.field * 0.5f, sine, cosine );
+		math::sin_cos ( assets_camera.yaw, yaw_sine, yaw_cosine );
+		math::sin_cos ( assets_camera.pitch, pitch_sine, pitch_cosine );
+
+		float half_h = before * ( cosine > 0.0f ? sine / cosine : 1.0f );
+		float half_w = half_h * view.w / view.h;
+		float across = ( ( mouse.x - view.center ( ).x ) / ( view.w * 0.5f ) ) * half_w;
+		float down = ( ( mouse.y - view.center ( ).y ) / ( view.h * 0.5f ) ) * half_h;
+		float right [ 3 ] = { -yaw_cosine, 0.0f, yaw_sine };
+		float up [ 3 ] = { -pitch_sine * yaw_sine, pitch_cosine, -pitch_sine * yaw_cosine };
+		float pull = 1.0f - after / before;
+
+		for ( int32_t i = 0; i < 3; i++ )
+			assets_camera.center [ i ] += ( right [ i ] * across - up [ i ] * down ) * pull;
+
+		assets_camera.distance = after;
 		pending = base::max ( pending, 2 );
 
 	}
