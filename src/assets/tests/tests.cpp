@@ -7,6 +7,9 @@
 #include "assets/unity/unity.h"
 #include "assets/source2/source2.h"
 #include "assets/iostore/iostore.h"
+#include "assets/kv3/kv3.h"
+#include "base/md5/md5.h"
+#include "base/inflate/inflate.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 
@@ -238,6 +241,96 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 		verify ( !decode_vtex ( vtex_unknown.data ( ), static_cast < uint64_t > ( vtex_unknown.count ( ) ), texture, problem ) && !problem.empty ( ), L"an undecoded Source 2 texture format says so" );
 		verify ( read_wav ( wav.data ( ), static_cast < uint64_t > ( wav.count ( ) ), sound ) && sound.channels == 1 && sound.rate == 22050 && sound.frames == 4000 && sound.peaks [ preview_peaks - 1 ] > sound.peaks [ 2 ], L"a WAV gives its format and a waveform" );
 		verify ( mesh_wireframe ( obj.data ( ), static_cast < uint64_t > ( obj.count ( ) ), lines, vertices, faces ) && vertices == 8 && faces == 6 && lines.count ( ) == 24, L"an OBJ gives a wireframe" );
+
+	}
+
+	{
+
+		const uint8_t abc_digest [ 16 ] = { 0x90, 0x01, 0x50, 0x98, 0x3c, 0xd2, 0x4f, 0xb0, 0xd6, 0x96, 0x3f, 0x7d, 0x28, 0xe1, 0x7f, 0x72 };
+		const uint8_t empty_digest [ 16 ] = { 0xd4, 0x1d, 0x8c, 0xd9, 0x8f, 0x00, 0xb2, 0x04, 0xe9, 0x80, 0x09, 0x98, 0xec, 0xf8, 0x42, 0x7e };
+		const uint8_t abc [ 3 ] = { 'a', 'b', 'c' };
+		uint8_t digest [ 16 ];
+		uint8_t empty [ 16 ];
+		bool same = true;
+		bool same_empty = true;
+
+		base::md5 ( abc, 3, digest );
+		base::md5 ( abc, 0, empty );
+
+		for ( int32_t k = 0; k < 16; k++ ) {
+
+			same = same && digest [ k ] == abc_digest [ k ];
+			same_empty = same_empty && empty [ k ] == empty_digest [ k ];
+
+		}
+
+		verify ( same && same_empty, L"MD5 matches the reference digests" );
+		verify ( base::wildcard_folded ( L"weapons/models/AWP/weapon_snip_awp.vmdl_c", L"*awp*.vmdl?c" ) && !base::wildcard_folded ( L"scripts/config.txt", L"*.vmdl_c" ) && base::wildcard_folded ( L"a.txt", L"*" ), L"wildcard search matches paths" );
+
+		base::list < uint8_t > inner;
+		base::list < uint8_t > outer;
+		base::list < sample_file > wrapped;
+		asset_archive outside;
+		asset_archive inside;
+		base::list < uint8_t > extracted;
+
+		build_vpk ( files, inner );
+		wrapped.emplace ( ).path = "packs/inner.vpk";
+		wrapped [ 0 ].bytes = inner;
+		build_vpk ( wrapped, outer );
+
+		bool opened = open_archive_view ( outer.data ( ), static_cast < uint64_t > ( outer.count ( ) ), L"outer", outside ) && outside.entries.count ( ) == 1;
+		bool pulled = opened && extract_asset ( outside, 0, extracted ) && open_archive_view ( extracted.data ( ), static_cast < uint64_t > ( extracted.count ( ) ), L"inner", inside );
+
+		verify ( pulled && inside.entries.count ( ) == files.count ( ) && is_archive_path ( L"packs/inner.vpk" ), L"a VPK inside a VPK opens" );
+
+		bool crc_good = pulled;
+
+		for ( int32_t i = 0; pulled && i < inside.entries.count ( ); i++ ) {
+
+			base::list < uint8_t > bytes;
+
+			crc_good = crc_good && extract_asset ( inside, i, bytes ) && base::crc32 ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ) ) == static_cast < uint32_t > ( inside.entries [ static_cast < size_t > ( i ) ].extra );
+
+		}
+
+		verify ( crc_good, L"VPK entries carry matching CRC32 values" );
+
+		base::list < uint8_t > kv3;
+		const uint32_t ints [ 4 ] = { 2, 1, 0, 1 };
+		const char* strings = "name\0awp\0";
+		kv3_document document;
+
+		put_u32 ( kv3, kv3_magic_base + 3 );
+
+		for ( int32_t i = 0; i < 16; i++ )
+			kv3.push ( 0 );
+
+		put_u32 ( kv3, 0 );
+		put_u32 ( kv3, 0 );
+		put_u32 ( kv3, 0 );
+		put_u32 ( kv3, 4 );
+		put_u32 ( kv3, 0 );
+		put_u32 ( kv3, 11 );
+		put_u16 ( kv3, 1 );
+		put_u16 ( kv3, 0 );
+		put_u32 ( kv3, 27 );
+		put_u32 ( kv3, 0 );
+		put_u32 ( kv3, 0 );
+		put_u32 ( kv3, 0 );
+
+		for ( int32_t i = 0; i < 4; i++ )
+			put_u32 ( kv3, ints [ i ] );
+
+		for ( int32_t i = 0; i < 9; i++ )
+			kv3.push ( static_cast < uint8_t > ( strings [ i ] ) );
+
+		kv3.push ( 9 );
+		kv3.push ( 6 );
+
+		const wchar_t* name = parse_kv3 ( kv3.data ( ), static_cast < uint64_t > ( kv3.count ( ) ), document ) ? kv3_string ( document, 0, L"name" ) : nullptr;
+
+		verify ( name && base::same_text ( name, L"awp" ), L"a KeyValues3 v3 document parses" );
 
 	}
 

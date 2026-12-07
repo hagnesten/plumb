@@ -308,6 +308,53 @@ namespace base {
 
 	}
 
+	inline bool has_wildcards ( const wchar_t* pattern ) {
+
+		for ( const wchar_t* at = pattern; *at; at++ ) {
+
+			if ( *at == L'*' || *at == L'?' )
+				return true;
+
+		}
+
+		return false;
+
+	}
+
+	inline bool wildcard_folded ( const wchar_t* text, const wchar_t* pattern ) {
+
+		const wchar_t* star = nullptr;
+		const wchar_t* resume = nullptr;
+
+		while ( *text ) {
+
+			if ( *pattern == L'*' ) {
+
+				star = pattern++;
+				resume = text;
+
+			} else if ( *pattern == L'?' || ( *pattern && fold_case ( *pattern ) == fold_case ( *text ) ) ) {
+
+				pattern++;
+				text++;
+
+			} else if ( star ) {
+
+				pattern = star + 1;
+				text = ++resume;
+
+			} else
+				return false;
+
+		}
+
+		while ( *pattern == L'*' )
+			pattern++;
+
+		return !*pattern;
+
+	}
+
 	inline bool same_text ( const wchar_t* a, const wchar_t* b ) {
 
 		while ( *a && *a == *b ) {

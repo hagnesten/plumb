@@ -1,5 +1,6 @@
 #include "assets/writers/writers.h"
 #include "base/strings/strings.h"
+#include "base/inflate/inflate.h"
 
 void assets::put_u16 ( base::list < uint8_t >& out, uint32_t value ) {
 
@@ -249,7 +250,7 @@ void assets::build_vpk ( const base::list < sample_file >& files, base::list < u
 					tree.push ( static_cast < uint8_t > ( third [ i ] ) );
 
 				tree.push ( 0 );
-				put_u32 ( tree, 0 );
+				put_u32 ( tree, base::crc32 ( files [ static_cast < size_t > ( j ) ].bytes.data ( ), static_cast < uint64_t > ( files [ static_cast < size_t > ( j ) ].bytes.count ( ) ) ) );
 				put_u16 ( tree, 0 );
 				put_u16 ( tree, 0x7FFF );
 				put_u32 ( tree, static_cast < uint32_t > ( data.count ( ) ) );
