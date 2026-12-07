@@ -124,6 +124,64 @@ C_OP_RenderModels	Draws a model at each particle.
 C_OP_RenderProjected	Projects a material onto surfaces as a decal.
 C_OP_RenderSound	Plays a sound for the system.
 C_OP_RenderStandardLight	Adds a dynamic light at each particle.
+C_OP_RenderCables	Draws particles as connected cables with a material that tiles along their length.
+C_OP_RenderOmni2Light	Adds an omni or spot light at each particle using the newer light model.
+C_OP_RenderGpuImplicit	Draws particles as a GPU-built implicit surface that blends nearby particles together.
+C_INIT_CreateOnModel	Places new particles on the surface or hitboxes of a model held by a control point.
+C_INIT_LifespanFromVelocity	Sets each particle's lifetime from how long its velocity takes to reach a surface.
+C_INIT_CreateFromPlaneCache	Places new particles on cached planes from the world around a control point.
+C_INIT_CreateSpiralSphere	Places new particles on a sphere in spiral bands, with optional outward speed.
+C_INIT_CreateFromCPs	Places new particles at a range of control points in turn.
+C_INIT_VelocityRadialRandom	Gives new particles a random speed away from a control point.
+C_INIT_InitialRepulsionVelocity	Pushes new particles away from nearby surfaces found by traces.
+C_INIT_SetAttributeToScalarExpression	Sets an attribute from an expression of two number inputs.
+C_INIT_ColorLitPerParticle	Sets each particle's color, tinted by the lighting at its position.
+C_INIT_RtEnvCull	Removes new particles whose path to a control point is blocked by the world.
+C_INIT_CreateSequentialPath	Places new particles along a path between two control points, one step per particle.
+C_INIT_RadiusFromCPObject	Sets each particle's radius from the size of the object at a control point.
+C_INIT_SetVectorAttributeToVectorExpression	Sets a vector attribute from an expression of two vector inputs.
+C_INIT_CreateInEpitrochoid	Places new particles on an epitrochoid curve around a control point.
+C_OP_MovementSkinnedPositionFromCPSnapshot	Moves particles to the skinned positions in a control point's snapshot.
+C_OP_Orient2DRelToCP	Rolls particles to face a control point in screen space.
+C_OP_DecayOffscreen	Kills particles that stay off screen for longer than a set time.
+C_OP_MovementPlaceOnGround	Keeps particles on the ground below them, with an offset and lerp rate.
+C_OP_RemapCPtoScalar	Sets a number attribute from one component of a control point.
+C_OP_PointVectorAtNextParticle	Points a vector attribute at the next particle in the list.
+C_OP_SetFromCPSnapshot	Copies attributes from a control point's snapshot to particles each frame.
+C_OP_DifferencePreviousParticle	Sets an attribute from the difference to the previous particle.
+C_OP_MovementLoopInsideSphere	Wraps particles that leave a sphere around a control point back inside it.
+C_OP_SetToCP	Moves particles to a control point with an offset.
+C_OP_RemapTransformVisibilityToScalar	Sets a number attribute from how visible a control point is on screen.
+C_OP_RemapTransformOrientationToRotations	Sets particle rotations from a control point's orientation.
+C_OP_SetChildControlPoints	Places child systems' control points at particle positions.
+C_OP_RemapVelocityToVector	Sets a vector attribute from each particle's velocity.
+C_OP_DistanceBetweenTransforms	Sets a number attribute from the distance between two control points.
+C_OP_RemapTransformOrientationToYaw	Sets particle yaw from a control point's orientation.
+C_OP_MaintainSequentialPath	Keeps particles spread evenly along a path between two control points.
+C_OP_RemapScalar	Remaps one number attribute into another through an input and output range.
+C_OP_SetCPtoVector	Sets a vector attribute from a control point's position.
+C_OP_DistanceBetweenVecs	Sets a number attribute from the distance between two vector inputs.
+C_OP_ColorInterpolateRandom	Fades particle color toward a random color picked between two colors.
+C_OP_RemapCrossProductOfTwoVectorsToVector	Sets a vector attribute to the cross product of two vector inputs.
+C_OP_RemapCPVelocityToVector	Sets a vector attribute from a control point's velocity.
+C_OP_SetVectorAttributeToVectorExpression	Sets a vector attribute each frame from an expression of two vector inputs.
+C_OP_ControlpointLight	Lights particles from up to four control points acting as point lights.
+C_OP_DecayMaintainCount	Kills the oldest particles so no more than a set count stay alive.
+C_OP_VelocityMatchingForce	Steers particles toward the direction and speed of nearby particles.
+C_OP_ConnectParentParticleToNearest	Moves each particle toward the nearest particle of the parent system.
+C_OP_RemapDirectionToCPToVector	Sets a vector attribute to the direction from each particle to a control point.
+C_OP_SetFloatAttributeToVectorExpression	Sets a number attribute from an expression of two vector inputs, such as a length or dot product.
+C_OP_SnapshotSkinToBones	Moves particles with the bones of a model's skinned snapshot.
+C_OP_SetControlPointToImpactPoint	Places a control point where a trace from another control point hits the world.
+C_OP_SetControlPointToHMD	Places a control point at the VR headset.
+C_OP_SetCPOrientationToPointAtCP	Turns a control point so it faces another control point.
+C_OP_ControlPointToRadialScreenSpace	Places a control point on a ring in screen space around another one.
+C_OP_SetGravityToCP	Places a control point along the gravity direction from another one.
+C_OP_SetControlPointToVectorExpression	Sets a control point from an expression of two vector inputs.
+C_OP_RemapSpeedtoCP	Writes a control point's speed into a component of another control point.
+C_OP_SetControlPointToCenter	Places a control point at the center of the system's particles.
+C_OP_LightningSnapshotGenerator	Builds a branching lightning path into a control point's snapshot.
+C_OP_RemapModelVolumetoCP	Writes the volume or size of the model at a control point into another control point.
 option	m_nOutputBlendMode	PARTICLE_OUTPUT_BLEND_MODE_ALPHA
 option	m_nOutputBlendMode	PARTICLE_OUTPUT_BLEND_MODE_BLEND_ADD
 option	m_nOutputBlendMode	PARTICLE_OUTPUT_BLEND_MODE_NEG_HALF_BLEND_ADD

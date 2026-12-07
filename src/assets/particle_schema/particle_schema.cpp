@@ -154,10 +154,10 @@ assets::schema_category assets::schema_category_of ( const wchar_t* name, const 
 		return schema_category::OTHER;
 
 	const wchar_t* words [ ] = {
-		L"Lifetime,LifeTime,Decay,StopAfter,EndCap,Life",
+		L"Lifetime,LifeTime,Decay,StopAfter,EndCap,Life,Restart",
 		L"Child,Event,Parent",
 		L"ControlPoint,CP,Cp",
-		L"Color,Alpha,Fade,Tint",
+		L"Color,Alpha,Fade,Tint,pointLight",
 		L"Radius,Scale,Size,Length",
 		L"Rotation,Roll,Yaw,Spin,Orient",
 		L"Sequence,Sheet,Frame",
@@ -165,7 +165,7 @@ assets::schema_category assets::schema_category_of ( const wchar_t* name, const 
 		L"Movement,Gravity,Drag,Force,Attract,Twist,Vortex,Noise,Wind,Turbulence,Pull,Move,Spring",
 		L"Collision,Constrain,Clamp,Bounds,Distance,Plane,Collide,Cull,Limit",
 		L"Create,Position,Within,Offset,Snapshot,Point,Ring,Sphere,Box,Path,Model,Hitbox,Bone",
-		L"Remap,Set,Init,Lerp,Ramp,Oscillate,Float,Vector,Attribute,Copy"
+		L"Remap,Set,Init,Lerp,Ramp,Oscillate,Float,Vector,Attribute,Copy,Difference"
 	};
 
 	const schema_category order [ ] = { schema_category::LIFETIME, schema_category::CHILDREN, schema_category::CONTROL_POINTS, schema_category::COLOR, schema_category::SIZE, schema_category::ROTATION, schema_category::SEQUENCE, schema_category::VELOCITY, schema_category::MOVEMENT, schema_category::CONSTRAINTS, schema_category::POSITION, schema_category::REMAP };
