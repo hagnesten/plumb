@@ -67,6 +67,7 @@
     <ClCompile Include="src\assets\meshopt\meshopt.cpp" />
     <ClCompile Include="src\assets\model\model.cpp" />
     <ClCompile Include="src\assets\model_doc\model_doc.cpp" />
+    <ClCompile Include="src\assets\model_outline\model_outline.cpp" />
     <ClCompile Include="src\assets\pak\pak.cpp" />
     <ClCompile Include="src\assets\panorama\panorama.cpp" />
     <ClCompile Include="src\assets\particle_effect\particle_effect.cpp" />
@@ -120,6 +121,8 @@
     <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\tools\document\document.cpp" />
     <ClCompile Include="src\plugins\models\views\editor\editor.cpp" />
+    <ClCompile Include="src\plugins\models\views\inspector\inspector.cpp" />
+    <ClCompile Include="src\plugins\models\views\outliner\outliner.cpp" />
     <ClCompile Include="src\plugins\shared\harness\harness.cpp" />
     <ClCompile Include="src\plugins\shared\layout\layout.cpp" />
     <ClCompile Include="src\plugins\shared\stage\stage.cpp" />
@@ -154,6 +157,7 @@
     <ClInclude Include="src\assets\meshopt\meshopt.h" />
     <ClInclude Include="src\assets\model\model.h" />
     <ClInclude Include="src\assets\model_doc\model_doc.h" />
+    <ClInclude Include="src\assets\model_outline\model_outline.h" />
     <ClInclude Include="src\assets\pak\pak.h" />
     <ClInclude Include="src\assets\panorama\panorama.h" />
     <ClInclude Include="src\assets\particle_effect\particle_effect.h" />
@@ -216,6 +220,8 @@
     <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h" />
     <ClInclude Include="src\plugins\models\tools\document\document.h" />
     <ClInclude Include="src\plugins\models\views\editor\editor.h" />
+    <ClInclude Include="src\plugins\models\views\inspector\inspector.h" />
+    <ClInclude Include="src\plugins\models\views\outliner\outliner.h" />
     <ClInclude Include="src\plugins\shared\harness\harness.h" />
     <ClInclude Include="src\plugins\shared\layout\layout.h" />
     <ClInclude Include="src\plugins\shared\services\services.h" />

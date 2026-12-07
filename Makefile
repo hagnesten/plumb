@@ -100,6 +100,9 @@ SOURCES = \
 	src/plugins/models/harness/roundtrip/roundtrip.cpp \
 	src/plugins/models/tools/document/document.cpp \
 	src/plugins/models/views/editor/editor.cpp \
+	src/plugins/models/views/outliner/outliner.cpp \
+	src/plugins/models/views/inspector/inspector.cpp \
+	src/assets/model_outline/model_outline.cpp \
 	src/plugins/vpk/views/texture/texture.cpp \
 	src/plugins/vpk/views/model/model.cpp \
 	src/base/zstd/zstd.cpp \

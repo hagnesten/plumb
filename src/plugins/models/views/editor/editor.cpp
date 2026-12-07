@@ -1,36 +1,47 @@
 #include "plugins/models/views/editor/editor.h"
+#include "plugins/models/views/inspector/inspector.h"
 #include "base/writer/writer.h"
 
 void models::editor::draw_model_editor ( math::rect area ) {
 
 	plugin::painter& c = paint ( );
 	float row_h = metric::list_row;
-	float left = area.x + 14.0f;
-	float y = area.y + 8.0f;
+	math::rect header ( area.x, area.y, area.w, editor_header_height );
 
 	c.fill ( area, 0.0f, ink ( tone::BASE ) );
-	c.icon ( icons::PERSON, math::vec2 ( left + 6.0f, y + editor_header_height * 0.5f ), 12.0f, ink ( tone::INK_SOFT ) );
-	c.text ( L"Model Editor", render::font::UI_STRONG, math::vec2 ( left + 22.0f, y + editor_header_height * 0.5f ), ink ( tone::INK ) );
-	y += editor_header_height + 6.0f;
+	c.fill ( header, 0.0f, ink ( tone::PANEL ) );
+	c.fill ( math::rect ( area.x, header.bottom ( ) - 1.0f, area.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
+	c.icon ( icons::PERSON, math::vec2 ( area.x + 18.0f, header.center ( ).y ), 12.0f, ink ( tone::INK_SOFT ) );
+
+	float title_w = c.text ( L"Model Editor", render::font::SMALL_STRONG, math::vec2 ( area.x + 32.0f, header.center ( ).y ), ink ( tone::INK ) );
+
+	if ( model_open ) {
+
+		base::writer status;
+
+		status.add ( model.path.get ( ) ).add ( L", " ).number ( model_mesh.vertices.count ( ) ).add ( L" vertices, " ).number ( model_mesh.bones.count ( ) ).add ( model_mesh.bones.count ( ) == 1 ? L" bone" : L" bones" );
+		c.text ( status.text ( ), render::font::SMALL, math::vec2 ( area.x + 44.0f + title_w, header.center ( ).y ), ink ( tone::INK_FAINT ), render::align::LEFT, area.w - title_w - 60.0f );
+
+	}
+
+	math::rect body ( area.x, header.bottom ( ), area.w, area.h - editor_header_height );
 
 	if ( !model_open ) {
 
-		c.text ( L"Open a model from the VPK Browser with its Edit button, or start from a template.", render::font::UI, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_SOFT ), render::align::LEFT, area.w - 28.0f );
+		c.text ( L"Open a model from the VPK Browser with its Edit button.", render::font::UI, math::vec2 ( body.x + 18.0f, body.y + 18.0f + row_h * 0.5f ), ink ( tone::INK_SOFT ), render::align::LEFT, body.w - 36.0f );
 
 		return;
 
 	}
 
-	for ( const assets::model_block& block : model.blocks ) {
+	float outline_w = base::min ( outliner_width, body.w * 0.3f );
+	float inspect_w = base::min ( inspector_width, body.w * 0.32f );
+	math::rect outline_area ( body.x, body.y, outline_w, body.h );
+	math::rect inspect_area ( body.right ( ) - inspect_w, body.y, inspect_w, body.h );
+	math::rect view ( outline_area.right ( ), body.y, inspect_area.x - outline_area.right ( ), body.h );
 
-		wchar_t name [ 5 ] = { };
-		base::writer line;
-
-		assets::fourcc_text ( block.fourcc, name );
-		line.add ( name ).add ( block.structured ? L"  KeyValues3, " : L"  binary, " ).number ( block.structured ? assets::tree_live_count ( block.tree ) : block.raw.count ( ) ).add ( block.structured ? L" items" : L" bytes" );
-		c.text ( line.text ( ), render::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK ), render::align::LEFT, area.w - 28.0f );
-		y += row_h;
-
-	}
+	draw_model_outliner ( outline_area );
+	draw_model_inspector ( inspect_area );
+	c.text ( L"Viewport", render::font::SMALL, math::vec2 ( view.center ( ).x, view.center ( ).y ), ink ( tone::INK_FAINT ), render::align::CENTER );
 
 }

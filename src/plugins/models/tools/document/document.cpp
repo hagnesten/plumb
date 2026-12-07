@@ -33,6 +33,8 @@ bool models::editor::open_model_bytes ( const uint8_t* data, uint64_t size, cons
 	model_mesh = static_cast < assets::model_mesh&& > ( mesh );
 	model_problem = problem;
 	model_open = true;
+	outline_pick = -1;
+	assets::build_model_outline ( model, model_mesh, model_outline );
 	redraw ( 2 );
 
 	return true;

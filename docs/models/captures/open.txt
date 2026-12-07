@@ -6,6 +6,12 @@ shot browser
 modelopen weapons/models/ak47/weapon_rif_ak47.vmdl_c
 frames 10
 shot opened
+modelpick muzzle_flash
+frames 4
+shot attachment
+modelpick weapon_offset
+frames 4
+shot bone
 theme light
 frames 4
 shot openedlight

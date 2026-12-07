@@ -74,6 +74,23 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modelpick" ) ) {
+
+		for ( int32_t r = 0; rest && r < model_outline.count ( ); r++ ) {
+
+			if ( model_outline [ static_cast < size_t > ( r ) ].kind != assets::outline_kind::GROUP && base::same_text ( model_outline [ static_cast < size_t > ( r ) ].name.get ( ), rest ) ) {
+
+				outline_pick = r;
+				break;
+
+			}
+
+		}
+
+		return true;
+
+	}
+
 	return false;
 
 }

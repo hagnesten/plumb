@@ -3,6 +3,7 @@
 #include "plugins/kit/kit.h"
 #include "plugins/shared/services/services.h"
 #include "assets/model_doc/model_doc.h"
+#include "assets/model_outline/model_outline.h"
 #include "assets/vmdl/vmdl.h"
 
 namespace models {
@@ -47,7 +48,23 @@ namespace models {
 
 		void draw_model_editor ( math::rect area );
 
+		void draw_model_outliner ( math::rect area );
+
+		void draw_model_inspector ( math::rect area );
+
+		bool outline_hidden ( int32_t row ) const;
+
 		assets::model_doc model;
+
+		base::list < assets::outline_item > model_outline;
+
+		base::list < base::text > outline_closed;
+
+		int32_t outline_pick = -1;
+
+		plugin::scroller outline_scroll;
+
+		plugin::scroller inspector_scroll;
 
 		assets::model_mesh model_mesh;
 
