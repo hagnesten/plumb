@@ -1209,6 +1209,17 @@ void assets::read_particle_renderer ( const kv3_document& document, int32_t node
 	if ( !texture || !*texture )
 		texture = kv3_string ( document, node, L"m_hTexture" );
 
+	if ( out.draw == particle_draw::MODELS ) {
+
+		int32_t models = kv3_child ( document, node, L"m_ModelList" );
+		const wchar_t* path = models >= 0 && kv3_count ( document, models ) > 0 ? kv3_string ( document, kv3_element ( document, models, 0 ), L"m_model" ) : L"";
+
+		out.model.set ( path ? path : L"" );
+		out.ignore_radius = kv3_number ( document, node, L"m_bIgnoreRadius", 0.0f ) > 0.5f;
+		out.submodel_field = static_cast < int32_t > ( kv3_number ( document, node, L"m_nSubModelField", -1.0f ) );
+
+	}
+
 	if ( base::same_text ( type, L"C_OP_RenderProjected" ) ) {
 
 		out.draw = particle_draw::SPRITES;
@@ -1277,8 +1288,8 @@ bool assets::read_particle_definition ( particle_system& out ) {
 	out.rotation_speed = kv3_number ( document, 0, L"m_flConstantRotationSpeed", 0.0f );
 	out.sequence = static_cast < int32_t > ( kv3_number ( document, 0, L"m_nConstantSequenceNumber", 0.0f ) );
 	kv3_color ( document, 0, L"m_ConstantColor", color );
-	kv3_vector ( document, 0, L"m_BoundingBoxMin", low, 3, -64.0f );
-	kv3_vector ( document, 0, L"m_BoundingBoxMax", high, 3, 64.0f );
+	kv3_vector ( document, 0, L"m_BoundingBoxMin", low, 3, -10.0f );
+	kv3_vector ( document, 0, L"m_BoundingBoxMax", high, 3, 10.0f );
 
 	for ( int32_t i = 0; i < 4; i++ )
 		out.color [ i ] = color [ i ];

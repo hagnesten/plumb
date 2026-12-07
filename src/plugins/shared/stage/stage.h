@@ -3,6 +3,7 @@
 #include "plugins/kit/kit.h"
 #include "assets/particle_sim/particle_sim.h"
 #include "assets/texture/texture.h"
+#include "assets/vmdl/vmdl.h"
 #include "render/camera/camera.h"
 #include "base/text/text.h"
 
@@ -17,6 +18,12 @@ namespace stage {
 	constexpr int32_t particle_puff_size = 128;
 
 	constexpr int32_t particle_decode_limit = 1024;
+
+	constexpr int32_t particle_model_limit = 16;
+
+	constexpr int32_t particle_model_vertex_limit = 400000;
+
+	constexpr int32_t mesh_vertex_floats = 8;
 
 	constexpr float particle_puff_brightness = 1.25f;
 
@@ -66,6 +73,8 @@ namespace stage {
 
 	};
 
+	void frame_particles ( const float* bounds, render::orbit_camera& camera );
+
 	class particle_stage {
 
 	public:
@@ -80,6 +89,12 @@ namespace stage {
 
 		void slots ( assets::particle_scene& scene );
 
+		int32_t model ( const wchar_t* path );
+
+		bool model_ready ( const wchar_t* path ) const;
+
+		int32_t model_mesh ( const assets::particle_scene& scene, base::list < float >& packed, base::list < uint32_t >& indices, base::list < int32_t >& parts ) const;
+
 		void render ( assets::particle_scene& scene, particle_player& player, const render::orbit_camera& camera, const scene_frame& frame, render::color background );
 
 		plugin::kit* kit = nullptr;
@@ -89,6 +104,11 @@ namespace stage {
 		base::list < assets::texture_sheet > sheets;
 		int32_t revision = 0;
 		int32_t uploaded = -1;
+		base::list < base::text > model_names;
+		base::list < assets::model_mesh > models;
+		base::list < model_map > model_maps;
+		int32_t model_revision = 0;
+		int32_t model_uploaded = -1;
 		base::list < base::list < assets::particle_instance > > ghosts;
 		float ghost_fade = 0.35f;
 		base::list < float > overlay;

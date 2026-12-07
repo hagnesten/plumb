@@ -84,11 +84,188 @@ int32_t stage::particle_stage::texture ( const wchar_t* name, assets::texture_sh
 
 }
 
+void stage::frame_particles ( const float* bounds, render::orbit_camera& camera ) {
+
+	const float fallback [ 6 ] = { -64.0f, -64.0f, -64.0f, 64.0f, 64.0f, 64.0f };
+	float reach = 0.0f;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		bounds = bounds [ i + 3 ] <= bounds [ i ] ? fallback : bounds;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		reach = base::max ( reach, bounds [ i + 3 ] - bounds [ i ] );
+
+	camera = render::orbit_camera ( );
+	camera.center [ 0 ] = ( bounds [ 0 ] + bounds [ 3 ] ) * 0.5f;
+	camera.center [ 1 ] = ( bounds [ 2 ] + bounds [ 5 ] ) * 0.5f;
+	camera.center [ 2 ] = -( bounds [ 1 ] + bounds [ 4 ] ) * 0.5f;
+	camera.distance = base::clamp ( reach * 1.6f, 40.0f, 6000.0f );
+	camera.pitch = 0.25f;
+
+}
+
+int32_t stage::particle_stage::model ( const wchar_t* path ) {
+
+	if ( !path || !*path )
+		return -1;
+
+	for ( int32_t i = 0; i < model_names.count ( ); i++ )
+		if ( !base::compare_folded ( model_names [ static_cast < size_t > ( i ) ].get ( ), path ) )
+			return models [ static_cast < size_t > ( i ) ].vertices.empty ( ) ? -1 : i;
+
+	if ( model_names.count ( ) >= particle_model_limit )
+		return -1;
+
+	model_names.push ( base::text ( path ) );
+	models.emplace ( );
+	model_maps.emplace ( );
+
+	int32_t index = model_names.count ( ) - 1;
+	assets::model_mesh& mesh = models [ static_cast < size_t > ( index ) ];
+	base::list < uint8_t > bytes;
+	base::text problem;
+
+	if ( source && source->read_bytes ( base::writer ( ).add ( path ).add ( base::ends_with_folded ( path, L"_c" ) ? L"" : L"_c" ).text ( ), bytes ) && !assets::load_vmdl ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), mesh, problem ) )
+		mesh = assets::model_mesh ( );
+
+	for ( const assets::model_part& part : mesh.parts ) {
+
+		base::list < uint8_t > material;
+		base::text color;
+
+		if ( part.material.empty ( ) || !source || !source->read_bytes ( base::writer ( ).add ( part.material.get ( ) ).add ( base::ends_with_folded ( part.material.get ( ), L"_c" ) ? L"" : L"_c" ).text ( ), material ) )
+			continue;
+
+		if ( assets::material_texture ( material.data ( ), static_cast < uint64_t > ( material.count ( ) ), color ) )
+			source->read_map ( color.get ( ), model_maps [ static_cast < size_t > ( index ) ] );
+
+		break;
+
+	}
+
+	model_revision++;
+
+	return mesh.vertices.empty ( ) ? -1 : index;
+
+}
+
+bool stage::particle_stage::model_ready ( const wchar_t* path ) const {
+
+	for ( int32_t i = 0; path && i < model_names.count ( ); i++ )
+		if ( !base::compare_folded ( model_names [ static_cast < size_t > ( i ) ].get ( ), path ) )
+			return !models [ static_cast < size_t > ( i ) ].vertices.empty ( );
+
+	return false;
+
+}
+
+int32_t stage::particle_stage::model_mesh ( const assets::particle_scene& scene, base::list < float >& packed, base::list < uint32_t >& indices, base::list < int32_t >& parts ) const {
+
+	int32_t vertex_total = 0;
+
+	for ( const assets::particle_instance& instance : scene.instances ) {
+
+		if ( instance.entry < 0 || instance.entry >= scene.entries.count ( ) )
+			continue;
+
+		const assets::particle_entry& entry = scene.entries [ static_cast < size_t > ( instance.entry ) ];
+
+		if ( entry.hidden )
+			continue;
+
+		for ( const assets::particle_renderer& renderer : entry.system.renderers ) {
+
+			int32_t found = -1;
+
+			for ( int32_t i = 0; renderer.draw == assets::particle_draw::MODELS && i < model_names.count ( ) && found < 0; i++ )
+				found = !base::compare_folded ( model_names [ static_cast < size_t > ( i ) ].get ( ), renderer.model.get ( ) ) && !models [ static_cast < size_t > ( i ) ].vertices.empty ( ) ? i : -1;
+
+			if ( found < 0 )
+				continue;
+
+			const assets::model_mesh& mesh = models [ static_cast < size_t > ( found ) ];
+
+			for ( const assets::particle& item : instance.particles ) {
+
+				if ( vertex_total + mesh.vertices.count ( ) > particle_model_vertex_limit )
+					break;
+
+				float scale = renderer.ignore_radius ? 1.0f : item.radius;
+				float c = math::cos ( item.roll );
+				float s = math::sin ( item.roll );
+				uint32_t base_vertex = static_cast < uint32_t > ( vertex_total );
+
+				for ( const assets::model_vertex& vertex : mesh.vertices ) {
+
+					float x = vertex.position [ 0 ] * scale;
+					float y = -vertex.position [ 2 ] * scale;
+					float world [ 3 ] = { item.position [ 0 ] + x * c - y * s, item.position [ 1 ] + x * s + y * c, item.position [ 2 ] + vertex.position [ 1 ] * scale };
+					float nx = vertex.normal [ 0 ];
+					float ny = -vertex.normal [ 2 ];
+					float normal [ 3 ] = { nx * c - ny * s, nx * s + ny * c, vertex.normal [ 1 ] };
+
+					packed.push ( world [ 0 ] );
+					packed.push ( world [ 2 ] );
+					packed.push ( -world [ 1 ] );
+					packed.push ( normal [ 0 ] );
+					packed.push ( normal [ 2 ] );
+					packed.push ( -normal [ 1 ] );
+					packed.push ( vertex.uv [ 0 ] );
+					packed.push ( vertex.uv [ 1 ] );
+
+				}
+
+				vertex_total += mesh.vertices.count ( );
+
+				int32_t first = indices.count ( );
+				uint64_t groups = mesh.default_groups;
+
+				if ( renderer.submodel_field >= 0 && mesh.mesh_groups.count ( ) > 1 ) {
+
+					float value [ 3 ] = { };
+
+					if ( assets::particle_field_read ( item, renderer.submodel_field, value ) > 0 )
+						groups = 1ull << ( static_cast < uint32_t > ( base::max ( value [ 0 ], 0.0f ) ) % static_cast < uint32_t > ( base::min ( mesh.mesh_groups.count ( ), 64 ) ) );
+
+				}
+
+				for ( const assets::model_part& part : mesh.parts ) {
+
+					if ( !( part.lod_mask & 1u ) || !( part.group_mask & groups ) )
+						continue;
+
+					for ( uint32_t k = 0; k < part.index_count && part.first_index + k < static_cast < uint32_t > ( mesh.indices.count ( ) ); k++ )
+						indices.push ( mesh.indices [ static_cast < size_t > ( part.first_index + k ) ] + base_vertex );
+
+				}
+
+				if ( indices.count ( ) > first ) {
+
+					parts.push ( first );
+					parts.push ( indices.count ( ) - first );
+					parts.push ( found );
+
+				}
+
+			}
+
+		}
+
+	}
+
+	return vertex_total;
+
+}
+
 void stage::particle_stage::forget ( ) {
 
 	textures.clear ( );
 	maps.clear ( );
 	sheets.clear ( );
+	model_names.clear ( );
+	models.clear ( );
+	model_maps.clear ( );
+	model_revision++;
 	revision++;
 
 }
@@ -158,6 +335,9 @@ void stage::particle_stage::slots ( assets::particle_scene& scene ) {
 		for ( int32_t r = 0; r < entry.system.renderers.count ( ); r++ ) {
 
 			assets::particle_renderer& renderer = entry.system.renderers [ static_cast < size_t > ( r ) ];
+			if ( renderer.draw == assets::particle_draw::MODELS )
+				model ( renderer.model.get ( ) );
+
 			int32_t slot = texture ( renderer.texture.get ( ), entry.sheets [ static_cast < size_t > ( r ) ], renderer.alpha_from_rgb );
 
 			if ( slot < 0 ) {
@@ -182,8 +362,34 @@ void stage::particle_stage::render ( assets::particle_scene& scene, particle_pla
 
 	plugin::host* gpu = kit->gpu;
 
-	if ( gpu->scene_claim ( this ) )
+	if ( gpu->scene_claim ( this ) ) {
+
 		uploaded = -1;
+		model_uploaded = -1;
+
+	}
+
+	if ( model_uploaded != model_revision ) {
+
+		for ( int32_t slot = 0; slot < plugin::scene_material_slots; slot++ ) {
+
+			const model_map* map = slot < model_maps.count ( ) ? &model_maps [ static_cast < size_t > ( slot ) ] : nullptr;
+
+			if ( map && !map->pixels.empty ( ) )
+				gpu->scene_texture ( slot * plugin::scene_map_count, map->pixels.data ( ), map->width, map->height, map->format );
+			else
+				gpu->scene_texture ( slot * plugin::scene_map_count, nullptr, 0, 0, 0 );
+
+			for ( int32_t m = 1; m < plugin::scene_map_count; m++ )
+				gpu->scene_texture ( slot * plugin::scene_map_count + m, nullptr, 0, 0, 0 );
+
+			gpu->scene_material_flags ( slot, 0 );
+
+		}
+
+		model_uploaded = model_revision;
+
+	}
 
 	if ( uploaded != revision ) {
 
@@ -250,7 +456,19 @@ void stage::particle_stage::render ( assets::particle_scene& scene, particle_pla
 	}
 
 	quads = vertices.count ( ) / assets::particle_vertex_floats / 6;
-	gpu->scene_show_mesh ( false );
+
+	base::list < float > mesh_vertices;
+	base::list < uint32_t > mesh_indices;
+	base::list < int32_t > mesh_parts;
+	int32_t mesh_count = model_mesh ( scene, mesh_vertices, mesh_indices, mesh_parts );
+
+	if ( mesh_count > 0 && !mesh_indices.empty ( ) && gpu->scene_mesh ( mesh_vertices.data ( ), mesh_count, mesh_indices.data ( ), mesh_indices.count ( ) ) ) {
+
+		gpu->scene_parts ( mesh_parts.data ( ), mesh_parts.count ( ) / 3 );
+		gpu->scene_show_mesh ( true );
+
+	} else
+		gpu->scene_show_mesh ( false );
 	gpu->scene_lines ( overlay.data ( ), overlay.count ( ) / stage::overlay_floats );
 	gpu->particle_upload ( vertices.data ( ), vertices.count ( ) / assets::particle_vertex_floats, batches.data ( ), batches.count ( ) / assets::particle_batch_ints );
 	gpu->scene_render ( frame.matrix, frame.light, frame.eye, frame.width, frame.height, background );

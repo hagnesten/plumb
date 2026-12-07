@@ -213,6 +213,9 @@ namespace assets {
 		bool fit_lifetime = false;
 		bool flat = false;
 		bool alpha_from_rgb = false;
+		base::text model;
+		bool ignore_radius = false;
+		int32_t submodel_field = -1;
 		float radius_scale = 1.0f;
 		float alpha_scale = 1.0f;
 		float max_length = 2000.0f;
@@ -241,7 +244,7 @@ namespace assets {
 		float rotation = 0.0f;
 		float rotation_speed = 0.0f;
 		int32_t sequence = 0;
-		float bounds [ 6 ] = { -64.0f, -64.0f, -64.0f, 64.0f, 64.0f, 64.0f };
+		float bounds [ 6 ] = { -10.0f, -10.0f, -10.0f, 10.0f, 10.0f, 10.0f };
 		base::list < particle_op > pre_emission;
 		base::list < particle_op > emitters;
 		base::list < particle_op > initializers;

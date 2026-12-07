@@ -369,7 +369,7 @@ void particles::editor::editor_build_overlay ( ) {
 		bool models = false;
 
 		for ( const assets::particle_renderer& renderer : editor_scene.entries [ static_cast < size_t > ( instance.entry ) ].system.renderers )
-			models = models || renderer.draw == assets::particle_draw::MODELS;
+			models = models || ( renderer.draw == assets::particle_draw::MODELS && !editor_stage.model_ready ( renderer.model.get ( ) ) );
 
 		for ( int32_t p = 0; models && p < instance.particles.count ( ) && boxes < editor_model_boxes; p++, boxes++ ) {
 

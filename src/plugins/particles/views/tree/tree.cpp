@@ -66,7 +66,7 @@ bool particles::editor_simulated ( const wchar_t* name, const wchar_t* section )
 		return false;
 
 	if ( base::same_text ( section, L"renderer" ) )
-		return base::same_text ( name, L"C_OP_RenderSprites" ) || base::same_text ( name, L"C_OP_RenderTrails" ) || base::same_text ( name, L"C_OP_RenderRopes" ) || base::same_text ( name, L"C_OP_RenderDeferredLight" ) || base::same_text ( name, L"C_OP_RenderOmni2Light" ) || base::same_text ( name, L"C_OP_RenderStandardLight" ) || base::same_text ( name, L"C_OP_RenderLights" ) || base::same_text ( name, L"C_OP_RenderProjected" );
+		return base::same_text ( name, L"C_OP_RenderSprites" ) || base::same_text ( name, L"C_OP_RenderTrails" ) || base::same_text ( name, L"C_OP_RenderRopes" ) || base::same_text ( name, L"C_OP_RenderDeferredLight" ) || base::same_text ( name, L"C_OP_RenderOmni2Light" ) || base::same_text ( name, L"C_OP_RenderStandardLight" ) || base::same_text ( name, L"C_OP_RenderLights" ) || base::same_text ( name, L"C_OP_RenderProjected" ) || base::same_text ( name, L"C_OP_RenderModels" );
 
 	return assets::particle_class_kind ( name ) != assets::particle_kind::UNKNOWN;
 
