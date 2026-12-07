@@ -388,6 +388,7 @@ void ui::app::assets_select ( int32_t index ) {
 	assets_has_pcm = false;
 	assets_seek_resume = false;
 	assets_has_source = false;
+	assets_has_particles = false;
 	assets_tex_image = assets::texture_image ( );
 	assets_tex_bgra.clear ( );
 
@@ -426,6 +427,9 @@ void ui::app::assets_select ( int32_t index ) {
 		return;
 
 	}
+
+	if ( assets::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vpcf_c" ) && assets_load_particles ( index ) )
+		return;
 
 	if ( assets::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vsnd_c" ) ) {
 

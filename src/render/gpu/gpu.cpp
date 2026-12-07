@@ -210,6 +210,21 @@ bool render::gpu::make_shaders ( ) {
 	if ( !resource ( 108, data, size ) || FAILED ( device->CreatePixelShader ( data, size, nullptr, &scene_ps ) ) )
 		return false;
 
+	if ( !resource ( 109, data, size ) || FAILED ( device->CreateVertexShader ( data, size, nullptr, &particle_vs ) ) )
+		return false;
+
+	D3D11_INPUT_ELEMENT_DESC particle_elements [ ] = {
+		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 20, D3D11_INPUT_PER_VERTEX_DATA, 0 }
+	};
+
+	if ( FAILED ( device->CreateInputLayout ( particle_elements, 3, data, size, &particle_layout ) ) )
+		return false;
+
+	if ( !resource ( 110, data, size ) || FAILED ( device->CreatePixelShader ( data, size, nullptr, &particle_ps ) ) )
+		return false;
+
 	D3D11_BUFFER_DESC constants = { };
 
 	constants.ByteWidth = sizeof ( frame_data );
@@ -350,6 +365,23 @@ bool render::gpu::make_shaders ( ) {
 	blending.RenderTarget [ 0 ].DestBlendAlpha = D3D11_BLEND_ONE;
 
 	if ( FAILED ( device->CreateBlendState ( &blending, &scene_additive ) ) )
+		return false;
+
+	blending.RenderTarget [ 0 ].SrcBlend = D3D11_BLEND_DEST_COLOR;
+	blending.RenderTarget [ 0 ].DestBlend = D3D11_BLEND_SRC_COLOR;
+	blending.RenderTarget [ 0 ].SrcBlendAlpha = D3D11_BLEND_ZERO;
+	blending.RenderTarget [ 0 ].DestBlendAlpha = D3D11_BLEND_ONE;
+
+	if ( FAILED ( device->CreateBlendState ( &blending, &particle_mod ) ) )
+		return false;
+
+	D3D11_DEPTH_STENCIL_DESC reading = { };
+
+	reading.DepthEnable = TRUE;
+	reading.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+	reading.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+
+	if ( FAILED ( device->CreateDepthStencilState ( &reading, &particle_depth ) ) )
 		return false;
 
 	D3D11_SAMPLER_DESC sampling = { };
@@ -612,6 +644,19 @@ void render::gpu::shutdown ( ) {
 	drop ( scene_shadow );
 	drop ( scene_shadow_sampler );
 	drop ( scene_shadow_raster );
+	drop ( particle_buffer );
+	drop ( particle_vs );
+	drop ( particle_ps );
+	drop ( particle_layout );
+	drop ( particle_mod );
+	drop ( particle_depth );
+
+	for ( int32_t i = 0; i < particle_texture_slots; i++ ) {
+
+		drop ( particle_views [ i ] );
+		drop ( particle_colors [ i ] );
+
+	}
 	drop ( scene_sampler );
 	drop ( scene_layout );
 	drop ( scene_ps );
@@ -1113,6 +1158,24 @@ bool render::gpu::scene_texture ( int32_t slot, const uint8_t* data, int32_t tex
 	drop ( scene_color_views [ slot ] );
 	drop ( scene_colors [ slot ] );
 
+	return make_texture ( data, texture_width, texture_height, format, scene_colors [ slot ], scene_color_views [ slot ] );
+
+}
+
+bool render::gpu::particle_texture ( int32_t slot, const uint8_t* data, int32_t texture_width, int32_t texture_height, int32_t format ) {
+
+	if ( slot < 0 || slot >= particle_texture_slots )
+		return false;
+
+	drop ( particle_views [ slot ] );
+	drop ( particle_colors [ slot ] );
+
+	return make_texture ( data, texture_width, texture_height, format, particle_colors [ slot ], particle_views [ slot ] );
+
+}
+
+bool render::gpu::make_texture ( const uint8_t* data, int32_t texture_width, int32_t texture_height, int32_t format, ID3D11Texture2D*& texture, ID3D11ShaderResourceView*& view ) {
+
 	if ( !device || !data || texture_width <= 0 || texture_height <= 0 )
 		return false;
 
@@ -1177,18 +1240,119 @@ bool render::gpu::scene_texture ( int32_t slot, const uint8_t* data, int32_t tex
 	initial.pSysMem = data;
 	initial.SysMemPitch = pitch;
 
-	if ( FAILED ( device->CreateTexture2D ( &desc, &initial, &scene_colors [ slot ] ) ) )
+	if ( FAILED ( device->CreateTexture2D ( &desc, &initial, &texture ) ) )
 		return false;
 
-	if ( FAILED ( device->CreateShaderResourceView ( scene_colors [ slot ], nullptr, &scene_color_views [ slot ] ) ) ) {
+	if ( FAILED ( device->CreateShaderResourceView ( texture, nullptr, &view ) ) ) {
 
-		drop ( scene_colors [ slot ] );
+		drop ( texture );
 
 		return false;
 
 	}
 
 	return true;
+
+}
+
+bool render::gpu::particle_upload ( const float* vertices, int32_t count, const int32_t* batches, int32_t batch_count ) {
+
+	drop ( particle_buffer );
+	particle_vertex_count = 0;
+	particle_batch_list.clear ( );
+
+	if ( !device || !vertices || count <= 0 )
+		return true;
+
+	D3D11_BUFFER_DESC desc = { };
+	D3D11_SUBRESOURCE_DATA initial = { };
+
+	desc.ByteWidth = static_cast < UINT > ( count ) * particle_stride * sizeof ( float );
+	desc.Usage = D3D11_USAGE_IMMUTABLE;
+	desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	initial.pSysMem = vertices;
+
+	if ( FAILED ( device->CreateBuffer ( &desc, &initial, &particle_buffer ) ) )
+		return false;
+
+	particle_vertex_count = count;
+
+	for ( int32_t i = 0; batches && i < batch_count * 4; i++ )
+		particle_batch_list.push ( batches [ i ] );
+
+	return true;
+
+}
+
+void render::gpu::scene_show_mesh ( bool shown ) {
+
+	scene_mesh_shown = shown;
+
+}
+
+void render::gpu::draw_particles ( const float* matrix, const float* eye, ID3D11RenderTargetView* target ) {
+
+	if ( !particle_buffer || particle_vertex_count <= 0 || !particle_vs || !particle_ps || !particle_layout )
+		return;
+
+	UINT stride = particle_stride * sizeof ( float );
+	UINT offset = 0;
+	float factor [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+	context->OMSetRenderTargets ( 1, &target, scene_depth_view );
+	context->OMSetDepthStencilState ( particle_depth, 0 );
+	context->RSSetState ( scene_raster );
+	context->IASetInputLayout ( particle_layout );
+	context->IASetPrimitiveTopology ( D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST );
+	context->IASetVertexBuffers ( 0, 1, &particle_buffer, &stride, &offset );
+	context->VSSetShader ( particle_vs, nullptr, 0 );
+	context->VSSetConstantBuffers ( 0, 1, &scene_constants );
+	context->PSSetShader ( particle_ps, nullptr, 0 );
+	context->PSSetConstantBuffers ( 0, 1, &scene_constants );
+	context->PSSetSamplers ( 0, 1, &scene_sampler );
+
+	for ( int32_t b = 0; b + 3 < particle_batch_list.count ( ); b += 4 ) {
+
+		int32_t first = particle_batch_list [ static_cast < size_t > ( b ) ];
+		int32_t count = particle_batch_list [ static_cast < size_t > ( b + 1 ) ];
+		int32_t slot = particle_batch_list [ static_cast < size_t > ( b + 2 ) ];
+		int32_t blend_kind = particle_batch_list [ static_cast < size_t > ( b + 3 ) ];
+		ID3D11ShaderResourceView* view = slot >= 0 && slot < particle_texture_slots ? particle_views [ slot ] : nullptr;
+		D3D11_MAPPED_SUBRESOURCE mapped = { };
+
+		if ( first < 0 || count <= 0 || first + count > particle_vertex_count || FAILED ( context->Map ( scene_constants, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped ) ) )
+			continue;
+
+		scene_data* constants = static_cast < scene_data* > ( mapped.pData );
+
+		for ( int32_t i = 0; i < 16; i++ ) {
+
+			constants->matrix [ i ] = matrix [ i ];
+			constants->shadow [ i ] = 0.0f;
+
+		}
+
+		for ( int32_t i = 0; i < 4; i++ ) {
+
+			constants->light [ i ] = 0.0f;
+			constants->eye [ i ] = i < 3 ? eye [ i ] : 1.0f;
+
+		}
+
+		constants->options [ 0 ] = view ? 1.0f : 0.0f;
+		constants->options [ 1 ] = 0.0f;
+		constants->options [ 2 ] = static_cast < float > ( blend_kind );
+		constants->options [ 3 ] = 0.0f;
+		context->Unmap ( scene_constants, 0 );
+		context->OMSetBlendState ( blend_kind == 1 ? scene_additive : ( blend_kind == 2 ? particle_mod : blend ), factor, 0xFFFFFFFF );
+		context->PSSetShaderResources ( 0, 1, &view );
+		context->Draw ( static_cast < UINT > ( count ), static_cast < UINT > ( first ) );
+
+	}
+
+	ID3D11ShaderResourceView* no_view = nullptr;
+
+	context->PSSetShaderResources ( 0, 1, &no_view );
 
 }
 
@@ -1257,11 +1421,13 @@ bool render::gpu::make_scene_target ( int32_t target_width, int32_t target_heigh
 
 bool render::gpu::scene_render ( const float* matrix, const float* light, const float* eye, int32_t target_width, int32_t target_height, color background ) {
 
-	if ( !device || !scene_vertices || !scene_indices || target_width <= 0 || target_height <= 0 || !make_scene_target ( target_width, target_height ) )
+	bool mesh = scene_mesh_shown && scene_vertices && scene_indices && scene_index_count > 0;
+
+	if ( !device || target_width <= 0 || target_height <= 0 || !make_scene_target ( target_width, target_height ) )
 		return false;
 
 	float shadow_matrix [ 16 ] = { };
-	bool shadowed = scene_shadows && scene_shadow_depth && scene_shadow_view && scene_bounds [ 3 ] > 0.0f;
+	bool shadowed = mesh && scene_shadows && scene_shadow_depth && scene_shadow_view && scene_bounds [ 3 ] > 0.0f;
 	const float* current = matrix;
 
 	if ( shadowed )
@@ -1406,7 +1572,7 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 
 	};
 
-	if ( scene_part_list.empty ( ) ) {
+	if ( mesh && scene_part_list.empty ( ) ) {
 
 		int32_t flags = bind_material ( 0 );
 
@@ -1415,7 +1581,7 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 
 	}
 
-	for ( int32_t p = 0; p + 2 < scene_part_list.count ( ); p += 3 ) {
+	for ( int32_t p = 0; mesh && p + 2 < scene_part_list.count ( ); p += 3 ) {
 
 		int32_t first = scene_part_list [ static_cast < size_t > ( p ) ];
 		int32_t count = scene_part_list [ static_cast < size_t > ( p + 1 ) ];
@@ -1433,7 +1599,7 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 
 	}
 
-	if ( scene_line_buffer && scene_line_count > 0 && set_constants ( false, true, 0 ) ) {
+	if ( mesh && scene_line_buffer && scene_line_count > 0 && set_constants ( false, true, 0 ) ) {
 
 		context->OMSetDepthStencilState ( scene_overlay_state, 0 );
 		context->IASetPrimitiveTopology ( D3D11_PRIMITIVE_TOPOLOGY_LINELIST );
@@ -1442,6 +1608,8 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 		context->Draw ( static_cast < UINT > ( scene_line_count ), 0 );
 
 	}
+
+	draw_particles ( matrix, eye, drawing );
 
 	ID3D11RenderTargetView* none = nullptr;
 

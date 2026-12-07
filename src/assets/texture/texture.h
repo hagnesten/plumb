@@ -80,9 +80,33 @@ namespace assets {
 
 	};
 
+	struct sheet_frame {
+
+		float time = 0.0f;
+		float uv [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
+
+	};
+
+	struct sheet_sequence {
+
+		uint32_t id = 0;
+		bool clamp = false;
+		float total = 0.0f;
+		base::list < sheet_frame > frames;
+
+	};
+
+	struct texture_sheet {
+
+		base::list < sheet_sequence > sequences;
+
+	};
+
 	struct vtex_layout {
 
 		vtex_info info;
+		uint64_t sheet_at = 0;
+		uint64_t sheet_size = 0;
 		uint32_t flags = 0;
 		int32_t depth = 1;
 		int32_t faces = 1;
@@ -104,6 +128,10 @@ namespace assets {
 	uint64_t texture_level_bytes ( int32_t format, int32_t width, int32_t height );
 
 	bool read_vtex_layout ( const uint8_t* data, uint64_t size, vtex_layout& out );
+
+	bool read_vtex_sheet ( const uint8_t* data, uint64_t size, const vtex_layout& layout, texture_sheet& out );
+
+	const sheet_frame* sheet_frame_at ( const texture_sheet& sheet, int32_t sequence, float time, bool fit, float fraction );
 
 	int32_t vtex_level_width ( const vtex_layout& layout, int32_t mip );
 

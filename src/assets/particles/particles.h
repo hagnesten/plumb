@@ -1,0 +1,195 @@
+#pragma once
+
+#include "base/types/types.h"
+#include "base/list/list.h"
+#include "base/text/text.h"
+#include "assets/kv3/kv3.h"
+
+namespace assets {
+
+	enum class particle_source : int32_t {
+
+		LITERAL,
+		RANDOM,
+		ATTRIBUTE,
+		AGE,
+		AGE_FRACTION,
+		SYSTEM_AGE,
+		PARTICLE_NUMBER,
+
+	};
+
+	struct particle_float {
+
+		particle_source source = particle_source::LITERAL;
+		float value = 0.0f;
+		float low = 0.0f;
+		float high = 0.0f;
+		float in0 = 0.0f;
+		float in1 = 1.0f;
+		float out0 = 0.0f;
+		float out1 = 1.0f;
+		int32_t attribute = 0;
+		bool remap = false;
+
+	};
+
+	enum class particle_kind : int32_t {
+
+		UNKNOWN,
+		EMIT_INSTANT,
+		EMIT_CONTINUOUS,
+		EMIT_MAINTAIN,
+		INIT_SPHERE,
+		INIT_BOX,
+		INIT_LIFETIME,
+		INIT_RADIUS,
+		INIT_ALPHA,
+		INIT_COLOR,
+		INIT_ROTATION,
+		INIT_ROTATION_SPEED,
+		INIT_SEQUENCE,
+		INIT_FLOAT,
+		INIT_VECTOR,
+		INIT_VELOCITY,
+		INIT_TRAIL,
+		INIT_OFFSET,
+		INIT_RING,
+		OP_DECAY,
+		OP_MOVEMENT,
+		OP_FADE_IN,
+		OP_FADE_OUT,
+		OP_FADE_IN_SIMPLE,
+		OP_FADE_OUT_SIMPLE,
+		OP_FADE_AND_KILL,
+		OP_RADIUS,
+		OP_COLOR,
+		OP_SPIN,
+		OP_SPIN_UPDATE,
+		OP_OSCILLATE_SCALAR,
+		OP_OSCILLATE_VECTOR,
+		OP_ALPHA_DECAY,
+		OP_LERP_SCALAR,
+		OP_LERP_VECTOR,
+		OP_VELOCITY_DECAY,
+		OP_SET_FLOAT,
+		OP_RAMP_SCALAR,
+		OP_SET_VECTOR,
+		OP_MAX_VELOCITY,
+		OP_CLAMP_SCALAR,
+		INIT_VELOCITY_NOISE,
+		INIT_SCALE_VELOCITY,
+		INIT_AGE_NOISE,
+		INIT_GLOBAL_SCALE,
+		NOTHING,
+
+	};
+
+	enum class particle_draw : int32_t {
+
+		SPRITES,
+		TRAILS,
+		ROPES,
+		MODELS,
+		OTHER,
+
+	};
+
+	enum class particle_blend : int32_t {
+
+		ALPHA,
+		ADD,
+		MOD,
+
+	};
+
+	struct particle_op {
+
+		particle_kind kind = particle_kind::UNKNOWN;
+		int32_t node = -1;
+		int32_t field = 3;
+		bool scale_initial = false;
+		float start = 0.0f;
+		particle_float inputs [ 3 ];
+		float scalars [ 8 ] = { };
+		float vectors [ 4 ] [ 3 ] = { };
+		float colors [ 2 ] [ 4 ] = { };
+
+	};
+
+	struct particle_renderer {
+
+		particle_draw draw = particle_draw::SPRITES;
+		particle_blend blend = particle_blend::ALPHA;
+		int32_t node = -1;
+		base::text texture;
+		float animation_rate = 0.1f;
+		bool fit_lifetime = false;
+		bool flat = false;
+		float radius_scale = 1.0f;
+		float alpha_scale = 1.0f;
+		float max_length = 2000.0f;
+		float min_length = 0.0f;
+		float overbright = 1.0f;
+
+	};
+
+	struct particle_child {
+
+		base::text path;
+		float delay = 0.0f;
+		bool end_cap = false;
+
+	};
+
+	struct particle_system {
+
+		kv3_document document;
+		int32_t max_particles = 1000;
+		int32_t initial_particles = 0;
+		float radius = 5.0f;
+		float lifespan = 1.0f;
+		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float rotation = 0.0f;
+		float rotation_speed = 0.0f;
+		int32_t sequence = 0;
+		float bounds [ 6 ] = { -64.0f, -64.0f, -64.0f, 64.0f, 64.0f, 64.0f };
+		base::list < particle_op > emitters;
+		base::list < particle_op > initializers;
+		base::list < particle_op > operators;
+		base::list < particle_renderer > renderers;
+		base::list < particle_child > children;
+		int32_t unsupported = 0;
+
+	};
+
+	struct particle_class_name {
+
+		const wchar_t* name;
+		particle_kind kind;
+
+	};
+
+	extern const particle_class_name particle_classes [ ];
+
+	extern const int32_t particle_class_count;
+
+	extern const wchar_t* const particle_section_keys [ 4 ];
+
+	particle_kind particle_class_kind ( const wchar_t* name );
+
+	float kv3_number ( const kv3_document& document, int32_t node, const wchar_t* key, float fallback );
+
+	void kv3_vector ( const kv3_document& document, int32_t node, const wchar_t* key, float* out, int32_t count, float fallback );
+
+	void kv3_color ( const kv3_document& document, int32_t node, const wchar_t* key, float* out );
+
+	particle_float read_particle_float ( const kv3_document& document, int32_t node, const wchar_t* key, float fallback );
+
+	void read_particle_op ( const kv3_document& document, int32_t node, particle_op& out );
+
+	void read_particle_renderer ( const kv3_document& document, int32_t node, particle_renderer& out );
+
+	bool load_particle_system ( const uint8_t* data, uint64_t size, particle_system& out );
+
+}

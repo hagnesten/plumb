@@ -84,6 +84,104 @@ uint64_t assets::texture_level_bytes ( int32_t format, int32_t width, int32_t he
 
 }
 
+bool assets::read_vtex_sheet ( const uint8_t* data, uint64_t size, const vtex_layout& layout, texture_sheet& out ) {
+
+	out = texture_sheet ( );
+
+	if ( !layout.sheet_at || layout.sheet_at + layout.sheet_size > size || layout.sheet_size < 8 )
+		return false;
+
+	const uint8_t* base_at = data + layout.sheet_at;
+	uint64_t length = layout.sheet_size;
+
+	auto u32 = [ & ] ( uint64_t at ) -> uint32_t {
+
+		return at + 4 <= length ? read_u32 ( base_at + at ) : 0;
+
+	};
+
+	auto f32 = [ & ] ( uint64_t at ) -> float {
+
+		return __builtin_bit_cast ( float, u32 ( at ) );
+
+	};
+
+	uint64_t sequences_at = u32 ( 0 );
+	uint32_t count = u32 ( 4 );
+
+	for ( uint32_t s = 0; s < count && s < 256; s++ ) {
+
+		uint64_t at = sequences_at + static_cast < uint64_t > ( s ) * 32;
+
+		if ( at + 32 > length )
+			break;
+
+		sheet_sequence& sequence = out.sequences.emplace ( );
+		uint64_t frames_at = at + 8 + u32 ( at + 8 );
+		uint32_t frames = u32 ( at + 12 );
+
+		sequence.id = u32 ( at );
+		sequence.clamp = base_at [ at + 4 ] != 0;
+		sequence.total = f32 ( at + 16 );
+
+		for ( uint32_t f = 0; f < frames && f < 4096; f++ ) {
+
+			uint64_t frame_at = frames_at + static_cast < uint64_t > ( f ) * 12;
+
+			if ( frame_at + 12 > length )
+				break;
+
+			sheet_frame& frame = sequence.frames.emplace ( );
+			uint64_t images_at = frame_at + 4 + u32 ( frame_at + 4 );
+
+			frame.time = f32 ( frame_at );
+
+			if ( u32 ( frame_at + 8 ) > 0 && images_at + 16 <= length )
+				for ( int32_t k = 0; k < 4; k++ )
+					frame.uv [ k ] = f32 ( images_at + static_cast < uint64_t > ( k ) * 4 );
+
+		}
+
+	}
+
+	return !out.sequences.empty ( );
+
+}
+
+const assets::sheet_frame* assets::sheet_frame_at ( const texture_sheet& sheet, int32_t sequence, float time, bool fit, float fraction ) {
+
+	if ( sheet.sequences.empty ( ) )
+		return nullptr;
+
+	const sheet_sequence& chosen = sheet.sequences [ static_cast < size_t > ( base::clamp ( sequence, 0, sheet.sequences.count ( ) - 1 ) ) ];
+
+	if ( chosen.frames.empty ( ) )
+		return nullptr;
+
+	int32_t frames = chosen.frames.count ( );
+
+	if ( fit )
+		return &chosen.frames [ static_cast < size_t > ( base::clamp ( static_cast < int32_t > ( fraction * static_cast < float > ( frames ) ), 0, frames - 1 ) ) ];
+
+	float total = chosen.total > 0.0f ? chosen.total : static_cast < float > ( frames );
+	float local = chosen.clamp ? base::min ( time, total ) : time - total * static_cast < float > ( static_cast < int64_t > ( time / total ) );
+	float spent = 0.0f;
+
+	for ( int32_t f = 0; f < frames; f++ ) {
+
+		float step = chosen.frames [ static_cast < size_t > ( f ) ].time > 0.0f ? chosen.frames [ static_cast < size_t > ( f ) ].time : total / static_cast < float > ( frames );
+
+		spent += step;
+
+		if ( local < spent )
+			return &chosen.frames [ static_cast < size_t > ( f ) ];
+
+	}
+
+	return &chosen.frames [ static_cast < size_t > ( frames - 1 ) ];
+
+}
+
 bool assets::read_vtex_layout ( const uint8_t* data, uint64_t size, vtex_layout& out ) {
 
 	out = vtex_layout ( );
@@ -116,6 +214,13 @@ bool assets::read_vtex_layout ( const uint8_t* data, uint64_t size, vtex_layout&
 
 		uint32_t type = read_u32 ( data + at );
 		uint64_t payload = at + 4 + read_u32 ( data + at + 4 );
+
+		if ( type == vtex_extra_sheet && payload + read_u32 ( data + at + 8 ) <= size ) {
+
+			out.sheet_at = payload;
+			out.sheet_size = read_u32 ( data + at + 8 );
+
+		}
 
 		if ( type == vtex_extra_fill && payload + 8 <= size ) {
 

@@ -66,6 +66,10 @@ namespace render {
 
 	constexpr int32_t scene_shadow_size = 2048;
 
+	constexpr int32_t particle_texture_slots = 32;
+
+	constexpr uint32_t particle_stride = 9;
+
 	enum class scene_view : int32_t {
 
 		LIT,
@@ -158,6 +162,12 @@ namespace render {
 
 		void scene_shadow_bounds ( const float* center, float radius, bool enabled );
 
+		bool particle_texture ( int32_t slot, const uint8_t* data, int32_t texture_width, int32_t texture_height, int32_t format );
+
+		bool particle_upload ( const float* vertices, int32_t count, const int32_t* batches, int32_t batch_count );
+
+		void scene_show_mesh ( bool shown );
+
 		bool picture_upload ( const uint8_t* bgra, int32_t picture_width, int32_t picture_height );
 
 		void picture_forget ( );
@@ -240,6 +250,10 @@ namespace render {
 		surface down [ 4 ];
 		surface up [ 3 ];
 		bool make_scene_target ( int32_t target_width, int32_t target_height );
+
+		bool make_texture ( const uint8_t* data, int32_t texture_width, int32_t texture_height, int32_t format, ID3D11Texture2D*& texture, ID3D11ShaderResourceView*& view );
+
+		void draw_particles ( const float* matrix, const float* eye, ID3D11RenderTargetView* target );
 		ID3D11VertexShader* scene_vs = nullptr;
 		ID3D11PixelShader* scene_ps = nullptr;
 		ID3D11InputLayout* scene_layout = nullptr;
@@ -268,6 +282,17 @@ namespace render {
 		ID3D11SamplerState* scene_shadow_sampler = nullptr;
 		ID3D11RasterizerState* scene_shadow_raster = nullptr;
 		bool scene_shadows = true;
+		bool scene_mesh_shown = true;
+		ID3D11Texture2D* particle_colors [ particle_texture_slots ] = { };
+		ID3D11ShaderResourceView* particle_views [ particle_texture_slots ] = { };
+		ID3D11Buffer* particle_buffer = nullptr;
+		int32_t particle_vertex_count = 0;
+		base::list < int32_t > particle_batch_list;
+		ID3D11VertexShader* particle_vs = nullptr;
+		ID3D11PixelShader* particle_ps = nullptr;
+		ID3D11InputLayout* particle_layout = nullptr;
+		ID3D11BlendState* particle_mod = nullptr;
+		ID3D11DepthStencilState* particle_depth = nullptr;
 		float scene_bounds [ 4 ] = { };
 		int32_t scene_flags [ scene_material_slots ] = { };
 		ID3D11SamplerState* scene_sampler = nullptr;

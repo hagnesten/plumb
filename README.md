@@ -347,6 +347,12 @@ The VPK Browser (Ctrl+Alt+V, or its button on the start screen) opens game archi
 - Any compiled Source 2 resource (`_c`) can be inspected. The inspector lists its blocks with offsets and sizes, shows KeyValues3 (versions 3, 4 and 5, including binary blobs) as a tree or as text, and shows the referenced files as links that open them. It also finds which files refer to the current one and gives a hex view of each block.
 - `.vtex_c` textures decode BC1, BC3, BC4, BC5, BC6H, BC7, ETC2 and EAC, plain 8- and 16-bit and float formats, YCoCg and hemi-octahedral normals. A texture view has pickers for mip level, cube face and slice, toggles for the RGBA channels, exposure for HDR, zoom and pan, and PNG or EXR export, all with Plumb's own encoders.
 - `.vmdl_c` models draw every mesh with its textures, LODs, body groups and material groups. The skeleton can be shown as an overlay, and animations from the model's animation group play with a timeline, speed control and frame stepping. On a weapon, the skins named in `items_game.txt` are listed with their real names and rarities. Lit models use physically based shading. The material's normal map (including Source 2's hemi-octahedral normals), roughness and metalness map and ambient occlusion map are read from its parameters. Lighting is a key and a fill light plus sky lighting for ambient and reflections, with ACES tone mapping and 4× MSAA. The key light casts soft shadows from a 2048 shadow map, which can be turned off. Camera positions can be saved as views and jumped back to. Painted skins keep the weapon's normal and roughness detail. The View section of the model options switches between lit, albedo, normals, UV, clay, wireframe, overdraw, roughness and metalness rendering, and sets the field of view. The fly button turns the orbit camera into a free camera: drag to look, WASD to move, Q and E for down and up, and Shift to go faster. Scrolling changes the fly speed.
+- `.vpcf_c` particle systems play in the viewer. Emitters, initializers, operators and renderers are read into a CPU simulation, and child systems start with their delays.
+  - The simulation handles instant, continuous and maintain emitters. Particles start in spheres, boxes and rings with random lifetime, radius, alpha, color, rotation, sequence, velocity and trail length, plus float and vector inputs: literals, random ranges and remaps of age, particle attributes and detail level.
+  - Operators cover movement with gravity and drag, decay, the fade variants, radius and color interpolation, spin, oscillation, scalar lerps and ramps, set float and vector, and velocity limits.
+  - Sprites (with texture sheet animation), trails and ropes draw with alpha, additive or modulate blending, depth-tested against the scene.
+  - A panel lists every module, marks the ones that are not simulated, and lists the renderers with their textures and the child systems. Play, pause, restart and speed sit on the toolbar.
+  - Across the 386 particle systems in the parts of Counter-Strike 2 on disk, 92% of module uses are simulated. Textures in parts that are not on disk draw as soft round sprites.
 - `.vmat_c` materials list the shader, every parameter and the textures, which open when clicked.
 - `.vsnd_c` sounds decode MP3 (MPEG-1, 2 and 2.5 Layer III, with Plumb's own decoder), 16- and 8-bit PCM and MS ADPCM. The sound view draws one waveform per channel and has play, pause, loop, a timer, click-to-seek and WAV export. On real Counter-Strike 2 sounds, the decoded MP3 audio matches the Windows decoder to within about 90 dB.
 - Panorama files show their source. Scripts (`.vjs_c`) and TypeScript (`.vts_c`) show as written, style sheets (`.vcss_c`) are laid out one rule per line, and SVGs (`.vsvg_c`) show as XML. Compiled layouts (`.vxml_c`) are rebuilt as XML from their layout tree.
@@ -364,6 +370,8 @@ The VPK Browser (Ctrl+Alt+V, or its button on the start screen) opens game archi
 ![VPK Browser drawing the Counter-Strike 2 FBI agent in wireframe, with the view options open](docs/media/vpk-model-modes.png)
 
 ![VPK Browser rendering the AWP Dragon Lore with normal, roughness and metalness maps](docs/media/vpk-pbr.png)
+
+![VPK Browser playing a Counter-Strike 2 explosion dust particle system with its modules listed](docs/media/vpk-particles.png)
 
 ## Binary info
 

@@ -17,6 +17,7 @@
 #include "assets/audio/mp3/mp3.h"
 #include "assets/panorama/panorama.h"
 #include "render/camera/camera.h"
+#include "assets/particle_sim/particle_sim.h"
 #include "base/math/math.h"
 #include "base/md5/md5.h"
 #include "base/inflate/inflate.h"
@@ -523,6 +524,67 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 		kv3_text ( document, 0, 0, text );
 		text.push ( 0 );
 		verify ( base::same_text ( text.data ( ), L"{\n\ta = -3\n\t\"b c\" = [ 1.5, true ]\n}" ), L"KeyValues3 data is written back as valid text" );
+
+	}
+
+	{
+
+		particle_scene scene;
+		particle_entry& entry = scene.entries.emplace ( );
+		particle_op& emitter = entry.system.emitters.emplace ( );
+		particle_op& life = entry.system.initializers.emplace ( );
+		particle_op& decay = entry.system.operators.emplace ( );
+
+		emitter.kind = particle_kind::EMIT_INSTANT;
+		emitter.inputs [ 0 ].value = 10.0f;
+		life.kind = particle_kind::INIT_LIFETIME;
+		life.scalars [ 0 ] = 0.5f;
+		life.scalars [ 1 ] = 0.5f;
+		decay.kind = particle_kind::OP_DECAY;
+		reset_particle_scene ( scene );
+
+		for ( int32_t i = 0; i < 15; i++ )
+			step_particle_scene ( scene, particle_step );
+
+		int32_t early = live_particles ( scene );
+
+		for ( int32_t i = 0; i < 30; i++ )
+			step_particle_scene ( scene, particle_step );
+
+		verify ( early == 10 && live_particles ( scene ) == 0, L"an instant emitter spawns its particles and decay removes them after their lifetime" );
+
+		particle_float remap;
+		particle item;
+		uint32_t random = 7;
+
+		remap.source = particle_source::AGE_FRACTION;
+		remap.remap = true;
+		remap.in0 = 0.0f;
+		remap.in1 = 1.0f;
+		remap.out0 = 10.0f;
+		remap.out1 = 20.0f;
+		item.lifetime = 2.0f;
+		item.age = 0.5f;
+		verify ( math::abs ( evaluate_particle_float ( remap, item, 0.0f, random, 100 ) - 12.5f ) < 0.001f, L"a particle input remaps the particle's age into its output range" );
+
+		texture_sheet sheet;
+		sheet_sequence& sequence = sheet.sequences.emplace ( );
+
+		for ( int32_t f = 0; f < 4; f++ ) {
+
+			sheet_frame& frame = sequence.frames.emplace ( );
+
+			frame.time = 0.25f;
+			frame.uv [ 0 ] = static_cast < float > ( f ) * 0.25f;
+
+		}
+
+		sequence.total = 1.0f;
+
+		const sheet_frame* third = sheet_frame_at ( sheet, 0, 2.6f, false, 0.0f );
+		const sheet_frame* fitted = sheet_frame_at ( sheet, 0, 0.0f, true, 0.99f );
+
+		verify ( third && math::abs ( third->uv [ 0 ] - 0.5f ) < 0.001f && fitted && math::abs ( fitted->uv [ 0 ] - 0.75f ) < 0.001f, L"a sprite sheet picks the frame for a looping time and for a fitted lifetime" );
 
 	}
 

@@ -16,6 +16,7 @@
 #include "assets/anim/anim.h"
 #include "assets/audio/vsnd/vsnd.h"
 #include "assets/panorama/panorama.h"
+#include "assets/particle_sim/particle_sim.h"
 #include "base/utf8/utf8.h"
 #include "base/clock/clock.h"
 #include "base/math/math.h"
@@ -25,6 +26,32 @@
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 
+void host::map_archive_parts ( const wchar_t* path, assets::asset_archive& archive ) {
+
+	int32_t length = base::text_length ( path );
+
+	for ( int32_t part = 0; part < 1000 && assets::ends_with_folded ( path, L"_dir.vpk" ); part++ ) {
+
+		base::writer sibling;
+		platform::mapping part_map;
+		assets::data_view& view = archive.part_views.emplace ( );
+
+		for ( int32_t i = 0; i < length - 8; i++ )
+			sibling.add ( path [ i ] );
+
+		sibling.add ( L"_" ).add ( part < 100 ? L"0" : L"" ).add ( part < 10 ? L"0" : L"" ).number ( part ).add ( L".vpk" );
+
+		if ( platform::exists ( sibling.text ( ) ) && platform::map_file ( sibling.text ( ), false, part_map ) && part_map.data ) {
+
+			view.data = part_map.data;
+			view.size = part_map.size;
+
+		}
+
+	}
+
+}
+
 bool host::assets_test_mode ( ) {
 
 	const wchar_t* probe = argument ( L"--assets-probe" );
@@ -33,6 +60,158 @@ bool host::assets_test_mode ( ) {
 
 	const wchar_t* model = argument ( L"--vmdl-dump" );
 	const wchar_t* model_out = argument ( L"--vmdl-out" );
+
+	const wchar_t* particle_file = argument ( L"--particle-dump" );
+	const wchar_t* particle_archive = argument ( L"--particle-survey" );
+	const wchar_t* particle_out = argument ( L"--particle-out" );
+
+	if ( ( particle_file || particle_archive ) && particle_out ) {
+
+		base::list < char > report;
+		base::list < base::text > names;
+		base::list < int32_t > counts;
+		base::list < int32_t > handled;
+		int32_t frames = static_cast < int32_t > ( number_argument ( L"--particle-frames", 120 ) );
+		int32_t systems = 0;
+		int32_t failed = 0;
+		int32_t lively = 0;
+
+		auto study = [ & ] ( const uint8_t* bytes, uint64_t length, const wchar_t* label, bool verbose ) {
+
+			assets::particle_scene scene;
+			assets::particle_entry& entry = scene.entries.emplace ( );
+
+			if ( !assets::load_particle_system ( bytes, length, entry.system ) ) {
+
+				failed++;
+
+				if ( verbose )
+					append ( report, base::writer ( ).add ( L"FAIL " ).add ( label ) );
+
+				return;
+
+			}
+
+			systems++;
+
+			const assets::kv3_document& document = entry.system.document;
+
+			for ( int32_t s = 0; s < 4; s++ ) {
+
+				int32_t section = assets::kv3_child ( document, 0, assets::particle_section_keys [ s ] );
+
+				for ( int32_t i = 0; section >= 0 && i < assets::kv3_count ( document, section ); i++ ) {
+
+					const wchar_t* name = assets::kv3_string ( document, assets::kv3_element ( document, section, i ), L"_class" );
+					bool known = s == 3 ? ( base::same_text ( name, L"C_OP_RenderSprites" ) || base::same_text ( name, L"C_OP_RenderTrails" ) || base::same_text ( name, L"C_OP_RenderRopes" ) ) : assets::particle_class_kind ( name ) != assets::particle_kind::UNKNOWN;
+					int32_t found = -1;
+
+					for ( int32_t k = 0; k < names.count ( ) && found < 0; k++ )
+						found = base::same_text ( names [ static_cast < size_t > ( k ) ].get ( ), name ) ? k : -1;
+
+					if ( found < 0 ) {
+
+						names.push ( base::text ( name ) );
+						counts.push ( 0 );
+						handled.push ( known ? 1 : 0 );
+						found = names.count ( ) - 1;
+
+					}
+
+					counts [ static_cast < size_t > ( found ) ]++;
+
+				}
+
+			}
+
+			assets::reset_particle_scene ( scene );
+
+			int32_t peak = 0;
+			base::writer timeline;
+
+			for ( int32_t f = 1; f <= frames; f++ ) {
+
+				assets::step_particle_scene ( scene, assets::particle_step );
+
+				int32_t live = assets::live_particles ( scene );
+
+				peak = base::max ( peak, live );
+
+				if ( verbose && ( f % 15 == 0 ) )
+					timeline.add ( L" " ).number ( live );
+
+			}
+
+			lively += peak > 0 ? 1 : 0;
+
+			if ( verbose ) {
+
+				append ( report, base::writer ( ).add ( L"ok " ).add ( label ).add ( L" emitters " ).number ( entry.system.emitters.count ( ) ).add ( L" initializers " ).number ( entry.system.initializers.count ( ) ).add ( L" operators " ).number ( entry.system.operators.count ( ) ).add ( L" renderers " ).number ( entry.system.renderers.count ( ) ).add ( L" children " ).number ( entry.system.children.count ( ) ).add ( L" unsupported " ).number ( entry.system.unsupported ).add ( L" max " ).number ( entry.system.max_particles ) );
+				append ( report, base::writer ( ).add ( L"live every 15 frames:" ).add ( timeline.text ( ) ).add ( L" peak " ).number ( peak ) );
+
+				base::list < float > vertices;
+				base::list < int32_t > batches;
+				const float right [ 3 ] = { 1.0f, 0.0f, 0.0f };
+				const float up [ 3 ] = { 0.0f, 1.0f, 0.0f };
+				const float forward [ 3 ] = { 0.0f, 0.0f, 1.0f };
+
+				assets::particle_quads ( scene, right, up, forward, vertices, batches );
+				append ( report, base::writer ( ).add ( L"quads " ).number ( vertices.count ( ) / assets::particle_vertex_floats / 6 ).add ( L" batches " ).number ( batches.count ( ) / assets::particle_batch_ints ) );
+
+				for ( const assets::particle_renderer& renderer : entry.system.renderers )
+					append ( report, base::writer ( ).add ( L"renderer " ).number ( static_cast < int32_t > ( renderer.draw ) ).add ( L" blend " ).number ( static_cast < int32_t > ( renderer.blend ) ).add ( L" texture " ).add ( renderer.texture.get ( ) ) );
+
+				for ( const assets::particle_child& child : entry.system.children )
+					append ( report, base::writer ( ).add ( L"child " ).add ( child.path.get ( ) ).add ( L" delay " ).fixed ( child.delay, 2 ) );
+
+			}
+
+		};
+
+		if ( particle_file ) {
+
+			base::list < char > raw;
+
+			files::read_limited ( particle_file, raw, 1ll << 30 );
+			study ( reinterpret_cast < const uint8_t* > ( raw.data ( ) ), raw.count ( ) > 1 ? static_cast < uint64_t > ( raw.count ( ) - 1 ) : 0, particle_file, true );
+
+		} else {
+
+			platform::mapping map;
+			assets::asset_archive archive;
+
+			if ( platform::map_file ( particle_archive, false, map ) && assets::open_archive_view ( map.data, map.size, L"survey", archive ) ) {
+
+				map_archive_parts ( particle_archive, archive );
+
+				for ( int32_t i = 0; i < archive.entries.count ( ); i++ ) {
+
+					const assets::asset_entry& entry = archive.entries [ static_cast < size_t > ( i ) ];
+					base::list < uint8_t > bytes;
+
+					if ( !assets::ends_with_folded ( entry.path.get ( ), L".vpcf_c" ) || assets::entry_missing ( archive, entry ) || !assets::extract_asset ( archive, i, bytes ) )
+						continue;
+
+					study ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), entry.path.get ( ), false );
+
+				}
+
+				assets::release_archive ( archive );
+
+			}
+
+			append ( report, base::writer ( ).add ( L"systems " ).number ( systems ).add ( L" failed " ).number ( failed ).add ( L" with live particles " ).number ( lively ) );
+
+			for ( int32_t k = 0; k < names.count ( ); k++ )
+				append ( report, base::writer ( ).add ( handled [ static_cast < size_t > ( k ) ] ? L"  handled " : L"  missing " ).number ( counts [ static_cast < size_t > ( k ) ] ).add ( L" " ).add ( names [ static_cast < size_t > ( k ) ].get ( ) ) );
+
+		}
+
+		write_text ( particle_out, report );
+
+		return true;
+
+	}
 
 	const wchar_t* source = argument ( L"--source-dump" );
 	const wchar_t* source_out = argument ( L"--source-out" );

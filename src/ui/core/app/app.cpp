@@ -1163,8 +1163,22 @@ void ui::app::frame ( double seconds ) {
 
 void ui::app::render_scene ( ) {
 
-	if ( !scene_wanted || !assets_has_model )
+	if ( !scene_wanted )
 		return;
+
+	if ( assets_has_particles ) {
+
+		assets_render_particles ( );
+
+		return;
+
+	}
+
+	if ( !assets_has_model )
+		return;
+
+	gpu->scene_show_mesh ( true );
+	gpu->particle_upload ( nullptr, 0, nullptr, 0 );
 
 	if ( assets_model_uploaded != assets_model_revision ) {
 

@@ -40,6 +40,7 @@
 #include "assets/vmat/vmat.h"
 #include "assets/audio/vsnd/vsnd.h"
 #include "assets/panorama/panorama.h"
+#include "assets/particle_sim/particle_sim.h"
 #include "platform/audio/audio.h"
 #include "render/camera/camera.h"
 #include "wire/crypt/routines/routines.h"
@@ -1828,6 +1829,19 @@ namespace ui {
 	int64_t assets_play_at = 0;
 	bool assets_play_loop = false;
 	bool assets_seek_resume = false;
+	bool assets_has_particles = false;
+	assets::particle_scene assets_particles;
+	base::list < base::text > assets_particle_textures;
+	base::list < model_map > assets_particle_maps;
+	base::list < assets::texture_sheet > assets_particle_sheets;
+	int32_t assets_particle_revision = 0;
+	int32_t assets_particle_uploaded = -1;
+	bool assets_particles_playing = true;
+	float assets_particle_speed = 1.0f;
+	double assets_particle_clock = 0.0;
+	float assets_particle_carry = 0.0f;
+	bool assets_particle_panel = true;
+	scroller assets_particle_scroll;
 	bool assets_has_source = false;
 	assets::source_kind assets_source_kind = assets::source_kind::NONE;
 	base::list < wchar_t > assets_source;
@@ -2348,6 +2362,20 @@ namespace ui {
 	void draw_sound_view ( math::rect body );
 
 	bool assets_load_source_view ( int32_t index );
+
+	bool assets_load_particles ( int32_t index );
+
+	int32_t assets_particle_texture ( const wchar_t* texture, assets::texture_sheet& sheet );
+
+	void assets_restart_particles ( );
+
+	void assets_step_particles ( );
+
+	void assets_render_particles ( );
+
+	void draw_particle_view ( math::rect body );
+
+	void draw_particle_panel ( math::rect area );
 
 	void assets_export_source ( );
 

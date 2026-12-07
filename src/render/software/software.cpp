@@ -578,6 +578,24 @@ void render::gpu::scene_material_flags ( int32_t material, int32_t flags ) {
 
 }
 
+bool render::gpu::particle_texture ( int32_t slot, const uint8_t* data, int32_t texture_width, int32_t texture_height, int32_t format ) {
+
+	return slot >= 0 && data && texture_width > 0 && texture_height > 0 && format > 0 && false;
+
+}
+
+bool render::gpu::particle_upload ( const float* vertices, int32_t count, const int32_t* batches, int32_t batch_count ) {
+
+	return vertices && count > 0 && batches && batch_count > 0 && false;
+
+}
+
+void render::gpu::scene_show_mesh ( bool shown ) {
+
+	scene_mesh_shown = shown;
+
+}
+
 void render::gpu::scene_shadow_bounds ( const float* center, float radius, bool enabled ) {
 
 	for ( int32_t i = 0; i < 3; i++ )

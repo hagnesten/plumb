@@ -63,13 +63,17 @@ SOURCES = \
 	src/assets/audio/mp3/mp3.cpp \
 	src/assets/audio/vsnd/vsnd.cpp \
 	src/assets/panorama/panorama.cpp \
+	src/assets/particle_sim/particle_sim.cpp \
+	src/assets/particles/particles.cpp \
 	src/assets/vmat/vmat.cpp \
 	src/ui/views/material/material.cpp \
 	src/ui/views/sound/sound.cpp \
 	src/ui/views/source/source.cpp \
+	src/ui/views/particles/particles.cpp \
 	src/ui/tools/assets/texture/texture.cpp \
 	src/ui/tools/assets/sound/sound.cpp \
 	src/ui/tools/assets/source/source.cpp \
+	src/ui/tools/assets/particles/particles.cpp \
 	src/ui/views/texture/texture.cpp \
 	src/ui/views/model/model.cpp \
 	src/base/zstd/zstd.cpp \

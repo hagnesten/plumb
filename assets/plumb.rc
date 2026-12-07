@@ -12,6 +12,8 @@ CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "plumb.manifest"
 106 RCDATA "shaders\\cover_ps.cso"
 107 RCDATA "shaders\\scene_vs.cso"
 108 RCDATA "shaders\\scene_ps.cso"
+109 RCDATA "shaders\\particle_vs.cso"
+110 RCDATA "shaders\\particle_ps.cso"
 
 201 RCDATA "typelibs\\windows-x86.ptl"
 202 RCDATA "typelibs\\windows-x64.ptl"

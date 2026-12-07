@@ -1,0 +1,94 @@
+#pragma once
+
+#include "base/types/types.h"
+#include "base/list/list.h"
+#include "base/text/text.h"
+#include "assets/particles/particles.h"
+#include "assets/texture/texture.h"
+
+namespace assets {
+
+	struct particle {
+
+		float position [ 3 ] = { };
+		float velocity [ 3 ] = { };
+		float radius = 5.0f;
+		float base_radius = 5.0f;
+		float lifetime = 1.0f;
+		float age = 0.0f;
+		float alpha = 1.0f;
+		float base_alpha = 1.0f;
+		float roll = 0.0f;
+		float roll_speed = 0.0f;
+		float color [ 3 ] = { 1.0f, 1.0f, 1.0f };
+		float base_color [ 3 ] = { 1.0f, 1.0f, 1.0f };
+		float sequence = 0.0f;
+		float trail = 0.1f;
+		float created = 0.0f;
+		float scratch = 0.0f;
+		uint32_t id = 0;
+		uint32_t seed = 0;
+		bool dead = false;
+
+	};
+
+	struct particle_entry {
+
+		particle_system system;
+		base::text path;
+		base::list < texture_sheet > sheets;
+		base::list < int32_t > slots;
+
+	};
+
+	struct particle_instance {
+
+		int32_t entry = -1;
+		int32_t parent = -1;
+		float delay = 0.0f;
+		float time = 0.0f;
+		bool started = false;
+		uint32_t random = 1;
+		uint32_t next_id = 0;
+		base::list < particle > particles;
+		base::list < float > carry;
+
+	};
+
+	struct particle_scene {
+
+		base::list < particle_entry > entries;
+		base::list < particle_instance > instances;
+		float time = 0.0f;
+
+	};
+
+	constexpr float particle_step = 1.0f / 60.0f;
+
+	constexpr int32_t particle_vertex_floats = 9;
+
+	constexpr int32_t particle_batch_ints = 4;
+
+	constexpr float particle_degrees = 0.0174532925f;
+
+	float particle_random ( uint32_t& state );
+
+	float particle_unit ( uint32_t seed, uint32_t salt );
+
+	float evaluate_particle_float ( const particle_float& input, const particle& item, float time, uint32_t& random, int32_t limit );
+
+	float* particle_scalar ( particle& item, int32_t field );
+
+	void spawn_particle ( const particle_system& system, particle_instance& instance, particle& item );
+
+	void step_particle_instance ( const particle_system& system, particle_instance& instance, float dt );
+
+	void reset_particle_scene ( particle_scene& scene );
+
+	void step_particle_scene ( particle_scene& scene, float dt );
+
+	int32_t live_particles ( const particle_scene& scene );
+
+	void particle_quads ( const particle_scene& scene, const float* right, const float* up, const float* forward, base::list < float >& vertices, base::list < int32_t >& batches );
+
+}

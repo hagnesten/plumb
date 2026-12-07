@@ -967,13 +967,17 @@
     <ClCompile Include="src\assets\audio\mp3\mp3.cpp" />
     <ClCompile Include="src\assets\audio\vsnd\vsnd.cpp" />
     <ClCompile Include="src\assets\panorama\panorama.cpp" />
+    <ClCompile Include="src\assets\particle_sim\particle_sim.cpp" />
+    <ClCompile Include="src\assets\particles\particles.cpp" />
     <ClCompile Include="src\assets\vmat\vmat.cpp" />
     <ClCompile Include="src\ui\views\material\material.cpp" />
     <ClCompile Include="src\ui\views\sound\sound.cpp" />
     <ClCompile Include="src\ui\views\source\source.cpp" />
+    <ClCompile Include="src\ui\views\particles\particles.cpp" />
     <ClCompile Include="src\ui\tools\assets\texture\texture.cpp" />
     <ClCompile Include="src\ui\tools\assets\sound\sound.cpp" />
     <ClCompile Include="src\ui\tools\assets\source\source.cpp" />
+    <ClCompile Include="src\ui\tools\assets\particles\particles.cpp" />
     <ClCompile Include="src\ui\views\texture\texture.cpp" />
     <ClCompile Include="src\ui\views\model\model.cpp" />
   </ItemGroup>
@@ -1914,13 +1918,17 @@
     <ClInclude Include="src\assets\audio\mp3\mp3.h" />
     <ClInclude Include="src\assets\audio\vsnd\vsnd.h" />
     <ClInclude Include="src\assets\panorama\panorama.h" />
+    <ClInclude Include="src\assets\particle_sim\particle_sim.h" />
+    <ClInclude Include="src\assets\particles\particles.h" />
     <ClInclude Include="src\assets\vmat\vmat.h" />
     <ClInclude Include="src\ui\views\material\material.h" />
     <ClInclude Include="src\ui\views\sound\sound.h" />
     <ClInclude Include="src\ui\views\source\source.h" />
+    <ClInclude Include="src\ui\views\particles\particles.h" />
     <ClInclude Include="src\ui\tools\assets\texture\texture.h" />
     <ClInclude Include="src\ui\tools\assets\sound\sound.h" />
     <ClInclude Include="src\ui\tools\assets\source\source.h" />
+    <ClInclude Include="src\ui\tools\assets\particles\particles.h" />
     <ClInclude Include="src\ui\views\texture\texture.h" />
     <ClInclude Include="src\ui\views\model\model.h" />
   </ItemGroup>
@@ -1931,6 +1939,7 @@
     <None Include="src\render\shaders\post.hlsli" />
     <None Include="src\render\shaders\ui.hlsli" />
     <None Include="src\render\shaders\scene.hlsli" />
+    <None Include="src\render\shaders\particle.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="src\render\shaders\ui_vs.hlsl">
@@ -1980,6 +1989,18 @@
       <ShaderModel>5.0</ShaderModel>
       <EntryPointName>ps_scene</EntryPointName>
       <ObjectFileOutput>$(IntDir)shaders\scene_ps.cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="src\render\shaders\particle_vs.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+      <EntryPointName>vs_particle</EntryPointName>
+      <ObjectFileOutput>$(IntDir)shaders\particle_vs.cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="src\render\shaders\particle_ps.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+      <EntryPointName>ps_particle</EntryPointName>
+      <ObjectFileOutput>$(IntDir)shaders\particle_ps.cso</ObjectFileOutput>
     </FxCompile>
   </ItemGroup>
   <ItemGroup>

@@ -3253,6 +3253,12 @@
     <Filter Include="src\assets\audio\wave">
       <UniqueIdentifier>{5B7E2F19-C4A8-4D36-8F21-9A6C0E3D7B48}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\assets\particles">
+      <UniqueIdentifier>{D8AF357C-B2BE-4C0D-A96E-D4D185DA6FDB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\particle_sim">
+      <UniqueIdentifier>{5C64D13E-6ED1-47E1-8EC9-C921057A0538}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\assets\panorama">
       <UniqueIdentifier>{A0CEAACB-F68D-405D-9FA3-22F7B297C72D}</UniqueIdentifier>
     </Filter>
@@ -3265,6 +3271,9 @@
     <Filter Include="src\assets\vmat">
       <UniqueIdentifier>{D4A86E13-5B92-4F07-8C41-7E3B9A2D6F85}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\views\particles">
+      <UniqueIdentifier>{6CEBDB07-590E-4536-ADFC-5C4D35115D05}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\views\source">
       <UniqueIdentifier>{C3558285-CEC9-468C-84B2-AA10386574D2}</UniqueIdentifier>
     </Filter>
@@ -3273,6 +3282,9 @@
     </Filter>
     <Filter Include="src\ui\views\material">
       <UniqueIdentifier>{61C9F2B8-3E54-4A7D-A0B6-8D2F4E9C1A37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\assets\particles">
+      <UniqueIdentifier>{8442B71A-0C12-4554-88DA-0DFE4517B9A5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\ui\tools\assets\source">
       <UniqueIdentifier>{28DB39D1-C7C3-4FA8-B828-E7DA1E8E2494}</UniqueIdentifier>
@@ -5994,6 +6006,12 @@
     <ClCompile Include="src\assets\audio\wave\wave.cpp">
       <Filter>src\assets\audio\wave</Filter>
     </ClCompile>
+    <ClCompile Include="src\assets\particles\particles.cpp">
+      <Filter>src\assets\particles</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\particle_sim\particle_sim.cpp">
+      <Filter>src\assets\particle_sim</Filter>
+    </ClCompile>
     <ClCompile Include="src\assets\panorama\panorama.cpp">
       <Filter>src\assets\panorama</Filter>
     </ClCompile>
@@ -6009,6 +6027,9 @@
     <ClCompile Include="src\assets\vmat\vmat.cpp">
       <Filter>src\assets\vmat</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\views\particles\particles.cpp">
+      <Filter>src\ui\views\particles</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\views\source\source.cpp">
       <Filter>src\ui\views\source</Filter>
     </ClCompile>
@@ -6017,6 +6038,9 @@
     </ClCompile>
     <ClCompile Include="src\ui\views\material\material.cpp">
       <Filter>src\ui\views\material</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\assets\particles\particles.cpp">
+      <Filter>src\ui\tools\assets\particles</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\tools\assets\source\source.cpp">
       <Filter>src\ui\tools\assets\source</Filter>
@@ -8831,6 +8855,12 @@
     <ClInclude Include="src\assets\audio\wave\wave.h">
       <Filter>src\assets\audio\wave</Filter>
     </ClInclude>
+    <ClInclude Include="src\assets\particles\particles.h">
+      <Filter>src\assets\particles</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\particle_sim\particle_sim.h">
+      <Filter>src\assets\particle_sim</Filter>
+    </ClInclude>
     <ClInclude Include="src\assets\panorama\panorama.h">
       <Filter>src\assets\panorama</Filter>
     </ClInclude>
@@ -8846,6 +8876,9 @@
     <ClInclude Include="src\assets\vmat\vmat.h">
       <Filter>src\assets\vmat</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\views\particles\particles.h">
+      <Filter>src\ui\views\particles</Filter>
+    </ClInclude>
     <ClInclude Include="src\ui\views\source\source.h">
       <Filter>src\ui\views\source</Filter>
     </ClInclude>
@@ -8854,6 +8887,9 @@
     </ClInclude>
     <ClInclude Include="src\ui\views\material\material.h">
       <Filter>src\ui\views\material</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\assets\particles\particles.h">
+      <Filter>src\ui\tools\assets\particles</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\tools\assets\source\source.h">
       <Filter>src\ui\tools\assets\source</Filter>
@@ -8879,6 +8915,12 @@
       <Filter>src\render\shaders</Filter>
     </FxCompile>
     <FxCompile Include="src\render\shaders\scene_ps.hlsl">
+      <Filter>src\render\shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="src\render\shaders\particle_vs.hlsl">
+      <Filter>src\render\shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="src\render\shaders\particle_ps.hlsl">
       <Filter>src\render\shaders</Filter>
     </FxCompile>
     <FxCompile Include="src\render\shaders\down_ps.hlsl">
@@ -8913,6 +8955,9 @@
       <Filter>src\render\shaders</Filter>
     </None>
     <None Include="src\render\shaders\scene.hlsli">
+      <Filter>src\render\shaders</Filter>
+    </None>
+    <None Include="src\render\shaders\particle.hlsli">
       <Filter>src\render\shaders</Filter>
     </None>
   </ItemGroup>
