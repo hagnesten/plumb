@@ -13,6 +13,12 @@ namespace particles {
 		TRAIL,
 		ROPE,
 		EXPLOSION,
+		DUST,
+		EMBERS,
+		MUZZLE_FLASH,
+		WATER_SPLASH,
+		MAGIC_RING,
+		RAIN,
 		COUNT,
 
 	};
@@ -43,7 +49,7 @@ namespace particles {
 
 	void template_sparks ( assets::kv3_tree& tree, int32_t burst, bool warm );
 
-	void template_flash ( assets::kv3_tree& tree );
+	void template_flash ( assets::kv3_tree& tree, double size, double life_time );
 
 	void template_tracer ( assets::kv3_tree& tree );
 
@@ -52,6 +58,22 @@ namespace particles {
 	void template_rope ( assets::kv3_tree& tree );
 
 	void template_child ( assets::kv3_tree& tree, const wchar_t* path, double delay );
+
+	void template_dust ( assets::kv3_tree& tree );
+
+	void template_embers ( assets::kv3_tree& tree );
+
+	void template_droplets ( assets::kv3_tree& tree, bool from_killed, int32_t count, double speed );
+
+	void template_ripple ( assets::kv3_tree& tree, bool from_killed );
+
+	void template_ring ( assets::kv3_tree& tree );
+
+	void template_rain ( assets::kv3_tree& tree );
+
+	int32_t tb_emit_burst ( assets::kv3_tree& tree, int32_t list, double count );
+
+	void tb_range ( assets::kv3_tree& tree, int32_t list, const wchar_t* name, const wchar_t* low_key, const wchar_t* high_key, double low, double high, bool whole );
 
 	void build_template ( effect_template kind, const wchar_t* name, assets::particle_effect& effect );
 

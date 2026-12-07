@@ -7,7 +7,7 @@
 #include "base/writer/writer.h"
 #include "base/utility/utility.h"
 
-const wchar_t* const particles::template_files [ ] = { L"untitled", L"smoke", L"sparks", L"tracer", L"trail", L"rope", L"explosion" };
+const wchar_t* const particles::template_files [ template_count ] = { L"untitled", L"smoke", L"sparks", L"tracer", L"trail", L"rope", L"explosion", L"dust_burst", L"embers", L"muzzle_flash", L"water_splash", L"magic_ring", L"rain" };
 
 void particles::editor::editor_new_template ( int32_t kind, const wchar_t* name ) {
 
