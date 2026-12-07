@@ -1,5 +1,6 @@
 #include "plugins/materials/core/core.h"
 #include "plugins/materials/harness/roundtrip/roundtrip.h"
+#include "plugins/materials/harness/edit_all/edit_all.h"
 #include "plugins/materials/tools/templates/templates.h"
 #include "base/writer/writer.h"
 #include "base/strings/strings.h"
@@ -309,7 +310,7 @@ bool materials::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && harness::material_roundtrip_mode ( *owner );
+	return owner && ( harness::material_roundtrip_mode ( *owner ) || harness::material_edit_all_mode ( *owner ) );
 
 #else
 

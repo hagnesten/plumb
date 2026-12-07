@@ -111,6 +111,7 @@ SOURCES = \
 	src/plugins/materials/core/core.cpp \
 	src/plugins/materials/export/export.cpp \
 	src/plugins/materials/harness/roundtrip/roundtrip.cpp \
+	src/plugins/materials/harness/edit_all/edit_all.cpp \
 	src/plugins/materials/tools/document/document.cpp \
 	src/plugins/materials/tools/edits/edits.cpp \
 	src/plugins/materials/tools/mcp/mcp.cpp \

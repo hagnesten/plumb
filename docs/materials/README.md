@@ -54,6 +54,7 @@ The 14 `material_` tools are listed in [docs/mcp](../mcp/README.md#material-tool
 | Command | Result on Counter-Strike 2 |
 | --- | --- |
 | `--material-roundtrip <pak01_dir.vpk> --material-out <report.txt>` | Every one of the 23,404 materials is loaded, saved and reloaded with identical blocks, and its shader and parameters read back the same. |
+| `--material-edit-all <pak01_dir.vpk> --material-out <report.txt> --material-work <folder>` | Every material gets `g_vColorTint` set or added and `F_DISABLE_Z_BUFFERING` set or added, is saved to disk, reloads with identical blocks, and the material reader finds both edits: 23,404 of 23,404. |
 | `--self-test <report.txt>` | Parameter listing, vector and sum input, refusal of bad input, adding parameters in sorted order, minus signs that type back unchanged, and undo back to the original bytes. |
 
 ## Limits

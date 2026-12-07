@@ -467,6 +467,7 @@ A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser
 A plugin (Ctrl+Alt+L) for chams, weapon finishes and map materials. It opens any `.vmat_c` from the VPK Browser's edit button or starts from a template that forks a game material: chams through walls, chams visible only, glowing chams, lit chams, a map surface or a weapon finish. A sphere previews the edited material with its colour tint, and the parameter list edits the shader, textures, vectors, floats and integers, or adds flags such as `F_DISABLE_Z_BUFFERING`. Edits undo step by step, and the material saves as `.vmat_c` and is read back to confirm it is identical. The 14 `material_` MCP tools do the same from an assistant. [docs/materials](docs/materials/README.md) covers setup, templates, script commands and limits.
 
 - `--material-roundtrip <pak01_dir.vpk> --material-out <report>` loads, saves and reloads every material: all 23,404 come back with identical blocks, shaders and parameters.
+- `--material-edit-all <pak01_dir.vpk> --material-out <report> --material-work <folder>` sets or adds a colour tint and a depth flag in every material, saves it to disk and reloads it: 23,404 of 23,404 pass, and the material reader finds both edits.
 
 ![Material Editor with through-walls chams forked from the game's glow material](docs/media/material-chams.png)
 

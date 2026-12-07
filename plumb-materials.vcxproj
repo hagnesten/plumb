@@ -118,6 +118,7 @@
     <ClCompile Include="src\plugins\kit\kit.cpp" />
     <ClCompile Include="src\plugins\materials\core\core.cpp" />
     <ClCompile Include="src\plugins\materials\export\export.cpp" />
+    <ClCompile Include="src\plugins\materials\harness\edit_all\edit_all.cpp" />
     <ClCompile Include="src\plugins\materials\harness\roundtrip\roundtrip.cpp" />
     <ClCompile Include="src\plugins\materials\tools\document\document.cpp" />
     <ClCompile Include="src\plugins\materials\tools\edits\edits.cpp" />
@@ -230,6 +231,7 @@
     <ClInclude Include="src\plugins\kit\kit.h" />
     <ClInclude Include="src\plugins\materials\core\core.h" />
     <ClInclude Include="src\plugins\materials\export\export.h" />
+    <ClInclude Include="src\plugins\materials\harness\edit_all\edit_all.h" />
     <ClInclude Include="src\plugins\materials\harness\roundtrip\roundtrip.h" />
     <ClInclude Include="src\plugins\materials\tools\document\document.h" />
     <ClInclude Include="src\plugins\materials\tools\edits\edits.h" />
