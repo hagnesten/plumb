@@ -1,7 +1,9 @@
 #pragma once
 
 #include "plugins/kit/kit.h"
+#include "plugins/shared/services/services.h"
 #include "assets/model_doc/model_doc.h"
+#include "assets/vmdl/vmdl.h"
 
 namespace models {
 
@@ -11,7 +13,7 @@ namespace models {
 
 	constexpr int32_t plugin_command_count = 1;
 
-	class editor : public plugin::kit, public plugin::tool {
+	class editor : public plugin::kit, public plugin::tool, public services::model_editing {
 
 	public:
 
@@ -29,13 +31,27 @@ namespace models {
 
 		bool alone ( ) const override;
 
+		bool script ( const wchar_t* word, const wchar_t* rest ) override;
+
 		int32_t self_test ( wchar_t* report, int32_t room ) override;
 
 		bool harness ( ) override;
 
+		void* service ( const wchar_t* name ) override;
+
+		bool open_model_entry ( int32_t entry ) override;
+
+		bool open_model_bytes ( const uint8_t* data, uint64_t size, const wchar_t* path );
+
+		services::archive_access* archive_service ( ) const;
+
 		void draw_model_editor ( math::rect area );
 
 		assets::model_doc model;
+
+		assets::model_mesh model_mesh;
+
+		base::text model_problem;
 
 		bool model_open = false;
 

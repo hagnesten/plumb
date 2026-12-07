@@ -740,6 +740,17 @@ void vpk::browser::draw_assets_model ( math::rect body ) {
 
 	right -= assets_tool_button;
 
+	services::model_editing* model_editor = static_cast < services::model_editing* > ( owner->service ( services::model_editor_name ) );
+
+	if ( model_editor ) {
+
+		if ( icon_button ( make_id ( "assets_model_edit" ), math::vec2 ( right, bar.center ( ).y ), assets_tool_button, icons::PENCIL, 12.0f, L"Edit in the Model Editor" ) )
+			model_editor->open_model_entry ( assets_pick );
+
+		right -= assets_tool_button;
+
+	}
+
 	if ( assets_fly )
 		c.fill ( math::rect ( right - assets_tool_button * 0.5f, bar.center ( ).y - assets_tool_button * 0.5f, assets_tool_button, assets_tool_button ), metric::radius, ink ( tone::SELECT ) );
 

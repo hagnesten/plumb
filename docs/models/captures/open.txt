@@ -1,0 +1,11 @@
+plugin load vpk
+plugin load models
+assets @archive weapons/models/ak47/weapon_rif_ak47.vmdl_c
+frames 20
+shot browser
+modelopen weapons/models/ak47/weapon_rif_ak47.vmdl_c
+frames 10
+shot opened
+theme light
+frames 4
+shot openedlight

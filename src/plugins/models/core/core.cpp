@@ -1,6 +1,7 @@
 #include "plugins/models/core/core.h"
 #include "plugins/models/harness/roundtrip/roundtrip.h"
 #include "base/writer/writer.h"
+#include "base/strings/strings.h"
 
 const plugin::about models::plugin_about = { L"models", L"Model Editor", L"Build and edit Source 2 models, characters, weapons and animations: meshes, materials, skeletons, weights, hitboxes, physics and animation graphs, saved as .vmdl and .vmdl_c.", L"1.0", L"Plumb", icons::PERSON };
 
@@ -54,6 +55,26 @@ void models::editor::draw ( math::rect area ) {
 bool models::editor::alone ( ) const {
 
 	return model_alone && !binary_loaded ( );
+
+}
+
+bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
+
+	sync ( );
+
+	if ( base::same_text ( word, L"modelopen" ) ) {
+
+		services::archive_access* archive = archive_service ( );
+		int32_t entry = archive && rest ? archive->find ( rest ) : -1;
+
+		if ( entry >= 0 )
+			open_model_entry ( entry );
+
+		return true;
+
+	}
+
+	return false;
 
 }
 

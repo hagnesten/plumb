@@ -98,6 +98,7 @@ SOURCES = \
 	src/plugins/models/core/core.cpp \
 	src/plugins/models/export/export.cpp \
 	src/plugins/models/harness/roundtrip/roundtrip.cpp \
+	src/plugins/models/tools/document/document.cpp \
 	src/plugins/models/views/editor/editor.cpp \
 	src/plugins/vpk/views/texture/texture.cpp \
 	src/plugins/vpk/views/model/model.cpp \
