@@ -590,7 +590,7 @@ bool particles::editor::mcp_call ( int32_t index, const plugin::mcp_argument* ar
 
 			}
 
-			text.add ( owner->name.get ( ) ).add ( L"  " ).add ( owner->friendly.get ( ) ).add ( L"  section " ).add ( owner->section.get ( ) ).add ( L'\n' );
+			text.add ( owner->name.get ( ) ).add ( L"  " ).add ( owner->friendly.get ( ) ).add ( L"  section " ).add ( owner->section.get ( ) ).add ( L"  category " ).add ( assets::schema_category_titles [ static_cast < int32_t > ( owner->category ) ] ).add ( editor_simulated ( owner->name.get ( ), owner->section.get ( ) ) ? L"  simulated in the preview" : L"  not simulated in the preview, kept and saved as is" ).add ( L'\n' );
 
 			if ( owner->help.get ( ) && *owner->help.get ( ) )
 				line ( owner->help.get ( ) );

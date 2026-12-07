@@ -27,3 +27,6 @@ frames 20
 editcompare
 frames 3
 shot forkreloadcompiled
+theme light
+frames 4
+shot forkreloadlight
