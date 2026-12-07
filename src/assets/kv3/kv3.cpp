@@ -528,7 +528,122 @@ bool assets::parse_kv3 ( const uint8_t* data, uint64_t size, kv3_document& out )
 	uint8_t flag = 0;
 	uint8_t root_type = next_type ( reader, flag );
 
-	return read_kv3_value ( reader, out, root_type, reader.main, 0 ) == 0 && !reader.failed;
+	if ( read_kv3_value ( reader, out, root_type, reader.main, 0 ) != 0 || reader.failed )
+		return false;
+
+	if ( header.block_count )
+		read_kv3_blobs ( data, size, header, out.second, kv3_header_v5 + static_cast < uint64_t > ( header.first_packed ) + header.second_packed, out );
+
+	return true;
+
+}
+
+bool assets::read_kv3_blobs ( const uint8_t* data, uint64_t size, const kv3_header& header, const base::list < uint8_t >& table, uint64_t blob_at, kv3_document& out ) {
+
+	out.blobs.clear ( );
+
+	int32_t trailer = -1;
+
+	for ( int32_t i = table.count ( ) - 4; i >= 0; i-- ) {
+
+		if ( read_u32 ( table.data ( ) + i ) == kv3_end_marker ) {
+
+			trailer = i;
+
+			break;
+
+		}
+
+	}
+
+	uint64_t sizes_bytes = static_cast < uint64_t > ( header.block_count ) * 4;
+
+	if ( trailer < 0 || static_cast < uint64_t > ( trailer ) < sizes_bytes || header.block_total > ( 1u << 30 ) )
+		return false;
+
+	const uint8_t* sizes = table.data ( ) + trailer - sizes_bytes;
+	base::list < uint8_t > joined;
+
+	joined.resize_raw ( header.block_total );
+
+	if ( header.compression == 0 ) {
+
+		if ( blob_at + header.block_total > size )
+			return false;
+
+		for ( uint32_t i = 0; i < header.block_total; i++ )
+			joined [ i ] = data [ blob_at + i ];
+
+	} else if ( header.compression == 1 ) {
+
+		const uint8_t* chunks = table.data ( ) + trailer + 4;
+		int32_t chunk_count = ( table.count ( ) - trailer - 4 ) / 2;
+		uint32_t frame = header.frame_size ? header.frame_size : 16384;
+		uint64_t put = 0;
+		uint64_t at = blob_at;
+		int32_t chunk = 0;
+
+		for ( uint32_t b = 0; b < header.block_count; b++ ) {
+
+			uint64_t remaining = read_u32 ( sizes + b * 4 );
+
+			while ( remaining > 0 ) {
+
+				if ( chunk >= chunk_count )
+					return false;
+
+				uint64_t packed = read_u16 ( chunks + chunk * 2 );
+				uint64_t piece = remaining < frame ? remaining : frame;
+				uint64_t written = 0;
+
+				if ( at + packed > size || !lz4_chain ( data + at, packed, joined.data ( ), put, put + piece, written ) || written != put + piece )
+					return false;
+
+				put += piece;
+				at += packed;
+				remaining -= piece;
+				chunk++;
+
+			}
+
+		}
+
+	} else
+		return false;
+
+	uint64_t start = 0;
+
+	for ( uint32_t b = 0; b < header.block_count; b++ ) {
+
+		uint64_t length = read_u32 ( sizes + b * 4 );
+		base::list < uint8_t >& blob = out.blobs.emplace ( );
+
+		if ( start + length > header.block_total )
+			return false;
+
+		blob.resize_raw ( static_cast < size_t > ( length ) );
+
+		for ( uint64_t i = 0; i < length; i++ )
+			blob [ static_cast < size_t > ( i ) ] = joined [ static_cast < size_t > ( start + i ) ];
+
+		start += length;
+
+	}
+
+	return true;
+
+}
+
+const base::list < uint8_t >* assets::kv3_blob ( const kv3_document& document, int32_t node, const wchar_t* key ) {
+
+	int32_t child = key ? kv3_child ( document, node, key ) : node;
+
+	if ( child < 0 || document.nodes [ static_cast < size_t > ( child ) ].kind != kv3_kind::BLOB )
+		return nullptr;
+
+	int64_t index = document.nodes [ static_cast < size_t > ( child ) ].integer;
+
+	return index >= 0 && index < document.blobs.count ( ) ? &document.blobs [ static_cast < size_t > ( index ) ] : nullptr;
 
 }
 
@@ -588,7 +703,13 @@ bool assets::parse_kv3_single ( const uint8_t* data, uint64_t size, const kv3_he
 	uint8_t flag = 0;
 	uint8_t root_type = next_type ( reader, flag );
 
-	return read_kv3_value ( reader, out, root_type, reader.main, 0 ) == 0 && !reader.failed;
+	if ( read_kv3_value ( reader, out, root_type, reader.main, 0 ) != 0 || reader.failed )
+		return false;
+
+	if ( header.block_count && header.compression != 2 )
+		read_kv3_blobs ( data, size, header, out.first, header.header_size + packed, out );
+
+	return true;
 
 }
 
