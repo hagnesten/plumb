@@ -2071,6 +2071,30 @@ void assets::reset_particle_scene ( particle_scene& scene ) {
 
 		for ( const particle_op& op : parent_system.pre_emission ) {
 
+			if ( op.kind == particle_kind::PRE_ENABLE_CHILDREN && !op.off ) {
+
+				uint32_t seed = 1;
+				particle none;
+				int32_t first = static_cast < int32_t > ( op.scalars [ 1 ] );
+				int32_t wanted = static_cast < int32_t > ( evaluate_particle_float ( op.inputs [ 0 ], none, 0.0f, seed, 1 ) + 0.5f );
+				int32_t member = 0;
+
+				for ( int32_t c = 0; c < parent_system.children.count ( ); c++ ) {
+
+					if ( parent_system.children [ static_cast < size_t > ( c ) ].group != static_cast < int32_t > ( op.scalars [ 0 ] ) )
+						continue;
+
+					if ( member < first || member >= first + base::max ( wanted, 0 ) )
+						skipped [ static_cast < size_t > ( c ) ] = 1;
+
+					member++;
+
+				}
+
+				continue;
+
+			}
+
 			if ( op.kind != particle_kind::PRE_CHOOSE_CHILDREN )
 				continue;
 

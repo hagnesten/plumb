@@ -966,6 +966,37 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( spiraled && at_two == 2 && at_three == 2, L"spiral sphere spawning, spawning across control points and velocity to vector simulate" );
 
+		particle_scene enabled;
+
+		enabled.entries.emplace ( );
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			particle_entry& made = enabled.entries.emplace ( );
+
+			made.path.set ( base::writer ( ).add ( L"particles/part" ).number ( k ).add ( L".vpcf" ).text ( ) );
+
+		}
+
+		for ( int32_t k = 0; k < 3; k++ )
+			enabled.entries [ 0 ].system.children.emplace ( ).path.set ( base::writer ( ).add ( L"particles/part" ).number ( k ).add ( L".vpcf" ).text ( ) );
+
+		{
+
+			particle_op& op = enabled.entries [ 0 ].system.pre_emission.emplace ( );
+
+			op.kind = particle_kind::PRE_ENABLE_CHILDREN;
+			op.scalars [ 1 ] = 1.0f;
+			op.inputs [ 0 ].value = 1.0f;
+
+		}
+
+		reset_particle_scene ( enabled );
+
+		bool gated = enabled.instances.count ( ) == 2 && enabled.instances [ 1 ].entry == 2;
+
+		verify ( gated, L"enable children from parent particle count starts only the children it names" );
+
 		particle_scene turned;
 		particle_entry& turned_entry = turned.entries.emplace ( );
 		particle_op& orient = turned_entry.system.pre_emission.emplace ( );

@@ -105,6 +105,7 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_OP_RemapDirectionToCPToVector", particle_kind::OP_DIRECTION_CP },
 	{ L"C_INIT_CreateSpiralSphere", particle_kind::INIT_SPIRAL },
 	{ L"C_INIT_CreateFromCPs", particle_kind::INIT_FROM_CPS },
+	{ L"C_OP_EnableChildrenFromParentParticleCount", particle_kind::PRE_ENABLE_CHILDREN },
 	{ L"C_OP_DistanceToTransform", particle_kind::OP_DISTANCE_CP },
 	{ L"C_OP_PlaneCull", particle_kind::OP_PLANE_CULL },
 	{ L"C_OP_DistanceCull", particle_kind::OP_DISTANCE_CULL },
@@ -1286,6 +1287,12 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 		case particle_kind::PRE_CHOOSE_CHILDREN:
 			out.scalars [ 0 ] = number ( L"m_nChildGroupID", 0.0f );
 			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flNumberOfChildren", 1.0f );
+			break;
+
+		case particle_kind::PRE_ENABLE_CHILDREN:
+			out.scalars [ 0 ] = number ( L"m_nChildGroupID", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_nFirstChild", 0.0f );
+			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_nNumChildrenToEnable", 1.0f );
 			break;
 
 		case particle_kind::PRE_CP_ORIENT: {

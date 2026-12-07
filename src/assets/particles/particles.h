@@ -221,6 +221,7 @@ namespace assets {
 		OP_DIRECTION_CP,
 		INIT_SPIRAL,
 		INIT_FROM_CPS,
+		PRE_ENABLE_CHILDREN,
 		NOTHING,
 
 	};
