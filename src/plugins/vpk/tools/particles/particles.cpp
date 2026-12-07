@@ -63,18 +63,7 @@ bool vpk::browser::assets_load_particles ( int32_t index ) {
 	assets_particles.entries [ 0 ].path.set ( L"" );
 	assets_stage.slots ( assets_particles );
 
-	const float* bounds = assets_particles.entries [ 0 ].system.bounds;
-	float reach = 0.0f;
-
-	for ( int32_t i = 0; i < 3; i++ )
-		reach = base::max ( reach, bounds [ i + 3 ] - bounds [ i ] );
-
-	assets_camera = render::orbit_camera ( );
-	assets_camera.center [ 0 ] = ( bounds [ 0 ] + bounds [ 3 ] ) * 0.5f;
-	assets_camera.center [ 1 ] = ( bounds [ 2 ] + bounds [ 5 ] ) * 0.5f;
-	assets_camera.center [ 2 ] = -( bounds [ 1 ] + bounds [ 4 ] ) * 0.5f;
-	assets_camera.distance = base::clamp ( reach * 1.6f, 40.0f, 6000.0f );
-	assets_camera.pitch = 0.25f;
+	stage::frame_particles ( assets_particles.entries [ 0 ].system.bounds, assets_camera );
 	assets_has_particles = true;
 	assets_stage.restart ( assets_particles, assets_player );
 

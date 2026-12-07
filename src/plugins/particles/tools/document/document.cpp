@@ -445,19 +445,7 @@ void particles::editor::editor_frame_camera ( ) {
 
 	editor_camera = render::orbit_camera ( );
 
-	if ( editor_scene.entries.empty ( ) )
-		return;
-
-	const float* bounds = editor_scene.entries [ 0 ].system.bounds;
-	float reach = 0.0f;
-
-	for ( int32_t i = 0; i < 3; i++ )
-		reach = base::max ( reach, bounds [ i + 3 ] - bounds [ i ] );
-
-	editor_camera.center [ 0 ] = ( bounds [ 0 ] + bounds [ 3 ] ) * 0.5f;
-	editor_camera.center [ 1 ] = ( bounds [ 2 ] + bounds [ 5 ] ) * 0.5f;
-	editor_camera.center [ 2 ] = -( bounds [ 1 ] + bounds [ 4 ] ) * 0.5f;
-	editor_camera.distance = base::clamp ( reach * 1.6f, 40.0f, 6000.0f );
-	editor_camera.pitch = 0.25f;
+	if ( !editor_scene.entries.empty ( ) )
+		stage::frame_particles ( editor_scene.entries [ 0 ].system.bounds, editor_camera );
 
 }
