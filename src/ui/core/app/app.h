@@ -29,6 +29,8 @@
 #include "wire/protocol/protocol.h"
 #include "wire/replay/replay.h"
 #include "wire/crypt/automatic/automatic.h"
+#include "assets/model/model.h"
+#include "assets/decode/decode.h"
 #include "wire/crypt/routines/routines.h"
 #include "debugger/taps/arguments/arguments.h"
 #include "gauge/scan/scan.h"
@@ -1017,6 +1019,7 @@ namespace ui {
 	void call_capture ( uint64_t rva, uint64_t pointer, const wchar_t* rest );
 	void protocol_capture ( const wchar_t* path, const wchar_t* target );
 	void decrypt_capture ( const wchar_t* path, const wchar_t* keys );
+	void assets_capture ( const wchar_t* path, int32_t index );
 
 		void close_compare ( );
 
@@ -1652,6 +1655,24 @@ namespace ui {
 	base::list < debugger::trace_function > trace_items;
 	base::list < debugger::trace_event > trace_log;
 	base::list < int64_t > trace_counts;
+	assets::asset_archive assets_archive;
+	base::list < int32_t > assets_shown;
+	field assets_path;
+	field assets_filter;
+	field assets_folder;
+	int32_t assets_kind = -1;
+	int32_t assets_pick = -1;
+	int32_t assets_previewed = -2;
+	uint32_t assets_filter_revision = 0;
+	base::list < uint8_t > assets_bytes;
+	loader::picture assets_image;
+	assets::sound_info assets_sound;
+	bool assets_has_sound = false;
+	base::list < assets::line_segment > assets_lines;
+	int32_t assets_vertices = 0;
+	int32_t assets_faces = 0;
+	scroller assets_scroll;
+	scroller assets_text_scroll;
 	wire::decryptor decrypt_state [ 2 ];
 	base::list < wire::message_ref > decrypt_frames [ 2 ];
 	base::list < base::list < uint8_t > > decrypt_plain [ 2 ];
@@ -2085,6 +2106,13 @@ namespace ui {
 	void draw_patches ( math::rect area );
 	void draw_protocol ( math::rect area );
 	void draw_decrypt ( math::rect area );
+	void draw_assets ( math::rect area );
+	void assets_open ( const wchar_t* path );
+	void assets_refilter ( );
+	void assets_select ( int32_t index );
+	void assets_export ( bool everything );
+	void assets_command ( const wchar_t* rest );
+	void draw_assets_preview ( math::rect area );
 	void decrypt_refresh ( );
 	void decrypt_recover ( );
 	void decrypt_begin ( );

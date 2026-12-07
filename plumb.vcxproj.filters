@@ -3139,6 +3139,45 @@
     <Filter Include="src\ui\tools\decrypt\actions">
       <UniqueIdentifier>{5344F6BD-5A0B-451B-8D11-78F5F85BB03D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\assets">
+      <UniqueIdentifier>{E87C20D6-9AAE-45B4-AA8E-B67E5F16C06B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\model">
+      <UniqueIdentifier>{697C8DB2-FB33-4F4E-9852-5A0800C159CB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\vpk">
+      <UniqueIdentifier>{79F5F189-0AEC-420E-B447-292167950D66}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\pak">
+      <UniqueIdentifier>{498E7489-3AFE-4450-B3F4-282836EF3B51}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\iostore">
+      <UniqueIdentifier>{B7C64FDC-AC8A-4D04-AC32-500AA2226357}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\unity">
+      <UniqueIdentifier>{A888E225-016B-4CB4-A7D9-0BCEAE2A93A1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\decode">
+      <UniqueIdentifier>{4D2E2E95-AC8B-48BE-9132-CEE647DFBBEE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\writers">
+      <UniqueIdentifier>{09FCFBE9-FD16-4553-8BC1-5732183C28C2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\tests">
+      <UniqueIdentifier>{59191D76-D9B0-452A-AE16-923D68AAB713}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\assets">
+      <UniqueIdentifier>{AEE88125-14FB-4390-B04C-62662F62EAD6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\assets">
+      <UniqueIdentifier>{A8C3918F-3188-45EA-933D-B80FB67144AB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\assets\actions">
+      <UniqueIdentifier>{7D64B1CF-01D9-4052-8ABF-8704EB695818}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\assets_test">
+      <UniqueIdentifier>{48C38530-B067-4687-9735-81AD0864CC07}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\analysis\arm32\arm32.cpp">
@@ -5741,6 +5780,39 @@
     </ClCompile>
     <ClCompile Include="src\ui\tools\decrypt\actions\actions.cpp">
       <Filter>src\ui\tools\decrypt\actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\model\model.cpp">
+      <Filter>src\assets\model</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\vpk\vpk.cpp">
+      <Filter>src\assets\vpk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\pak\pak.cpp">
+      <Filter>src\assets\pak</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\iostore\iostore.cpp">
+      <Filter>src\assets\iostore</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\unity\unity.cpp">
+      <Filter>src\assets\unity</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\decode\decode.cpp">
+      <Filter>src\assets\decode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\writers\writers.cpp">
+      <Filter>src\assets\writers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\tests\tests.cpp">
+      <Filter>src\assets\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\assets\assets.cpp">
+      <Filter>src\ui\views\assets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\assets\actions\actions.cpp">
+      <Filter>src\ui\tools\assets\actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\assets_test\assets_test.cpp">
+      <Filter>src\host\assets_test</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8437,6 +8509,39 @@
     </ClInclude>
     <ClInclude Include="src\ui\tools\decrypt\actions\actions.h">
       <Filter>src\ui\tools\decrypt\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\model\model.h">
+      <Filter>src\assets\model</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\vpk\vpk.h">
+      <Filter>src\assets\vpk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\pak\pak.h">
+      <Filter>src\assets\pak</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\iostore\iostore.h">
+      <Filter>src\assets\iostore</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\unity\unity.h">
+      <Filter>src\assets\unity</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\decode\decode.h">
+      <Filter>src\assets\decode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\writers\writers.h">
+      <Filter>src\assets\writers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\tests\tests.h">
+      <Filter>src\assets\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\assets\assets.h">
+      <Filter>src\ui\views\assets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\assets\actions\actions.h">
+      <Filter>src\ui\tools\assets\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\assets_test\assets_test.h">
+      <Filter>src\host\assets_test</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

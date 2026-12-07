@@ -42,6 +42,14 @@ SOURCES = \
 	src/wire/crypt/recover/recover.cpp \
 	src/wire/crypt/automatic/automatic.cpp \
 	src/wire/crypt/routines/routines.cpp \
+	src/assets/tests/tests.cpp \
+	src/assets/writers/writers.cpp \
+	src/assets/decode/decode.cpp \
+	src/assets/unity/unity.cpp \
+	src/assets/iostore/iostore.cpp \
+	src/assets/pak/pak.cpp \
+	src/assets/vpk/vpk.cpp \
+	src/assets/model/model.cpp \
 	src/wire/replay/replay.cpp \
 	src/wire/decode/guess/guess.cpp \
 	src/wire/schema/model/model.cpp \
@@ -756,11 +764,13 @@ SOURCES = \
 	src/ui/views/patches/patches.cpp \
 	src/ui/views/protocol/protocol.cpp \
 	src/ui/views/decrypt/decrypt.cpp \
+	src/ui/views/assets/assets.cpp \
 	src/ui/tools/trace/actions/actions.cpp \
 	src/ui/tools/call/actions/actions.cpp \
 	src/ui/tools/patches/actions/actions.cpp \
 	src/ui/tools/protocol/actions/actions.cpp \
 	src/ui/tools/decrypt/actions/actions.cpp \
+	src/ui/tools/assets/actions/actions.cpp \
 	src/ui/listing/arm64/arm64.cpp \
 	src/ui/listing/listing/listing.cpp \
 	src/ui/listing/machine/machine.cpp \

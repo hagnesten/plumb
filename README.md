@@ -341,6 +341,15 @@ The Decrypt tab recovers the keys of an encrypted game connection from the runni
 
 ![Decrypt showing the keys recovered from a game that rotates its AES-GCM key every six messages, and its decrypted messages](docs/media/decrypt.png)
 
+The Assets tab opens game archives and lets you browse and export what is inside. Type the path of an archive and press Open (or use `assets open <path>` in the command bar), pick a type or filter by name, and click a file to preview it. Export file and Export all write into the folder typed in the field (the folder has to exist, and paths inside the archive are flattened with underscores).
+
+- Source VPK (version 1 and 2): the directory file and its numbered `_000.vpk` parts are read together, including the preload bytes.
+- Unreal .pak (version 3 and 4, stored and zlib-compressed entries) and IoStore (`.utoc` with its `.ucas`, stored and zlib blocks). IoStore chunks are shown by chunk id because the directory index is not read, and newer pak versions with a path-hash index are not read. Oodle and other compression is reported as unreadable rather than guessed.
+- Unity bundles (UnityFS, uncompressed and LZ4 blocks) and Unity assets files (serialized file versions 17 to 21): bundle nodes and the objects inside, TextAssets as text and Texture2D, Mesh and AudioClip objects as their raw bytes. LZMA bundles are not read and the Texture2D, Mesh and AudioClip objects are not decoded.
+- Previews: text, PNG, TGA, DDS (DXT1, DXT3, DXT5 and 32-bit), VTF (DXT1, DXT5 and plain formats) as pictures, WAV as a waveform with its format and length, OBJ and STL as a wireframe, and a hex dump for everything else.
+
+![Assets showing the files of a Source VPK with a texture previewed](docs/media/assets.png)
+
 ## Binary info
 
 Headers for PE, ELF and Mach-O, sections, imports, exports, relocations, TLS, resources with icons, version info and manifests, certificates, the Rich header, debug directories, an entropy graph, packer and compiler detection, and a rule matcher in the style of YARA.

@@ -929,6 +929,17 @@
     <ClCompile Include="src\wire\crypt\routines\routines.cpp" />
     <ClCompile Include="src\ui\views\decrypt\decrypt.cpp" />
     <ClCompile Include="src\ui\tools\decrypt\actions\actions.cpp" />
+    <ClCompile Include="src\assets\model\model.cpp" />
+    <ClCompile Include="src\assets\vpk\vpk.cpp" />
+    <ClCompile Include="src\assets\pak\pak.cpp" />
+    <ClCompile Include="src\assets\iostore\iostore.cpp" />
+    <ClCompile Include="src\assets\unity\unity.cpp" />
+    <ClCompile Include="src\assets\decode\decode.cpp" />
+    <ClCompile Include="src\assets\writers\writers.cpp" />
+    <ClCompile Include="src\assets\tests\tests.cpp" />
+    <ClCompile Include="src\ui\views\assets\assets.cpp" />
+    <ClCompile Include="src\ui\tools\assets\actions\actions.cpp" />
+    <ClCompile Include="src\host\assets_test\assets_test.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\ui\views\tabs\tabs.h" />
@@ -1829,6 +1840,17 @@
     <ClInclude Include="src\wire\crypt\routines\routines.h" />
     <ClInclude Include="src\ui\views\decrypt\decrypt.h" />
     <ClInclude Include="src\ui\tools\decrypt\actions\actions.h" />
+    <ClInclude Include="src\assets\model\model.h" />
+    <ClInclude Include="src\assets\vpk\vpk.h" />
+    <ClInclude Include="src\assets\pak\pak.h" />
+    <ClInclude Include="src\assets\iostore\iostore.h" />
+    <ClInclude Include="src\assets\unity\unity.h" />
+    <ClInclude Include="src\assets\decode\decode.h" />
+    <ClInclude Include="src\assets\writers\writers.h" />
+    <ClInclude Include="src\assets\tests\tests.h" />
+    <ClInclude Include="src\ui\views\assets\assets.h" />
+    <ClInclude Include="src\ui\tools\assets\actions\actions.h" />
+    <ClInclude Include="src\host\assets_test\assets_test.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\plumb.manifest" />

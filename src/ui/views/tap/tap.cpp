@@ -5,6 +5,7 @@
 #include "ui/views/patches/patches.h"
 #include "ui/views/protocol/protocol.h"
 #include "ui/views/decrypt/decrypt.h"
+#include "ui/views/assets/assets.h"
 #include "ui/style/icons/icons.h"
 #include "base/clock/clock.h"
 #include "base/strings/strings.h"
@@ -32,6 +33,13 @@ void ui::app::draw_tap ( math::rect area ) {
 
 		if ( snap_changes.count ( ) )
 			summary.add ( L", " ).number ( snap_changes.count ( ) ).add ( snap_changes.count ( ) == 1 ? L" field changed" : L" fields changed" );
+
+	} else if ( tap_mode == 7 ) {
+
+		if ( assets_archive.entries.empty ( ) )
+			summary.add ( L"No archive open" );
+		else
+			summary.add ( assets::format_name ( assets_archive.format ) ).add ( L", " ).number ( assets_shown.count ( ) ).add ( L" of " ).number ( assets_archive.entries.count ( ) ).add ( L" files shown" );
 
 	} else if ( tap_mode == 6 ) {
 
@@ -88,12 +96,12 @@ void ui::app::draw_tap ( math::rect area ) {
 
 	math::rect modes ( area.x, header.bottom ( ), area.w, metric::header );
 	float mx = area.x + 10.0f;
-	const wchar_t* mode_labels [ 7 ] = { L"Writers", L"Snapshots", L"Trace", L"Call", L"Patches", L"Protocol", L"Decrypt" };
+	const wchar_t* mode_labels [ 8 ] = { L"Writers", L"Snapshots", L"Trace", L"Call", L"Patches", L"Protocol", L"Decrypt", L"Assets" };
 
 	c.fill ( modes, 0.0f, ink ( tone::PANEL ) );
 	c.fill ( math::rect ( modes.x, modes.bottom ( ) - 1.0f, modes.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
 
-	for ( int32_t i = 0; i < 7; i++ ) {
+	for ( int32_t i = 0; i < 8; i++ ) {
 
 		float mw = c.measure ( mode_labels [ i ], render::font::SMALL ) + 16.0f;
 
@@ -118,6 +126,8 @@ void ui::app::draw_tap ( math::rect area ) {
 		draw_protocol ( body );
 	else if ( tap_mode == 6 )
 		draw_decrypt ( body );
+	else if ( tap_mode == 7 )
+		draw_assets ( body );
 	else
 		draw_tap_writers ( body );
 

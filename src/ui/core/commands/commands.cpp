@@ -1726,6 +1726,8 @@ void ui::app::run_command_line ( ) {
 		trace_command ( rest );
 	else if ( base::same_text ( word, L"call" ) && file.loaded ( ) )
 		call_command ( rest );
+	else if ( base::same_text ( word, L"assets" ) )
+		assets_command ( rest );
 	else if ( base::same_text ( word, L"patches" ) && file.loaded ( ) )
 		patch_command ( rest );
 	else if ( base::same_text ( word, L"emulate" ) && file.loaded ( ) )
