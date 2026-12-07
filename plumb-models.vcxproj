@@ -128,6 +128,7 @@
     <ClCompile Include="src\plugins\models\views\outliner\outliner.cpp" />
     <ClCompile Include="src\plugins\models\views\viewport\viewport.cpp" />
     <ClCompile Include="src\plugins\shared\disk\disk.cpp" />
+    <ClCompile Include="src\plugins\shared\doc_gate\doc_gate.cpp" />
     <ClCompile Include="src\plugins\shared\harness\harness.cpp" />
     <ClCompile Include="src\plugins\shared\layout\layout.cpp" />
     <ClCompile Include="src\plugins\shared\model_scene\model_scene.cpp" />
@@ -233,6 +234,7 @@
     <ClInclude Include="src\plugins\models\views\outliner\outliner.h" />
     <ClInclude Include="src\plugins\models\views\viewport\viewport.h" />
     <ClInclude Include="src\plugins\shared\disk\disk.h" />
+    <ClInclude Include="src\plugins\shared\doc_gate\doc_gate.h" />
     <ClInclude Include="src\plugins\shared\harness\harness.h" />
     <ClInclude Include="src\plugins\shared\layout\layout.h" />
     <ClInclude Include="src\plugins\shared\model_scene\model_scene.h" />
