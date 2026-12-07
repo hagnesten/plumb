@@ -24,11 +24,11 @@ int32_t harness::first_of_kind ( const assets::kv3_tree& tree, assets::kv3_kind 
 
 }
 
-int32_t harness::edit_model_doc ( assets::model_doc& doc ) {
+int32_t harness::edit_editable_doc ( assets::editable_doc& doc ) {
 
 	int32_t edits = 0;
 
-	for ( assets::model_block& block : doc.blocks ) {
+	for ( assets::editable_block& block : doc.blocks ) {
 
 		if ( !block.structured )
 			continue;
@@ -117,21 +117,21 @@ bool harness::model_edit_all_mode ( plugin::host& owner ) {
 
 		}
 
-		assets::model_doc doc;
+		assets::editable_doc doc;
 		assets::model_mesh before;
 		base::text problem;
 		const wchar_t* failure = nullptr;
 
-		if ( !assets::load_model_doc ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), doc ) )
+		if ( !assets::load_editable_doc ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), doc ) )
 			failure = L"load";
 
 		bool had_mesh = assets::load_vmdl ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), before, problem );
-		int32_t changes = failure ? 0 : edit_model_doc ( doc );
+		int32_t changes = failure ? 0 : edit_editable_doc ( doc );
 
 		edited += changes > 0 ? 1 : 0;
 
 		base::writer path;
-		assets::model_compare compared;
+		assets::editable_compare compared;
 
 		if ( !failure && !models::model_output_path ( work, entry.path.get ( ), path ) )
 			failure = L"path";
@@ -149,7 +149,7 @@ bool harness::model_edit_all_mode ( plugin::host& owner ) {
 			base::text after_problem;
 			base::list < uint8_t > written;
 
-			assets::save_model_doc ( doc, written );
+			assets::save_editable_doc ( doc, written );
 
 			bool has_mesh = assets::load_vmdl ( written.data ( ), static_cast < uint64_t > ( written.count ( ) ), after, after_problem );
 

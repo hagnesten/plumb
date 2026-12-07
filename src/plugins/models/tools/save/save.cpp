@@ -23,20 +23,20 @@ bool models::model_output_path ( const wchar_t* folder, const wchar_t* game_path
 
 }
 
-bool models::save_model_to ( const assets::model_doc& doc, const wchar_t* path ) {
+bool models::save_model_to ( const assets::editable_doc& doc, const wchar_t* path ) {
 
 	base::list < uint8_t > bytes;
 
-	return assets::save_model_doc ( doc, bytes ) && disk::write_bytes ( path, bytes );
+	return assets::save_editable_doc ( doc, bytes ) && disk::write_bytes ( path, bytes );
 
 }
 
-bool models::verify_saved_model ( const assets::model_doc& doc, const wchar_t* path, assets::model_compare& compared ) {
+bool models::verify_saved_model ( const assets::editable_doc& doc, const wchar_t* path, assets::editable_compare& compared ) {
 
 	base::list < uint8_t > bytes;
-	assets::model_doc again;
+	assets::editable_doc again;
 
-	return disk::read_bytes_from_disk ( path, bytes ) && assets::load_model_doc ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), again ) && assets::compare_model_docs ( doc, again, compared );
+	return disk::read_bytes_from_disk ( path, bytes ) && assets::load_editable_doc ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), again ) && assets::compare_editable_docs ( doc, again, compared );
 
 }
 
@@ -52,7 +52,7 @@ bool models::editor::model_save ( const wchar_t* folder ) {
 
 	}
 
-	assets::model_compare compared;
+	assets::editable_compare compared;
 
 	if ( !save_model_to ( model, path.text ( ) ) ) {
 

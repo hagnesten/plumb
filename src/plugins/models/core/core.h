@@ -4,7 +4,7 @@
 #include "plugins/shared/services/services.h"
 #include "plugins/shared/model_scene/model_scene.h"
 #include "render/camera/camera.h"
-#include "assets/model_doc/model_doc.h"
+#include "assets/editable_doc/editable_doc.h"
 #include "assets/model_outline/model_outline.h"
 #include "assets/vmdl/vmdl.h"
 
@@ -137,7 +137,7 @@ namespace models {
 
 		bool outline_hidden ( int32_t row ) const;
 
-		assets::model_doc model;
+		assets::editable_doc model;
 
 		base::list < assets::outline_item > model_outline;
 

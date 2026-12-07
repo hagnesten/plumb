@@ -3,7 +3,7 @@
 #include "base/types/types.h"
 #include "base/list/list.h"
 #include "base/text/text.h"
-#include "assets/model_doc/model_doc.h"
+#include "assets/editable_doc/editable_doc.h"
 #include "assets/vmdl/vmdl.h"
 
 namespace assets {
@@ -42,6 +42,6 @@ namespace assets {
 
 	void outline_bones ( const kv3_tree& tree, int32_t skeleton, int32_t block, int32_t group, base::list < outline_item >& out );
 
-	void build_model_outline ( const model_doc& doc, const model_mesh& mesh, base::list < outline_item >& out );
+	void build_model_outline ( const editable_doc& doc, const model_mesh& mesh, base::list < outline_item >& out );
 
 }

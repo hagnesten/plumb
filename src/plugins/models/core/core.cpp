@@ -222,16 +222,16 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 	assets::fourcc_text ( 0x41544144u, name );
 	verify ( name [ 0 ] == L'D' && name [ 3 ] == L'A' && name [ 4 ] == 0, L"block names read as four letters" );
 
-	assets::model_doc saved_model = model;
+	assets::editable_doc saved_model = model;
 	base::list < model_step > saved_history = model_history;
 	int32_t saved_at = model_history_at;
 	int32_t root = -1;
 
-	model = assets::model_doc ( );
+	model = assets::editable_doc ( );
 	model_history.clear ( );
 	model_history_at = 0;
 
-	assets::model_block& block = model.blocks.emplace ( );
+	assets::editable_block& block = model.blocks.emplace ( );
 
 	block.fourcc = 0x41544144u;
 	block.structured = true;

@@ -81,12 +81,12 @@ void assets::outline_bones ( const kv3_tree& tree, int32_t skeleton, int32_t blo
 
 }
 
-void assets::build_model_outline ( const model_doc& doc, const model_mesh& mesh, base::list < outline_item >& out ) {
+void assets::build_model_outline ( const editable_doc& doc, const model_mesh& mesh, base::list < outline_item >& out ) {
 
 	out.clear ( );
 
-	int32_t data = model_doc_block ( doc, "DATA" );
-	int32_t ctrl = model_doc_block ( doc, "CTRL" );
+	int32_t data = editable_doc_block ( doc, "DATA" );
+	int32_t ctrl = editable_doc_block ( doc, "CTRL" );
 	const kv3_tree* data_tree = data >= 0 && doc.blocks [ static_cast < size_t > ( data ) ].structured ? &doc.blocks [ static_cast < size_t > ( data ) ].tree : nullptr;
 
 	int32_t meshes = outline_add ( out, outline_kind::GROUP, L"Meshes", -1, -1, -1 );
@@ -159,7 +159,7 @@ void assets::build_model_outline ( const model_doc& doc, const model_mesh& mesh,
 
 	for ( int32_t b = 0; b < doc.blocks.count ( ); b++ ) {
 
-		const model_block& block = doc.blocks [ static_cast < size_t > ( b ) ];
+		const editable_block& block = doc.blocks [ static_cast < size_t > ( b ) ];
 
 		if ( !block.structured || !base::same_text ( tree_string ( block.tree, block.tree.root, L"_class" ), L"CRenderMesh" ) )
 			continue;
@@ -189,7 +189,7 @@ void assets::build_model_outline ( const model_doc& doc, const model_mesh& mesh,
 
 	for ( int32_t b = 0; b < doc.blocks.count ( ); b++ ) {
 
-		const model_block& block = doc.blocks [ static_cast < size_t > ( b ) ];
+		const editable_block& block = doc.blocks [ static_cast < size_t > ( b ) ];
 
 		if ( !block.structured || !base::same_text ( tree_string ( block.tree, block.tree.root, L"_class" ), L"CRenderMesh" ) )
 			continue;
@@ -229,7 +229,7 @@ void assets::build_model_outline ( const model_doc& doc, const model_mesh& mesh,
 	}
 
 	int32_t physics = outline_add ( out, outline_kind::GROUP, L"Physics", -1, -1, -1 );
-	int32_t phys = model_doc_block ( doc, "PHYS" );
+	int32_t phys = editable_doc_block ( doc, "PHYS" );
 
 	if ( phys >= 0 && doc.blocks [ static_cast < size_t > ( phys ) ].structured ) {
 
@@ -248,7 +248,7 @@ void assets::build_model_outline ( const model_doc& doc, const model_mesh& mesh,
 	}
 
 	int32_t animations = outline_add ( out, outline_kind::GROUP, L"Animations", -1, -1, -1 );
-	int32_t anim = model_doc_block ( doc, "ANIM" );
+	int32_t anim = editable_doc_block ( doc, "ANIM" );
 
 	if ( anim >= 0 && doc.blocks [ static_cast < size_t > ( anim ) ].structured ) {
 
@@ -265,7 +265,7 @@ void assets::build_model_outline ( const model_doc& doc, const model_mesh& mesh,
 
 	}
 
-	int32_t aseq = model_doc_block ( doc, "ASEQ" );
+	int32_t aseq = editable_doc_block ( doc, "ASEQ" );
 
 	if ( aseq >= 0 && doc.blocks [ static_cast < size_t > ( aseq ) ].structured ) {
 

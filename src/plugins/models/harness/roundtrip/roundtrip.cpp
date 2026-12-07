@@ -2,7 +2,7 @@
 
 #include "plugins/models/harness/roundtrip/roundtrip.h"
 #include "plugins/shared/harness/harness.h"
-#include "assets/model_doc/model_doc.h"
+#include "assets/editable_doc/editable_doc.h"
 #include "assets/model/model.h"
 #include "platform/files/files.h"
 #include "base/files/files.h"
@@ -22,11 +22,11 @@ bool harness::model_roundtrip_mode ( plugin::host& owner ) {
 
 		base::list < char > bytes;
 		base::list < char > text;
-		assets::model_doc doc;
+		assets::editable_doc doc;
 
-		if ( files::read_limited ( dump_path, bytes, 1 << 28 ) && assets::load_model_doc ( reinterpret_cast < const uint8_t* > ( bytes.data ( ) ), static_cast < uint64_t > ( bytes.count ( ) ), doc ) ) {
+		if ( files::read_limited ( dump_path, bytes, 1 << 28 ) && assets::load_editable_doc ( reinterpret_cast < const uint8_t* > ( bytes.data ( ) ), static_cast < uint64_t > ( bytes.count ( ) ), doc ) ) {
 
-			for ( const assets::model_block& block : doc.blocks ) {
+			for ( const assets::editable_block& block : doc.blocks ) {
 
 				wchar_t name [ 5 ] = { };
 
@@ -101,23 +101,23 @@ bool harness::model_roundtrip_mode ( plugin::host& owner ) {
 
 		}
 
-		assets::model_doc doc;
-		assets::model_doc again;
+		assets::editable_doc doc;
+		assets::editable_doc again;
 		base::list < uint8_t > saved;
-		assets::model_compare compared;
+		assets::editable_compare compared;
 		const wchar_t* problem = nullptr;
 
-		if ( !assets::load_model_doc ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), doc ) )
+		if ( !assets::load_editable_doc ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), doc ) )
 			problem = L"load";
 		else {
 
 			loaded++;
 
-			if ( !assets::save_model_doc ( doc, saved ) )
+			if ( !assets::save_editable_doc ( doc, saved ) )
 				problem = L"save";
-			else if ( !assets::load_model_doc ( saved.data ( ), static_cast < uint64_t > ( saved.count ( ) ), again ) )
+			else if ( !assets::load_editable_doc ( saved.data ( ), static_cast < uint64_t > ( saved.count ( ) ), again ) )
 				problem = L"reload";
-			else if ( !assets::compare_model_docs ( doc, again, compared ) )
+			else if ( !assets::compare_editable_docs ( doc, again, compared ) )
 				problem = L"blocks differ";
 
 		}

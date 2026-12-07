@@ -8,7 +8,7 @@
 
 namespace assets {
 
-	struct model_block {
+	struct editable_block {
 
 		uint32_t fourcc = 0;
 		bool structured = false;
@@ -18,15 +18,15 @@ namespace assets {
 
 	};
 
-	struct model_doc {
+	struct editable_doc {
 
 		base::text path;
 		uint16_t version = 0;
-		base::list < model_block > blocks;
+		base::list < editable_block > blocks;
 
 	};
 
-	struct model_compare {
+	struct editable_compare {
 
 		int32_t blocks = 0;
 		int32_t structured = 0;
@@ -38,12 +38,12 @@ namespace assets {
 
 	void fourcc_text ( uint32_t fourcc, wchar_t* out );
 
-	bool load_model_doc ( const uint8_t* data, uint64_t size, model_doc& out );
+	bool load_editable_doc ( const uint8_t* data, uint64_t size, editable_doc& out );
 
-	bool save_model_doc ( const model_doc& doc, base::list < uint8_t >& out );
+	bool save_editable_doc ( const editable_doc& doc, base::list < uint8_t >& out );
 
-	int32_t model_doc_block ( const model_doc& doc, const char* name );
+	int32_t editable_doc_block ( const editable_doc& doc, const char* name );
 
-	bool compare_model_docs ( const model_doc& a, const model_doc& b, model_compare& out );
+	bool compare_editable_docs ( const editable_doc& a, const editable_doc& b, editable_compare& out );
 
 }

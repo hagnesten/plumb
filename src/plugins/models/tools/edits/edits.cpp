@@ -145,7 +145,7 @@ void models::editor::model_rebuild ( ) {
 	assets::model_mesh mesh;
 	base::text problem;
 
-	if ( assets::save_model_doc ( model, bytes ) && assets::load_vmdl ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), mesh, problem ) ) {
+	if ( assets::save_editable_doc ( model, bytes ) && assets::load_vmdl ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), mesh, problem ) ) {
 
 		model_mesh = static_cast < assets::model_mesh&& > ( mesh );
 		model_mesh_revision++;

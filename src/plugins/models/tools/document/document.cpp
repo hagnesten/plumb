@@ -15,11 +15,11 @@ services::archive_access* models::editor::archive_service ( ) const {
 
 bool models::editor::open_model_bytes ( const uint8_t* data, uint64_t size, const wchar_t* path ) {
 
-	assets::model_doc loaded;
+	assets::editable_doc loaded;
 	assets::model_mesh mesh;
 	base::text problem;
 
-	if ( !assets::load_model_doc ( data, size, loaded ) ) {
+	if ( !assets::load_editable_doc ( data, size, loaded ) ) {
 
 		model_problem = base::text ( L"This file is not a Source 2 resource." );
 
@@ -29,7 +29,7 @@ bool models::editor::open_model_bytes ( const uint8_t* data, uint64_t size, cons
 
 	assets::load_vmdl ( data, size, mesh, problem );
 	loaded.path = base::text ( path ? path : L"" );
-	model = static_cast < assets::model_doc&& > ( loaded );
+	model = static_cast < assets::editable_doc&& > ( loaded );
 	model_mesh = static_cast < assets::model_mesh&& > ( mesh );
 	model_problem = problem;
 	model_open = true;

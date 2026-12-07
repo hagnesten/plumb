@@ -53,6 +53,7 @@
     <ClCompile Include="src\assets\bc6h\bc6h.cpp" />
     <ClCompile Include="src\assets\bcn\bcn.cpp" />
     <ClCompile Include="src\assets\decode\decode.cpp" />
+    <ClCompile Include="src\assets\editable_doc\editable_doc.cpp" />
     <ClCompile Include="src\assets\etc\etc.cpp" />
     <ClCompile Include="src\assets\exr\exr.cpp" />
     <ClCompile Include="src\assets\gltf\gltf.cpp" />
@@ -66,7 +67,6 @@
     <ClCompile Include="src\assets\kv3_writer\kv3_writer.cpp" />
     <ClCompile Include="src\assets\meshopt\meshopt.cpp" />
     <ClCompile Include="src\assets\model\model.cpp" />
-    <ClCompile Include="src\assets\model_doc\model_doc.cpp" />
     <ClCompile Include="src\assets\model_outline\model_outline.cpp" />
     <ClCompile Include="src\assets\pak\pak.cpp" />
     <ClCompile Include="src\assets\panorama\panorama.cpp" />
@@ -149,6 +149,7 @@
     <ClInclude Include="src\assets\bc6h\bc6h.h" />
     <ClInclude Include="src\assets\bcn\bcn.h" />
     <ClInclude Include="src\assets\decode\decode.h" />
+    <ClInclude Include="src\assets\editable_doc\editable_doc.h" />
     <ClInclude Include="src\assets\etc\etc.h" />
     <ClInclude Include="src\assets\exr\exr.h" />
     <ClInclude Include="src\assets\gltf\gltf.h" />
@@ -162,7 +163,6 @@
     <ClInclude Include="src\assets\kv3_writer\kv3_writer.h" />
     <ClInclude Include="src\assets\meshopt\meshopt.h" />
     <ClInclude Include="src\assets\model\model.h" />
-    <ClInclude Include="src\assets\model_doc\model_doc.h" />
     <ClInclude Include="src\assets\model_outline\model_outline.h" />
     <ClInclude Include="src\assets\pak\pak.h" />
     <ClInclude Include="src\assets\panorama\panorama.h" />

@@ -94,7 +94,7 @@ SOURCES = \
 	src/plugins/particles/views/tree/tree.cpp \
 	src/plugins/particles/views/editor/editor.cpp \
 	src/plugins/particles/tools/document/document.cpp \
-	src/assets/model_doc/model_doc.cpp \
+	src/assets/editable_doc/editable_doc.cpp \
 	src/plugins/models/core/core.cpp \
 	src/plugins/models/export/export.cpp \
 	src/plugins/models/harness/roundtrip/roundtrip.cpp \

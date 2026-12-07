@@ -1,4 +1,4 @@
-#include "assets/model_doc/model_doc.h"
+#include "assets/editable_doc/editable_doc.h"
 #include "assets/resource_writer/resource_writer.h"
 #include "assets/kv3_writer/kv3_writer.h"
 #include "assets/kv3/kv3.h"
@@ -18,7 +18,7 @@ void assets::fourcc_text ( uint32_t fourcc, wchar_t* out ) {
 
 }
 
-bool assets::load_model_doc ( const uint8_t* data, uint64_t size, model_doc& out ) {
+bool assets::load_editable_doc ( const uint8_t* data, uint64_t size, editable_doc& out ) {
 
 	out.blocks.clear ( );
 
@@ -29,7 +29,7 @@ bool assets::load_model_doc ( const uint8_t* data, uint64_t size, model_doc& out
 
 	for ( const resource_block_out& block : blocks ) {
 
-		model_block& made = out.blocks.emplace ( );
+		editable_block& made = out.blocks.emplace ( );
 		kv3_document document;
 
 		made.fourcc = block.fourcc;
@@ -45,11 +45,11 @@ bool assets::load_model_doc ( const uint8_t* data, uint64_t size, model_doc& out
 
 }
 
-bool assets::save_model_doc ( const model_doc& doc, base::list < uint8_t >& out ) {
+bool assets::save_editable_doc ( const editable_doc& doc, base::list < uint8_t >& out ) {
 
 	base::list < resource_block_out > blocks;
 
-	for ( const model_block& block : doc.blocks ) {
+	for ( const editable_block& block : doc.blocks ) {
 
 		resource_block_out& made = blocks.emplace ( );
 
@@ -68,7 +68,7 @@ bool assets::save_model_doc ( const model_doc& doc, base::list < uint8_t >& out 
 
 }
 
-int32_t assets::model_doc_block ( const model_doc& doc, const char* name ) {
+int32_t assets::editable_doc_block ( const editable_doc& doc, const char* name ) {
 
 	uint32_t fourcc = 0;
 
@@ -83,9 +83,9 @@ int32_t assets::model_doc_block ( const model_doc& doc, const char* name ) {
 
 }
 
-bool assets::compare_model_docs ( const model_doc& a, const model_doc& b, model_compare& out ) {
+bool assets::compare_editable_docs ( const editable_doc& a, const editable_doc& b, editable_compare& out ) {
 
-	out = model_compare ( );
+	out = editable_compare ( );
 	out.blocks = a.blocks.count ( );
 
 	if ( a.blocks.count ( ) != b.blocks.count ( ) || a.version != b.version ) {
@@ -98,8 +98,8 @@ bool assets::compare_model_docs ( const model_doc& a, const model_doc& b, model_
 
 	for ( int32_t i = 0; i < a.blocks.count ( ); i++ ) {
 
-		const model_block& left = a.blocks [ static_cast < size_t > ( i ) ];
-		const model_block& right = b.blocks [ static_cast < size_t > ( i ) ];
+		const editable_block& left = a.blocks [ static_cast < size_t > ( i ) ];
+		const editable_block& right = b.blocks [ static_cast < size_t > ( i ) ];
 		bool same = left.fourcc == right.fourcc && left.structured == right.structured;
 
 		if ( same && left.structured ) {
