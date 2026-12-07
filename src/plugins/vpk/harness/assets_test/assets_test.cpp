@@ -275,6 +275,7 @@ bool harness::assets_mode ( plugin::host& owner ) {
 		int32_t systems = 0;
 		int32_t failed = 0;
 		int32_t lively = 0;
+		base::list < base::text > dead_names;
 
 		auto study = [ & ] ( const uint8_t* bytes, uint64_t length, const wchar_t* label, bool verbose ) {
 
@@ -303,7 +304,7 @@ bool harness::assets_mode ( plugin::host& owner ) {
 				for ( int32_t i = 0; section >= 0 && i < assets::kv3_count ( document, section ); i++ ) {
 
 					const wchar_t* name = assets::kv3_string ( document, assets::kv3_element ( document, section, i ), L"_class" );
-					bool known = s == 3 ? ( base::same_text ( name, L"C_OP_RenderSprites" ) || base::same_text ( name, L"C_OP_RenderTrails" ) || base::same_text ( name, L"C_OP_RenderRopes" ) ) : assets::particle_class_kind ( name ) != assets::particle_kind::UNKNOWN;
+					bool known = s == 3 ? ( base::same_text ( name, L"C_OP_RenderSprites" ) || base::same_text ( name, L"C_OP_RenderTrails" ) || base::same_text ( name, L"C_OP_RenderRopes" ) || base::same_text ( name, L"C_OP_RenderDeferredLight" ) || base::same_text ( name, L"C_OP_RenderOmni2Light" ) ) : assets::particle_class_kind ( name ) != assets::particle_kind::UNKNOWN;
 					int32_t found = -1;
 
 					for ( int32_t k = 0; k < names.count ( ) && found < 0; k++ )
@@ -343,6 +344,25 @@ bool harness::assets_mode ( plugin::host& owner ) {
 			}
 
 			lively += peak > 0 ? 1 : 0;
+
+			if ( peak == 0 && !verbose ) {
+
+				base::writer line;
+
+				line.add ( label );
+
+				for ( int32_t s = 0; s < 3; s++ ) {
+
+					int32_t section = assets::kv3_child ( document, 0, assets::particle_section_keys [ s ] );
+
+					for ( int32_t i = 0; section >= 0 && i < assets::kv3_count ( document, section ); i++ )
+						line.add ( L" " ).add ( assets::kv3_string ( document, assets::kv3_element ( document, section, i ), L"_class" ) );
+
+				}
+
+				dead_names.push ( base::text ( line.text ( ) ) );
+
+			}
 
 			if ( verbose ) {
 
@@ -404,6 +424,9 @@ bool harness::assets_mode ( plugin::host& owner ) {
 
 			for ( int32_t k = 0; k < names.count ( ); k++ )
 				append ( report, base::writer ( ).add ( handled [ static_cast < size_t > ( k ) ] ? L"  handled " : L"  missing " ).number ( counts [ static_cast < size_t > ( k ) ] ).add ( L" " ).add ( names [ static_cast < size_t > ( k ) ].get ( ) ) );
+
+			for ( const base::text& name : dead_names )
+				append ( report, base::writer ( ).add ( L"  no particles " ).add ( name.get ( ) ) );
 
 		}
 

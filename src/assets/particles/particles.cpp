@@ -64,6 +64,33 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_OP_PositionLock", particle_kind::NOTHING },
 	{ L"C_INIT_InheritVelocity", particle_kind::NOTHING },
 	{ L"C_INIT_Orient2DRelToCP", particle_kind::NOTHING },
+	{ L"C_INIT_InitFloatCollection", particle_kind::INIT_FLOAT },
+	{ L"C_OP_SetFloatCollection", particle_kind::OP_SET_FLOAT },
+	{ L"C_INIT_InheritFromParentParticles", particle_kind::INIT_INHERIT },
+	{ L"C_INIT_InitFromParentKilled", particle_kind::INIT_INHERIT },
+	{ L"C_INIT_CreateFromParentParticles", particle_kind::INIT_INHERIT },
+	{ L"C_INIT_DistanceToCPInit", particle_kind::INIT_DISTANCE_CP },
+	{ L"C_INIT_PositionWarp", particle_kind::INIT_WARP },
+	{ L"C_INIT_PositionWarpScalar", particle_kind::INIT_WARP },
+	{ L"C_INIT_NormalOffset", particle_kind::INIT_NORMAL_OFFSET },
+	{ L"C_INIT_CreationNoise", particle_kind::INIT_CREATION_NOISE },
+	{ L"C_INIT_InitFromCPSnapshot", particle_kind::INIT_SNAPSHOT },
+	{ L"C_INIT_InitSkinnedPositionFromCPSnapshot", particle_kind::INIT_SNAPSHOT },
+	{ L"C_OP_InheritFromParentParticlesV2", particle_kind::OP_INHERIT },
+	{ L"C_OP_InheritFromParentParticles", particle_kind::OP_INHERIT },
+	{ L"C_OP_Noise", particle_kind::OP_NOISE },
+	{ L"C_OP_VectorNoise", particle_kind::OP_VECTOR_NOISE },
+	{ L"C_OP_LerpToOtherAttribute", particle_kind::OP_LERP_ATTRIBUTE },
+	{ L"C_OP_SetAttributeToScalarExpression", particle_kind::OP_EXPRESSION },
+	{ L"C_OP_DistanceToTransform", particle_kind::OP_DISTANCE_CP },
+	{ L"C_OP_PlaneCull", particle_kind::OP_PLANE_CULL },
+	{ L"C_OP_DistanceCull", particle_kind::OP_DISTANCE_CULL },
+	{ L"C_OP_DampenToCP", particle_kind::OP_DAMPEN_CP },
+	{ L"C_OP_RadiusDecay", particle_kind::OP_RADIUS_DECAY },
+	{ L"C_OP_EndCapDecay", particle_kind::OP_END_CAP_DECAY },
+	{ L"C_OP_EndCapTimedDecay", particle_kind::OP_END_CAP_TIMED },
+	{ L"C_OP_SpinYaw", particle_kind::NOTHING },
+	{ L"C_OP_RotateVector", particle_kind::NOTHING },
 
 };
 
@@ -262,6 +289,69 @@ float assets::particle_curve ( const float ( *keys ) [ 4 ], int32_t count, float
 
 }
 
+void assets::read_op_gradient ( const kv3_document& document, int32_t input, particle_op& out ) {
+
+	if ( input < 0 || !base::contains_folded ( kv3_string ( document, input, L"m_nType" ), L"GRADIENT" ) )
+		return;
+
+	int32_t gradient = kv3_child ( document, input, L"m_Gradient" );
+	int32_t stops = gradient >= 0 ? kv3_child ( document, gradient, L"m_Stops" ) : -1;
+
+	for ( int32_t k = 0; stops >= 0 && k < kv3_count ( document, stops ) && out.stops < particle_gradient_stops; k++ ) {
+
+		int32_t stop = kv3_element ( document, stops, k );
+		float color [ 4 ] = { };
+
+		kv3_color ( document, stop, L"m_Color", color );
+		out.gradient [ out.stops ] [ 0 ] = kv3_number ( document, stop, L"m_flPosition", 0.0f );
+
+		for ( int32_t i = 0; i < 3; i++ )
+			out.gradient [ out.stops ] [ i + 1 ] = color [ i ];
+
+		out.stops++;
+
+	}
+
+	out.inputs [ 2 ] = read_particle_float ( document, input, L"m_FloatInterp", 0.0f );
+	out.scalars [ 6 ] = kv3_number ( document, input, L"m_flInterpInput0", 0.0f );
+	out.scalars [ 7 ] = kv3_number ( document, input, L"m_flInterpInput1", 1.0f );
+
+}
+
+void assets::particle_gradient ( const particle_op& op, float t, float* out ) {
+
+	int32_t left = -1;
+	int32_t right = -1;
+
+	for ( int32_t k = 0; k < op.stops; k++ ) {
+
+		if ( op.gradient [ k ] [ 0 ] <= t && ( left < 0 || op.gradient [ k ] [ 0 ] >= op.gradient [ left ] [ 0 ] ) )
+			left = k;
+
+		if ( op.gradient [ k ] [ 0 ] >= t && ( right < 0 || op.gradient [ k ] [ 0 ] < op.gradient [ right ] [ 0 ] ) )
+			right = k;
+
+	}
+
+	left = left < 0 ? right : left;
+	right = right < 0 ? left : right;
+
+	if ( left < 0 ) {
+
+		out [ 0 ] = out [ 1 ] = out [ 2 ] = 1.0f;
+
+		return;
+
+	}
+
+	float span = op.gradient [ right ] [ 0 ] - op.gradient [ left ] [ 0 ];
+	float mix = span > 1e-6f ? ( t - op.gradient [ left ] [ 0 ] ) / span : 0.0f;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		out [ i ] = op.gradient [ left ] [ i + 1 ] + ( op.gradient [ right ] [ i + 1 ] - op.gradient [ left ] [ i + 1 ] ) * mix;
+
+}
+
 void assets::read_particle_op ( const kv3_document& document, int32_t node, particle_op& out ) {
 
 	out = particle_op ( );
@@ -396,6 +486,7 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 
 			}
 
+			read_op_gradient ( document, input, out );
 			out.scale_initial = base::contains_folded ( kv3_string ( document, node, L"m_nSetMethod" ), L"SCALE" );
 
 			break;
@@ -564,9 +655,132 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 
 			}
 
+			read_op_gradient ( document, input, out );
+
 			break;
 
 		}
+
+		case particle_kind::INIT_INHERIT:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", number ( L"m_nAttributeToCopy", 0.0f ) ) );
+			out.scalars [ 0 ] = number ( L"m_flScale", 1.0f );
+			out.scalars [ 1 ] = kv3_child ( document, node, L"m_nAttributeToCopy" ) >= 0 || kv3_child ( document, node, L"m_nFieldOutput" ) >= 0 ? 0.0f : 1.0f;
+			break;
+
+		case particle_kind::INIT_DISTANCE_CP:
+		case particle_kind::OP_DISTANCE_CP:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 3.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flInputMin", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flInputMax", 128.0f );
+			out.scalars [ 2 ] = number ( L"m_flOutputMin", 0.0f );
+			out.scalars [ 3 ] = number ( L"m_flOutputMax", 1.0f );
+			out.scale_initial = base::contains_folded ( kv3_string ( document, node, L"m_nSetMethod" ), L"SCALE" );
+			out.control = base::clamp ( static_cast < int32_t > ( number ( L"m_nStartCP", static_cast < float > ( out.control ) ) ), 0, particle_control_limit - 1 );
+			break;
+
+		case particle_kind::INIT_WARP: {
+
+			int32_t low = kv3_child ( document, node, L"m_vecWarpMin" );
+			int32_t high = kv3_child ( document, node, L"m_vecWarpMax" );
+
+			if ( low >= 0 && document.nodes [ static_cast < size_t > ( low ) ].kind == kv3_kind::OBJECT )
+				kv3_vector ( document, low, L"m_vLiteralValue", out.vectors [ 0 ], 3, 1.0f );
+			else
+				vector ( 0, L"m_vecWarpMin", 1.0f );
+
+			if ( high >= 0 && document.nodes [ static_cast < size_t > ( high ) ].kind == kv3_kind::OBJECT )
+				kv3_vector ( document, high, L"m_vLiteralValue", out.vectors [ 1 ], 3, 1.0f );
+			else
+				vector ( 1, L"m_vecWarpMax", 1.0f );
+
+			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_InputValue", -1.0f );
+			break;
+
+		}
+
+		case particle_kind::INIT_NORMAL_OFFSET:
+			vector ( 0, L"m_OffsetMin", 0.0f );
+			vector ( 1, L"m_OffsetMax", 0.0f );
+			out.scalars [ 0 ] = number ( L"m_bNormalize", 0.0f );
+			break;
+
+		case particle_kind::INIT_CREATION_NOISE:
+		case particle_kind::OP_NOISE:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 3.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flOutputMin", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flOutputMax", 1.0f );
+			out.scalars [ 2 ] = number ( L"m_fl4NoiseScale", number ( L"m_flNoiseScale", 0.1f ) );
+			out.scalars [ 3 ] = number ( L"m_bAdditive", 0.0f );
+			out.scalars [ 4 ] = number ( L"m_flNoiseAnimationTimeScale", 0.0f );
+			out.scalars [ 5 ] = number ( L"m_flNoiseScaleLoc", 0.01f );
+			break;
+
+		case particle_kind::OP_VECTOR_NOISE:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 0.0f ) );
+			vector ( 0, L"m_vecOutputMin", 0.0f );
+			vector ( 1, L"m_vecOutputMax", 1.0f );
+			out.scalars [ 2 ] = number ( L"m_fl4NoiseScale", 0.01f );
+			out.scalars [ 3 ] = number ( L"m_bAdditive", 0.0f );
+			out.scalars [ 4 ] = number ( L"m_flNoiseAnimationTimeScale", 0.0f );
+			break;
+
+		case particle_kind::OP_LERP_ATTRIBUTE:
+			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flInterpolation", 1.0f );
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 0.0f ) );
+			out.second = static_cast < int32_t > ( number ( L"m_nFieldInput", 0.0f ) );
+			break;
+
+		case particle_kind::OP_EXPRESSION: {
+
+			const wchar_t* expression = kv3_string ( document, node, L"m_nExpression" );
+			const wchar_t* names [ 8 ] = { L"_ADD", L"_SUBTRACT", L"_MUL", L"_DIVIDE", L"_INPUT_1", L"_MIN", L"_MAX", L"_MOD" };
+
+			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flInput1", 0.0f );
+			out.inputs [ 1 ] = read_particle_float ( document, node, L"m_flInput2", 1.0f );
+			out.field = static_cast < int32_t > ( number ( L"m_nOutputField", 3.0f ) );
+			out.scale_initial = base::contains_folded ( kv3_string ( document, node, L"m_nSetMethod" ), L"SCALE" );
+			out.second = static_cast < int32_t > ( scalar_expression::ADD );
+
+			for ( int32_t k = 0; k < 8; k++ )
+				if ( base::ends_with_folded ( expression, names [ k ] ) )
+					out.second = k;
+
+			break;
+
+		}
+
+		case particle_kind::OP_INHERIT:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 0.0f ) );
+			out.scalars [ 0 ] = base::contains_folded ( kv3_string ( document, node, L"m_nMissingParentBehavior" ), L"KILL" ) ? 1.0f : 0.0f;
+			out.scalars [ 1 ] = number ( L"m_flScale", 1.0f );
+			break;
+
+		case particle_kind::OP_PLANE_CULL:
+			out.scalars [ 0 ] = number ( L"m_flPlaneOffset", 0.0f );
+			vector ( 0, L"m_vecPlaneDirection", 0.0f );
+
+			if ( kv3_child ( document, node, L"m_vecPlaneDirection" ) < 0 )
+				out.vectors [ 0 ] [ 2 ] = 1.0f;
+
+			break;
+
+		case particle_kind::OP_DISTANCE_CULL:
+			out.scalars [ 0 ] = number ( L"m_flDistance", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_bCullInside", 0.0f );
+			break;
+
+		case particle_kind::OP_DAMPEN_CP:
+			out.scalars [ 0 ] = number ( L"m_flRange", 100.0f );
+			out.scalars [ 1 ] = number ( L"m_flScale", 1.0f );
+			break;
+
+		case particle_kind::OP_RADIUS_DECAY:
+			out.scalars [ 0 ] = number ( L"m_flMinRadius", 1.0f );
+			break;
+
+		case particle_kind::OP_END_CAP_TIMED:
+			out.scalars [ 0 ] = number ( L"m_flDecayTime", 1.0f );
+			break;
 
 		case particle_kind::OP_MAX_VELOCITY:
 			out.scalars [ 0 ] = number ( L"m_flMaxVelocity", 1000.0f );
@@ -622,6 +836,8 @@ void assets::read_particle_renderer ( const kv3_document& document, int32_t node
 		out.draw = particle_draw::ROPES;
 	else if ( base::same_text ( type, L"C_OP_RenderModels" ) )
 		out.draw = particle_draw::MODELS;
+	else if ( base::same_text ( type, L"C_OP_RenderDeferredLight" ) || base::same_text ( type, L"C_OP_RenderOmni2Light" ) || base::same_text ( type, L"C_OP_RenderLights" ) )
+		out.draw = particle_draw::LIGHTS;
 	else
 		out.draw = particle_draw::OTHER;
 
@@ -645,6 +861,15 @@ void assets::read_particle_renderer ( const kv3_document& document, int32_t node
 	out.max_length = kv3_number ( document, node, L"m_flMaxLength", 2000.0f );
 	out.min_length = kv3_number ( document, node, L"m_flMinLength", 0.0f );
 	out.overbright = kv3_number ( document, node, L"m_flOverbrightFactor", 1.0f );
+
+	if ( out.draw == particle_draw::LIGHTS ) {
+
+		out.blend = particle_blend::ADD;
+		out.texture.set ( L"" );
+		out.radius_scale = kv3_number ( document, node, L"m_flRadiusScale", 1.0f ) * particle_light_spread;
+		out.alpha_scale = kv3_number ( document, node, L"m_flAlphaScale", 1.0f ) * particle_light_strength;
+
+	}
 
 }
 

@@ -23,6 +23,25 @@ namespace assets {
 
 	constexpr int32_t particle_control_limit = 8;
 
+	constexpr int32_t particle_gradient_stops = 8;
+
+	constexpr float particle_light_spread = 2.5f;
+
+	constexpr float particle_light_strength = 0.35f;
+
+	enum class scalar_expression : int32_t {
+
+		ADD,
+		SUBTRACT,
+		MULTIPLY,
+		DIVIDE,
+		INPUT_1,
+		MIN,
+		MAX,
+		MOD,
+
+	};
+
 	struct particle_float {
 
 		particle_source source = particle_source::LITERAL;
@@ -89,6 +108,24 @@ namespace assets {
 		INIT_SCALE_VELOCITY,
 		INIT_AGE_NOISE,
 		INIT_GLOBAL_SCALE,
+		INIT_INHERIT,
+		INIT_DISTANCE_CP,
+		INIT_WARP,
+		INIT_NORMAL_OFFSET,
+		INIT_CREATION_NOISE,
+		INIT_SNAPSHOT,
+		OP_INHERIT,
+		OP_NOISE,
+		OP_VECTOR_NOISE,
+		OP_LERP_ATTRIBUTE,
+		OP_EXPRESSION,
+		OP_DISTANCE_CP,
+		OP_PLANE_CULL,
+		OP_DISTANCE_CULL,
+		OP_DAMPEN_CP,
+		OP_RADIUS_DECAY,
+		OP_END_CAP_DECAY,
+		OP_END_CAP_TIMED,
 		NOTHING,
 
 	};
@@ -99,6 +136,7 @@ namespace assets {
 		TRAILS,
 		ROPES,
 		MODELS,
+		LIGHTS,
 		OTHER,
 
 	};
@@ -123,6 +161,9 @@ namespace assets {
 		float scalars [ 8 ] = { };
 		float vectors [ 4 ] [ 3 ] = { };
 		float colors [ 2 ] [ 4 ] = { };
+		int32_t second = 0;
+		int32_t stops = 0;
+		float gradient [ particle_gradient_stops ] [ 4 ] = { };
 
 	};
 
@@ -196,6 +237,10 @@ namespace assets {
 	particle_float read_particle_float ( const kv3_document& document, int32_t node, const wchar_t* key, float fallback );
 
 	float particle_curve ( const float ( *keys ) [ 4 ], int32_t count, float x );
+
+	void particle_gradient ( const particle_op& op, float t, float* out );
+
+	void read_op_gradient ( const kv3_document& document, int32_t input, particle_op& out );
 
 	void read_particle_op ( const kv3_document& document, int32_t node, particle_op& out );
 

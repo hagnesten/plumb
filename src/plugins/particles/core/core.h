@@ -143,6 +143,10 @@ namespace particles {
 
 		void editor_seek ( float seconds );
 
+		void editor_set_stop ( float seconds );
+
+		float editor_stop_time = -1.0f;
+
 		void editor_step_frame ( int32_t direction );
 
 		void editor_timeline_tick ( );
@@ -241,6 +245,10 @@ namespace particles {
 		base::list < import_thumb > editor_thumbs;
 		double editor_import_click_time = 0.0;
 		int32_t editor_import_click_entry = -1;
+
+		float editor_module_cost ( int32_t system, int32_t item ) const;
+
+		void editor_heaviest ( base::writer& out ) const;
 
 		int32_t editor_controls_used ( ) const;
 

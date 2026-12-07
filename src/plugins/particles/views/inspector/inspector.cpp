@@ -690,6 +690,16 @@ void particles::editor::draw_editor_inspector ( math::rect area ) {
 
 	}
 
+	float cost = item >= 0 && editor_item ? editor_module_cost ( editor_system, item ) : -1.0f;
+
+	if ( cost >= 0.0f ) {
+
+		c.icon ( icons::GAUGE, math::vec2 ( left + 6.0f, y + row_h * 0.5f ), 10.0f, ink ( tone::INK_SOFT ) );
+		c.text ( base::writer ( ).add ( L"Costs " ).fixed ( cost * 1000000.0f, cost < 0.00001f ? 2 : 1 ).add ( L" \x00B5s per step in the preview" ).text ( ), render::font::SMALL, math::vec2 ( left + 18.0f, y + row_h * 0.5f ), ink ( tone::INK_FAINT ), render::align::LEFT, right - left - 18.0f );
+		y += row_h;
+
+	}
+
 	if ( system.linked ) {
 
 		c.icon ( icons::LINK, math::vec2 ( left + 6.0f, y + row_h * 0.5f ), 10.0f, ink ( tone::INK_SOFT ) );

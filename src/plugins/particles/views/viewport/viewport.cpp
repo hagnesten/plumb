@@ -43,6 +43,84 @@ void particles::overlay_line ( base::list < float >& lines, const float* a, cons
 
 }
 
+float particles::editor::editor_module_cost ( int32_t system, int32_t item ) const {
+
+	if ( system < 0 || system >= editor_effect.systems.count ( ) )
+		return -1.0f;
+
+	const assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( system ) ].tree;
+
+	if ( item < 0 || item >= tree.items.count ( ) )
+		return -1.0f;
+
+	int32_t list = tree.items [ static_cast < size_t > ( item ) ].parent;
+	const wchar_t* key = list >= 0 && tree.items [ static_cast < size_t > ( list ) ].keyed ? tree.items [ static_cast < size_t > ( list ) ].key.get ( ) : L"";
+	bool initializer = base::same_text ( key, L"m_Initializers" );
+	bool operation = base::same_text ( key, L"m_Operators" );
+
+	if ( !initializer && !operation )
+		return -1.0f;
+
+	int32_t index = assets::tree_position ( tree, item );
+	float total = 0.0f;
+	bool found = false;
+
+	for ( const assets::particle_instance& instance : editor_scene.instances ) {
+
+		const base::list < float >& costs = initializer ? instance.init_cost : instance.op_cost;
+
+		if ( instance.entry != system || index < 0 || index >= costs.count ( ) )
+			continue;
+
+		total += costs [ static_cast < size_t > ( index ) ];
+		found = true;
+
+	}
+
+	return found ? total : -1.0f;
+
+}
+
+void particles::editor::editor_heaviest ( base::writer& out ) const {
+
+	float best = 0.0f;
+	base::text name;
+
+	for ( int32_t s = 0; s < editor_effect.systems.count ( ); s++ ) {
+
+		const assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( s ) ].tree;
+		const wchar_t* keys [ 2 ] = { L"m_Initializers", L"m_Operators" };
+
+		for ( const wchar_t* key : keys ) {
+
+			int32_t list = assets::tree_child ( tree, tree.root, key );
+
+			for ( int32_t k = 0; list >= 0 && k < tree.items [ static_cast < size_t > ( list ) ].children.count ( ); k++ ) {
+
+				int32_t item = tree.items [ static_cast < size_t > ( list ) ].children [ static_cast < size_t > ( k ) ];
+				float cost = editor_module_cost ( s, item );
+
+				if ( cost > best ) {
+
+					base::writer friendly;
+
+					assets::schema_friendly ( assets::tree_string ( tree, item, L"_class" ), friendly );
+					best = cost;
+					name.set ( friendly.text ( ) );
+
+				}
+
+			}
+
+		}
+
+	}
+
+	if ( best > 0.0f )
+		out.add ( L"  \x00B7  heaviest " ).add ( name.get ( ) ).add ( L" " ).fixed ( best * 1000000.0f, best < 0.00001f ? 2 : 1 ).add ( L" \x00B5s" );
+
+}
+
 int32_t particles::editor::editor_controls_used ( ) const {
 
 	int32_t mask = 1;
@@ -72,6 +150,7 @@ void particles::editor::editor_control_tick ( ) {
 
 	}
 
+	editor_scene.stop_time = editor_stop_time;
 	assets::move_controls ( editor_scene );
 
 }
@@ -272,6 +351,49 @@ void particles::editor::editor_build_overlay ( ) {
 
 	editor_shape_lines ( lines, ink ( tone::ACCENT ) );
 
+	int32_t boxes = 0;
+	render::color model_tint ( 0.62f, 0.66f, 0.72f );
+
+	for ( const assets::particle_instance& instance : editor_scene.instances ) {
+
+		if ( instance.entry < 0 || instance.entry >= editor_scene.entries.count ( ) || editor_scene.entries [ static_cast < size_t > ( instance.entry ) ].hidden )
+			continue;
+
+		bool models = false;
+
+		for ( const assets::particle_renderer& renderer : editor_scene.entries [ static_cast < size_t > ( instance.entry ) ].system.renderers )
+			models = models || renderer.draw == assets::particle_draw::MODELS;
+
+		for ( int32_t p = 0; models && p < instance.particles.count ( ) && boxes < editor_model_boxes; p++, boxes++ ) {
+
+			const assets::particle& item = instance.particles [ static_cast < size_t > ( p ) ];
+			float half = base::max ( item.radius * 0.5f, 0.5f );
+			float center [ 3 ] = { };
+
+			source_to_render ( item.position, center );
+
+			for ( int32_t edge = 0; edge < 12; edge++ ) {
+
+				int32_t axis = edge / 4;
+				int32_t other_a = ( axis + 1 ) % 3;
+				int32_t other_b = ( axis + 2 ) % 3;
+				float a [ 3 ] = { center [ 0 ], center [ 1 ], center [ 2 ] };
+				float b [ 3 ] = { center [ 0 ], center [ 1 ], center [ 2 ] };
+
+				a [ axis ] -= half;
+				b [ axis ] += half;
+				a [ other_a ] += ( edge & 1 ) ? half : -half;
+				b [ other_a ] += ( edge & 1 ) ? half : -half;
+				a [ other_b ] += ( edge & 2 ) ? half : -half;
+				b [ other_b ] += ( edge & 2 ) ? half : -half;
+				overlay_line ( lines, a, b, model_tint );
+
+			}
+
+		}
+
+	}
+
 }
 
 void particles::editor::editor_pick_particle ( math::rect view, math::vec2 at, float reach ) {
@@ -374,6 +496,7 @@ void particles::editor::draw_editor_viewport ( math::rect view ) {
 		int32_t live = assets::live_particles ( editor_scene );
 
 		line.number ( live ).add ( live == 1 ? L" particle" : L" particles" ).add ( L"  \x00B7  " ).number ( editor_stage.quads ).add ( editor_stage.quads == 1 ? L" quad" : L" quads" ).add ( L"  \x00B7  " ).number ( editor_scene.instances.count ( ) ).add ( editor_scene.instances.count ( ) == 1 ? L" system" : L" systems" ).add ( L"  \x00B7  sim " ).fixed ( editor_stage.step_seconds * 1000.0, 3 ).add ( L" ms/step" );
+		editor_heaviest ( line );
 		c.text ( line.text ( ), render::font::MONO, math::vec2 ( view.x + 12.0f, view.bottom ( ) - 14.0f ), ink ( tone::INK_SOFT ), render::align::LEFT, view.w - 24.0f );
 
 	}

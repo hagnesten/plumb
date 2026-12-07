@@ -387,6 +387,8 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		editor_import_merge ( editor_import_pick );
 	else if ( base::same_text ( word, L"editforklinked" ) )
 		editor_fork_linked ( static_cast < int32_t > ( line.whole ( ) ) );
+	else if ( base::same_text ( word, L"editendcap" ) )
+		editor_set_stop ( static_cast < float > ( line.number ( ) ) );
 	else if ( base::same_text ( word, L"editgrid" ) )
 		editor_grid = !editor_grid;
 	else if ( base::same_text ( word, L"editstats" ) )
@@ -725,6 +727,122 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 	editor_apply_visibility ( );
 	verify ( editor_scene.entries.count ( ) >= 1 && editor_scene.entries [ 0 ].hidden, L"solo hides every other system in the preview" );
 	editor_solo = -1;
+
+	auto literal = [ ] ( float value ) {
+
+		assets::particle_float input;
+
+		input.value = value;
+
+		return input;
+
+	};
+
+	auto test_system = [ & ] ( assets::particle_system& out, int32_t count ) {
+
+		out = assets::particle_system ( );
+		out.lifespan = 5.0f;
+
+		assets::particle_op& burst = out.emitters.emplace ( );
+
+		burst.kind = assets::particle_kind::EMIT_INSTANT;
+		burst.inputs [ 0 ] = literal ( static_cast < float > ( count ) );
+
+		assets::particle_op& decay = out.operators.emplace ( );
+
+		decay.kind = assets::particle_kind::OP_DECAY;
+
+	};
+
+	auto run = [ & ] ( assets::particle_scene& scene, float seconds ) {
+
+		assets::reset_particle_scene ( scene );
+
+		while ( scene.time + assets::particle_step * 0.5f < seconds )
+			assets::step_particle_scene ( scene, assets::particle_step );
+
+	};
+
+	assets::particle_scene sim;
+	assets::particle_entry& sim_entry = sim.entries.emplace ( );
+
+	test_system ( sim_entry.system, 4 );
+
+	assets::particle_op& expression = sim_entry.system.operators.emplace ( );
+
+	expression.kind = assets::particle_kind::OP_EXPRESSION;
+	expression.field = 3;
+	expression.second = static_cast < int32_t > ( assets::scalar_expression::MULTIPLY );
+	expression.inputs [ 0 ] = literal ( 2.0f );
+	expression.inputs [ 1 ] = literal ( 3.0f );
+
+	assets::particle_op& tint = sim_entry.system.initializers.emplace ( );
+
+	tint.kind = assets::particle_kind::INIT_VECTOR;
+	tint.field = 6;
+	tint.stops = 2;
+	tint.gradient [ 1 ] [ 0 ] = 1.0f;
+	tint.gradient [ 1 ] [ 1 ] = tint.gradient [ 1 ] [ 2 ] = tint.gradient [ 1 ] [ 3 ] = 1.0f;
+	tint.inputs [ 2 ] = literal ( 0.25f );
+	tint.scalars [ 7 ] = 1.0f;
+	run ( sim, 0.2f );
+
+	bool expressed = assets::live_particles ( sim ) == 4;
+
+	for ( const assets::particle& item : sim.instances [ 0 ].particles )
+		expressed = expressed && math::abs ( item.radius - 6.0f ) < 1e-4f && math::abs ( item.color [ 0 ] - 0.25f ) < 1e-4f;
+
+	verify ( expressed, L"scalar expressions write their field and gradient inputs colour new particles" );
+
+	assets::particle_op& cap = sim_entry.system.operators.emplace ( );
+
+	cap.kind = assets::particle_kind::OP_END_CAP_DECAY;
+	sim.stop_time = 0.5f;
+	run ( sim, 0.4f );
+
+	int32_t before_stop = assets::live_particles ( sim );
+
+	run ( sim, 0.6f );
+	verify ( before_stop == 4 && assets::live_particles ( sim ) == 0, L"stopping the effect runs end-cap decay" );
+
+	sim.stop_time = -1.0f;
+
+	assets::particle_op& cull = sim_entry.system.operators.emplace ( );
+	assets::particle_op& lift = sim_entry.system.initializers.emplace ( );
+
+	cull.kind = assets::particle_kind::OP_PLANE_CULL;
+	cull.vectors [ 0 ] [ 2 ] = 1.0f;
+	cull.scalars [ 0 ] = 10.0f;
+	lift.kind = assets::particle_kind::INIT_OFFSET;
+	lift.vectors [ 0 ] [ 2 ] = lift.vectors [ 1 ] [ 2 ] = -20.0f;
+	run ( sim, 0.2f );
+	verify ( assets::live_particles ( sim ) == 0, L"plane cull removes particles further behind the plane than its offset" );
+
+	assets::particle_scene family;
+	assets::particle_entry& parent_entry = family.entries.emplace ( );
+	assets::particle_entry& child_entry = family.entries.emplace ( );
+
+	test_system ( parent_entry.system, 3 );
+	test_system ( child_entry.system, 3 );
+	parent_entry.path.set ( L"parent.vpcf" );
+	child_entry.path.set ( L"child.vpcf" );
+	parent_entry.system.children.emplace ( ).path.set ( L"child.vpcf" );
+
+	assets::particle_op& place = parent_entry.system.initializers.emplace ( );
+	assets::particle_op& inherit = child_entry.system.initializers.emplace ( );
+
+	place.kind = assets::particle_kind::INIT_OFFSET;
+	place.vectors [ 0 ] [ 0 ] = place.vectors [ 1 ] [ 0 ] = 77.0f;
+	inherit.kind = assets::particle_kind::INIT_INHERIT;
+	inherit.field = 0;
+	run ( family, 0.2f );
+
+	bool inherited = family.instances.count ( ) == 2 && family.instances [ 1 ].particles.count ( ) == 3;
+
+	for ( int32_t k = 0; inherited && k < family.instances [ 1 ].particles.count ( ); k++ )
+		inherited = math::abs ( family.instances [ 1 ].particles [ static_cast < size_t > ( k ) ].position [ 0 ] - 77.0f ) < 1e-3f;
+
+	verify ( inherited, L"children inherit positions from their parent's particles" );
 
 	double typed = 0.0;
 	double broken = 0.0;

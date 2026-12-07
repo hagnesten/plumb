@@ -2,6 +2,7 @@
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 #include "base/utility/utility.h"
+#include "base/clock/clock.h"
 
 float assets::particle_random ( uint32_t& state ) {
 
@@ -107,6 +108,120 @@ float* assets::particle_scalar ( particle& item, int32_t field ) {
 
 }
 
+int32_t assets::particle_field_read ( const particle& item, int32_t field, float* out ) {
+
+	switch ( field ) {
+
+		case 0:
+			for ( int32_t i = 0; i < 3; i++ )
+				out [ i ] = item.position [ i ];
+			return 3;
+
+		case 2:
+			for ( int32_t i = 0; i < 3; i++ )
+				out [ i ] = item.position [ i ] - item.velocity [ i ] * particle_step;
+			return 3;
+
+		case 6:
+			for ( int32_t i = 0; i < 3; i++ )
+				out [ i ] = item.color [ i ];
+			return 3;
+
+		case 17:
+			for ( int32_t i = 0; i < 3; i++ )
+				out [ i ] = item.scratch_vector [ i ];
+			return 3;
+
+		case 8:
+			out [ 0 ] = item.created;
+			return 1;
+
+		default: {
+
+			const float* value = particle_scalar ( const_cast < particle& > ( item ), field );
+
+			out [ 0 ] = value ? *value : 0.0f;
+
+			return value ? 1 : 0;
+
+		}
+
+	}
+
+}
+
+void assets::particle_field_write ( particle& item, int32_t field, const float* value, int32_t count, bool scale ) {
+
+	float* target = nullptr;
+	float previous [ 3 ] = { };
+
+	switch ( field ) {
+
+		case 0:
+			target = item.position;
+			break;
+
+		case 6:
+			target = item.color;
+			break;
+
+		case 17:
+			target = item.scratch_vector;
+			break;
+
+		case 2: {
+
+			for ( int32_t i = 0; i < 3; i++ )
+				previous [ i ] = item.position [ i ] - item.velocity [ i ] * particle_step;
+
+			for ( int32_t i = 0; i < 3; i++ ) {
+
+				float next = scale ? previous [ i ] * value [ count >= 3 ? i : 0 ] : value [ count >= 3 ? i : 0 ];
+
+				item.velocity [ i ] = ( item.position [ i ] - next ) / particle_step;
+
+			}
+
+			return;
+
+		}
+
+		default: {
+
+			float* single = particle_scalar ( item, field );
+
+			if ( single )
+				*single = scale ? *single * value [ 0 ] : value [ 0 ];
+
+			return;
+
+		}
+
+	}
+
+	for ( int32_t i = 0; i < 3; i++ )
+		target [ i ] = scale ? target [ i ] * value [ count >= 3 ? i : 0 ] : value [ count >= 3 ? i : 0 ];
+
+}
+
+float assets::particle_remap ( float value, const float* scalars ) {
+
+	float span = scalars [ 1 ] - scalars [ 0 ];
+	float t = math::abs ( span ) > 1e-6f ? base::clamp ( ( value - scalars [ 0 ] ) / span, 0.0f, 1.0f ) : 0.0f;
+
+	return scalars [ 2 ] + ( scalars [ 3 ] - scalars [ 2 ] ) * t;
+
+}
+
+float assets::particle_noise ( const float* position, float time, float scale, uint32_t seed ) {
+
+	float a = value_noise ( position [ 0 ] * scale + time, position [ 1 ] * scale - time * 0.7f, seed );
+	float b = value_noise ( position [ 2 ] * scale + time * 0.4f, position [ 0 ] * scale * 0.5f + 17.0f, seed ^ 0x5bd1e995u );
+
+	return ( a + b ) * 0.5f;
+
+}
+
 void assets::spawn_particle ( const particle_system& system, particle_instance& instance, particle& item ) {
 
 	item = particle ( );
@@ -159,9 +274,11 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 
 	};
 
-	for ( const particle_op& op : system.initializers ) {
+	for ( int32_t index = 0; index < system.initializers.count ( ); index++ ) {
 
-		bool placed = op.kind == particle_kind::INIT_SPHERE || op.kind == particle_kind::INIT_BOX || op.kind == particle_kind::INIT_RING;
+		const particle_op& op = system.initializers [ static_cast < size_t > ( index ) ];
+		double started = base::seconds ( );
+		bool placed = op.kind == particle_kind::INIT_SPHERE || op.kind == particle_kind::INIT_BOX || op.kind == particle_kind::INIT_RING || op.kind == particle_kind::INIT_SNAPSHOT;
 
 		if ( placed && instance.control && op.control > 0 && op.control < particle_control_limit )
 			for ( int32_t i = 0; i < 3; i++ )
@@ -262,7 +379,16 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 				for ( int32_t i = 0; i < 3; i++ )
 					value [ i ] = pick ( op.vectors [ 0 ] [ i ], op.vectors [ 1 ] [ i ] );
 
-				for ( int32_t i = 0; i < 3; i++ )
+				if ( op.stops > 0 ) {
+
+					float input = evaluate_particle_float ( op.inputs [ 2 ], item, instance.time, random, system.max_particles );
+					float span = op.scalars [ 7 ] - op.scalars [ 6 ];
+
+					particle_gradient ( op, math::abs ( span ) > 1e-6f ? ( input - op.scalars [ 6 ] ) / span : 0.0f, value );
+
+				}
+
+				for ( int32_t i = 0; i < 3 && op.stops == 0; i++ )
 					scale = value [ i ] > 1.0f ? 1.0f / 255.0f : scale;
 
 				for ( int32_t i = 0; i < 3; i++ ) {
@@ -317,10 +443,111 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 
 			}
 
+			case particle_kind::INIT_INHERIT: {
+
+				const particle_instance* parent = instance.source;
+
+				if ( !parent || parent->particles.empty ( ) )
+					break;
+
+				const particle& from = parent->particles [ static_cast < size_t > ( item.id % static_cast < uint32_t > ( parent->particles.count ( ) ) ) ];
+
+				if ( op.scalars [ 1 ] > 0.5f || op.field == 0 ) {
+
+					for ( int32_t i = 0; i < 3; i++ )
+						item.position [ i ] = from.position [ i ];
+
+				}
+
+				if ( op.field != 0 ) {
+
+					float value [ 3 ] = { };
+					int32_t count = particle_field_read ( from, op.field, value );
+
+					if ( op.field != 6 )
+						for ( int32_t i = 0; i < count; i++ )
+							value [ i ] *= op.scalars [ 0 ];
+
+					if ( count )
+						particle_field_write ( item, op.field, value, count, false );
+
+				}
+
+				break;
+
+			}
+
+			case particle_kind::INIT_DISTANCE_CP: {
+
+				const float* point = instance.control ? instance.control + op.control * 3 : nullptr;
+				float distance = 0.0f;
+
+				for ( int32_t i = 0; point && i < 3; i++ )
+					distance += ( item.position [ i ] - point [ i ] ) * ( item.position [ i ] - point [ i ] );
+
+				float value = particle_remap ( math::sqrt ( distance ), op.scalars );
+
+				particle_field_write ( item, op.field, &value, 1, op.scale_initial );
+
+				break;
+
+			}
+
+			case particle_kind::INIT_WARP: {
+
+				const float* point = instance.control ? instance.control + op.control * 3 : nullptr;
+
+				for ( int32_t i = 0; point && i < 3; i++ ) {
+
+					float factor = pick ( op.vectors [ 0 ] [ i ], op.vectors [ 1 ] [ i ] );
+
+					item.position [ i ] = point [ i ] + ( item.position [ i ] - point [ i ] ) * factor;
+
+				}
+
+				break;
+
+			}
+
+			case particle_kind::INIT_NORMAL_OFFSET: {
+
+				float offset [ 3 ] = { };
+				float length = 0.0f;
+
+				for ( int32_t i = 0; i < 3; i++ ) {
+
+					offset [ i ] = pick ( op.vectors [ 0 ] [ i ], op.vectors [ 1 ] [ i ] );
+					length += offset [ i ] * offset [ i ];
+
+				}
+
+				length = math::sqrt ( length );
+
+				for ( int32_t i = 0; i < 3; i++ )
+					item.position [ i ] += op.scalars [ 0 ] > 0.5f && length > 1e-5f ? offset [ i ] / length * math::abs ( op.vectors [ 1 ] [ i ] ) : offset [ i ];
+
+				break;
+
+			}
+
+			case particle_kind::INIT_CREATION_NOISE: {
+
+				float noise = particle_noise ( item.position, instance.time * op.scalars [ 2 ], op.scalars [ 5 ], item.seed & 0xFFu );
+				float value = op.scalars [ 0 ] + ( op.scalars [ 1 ] - op.scalars [ 0 ] ) * noise;
+
+				particle_field_write ( item, op.field, &value, 1, false );
+
+				break;
+
+			}
+
 			default:
 				break;
 
 		}
+
+		if ( index < instance.init_spent.count ( ) )
+			instance.init_spent [ static_cast < size_t > ( index ) ] += static_cast < float > ( base::seconds ( ) - started );
 
 	}
 
@@ -338,6 +565,16 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 	float now = before + dt;
 
 	instance.carry.resize ( static_cast < size_t > ( system.emitters.count ( ) ) );
+
+	if ( instance.op_cost.count ( ) != system.operators.count ( ) )
+		instance.op_cost.fill ( static_cast < size_t > ( system.operators.count ( ) ), 0.0f );
+
+	if ( instance.init_cost.count ( ) != system.initializers.count ( ) ) {
+
+		instance.init_cost.fill ( static_cast < size_t > ( system.initializers.count ( ) ), 0.0f );
+		instance.init_spent.fill ( static_cast < size_t > ( system.initializers.count ( ) ), 0.0f );
+
+	}
 
 	auto emit = [ & ] ( int32_t count ) {
 
@@ -358,7 +595,7 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 	}
 
-	for ( int32_t e = 0; e < system.emitters.count ( ); e++ ) {
+	for ( int32_t e = 0; e < system.emitters.count ( ) && !instance.stopped; e++ ) {
 
 		const particle_op& op = system.emitters [ static_cast < size_t > ( e ) ];
 		particle none;
@@ -402,6 +639,15 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 	instance.time = now;
 
+	for ( int32_t k = 0; k < instance.init_spent.count ( ); k++ ) {
+
+		float& cost = instance.init_cost [ static_cast < size_t > ( k ) ];
+
+		cost += ( instance.init_spent [ static_cast < size_t > ( k ) ] - cost ) * particle_cost_blend;
+		instance.init_spent [ static_cast < size_t > ( k ) ] = 0.0f;
+
+	}
+
 	for ( particle& item : instance.particles ) {
 
 		item.age += dt;
@@ -411,10 +657,18 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 		for ( int32_t i = 0; i < 3; i++ )
 			item.color [ i ] = item.base_color [ i ];
 
-		float life = base::max ( item.lifetime, 1e-4f );
-		float fraction = item.age / life;
+	}
 
-		for ( const particle_op& op : system.operators ) {
+	for ( int32_t o = 0; o < system.operators.count ( ); o++ ) {
+
+		const particle_op& op = system.operators [ static_cast < size_t > ( o ) ];
+		double started = base::seconds ( );
+
+		for ( int32_t slot = 0; slot < instance.particles.count ( ); slot++ ) {
+
+			particle& item = instance.particles [ static_cast < size_t > ( slot ) ];
+			float life = base::max ( item.lifetime, 1e-4f );
+			float fraction = item.age / life;
 
 			switch ( op.kind ) {
 
@@ -636,6 +890,19 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 				}
 
 				case particle_kind::OP_SET_VECTOR:
+					if ( op.stops > 0 ) {
+
+						float input = evaluate_particle_float ( op.inputs [ 2 ], item, instance.time, instance.random, system.max_particles );
+						float span = op.scalars [ 7 ] - op.scalars [ 6 ];
+						float value [ 3 ] = { };
+
+						particle_gradient ( op, math::abs ( span ) > 1e-6f ? ( input - op.scalars [ 6 ] ) / span : 0.0f, value );
+						particle_field_write ( item, op.field, value, 3, false );
+
+						break;
+
+					}
+
 					for ( int32_t i = 0; i < 3; i++ ) {
 
 						if ( op.field == 6 )
@@ -679,6 +946,192 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 				}
 
+				case particle_kind::OP_INHERIT: {
+
+					const particle_instance* parent = instance.source;
+
+					if ( !parent || slot >= parent->particles.count ( ) ) {
+
+						item.dead = item.dead || op.scalars [ 0 ] > 0.5f;
+
+						break;
+
+					}
+
+					float value [ 3 ] = { };
+					int32_t count = particle_field_read ( parent->particles [ static_cast < size_t > ( slot ) ], op.field, value );
+
+					if ( count )
+						particle_field_write ( item, op.field, value, count, false );
+
+					break;
+
+				}
+
+				case particle_kind::OP_NOISE: {
+
+					float noise = particle_noise ( item.position, instance.time * op.scalars [ 4 ] * 0.1f, op.scalars [ 2 ] * 0.05f, item.seed & 0xFFu );
+					float value = op.scalars [ 0 ] + ( op.scalars [ 1 ] - op.scalars [ 0 ] ) * noise;
+					float* field = particle_scalar ( item, op.field );
+					bool resets = op.field == 3 || op.field == 7;
+
+					if ( field )
+						*field = op.scalars [ 3 ] > 0.5f ? *field + value * ( resets ? 1.0f : dt ) : value;
+
+					break;
+
+				}
+
+				case particle_kind::OP_VECTOR_NOISE: {
+
+					for ( int32_t i = 0; i < 3; i++ ) {
+
+						float shifted [ 3 ] = { item.position [ 0 ] + static_cast < float > ( i ) * 31.0f, item.position [ 1 ], item.position [ 2 ] };
+						float noise = particle_noise ( shifted, instance.time * op.scalars [ 4 ] * 0.1f, op.scalars [ 2 ] * 0.05f, ( item.seed + static_cast < uint32_t > ( i ) ) & 0xFFu );
+						float value = op.vectors [ 0 ] [ i ] + ( op.vectors [ 1 ] [ i ] - op.vectors [ 0 ] [ i ] ) * noise;
+
+						if ( op.field == 0 )
+							item.position [ i ] += op.scalars [ 3 ] > 0.5f ? value * dt * 30.0f : 0.0f;
+						else if ( op.field == 6 )
+							item.color [ i ] = base::clamp ( op.scalars [ 3 ] > 0.5f ? item.color [ i ] + value : value, 0.0f, 4.0f );
+
+					}
+
+					break;
+
+				}
+
+				case particle_kind::OP_LERP_ATTRIBUTE: {
+
+					float from [ 3 ] = { };
+					float to [ 3 ] = { };
+					int32_t count = particle_field_read ( item, op.field, to );
+					float t = base::clamp ( evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, instance.random, system.max_particles ), 0.0f, 1.0f );
+
+					if ( !count || particle_field_read ( item, op.second, from ) != count )
+						break;
+
+					for ( int32_t i = 0; i < count; i++ )
+						to [ i ] += ( from [ i ] - to [ i ] ) * t;
+
+					particle_field_write ( item, op.field, to, count, false );
+
+					break;
+
+				}
+
+				case particle_kind::OP_EXPRESSION: {
+
+					float a = evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, instance.random, system.max_particles );
+					float b = evaluate_particle_float ( op.inputs [ 1 ], item, instance.time, instance.random, system.max_particles );
+					float value = a;
+
+					switch ( static_cast < scalar_expression > ( op.second ) ) {
+
+						case scalar_expression::ADD: value = a + b; break;
+						case scalar_expression::SUBTRACT: value = a - b; break;
+						case scalar_expression::MULTIPLY: value = a * b; break;
+						case scalar_expression::DIVIDE: value = math::abs ( b ) > 1e-6f ? a / b : 0.0f; break;
+						case scalar_expression::MIN: value = base::min ( a, b ); break;
+						case scalar_expression::MAX: value = base::max ( a, b ); break;
+						case scalar_expression::MOD: value = math::abs ( b ) > 1e-6f ? a - b * static_cast < float > ( static_cast < int32_t > ( a / b ) ) : 0.0f; break;
+						default: break;
+
+					}
+
+					particle_field_write ( item, op.field, &value, 1, op.scale_initial );
+
+					break;
+
+				}
+
+				case particle_kind::OP_DISTANCE_CP: {
+
+					const float* point = instance.control ? instance.control + op.control * 3 : nullptr;
+					float distance = 0.0f;
+
+					for ( int32_t i = 0; point && i < 3; i++ )
+						distance += ( item.position [ i ] - point [ i ] ) * ( item.position [ i ] - point [ i ] );
+
+					float value = particle_remap ( math::sqrt ( distance ), op.scalars );
+
+					particle_field_write ( item, op.field, &value, 1, op.scale_initial );
+
+					break;
+
+				}
+
+				case particle_kind::OP_PLANE_CULL: {
+
+					const float* point = instance.control ? instance.control + op.control * 3 : nullptr;
+					float along = 0.0f;
+
+					for ( int32_t i = 0; point && i < 3; i++ )
+						along += ( item.position [ i ] - point [ i ] ) * op.vectors [ 0 ] [ i ];
+
+					item.dead = item.dead || ( point && along < -op.scalars [ 0 ] );
+
+					break;
+
+				}
+
+				case particle_kind::OP_DISTANCE_CULL: {
+
+					const float* point = instance.control ? instance.control + op.control * 3 : nullptr;
+					float distance = 0.0f;
+
+					for ( int32_t i = 0; point && i < 3; i++ )
+						distance += ( item.position [ i ] - point [ i ] ) * ( item.position [ i ] - point [ i ] );
+
+					distance = math::sqrt ( distance );
+					item.dead = item.dead || ( point && ( op.scalars [ 1 ] > 0.5f ? distance < op.scalars [ 0 ] : distance > op.scalars [ 0 ] ) );
+
+					break;
+
+				}
+
+				case particle_kind::OP_DAMPEN_CP: {
+
+					const float* point = instance.control ? instance.control + op.control * 3 : nullptr;
+					float distance = 0.0f;
+
+					for ( int32_t i = 0; point && i < 3; i++ )
+						distance += ( item.position [ i ] - point [ i ] ) * ( item.position [ i ] - point [ i ] );
+
+					distance = math::sqrt ( distance );
+
+					if ( point && distance < op.scalars [ 0 ] ) {
+
+						float keep = op.scalars [ 1 ] + ( 1.0f - op.scalars [ 1 ] ) * distance / base::max ( op.scalars [ 0 ], 1e-4f );
+
+						for ( int32_t i = 0; i < 3; i++ )
+							item.velocity [ i ] *= keep;
+
+					}
+
+					break;
+
+				}
+
+				case particle_kind::OP_RADIUS_DECAY:
+					item.dead = item.dead || ( item.age > dt && item.radius <= op.scalars [ 0 ] );
+					break;
+
+				case particle_kind::OP_END_CAP_DECAY:
+					item.dead = item.dead || instance.stopped;
+					break;
+
+				case particle_kind::OP_END_CAP_TIMED:
+					if ( instance.stopped ) {
+
+						float faded = instance.stop_age / base::max ( op.scalars [ 0 ], 1e-4f );
+
+						item.alpha *= base::clamp ( 1.0f - faded, 0.0f, 1.0f );
+						item.dead = item.dead || faded >= 1.0f;
+
+					}
+					break;
+
 				default:
 					break;
 
@@ -686,10 +1139,15 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 		}
 
-		if ( item.age > 60.0f )
-			item.dead = true;
+		float& cost = instance.op_cost [ static_cast < size_t > ( o ) ];
+
+		cost += ( static_cast < float > ( base::seconds ( ) - started ) - cost ) * particle_cost_blend;
 
 	}
+
+	for ( particle& item : instance.particles )
+		if ( item.age > 60.0f )
+			item.dead = true;
 
 	int32_t kept = 0;
 
@@ -735,10 +1193,9 @@ void assets::reset_particle_scene ( particle_scene& scene ) {
 		if ( depth >= 6 )
 			continue;
 
-		for ( const particle_child& child : scene.entries [ static_cast < size_t > ( entry ) ].system.children ) {
+		bool capped = scene.instances [ static_cast < size_t > ( at ) ].end_cap;
 
-			if ( child.end_cap )
-				continue;
+		for ( const particle_child& child : scene.entries [ static_cast < size_t > ( entry ) ].system.children ) {
 
 			for ( int32_t e = 0; e < scene.entries.count ( ); e++ ) {
 
@@ -751,7 +1208,11 @@ void assets::reset_particle_scene ( particle_scene& scene ) {
 
 				made.entry = e;
 				made.parent = at;
+				made.end_cap = capped || child.end_cap;
 				made.delay = delay + child.delay;
+
+				if ( child.end_cap )
+					made.delay = scene.stop_time >= 0.0f ? scene.stop_time + child.delay : particle_never;
 				made.random = 0x9E3779B9u ^ ( static_cast < uint32_t > ( scene.instances.count ( ) ) * 0x85EBCA6Bu );
 
 				break;
@@ -805,9 +1266,14 @@ void assets::step_particle_scene ( particle_scene& scene, float dt ) {
 	scene.time += dt;
 	move_controls ( scene );
 
+	bool stopping = scene.stop_time >= 0.0f && scene.time >= scene.stop_time;
+
 	for ( particle_instance& instance : scene.instances ) {
 
 		instance.control = &scene.control [ 0 ] [ 0 ];
+		instance.source = instance.parent >= 0 && instance.parent < scene.instances.count ( ) ? &scene.instances [ static_cast < size_t > ( instance.parent ) ] : nullptr;
+		instance.stopped = stopping && !instance.end_cap;
+		instance.stop_age = stopping ? scene.time - scene.stop_time : 0.0f;
 
 		if ( scene.time < instance.delay || instance.entry < 0 || instance.entry >= scene.entries.count ( ) )
 			continue;
@@ -1010,7 +1476,7 @@ void assets::particle_quads ( const particle_scene& scene, const float* right, c
 					for ( int32_t i = 0; i < 4; i++ )
 						uv [ i ] = frame->uv [ i ];
 
-				if ( renderer.draw == particle_draw::SPRITES ) {
+				if ( renderer.draw == particle_draw::SPRITES || renderer.draw == particle_draw::LIGHTS ) {
 
 					float c = math::cos ( item.roll );
 					float s = math::sin ( item.roll );

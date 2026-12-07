@@ -6,6 +6,15 @@
 #include "base/writer/writer.h"
 #include "base/utility/utility.h"
 
+void particles::editor::editor_set_stop ( float seconds ) {
+
+	float now = editor_scene.time;
+
+	editor_stop_time = seconds;
+	editor_seek ( now );
+
+}
+
 void particles::editor::editor_seek ( float seconds ) {
 
 	float target = base::clamp ( seconds, 0.0f, editor_seek_limit );
@@ -45,7 +54,7 @@ float particles::editor::editor_timeline_end ( ) const {
 
 	for ( const assets::particle_instance& instance : editor_scene.instances ) {
 
-		if ( instance.entry < 0 || instance.entry >= editor_scene.entries.count ( ) )
+		if ( instance.entry < 0 || instance.entry >= editor_scene.entries.count ( ) || instance.delay >= assets::particle_never * 0.5f )
 			continue;
 
 		const assets::particle_system& system = editor_scene.entries [ static_cast < size_t > ( instance.entry ) ].system;
@@ -140,6 +149,14 @@ void particles::editor::draw_editor_timeline ( math::rect area ) {
 
 	if ( icon_button ( make_id ( "timeline_faster" ), math::vec2 ( x, cy ), editor_tool_button, icons::ADD, 10.0f, L"Faster" ) )
 		editor_player.speed = base::min ( editor_player.speed * stage::particle_speed_rate, editor_speed_max );
+
+	x += editor_tool_button + 4.0f;
+
+	if ( editor_stop_time >= 0.0f )
+		c.fill ( math::rect ( x - editor_tool_button * 0.5f, cy - editor_tool_button * 0.5f, editor_tool_button, editor_tool_button ), metric::radius, ink ( tone::SELECT ) );
+
+	if ( icon_button ( make_id ( "timeline_stop" ), math::vec2 ( x, cy ), editor_tool_button, icons::FAILURE, 11.0f, editor_stop_time >= 0.0f ? L"Clear the stop: emit forever again" : L"Stop the effect here: emitters end, end-cap children start and end-cap operators run" ) )
+		editor_set_stop ( editor_stop_time >= 0.0f ? -1.0f : editor_scene.time );
 
 	float right = area.right ( ) - 6.0f - editor_tool_button * 0.5f;
 
@@ -287,8 +304,19 @@ void particles::editor::draw_editor_timeline ( math::rect area ) {
 		else
 			editor_system_label ( editor_effect.systems [ static_cast < size_t > ( instance.entry ) ].path.get ( ), editor_effect.name.get ( ), label );
 
-		c.text ( label.text ( ), render::font::SMALL, math::vec2 ( area.x + 10.0f, lane_y ), hidden ? ink ( tone::INK_FAINT ) : ink ( tone::INK_SOFT ), render::align::LEFT, editor_timeline_label - 16.0f );
+		bool waiting = instance.delay >= assets::particle_never * 0.5f;
+
+		c.text ( label.text ( ), render::font::SMALL, math::vec2 ( area.x + 10.0f, lane_y ), hidden || waiting ? ink ( tone::INK_FAINT ) : ink ( tone::INK_SOFT ), render::align::LEFT, editor_timeline_label - 16.0f );
 		c.fill ( math::rect ( ruler.x, lane_y, ruler.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
+
+		if ( waiting ) {
+
+			c.text ( L"end cap, starts when the effect is stopped", render::font::SMALL, math::vec2 ( ruler.x + 4.0f, lane_y ), ink ( tone::INK_FAINT ), render::align::LEFT, ruler.w - 8.0f );
+			y += editor_lane_height;
+
+			continue;
+
+		}
 
 		if ( instance.delay > 0.0f )
 			c.fill ( math::rect ( x_of ( 0.0f ), lane_y - 0.5f, x_of ( instance.delay ) - x_of ( 0.0f ), 2.0f ), 1.0f, ink ( tone::INK_FAINT ).fade ( 0.5f ) );
@@ -324,6 +352,15 @@ void particles::editor::draw_editor_timeline ( math::rect area ) {
 	float content = y + editor_lane_scroll.offset - lanes.y + 4.0f;
 
 	editor_lane_scroll.target = base::min ( editor_lane_scroll.target, base::max ( content - lanes.h, 0.0f ) );
+
+	if ( editor_stop_time >= 0.0f ) {
+
+		float stop_x = x_of ( editor_stop_time );
+
+		c.fill ( math::rect ( stop_x - 0.5f, ruler.y, 1.5f, area.bottom ( ) - ruler.y ), 0.0f, render::color ( 0.85f, 0.32f, 0.3f ) );
+		c.fill ( math::rect ( stop_x - 4.0f, ruler.bottom ( ) - 5.0f, 8.0f, 5.0f ), 1.0f, render::color ( 0.85f, 0.32f, 0.3f ) );
+
+	}
 
 	float head = x_of ( editor_scene.time );
 

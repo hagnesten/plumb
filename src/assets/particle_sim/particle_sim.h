@@ -26,6 +26,7 @@ namespace assets {
 		float trail = 0.1f;
 		float created = 0.0f;
 		float scratch = 0.0f;
+		float scratch_vector [ 3 ] = { };
 		uint32_t id = 0;
 		uint32_t seed = 0;
 		bool dead = false;
@@ -54,6 +55,13 @@ namespace assets {
 		base::list < particle > particles;
 		base::list < float > carry;
 		const float* control = nullptr;
+		const particle_instance* source = nullptr;
+		bool end_cap = false;
+		bool stopped = false;
+		float stop_age = 0.0f;
+		base::list < float > init_cost;
+		base::list < float > init_spent;
+		base::list < float > op_cost;
 
 	};
 
@@ -66,8 +74,13 @@ namespace assets {
 		float control_base [ particle_control_limit ] [ 3 ] = { };
 		int32_t control_motion [ particle_control_limit ] = { };
 		float control_radius = 40.0f;
+		float stop_time = -1.0f;
 
 	};
+
+	constexpr float particle_never = 1.0e9f;
+
+	constexpr float particle_cost_blend = 0.1f;
 
 	enum class control_motion : int32_t {
 
@@ -96,6 +109,14 @@ namespace assets {
 	float evaluate_particle_float ( const particle_float& input, const particle& item, float time, uint32_t& random, int32_t limit );
 
 	float* particle_scalar ( particle& item, int32_t field );
+
+	int32_t particle_field_read ( const particle& item, int32_t field, float* out );
+
+	void particle_field_write ( particle& item, int32_t field, const float* value, int32_t count, bool scale );
+
+	float particle_remap ( float value, const float* scalars );
+
+	float particle_noise ( const float* position, float time, float scale, uint32_t seed );
 
 	void spawn_particle ( const particle_system& system, particle_instance& instance, particle& item );
 
