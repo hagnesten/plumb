@@ -1138,7 +1138,7 @@ Init From CP Snapshot  section initializer  category Control points  simulated i
 
 (Movement Skinned Position From CP Snapshot, operator, used by 6 game systems)  Moves particles to the skinned positions in a control point's snapshot.
 
-Movement Skinned Position From CP Snapshot  section operator  category Control points  not simulated in the preview, kept and saved as is
+Movement Skinned Position From CP Snapshot  section operator  category Control points  simulated in the preview
 
 - m_flInterpolation  float input
 - m_nSnapshotControlPointNumber  int  typical 5  range 0.000 to 5.000
@@ -1239,7 +1239,7 @@ Inherit From Parent Particles  section initializer  category Children and events
 
 (Orient 2 D Rel To CP, operator, used by 5 game systems)  Rolls particles to face a control point in screen space.
 
-Orient 2 D Rel To CP  section operator  category Control points  not simulated in the preview, kept and saved as is
+Orient 2 D Rel To CP  section operator  category Control points  simulated in the preview
 
 - m_flRotOffset  float  typical 90  range 90.000 to 90.000
 
@@ -1307,7 +1307,7 @@ Maintain Emitter  section emitter  category Emission  simulated in the preview
 
 (Lock To Bone, operator, used by 8 game systems)  Keeps particles attached to bones of a model.
 
-Lock To Bone  section operator  category Position and shape  not simulated in the preview, kept and saved as is
+Lock To Bone  section operator  category Position and shape  simulated in the preview
 
 - m_flLifeTimeFadeEnd  float  typical 0.1  range 0.100 to 2.000
 - m_flLifeTimeFadeStart  float  typical 0.125  range 0.025 to 0.125
@@ -1366,7 +1366,7 @@ Create From Plane Cache  section initializer  category Collision and limits  sim
 
 (Movement Place On Ground, operator, used by 7 game systems)  Keeps particles on the ground below them, with an offset and lerp rate.
 
-Movement Place On Ground  section operator  category Movement and forces  not simulated in the preview, kept and saved as is
+Movement Place On Ground  section operator  category Movement and forces  simulated in the preview
 
 - m_bIncludeWater  bool  typical true
 - m_flMaxTraceLength  float  typical 2200  range 100.000 to 2200.000
@@ -1508,7 +1508,7 @@ Init Float Collection  section initializer  category Remap and attributes  simul
 
 (Set From CP Snapshot, operator, used by 33 game systems)  Copies attributes from a control point's snapshot to particles each frame.
 
-Set From CP Snapshot  section operator  category Control points  not simulated in the preview, kept and saved as is
+Set From CP Snapshot  section operator  category Control points  simulated in the preview
 
 - m_nAttributeToWrite  int  typical 34  range 2.000 to 34.000
 - m_nControlPointNumber  int  typical 1  range 1.000 to 21.000
@@ -1579,7 +1579,7 @@ Create Spiral Sphere  section initializer  category Position and shape  not simu
 
 (Set Control Point To HMD, pre_emission, used by 2 game systems)  Places a control point at the VR headset.
 
-Set Control Point To HMD  section pre_emission  category Control points  not simulated in the preview, kept and saved as is
+Set Control Point To HMD  section pre_emission  category Control points  simulated in the preview
 
 - m_nCP1  int  typical 8  range 8.000 to 8.000
 
@@ -1728,7 +1728,7 @@ Remap Transform Orientation To Rotations  section operator  category Rotation  s
 
 (Velocity Radial Random, initializer, used by 5 game systems)  Gives new particles a random speed away from a control point.
 
-Velocity Radial Random  section initializer  category Velocity  not simulated in the preview, kept and saved as is
+Velocity Radial Random  section initializer  category Velocity  simulated in the preview
 
 - m_fSpeedMin  float  typical -50  range âˆ’375.000 to 37.500
 - m_fSpeedMax  float  typical -50  range âˆ’500.000 to 12.500
@@ -1894,7 +1894,7 @@ Set C Pto Vector  section operator  category Remap and attributes  not simulated
 
 (Set Control Points To Model Particles, operator, used by 18 game systems)  Places control points at the particles of another system.
 
-Set Control Points To Model Particles  section operator  category Control points  not simulated in the preview, kept and saved as is
+Set Control Points To Model Particles  section operator  category Control points  simulated in the preview
 
 - m_bSkin  bool  typical true
 - m_nFirstControlPoint  int  typical 44  range 24.000 to 45.000
@@ -2270,7 +2270,7 @@ Remap Model Volumeto CP  section pre_emission  category Control points  not simu
 
 (Init Vec Collection, initializer, used by 11 game systems)  Sets a vector attribute for a collection of particles.
 
-Init Vec Collection  section initializer  category Remap and attributes  not simulated in the preview, kept and saved as is
+Init Vec Collection  section initializer  category Remap and attributes  simulated in the preview
 
 - m_InputValue  vector
 - m_nOutputField  int  typical 21  range 21.000 to 21.000
@@ -2290,7 +2290,7 @@ Initial Sequence From Model  section initializer  category Sequences and sheets 
 
 (Snapshot Skin To Bones, operator, used by 1 game systems)  Moves particles with the bones of a model's skinned snapshot.
 
-Snapshot Skin To Bones  section operator  category Position and shape  not simulated in the preview, kept and saved as is
+Snapshot Skin To Bones  section operator  category Position and shape  simulated in the preview
 
 - m_nControlPointNumber  int  typical 44  range 44.000 to 44.000
 - m_flLifeTimeFadeStart  float  typical 0.15  range 0.150 to 0.150
