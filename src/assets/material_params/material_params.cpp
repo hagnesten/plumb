@@ -82,6 +82,21 @@ bool assets::build_material_rows ( const editable_doc& doc, material_rows& out )
 
 }
 
+void assets::material_number_text ( const kv3_item& value, base::writer& out ) {
+
+	bool real = value.kind == kv3_kind::REAL;
+	bool negative = real ? value.real < 0.0 : value.integer < 0;
+
+	if ( negative )
+		out.add ( L"-" );
+
+	if ( real )
+		out.fixed ( negative ? -value.real : value.real, 4 );
+	else
+		out.number ( negative ? -value.integer : value.integer );
+
+}
+
 void assets::material_row_text ( const kv3_tree& tree, const material_row& row, base::writer& out ) {
 
 	if ( row.value < 0 )
@@ -92,22 +107,17 @@ void assets::material_row_text ( const kv3_tree& tree, const material_row& row, 
 	switch ( value.kind ) {
 
 		case kv3_kind::BOOLEAN: out.add ( value.integer ? L"true" : L"false" ); break;
-		case kv3_kind::INTEGER: out.number ( value.integer ); break;
-		case kv3_kind::REAL: out.fixed ( value.real, 4 ); break;
+		case kv3_kind::INTEGER:
+		case kv3_kind::REAL: material_number_text ( value, out ); break;
 		case kv3_kind::STRING: out.add ( value.text.get ( ) ? value.text.get ( ) : L"" ); break;
 		case kv3_kind::ARRAY:
 
 			for ( int32_t k = 0; k < value.children.count ( ); k++ ) {
 
-				const kv3_item& part = tree.items [ static_cast < size_t > ( value.children [ static_cast < size_t > ( k ) ] ) ];
-
 				if ( k )
 					out.add ( L" " );
 
-				if ( part.kind == kv3_kind::REAL )
-					out.fixed ( part.real, 4 );
-				else
-					out.number ( part.integer );
+				material_number_text ( tree.items [ static_cast < size_t > ( value.children [ static_cast < size_t > ( k ) ] ) ], out );
 
 			}
 

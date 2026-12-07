@@ -9,6 +9,9 @@ void* materials::editor::service ( const wchar_t* name ) {
 
 services::archive_access* materials::editor::archive_service ( ) const {
 
+	if ( material_archive_override )
+		return material_archive_override;
+
 	return owner ? static_cast < services::archive_access* > ( owner->service ( services::archive_name ) ) : nullptr;
 
 }

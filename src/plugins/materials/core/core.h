@@ -4,6 +4,7 @@
 #include "plugins/shared/services/services.h"
 #include "plugins/shared/model_scene/model_scene.h"
 #include "plugins/shared/doc_history/doc_history.h"
+#include "plugins/shared/local_archive/local_archive.h"
 #include "plugins/materials/tools/source/source.h"
 #include "render/camera/camera.h"
 #include "assets/editable_doc/editable_doc.h"
@@ -57,6 +58,16 @@ namespace materials {
 		bool open_material_bytes ( const uint8_t* data, uint64_t size, const wchar_t* path );
 
 		services::archive_access* archive_service ( ) const;
+
+		int32_t mcp_tool_count ( ) const override;
+
+		const plugin::mcp_tool_info* mcp_tool ( int32_t index ) const override;
+
+		bool mcp_call ( int32_t index, const plugin::mcp_argument* args, int32_t count, wchar_t* out, int32_t room ) override;
+
+		services::local_archive material_local_archive;
+
+		services::archive_access* material_archive_override = nullptr;
 
 		bool material_set_value ( int32_t row, const wchar_t* text, const wchar_t* label );
 

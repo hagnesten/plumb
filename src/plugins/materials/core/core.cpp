@@ -229,6 +229,14 @@ int32_t materials::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	verify ( set_ok && rejected && material_steps.steps.count ( ) == 3 && base::same_text ( tint_text.text ( ), L"1.0000 0.0000 0.2500 1.0000" ) && base::same_text ( material_table.shader.get ( ), L"csgo_complex.vfx" ), L"vectors take several numbers, floats take sums, the shader can change, and bad input is refused" );
 
+	base::writer negative;
+	bool minus_ok = material_set_value ( tint, L"-0.5 1 0 1", L"Minus" );
+
+	assets::material_row_text ( material.blocks [ 0 ].tree, material_table.rows [ static_cast < size_t > ( tint ) ], negative );
+	minus_ok = minus_ok && base::same_text ( negative.text ( ), L"-0.5000 1.0000 0.0000 1.0000" ) && material_set_value ( tint, negative.text ( ), L"Again" );
+
+	verify ( minus_ok, L"values shown with a minus sign can be typed back unchanged" );
+
 	while ( material_undo ( ) ) { }
 
 	assets::kv3_write_text ( material.blocks [ 0 ].tree, undone );

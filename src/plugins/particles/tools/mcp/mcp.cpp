@@ -39,63 +39,6 @@ const plugin::mcp_tool_info particles::particle_mcp_tools [ particle_mcp_count ]
 	{ "particle_preset", "Add a ready-made module set to a system: gravity, drag, fade, grow, warm or spin.", "system#:System index, default 0|preset!:gravity, drag, fade, grow, warm or spin" }
 };
 
-particles::mcp_output& particles::mcp_output::add ( const wchar_t* value ) {
-
-	for ( const wchar_t* at = value; at && *at; at++ )
-		chars.push ( *at );
-
-	return *this;
-
-}
-
-particles::mcp_output& particles::mcp_output::add ( wchar_t value ) {
-
-	chars.push ( value );
-
-	return *this;
-
-}
-
-particles::mcp_output& particles::mcp_output::number ( int64_t value ) {
-
-	return add ( base::writer ( ).number ( value ).text ( ) );
-
-}
-
-particles::mcp_output& particles::mcp_output::fixed ( double value, int32_t decimals ) {
-
-	return add ( base::writer ( ).fixed ( value, decimals ).text ( ) );
-
-}
-
-const wchar_t* particles::mcp_output::text ( ) {
-
-	chars.push ( 0 );
-	chars.pop ( );
-
-	return chars.data ( ) ? chars.data ( ) : L"";
-
-}
-
-const wchar_t* particles::mcp_text ( const plugin::mcp_argument* args, int32_t count, const wchar_t* key ) {
-
-	for ( int32_t i = 0; i < count; i++ )
-		if ( args [ i ].key && base::same_text ( args [ i ].key, key ) )
-			return args [ i ].value ? args [ i ].value : L"";
-
-	return nullptr;
-
-}
-
-double particles::mcp_number ( const plugin::mcp_argument* args, int32_t count, const wchar_t* key, double fallback ) {
-
-	const wchar_t* text = mcp_text ( args, count, key );
-	double value = 0.0;
-
-	return text && *text && base::parse_real ( text, value ) ? value : fallback;
-
-}
-
 int32_t particles::module_item ( const assets::kv3_tree& tree, int32_t number ) {
 
 	if ( number < 0 )

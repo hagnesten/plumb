@@ -421,6 +421,9 @@
     <Filter Include="src\base\deflate">
       <UniqueIdentifier>{2BFAE531-A0AD-492A-9CBC-479C644DF5F2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\shared\mcp_args">
+      <UniqueIdentifier>{3E8A1C52-7D94-4B26-A0F3-5C19E7B84D60}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\shared\local_archive">
       <UniqueIdentifier>{96686D3C-4245-4D13-9787-A366F6721FBB}</UniqueIdentifier>
     </Filter>
@@ -758,6 +761,9 @@
     </ClCompile>
     <ClCompile Include="src\plugins\shared\local_archive\local_archive.cpp">
       <Filter>src\plugins\shared\local_archive</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\shared\mcp_args\mcp_args.cpp">
+      <Filter>src\plugins\shared\mcp_args</Filter>
     </ClCompile>
     <ClCompile Include="src\plugins\particles\tools\mcp\mcp.cpp">
       <Filter>src\plugins\particles\tools\mcp</Filter>
@@ -1135,6 +1141,9 @@
     </ClInclude>
     <ClInclude Include="src\plugins\shared\local_archive\local_archive.h">
       <Filter>src\plugins\shared\local_archive</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\shared\mcp_args\mcp_args.h">
+      <Filter>src\plugins\shared\mcp_args</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\particles\tools\mcp\mcp.h">
       <Filter>src\plugins\particles\tools\mcp</Filter>

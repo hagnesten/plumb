@@ -113,6 +113,7 @@ SOURCES = \
 	src/plugins/materials/harness/roundtrip/roundtrip.cpp \
 	src/plugins/materials/tools/document/document.cpp \
 	src/plugins/materials/tools/edits/edits.cpp \
+	src/plugins/materials/tools/mcp/mcp.cpp \
 	src/plugins/materials/tools/save/save.cpp \
 	src/plugins/materials/tools/source/source.cpp \
 	src/plugins/materials/views/editor/editor.cpp \
@@ -851,6 +852,7 @@ SOURCES = \
 	src/plugins/particles/tools/import/import.cpp \
 	src/plugins/particles/tools/mcp/mcp.cpp \
 	src/plugins/shared/local_archive/local_archive.cpp \
+	src/plugins/shared/mcp_args/mcp_args.cpp \
 	src/plugins/particles/tools/thumbs/thumbs.cpp \
 	src/plugins/particles/views/curve/curve.cpp \
 	src/plugins/particles/views/color/color.cpp \

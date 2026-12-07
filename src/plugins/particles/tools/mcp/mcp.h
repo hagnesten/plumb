@@ -1,6 +1,7 @@
 #pragma once
 
 #include "plugins/particles/core/core.h"
+#include "plugins/shared/mcp_args/mcp_args.h"
 
 namespace particles {
 
@@ -10,25 +11,11 @@ namespace particles {
 
 	extern const plugin::mcp_tool_info particle_mcp_tools [ particle_mcp_count ];
 
-	struct mcp_output {
+	using mcp_args::mcp_output;
 
-		base::list < wchar_t > chars;
+	using mcp_args::mcp_text;
 
-		mcp_output& add ( const wchar_t* value );
-
-		mcp_output& add ( wchar_t value );
-
-		mcp_output& number ( int64_t value );
-
-		mcp_output& fixed ( double value, int32_t decimals );
-
-		const wchar_t* text ( );
-
-	};
-
-	const wchar_t* mcp_text ( const plugin::mcp_argument* args, int32_t count, const wchar_t* key );
-
-	double mcp_number ( const plugin::mcp_argument* args, int32_t count, const wchar_t* key, double fallback );
+	using mcp_args::mcp_number;
 
 	int32_t module_item ( const assets::kv3_tree& tree, int32_t number );
 

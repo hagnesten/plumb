@@ -155,6 +155,7 @@
     <ClCompile Include="src\plugins\particles\harness\edit\edit.cpp" />
     <ClCompile Include="src\base\deflate\deflate.cpp" />
     <ClCompile Include="src\plugins\shared\local_archive\local_archive.cpp" />
+    <ClCompile Include="src\plugins\shared\mcp_args\mcp_args.cpp" />
     <ClCompile Include="src\plugins\particles\tools\mcp\mcp.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -282,6 +283,7 @@
     <ClInclude Include="src\plugins\particles\harness\edit\edit.h" />
     <ClInclude Include="src\base\deflate\deflate.h" />
     <ClInclude Include="src\plugins\shared\local_archive\local_archive.h" />
+    <ClInclude Include="src\plugins\shared\mcp_args\mcp_args.h" />
     <ClInclude Include="src\plugins\particles\tools\mcp\mcp.h" />
   </ItemGroup>  <ItemGroup>
     <ResourceCompile Include="assets\plugins\particles.rc" />

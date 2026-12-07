@@ -37,6 +37,8 @@ namespace assets {
 
 	void material_row_text ( const kv3_tree& tree, const material_row& row, base::writer& out );
 
+	void material_number_text ( const kv3_item& value, base::writer& out );
+
 	int32_t material_find_row ( const material_rows& rows, const wchar_t* name );
 
 }
