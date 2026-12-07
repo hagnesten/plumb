@@ -89,6 +89,17 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_OP_RadiusDecay", particle_kind::OP_RADIUS_DECAY },
 	{ L"C_OP_EndCapDecay", particle_kind::OP_END_CAP_DECAY },
 	{ L"C_OP_EndCapTimedDecay", particle_kind::OP_END_CAP_TIMED },
+	{ L"C_INIT_CreateSequentialPathV2", particle_kind::INIT_PATH },
+	{ L"C_INIT_CreateSequentialPath", particle_kind::INIT_PATH },
+	{ L"C_INIT_CreateAlongPath", particle_kind::INIT_PATH },
+	{ L"C_INIT_MoveBetweenPoints", particle_kind::INIT_MOVE_BETWEEN },
+	{ L"C_INIT_CreateOnGrid", particle_kind::INIT_GRID },
+	{ L"C_INIT_RemapParticleCountToScalar", particle_kind::INIT_COUNT_REMAP },
+	{ L"C_INIT_RemapScalarToVector", particle_kind::INIT_SCALAR_TO_VECTOR },
+	{ L"C_OP_RemapSpeed", particle_kind::OP_REMAP_SPEED },
+	{ L"C_OP_Cull", particle_kind::OP_CULL },
+	{ L"C_OP_MovementRotateParticleAroundAxis", particle_kind::OP_ROTATE_AXIS },
+	{ L"C_OP_NormalizeVector", particle_kind::OP_NORMALIZE },
 	{ L"C_OP_SpinYaw", particle_kind::NOTHING },
 	{ L"C_OP_RotateVector", particle_kind::NOTHING },
 
@@ -787,6 +798,78 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 			out.scalars [ 0 ] = number ( L"m_flDecayTime", 1.0f );
 			break;
 
+		case particle_kind::INIT_PATH: {
+
+			int32_t path = kv3_child ( document, node, L"m_PathParams" );
+
+			out.scalars [ 0 ] = kv3_number ( document, path, L"m_nStartControlPointNumber", 0.0f );
+			out.scalars [ 1 ] = kv3_number ( document, path, L"m_nEndControlPointNumber", 1.0f );
+			out.scalars [ 2 ] = kv3_child ( document, node, L"m_flNumToAssign" ) >= 0 ? 1.0f : 0.0f;
+			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flNumToAssign", 16.0f );
+			break;
+
+		}
+
+		case particle_kind::INIT_MOVE_BETWEEN:
+			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flSpeedMin", 100.0f );
+			out.inputs [ 1 ] = read_particle_float ( document, node, L"m_flSpeedMax", 100.0f );
+			out.scalars [ 0 ] = number ( L"m_nEndControlPointNumber", 1.0f );
+			break;
+
+		case particle_kind::INIT_GRID:
+			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_nXCount", 4.0f );
+			out.inputs [ 1 ] = read_particle_float ( document, node, L"m_nZCount", 4.0f );
+			out.inputs [ 2 ] = read_particle_float ( document, node, L"m_nXSpacing", 16.0f );
+			out.scalars [ 0 ] = kv3_number ( document, kv3_child ( document, node, L"m_nZSpacing" ), L"m_flLiteralValue", number ( L"m_nZSpacing", 16.0f ) );
+			break;
+
+		case particle_kind::INIT_COUNT_REMAP:
+		case particle_kind::OP_REMAP_SPEED:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 3.0f ) );
+			out.scalars [ 0 ] = number ( L"m_nInputMin", number ( L"m_flInputMin", 0.0f ) );
+			out.scalars [ 1 ] = number ( L"m_nInputMax", number ( L"m_flInputMax", 10.0f ) );
+			out.scalars [ 2 ] = number ( L"m_flOutputMin", 0.0f );
+			out.scalars [ 3 ] = number ( L"m_flOutputMax", 1.0f );
+			out.scale_initial = base::contains_folded ( kv3_string ( document, node, L"m_nSetMethod" ), L"SCALE" );
+			break;
+
+		case particle_kind::INIT_SCALAR_TO_VECTOR:
+			out.second = static_cast < int32_t > ( number ( L"m_nFieldInput", 18.0f ) );
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 6.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flInputMin", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flInputMax", 1.0f );
+			vector ( 0, L"m_vecOutputMin", 0.0f );
+			vector ( 1, L"m_vecOutputMax", 1.0f );
+			out.scale_initial = base::contains_folded ( kv3_string ( document, node, L"m_nSetMethod" ), L"SCALE" );
+			break;
+
+		case particle_kind::OP_CULL:
+			out.scalars [ 0 ] = number ( L"m_flCullPerc", 0.5f );
+			out.scalars [ 1 ] = number ( L"m_flCullStart", 0.0f );
+			out.scalars [ 2 ] = number ( L"m_flCullEnd", 1.0f );
+			break;
+
+		case particle_kind::OP_ROTATE_AXIS: {
+
+			int32_t axis = kv3_child ( document, node, L"m_vecRotAxis" );
+
+			out.vectors [ 0 ] [ 2 ] = 1.0f;
+
+			if ( axis >= 0 && document.nodes [ static_cast < size_t > ( axis ) ].kind == kv3_kind::OBJECT )
+				kv3_vector ( document, axis, L"m_vLiteralValue", out.vectors [ 0 ], 3, 0.0f );
+			else if ( axis >= 0 )
+				vector ( 0, L"m_vecRotAxis", 0.0f );
+
+			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flRotRate", 180.0f );
+			break;
+
+		}
+
+		case particle_kind::OP_NORMALIZE:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 21.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flScale", 1.0f );
+			break;
+
 		case particle_kind::OP_MAX_VELOCITY:
 			out.scalars [ 0 ] = number ( L"m_flMaxVelocity", 1000.0f );
 			break;
@@ -841,7 +924,7 @@ void assets::read_particle_renderer ( const kv3_document& document, int32_t node
 		out.draw = particle_draw::ROPES;
 	else if ( base::same_text ( type, L"C_OP_RenderModels" ) )
 		out.draw = particle_draw::MODELS;
-	else if ( base::same_text ( type, L"C_OP_RenderDeferredLight" ) || base::same_text ( type, L"C_OP_RenderOmni2Light" ) || base::same_text ( type, L"C_OP_RenderLights" ) )
+	else if ( base::same_text ( type, L"C_OP_RenderDeferredLight" ) || base::same_text ( type, L"C_OP_RenderOmni2Light" ) || base::same_text ( type, L"C_OP_RenderLights" ) || base::same_text ( type, L"C_OP_RenderStandardLight" ) )
 		out.draw = particle_draw::LIGHTS;
 	else
 		out.draw = particle_draw::OTHER;

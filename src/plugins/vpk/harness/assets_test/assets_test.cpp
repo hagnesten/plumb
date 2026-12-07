@@ -304,7 +304,7 @@ bool harness::assets_mode ( plugin::host& owner ) {
 				for ( int32_t i = 0; section >= 0 && i < assets::kv3_count ( document, section ); i++ ) {
 
 					const wchar_t* name = assets::kv3_string ( document, assets::kv3_element ( document, section, i ), L"_class" );
-					bool known = s == 3 ? ( base::same_text ( name, L"C_OP_RenderSprites" ) || base::same_text ( name, L"C_OP_RenderTrails" ) || base::same_text ( name, L"C_OP_RenderRopes" ) || base::same_text ( name, L"C_OP_RenderDeferredLight" ) || base::same_text ( name, L"C_OP_RenderOmni2Light" ) ) : assets::particle_class_kind ( name ) != assets::particle_kind::UNKNOWN;
+					bool known = s == 3 ? ( base::same_text ( name, L"C_OP_RenderSprites" ) || base::same_text ( name, L"C_OP_RenderTrails" ) || base::same_text ( name, L"C_OP_RenderRopes" ) || base::same_text ( name, L"C_OP_RenderDeferredLight" ) || base::same_text ( name, L"C_OP_RenderOmni2Light" ) || base::same_text ( name, L"C_OP_RenderStandardLight" ) ) : assets::particle_class_kind ( name ) != assets::particle_kind::UNKNOWN;
 					int32_t found = -1;
 
 					for ( int32_t k = 0; k < names.count ( ) && found < 0; k++ )

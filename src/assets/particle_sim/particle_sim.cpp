@@ -545,6 +545,112 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 
 			}
 
+			case particle_kind::INIT_PATH: {
+
+				if ( !instance.control )
+					break;
+
+				int32_t from = base::clamp ( static_cast < int32_t > ( op.scalars [ 0 ] ), 0, particle_control_limit - 1 );
+				int32_t to = base::clamp ( static_cast < int32_t > ( op.scalars [ 1 ] ), 0, particle_control_limit - 1 );
+				float t = particle_random ( random );
+
+				if ( op.scalars [ 2 ] > 0.5f ) {
+
+					int32_t steps = base::max ( static_cast < int32_t > ( evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, random, system.max_particles, instance.control ) ), 2 );
+
+					t = static_cast < float > ( item.id % static_cast < uint32_t > ( steps ) ) / static_cast < float > ( steps - 1 );
+
+				}
+
+				for ( int32_t i = 0; i < 3; i++ )
+					item.position [ i ] = instance.control [ from * 3 + i ] + ( instance.control [ to * 3 + i ] - instance.control [ from * 3 + i ] ) * t;
+
+				break;
+
+			}
+
+			case particle_kind::INIT_MOVE_BETWEEN: {
+
+				if ( !instance.control )
+					break;
+
+				int32_t to = base::clamp ( static_cast < int32_t > ( op.scalars [ 0 ] ), 0, particle_control_limit - 1 );
+				float way [ 3 ] = { };
+				float length = 0.0f;
+
+				for ( int32_t i = 0; i < 3; i++ ) {
+
+					way [ i ] = instance.control [ to * 3 + i ] - item.position [ i ];
+					length += way [ i ] * way [ i ];
+
+				}
+
+				length = math::sqrt ( length );
+
+				float low = evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, random, system.max_particles, instance.control );
+				float high = evaluate_particle_float ( op.inputs [ 1 ], item, instance.time, random, system.max_particles, instance.control );
+				float speed = base::max ( pick ( low, high ), 1e-3f );
+
+				if ( length < 1e-3f )
+					break;
+
+				for ( int32_t i = 0; i < 3; i++ )
+					item.velocity [ i ] = way [ i ] / length * speed;
+
+				item.lifetime = length / speed;
+
+				break;
+
+			}
+
+			case particle_kind::INIT_GRID: {
+
+				int32_t across = base::max ( static_cast < int32_t > ( evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, random, system.max_particles, instance.control ) ), 1 );
+				int32_t deep = base::max ( static_cast < int32_t > ( evaluate_particle_float ( op.inputs [ 1 ], item, instance.time, random, system.max_particles, instance.control ) ), 1 );
+				float spacing = evaluate_particle_float ( op.inputs [ 2 ], item, instance.time, random, system.max_particles, instance.control );
+				int32_t slot = static_cast < int32_t > ( item.id % static_cast < uint32_t > ( across * deep ) );
+
+				item.position [ 0 ] += ( static_cast < float > ( slot % across ) - static_cast < float > ( across - 1 ) * 0.5f ) * spacing;
+				item.position [ 2 ] += ( static_cast < float > ( slot / across ) - static_cast < float > ( deep - 1 ) * 0.5f ) * op.scalars [ 0 ];
+
+				break;
+
+			}
+
+			case particle_kind::INIT_COUNT_REMAP: {
+
+				float value = particle_remap ( static_cast < float > ( item.id ), op.scalars );
+
+				particle_field_write ( item, op.field, &value, 1, op.scale_initial );
+
+				break;
+
+			}
+
+			case particle_kind::INIT_SCALAR_TO_VECTOR: {
+
+				float source = 0.0f;
+
+				if ( particle_field_read ( item, op.second, &source ) != 1 )
+					break;
+
+				float span = op.scalars [ 1 ] - op.scalars [ 0 ];
+				float t = math::abs ( span ) > 1e-6f ? base::clamp ( ( source - op.scalars [ 0 ] ) / span, 0.0f, 1.0f ) : 0.0f;
+				float value [ 3 ] = { };
+
+				for ( int32_t i = 0; i < 3; i++ )
+					value [ i ] = op.vectors [ 0 ] [ i ] + ( op.vectors [ 1 ] [ i ] - op.vectors [ 0 ] [ i ] ) * t;
+
+				if ( op.field == 0 )
+					for ( int32_t i = 0; i < 3; i++ )
+						item.position [ i ] += value [ i ];
+				else
+					particle_field_write ( item, op.field, value, 3, op.scale_initial );
+
+				break;
+
+			}
+
 			case particle_kind::INIT_CREATION_NOISE: {
 
 				float noise = particle_noise ( item.position, instance.time * op.scalars [ 2 ], op.scalars [ 5 ], item.seed & 0xFFu );
@@ -1134,6 +1240,70 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 				case particle_kind::OP_RADIUS_DECAY:
 					item.dead = item.dead || ( item.age > dt && item.radius <= op.scalars [ 0 ] );
 					break;
+
+				case particle_kind::OP_REMAP_SPEED: {
+
+					float speed = math::sqrt ( item.velocity [ 0 ] * item.velocity [ 0 ] + item.velocity [ 1 ] * item.velocity [ 1 ] + item.velocity [ 2 ] * item.velocity [ 2 ] );
+					float value = particle_remap ( speed, op.scalars );
+
+					particle_field_write ( item, op.field, &value, 1, op.scale_initial );
+
+					break;
+
+				}
+
+				case particle_kind::OP_CULL:
+					if ( fraction >= op.scalars [ 1 ] && fraction <= op.scalars [ 2 ] && particle_unit ( item.seed, 31 ) < op.scalars [ 0 ] )
+						item.dead = true;
+					break;
+
+				case particle_kind::OP_ROTATE_AXIS: {
+
+					const float* point = instance.control ? instance.control + op.control * 3 : nullptr;
+					float axis [ 3 ] = { op.vectors [ 0 ] [ 0 ], op.vectors [ 0 ] [ 1 ], op.vectors [ 0 ] [ 2 ] };
+					float length = math::sqrt ( axis [ 0 ] * axis [ 0 ] + axis [ 1 ] * axis [ 1 ] + axis [ 2 ] * axis [ 2 ] );
+
+					if ( !point || length < 1e-5f )
+						break;
+
+					for ( int32_t i = 0; i < 3; i++ )
+						axis [ i ] /= length;
+
+					float angle = evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, instance.random, system.max_particles, instance.control ) * particle_degrees * dt;
+					float c = math::cos ( angle );
+					float s = math::sin ( angle );
+					float v [ 3 ] = { item.position [ 0 ] - point [ 0 ], item.position [ 1 ] - point [ 1 ], item.position [ 2 ] - point [ 2 ] };
+					float along = axis [ 0 ] * v [ 0 ] + axis [ 1 ] * v [ 1 ] + axis [ 2 ] * v [ 2 ];
+					float cross [ 3 ] = { axis [ 1 ] * v [ 2 ] - axis [ 2 ] * v [ 1 ], axis [ 2 ] * v [ 0 ] - axis [ 0 ] * v [ 2 ], axis [ 0 ] * v [ 1 ] - axis [ 1 ] * v [ 0 ] };
+
+					for ( int32_t i = 0; i < 3; i++ )
+						item.position [ i ] = point [ i ] + v [ i ] * c + cross [ i ] * s + axis [ i ] * along * ( 1.0f - c );
+
+					break;
+
+				}
+
+				case particle_kind::OP_NORMALIZE: {
+
+					float value [ 3 ] = { };
+
+					if ( particle_field_read ( item, op.field, value ) != 3 || op.field == 0 )
+						break;
+
+					float length = math::sqrt ( value [ 0 ] * value [ 0 ] + value [ 1 ] * value [ 1 ] + value [ 2 ] * value [ 2 ] );
+
+					if ( length > 1e-6f ) {
+
+						for ( int32_t i = 0; i < 3; i++ )
+							value [ i ] = value [ i ] / length * op.scalars [ 0 ];
+
+						particle_field_write ( item, op.field, value, 3, false );
+
+					}
+
+					break;
+
+				}
 
 				case particle_kind::OP_END_CAP_DECAY:
 					item.dead = item.dead || instance.stopped;
