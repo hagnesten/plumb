@@ -60,7 +60,7 @@ Create Within Sphere Transform  section initializer  category Position and shape
 
 (Remap Transform Orientation To Rotations, initializer, used by 23 game systems)  Turns a control point's orientation into particle rotation.
 
-Remap Transform Orientation To Rotations  section initializer  category Rotation  not simulated in the preview, kept and saved as is
+Remap Transform Orientation To Rotations  section initializer  category Rotation  simulated in the preview
 
 - m_TransformInput  object
 - m_vecRotation  vector  typical 90 0 0
@@ -1077,7 +1077,7 @@ Distance To CP Init  section initializer  category Control points  simulated in 
 
 (Velocity From CP, initializer, used by 9 game systems)  Takes velocity from a control point's value.
 
-Velocity From CP  section initializer  category Control points  not simulated in the preview, kept and saved as is
+Velocity From CP  section initializer  category Control points  simulated in the preview
 
 - m_flOpTimeOffsetMax  float  typical 1  range 1.000 to 1.000
 - m_nControlPoint  int  typical 2  range 1.000 to 2.000
@@ -1344,7 +1344,7 @@ Cull  section operator  category Collision and limits  simulated in the preview
 
 (Lifespan From Velocity, initializer, used by 13 game systems)  Sets each particle's lifetime from how long its velocity takes to reach a surface.
 
-Lifespan From Velocity  section initializer  category Lifetime  not simulated in the preview, kept and saved as is
+Lifespan From Velocity  section initializer  category Lifetime  simulated in the preview
 
 - m_flMaxTraceLength  float  typical 2000  range 600.000 to 2048.000
 - m_CollisionGroupName  string  typical DEBRIS
@@ -1357,7 +1357,7 @@ Lifespan From Velocity  section initializer  category Lifetime  not simulated in
 
 (Create From Plane Cache, initializer, used by 9 game systems)  Places new particles on cached planes from the world around a control point.
 
-Create From Plane Cache  section initializer  category Collision and limits  not simulated in the preview, kept and saved as is
+Create From Plane Cache  section initializer  category Collision and limits  simulated in the preview
 
 - m_vecOffsetMax  vector  typical 18 18 0
 - m_vecOffsetMin  vector  typical -18 -18 0
@@ -1459,7 +1459,7 @@ Create From Parent Particles  section initializer  category Children and events 
 
 (Set Control Point Orientation, pre_emission, used by 94 game systems)  Sets a control point's orientation, fixed or random.
 
-Set Control Point Orientation  section pre_emission  category Control points  not simulated in the preview, kept and saved as is
+Set Control Point Orientation  section pre_emission  category Control points  simulated in the preview
 
 - m_bSetOnce  bool  typical true
 - m_nCP  int  typical 11  range 3.000 to 11.000
@@ -1520,7 +1520,7 @@ Set From CP Snapshot  section operator  category Control points  not simulated i
 
 (Render Cables, renderer, used by 9 game systems)  Draws particles as connected cables with a material that tiles along their length.
 
-Render Cables  section renderer  category Rendering  not simulated in the preview, kept and saved as is
+Render Cables  section renderer  category Rendering  simulated in the preview
 
 - m_flTextureRepeatsPerSegment  float input
 - m_hMaterial  resource  typical materials/cable/csgo_placeholder_cable.vmat
@@ -1617,7 +1617,7 @@ Movement Loop Inside Sphere  section operator  category Movement and forces  not
 
 (Set CP Orientation To Point At CP, pre_emission, used by 17 game systems)  Turns a control point so it faces another control point.
 
-Set CP Orientation To Point At CP  section pre_emission  category Control points  not simulated in the preview, kept and saved as is
+Set CP Orientation To Point At CP  section pre_emission  category Control points  simulated in the preview
 
 - m_nInputCP  int  typical 12  range 0.000 to 12.000
 - m_nOutputCP  int  typical 3  range 1.000 to 5.000
@@ -1696,7 +1696,7 @@ Alpha Decay  section operator  category Lifetime  simulated in the preview
 
 (Remap Initial Direction To Transform To Vector, initializer, used by 15 game systems)  Stores the direction to a control point as a vector attribute.
 
-Remap Initial Direction To Transform To Vector  section initializer  category Remap and attributes  not simulated in the preview, kept and saved as is
+Remap Initial Direction To Transform To Vector  section initializer  category Remap and attributes  simulated in the preview
 
 - m_nFieldOutput  int  typical 21  range 17.000 to 21.000
 - m_bNormalize  bool  typical true
@@ -1717,7 +1717,7 @@ Render Omni 2 Light  section renderer  category Rendering  simulated in the prev
 
 (Remap Transform Orientation To Rotations, operator, used by 5 game systems)  Sets particle rotations from a control point's orientation.
 
-Remap Transform Orientation To Rotations  section operator  category Rotation  not simulated in the preview, kept and saved as is
+Remap Transform Orientation To Rotations  section operator  category Rotation  simulated in the preview
 
 - m_bUseQuat  bool  typical true
 - m_TransformInput  object
@@ -1800,7 +1800,7 @@ Distance Between Transforms  section operator  category Collision and limits  si
 
 (Normal Align To CP, initializer, used by 14 game systems)  Aligns the normal of new particles to a control point's orientation.
 
-Normal Align To CP  section initializer  category Control points  not simulated in the preview, kept and saved as is
+Normal Align To CP  section initializer  category Control points  simulated in the preview
 
 - m_nControlPointAxis  enum  typical PARTICLE_CP_AXIS_NEGATIVE_Y  options PARTICLE_CP_AXIS_NEGATIVE_Z, PARTICLE_CP_AXIS_Z, PARTICLE_CP_AXIS_NEGATIVE_Y, PARTICLE_CP_AXIS_NEGATIVE_X
 
@@ -1834,7 +1834,7 @@ Create Along Path  section initializer  category Position and shape  simulated i
 
 (Remap Transform Orientation To Yaw, operator, used by 2 game systems)  Sets particle yaw from a control point's orientation.
 
-Remap Transform Orientation To Yaw  section operator  category Rotation  not simulated in the preview, kept and saved as is
+Remap Transform Orientation To Yaw  section operator  category Rotation  simulated in the preview
 
 - m_TransformInput  object
 
@@ -2018,7 +2018,7 @@ Remap CP Velocity To Vector  section operator  category Control points  not simu
 
 (Set Vector Attribute To Vector Expression, operator, used by 2 game systems)  Sets a vector attribute each frame from an expression of two vector inputs.
 
-Set Vector Attribute To Vector Expression  section operator  category Remap and attributes  not simulated in the preview, kept and saved as is
+Set Vector Attribute To Vector Expression  section operator  category Remap and attributes  simulated in the preview
 
 - m_vInput1  vector
 - m_vInput2  vector
@@ -2028,7 +2028,7 @@ Set Vector Attribute To Vector Expression  section operator  category Remap and 
 
 (Remap Control Point Orientation To Rotation, operator, used by 13 game systems)  Turns a control point's orientation into particle rotation.
 
-Remap Control Point Orientation To Rotation  section operator  category Control points  not simulated in the preview, kept and saved as is
+Remap Control Point Orientation To Rotation  section operator  category Control points  simulated in the preview
 
 
 ## C_OP_ControlpointLight
@@ -2219,7 +2219,7 @@ Radius From CP Object  section initializer  category Control points  not simulat
 
 (Set Vector Attribute To Vector Expression, initializer, used by 13 game systems)  Sets a vector attribute from an expression of two vector inputs.
 
-Set Vector Attribute To Vector Expression  section initializer  category Remap and attributes  not simulated in the preview, kept and saved as is
+Set Vector Attribute To Vector Expression  section initializer  category Remap and attributes  simulated in the preview
 
 - m_nExpression  enum  typical VECTOR_EXPRESSION_CROSSPRODUCT  options VECTOR_EXPRESSION_SUBTRACT, VECTOR_EXPRESSION_CROSSPRODUCT
 - m_vInput1  vector
