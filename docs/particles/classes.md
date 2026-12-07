@@ -1266,7 +1266,7 @@ Decay Offscreen  section operator  category Lifetime  not simulated in the previ
 
 (Set Per Child Control Point, operator, used by 14 game systems)  Gives each child system a control point taken from a particle.
 
-Set Per Child Control Point  section operator  category Children and events  not simulated in the preview, kept and saved as is
+Set Per Child Control Point  section operator  category Children and events  simulated in the preview
 
 - m_nNumControlPoints  int  typical 7  range 5.000 to 20.000
 - m_nFirstControlPoint  int  typical 1  range 1.000 to 10.000
@@ -1748,7 +1748,7 @@ Clamp Scalar  section operator  category Collision and limits  simulated in the 
 
 (Set Child Control Points, operator, used by 10 game systems)  Places child systems' control points at particle positions.
 
-Set Child Control Points  section operator  category Children and events  not simulated in the preview, kept and saved as is
+Set Child Control Points  section operator  category Children and events  simulated in the preview
 
 - m_nFirstControlPoint  int  typical 1  range 1.000 to 9.000
 - m_nNumControlPoints  int  typical 12  range 2.000 to 15.000
@@ -2061,7 +2061,7 @@ Controlpoint Light  section operator  category Color and alpha  not simulated in
 
 (Color Lit Per Particle, initializer, used by 20 game systems)  Sets each particle's color, tinted by the lighting at its position.
 
-Color Lit Per Particle  section initializer  category Color and alpha  not simulated in the preview, kept and saved as is
+Color Lit Per Particle  section initializer  category Color and alpha  simulated in the preview
 
 - m_ColorMin  color  typical 255 243 215 15
 - m_ColorMax  color  typical 255 232 176 15
@@ -2176,7 +2176,7 @@ Movement Rotate Particle Around Axis  section operator  category Movement and fo
 
 (Set Per Child Control Point From Attribute, operator, used by 15 game systems)  Gives each child system a control point from a particle attribute.
 
-Set Per Child Control Point From Attribute  section operator  category Children and events  not simulated in the preview, kept and saved as is
+Set Per Child Control Point From Attribute  section operator  category Children and events  simulated in the preview
 
 - m_nFirstControlPoint  int  typical 1  range 1.000 to 22.000
 - m_nAttributeToRead  int  typical 11  range 9.000 to 18.000
