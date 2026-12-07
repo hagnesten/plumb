@@ -93,6 +93,60 @@ void ui::app::draw_model_panel ( math::rect area ) {
 		if ( icon_button ( make_id ( "model_fly_faster" ), math::vec2 ( x, cy ), assets_tool_button, icons::ADD, 10.0f, L"Fly faster" ) )
 			assets_fly_speed = base::min ( assets_fly_speed * model_fly_rate, 50.0f );
 
+		y += chip_h + 8.0f;
+		x = left;
+
+		const wchar_t* shadow_label = L"Shadows";
+		float shadow_w = wire_chip_width ( c, shadow_label );
+
+		if ( gauge_chip ( make_id ( "model_shadows" ), math::rect ( x, y, shadow_w, chip_h ), shadow_label, assets_shadows, true ) ) {
+
+			assets_shadows = !assets_shadows;
+			pending = base::max ( pending, 2 );
+
+		}
+
+		y += chip_h + 14.0f;
+
+		heading ( L"Saved views" );
+
+		x = left;
+		cy = y + chip_h * 0.5f;
+
+		if ( icon_button ( make_id ( "model_view_save" ), math::vec2 ( x + assets_tool_button * 0.5f, cy ), assets_tool_button, icons::ADD, 10.0f, L"Save this view" ) && assets_views.count ( ) < model_view_limit )
+			assets_views.push ( assets_camera );
+
+		x += assets_tool_button + 2.0f;
+
+		if ( !assets_views.empty ( ) && icon_button ( make_id ( "model_view_drop" ), math::vec2 ( x + assets_tool_button * 0.5f, cy ), assets_tool_button, icons::REMOVE, 10.0f, L"Forget the last saved view" ) )
+			assets_views.resize ( assets_views.count ( ) - 1 );
+
+		x += assets_tool_button + 6.0f;
+
+		if ( assets_views.empty ( ) )
+			c.text ( L"No saved views yet", render::font::SMALL, math::vec2 ( x, cy ), ink ( tone::INK_FAINT ), render::align::LEFT, right - x );
+
+		for ( int32_t v = 0; v < assets_views.count ( ); v++ ) {
+
+			base::writer label;
+
+			label.add ( L"View " ).number ( v + 1 );
+
+			float w = wire_chip_width ( c, label.text ( ) );
+
+			chip_row ( x, w );
+
+			if ( gauge_chip ( make_id ( "model_view_saved", v ), math::rect ( x, y, w, chip_h ), label.text ( ), false, true ) ) {
+
+				assets_camera = assets_views [ static_cast < size_t > ( v ) ];
+				pending = base::max ( pending, 2 );
+
+			}
+
+			x += w + 2.0f;
+
+		}
+
 		y += chip_h + 14.0f;
 
 	}

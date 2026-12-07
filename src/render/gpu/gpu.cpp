@@ -1,4 +1,5 @@
 #include "render/gpu/gpu.h"
+#include "render/camera/camera.h"
 #include "render/canvas/canvas.h"
 #include "base/strings/strings.h"
 #include <windows.h>
@@ -227,6 +228,55 @@ bool render::gpu::make_shaders ( ) {
 	constants.ByteWidth = sizeof ( scene_data );
 
 	if ( FAILED ( device->CreateBuffer ( &constants, nullptr, &scene_constants ) ) )
+		return false;
+
+	D3D11_TEXTURE2D_DESC shadow = { };
+	D3D11_DEPTH_STENCIL_VIEW_DESC shadow_depth = { };
+	D3D11_SHADER_RESOURCE_VIEW_DESC shadow_read = { };
+
+	shadow.Width = static_cast < UINT > ( scene_shadow_size );
+	shadow.Height = static_cast < UINT > ( scene_shadow_size );
+	shadow.MipLevels = 1;
+	shadow.ArraySize = 1;
+	shadow.Format = DXGI_FORMAT_R32_TYPELESS;
+	shadow.SampleDesc.Count = 1;
+	shadow.Usage = D3D11_USAGE_DEFAULT;
+	shadow.BindFlags = D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE;
+	shadow_depth.Format = DXGI_FORMAT_D32_FLOAT;
+	shadow_depth.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
+	shadow_read.Format = DXGI_FORMAT_R32_FLOAT;
+	shadow_read.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
+	shadow_read.Texture2D.MipLevels = 1;
+
+	if ( FAILED ( device->CreateTexture2D ( &shadow, nullptr, &scene_shadow ) ) || FAILED ( device->CreateDepthStencilView ( scene_shadow, &shadow_depth, &scene_shadow_depth ) ) || FAILED ( device->CreateShaderResourceView ( scene_shadow, &shadow_read, &scene_shadow_view ) ) )
+		return false;
+
+	D3D11_SAMPLER_DESC comparing = { };
+
+	comparing.Filter = D3D11_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT;
+	comparing.AddressU = D3D11_TEXTURE_ADDRESS_BORDER;
+	comparing.AddressV = D3D11_TEXTURE_ADDRESS_BORDER;
+	comparing.AddressW = D3D11_TEXTURE_ADDRESS_BORDER;
+	comparing.BorderColor [ 0 ] = 1.0f;
+	comparing.BorderColor [ 1 ] = 1.0f;
+	comparing.BorderColor [ 2 ] = 1.0f;
+	comparing.BorderColor [ 3 ] = 1.0f;
+	comparing.ComparisonFunc = D3D11_COMPARISON_LESS_EQUAL;
+	comparing.MaxLOD = D3D11_FLOAT32_MAX;
+
+	if ( FAILED ( device->CreateSamplerState ( &comparing, &scene_shadow_sampler ) ) )
+		return false;
+
+	D3D11_RASTERIZER_DESC biased = { };
+
+	biased.FillMode = D3D11_FILL_SOLID;
+	biased.CullMode = D3D11_CULL_NONE;
+	biased.DepthClipEnable = TRUE;
+	biased.DepthBias = 600;
+	biased.SlopeScaledDepthBias = 2.5f;
+	biased.DepthBiasClamp = 0.01f;
+
+	if ( FAILED ( device->CreateRasterizerState ( &biased, &scene_shadow_raster ) ) )
 		return false;
 
 	D3D11_DEPTH_STENCIL_DESC depth = { };
@@ -557,6 +607,11 @@ void render::gpu::shutdown ( ) {
 	drop ( scene_additive );
 	drop ( scene_msaa_target );
 	drop ( scene_msaa );
+	drop ( scene_shadow_view );
+	drop ( scene_shadow_depth );
+	drop ( scene_shadow );
+	drop ( scene_shadow_sampler );
+	drop ( scene_shadow_raster );
 	drop ( scene_sampler );
 	drop ( scene_layout );
 	drop ( scene_ps );
@@ -921,6 +976,16 @@ void render::gpu::scene_material_flags ( int32_t material, int32_t flags ) {
 
 }
 
+void render::gpu::scene_shadow_bounds ( const float* center, float radius, bool enabled ) {
+
+	for ( int32_t i = 0; i < 3; i++ )
+		scene_bounds [ i ] = center [ i ];
+
+	scene_bounds [ 3 ] = radius;
+	scene_shadows = enabled;
+
+}
+
 bool render::gpu::brand_ready ( ) const {
 
 	return brand_view != nullptr;
@@ -1195,6 +1260,13 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 	if ( !device || !scene_vertices || !scene_indices || target_width <= 0 || target_height <= 0 || !make_scene_target ( target_width, target_height ) )
 		return false;
 
+	float shadow_matrix [ 16 ] = { };
+	bool shadowed = scene_shadows && scene_shadow_depth && scene_shadow_view && scene_bounds [ 3 ] > 0.0f;
+	const float* current = matrix;
+
+	if ( shadowed )
+		light_matrix ( light, scene_bounds, scene_bounds [ 3 ], shadow_matrix );
+
 	auto set_constants = [ & ] ( bool textured, bool unlit, int32_t flags ) -> bool {
 
 		D3D11_MAPPED_SUBRESOURCE mapped = { };
@@ -1204,8 +1276,12 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 
 		scene_data* constants = static_cast < scene_data* > ( mapped.pData );
 
-		for ( int32_t i = 0; i < 16; i++ )
-			constants->matrix [ i ] = matrix [ i ];
+		for ( int32_t i = 0; i < 16; i++ ) {
+
+			constants->matrix [ i ] = current [ i ];
+			constants->shadow [ i ] = shadow_matrix [ i ];
+
+		}
 
 		for ( int32_t i = 0; i < 3; i++ ) {
 
@@ -1214,7 +1290,7 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 
 		}
 
-		constants->light [ 3 ] = 0.0f;
+		constants->light [ 3 ] = shadowed ? 1.0f : 0.0f;
 		constants->eye [ 3 ] = 1.0f;
 		constants->options [ 0 ] = textured ? 1.0f : 0.0f;
 		constants->options [ 1 ] = unlit ? 1.0f : 0.0f;
@@ -1231,6 +1307,49 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 	UINT stride = 8 * sizeof ( float );
 	UINT offset = 0;
 	float factor [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+	ID3D11ShaderResourceView* no_shadow = nullptr;
+
+	context->PSSetShaderResources ( 4, 1, &no_shadow );
+
+	if ( shadowed ) {
+
+		D3D11_VIEWPORT shadow_port = { 0.0f, 0.0f, static_cast < float > ( scene_shadow_size ), static_cast < float > ( scene_shadow_size ), 0.0f, 1.0f };
+
+		context->OMSetRenderTargets ( 0, nullptr, scene_shadow_depth );
+		context->ClearDepthStencilView ( scene_shadow_depth, D3D11_CLEAR_DEPTH, 1.0f, 0 );
+		context->RSSetViewports ( 1, &shadow_port );
+		context->RSSetState ( scene_shadow_raster );
+		context->OMSetDepthStencilState ( scene_depth_state, 0 );
+		context->OMSetBlendState ( opaque, factor, 0xFFFFFFFF );
+		context->IASetInputLayout ( scene_layout );
+		context->IASetPrimitiveTopology ( D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST );
+		context->IASetVertexBuffers ( 0, 1, &scene_vertices, &stride, &offset );
+		context->IASetIndexBuffer ( scene_indices, DXGI_FORMAT_R32_UINT, 0 );
+		context->VSSetShader ( scene_vs, nullptr, 0 );
+		context->VSSetConstantBuffers ( 0, 1, &scene_constants );
+		context->PSSetShader ( nullptr, nullptr, 0 );
+		current = shadow_matrix;
+
+		if ( set_constants ( false, false, 0 ) ) {
+
+			if ( scene_part_list.empty ( ) )
+				context->DrawIndexed ( static_cast < UINT > ( scene_index_count ), 0, 0 );
+
+			for ( int32_t p = 0; p + 2 < scene_part_list.count ( ); p += 3 ) {
+
+				int32_t first = scene_part_list [ static_cast < size_t > ( p ) ];
+				int32_t count = scene_part_list [ static_cast < size_t > ( p + 1 ) ];
+
+				if ( first >= 0 && count > 0 && first + count <= scene_index_count )
+					context->DrawIndexed ( static_cast < UINT > ( count ), static_cast < UINT > ( first ), 0 );
+
+			}
+
+		}
+
+		current = matrix;
+
+	}
 
 	ID3D11RenderTargetView* drawing = scene_msaa_target ? scene_msaa_target : scene_target.target;
 
@@ -1253,6 +1372,10 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 	context->PSSetShader ( scene_ps, nullptr, 0 );
 	context->PSSetConstantBuffers ( 0, 1, &scene_constants );
 	context->PSSetSamplers ( 0, 1, &scene_sampler );
+	context->PSSetSamplers ( 1, 1, &scene_shadow_sampler );
+
+	if ( shadowed )
+		context->PSSetShaderResources ( 4, 1, &scene_shadow_view );
 
 	auto bind_material = [ & ] ( int32_t material ) -> int32_t {
 
@@ -1324,6 +1447,7 @@ bool render::gpu::scene_render ( const float* matrix, const float* light, const 
 
 	context->OMSetRenderTargets ( 1, &none, nullptr );
 	bind_material ( -1 );
+	context->PSSetShaderResources ( 4, 1, &no_shadow );
 
 	if ( scene_msaa && scene_target.texture )
 		context->ResolveSubresource ( scene_target.texture, 0, scene_msaa, 0, DXGI_FORMAT_B8G8R8A8_UNORM );

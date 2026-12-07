@@ -18,6 +18,8 @@ namespace ui {
 
 	constexpr float model_fly_rate = 1.25f;
 
+	constexpr int32_t model_view_limit = 12;
+
 	extern const wchar_t* const model_view_names [ static_cast < int32_t > ( render::scene_view::COUNT ) ];
 
 }

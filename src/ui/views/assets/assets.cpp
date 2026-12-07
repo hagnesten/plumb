@@ -883,8 +883,22 @@ void ui::app::draw_assets_model ( math::rect body ) {
 	scene_height = base::min ( static_cast < int32_t > ( view.h * dpi * 2.0f ), 4096 );
 	scene_wanted = true;
 
-	if ( gpu )
+	if ( gpu ) {
+
+		float middle [ 3 ] = { };
+		float reach = 0.0f;
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			middle [ i ] = ( assets_model.high [ i ] + assets_model.low [ i ] ) * 0.5f;
+			reach += ( assets_model.high [ i ] - assets_model.low [ i ] ) * ( assets_model.high [ i ] - assets_model.low [ i ] ) * 0.25f;
+
+		}
+
 		gpu->scene_mode ( assets_render_mode );
+		gpu->scene_shadow_bounds ( middle, math::sqrt ( reach ) * 1.05f, assets_shadows );
+
+	}
 
 	c.scene ( view, 0.0f, 1.0f );
 

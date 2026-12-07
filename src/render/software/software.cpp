@@ -578,6 +578,16 @@ void render::gpu::scene_material_flags ( int32_t material, int32_t flags ) {
 
 }
 
+void render::gpu::scene_shadow_bounds ( const float* center, float radius, bool enabled ) {
+
+	for ( int32_t i = 0; i < 3; i++ )
+		scene_bounds [ i ] = center [ i ];
+
+	scene_bounds [ 3 ] = radius;
+	scene_shadows = enabled;
+
+}
+
 bool render::gpu::prepare ( int32_t target_width, int32_t target_height ) {
 
 	raster_store& store = software_store_of ( raster_state );

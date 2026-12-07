@@ -64,6 +64,8 @@ namespace render {
 
 	constexpr uint32_t scene_msaa_samples = 4;
 
+	constexpr int32_t scene_shadow_size = 2048;
+
 	enum class scene_view : int32_t {
 
 		LIT,
@@ -153,6 +155,8 @@ namespace render {
 		void scene_mode ( scene_view mode );
 
 		void scene_material_flags ( int32_t material, int32_t flags );
+
+		void scene_shadow_bounds ( const float* center, float radius, bool enabled );
 
 		bool picture_upload ( const uint8_t* bgra, int32_t picture_width, int32_t picture_height );
 
@@ -258,6 +262,13 @@ namespace render {
 		ID3D11Texture2D* scene_msaa = nullptr;
 		ID3D11RenderTargetView* scene_msaa_target = nullptr;
 		int32_t scene_samples = 1;
+		ID3D11Texture2D* scene_shadow = nullptr;
+		ID3D11DepthStencilView* scene_shadow_depth = nullptr;
+		ID3D11ShaderResourceView* scene_shadow_view = nullptr;
+		ID3D11SamplerState* scene_shadow_sampler = nullptr;
+		ID3D11RasterizerState* scene_shadow_raster = nullptr;
+		bool scene_shadows = true;
+		float scene_bounds [ 4 ] = { };
 		int32_t scene_flags [ scene_material_slots ] = { };
 		ID3D11SamplerState* scene_sampler = nullptr;
 		surface scene_target;
@@ -304,6 +315,7 @@ namespace render {
 		float light [ 4 ];
 		float eye [ 4 ];
 		float options [ 4 ];
+		float shadow [ 16 ];
 
 	};
 

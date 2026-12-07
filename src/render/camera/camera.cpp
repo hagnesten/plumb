@@ -20,6 +20,53 @@ void render::multiply_matrix ( const float* a, const float* b, float* out ) {
 
 }
 
+void render::light_matrix ( const float* direction, const float* center, float radius, float* matrix ) {
+
+	float length = math::sqrt ( direction [ 0 ] * direction [ 0 ] + direction [ 1 ] * direction [ 1 ] + direction [ 2 ] * direction [ 2 ] );
+	float z [ 3 ] = { 0.0f, -1.0f, 0.0f };
+
+	if ( length > 0.0f )
+		for ( int32_t i = 0; i < 3; i++ )
+			z [ i ] = -direction [ i ] / length;
+
+	float eye [ 3 ] = { center [ 0 ] - z [ 0 ] * radius * 2.0f, center [ 1 ] - z [ 1 ] * radius * 2.0f, center [ 2 ] - z [ 2 ] * radius * 2.0f };
+	float up [ 3 ] = { 0.0f, 1.0f, 0.0f };
+
+	if ( math::abs ( z [ 1 ] ) > 0.95f ) {
+
+		up [ 0 ] = 1.0f;
+		up [ 1 ] = 0.0f;
+
+	}
+
+	float x [ 3 ] = { up [ 1 ] * z [ 2 ] - up [ 2 ] * z [ 1 ], up [ 2 ] * z [ 0 ] - up [ 0 ] * z [ 2 ], up [ 0 ] * z [ 1 ] - up [ 1 ] * z [ 0 ] };
+
+	length = math::sqrt ( x [ 0 ] * x [ 0 ] + x [ 1 ] * x [ 1 ] + x [ 2 ] * x [ 2 ] );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		x [ i ] /= length > 0.0f ? length : 1.0f;
+
+	float y [ 3 ] = { z [ 1 ] * x [ 2 ] - z [ 2 ] * x [ 1 ], z [ 2 ] * x [ 0 ] - z [ 0 ] * x [ 2 ], z [ 0 ] * x [ 1 ] - z [ 1 ] * x [ 0 ] };
+	float view [ 16 ] = {
+		x [ 0 ], y [ 0 ], z [ 0 ], 0.0f,
+		x [ 1 ], y [ 1 ], z [ 1 ], 0.0f,
+		x [ 2 ], y [ 2 ], z [ 2 ], 0.0f,
+		-( x [ 0 ] * eye [ 0 ] + x [ 1 ] * eye [ 1 ] + x [ 2 ] * eye [ 2 ] ), -( y [ 0 ] * eye [ 0 ] + y [ 1 ] * eye [ 1 ] + y [ 2 ] * eye [ 2 ] ), -( z [ 0 ] * eye [ 0 ] + z [ 1 ] * eye [ 1 ] + z [ 2 ] * eye [ 2 ] ), 1.0f
+	};
+	float span = radius > 0.0f ? radius : 1.0f;
+	float near_plane = span * 0.5f;
+	float far_plane = span * 3.5f;
+	float projection [ 16 ] = {
+		1.0f / span, 0.0f, 0.0f, 0.0f,
+		0.0f, 1.0f / span, 0.0f, 0.0f,
+		0.0f, 0.0f, 1.0f / ( far_plane - near_plane ), 0.0f,
+		0.0f, 0.0f, -near_plane / ( far_plane - near_plane ), 1.0f
+	};
+
+	multiply_matrix ( view, projection, matrix );
+
+}
+
 void render::orbit_direction ( const orbit_camera& camera, float* out ) {
 
 	float cos_pitch = math::cos ( camera.pitch );

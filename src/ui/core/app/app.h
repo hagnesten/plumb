@@ -1802,6 +1802,8 @@ namespace ui {
 	render::orbit_camera assets_camera;
 	render::scene_view assets_render_mode = render::scene_view::LIT;
 	bool assets_fly = false;
+	bool assets_shadows = true;
+	base::list < render::orbit_camera > assets_views;
 	float assets_fly_speed = 1.0f;
 	double assets_fly_clock = 0.0;
 	bool assets_fullscreen = false;

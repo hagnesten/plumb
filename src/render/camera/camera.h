@@ -18,6 +18,8 @@ namespace render {
 
 	void orbit_matrix ( const orbit_camera& camera, float aspect, float near_plane, float far_plane, float* matrix, float* eye );
 
+	void light_matrix ( const float* direction, const float* center, float radius, float* matrix );
+
 	void orbit_direction ( const orbit_camera& camera, float* out );
 
 	void orbit_eye ( const orbit_camera& camera, float* eye );

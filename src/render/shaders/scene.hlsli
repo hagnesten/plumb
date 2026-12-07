@@ -4,6 +4,7 @@ cbuffer scene : register ( b0 ) {
 	float4 light;
 	float4 eye;
 	float4 options;
+	row_major float4x4 shadow_projection;
 
 };
 
@@ -29,7 +30,9 @@ Texture2D color_texture : register ( t0 );
 Texture2D normal_texture : register ( t1 );
 Texture2D material_texture : register ( t2 );
 Texture2D occlusion_texture : register ( t3 );
+Texture2D shadow_texture : register ( t4 );
 SamplerState wrap_sampler : register ( s0 );
+SamplerComparisonState shadow_sampler : register ( s1 );
 
 struct scene_in {
 
@@ -45,6 +48,7 @@ struct scene_out {
 	float3 world : WORLD;
 	float3 normal : NORMAL;
 	float2 uv : TEXCOORD;
+	float4 shadow : SHADOW;
 
 };
 
@@ -56,6 +60,7 @@ scene_out vs_scene ( scene_in input ) {
 	output.world = input.position;
 	output.normal = input.normal;
 	output.uv = input.uv;
+	output.shadow = mul ( float4 ( input.position, 1.0 ), shadow_projection );
 
 	return output;
 
@@ -71,6 +76,28 @@ float3 sky_light ( float3 direction, float blur ) {
 	float3 sky = up > 0.0 ? lerp ( horizon, zenith, saturate ( up * 1.4 ) ) : lerp ( horizon, ground, saturate ( -up * 3.0 ) );
 
 	return lerp ( sky, horizon, band * 0.35 );
+
+}
+
+float shadow_term ( float4 position ) {
+
+	if ( light.w < 0.5 )
+		return 1.0;
+
+	float3 p = position.xyz / position.w;
+	float2 uv = p.xy * float2 ( 0.5, -0.5 ) + 0.5;
+
+	if ( uv.x <= 0.0 || uv.y <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0 || p.z >= 1.0 )
+		return 1.0;
+
+	float texel = 1.0 / 2048.0;
+	float sum = 0.0;
+
+	for ( int y = -1; y <= 1; y++ )
+		for ( int x = -1; x <= 1; x++ )
+			sum += shadow_texture.SampleCmpLevelZero ( shadow_sampler, uv + float2 ( x, y ) * texel * 1.5, p.z );
+
+	return sum / 9.0;
 
 }
 
@@ -187,6 +214,7 @@ float4 ps_scene ( scene_out input, bool front : SV_IsFrontFace ) : SV_Target {
 	float3 lights [ 2 ] = { key, fill };
 	float strengths [ 2 ] = { 3.2, 0.7 };
 	float3 color = 0.0;
+	float shade = shadow_term ( input.shadow );
 
 	for ( int i = 0; i < 2; i++ ) {
 
@@ -201,7 +229,7 @@ float4 ps_scene ( scene_out input, bool front : SV_IsFrontFace ) : SV_Target {
 		float3 specular = d * g * f / ( 4.0 * nv * nl + 1e-4 );
 		float3 diffuse = ( 1.0 - f ) * ( 1.0 - metalness ) * albedo / PI;
 
-		color += ( diffuse + specular ) * strengths [ i ] * nl;
+		color += ( diffuse + specular ) * strengths [ i ] * nl * ( i == 0 ? shade : 1.0 );
 
 	}
 

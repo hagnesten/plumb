@@ -552,6 +552,26 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( error < 0.001f, L"flying forward and up moves the eye along the view and up" );
 
+		const float sun [ 3 ] = { 0.3f, 1.0f, 0.2f };
+		const float middle [ 3 ] = { 5.0f, 2.0f, -3.0f };
+		float shadow [ 16 ] = { };
+
+		render::light_matrix ( sun, middle, 4.0f, shadow );
+
+		auto project = [ & ] ( float x, float y, float z, float* out ) {
+
+			for ( int32_t c = 0; c < 4; c++ )
+				out [ c ] = x * shadow [ c ] + y * shadow [ 4 + c ] + z * shadow [ 8 + c ] + shadow [ 12 + c ];
+
+		};
+
+		float centre [ 4 ] = { };
+		float lit [ 4 ] = { };
+
+		project ( middle [ 0 ], middle [ 1 ], middle [ 2 ], centre );
+		project ( middle [ 0 ] + sun [ 0 ], middle [ 1 ] + sun [ 1 ], middle [ 2 ] + sun [ 2 ], lit );
+		verify ( math::abs ( centre [ 0 ] ) < 0.001f && math::abs ( centre [ 1 ] ) < 0.001f && centre [ 2 ] > 0.0f && centre [ 2 ] < 1.0f && lit [ 2 ] < centre [ 2 ], L"the sun's shadow view centres the model and puts points toward the sun nearer" );
+
 	}
 
 	base::writer line;

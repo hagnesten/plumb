@@ -291,6 +291,18 @@ bool host::capture_mode ( ) {
 			step ( 3 );
 
 		}
+		else if ( base::same_text ( command, L"shadows" ) ) {
+
+			app->assets_shadows = !app->assets_shadows;
+			step ( 3 );
+
+		}
+		else if ( base::same_text ( command, L"saveview" ) ) {
+
+			app->assets_views.push ( app->assets_camera );
+			step ( 3 );
+
+		}
 		else if ( base::same_text ( command, L"fly" ) ) {
 
 			app->assets_fly = !app->assets_fly;
