@@ -80,4 +80,4 @@ All of these run without a window and never write the app's settings.
 | `--particle-edit <script> --particle-out <report> --particle-archive <pak01_dir.vpk> --particle-work <folder>` | Runs an edit script with checks. [edit-full.txt](edit-full.txt) covers the whole flow. |
 | `--capture <prefix> --script-file <script> --particle-archive <pak01_dir.vpk> --size 1920x1080` | Saves screenshots from a capture script. [captures](captures) has one per pane. |
 
-[classes.md](classes.md) lists every module class with its category, whether the preview simulates it, and its parameters.
+[verification.md](verification.md) maps every part of the editor to the self-tests, gates and captures that check it. [classes.md](classes.md) lists every module class with its category, whether the preview simulates it, and its parameters.
