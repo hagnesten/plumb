@@ -126,6 +126,7 @@
     <ClCompile Include="src\plugins\models\tools\document\document.cpp" />
     <ClCompile Include="src\plugins\models\tools\edits\edits.cpp" />
     <ClCompile Include="src\plugins\models\tools\effects\effects.cpp" />
+    <ClCompile Include="src\plugins\models\tools\game_clips\game_clips.cpp" />
     <ClCompile Include="src\plugins\models\tools\hitbox\hitbox.cpp" />
     <ClCompile Include="src\plugins\models\tools\mcp\mcp.cpp" />
     <ClCompile Include="src\plugins\models\tools\save\save.cpp" />
@@ -244,6 +245,7 @@
     <ClInclude Include="src\plugins\models\tools\document\document.h" />
     <ClInclude Include="src\plugins\models\tools\edits\edits.h" />
     <ClInclude Include="src\plugins\models\tools\effects\effects.h" />
+    <ClInclude Include="src\plugins\models\tools\game_clips\game_clips.h" />
     <ClInclude Include="src\plugins\models\tools\hitbox\hitbox.h" />
     <ClInclude Include="src\plugins\models\tools\mcp\mcp.h" />
     <ClInclude Include="src\plugins\models\tools\save\save.h" />

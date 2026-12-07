@@ -134,17 +134,32 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
-	if ( base::same_text ( word, L"modelframe" ) && rest && model_anim >= 0 ) {
+	if ( base::same_text ( word, L"modelframe" ) && rest ) {
 
 		double frame = 0.0;
+		base::text clip_name;
+		int32_t clip_frames = 0;
+		float clip_fps = 30.0f;
+		bool clip_loops = true;
 
-		if ( base::parse_real ( rest, frame ) ) {
+		if ( model_current_clip ( clip_name, clip_frames, clip_fps, clip_loops ) && base::parse_real ( rest, frame ) ) {
 
 			model_anim_playing = false;
-			model_anim_time = frame / static_cast < double > ( model_anims.clips [ static_cast < size_t > ( model_anim ) ].fps );
+			model_anim_time = frame / static_cast < double > ( clip_fps );
 			advance_model_animation ( );
 
 		}
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelgameclip" ) ) {
+
+		if ( rest && *rest )
+			model_play_game_clip ( rest );
+		else
+			model_pick_animation ( -1 );
 
 		return true;
 

@@ -104,6 +104,7 @@ SOURCES = \
 	src/plugins/models/tools/hitbox/hitbox.cpp \
 	src/plugins/models/tools/effects/effects.cpp \
 	src/plugins/models/tools/animation/animation.cpp \
+	src/plugins/models/tools/game_clips/game_clips.cpp \
 	src/plugins/models/views/timeline/timeline.cpp \
 	src/plugins/shared/effect_load/effect_load.cpp \
 	src/plugins/models/tools/save/save.cpp \

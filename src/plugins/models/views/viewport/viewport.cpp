@@ -73,7 +73,7 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 
 	}
 
-	if ( model_anim >= 0 && view.h > timeline_height * 3.0f ) {
+	if ( model_animating ( ) && view.h > timeline_height * 3.0f ) {
 
 		draw_model_timeline ( math::rect ( view.x, view.bottom ( ) - timeline_height, view.w, timeline_height ) );
 		view.h -= timeline_height;
@@ -303,7 +303,7 @@ void models::editor::render_scene ( ) {
 
 	int32_t uploads_before = model_stage.mesh_uploads;
 
-	if ( model_anim >= 0 && model_skin_pending && model_stage.mesh_uploaded == model_mesh_revision && model_skinned.count ( ) == model_mesh.vertices.count ( ) * stage::mesh_vertex_floats ) {
+	if ( model_animating ( ) && model_skin_pending && model_stage.mesh_uploaded == model_mesh_revision && model_skinned.count ( ) == model_mesh.vertices.count ( ) * stage::mesh_vertex_floats ) {
 
 		gpu->scene_update_vertices ( model_skinned.data ( ), model_mesh.vertices.count ( ) );
 		model_skin_pending = false;
@@ -335,7 +335,7 @@ void models::editor::render_scene ( ) {
 
 	model_stage.render ( *gpu, this, model_mesh, model_mesh_revision, 1u, model_mesh.default_groups, model_frame, ink ( tone::SUNKEN ), model_lines, model_lines_revision, model_effect.entries.empty ( ) ? nullptr : &model_effect_stage, &quads, &batches );
 
-	if ( model_anim >= 0 && model_stage.mesh_uploads != uploads_before ) {
+	if ( model_animating ( ) && model_stage.mesh_uploads != uploads_before ) {
 
 		model_skin_pending = true;
 		redraw ( 2 );

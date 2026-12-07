@@ -10,6 +10,7 @@
 #include "assets/model_outline/model_outline.h"
 #include "assets/vmdl/vmdl.h"
 #include "assets/anim/anim.h"
+#include "assets/nm_anim/nm_anim.h"
 
 namespace models {
 
@@ -164,6 +165,26 @@ namespace models {
 		bool model_skin_pending = false;
 
 		int32_t model_anim_row = -1;
+
+		bool model_animating ( ) const;
+
+		bool model_current_clip ( base::text& name, int32_t& frames, float& fps, bool& loops ) const;
+
+		bool model_play_game_clip ( const wchar_t* path );
+
+		int32_t model_find_game_clips ( const wchar_t* filter, int32_t limit, base::list < base::text >& out, base::list < int32_t >& matched );
+
+		int32_t model_skeleton_matches ( const wchar_t* skeleton_path );
+
+		assets::nm_clip model_game_clip;
+
+		base::text model_game_path;
+
+		int32_t model_game_part = -1;
+
+		base::list < int32_t > model_game_map;
+
+		bool model_game_active = false;
 
 		math::vec2 model_drag_from;
 

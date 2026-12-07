@@ -8,6 +8,6 @@ namespace models {
 
 	constexpr float anim_speed_high = 4.0f;
 
-	int32_t clip_frame ( const assets::anim_clip& clip, double seconds );
+	int32_t clip_frame ( int32_t frames, float fps, bool loops, double seconds );
 
 }

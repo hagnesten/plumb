@@ -19,11 +19,15 @@ float models::next_speed ( float speed, int32_t direction ) {
 
 void models::editor::draw_model_timeline ( math::rect area ) {
 
-	if ( model_anim < 0 || model_anim >= model_anims.clips.count ( ) )
+	base::text clip_name;
+	int32_t clip_frames = 0;
+	float clip_fps = 30.0f;
+	bool clip_loops = true;
+
+	if ( !model_current_clip ( clip_name, clip_frames, clip_fps, clip_loops ) )
 		return;
 
 	plugin::painter& c = paint ( );
-	const assets::anim_clip& clip = model_anims.clips [ static_cast < size_t > ( model_anim ) ];
 	float middle = area.center ( ).y;
 	float x = area.x + 21.0f;
 
@@ -49,12 +53,12 @@ void models::editor::draw_model_timeline ( math::rect area ) {
 
 	x += 18.0f;
 
-	float name_w = c.text ( clip.name.get ( ), render::font::SMALL_STRONG, math::vec2 ( x, middle ), ink ( tone::INK ), render::align::LEFT, 180.0f );
+	float name_w = c.text ( clip_name.get ( ), render::font::SMALL_STRONG, math::vec2 ( x, middle ), ink ( tone::INK ), render::align::LEFT, 180.0f );
 	base::writer frame_text;
 	base::writer speed_text;
 
 	x += base::min ( name_w, 180.0f ) + 12.0f;
-	frame_text.number ( model_anim_frame < 0 ? 0 : model_anim_frame ).add ( L" / " ).number ( clip.frames - 1 );
+	frame_text.number ( model_anim_frame < 0 ? 0 : model_anim_frame ).add ( L" / " ).number ( clip_frames - 1 );
 	c.text ( frame_text.text ( ), render::font::MONO, math::vec2 ( x, middle ), ink ( tone::INK_SOFT ) );
 	x += 80.0f;
 
@@ -76,7 +80,7 @@ void models::editor::draw_model_timeline ( math::rect area ) {
 
 	uint64_t bar_id = make_id ( "model_anim_bar" );
 	plugin::widget& scrub = state ( bar_id );
-	float last = static_cast < float > ( base::max ( clip.frames - 1, 1 ) );
+	float last = static_cast < float > ( base::max ( clip_frames - 1, 1 ) );
 	float fraction = static_cast < float > ( base::max ( model_anim_frame, 0 ) ) / last;
 
 	interact ( bar_id, bar, scrub );
@@ -86,7 +90,7 @@ void models::editor::draw_model_timeline ( math::rect area ) {
 		float picked = base::clamp ( ( mouse.x - bar.x ) / bar.w, 0.0f, 1.0f );
 
 		model_anim_playing = false;
-		model_anim_time = static_cast < double > ( math::floor ( picked * last + 0.5f ) ) / static_cast < double > ( clip.fps > 0.0f ? clip.fps : 30.0f );
+		model_anim_time = static_cast < double > ( math::floor ( picked * last + 0.5f ) ) / static_cast < double > ( clip_fps );
 		redraw ( 2 );
 
 	}

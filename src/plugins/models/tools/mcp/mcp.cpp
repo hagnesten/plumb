@@ -24,6 +24,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_fit_hitbox", "Fit a hitbox to the vertices weighted to its bone: boxes take the bounds, capsules run along the longest side with the radius of the widest cross side. One undo step.", "row#!:Hitbox row from model_outline" },
 	{ "model_animations", "The model's animation clips with frame count, frames per second and whether they loop.", "filter:Part of the clip name" },
 	{ "model_pose", "Play a clip in the viewport, paused at a frame, and return every bone's animated world position at that frame. Sampling is deterministic. An empty clip returns to the bind pose.", "clip:Clip name from model_animations|frame#:Frame number, default 0|filter:Only bones whose name contains this" },
+	{ "model_game_clips", "Find Counter-Strike 2 animation clips (.vnmclip) whose skeleton shares bones with the open model, so they can be played on it. Filter narrows by path, like viewmodel/rifle/rifle_ak or chicken.", "filter!:Part of the clip path|limit#:Most results, default 40" },
+	{ "model_game_clip", "Play a game animation clip on the open model, mapping its tracks to the model's bones by name, paused at a frame, and return the animated bone positions. Works for viewmodel weapon clips on weapon models (their secondary weapon track) and for character clips on matching skeletons.", "path!:Clip path like animation/anims/viewmodel/rifle/rifle_ak/draw_ak.vnmclip|frame#:Frame number, default 0|filter:Only bones whose name contains this" },
 	{ "model_effect", "Play a particle effect in the Model Editor viewport with control point 0 held on an attachment, such as a muzzle flash on muzzle_flash. The effect follows the attachment and loops. An empty path stops it.", "row#!:Attachment row from model_outline|path:Game path like particles/weapons/cs_weapon_fx/weapon_muzzle_flash_assaultrifle.vpcf, or a .vpcf_c file; empty stops" }
 };
 
@@ -564,6 +566,70 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 		}
 
 		case 16: {
+
+			const wchar_t* filter = mcp_args::mcp_text ( args, count, L"filter" );
+			int32_t limit = base::clamp ( static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"limit", 40.0 ) ), 1, model_mcp_list_limit );
+			base::list < base::text > found;
+			base::list < int32_t > matched;
+
+			model_find_game_clips ( filter, limit, found, matched );
+
+			for ( int32_t k = 0; k < found.count ( ); k++ )
+				text.add ( found [ static_cast < size_t > ( k ) ].get ( ) ).add ( L"  " ).number ( matched [ static_cast < size_t > ( k ) ] ).add ( L" bones match\n" );
+
+			text.number ( found.count ( ) ).add ( found.count ( ) >= limit ? L" clips (limit reached)" : L" clips" );
+
+			break;
+
+		}
+
+		case 17: {
+
+			const wchar_t* path = mcp_args::mcp_text ( args, count, L"path" );
+			const wchar_t* filter = mcp_args::mcp_text ( args, count, L"filter" );
+			int32_t frame = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"frame", 0.0 ) );
+
+			if ( !model_play_game_clip ( path ) ) {
+
+				fail ( L"That clip could not be played: it is not in the archive, or none of its skeletons share bones with this model." );
+
+				break;
+
+			}
+
+			base::text clip_name;
+			int32_t clip_frames = 0;
+			float clip_fps = 30.0f;
+			bool clip_loops = true;
+			int32_t mapped = 0;
+
+			model_current_clip ( clip_name, clip_frames, clip_fps, clip_loops );
+
+			for ( int32_t bone : model_game_map )
+				mapped += bone >= 0 ? 1 : 0;
+
+			model_anim_playing = false;
+			model_anim_time = static_cast < double > ( base::clamp ( frame, 0, base::max ( clip_frames - 1, 0 ) ) ) / static_cast < double > ( clip_fps );
+			advance_model_animation ( );
+			text.add ( clip_name.get ( ) ).add ( L": skeleton " ).add ( model_game_clip.parts [ static_cast < size_t > ( model_game_part ) ].skeleton.get ( ) ).add ( L", " ).number ( mapped ).add ( L" of " ).number ( model_game_map.count ( ) ).add ( L" tracks on model bones, frame " ).number ( model_anim_frame ).add ( L" of " ).number ( clip_frames ).add ( L" at " ).fixed ( clip_fps, 1 ).add ( L" fps\n" );
+
+			for ( int32_t b = 0; b < model_mesh.bones.count ( ); b++ ) {
+
+				const wchar_t* bone = model_mesh.bones [ static_cast < size_t > ( b ) ].name.get ( );
+				const float* world = bone_world ( b );
+
+				if ( filter && *filter && !base::contains_folded ( bone, filter ) )
+					continue;
+
+				text.add ( bone ).add ( L"  " ).fixed ( world [ 12 ], 3 ).add ( L" " ).fixed ( world [ 13 ], 3 ).add ( L" " ).fixed ( world [ 14 ], 3 ).add ( L'\n' );
+
+			}
+
+			break;
+
+		}
+
+		case 18: {
 
 			int32_t row = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"row", -1.0 ) );
 			const wchar_t* path = mcp_args::mcp_text ( args, count, L"path" );
