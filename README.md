@@ -457,10 +457,12 @@ A plugin (load it under Plugins, then Ctrl+Alt+K) for building and editing Sourc
 
 ## Model Editor
 
-A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser's edit button. An outliner lists meshes, materials, body groups, LODs, the bone tree, attachments, hitbox sets, physics parts and animations. The viewport draws the model with its bones and the picked attachment, and the inspector shows the picked item's fields; click a value to change it. Every edit is one undoable step, and the model saves as `.vmdl_c` at its game path under a chosen folder and is read back to confirm it is identical.
+A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser's edit button. An outliner lists meshes, materials, body groups, LODs, the bone tree, attachments, hitbox sets, physics parts and animations. The viewport draws the model with its bones, the picked attachment and the hitboxes of the picked set as boxes and capsules on their bones (buttons in its corner turn bones and hitboxes off), and the inspector shows the picked item's fields; click a value to change it. Every edit is one undoable step, and the model saves as `.vmdl_c` at its game path under a chosen folder and is read back to confirm it is identical.
 
 - `--model-roundtrip <pak01_dir.vpk> --model-out <report>` loads, saves and reloads every model: all 14,001 come back with identical blocks and the same meshes.
 - `--model-edit-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` edits a surface property, a physics shape and a bone sphere in every model, saves it to disk and reloads it: 14,001 of 14,001 pass.
+
+![Model Editor showing the Counter-Strike 2 chicken's skeleton and its pelvis hitbox capsule](docs/media/model-hitboxes.png)
 
 ## Material Editor
 
