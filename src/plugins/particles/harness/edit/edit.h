@@ -1,7 +1,7 @@
 #pragma once
 
 #include "plugins/particles/core/core.h"
-#include "plugins/particles/tools/archive/archive.h"
+#include "plugins/shared/local_archive/local_archive.h"
 
 namespace harness {
 

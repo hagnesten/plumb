@@ -10,7 +10,7 @@
 #include "render/camera/camera.h"
 #include "plugins/particles/tools/thumbs/thumbs.h"
 #include "render/video/video.h"
-#include "plugins/particles/tools/archive/archive.h"
+#include "plugins/shared/local_archive/local_archive.h"
 
 namespace particles {
 
@@ -73,7 +73,7 @@ namespace particles {
 
 		bool mcp_call ( int32_t index, const plugin::mcp_argument* args, int32_t count, wchar_t* out, int32_t room ) override;
 
-		local_archive editor_local_archive;
+		services::local_archive editor_local_archive;
 
 		bool open_entry ( int32_t entry ) override;
 

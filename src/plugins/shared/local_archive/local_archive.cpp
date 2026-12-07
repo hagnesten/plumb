@@ -1,17 +1,17 @@
-#include "plugins/particles/tools/archive/archive.h"
+#include "plugins/shared/local_archive/local_archive.h"
 #include "plugins/shared/harness/harness.h"
 #include "assets/texture/texture.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 
-particles::local_archive::~local_archive ( ) {
+services::local_archive::~local_archive ( ) {
 
 	if ( ready )
 		assets::release_archive ( files );
 
 }
 
-bool particles::local_archive::open ( const wchar_t* path ) {
+bool services::local_archive::open ( const wchar_t* path ) {
 
 	if ( ready )
 		assets::release_archive ( files );
@@ -25,13 +25,13 @@ bool particles::local_archive::open ( const wchar_t* path ) {
 
 }
 
-const assets::asset_archive* particles::local_archive::archive ( ) const {
+const assets::asset_archive* services::local_archive::archive ( ) const {
 
 	return ready ? &files : nullptr;
 
 }
 
-int32_t particles::local_archive::find ( const wchar_t* path ) {
+int32_t services::local_archive::find ( const wchar_t* path ) {
 
 	for ( int32_t i = 0; ready && path && i < files.entries.count ( ); i++ )
 		if ( !base::compare_folded ( files.entries [ static_cast < size_t > ( i ) ].path.get ( ), path ) )
@@ -41,25 +41,25 @@ int32_t particles::local_archive::find ( const wchar_t* path ) {
 
 }
 
-bool particles::local_archive::extract ( int32_t entry, base::list < uint8_t >& out ) {
+bool services::local_archive::extract ( int32_t entry, base::list < uint8_t >& out ) {
 
 	return ready && entry >= 0 && entry < files.entries.count ( ) && !assets::entry_missing ( files, files.entries [ static_cast < size_t > ( entry ) ] ) && assets::extract_asset ( files, entry, out );
 
 }
 
-int32_t particles::local_archive::picked ( ) const {
+int32_t services::local_archive::picked ( ) const {
 
 	return -1;
 
 }
 
-bool particles::local_archive::read_bytes ( const wchar_t* path, base::list < uint8_t >& out ) {
+bool services::local_archive::read_bytes ( const wchar_t* path, base::list < uint8_t >& out ) {
 
 	return extract ( find ( path ), out );
 
 }
 
-bool particles::local_archive::read_map ( const wchar_t* texture, stage::model_map& out ) {
+bool services::local_archive::read_map ( const wchar_t* texture, stage::model_map& out ) {
 
 	out = stage::model_map ( );
 

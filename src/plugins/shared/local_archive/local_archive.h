@@ -3,9 +3,9 @@
 #include "plugins/shared/services/services.h"
 #include "platform/files/files.h"
 
-namespace particles {
+namespace services {
 
-	class local_archive : public services::archive_access {
+	class local_archive : public archive_access {
 
 	public:
 

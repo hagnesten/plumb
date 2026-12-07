@@ -132,6 +132,7 @@
     <ClCompile Include="src\plugins\shared\doc_history\doc_history.cpp" />
     <ClCompile Include="src\plugins\shared\harness\harness.cpp" />
     <ClCompile Include="src\plugins\shared\layout\layout.cpp" />
+    <ClCompile Include="src\plugins\shared\local_archive\local_archive.cpp" />
     <ClCompile Include="src\plugins\shared\model_scene\model_scene.cpp" />
     <ClCompile Include="src\plugins\shared\stage\stage.cpp" />
     <ClCompile Include="src\render\camera\camera.cpp" />
@@ -239,6 +240,7 @@
     <ClInclude Include="src\plugins\shared\doc_history\doc_history.h" />
     <ClInclude Include="src\plugins\shared\harness\harness.h" />
     <ClInclude Include="src\plugins\shared\layout\layout.h" />
+    <ClInclude Include="src\plugins\shared\local_archive\local_archive.h" />
     <ClInclude Include="src\plugins\shared\model_scene\model_scene.h" />
     <ClInclude Include="src\plugins\shared\services\services.h" />
     <ClInclude Include="src\plugins\shared\stage\stage.h" />

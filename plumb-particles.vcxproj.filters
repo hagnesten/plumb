@@ -421,7 +421,7 @@
     <Filter Include="src\base\deflate">
       <UniqueIdentifier>{2BFAE531-A0AD-492A-9CBC-479C644DF5F2}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\plugins\particles\tools\archive">
+    <Filter Include="src\plugins\shared\local_archive">
       <UniqueIdentifier>{96686D3C-4245-4D13-9787-A366F6721FBB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\plugins\particles\tools\mcp">
@@ -756,8 +756,8 @@
     <ClCompile Include="src\base\deflate\deflate.cpp">
       <Filter>src\base\deflate</Filter>
     </ClCompile>
-    <ClCompile Include="src\plugins\particles\tools\archive\archive.cpp">
-      <Filter>src\plugins\particles\tools\archive</Filter>
+    <ClCompile Include="src\plugins\shared\local_archive\local_archive.cpp">
+      <Filter>src\plugins\shared\local_archive</Filter>
     </ClCompile>
     <ClCompile Include="src\plugins\particles\tools\mcp\mcp.cpp">
       <Filter>src\plugins\particles\tools\mcp</Filter>
@@ -1133,8 +1133,8 @@
     <ClInclude Include="src\base\deflate\deflate.h">
       <Filter>src\base\deflate</Filter>
     </ClInclude>
-    <ClInclude Include="src\plugins\particles\tools\archive\archive.h">
-      <Filter>src\plugins\particles\tools\archive</Filter>
+    <ClInclude Include="src\plugins\shared\local_archive\local_archive.h">
+      <Filter>src\plugins\shared\local_archive</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\particles\tools\mcp\mcp.h">
       <Filter>src\plugins\particles\tools\mcp</Filter>

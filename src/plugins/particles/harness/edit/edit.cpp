@@ -115,7 +115,7 @@ bool harness::edit_all_mode ( particles::editor& editor, plugin::host& owner ) {
 		return false;
 
 	base::list < char > report;
-	particles::local_archive archive;
+	services::local_archive archive;
 	int32_t tried = 0;
 	int32_t passed = 0;
 
@@ -270,7 +270,7 @@ bool harness::edit_mode ( particles::editor& editor, plugin::host& owner ) {
 
 	base::list < char > script;
 	base::list < char > report;
-	particles::local_archive archive;
+	services::local_archive archive;
 	int32_t passed = 0;
 	int32_t failed = 0;
 
