@@ -112,6 +112,24 @@ namespace models {
 
 		bool model_fit_hitbox ( int32_t row );
 
+		bool model_play_effect ( int32_t row, const wchar_t* path );
+
+		void model_stop_effect ( );
+
+		float draw_attachment_effect ( float y, float left, float right );
+
+		assets::particle_scene model_effect;
+
+		stage::particle_stage model_effect_stage;
+
+		stage::particle_player model_effect_player;
+
+		base::text model_effect_path;
+
+		int32_t model_effect_row = -1;
+
+		plugin::field model_effect_field;
+
 		math::vec2 model_drag_from;
 
 		int32_t self_test ( wchar_t* report, int32_t room ) override;

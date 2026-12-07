@@ -97,6 +97,10 @@ namespace stage {
 
 		void render ( assets::particle_scene& scene, particle_player& player, const render::orbit_camera& camera, const scene_frame& frame, render::color background );
 
+		void upload_textures ( );
+
+		void build_quads ( assets::particle_scene& scene, particle_player& player, const render::orbit_camera& camera, base::list < float >& vertices, base::list < int32_t >& batches );
+
 		plugin::kit* kit = nullptr;
 		texture_source* source = nullptr;
 		base::list < base::text > textures;

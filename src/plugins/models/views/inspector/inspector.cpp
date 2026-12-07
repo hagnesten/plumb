@@ -1,5 +1,6 @@
 #include "plugins/models/views/inspector/inspector.h"
 #include "plugins/models/views/outliner/outliner.h"
+#include "plugins/models/tools/effects/effects.h"
 #include "base/writer/writer.h"
 
 void models::kv3_value_text ( const assets::kv3_tree& tree, int32_t item, base::writer& out ) {
@@ -115,6 +116,9 @@ void models::editor::draw_model_inspector ( math::rect area ) {
 
 	}
 	y += row_h + 8.0f;
+
+	if ( picked.kind == assets::outline_kind::ATTACHMENT )
+		y = draw_attachment_effect ( y, left, right );
 
 	if ( picked.block < 0 || picked.block >= model.blocks.count ( ) || !model.blocks [ static_cast < size_t > ( picked.block ) ].structured || picked.node < 0 ) {
 

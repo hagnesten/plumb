@@ -76,6 +76,8 @@ namespace icons {
 	constexpr uint32_t UNDO = 0xE7A7;
 	constexpr uint32_t REDO = 0xE7A6;
 	constexpr uint32_t STAR = 0xE734;
+
+	constexpr uint32_t STOP = 0xE71A;
 	constexpr uint32_t STOPWATCH = 0xE916;
 	constexpr uint32_t MAP_PIN = 0xE707;
 	constexpr uint32_t LOCATION = 0xE81D;

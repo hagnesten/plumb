@@ -42,7 +42,7 @@ namespace stage {
 
 		void parts ( const assets::model_mesh& mesh, uint32_t lod_bit, uint64_t groups, base::list < int32_t >& triples );
 
-		void render ( plugin::host& gpu, const void* owner, const assets::model_mesh& mesh, int32_t mesh_revision, uint32_t lod_bit, uint64_t groups, const scene_frame& frame, render::color background, const base::list < float >& lines, int32_t lines_revision );
+		void render ( plugin::host& gpu, const void* owner, const assets::model_mesh& mesh, int32_t mesh_revision, uint32_t lod_bit, uint64_t groups, const scene_frame& frame, render::color background, const base::list < float >& lines, int32_t lines_revision, particle_stage* effects = nullptr, const base::list < float >* quads = nullptr, const base::list < int32_t >* batches = nullptr );
 
 		void forget ( );
 

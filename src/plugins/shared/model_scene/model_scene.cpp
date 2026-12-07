@@ -187,7 +187,7 @@ void stage::model_scene::forget ( ) {
 
 }
 
-void stage::model_scene::render ( plugin::host& gpu, const void* owner, const assets::model_mesh& mesh, int32_t mesh_revision, uint32_t lod_bit, uint64_t groups, const scene_frame& frame, render::color background, const base::list < float >& lines, int32_t lines_revision ) {
+void stage::model_scene::render ( plugin::host& gpu, const void* owner, const assets::model_mesh& mesh, int32_t mesh_revision, uint32_t lod_bit, uint64_t groups, const scene_frame& frame, render::color background, const base::list < float >& lines, int32_t lines_revision, particle_stage* effects, const base::list < float >* quads, const base::list < int32_t >* batches ) {
 
 	if ( gpu.scene_claim ( owner ) ) {
 
@@ -195,10 +195,20 @@ void stage::model_scene::render ( plugin::host& gpu, const void* owner, const as
 		mesh_uploaded = -1;
 		lines_uploaded = -1;
 
+		if ( effects )
+			effects->uploaded = -1;
+
 	}
 
 	gpu.scene_show_mesh ( true );
-	gpu.particle_upload ( nullptr, 0, nullptr, 0 );
+
+	if ( effects )
+		effects->upload_textures ( );
+
+	if ( quads && batches && !quads->empty ( ) )
+		gpu.particle_upload ( quads->data ( ), quads->count ( ) / assets::particle_vertex_floats, batches->data ( ), batches->count ( ) / assets::particle_batch_ints );
+	else
+		gpu.particle_upload ( nullptr, 0, nullptr, 0 );
 
 	if ( mesh_uploaded != mesh_revision ) {
 

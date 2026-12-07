@@ -113,6 +113,17 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modeleffect" ) ) {
+
+		if ( rest && *rest )
+			model_play_effect ( outline_pick, rest );
+		else
+			model_stop_effect ( );
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"modelfit" ) )
 		return model_fit_hitbox ( outline_pick ) || true;
 

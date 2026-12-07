@@ -122,6 +122,7 @@
     <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\tools\document\document.cpp" />
     <ClCompile Include="src\plugins\models\tools\edits\edits.cpp" />
+    <ClCompile Include="src\plugins\models\tools\effects\effects.cpp" />
     <ClCompile Include="src\plugins\models\tools\hitbox\hitbox.cpp" />
     <ClCompile Include="src\plugins\models\tools\mcp\mcp.cpp" />
     <ClCompile Include="src\plugins\models\tools\save\save.cpp" />
@@ -133,6 +134,7 @@
     <ClCompile Include="src\plugins\shared\disk\disk.cpp" />
     <ClCompile Include="src\plugins\shared\doc_gate\doc_gate.cpp" />
     <ClCompile Include="src\plugins\shared\doc_history\doc_history.cpp" />
+    <ClCompile Include="src\plugins\shared\effect_load\effect_load.cpp" />
     <ClCompile Include="src\plugins\shared\harness\harness.cpp" />
     <ClCompile Include="src\plugins\shared\layout\layout.cpp" />
     <ClCompile Include="src\plugins\shared\local_archive\local_archive.cpp" />
@@ -234,6 +236,7 @@
     <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h" />
     <ClInclude Include="src\plugins\models\tools\document\document.h" />
     <ClInclude Include="src\plugins\models\tools\edits\edits.h" />
+    <ClInclude Include="src\plugins\models\tools\effects\effects.h" />
     <ClInclude Include="src\plugins\models\tools\hitbox\hitbox.h" />
     <ClInclude Include="src\plugins\models\tools\mcp\mcp.h" />
     <ClInclude Include="src\plugins\models\tools\save\save.h" />
@@ -245,6 +248,7 @@
     <ClInclude Include="src\plugins\shared\disk\disk.h" />
     <ClInclude Include="src\plugins\shared\doc_gate\doc_gate.h" />
     <ClInclude Include="src\plugins\shared\doc_history\doc_history.h" />
+    <ClInclude Include="src\plugins\shared\effect_load\effect_load.h" />
     <ClInclude Include="src\plugins\shared\harness\harness.h" />
     <ClInclude Include="src\plugins\shared\layout\layout.h" />
     <ClInclude Include="src\plugins\shared\local_archive\local_archive.h" />

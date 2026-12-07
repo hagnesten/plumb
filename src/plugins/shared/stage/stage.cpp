@@ -446,26 +446,59 @@ void stage::particle_stage::render ( assets::particle_scene& scene, particle_pla
 
 	}
 
-	if ( uploaded != revision ) {
+	upload_textures ( );
 
-		for ( int32_t slot = 0; slot < particle_puff_slot; slot++ ) {
+	base::list < float > vertices;
+	base::list < int32_t > batches;
 
-			const model_map* map = slot < maps.count ( ) ? &maps [ static_cast < size_t > ( slot ) ] : nullptr;
+	build_quads ( scene, player, camera, vertices, batches );
 
-			if ( map && !map->pixels.empty ( ) )
-				gpu->particle_texture ( slot, map->pixels.data ( ), map->width, map->height, map->format );
-			else
-				gpu->particle_texture ( slot, nullptr, 0, 0, 0 );
+	base::list < float > mesh_vertices;
+	base::list < uint32_t > mesh_indices;
+	base::list < int32_t > mesh_parts;
+	int32_t mesh_count = model_mesh ( scene, mesh_vertices, mesh_indices, mesh_parts );
 
-		}
+	if ( mesh_count > 0 && !mesh_indices.empty ( ) && gpu->scene_mesh ( mesh_vertices.data ( ), mesh_count, mesh_indices.data ( ), mesh_indices.count ( ) ) ) {
 
-		base::list < uint8_t > puff;
+		gpu->scene_parts ( mesh_parts.data ( ), mesh_parts.count ( ) / 3 );
+		gpu->scene_show_mesh ( true );
 
-		assets::particle_puff_texture ( particle_puff_size, puff );
-		gpu->particle_texture ( particle_puff_slot, puff.data ( ), particle_puff_size, particle_puff_size, 9 );
-		uploaded = revision;
+	} else
+		gpu->scene_show_mesh ( false );
+	gpu->scene_lines ( overlay.data ( ), overlay.count ( ) / stage::overlay_floats );
+	gpu->particle_upload ( vertices.data ( ), vertices.count ( ) / assets::particle_vertex_floats, batches.data ( ), batches.count ( ) / assets::particle_batch_ints );
+	gpu->scene_render ( frame.matrix, frame.light, frame.eye, frame.width, frame.height, background );
+	kit->redraw ( 2 );
+
+}
+
+void stage::particle_stage::upload_textures ( ) {
+
+	if ( !kit || !kit->gpu || uploaded == revision )
+		return;
+
+	plugin::host* gpu = kit->gpu;
+
+	for ( int32_t slot = 0; slot < particle_puff_slot; slot++ ) {
+
+		const model_map* map = slot < maps.count ( ) ? &maps [ static_cast < size_t > ( slot ) ] : nullptr;
+
+		if ( map && !map->pixels.empty ( ) )
+			gpu->particle_texture ( slot, map->pixels.data ( ), map->width, map->height, map->format );
+		else
+			gpu->particle_texture ( slot, nullptr, 0, 0, 0 );
 
 	}
+
+	base::list < uint8_t > puff;
+
+	assets::particle_puff_texture ( particle_puff_size, puff );
+	gpu->particle_texture ( particle_puff_slot, puff.data ( ), particle_puff_size, particle_puff_size, 9 );
+	uploaded = revision;
+
+}
+
+void stage::particle_stage::build_quads ( assets::particle_scene& scene, particle_player& player, const render::orbit_camera& camera, base::list < float >& vertices, base::list < int32_t >& batches ) {
 
 	step ( scene, player );
 
@@ -476,8 +509,6 @@ void stage::particle_stage::render ( assets::particle_scene& scene, particle_pla
 	float forward [ 3 ] = { -direction [ 0 ], -direction [ 1 ], -direction [ 2 ] };
 	float right [ 3 ] = { -math::cos ( camera.yaw ), 0.0f, math::sin ( camera.yaw ) };
 	float up [ 3 ] = { right [ 1 ] * forward [ 2 ] - right [ 2 ] * forward [ 1 ], right [ 2 ] * forward [ 0 ] - right [ 0 ] * forward [ 2 ], right [ 0 ] * forward [ 1 ] - right [ 1 ] * forward [ 0 ] };
-	base::list < float > vertices;
-	base::list < int32_t > batches;
 
 	if ( up [ 1 ] < 0.0f )
 		for ( int32_t i = 0; i < 3; i++ )
@@ -511,22 +542,5 @@ void stage::particle_stage::render ( assets::particle_scene& scene, particle_pla
 	}
 
 	quads = vertices.count ( ) / assets::particle_vertex_floats / 6;
-
-	base::list < float > mesh_vertices;
-	base::list < uint32_t > mesh_indices;
-	base::list < int32_t > mesh_parts;
-	int32_t mesh_count = model_mesh ( scene, mesh_vertices, mesh_indices, mesh_parts );
-
-	if ( mesh_count > 0 && !mesh_indices.empty ( ) && gpu->scene_mesh ( mesh_vertices.data ( ), mesh_count, mesh_indices.data ( ), mesh_indices.count ( ) ) ) {
-
-		gpu->scene_parts ( mesh_parts.data ( ), mesh_parts.count ( ) / 3 );
-		gpu->scene_show_mesh ( true );
-
-	} else
-		gpu->scene_show_mesh ( false );
-	gpu->scene_lines ( overlay.data ( ), overlay.count ( ) / stage::overlay_floats );
-	gpu->particle_upload ( vertices.data ( ), vertices.count ( ) / assets::particle_vertex_floats, batches.data ( ), batches.count ( ) / assets::particle_batch_ints );
-	gpu->scene_render ( frame.matrix, frame.light, frame.eye, frame.width, frame.height, background );
-	kit->redraw ( 2 );
 
 }

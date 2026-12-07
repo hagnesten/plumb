@@ -1,4 +1,5 @@
 #include "plugins/vpk/tools/particles/particles.h"
+#include "plugins/shared/effect_load/effect_load.h"
 #include "base/clock/clock.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
@@ -14,53 +15,9 @@ bool vpk::browser::assets_load_particles ( int32_t index ) {
 	if ( index < 0 || index >= assets_archive.entries.count ( ) )
 		return false;
 
-	assets::particle_entry& root = assets_particles.entries.emplace ( );
-
-	root.path.set ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ) );
-
-	if ( !assets::load_particle_system ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), root.system ) ) {
-
-		assets_particles.entries.clear ( );
-
+	if ( !stage::load_effect ( assets_bytes.data ( ), static_cast < uint64_t > ( assets_bytes.count ( ) ), assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), *this, assets_particles ) )
 		return false;
 
-	}
-
-	for ( int32_t at = 0; at < assets_particles.entries.count ( ) && assets_particles.entries.count ( ) < stage::particle_entry_limit; at++ ) {
-
-		base::list < base::text > wanted;
-
-		for ( const assets::particle_child& child : assets_particles.entries [ static_cast < size_t > ( at ) ].system.children )
-			wanted.push ( child.path );
-
-		for ( const base::text& path : wanted ) {
-
-			bool known = false;
-			base::writer compiled;
-
-			compiled.add ( path.get ( ) ).add ( base::ends_with_folded ( path.get ( ), L"_c" ) ? L"" : L"_c" );
-
-			for ( const assets::particle_entry& entry : assets_particles.entries )
-				known = known || !base::compare_folded ( entry.path.get ( ), compiled.text ( ) ) || !base::compare_folded ( entry.path.get ( ), path.get ( ) );
-
-			if ( known || assets_particles.entries.count ( ) >= stage::particle_entry_limit )
-				continue;
-
-			int32_t child_entry = assets_find_entry ( compiled.text ( ) );
-			base::list < uint8_t > bytes;
-			assets::particle_entry loaded;
-
-			if ( child_entry < 0 || !assets::extract_asset ( assets_archive, child_entry, bytes ) || !assets::load_particle_system ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), loaded.system ) )
-				continue;
-
-			loaded.path.set ( path.get ( ) );
-			assets_particles.entries.push ( static_cast < assets::particle_entry&& > ( loaded ) );
-
-		}
-
-	}
-
-	assets_particles.entries [ 0 ].path.set ( L"" );
 	assets_stage.slots ( assets_particles );
 
 	stage::frame_particles ( assets_particles.entries [ 0 ].system.bounds, assets_camera );

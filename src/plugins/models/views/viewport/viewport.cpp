@@ -1,5 +1,6 @@
 #include "plugins/models/views/viewport/viewport.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
+#include "plugins/models/tools/effects/effects.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 
@@ -276,7 +277,31 @@ void models::editor::render_scene ( ) {
 	model_scene_wanted = false;
 	sync ( );
 	model_stage.source = archive_service ( );
-	model_stage.render ( *gpu, this, model_mesh, model_mesh_revision, 1u, model_mesh.default_groups, model_frame, ink ( tone::SUNKEN ), model_lines, model_lines_revision );
+
+	base::list < float > quads;
+	base::list < int32_t > batches;
+	float point [ 3 ] = { };
+
+	if ( !model_effect.entries.empty ( ) && model_attachment_point ( model_effect_row, point ) ) {
+
+		float source [ 3 ] = { };
+
+		view_to_source ( point, source );
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			model_effect.control [ 0 ] [ i ] = source [ i ];
+			model_effect.control_base [ 0 ] [ i ] = source [ i ];
+
+		}
+
+		model_effect.control_motion [ 0 ] = 0;
+		model_effect_stage.build_quads ( model_effect, model_effect_player, model_camera, quads, batches );
+		redraw ( 2 );
+
+	}
+
+	model_stage.render ( *gpu, this, model_mesh, model_mesh_revision, 1u, model_mesh.default_groups, model_frame, ink ( tone::SUNKEN ), model_lines, model_lines_revision, model_effect.entries.empty ( ) ? nullptr : &model_effect_stage, &quads, &batches );
 
 }
 
@@ -285,5 +310,6 @@ void models::editor::lost_device ( ) {
 	model_stage.textures_uploaded = -1;
 	model_stage.mesh_uploaded = -1;
 	model_stage.lines_uploaded = -1;
+	model_effect_stage.uploaded = -1;
 
 }

@@ -1,7 +1,9 @@
 #include "plugins/models/tools/mcp/mcp.h"
 #include "plugins/models/tools/save/save.h"
+#include "plugins/models/tools/hitbox/hitbox.h"
 #include "plugins/models/views/inspector/inspector.h"
 #include "plugins/shared/disk/disk.h"
+#include "base/math/math.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 
@@ -19,7 +21,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_history", "The edit history, with the current step marked.", "" },
 	{ "model_save", "Write the model as .vmdl_c into a folder, keeping its game path under it, then reload and compare every block.", "folder!:Folder to write into" },
 	{ "model_verify", "Reopen what model_save wrote and compare every block with the edited model.", "folder!:The folder given to model_save" },
-	{ "model_fit_hitbox", "Fit a hitbox to the vertices weighted to its bone: boxes take the bounds, capsules run along the longest side with the radius of the widest cross side. One undo step.", "row#!:Hitbox row from model_outline" }
+	{ "model_fit_hitbox", "Fit a hitbox to the vertices weighted to its bone: boxes take the bounds, capsules run along the longest side with the radius of the widest cross side. One undo step.", "row#!:Hitbox row from model_outline" },
+	{ "model_effect", "Play a particle effect in the Model Editor viewport with control point 0 held on an attachment, such as a muzzle flash on muzzle_flash. The effect follows the attachment and loops. An empty path stops it.", "row#!:Attachment row from model_outline|path:Game path like particles/weapons/cs_weapon_fx/weapon_muzzle_flash_assaultrifle.vpcf, or a .vpcf_c file; empty stops" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -485,6 +488,110 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 
 			outline_pick = row;
 			list_model_fields ( model.blocks [ static_cast < size_t > ( model_outline [ static_cast < size_t > ( row ) ].block ) ].tree, model_outline [ static_cast < size_t > ( row ) ].node, text, 12 );
+
+			break;
+
+		}
+
+		case 14: {
+
+			int32_t row = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"row", -1.0 ) );
+			const wchar_t* path = mcp_args::mcp_text ( args, count, L"path" );
+
+			if ( !path || !*path ) {
+
+				model_stop_effect ( );
+				text.add ( L"Stopped." );
+
+				break;
+
+			}
+
+			if ( !model_play_effect ( row, path ) ) {
+
+				fail ( L"The effect could not be played. The row must be an attachment and the path a particle system in the archive or on disk." );
+
+				break;
+
+			}
+
+			outline_pick = row;
+
+			int32_t particles = 0;
+			float point [ 3 ] = { };
+			float source [ 3 ] = { };
+
+			if ( model_attachment_point ( row, point ) ) {
+
+				view_to_source ( point, source );
+
+				for ( int32_t i = 0; i < 3; i++ ) {
+
+					model_effect.control [ 0 ] [ i ] = source [ i ];
+					model_effect.control_base [ 0 ] [ i ] = source [ i ];
+
+				}
+
+				text.add ( L"Attachment at " ).fixed ( source [ 0 ], 2 ).add ( L" " ).fixed ( source [ 1 ], 2 ).add ( L" " ).fixed ( source [ 2 ], 2 ).add ( L" (Source axes)\n" );
+
+			}
+
+			float center [ 3 ] = { };
+			float reach = 0.0f;
+			float size = 0.0f;
+
+			for ( int32_t k = 0; k < 120; k++ ) {
+
+				assets::step_particle_scene ( model_effect, assets::particle_step );
+
+				int32_t live = assets::live_particles ( model_effect );
+
+				if ( live <= particles )
+					continue;
+
+				particles = live;
+
+				float sum [ 3 ] = { };
+				float radius_sum = 0.0f;
+				int32_t counted = 0;
+
+				for ( const assets::particle_instance& instance : model_effect.instances ) {
+
+					for ( const assets::particle& item : instance.particles ) {
+
+						if ( item.dead )
+							continue;
+
+						for ( int32_t i = 0; i < 3; i++ )
+							sum [ i ] += item.position [ i ];
+
+						radius_sum += item.radius;
+						counted++;
+
+					}
+
+				}
+
+				for ( int32_t i = 0; i < 3 && counted; i++ )
+					center [ i ] = sum [ i ] / static_cast < float > ( counted );
+
+				size = counted ? radius_sum / static_cast < float > ( counted ) : 0.0f;
+				reach = 0.0f;
+
+				for ( const assets::particle_instance& instance : model_effect.instances )
+					for ( const assets::particle& item : instance.particles )
+						if ( !item.dead )
+							reach = base::max ( reach, math::sqrt ( ( item.position [ 0 ] - center [ 0 ] ) * ( item.position [ 0 ] - center [ 0 ] ) + ( item.position [ 1 ] - center [ 1 ] ) * ( item.position [ 1 ] - center [ 1 ] ) + ( item.position [ 2 ] - center [ 2 ] ) * ( item.position [ 2 ] - center [ 2 ] ) ) );
+
+			}
+
+			assets::reset_particle_scene ( model_effect );
+			text.add ( L"Playing " ).add ( path ).add ( L" on " ).add ( model_outline [ static_cast < size_t > ( row ) ].name.get ( ) ).add ( L": " ).number ( model_effect.entries.count ( ) ).add ( L" systems, up to " ).number ( particles ).add ( L" live particles in the first 120 steps" );
+
+			if ( particles > 0 )
+				text.add ( L", centered at " ).fixed ( center [ 0 ], 2 ).add ( L" " ).fixed ( center [ 1 ], 2 ).add ( L" " ).fixed ( center [ 2 ], 2 ).add ( L" within " ).fixed ( reach, 2 ).add ( L", mean radius " ).fixed ( size, 2 );
+
+			text.add ( L"." );
 
 			break;
 

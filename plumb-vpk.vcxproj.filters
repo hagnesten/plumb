@@ -271,6 +271,9 @@
     <Filter Include="src\plugins\shared\model_scene">
       <UniqueIdentifier>{8E3A41C7-2B95-4D06-9F1E-6C7B2A0D5E83}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\shared\effect_load">
+      <UniqueIdentifier>{5B2E9D74-1C68-4A3F-8E07-D49A6C3B1F25}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\vpk">
       <UniqueIdentifier>{84CF0201-4999-417F-8767-AB8337E6735F}</UniqueIdentifier>
     </Filter>
@@ -606,6 +609,9 @@
     <ClCompile Include="src\plugins\shared\model_scene\model_scene.cpp">
       <Filter>src\plugins\shared\model_scene</Filter>
     </ClCompile>
+    <ClCompile Include="src\plugins\shared\effect_load\effect_load.cpp">
+      <Filter>src\plugins\shared\effect_load</Filter>
+    </ClCompile>
     <ClCompile Include="src\plugins\shared\layout\layout.cpp">
       <Filter>src\plugins\shared\layout</Filter>
     </ClCompile>
@@ -937,6 +943,9 @@
     </ClInclude>
     <ClInclude Include="src\plugins\shared\model_scene\model_scene.h">
       <Filter>src\plugins\shared\model_scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\shared\effect_load\effect_load.h">
+      <Filter>src\plugins\shared\effect_load</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\shared\layout\layout.h">
       <Filter>src\plugins\shared\layout</Filter>
