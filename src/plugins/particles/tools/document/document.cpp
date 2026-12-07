@@ -360,6 +360,16 @@ bool particles::editor::editor_open_entry ( int32_t entry ) {
 
 void particles::editor::editor_rebuild ( bool reset ) {
 
+	base::list < float > timing;
+
+	for ( const assets::particle_entry& entry : editor_scene.entries )
+		for ( const assets::particle_child& child : entry.system.children ) {
+
+			timing.push ( child.delay );
+			timing.push ( child.end_cap ? 1.0f : 0.0f );
+
+		}
+
 	if ( editor_ab_showing && !editor_ab.empty ( ) ) {
 
 		assets::particle_effect stored;
@@ -375,8 +385,27 @@ void particles::editor::editor_rebuild ( bool reset ) {
 	editor_stage.slots ( editor_scene );
 	editor_built = editor_effect.revision;
 
-	if ( reset )
+	if ( reset ) {
+
 		editor_stage.restart ( editor_scene, editor_player );
+
+		return;
+
+	}
+
+	int32_t at = 0;
+	bool moved = false;
+
+	for ( const assets::particle_entry& entry : editor_scene.entries )
+		for ( const assets::particle_child& child : entry.system.children ) {
+
+			moved = moved || at + 1 >= timing.count ( ) || timing [ static_cast < size_t > ( at ) ] != child.delay || timing [ static_cast < size_t > ( at + 1 ) ] != ( child.end_cap ? 1.0f : 0.0f );
+			at += 2;
+
+		}
+
+	if ( moved || at != timing.count ( ) )
+		editor_seek ( editor_scene.time );
 
 }
 

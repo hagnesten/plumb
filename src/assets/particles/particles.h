@@ -278,6 +278,7 @@ namespace assets {
 		base::text path;
 		float delay = 0.0f;
 		int32_t group = 0;
+		int32_t index = -1;
 		bool end_cap = false;
 
 	};

@@ -15,6 +15,46 @@ void particles::editor::editor_set_stop ( float seconds ) {
 
 }
 
+bool particles::editor::editor_set_child_delay ( int32_t instance, float seconds ) {
+
+	if ( instance < 0 || instance >= editor_scene.instances.count ( ) )
+		return false;
+
+	const assets::particle_instance& made = editor_scene.instances [ static_cast < size_t > ( instance ) ];
+
+	if ( made.parent < 0 || made.child < 0 || made.parent >= editor_scene.instances.count ( ) )
+		return false;
+
+	int32_t owner = editor_scene.instances [ static_cast < size_t > ( made.parent ) ].entry;
+
+	if ( owner < 0 || owner >= editor_effect.systems.count ( ) || editor_effect.systems [ static_cast < size_t > ( owner ) ].linked )
+		return false;
+
+	assets::kv3_tree& tree = editor_effect.systems [ static_cast < size_t > ( owner ) ].tree;
+	int32_t list = assets::tree_child ( tree, tree.root, L"m_Children" );
+
+	if ( list < 0 || made.child >= tree.items [ static_cast < size_t > ( list ) ].children.count ( ) )
+		return false;
+
+	int32_t entry = tree.items [ static_cast < size_t > ( list ) ].children [ static_cast < size_t > ( made.child ) ];
+	int32_t value = assets::tree_child ( tree, entry, L"m_flDelay" );
+	double rounded = static_cast < double > ( static_cast < int32_t > ( base::max ( seconds, 0.0f ) * 100.0f + 0.5f ) ) / 100.0;
+
+	double gap = assets::tree_number ( tree, entry, L"m_flDelay", 0.0 ) - rounded;
+
+	if ( value >= 0 && gap < 1e-6 && gap > -1e-6 )
+		return false;
+
+	if ( value < 0 )
+		value = assets::tree_add ( tree, entry, -1, assets::kv3_kind::REAL, L"m_flDelay" );
+
+	assets::tree_set_number ( tree, value, rounded );
+	editor_changed ( L"Set child delay", make_id ( "editor_child_delay", made.child ) ^ static_cast < uint64_t > ( owner ) );
+
+	return true;
+
+}
+
 void particles::editor::editor_seek ( float seconds ) {
 
 	float target = base::clamp ( seconds, 0.0f, editor_seek_limit );
@@ -256,7 +296,46 @@ void particles::editor::draw_editor_timeline ( math::rect area ) {
 	widget& ruler_state = state ( ruler_id );
 	math::rect grab ( ruler.x - 6.0f, ruler.y, ruler.w + 12.0f, area.bottom ( ) - ruler.y );
 
+	auto delay_handle = [ & ] ( float px, float py ) {
+
+		float lane_top = lanes.y + 4.0f - editor_lane_scroll.offset;
+
+		for ( int32_t i = 0; i < editor_scene.instances.count ( ); i++ ) {
+
+			const assets::particle_instance& instance = editor_scene.instances [ static_cast < size_t > ( i ) ];
+
+			if ( instance.entry < 0 || instance.entry >= editor_scene.entries.count ( ) || instance.entry >= editor_effect.systems.count ( ) )
+				continue;
+
+			bool open = instance.parent >= 0 && instance.child >= 0 && instance.delay < assets::particle_never * 0.5f && py >= lanes.y;
+
+			if ( open && math::abs ( py - lane_top - editor_lane_height * 0.5f ) < editor_lane_height * 0.5f && math::abs ( px - x_of ( instance.delay ) ) < 5.0f ) {
+
+				int32_t owner = editor_scene.instances [ static_cast < size_t > ( instance.parent ) ].entry;
+
+				if ( owner >= 0 && owner < editor_effect.systems.count ( ) && !editor_effect.systems [ static_cast < size_t > ( owner ) ].linked )
+					return i;
+
+			}
+
+			lane_top += editor_lane_height;
+
+		}
+
+		return -1;
+
+	};
+
 	interact ( ruler_id, grab, ruler_state );
+
+	int32_t hovered_delay = active_id ( ) == 0 && over ( lanes ) ? delay_handle ( mouse.x, mouse.y ) : -1;
+
+	if ( hovered_delay >= 0 ) {
+
+		cursor ( plugin::pointer::SIZE_WE );
+		tip ( make_id ( "timeline_delay" ), L"Drag to change when this child starts", math::rect ( mouse.x - 5.0f, mouse.y - 5.0f, 10.0f, 10.0f ) );
+
+	}
 
 	if ( active_id ( ) == ruler_id && mouse_down ) {
 
@@ -270,7 +349,14 @@ void particles::editor::draw_editor_timeline ( math::rect area ) {
 			editor_scrub_resume = editor_player.playing;
 			editor_player.playing = false;
 
-			if ( key_shift ) {
+			int32_t pressed_delay = key_shift ? -1 : delay_handle ( mouse.x, mouse.y );
+
+			if ( pressed_delay >= 0 ) {
+
+				editor_scrub = 5;
+				editor_delay_instance = pressed_delay;
+
+			} else if ( key_shift ) {
 
 				editor_scrub = 4;
 				editor_range_anchor = at;
@@ -294,6 +380,13 @@ void particles::editor::draw_editor_timeline ( math::rect area ) {
 
 			editor_loop_in = base::min ( at, editor_range_anchor );
 			editor_loop_out = base::max ( at, editor_range_anchor );
+
+		} else if ( editor_scrub == 5 && editor_delay_instance >= 0 && editor_delay_instance < editor_scene.instances.count ( ) ) {
+
+			int32_t parent = editor_scene.instances [ static_cast < size_t > ( editor_delay_instance ) ].parent;
+			float base_delay = parent >= 0 ? editor_scene.instances [ static_cast < size_t > ( parent ) ].delay : 0.0f;
+
+			editor_set_child_delay ( editor_delay_instance, at - base_delay );
 
 		}
 
@@ -384,6 +477,21 @@ void particles::editor::draw_editor_timeline ( math::rect area ) {
 
 		if ( instance.delay > 0.0f )
 			c.fill ( math::rect ( x_of ( 0.0f ), lane_y - 0.5f, x_of ( instance.delay ) - x_of ( 0.0f ), 2.0f ), 1.0f, ink ( tone::INK_FAINT ).fade ( 0.5f ) );
+
+		if ( instance.parent >= 0 && instance.child >= 0 ) {
+
+			bool grabbed = editor_scrub == 5 && editor_delay_instance == i;
+			render::color handle = grabbed || hovered_delay == i ? ink ( tone::ACCENT ) : ink ( tone::INK_SOFT );
+			float hx = x_of ( instance.delay );
+
+			c.fill ( math::rect ( hx - 1.0f, y + 3.0f, 2.0f, editor_lane_height - 6.0f ), 1.0f, handle );
+
+			float parent_delay = editor_scene.instances [ static_cast < size_t > ( instance.parent ) ].delay;
+
+			if ( grabbed || hovered_delay == i || instance.delay - parent_delay > 0.005f )
+				c.text ( base::writer ( ).add ( L"+" ).fixed ( instance.delay - parent_delay, 2 ).add ( L" s" ).text ( ), render::font::SMALL, math::vec2 ( hx + 6.0f, y + 7.0f ), grabbed || hovered_delay == i ? ink ( tone::INK ) : ink ( tone::INK_FAINT ) );
+
+		}
 
 		for ( const assets::particle_op& emitter : system.emitters ) {
 

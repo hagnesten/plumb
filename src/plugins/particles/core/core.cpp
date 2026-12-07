@@ -553,6 +553,20 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		editor_player.playing = false;
 		editor_seek ( static_cast < float > ( line.number ( ) ) );
 
+	} else if ( base::same_text ( word, L"editdelay" ) ) {
+
+		int32_t child = static_cast < int32_t > ( line.whole ( ) );
+		float seconds = static_cast < float > ( line.number ( ) );
+
+		for ( int32_t i = 0; i < editor_scene.instances.count ( ); i++ )
+			if ( editor_scene.instances [ static_cast < size_t > ( i ) ].parent == 0 && editor_scene.instances [ static_cast < size_t > ( i ) ].child == child ) {
+
+				editor_set_child_delay ( i, seconds );
+
+				break;
+
+			}
+
 	} else if ( base::same_text ( word, L"editstep" ) )
 		editor_step_frame ( static_cast < int32_t > ( line.whole ( ) ) );
 	else if ( base::same_text ( word, L"editplay" ) ) {
@@ -1067,6 +1081,29 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 	editor_module_solo = 0;
 	editor_apply_visibility ( );
 	verify ( emitter_id && muted_live == 0 && unmuted_live > 0 && solo_keeps && editor_effect.revision == muted_revision, L"muting a module stops it in the preview without editing the effect, and unmuting brings it back" );
+
+	editor_new_template ( static_cast < int32_t > ( effect_template::EXPLOSION ) );
+	editor_seek ( 0.2f );
+
+	int32_t delayed = -1;
+
+	for ( int32_t i = 0; i < editor_scene.instances.count ( ); i++ )
+		if ( editor_scene.instances [ static_cast < size_t > ( i ) ].child == 2 )
+			delayed = i;
+
+	int32_t delay_state = editor_effect.at;
+	bool delay_set = delayed >= 0 && editor_set_child_delay ( delayed, 0.5f );
+	assets::kv3_tree& delay_tree = editor_effect.systems [ 0 ].tree;
+	int32_t delay_list = assets::tree_child ( delay_tree, delay_tree.root, L"m_Children" );
+	double written = delay_list >= 0 ? assets::tree_number ( delay_tree, delay_tree.items [ static_cast < size_t > ( delay_list ) ].children [ 2 ], L"m_flDelay", 0.0 ) : 0.0;
+	float moved = delayed >= 0 ? editor_scene.instances [ static_cast < size_t > ( delayed ) ].delay : 0.0f;
+	bool waits = delayed >= 0 && editor_scene.instances [ static_cast < size_t > ( delayed ) ].particles.empty ( );
+
+	editor_go ( delay_state );
+
+	float restored_delay = delayed >= 0 ? editor_scene.instances [ static_cast < size_t > ( delayed ) ].delay : 0.0f;
+
+	verify ( delay_set && written > 0.499 && written < 0.501 && moved > 0.499f && moved < 0.501f && waits && restored_delay > 0.079f && restored_delay < 0.081f, L"dragging a child's start on the timeline writes m_flDelay, moves its lane, and undoes" );
 
 	base::list < wchar_t > reply;
 

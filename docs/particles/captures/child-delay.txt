@@ -1,0 +1,14 @@
+plugin load vpk
+plugin load particles
+editor new
+frames 4
+edittemplate 6
+frames 10
+editdelay 1 0.3
+editdelay 2 0.6
+editseek 0.9
+frames 6
+shot delay
+theme light
+frames 4
+shot delaylight

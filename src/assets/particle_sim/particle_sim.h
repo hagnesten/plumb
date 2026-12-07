@@ -50,6 +50,7 @@ namespace assets {
 
 		int32_t entry = -1;
 		int32_t parent = -1;
+		int32_t child = -1;
 		float delay = 0.0f;
 		float time = 0.0f;
 		bool started = false;

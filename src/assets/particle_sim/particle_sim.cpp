@@ -1916,6 +1916,7 @@ void assets::reset_particle_scene ( particle_scene& scene ) {
 
 				made.entry = e;
 				made.parent = at;
+				made.child = child.index;
 				made.end_cap = capped || child.end_cap;
 				made.delay = delay + child.delay;
 

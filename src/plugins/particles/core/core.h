@@ -178,6 +178,10 @@ namespace particles {
 
 		void editor_lane_record ( );
 
+		bool editor_set_child_delay ( int32_t instance, float seconds );
+
+		int32_t editor_delay_instance = -1;
+
 		bool editor_module_is_muted ( uint32_t id ) const;
 
 		void editor_module_mute ( uint32_t id );

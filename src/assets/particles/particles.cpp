@@ -1533,6 +1533,7 @@ bool assets::read_particle_definition ( particle_system& out ) {
 		child.delay = kv3_number ( document, item, L"m_flDelay", 0.0f );
 		child.end_cap = kv3_number ( document, item, L"m_bEndCap", 0.0f ) > 0.5f;
 		child.group = static_cast < int32_t > ( kv3_number ( document, item, L"m_nChildGroupID", 0.0f ) );
+		child.index = i;
 
 	}
 
