@@ -79,7 +79,13 @@ bool assets::read_field ( const uint8_t* vertex, const vertex_field& field, int3
 
 			out [ k ] = static_cast < float > ( value < -32767 ? -32767 : value ) / 32767.0f;
 
-		} else
+		} else if ( field.format == format_rgba8_unorm )
+			out [ k ] = static_cast < float > ( at [ k ] ) / 255.0f;
+		else if ( field.format == format_rgba8_uint )
+			out [ k ] = static_cast < float > ( at [ k ] );
+		else if ( field.format == format_rgba16_uint )
+			out [ k ] = static_cast < float > ( read_u16 ( at + k * 2 ) );
+		else
 			return false;
 
 	}
@@ -140,10 +146,10 @@ bool assets::load_buffer ( const uint8_t* data, uint64_t size, const kv3_documen
 	if ( static_cast < uint64_t > ( count ) * static_cast < uint64_t > ( stride ) > length )
 		return false;
 
-	vertex_bytes.clear ( );
+	vertex_bytes.resize_raw ( static_cast < size_t > ( count ) * static_cast < size_t > ( stride ) );
 
 	for ( uint64_t i = 0; i < static_cast < uint64_t > ( count ) * static_cast < uint64_t > ( stride ); i++ )
-		vertex_bytes.push ( bytes [ i ] );
+		vertex_bytes [ static_cast < size_t > ( i ) ] = bytes [ i ];
 
 	return true;
 
@@ -203,13 +209,356 @@ void assets::smooth_normals ( model_mesh& mesh ) {
 
 }
 
+void assets::quaternion_matrix ( const float* rotation, const float* position, float* matrix ) {
+
+	float x = rotation [ 0 ];
+	float y = rotation [ 1 ];
+	float z = rotation [ 2 ];
+	float w = rotation [ 3 ];
+
+	matrix [ 0 ] = 1.0f - 2.0f * ( y * y + z * z );
+	matrix [ 1 ] = 2.0f * ( x * y + z * w );
+	matrix [ 2 ] = 2.0f * ( x * z - y * w );
+	matrix [ 3 ] = 0.0f;
+	matrix [ 4 ] = 2.0f * ( x * y - z * w );
+	matrix [ 5 ] = 1.0f - 2.0f * ( x * x + z * z );
+	matrix [ 6 ] = 2.0f * ( y * z + x * w );
+	matrix [ 7 ] = 0.0f;
+	matrix [ 8 ] = 2.0f * ( x * z + y * w );
+	matrix [ 9 ] = 2.0f * ( y * z - x * w );
+	matrix [ 10 ] = 1.0f - 2.0f * ( x * x + y * y );
+	matrix [ 11 ] = 0.0f;
+	matrix [ 12 ] = position [ 0 ];
+	matrix [ 13 ] = position [ 1 ];
+	matrix [ 14 ] = position [ 2 ];
+	matrix [ 15 ] = 1.0f;
+
+}
+
+void assets::build_bone_matrices ( model_mesh& out ) {
+
+	for ( int32_t i = 0; i < out.bones.count ( ); i++ ) {
+
+		model_bone& bone = out.bones [ static_cast < size_t > ( i ) ];
+		float local [ 16 ];
+
+		quaternion_matrix ( bone.rotation, bone.position, local );
+
+		if ( bone.parent < 0 || bone.parent >= i ) {
+
+			for ( int32_t k = 0; k < 16; k++ )
+				bone.world [ k ] = local [ k ];
+
+			continue;
+
+		}
+
+		const float* parent = out.bones [ static_cast < size_t > ( bone.parent ) ].world;
+
+		for ( int32_t row = 0; row < 4; row++ ) {
+
+			for ( int32_t column = 0; column < 4; column++ ) {
+
+				float sum = 0.0f;
+
+				for ( int32_t k = 0; k < 4; k++ )
+					sum += local [ row * 4 + k ] * parent [ k * 4 + column ];
+
+				bone.world [ row * 4 + column ] = sum;
+
+			}
+
+		}
+
+	}
+
+}
+
+void assets::read_model_data ( const kv3_document& model, model_mesh& out ) {
+
+	int32_t groups = kv3_child ( model, 0, L"m_meshGroups" );
+	int32_t materials = kv3_child ( model, 0, L"m_materialGroups" );
+	int32_t skeleton = kv3_child ( model, 0, L"m_modelSkeleton" );
+	int64_t defaults = kv3_integer ( model, 0, L"m_nDefaultMeshGroupMask", -1 );
+
+	out.default_groups = static_cast < uint64_t > ( defaults );
+
+	for ( int32_t i = 0; i < kv3_count ( model, groups ); i++ )
+		out.mesh_groups.push ( base::text ( kv3_string ( model, kv3_element ( model, groups, i ), nullptr ) ) );
+
+	for ( int32_t i = 0; i < kv3_count ( model, materials ); i++ ) {
+
+		int32_t item = kv3_element ( model, materials, i );
+		int32_t list = kv3_child ( model, item, L"m_materials" );
+		material_group& made = out.material_groups.emplace ( );
+
+		made.name.set ( kv3_string ( model, item, L"m_name" ) );
+
+		for ( int32_t k = 0; k < kv3_count ( model, list ); k++ )
+			made.materials.push ( base::text ( kv3_string ( model, kv3_element ( model, list, k ), nullptr ) ) );
+
+	}
+
+	int32_t names = kv3_child ( model, skeleton, L"m_boneName" );
+	int32_t parents = kv3_child ( model, skeleton, L"m_nParent" );
+	int32_t positions = kv3_child ( model, skeleton, L"m_bonePosParent" );
+	int32_t rotations = kv3_child ( model, skeleton, L"m_boneRotParent" );
+
+	for ( int32_t i = 0; i < kv3_count ( model, names ) && i < model_bone_limit; i++ ) {
+
+		model_bone& bone = out.bones.emplace ( );
+		int32_t position = kv3_element ( model, positions, i );
+		int32_t rotation = kv3_element ( model, rotations, i );
+		float source [ 3 ] = { };
+		float quaternion [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+		bone.name.set ( kv3_string ( model, kv3_element ( model, names, i ), nullptr ) );
+		bone.parent = static_cast < int32_t > ( kv3_integer ( model, kv3_element ( model, parents, i ), nullptr, -1 ) );
+
+		for ( int32_t k = 0; k < 3; k++ )
+			source [ k ] = static_cast < float > ( kv3_real ( model, kv3_element ( model, position, k ), nullptr, 0.0 ) );
+
+		for ( int32_t k = 0; k < 4; k++ )
+			quaternion [ k ] = static_cast < float > ( kv3_real ( model, kv3_element ( model, rotation, k ), nullptr, k == 3 ? 1.0 : 0.0 ) );
+
+		bone.position [ 0 ] = source [ 0 ];
+		bone.position [ 1 ] = source [ 2 ];
+		bone.position [ 2 ] = -source [ 1 ];
+		bone.rotation [ 0 ] = quaternion [ 0 ];
+		bone.rotation [ 1 ] = quaternion [ 2 ];
+		bone.rotation [ 2 ] = -quaternion [ 1 ];
+		bone.rotation [ 3 ] = quaternion [ 3 ];
+
+	}
+
+	build_bone_matrices ( out );
+
+}
+
+bool assets::load_embedded_mesh ( const uint8_t* data, uint64_t size, const kv3_document& control, int32_t embedded, const kv3_document& model, model_mesh& out ) {
+
+	int32_t mesh_index = static_cast < int32_t > ( kv3_integer ( control, embedded, L"m_nMeshIndex", 0 ) );
+	int32_t vertex_list = kv3_child ( control, embedded, L"m_vertexBuffers" );
+	int32_t index_list = kv3_child ( control, embedded, L"m_indexBuffers" );
+	int32_t group_masks = kv3_child ( model, 0, L"m_refMeshGroupMasks" );
+	int32_t lod_masks = kv3_child ( model, 0, L"m_refLODGroupMasks" );
+	int32_t remap = kv3_child ( model, 0, L"m_remappingTable" );
+	int32_t remap_starts = kv3_child ( model, 0, L"m_remappingTableStarts" );
+	int32_t remap_start = static_cast < int32_t > ( kv3_integer ( model, kv3_element ( model, remap_starts, mesh_index ), nullptr, -1 ) );
+	uint64_t group_mask = static_cast < uint64_t > ( kv3_integer ( model, kv3_element ( model, group_masks, mesh_index ), nullptr, -1 ) );
+	uint32_t lod_mask = static_cast < uint32_t > ( kv3_integer ( model, kv3_element ( model, lod_masks, mesh_index ), nullptr, 1 ) );
+	base::list < int32_t > offsets;
+	base::list < base::list < uint32_t > > index_buffers;
+
+	out.mesh_names.push ( base::text ( kv3_string ( control, embedded, L"m_Name" ) ) );
+
+	for ( int32_t k = 0; k < kv3_count ( control, vertex_list ); k++ ) {
+
+		int32_t buffer = kv3_element ( control, vertex_list, k );
+		int32_t fields = kv3_child ( control, buffer, L"m_inputLayoutFields" );
+		vertex_field position;
+		vertex_field texcoord;
+		vertex_field blend_indices;
+		vertex_field blend_weights;
+		base::list < uint8_t > bytes;
+		base::list < uint32_t > unused;
+		int32_t count = 0;
+		int32_t stride = 0;
+
+		offsets.push ( out.vertices.count ( ) );
+
+		for ( int32_t f = 0; f < kv3_count ( control, fields ); f++ ) {
+
+			int32_t field = kv3_element ( control, fields, f );
+			const wchar_t* semantic = kv3_string ( control, field, L"m_pSemanticName" );
+			int64_t semantic_index = kv3_integer ( control, field, L"m_nSemanticIndex", 0 );
+			vertex_field made;
+
+			made.format = static_cast < int32_t > ( kv3_integer ( control, field, L"m_Format", 0 ) );
+			made.offset = static_cast < int32_t > ( kv3_integer ( control, field, L"m_nOffset", -1 ) );
+
+			if ( !base::compare_folded ( semantic, L"POSITION" ) && semantic_index == 0 )
+				position = made;
+			else if ( !base::compare_folded ( semantic, L"TEXCOORD" ) && semantic_index == 0 )
+				texcoord = made;
+			else if ( !base::compare_folded ( semantic, L"BLENDINDICES" ) && semantic_index == 0 )
+				blend_indices = made;
+			else if ( !base::compare_folded ( semantic, L"BLENDWEIGHT" ) && semantic_index == 0 )
+				blend_weights = made;
+
+		}
+
+		if ( !load_buffer ( data, size, control, buffer, false, bytes, unused, count, stride ) || position.offset < 0 || ( position.format != format_float3 && position.format != format_float4 ) )
+			continue;
+
+		size_t start = static_cast < size_t > ( out.vertices.count ( ) );
+
+		out.vertices.resize ( start + static_cast < size_t > ( count ) );
+
+		for ( int32_t v = 0; v < count; v++ ) {
+
+			const uint8_t* vertex = bytes.data ( ) + static_cast < size_t > ( v ) * stride;
+			model_vertex& made = out.vertices [ start + static_cast < size_t > ( v ) ];
+			float source [ 4 ] = { };
+
+			read_field ( vertex, position, 3, source );
+			made.position [ 0 ] = source [ 0 ];
+			made.position [ 1 ] = source [ 2 ];
+			made.position [ 2 ] = -source [ 1 ];
+
+			if ( texcoord.offset >= 0 )
+				read_field ( vertex, texcoord, 2, made.uv );
+
+			if ( blend_indices.offset >= 0 && read_field ( vertex, blend_indices, 4, source ) ) {
+
+				float weights [ 4 ] = { 1.0f, 0.0f, 0.0f, 0.0f };
+
+				if ( blend_weights.offset >= 0 )
+					read_field ( vertex, blend_weights, 4, weights );
+
+				for ( int32_t b = 0; b < 4; b++ ) {
+
+					int32_t local = static_cast < int32_t > ( source [ b ] );
+					int32_t global = remap_start >= 0 ? static_cast < int32_t > ( kv3_integer ( model, kv3_element ( model, remap, remap_start + local ), nullptr, local ) ) : local;
+
+					made.bones [ b ] = static_cast < uint16_t > ( global < 0 ? 0 : global );
+					made.weights [ b ] = weights [ b ];
+
+				}
+
+				out.skinned = true;
+
+			} else
+				made.weights [ 0 ] = 1.0f;
+
+		}
+
+	}
+
+	for ( int32_t k = 0; k < kv3_count ( control, index_list ); k++ ) {
+
+		base::list < uint8_t > unused;
+		base::list < uint32_t >& values = index_buffers.emplace ( );
+		int32_t count = 0;
+		int32_t stride = 0;
+
+		load_buffer ( data, size, control, kv3_element ( control, index_list, k ), true, unused, values, count, stride );
+
+	}
+
+	uint64_t offset = 0;
+	uint64_t length = 0;
+	kv3_document mesh_data;
+	int32_t data_block = static_cast < int32_t > ( kv3_integer ( control, embedded, L"m_nDataBlock", -1 ) );
+
+	if ( !resource_block_at ( data, size, data_block, offset, length ) || !parse_kv3 ( data + offset, length, mesh_data ) )
+		return false;
+
+	int32_t objects = kv3_child ( mesh_data, 0, L"m_sceneObjects" );
+	bool any = false;
+
+	for ( int32_t o = 0; o < kv3_count ( mesh_data, objects ); o++ ) {
+
+		int32_t calls = kv3_child ( mesh_data, kv3_element ( mesh_data, objects, o ), L"m_drawCalls" );
+
+		for ( int32_t c = 0; c < kv3_count ( mesh_data, calls ); c++ ) {
+
+			int32_t call = kv3_element ( mesh_data, calls, c );
+			int64_t start = kv3_integer ( mesh_data, call, L"m_nStartIndex", 0 );
+			int64_t count = kv3_integer ( mesh_data, call, L"m_nIndexCount", 0 );
+			int64_t base_vertex = kv3_integer ( mesh_data, call, L"m_nBaseVertex", 0 );
+			int32_t vertex_slot = static_cast < int32_t > ( kv3_integer ( mesh_data, kv3_element ( mesh_data, kv3_child ( mesh_data, call, L"m_vertexBuffers" ), 0 ), L"m_hBuffer", 0 ) );
+			int32_t index_slot = static_cast < int32_t > ( kv3_integer ( mesh_data, kv3_child ( mesh_data, call, L"m_indexBuffer" ), L"m_hBuffer", 0 ) );
+
+			if ( vertex_slot < 0 || vertex_slot >= offsets.count ( ) || index_slot < 0 || index_slot >= index_buffers.count ( ) )
+				continue;
+
+			const base::list < uint32_t >& source = index_buffers [ static_cast < size_t > ( index_slot ) ];
+			uint32_t vertex_offset = static_cast < uint32_t > ( offsets [ static_cast < size_t > ( vertex_slot ) ] );
+			uint32_t limit = static_cast < uint32_t > ( out.vertices.count ( ) );
+			model_part& part = out.parts.emplace ( );
+
+			part.first_index = static_cast < uint32_t > ( out.indices.count ( ) );
+			part.material.set ( kv3_string ( mesh_data, call, L"m_material" ) );
+			part.mesh = mesh_index;
+			part.lod_mask = lod_mask ? lod_mask : 1;
+			part.group_mask = group_mask;
+
+			for ( int64_t i = start; i < start + count && i < source.count ( ); i++ ) {
+
+				uint32_t index = source [ static_cast < size_t > ( i ) ] + static_cast < uint32_t > ( base_vertex ) + vertex_offset;
+
+				out.indices.push ( index < limit ? index : vertex_offset );
+
+			}
+
+			part.index_count = static_cast < uint32_t > ( out.indices.count ( ) ) - part.first_index;
+			any = true;
+
+		}
+
+	}
+
+	return any;
+
+}
+
+void assets::model_bounds ( model_mesh& out, uint32_t lod_mask, uint64_t group_mask ) {
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		out.low [ i ] = 1e30f;
+		out.high [ i ] = -1e30f;
+
+	}
+
+	for ( const model_part& part : out.parts ) {
+
+		if ( !( part.lod_mask & lod_mask ) || !( part.group_mask & group_mask ) )
+			continue;
+
+		for ( uint32_t i = part.first_index; i < part.first_index + part.index_count && i < static_cast < uint32_t > ( out.indices.count ( ) ); i++ ) {
+
+			const float* p = out.vertices [ out.indices [ i ] ].position;
+
+			for ( int32_t k = 0; k < 3; k++ ) {
+
+				out.low [ k ] = p [ k ] < out.low [ k ] ? p [ k ] : out.low [ k ];
+				out.high [ k ] = p [ k ] > out.high [ k ] ? p [ k ] : out.high [ k ];
+
+			}
+
+		}
+
+	}
+
+	if ( out.low [ 0 ] > out.high [ 0 ] ) {
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			out.low [ i ] = -1.0f;
+			out.high [ i ] = 1.0f;
+
+		}
+
+	}
+
+}
+
 bool assets::load_vmdl ( const uint8_t* data, uint64_t size, model_mesh& out, base::text& problem ) {
 
 	uint64_t offset = 0;
 	uint64_t length = 0;
 	kv3_document control;
+	kv3_document model;
 
 	out = model_mesh ( );
+
+	if ( find_resource_block ( data, size, "DATA", offset, length ) )
+		parse_kv3 ( data + offset, length, model );
+
+	if ( !model.nodes.empty ( ) )
+		read_model_data ( model, out );
 
 	if ( !find_resource_block ( data, size, "CTRL", offset, length ) || !parse_kv3 ( data + offset, length, control ) ) {
 
@@ -220,149 +569,33 @@ bool assets::load_vmdl ( const uint8_t* data, uint64_t size, model_mesh& out, ba
 	}
 
 	int32_t meshes = kv3_child ( control, 0, L"embedded_meshes" );
-	int32_t chosen = kv3_element ( control, meshes, 0 );
 
-	for ( int32_t i = 0; meshes >= 0 && i < control.nodes [ static_cast < size_t > ( meshes ) ].count; i++ ) {
+	for ( int32_t i = 0; i < kv3_count ( control, meshes ); i++ )
+		load_embedded_mesh ( data, size, control, kv3_element ( control, meshes, i ), model, out );
 
-		int32_t candidate = kv3_element ( control, meshes, i );
+	if ( out.parts.empty ( ) || out.indices.empty ( ) ) {
 
-		if ( base::contains_folded ( kv3_string ( control, candidate, L"m_Name" ), L"hd" ) )
-			chosen = candidate;
-
-	}
-
-	if ( chosen < 0 ) {
-
-		problem.set ( L"The model lists no meshes." );
+		problem.set ( L"The model's meshes did not decode." );
 
 		return false;
 
 	}
 
-	out.name.set ( kv3_string ( control, chosen, L"m_Name" ) );
+	uint32_t lods = 0;
 
-	int32_t vertex_buffer = kv3_element ( control, kv3_child ( control, chosen, L"m_vertexBuffers" ), 0 );
-	int32_t index_buffer = kv3_element ( control, kv3_child ( control, chosen, L"m_indexBuffers" ), 0 );
-	int32_t fields = kv3_child ( control, vertex_buffer, L"m_inputLayoutFields" );
-	vertex_field position;
-	vertex_field texcoord;
+	for ( const model_part& part : out.parts )
+		lods |= part.lod_mask;
 
-	for ( int32_t i = 0; fields >= 0 && i < control.nodes [ static_cast < size_t > ( fields ) ].count; i++ ) {
+	out.lod_count = 1;
 
-		int32_t field = kv3_element ( control, fields, i );
-		const wchar_t* semantic = kv3_string ( control, field, L"m_pSemanticName" );
-		int64_t semantic_index = kv3_integer ( control, field, L"m_nSemanticIndex", 0 );
-		vertex_field made;
+	while ( out.lod_count < 32 && ( lods >> out.lod_count ) )
+		out.lod_count++;
 
-		made.format = static_cast < int32_t > ( kv3_integer ( control, field, L"m_Format", 0 ) );
-		made.offset = static_cast < int32_t > ( kv3_integer ( control, field, L"m_nOffset", -1 ) );
-
-		if ( base::same_text ( semantic, L"POSITION" ) && semantic_index == 0 )
-			position = made;
-		else if ( base::same_text ( semantic, L"TEXCOORD" ) && semantic_index == 0 )
-			texcoord = made;
-
-	}
-
-	base::list < uint8_t > vertex_bytes;
-	base::list < uint32_t > raw_indices;
-	base::list < uint8_t > unused_bytes;
-	base::list < uint32_t > unused_indices;
-	int32_t vertex_count = 0;
-	int32_t stride = 0;
-	int32_t index_count = 0;
-	int32_t index_stride = 0;
-
-	if ( !load_buffer ( data, size, control, vertex_buffer, false, vertex_bytes, unused_indices, vertex_count, stride ) || !load_buffer ( data, size, control, index_buffer, true, unused_bytes, raw_indices, index_count, index_stride ) ) {
-
-		problem.set ( L"The model's vertex or index data did not decode." );
-
-		return false;
-
-	}
-
-	if ( position.offset < 0 || ( position.format != format_float3 && position.format != format_float4 ) ) {
-
-		problem.set ( L"The model's positions are in a format this viewer does not read." );
-
-		return false;
-
-	}
-
-	out.vertices.resize ( static_cast < size_t > ( vertex_count ) );
-
-	for ( int32_t i = 0; i < 3; i++ ) {
-
-		out.low [ i ] = 1e30f;
-		out.high [ i ] = -1e30f;
-
-	}
-
-	for ( int32_t v = 0; v < vertex_count; v++ ) {
-
-		const uint8_t* vertex = vertex_bytes.data ( ) + static_cast < size_t > ( v ) * stride;
-		float source [ 3 ] = { };
-		model_vertex& made = out.vertices [ static_cast < size_t > ( v ) ];
-
-		read_field ( vertex, position, 3, source );
-		made.position [ 0 ] = source [ 0 ];
-		made.position [ 1 ] = source [ 2 ];
-		made.position [ 2 ] = -source [ 1 ];
-
-		if ( texcoord.offset >= 0 )
-			read_field ( vertex, texcoord, 2, made.uv );
-
-		for ( int32_t k = 0; k < 3; k++ ) {
-
-			out.low [ k ] = made.position [ k ] < out.low [ k ] ? made.position [ k ] : out.low [ k ];
-			out.high [ k ] = made.position [ k ] > out.high [ k ] ? made.position [ k ] : out.high [ k ];
-
-		}
-
-	}
-
-	kv3_document mesh_data;
-	int32_t data_block = static_cast < int32_t > ( kv3_integer ( control, chosen, L"m_nDataBlock", -1 ) );
-	bool have_calls = resource_block_at ( data, size, data_block, offset, length ) && parse_kv3 ( data + offset, length, mesh_data );
-	int32_t calls = have_calls ? kv3_child ( mesh_data, kv3_element ( mesh_data, kv3_child ( mesh_data, 0, L"m_sceneObjects" ), 0 ), L"m_drawCalls" ) : -1;
-
-	for ( int32_t c = 0; calls >= 0 && c < mesh_data.nodes [ static_cast < size_t > ( calls ) ].count; c++ ) {
-
-		int32_t call = kv3_element ( mesh_data, calls, c );
-		int64_t start = kv3_integer ( mesh_data, call, L"m_nStartIndex", 0 );
-		int64_t count = kv3_integer ( mesh_data, call, L"m_nIndexCount", 0 );
-		int64_t base_vertex = kv3_integer ( mesh_data, call, L"m_nBaseVertex", 0 );
-		model_part& part = out.parts.emplace ( );
-
-		part.first_index = static_cast < uint32_t > ( out.indices.count ( ) );
-		part.material.set ( kv3_string ( mesh_data, call, L"m_material" ) );
-
-		for ( int64_t i = start; i < start + count && i < raw_indices.count ( ); i++ ) {
-
-			uint32_t index = raw_indices [ static_cast < size_t > ( i ) ] + static_cast < uint32_t > ( base_vertex );
-
-			out.indices.push ( index < static_cast < uint32_t > ( vertex_count ) ? index : 0 );
-
-		}
-
-		part.index_count = static_cast < uint32_t > ( out.indices.count ( ) ) - part.first_index;
-
-	}
-
-	if ( out.parts.empty ( ) ) {
-
-		model_part& part = out.parts.emplace ( );
-
-		for ( uint32_t index : raw_indices )
-			out.indices.push ( index < static_cast < uint32_t > ( vertex_count ) ? index : 0 );
-
-		part.index_count = static_cast < uint32_t > ( out.indices.count ( ) );
-
-	}
-
+	out.name.set ( out.mesh_names.empty ( ) ? L"" : out.mesh_names [ 0 ].get ( ) );
 	smooth_normals ( out );
+	model_bounds ( out, 1, out.default_groups );
 
-	return !out.indices.empty ( );
+	return true;
 
 }
 

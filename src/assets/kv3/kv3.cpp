@@ -721,6 +721,15 @@ int32_t assets::kv3_element ( const kv3_document& document, int32_t node, int32_
 
 }
 
+int32_t assets::kv3_count ( const kv3_document& document, int32_t node ) {
+
+	if ( node < 0 || node >= document.nodes.count ( ) )
+		return 0;
+
+	return document.nodes [ static_cast < size_t > ( node ) ].count;
+
+}
+
 int64_t assets::kv3_integer ( const kv3_document& document, int32_t node, const wchar_t* key, int64_t fallback ) {
 
 	int32_t child = key ? kv3_child ( document, node, key ) : node;

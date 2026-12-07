@@ -148,6 +148,8 @@ namespace assets {
 
 	int32_t kv3_element ( const kv3_document& document, int32_t node, int32_t index );
 
+	int32_t kv3_count ( const kv3_document& document, int32_t node );
+
 	int64_t kv3_integer ( const kv3_document& document, int32_t node, const wchar_t* key, int64_t fallback );
 
 	double kv3_real ( const kv3_document& document, int32_t node, const wchar_t* key, double fallback );
