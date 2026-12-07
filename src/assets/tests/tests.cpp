@@ -874,6 +874,98 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( pointing, L"scalar expression initializers and point vector at next particle simulate" );
 
+		particle_scene spiral;
+		particle_system& spiral_system = spiral.entries.emplace ( ).system;
+
+		{
+
+			particle_op& op = spiral_system.emitters.emplace ( );
+
+			op.kind = particle_kind::EMIT_INSTANT;
+			op.inputs [ 0 ].value = 4.0f;
+
+		}
+
+		{
+
+			particle_op& op = spiral_system.initializers.emplace ( );
+
+			op.kind = particle_kind::INIT_SPIRAL;
+			op.scalars [ 0 ] = 4.0f;
+			op.scalars [ 1 ] = 10.0f;
+			op.scalars [ 2 ] = op.scalars [ 3 ] = 5.0f;
+
+		}
+
+		{
+
+			particle_op& op = spiral_system.operators.emplace ( );
+
+			op.kind = particle_kind::OP_VELOCITY_VECTOR;
+			op.field = 21;
+			op.scalars [ 0 ] = 2.0f;
+			op.scalars [ 1 ] = 1.0f;
+
+		}
+
+		reset_particle_scene ( spiral );
+		step_particle_scene ( spiral, particle_step );
+
+		bool spiraled = spiral.instances.count ( ) == 1 && spiral.instances [ 0 ].particles.count ( ) == 4;
+
+		for ( int32_t k = 0; spiraled && k < 4; k++ ) {
+
+			const particle& item = spiral.instances [ 0 ].particles [ static_cast < size_t > ( k ) ];
+			float reach = math::sqrt ( item.position [ 0 ] * item.position [ 0 ] + item.position [ 1 ] * item.position [ 1 ] + item.position [ 2 ] * item.position [ 2 ] );
+			float normal = math::sqrt ( item.normal [ 0 ] * item.normal [ 0 ] + item.normal [ 1 ] * item.normal [ 1 ] + item.normal [ 2 ] * item.normal [ 2 ] );
+
+			spiraled = reach > 9.9f && reach < 10.2f && math::abs ( normal - 2.0f ) < 1e-3f;
+
+			for ( int32_t j = 0; spiraled && j < k; j++ )
+				spiraled = math::abs ( spiral.instances [ 0 ].particles [ static_cast < size_t > ( j ) ].position [ 2 ] - item.position [ 2 ] ) > 1.0f;
+
+		}
+
+		particle_scene spread;
+		particle_system& spread_system = spread.entries.emplace ( ).system;
+
+		{
+
+			particle_op& op = spread_system.emitters.emplace ( );
+
+			op.kind = particle_kind::EMIT_INSTANT;
+			op.inputs [ 0 ].value = 4.0f;
+
+		}
+
+		{
+
+			particle_op& op = spread_system.initializers.emplace ( );
+
+			op.kind = particle_kind::INIT_FROM_CPS;
+			op.scalars [ 0 ] = 1.0f;
+			op.scalars [ 1 ] = 2.0f;
+			op.scalars [ 2 ] = 3.0f;
+
+		}
+
+		spread.control [ 2 ] [ 0 ] = spread.control_base [ 2 ] [ 0 ] = 20.0f;
+		spread.control [ 3 ] [ 0 ] = spread.control_base [ 3 ] [ 0 ] = -20.0f;
+		reset_particle_scene ( spread );
+		step_particle_scene ( spread, particle_step );
+
+		int32_t at_two = 0;
+		int32_t at_three = 0;
+
+		for ( const particle& item : spread.instances.empty ( ) ? spread.instances.emplace ( ).particles : spread.instances [ 0 ].particles ) {
+
+			at_two += item.position [ 0 ] > 19.0f ? 1 : 0;
+			at_three += item.position [ 0 ] < -19.0f ? 1 : 0;
+
+		}
+
+		verify ( spiraled && at_two == 2 && at_three == 2, L"spiral sphere spawning, spawning across control points and velocity to vector simulate" );
+
 		particle_scene turned;
 		particle_entry& turned_entry = turned.entries.emplace ( );
 		particle_op& orient = turned_entry.system.pre_emission.emplace ( );

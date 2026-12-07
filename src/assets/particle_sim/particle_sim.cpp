@@ -832,6 +832,40 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 
 			}
 
+			case particle_kind::INIT_SPIRAL: {
+
+				float count = op.scalars [ 0 ];
+				float index = static_cast < float > ( item.id % static_cast < uint32_t > ( count ) );
+				float up = 1.0f - 2.0f * ( index + 0.5f ) / count;
+				float ring = math::sqrt ( base::max ( 1.0f - up * up, 0.0f ) );
+				float turn = index * 2.39996323f;
+				float way [ 3 ] = { ring * math::cos ( turn ), ring * math::sin ( turn ), up };
+				float speed = pick ( op.scalars [ 2 ], op.scalars [ 3 ] );
+
+				for ( int32_t i = 0; i < 3; i++ ) {
+
+					item.position [ i ] = ( instance.control ? instance.control [ op.control * 3 + i ] : 0.0f ) + way [ i ] * op.scalars [ 1 ];
+					item.velocity [ i ] += way [ i ] * speed;
+
+				}
+
+				break;
+
+			}
+
+			case particle_kind::INIT_FROM_CPS: {
+
+				int32_t low = static_cast < int32_t > ( op.scalars [ 1 ] );
+				int32_t high = base::max ( static_cast < int32_t > ( op.scalars [ 2 ] ), low );
+				int32_t cp = low + static_cast < int32_t > ( ( item.id * static_cast < uint32_t > ( op.scalars [ 0 ] ) ) % static_cast < uint32_t > ( high - low + 1 ) );
+
+				for ( int32_t i = 0; instance.control && i < 3; i++ )
+					item.position [ i ] = instance.control [ cp * 3 + i ];
+
+				break;
+
+			}
+
 			case particle_kind::INIT_EXPRESSION: {
 
 				float value = particle_expression ( op, item, instance.time, random, system.max_particles, instance.control );
@@ -1515,6 +1549,59 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 				case particle_kind::OP_EXPRESSION: {
 
 					float value = particle_expression ( op, item, instance.time, instance.random, system.max_particles, instance.control );
+
+					particle_field_write ( item, op.field, &value, 1, op.scale_initial );
+
+					break;
+
+				}
+
+				case particle_kind::OP_VELOCITY_VECTOR:
+				case particle_kind::OP_DIRECTION_CP: {
+
+					float value [ 3 ] = { };
+
+					for ( int32_t i = 0; i < 3; i++ )
+						value [ i ] = op.kind == particle_kind::OP_VELOCITY_VECTOR ? item.velocity [ i ] : ( instance.control ? instance.control [ op.control * 3 + i ] : 0.0f ) - item.position [ i ];
+
+					float length = math::sqrt ( value [ 0 ] * value [ 0 ] + value [ 1 ] * value [ 1 ] + value [ 2 ] * value [ 2 ] );
+					float factor = op.scalars [ 0 ] * ( op.scalars [ 1 ] > 0.5f && length > 1e-6f ? 1.0f / length : 1.0f );
+
+					for ( int32_t i = 0; i < 3; i++ )
+						value [ i ] *= factor;
+
+					particle_field_write ( item, op.field, value, 3, false );
+
+					break;
+
+				}
+
+				case particle_kind::OP_VECTOR_DISTANCE:
+				case particle_kind::OP_VECTOR_FLOAT: {
+
+					float a [ 3 ] = { };
+					float b [ 3 ] = { };
+
+					evaluate_particle_vector ( op.vector_inputs [ 0 ], item, instance.control, a );
+					evaluate_particle_vector ( op.vector_inputs [ 1 ], item, instance.control, b );
+
+					float d [ 3 ] = { a [ 0 ] - b [ 0 ], a [ 1 ] - b [ 1 ], a [ 2 ] - b [ 2 ] };
+					float squared = d [ 0 ] * d [ 0 ] + d [ 1 ] * d [ 1 ] + d [ 2 ] * d [ 2 ];
+					float length_a = a [ 0 ] * a [ 0 ] + a [ 1 ] * a [ 1 ] + a [ 2 ] * a [ 2 ];
+					float value = 0.0f;
+
+					if ( op.kind == particle_kind::OP_VECTOR_DISTANCE )
+						value = particle_remap ( math::sqrt ( squared ), op.scalars );
+					else if ( op.second == 0 )
+						value = a [ 0 ] * b [ 0 ] + a [ 1 ] * b [ 1 ] + a [ 2 ] * b [ 2 ];
+					else if ( op.second == 1 )
+						value = math::sqrt ( squared );
+					else if ( op.second == 2 )
+						value = squared;
+					else if ( op.second == 3 )
+						value = math::sqrt ( length_a );
+					else
+						value = length_a;
 
 					particle_field_write ( item, op.field, &value, 1, op.scale_initial );
 

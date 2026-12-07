@@ -96,6 +96,12 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_OP_SetAttributeToScalarExpression", particle_kind::OP_EXPRESSION },
 	{ L"C_INIT_SetAttributeToScalarExpression", particle_kind::INIT_EXPRESSION },
 	{ L"C_OP_PointVectorAtNextParticle", particle_kind::OP_POINT_NEXT },
+	{ L"C_OP_RemapVelocityToVector", particle_kind::OP_VELOCITY_VECTOR },
+	{ L"C_OP_DistanceBetweenVecs", particle_kind::OP_VECTOR_DISTANCE },
+	{ L"C_OP_SetFloatAttributeToVectorExpression", particle_kind::OP_VECTOR_FLOAT },
+	{ L"C_OP_RemapDirectionToCPToVector", particle_kind::OP_DIRECTION_CP },
+	{ L"C_INIT_CreateSpiralSphere", particle_kind::INIT_SPIRAL },
+	{ L"C_INIT_CreateFromCPs", particle_kind::INIT_FROM_CPS },
 	{ L"C_OP_DistanceToTransform", particle_kind::OP_DISTANCE_CP },
 	{ L"C_OP_PlaneCull", particle_kind::OP_PLANE_CULL },
 	{ L"C_OP_DistanceCull", particle_kind::OP_DISTANCE_CULL },
@@ -853,6 +859,61 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flInterpolation", 1.0f );
 			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 0.0f ) );
 			out.second = static_cast < int32_t > ( number ( L"m_nFieldInput", 0.0f ) );
+			break;
+
+		case particle_kind::OP_VELOCITY_VECTOR:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 0.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flScale", 1.0f );
+			out.scalars [ 1 ] = number ( L"m_bNormalize", 0.0f );
+			break;
+
+		case particle_kind::OP_VECTOR_DISTANCE:
+			out.vector_inputs [ 0 ] = read_particle_vector ( document, node, L"m_vecPoint1" );
+			out.vector_inputs [ 1 ] = read_particle_vector ( document, node, L"m_vecPoint2" );
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 3.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flInputMin", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flInputMax", 1.0f );
+			out.scalars [ 2 ] = number ( L"m_flOutputMin", 0.0f );
+			out.scalars [ 3 ] = number ( L"m_flOutputMax", 1.0f );
+			out.scale_initial = base::contains_folded ( kv3_string ( document, node, L"m_nSetMethod" ), L"SCALE" );
+			break;
+
+		case particle_kind::OP_VECTOR_FLOAT: {
+
+			const wchar_t* expression = kv3_string ( document, node, L"m_nExpression" );
+			const wchar_t* names [ 5 ] = { L"_DOTPRODUCT", L"_DISTANCE", L"_DISTANCESQR", L"_INPUT1_LENGTH", L"_INPUT1_LENGTHSQR" };
+
+			out.vector_inputs [ 0 ] = read_particle_vector ( document, node, L"m_vInput1" );
+			out.vector_inputs [ 1 ] = read_particle_vector ( document, node, L"m_vInput2" );
+			out.field = static_cast < int32_t > ( number ( L"m_nOutputField", 3.0f ) );
+			out.scale_initial = base::contains_folded ( kv3_string ( document, node, L"m_nSetMethod" ), L"SCALE" );
+			out.second = 0;
+
+			for ( int32_t k = 0; k < 5; k++ )
+				if ( base::ends_with_folded ( expression, names [ k ] ) )
+					out.second = k;
+
+			break;
+
+		}
+
+		case particle_kind::OP_DIRECTION_CP:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 0.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flScale", 1.0f );
+			out.scalars [ 1 ] = number ( L"m_bNormalize", 0.0f );
+			break;
+
+		case particle_kind::INIT_SPIRAL:
+			out.scalars [ 0 ] = base::max ( number ( L"m_nDensity", 1.0f ), 1.0f );
+			out.scalars [ 1 ] = number ( L"m_flInitialRadius", 0.0f );
+			out.scalars [ 2 ] = number ( L"m_flInitialSpeedMin", 0.0f );
+			out.scalars [ 3 ] = number ( L"m_flInitialSpeedMax", 0.0f );
+			break;
+
+		case particle_kind::INIT_FROM_CPS:
+			out.scalars [ 0 ] = base::max ( number ( L"m_nIncrement", 1.0f ), 1.0f );
+			out.scalars [ 1 ] = base::clamp ( number ( L"m_nMinCP", 0.0f ), 0.0f, static_cast < float > ( particle_control_limit - 1 ) );
+			out.scalars [ 2 ] = base::clamp ( number ( L"m_nMaxCP", 0.0f ), 0.0f, static_cast < float > ( particle_control_limit - 1 ) );
 			break;
 
 		case particle_kind::OP_POINT_NEXT:
