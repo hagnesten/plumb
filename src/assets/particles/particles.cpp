@@ -336,6 +336,27 @@ assets::particle_float assets::read_particle_float ( const kv3_document& documen
 
 	if ( base::contains_folded ( type, L"CONTROL_POINT_COMPONENT" ) )
 		out.source = particle_source::CONTROL_POINT;
+	else if ( base::contains_folded ( type, L"PARTICLE_NOISE" ) ) {
+
+		out.source = particle_source::NOISE;
+		out.low = kv3_number ( document, child, L"m_flNoiseOutputMin", 0.0f );
+		out.high = kv3_number ( document, child, L"m_flNoiseOutputMax", 1.0f );
+		out.value = kv3_number ( document, child, L"m_flNoiseScale", 0.1f );
+
+	} else if ( base::contains_folded ( type, L"PARTICLE_SPEED" ) )
+		out.source = particle_source::SPEED;
+	else if ( base::contains_folded ( type, L"PARTICLE_NUMBER_NORMALIZED" ) )
+		out.source = particle_source::NUMBER_FRACTION;
+	else if ( base::contains_folded ( type, L"PARTICLE_VECTOR_COMPONENT" ) ) {
+
+		out.source = particle_source::VECTOR_COMPONENT;
+		out.attribute = static_cast < int32_t > ( kv3_number ( document, child, L"m_nVectorAttribute", 0.0f ) );
+		out.component = base::clamp ( static_cast < int32_t > ( kv3_number ( document, child, L"m_nVectorAttributeComponent", static_cast < float > ( out.component ) ) ), 0, 2 );
+
+	} else if ( base::contains_folded ( type, L"PARTICLE_INITIAL_FLOAT" ) )
+		out.source = particle_source::ATTRIBUTE;
+	else if ( base::contains_folded ( type, L"CONTROL_POINT_CHANGE_AGE" ) || base::contains_folded ( type, L"ENDCAP_AGE" ) )
+		out.source = particle_source::SYSTEM_AGE;
 	else if ( base::contains_folded ( type, L"DETAIL_LEVEL" ) )
 		out.value = kv3_number ( document, child, L"m_flLOD3", out.value );
 	else if ( base::contains_folded ( type, L"RANDOM" ) )

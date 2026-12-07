@@ -1284,6 +1284,41 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( noise_steady && noise_low >= 0.0f && noise_high <= 1.0f && noise_high - noise_low > 0.2f, L"noise stays in range, repeats for the same point and time, and varies across space" );
 
+		particle sampled;
+		particle_float typed;
+		uint32_t typed_random = 3;
+
+		sampled.id = 25;
+		sampled.velocity [ 0 ] = 3.0f;
+		sampled.velocity [ 1 ] = 4.0f;
+		sampled.normal [ 1 ] = 0.5f;
+		typed.source = particle_source::SPEED;
+
+		bool speed_ok = math::abs ( evaluate_particle_float ( typed, sampled, 0.0f, typed_random, 100 ) - 5.0f ) < 1e-4f;
+
+		typed.source = particle_source::NUMBER_FRACTION;
+
+		bool fraction_ok = math::abs ( evaluate_particle_float ( typed, sampled, 0.0f, typed_random, 100 ) - 0.25f ) < 1e-4f;
+
+		typed.source = particle_source::PARTICLE_NUMBER;
+
+		bool number_ok = evaluate_particle_float ( typed, sampled, 0.0f, typed_random, 100 ) == 25.0f;
+
+		typed.source = particle_source::VECTOR_COMPONENT;
+		typed.attribute = 21;
+		typed.component = 1;
+
+		bool component_ok = evaluate_particle_float ( typed, sampled, 0.0f, typed_random, 100 ) == 0.5f;
+
+		typed.source = particle_source::NOISE;
+		typed.low = 10.0f;
+		typed.high = 20.0f;
+		typed.value = 0.1f;
+
+		float noisy = evaluate_particle_float ( typed, sampled, 0.5f, typed_random, 100 );
+
+		verify ( speed_ok && fraction_ok && number_ok && component_ok && noisy >= 10.0f && noisy <= 20.0f, L"float inputs read particle speed, particle number raw and normalized, a vector component and noise in its output range" );
+
 		texture_sheet sheet;
 		sheet_sequence& sequence = sheet.sequences.emplace ( );
 

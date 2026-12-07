@@ -88,8 +88,34 @@ float assets::evaluate_particle_float ( const particle_float& input, const parti
 			break;
 
 		case particle_source::PARTICLE_NUMBER:
+			x = static_cast < float > ( item.id );
+			break;
+
+		case particle_source::NUMBER_FRACTION:
 			x = static_cast < float > ( item.id ) / static_cast < float > ( base::max ( limit, 1 ) );
 			break;
+
+		case particle_source::SPEED:
+			x = math::sqrt ( item.velocity [ 0 ] * item.velocity [ 0 ] + item.velocity [ 1 ] * item.velocity [ 1 ] + item.velocity [ 2 ] * item.velocity [ 2 ] );
+			break;
+
+		case particle_source::NOISE:
+			x = input.low + ( input.high - input.low ) * particle_noise ( item.position, time, input.value, item.seed & 0xFFu );
+
+			if ( input.keys == 0 && !input.remap )
+				return x;
+
+			break;
+
+		case particle_source::VECTOR_COMPONENT: {
+
+			float vector [ 3 ] = { };
+
+			x = particle_field_read ( item, input.attribute, vector ) > input.component ? vector [ input.component ] : 0.0f;
+
+			break;
+
+		}
 
 		case particle_source::ATTRIBUTE: {
 
