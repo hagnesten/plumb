@@ -20,4 +20,6 @@ namespace particles {
 
 	constexpr float editor_thumb_backdrop = 0.085f;
 
+	constexpr int32_t editor_thumb_streak = 14;
+
 }

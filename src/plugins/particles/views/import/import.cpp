@@ -59,7 +59,25 @@ void particles::editor::draw_editor_thumb_scene ( math::rect area, const import_
 			if ( alpha < 0.01f )
 				continue;
 
-			c.circle ( math::vec2 ( middle.x + u * scale, middle.y + v * scale ), radius, render::color ( base::clamp ( item.color [ 0 ], 0.0f, 1.0f ), base::clamp ( item.color [ 1 ], 0.0f, 1.0f ), base::clamp ( item.color [ 2 ], 0.0f, 1.0f ), alpha ) );
+			render::color tint ( base::clamp ( item.color [ 0 ], 0.0f, 1.0f ), base::clamp ( item.color [ 1 ], 0.0f, 1.0f ), base::clamp ( item.color [ 2 ], 0.0f, 1.0f ), alpha );
+			float tail [ 3 ] = { item.position [ 0 ] - item.velocity [ 0 ] * item.trail, item.position [ 1 ] - item.velocity [ 1 ] * item.trail, item.position [ 2 ] - item.velocity [ 2 ] * item.trail };
+			float tail_u = 0.0f;
+			float tail_v = 0.0f;
+
+			thumb_project ( thumb, tail, tail_u, tail_v );
+
+			float span = math::sqrt ( ( tail_u - u ) * ( tail_u - u ) + ( tail_v - v ) * ( tail_v - v ) ) * scale;
+			int32_t dots = base::clamp ( static_cast < int32_t > ( span / base::max ( radius, 1.0f ) ), 0, editor_thumb_streak );
+
+			for ( int32_t d = dots; d > 0; d-- ) {
+
+				float t = static_cast < float > ( d ) / static_cast < float > ( dots + 1 );
+
+				c.circle ( math::vec2 ( middle.x + ( u + ( tail_u - u ) * t ) * scale, middle.y + ( v + ( tail_v - v ) * t ) * scale ), base::max ( radius * ( 1.0f - t * 0.5f ), 0.8f ), tint.fade ( 1.0f - t ) );
+
+			}
+
+			c.circle ( math::vec2 ( middle.x + u * scale, middle.y + v * scale ), radius, tint );
 
 		}
 
