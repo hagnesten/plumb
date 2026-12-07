@@ -1044,6 +1044,43 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( spaced, L"maintain sequential path spreads particles evenly between two control points" );
 
+		particle_scene looped;
+		particle_system& loop_system = looped.entries.emplace ( ).system;
+
+		{
+
+			particle_op& op = loop_system.emitters.emplace ( );
+
+			op.kind = particle_kind::EMIT_INSTANT;
+			op.inputs [ 0 ].value = 1.0f;
+
+		}
+
+		{
+
+			particle_op& op = loop_system.initializers.emplace ( );
+
+			op.kind = particle_kind::INIT_OFFSET;
+			op.vectors [ 0 ] [ 0 ] = op.vectors [ 1 ] [ 0 ] = 150.0f;
+
+		}
+
+		{
+
+			particle_op& op = loop_system.operators.emplace ( );
+
+			op.kind = particle_kind::OP_LOOP_SPHERE;
+			op.scalars [ 0 ] = 100.0f;
+
+		}
+
+		reset_particle_scene ( looped );
+		step_particle_scene ( looped, particle_step );
+
+		bool wrapped = looped.instances.count ( ) == 1 && looped.instances [ 0 ].particles.count ( ) == 1 && math::abs ( looped.instances [ 0 ].particles [ 0 ].position [ 0 ] + 50.0f ) < 1e-3f;
+
+		verify ( wrapped, L"movement loop inside sphere wraps a particle that leaves the sphere to the far side" );
+
 		particle_scene turned;
 		particle_entry& turned_entry = turned.entries.emplace ( );
 		particle_op& orient = turned_entry.system.pre_emission.emplace ( );

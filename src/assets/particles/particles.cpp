@@ -112,6 +112,11 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_OP_MaintainSequentialPath", particle_kind::OP_PATH },
 	{ L"C_OP_VelocityMatchingForce", particle_kind::OP_VELOCITY_MATCH },
 	{ L"C_OP_DecayOffscreen", particle_kind::NOTHING },
+	{ L"C_OP_ColorInterpolateRandom", particle_kind::OP_COLOR_RANDOM },
+	{ L"C_OP_RemapCrossProductOfTwoVectorsToVector", particle_kind::OP_CROSS },
+	{ L"C_INIT_CreateInEpitrochoid", particle_kind::INIT_EPITROCHOID },
+	{ L"C_OP_MovementLoopInsideSphere", particle_kind::OP_LOOP_SPHERE },
+	{ L"C_OP_DifferencePreviousParticle", particle_kind::OP_DIFFERENCE_PREVIOUS },
 	{ L"C_OP_DistanceToTransform", particle_kind::OP_DISTANCE_CP },
 	{ L"C_OP_PlaneCull", particle_kind::OP_PLANE_CULL },
 	{ L"C_OP_DistanceCull", particle_kind::OP_DISTANCE_CULL },
@@ -982,6 +987,43 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 
 		case particle_kind::OP_END_CAP_TIMED:
 			out.scalars [ 0 ] = number ( L"m_flDecayTime", 1.0f );
+			break;
+
+		case particle_kind::OP_COLOR_RANDOM:
+			kv3_color ( document, node, L"m_ColorFadeMin", out.colors [ 0 ] );
+			kv3_color ( document, node, L"m_ColorFadeMax", out.colors [ 1 ] );
+			out.scalars [ 0 ] = number ( L"m_flFadeStartTime", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flFadeEndTime", 1.0f );
+			break;
+
+		case particle_kind::OP_CROSS:
+			out.vector_inputs [ 0 ] = read_particle_vector ( document, node, L"m_InputVec1" );
+			out.vector_inputs [ 1 ] = read_particle_vector ( document, node, L"m_InputVec2" );
+			out.field = static_cast < int32_t > ( number ( L"m_nOutputVec", 21.0f ) );
+			out.scalars [ 0 ] = number ( L"m_bNormalize", 0.0f );
+			break;
+
+		case particle_kind::INIT_EPITROCHOID:
+			out.scalars [ 0 ] = number ( L"m_flRadius1", 40.0f );
+			out.scalars [ 1 ] = number ( L"m_flRadius2", 24.0f );
+			out.scalars [ 2 ] = number ( L"m_flOffset", 4.0f );
+			out.scalars [ 3 ] = number ( L"m_flParticleDensity", 1.0f );
+			out.scalars [ 4 ] = base::clamp ( number ( L"m_nComponent1", 0.0f ), 0.0f, 2.0f );
+			out.scalars [ 5 ] = base::clamp ( number ( L"m_nComponent2", 1.0f ), 0.0f, 2.0f );
+			break;
+
+		case particle_kind::OP_LOOP_SPHERE:
+			out.scalars [ 0 ] = number ( L"m_flDistance", 100.0f );
+			break;
+
+		case particle_kind::OP_DIFFERENCE_PREVIOUS:
+			out.second = static_cast < int32_t > ( number ( L"m_nFieldInput", 3.0f ) );
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 3.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flInputMin", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flInputMax", 1.0f );
+			out.scalars [ 2 ] = number ( L"m_flOutputMin", 0.0f );
+			out.scalars [ 3 ] = number ( L"m_flOutputMax", 1.0f );
+			out.scale_initial = base::contains_folded ( kv3_string ( document, node, L"m_nSetMethod" ), L"SCALE" );
 			break;
 
 		case particle_kind::OP_VELOCITY_MATCH:

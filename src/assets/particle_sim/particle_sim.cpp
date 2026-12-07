@@ -853,6 +853,29 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 
 			}
 
+			case particle_kind::INIT_EPITROCHOID: {
+
+				float big = op.scalars [ 0 ];
+				float small = math::abs ( op.scalars [ 1 ] ) > 1e-3f ? op.scalars [ 1 ] : 1.0f;
+				float t = static_cast < float > ( item.id ) * base::max ( op.scalars [ 3 ], 1e-3f ) * 0.1f;
+				float ratio = ( big + small ) / small;
+				float across = ( big + small ) * math::cos ( t ) - op.scalars [ 2 ] * math::cos ( ratio * t );
+				float along = ( big + small ) * math::sin ( t ) - op.scalars [ 2 ] * math::sin ( ratio * t );
+				int32_t first = static_cast < int32_t > ( op.scalars [ 4 ] );
+				int32_t second = static_cast < int32_t > ( op.scalars [ 5 ] );
+
+				for ( int32_t i = 0; instance.control && i < 3; i++ )
+					item.position [ i ] = instance.control [ op.control * 3 + i ];
+
+				item.position [ first ] += across;
+
+				if ( second != first )
+					item.position [ second ] += along;
+
+				break;
+
+			}
+
 			case particle_kind::INIT_FROM_CPS: {
 
 				int32_t low = static_cast < int32_t > ( op.scalars [ 1 ] );
@@ -1602,6 +1625,72 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 						value = math::sqrt ( length_a );
 					else
 						value = length_a;
+
+					particle_field_write ( item, op.field, &value, 1, op.scale_initial );
+
+					break;
+
+				}
+
+				case particle_kind::OP_COLOR_RANDOM: {
+
+					float t = base::clamp ( ( fraction - op.scalars [ 0 ] ) / base::max ( op.scalars [ 1 ] - op.scalars [ 0 ], 1e-5f ), 0.0f, 1.0f );
+					float pick_color = particle_unit ( item.seed, 13 );
+
+					for ( int32_t i = 0; i < 3; i++ )
+						item.color [ i ] += ( op.colors [ 0 ] [ i ] + ( op.colors [ 1 ] [ i ] - op.colors [ 0 ] [ i ] ) * pick_color - item.color [ i ] ) * t;
+
+					break;
+
+				}
+
+				case particle_kind::OP_CROSS: {
+
+					float a [ 3 ] = { };
+					float b [ 3 ] = { };
+					float value [ 3 ] = { };
+
+					evaluate_particle_vector ( op.vector_inputs [ 0 ], item, instance.control, a );
+					evaluate_particle_vector ( op.vector_inputs [ 1 ], item, instance.control, b );
+					apply_vector_expression ( vector_expression::CROSS, a, b, op.scalars [ 0 ] > 0.5f, value );
+					particle_field_write ( item, op.field, value, 3, false );
+
+					break;
+
+				}
+
+				case particle_kind::OP_LOOP_SPHERE: {
+
+					if ( !instance.control )
+						break;
+
+					const float* center = instance.control + op.control * 3;
+					float d [ 3 ] = { item.position [ 0 ] - center [ 0 ], item.position [ 1 ] - center [ 1 ], item.position [ 2 ] - center [ 2 ] };
+					float length = math::sqrt ( d [ 0 ] * d [ 0 ] + d [ 1 ] * d [ 1 ] + d [ 2 ] * d [ 2 ] );
+					float reach = base::max ( op.scalars [ 0 ], 1e-3f );
+
+					if ( length > reach )
+						for ( int32_t i = 0; i < 3; i++ )
+							item.position [ i ] = center [ i ] - d [ i ] / length * ( 2.0f * reach - length );
+
+					break;
+
+				}
+
+				case particle_kind::OP_DIFFERENCE_PREVIOUS: {
+
+					if ( slot == 0 )
+						break;
+
+					particle before = instance.particles [ static_cast < size_t > ( slot - 1 ) ];
+					particle current = item;
+					const float* now = particle_scalar ( current, op.second );
+					const float* then = particle_scalar ( before, op.second );
+
+					if ( !now || !then )
+						break;
+
+					float value = particle_remap ( *now - *then, op.scalars );
 
 					particle_field_write ( item, op.field, &value, 1, op.scale_initial );
 
