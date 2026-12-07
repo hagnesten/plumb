@@ -109,6 +109,10 @@ namespace render {
 
 		bool scene_ready ( ) const;
 
+		bool picture_upload ( const uint8_t* bgra, int32_t picture_width, int32_t picture_height );
+
+		void picture_forget ( );
+
 		wchar_t font_names [ 3 ] [ 64 ] = { };
 		float font_sizes [ 3 ] = { };
 		wchar_t family_used [ 3 ] [ 64 ] = { };
@@ -198,7 +202,11 @@ namespace render {
 		ID3D11SamplerState* scene_sampler = nullptr;
 		surface scene_target;
 		int32_t scene_index_count = 0;
+		ID3D11Texture2D* picture = nullptr;
+		ID3D11ShaderResourceView* picture_view = nullptr;
+		ID3D11SamplerState* point_sampler = nullptr;
 		text_entry* entries = nullptr;
+		text_entry blank_entry;
 		int32_t entry_count = 0;
 		static constexpr int32_t entry_room = 16384;
 		glyph_entry glyphs [ 64 ];
