@@ -45,6 +45,7 @@ SOURCES = \
 	src/assets/tests/tests.cpp \
 	src/assets/writers/writers.cpp \
 	src/assets/decode/decode.cpp \
+	src/assets/source2/source2.cpp \
 	src/assets/unity/unity.cpp \
 	src/assets/iostore/iostore.cpp \
 	src/assets/pak/pak.cpp \

@@ -432,8 +432,7 @@ bool assets::extract_unity ( const asset_archive& archive, const asset_entry& en
 
 	} else {
 
-		source = archive.data.data ( );
-		room = static_cast < uint64_t > ( archive.data.count ( ) );
+		source = main_bytes ( archive, room );
 
 	}
 

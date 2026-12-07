@@ -14,6 +14,6 @@ namespace ui {
 
 	constexpr int32_t assets_hex_row = 16;
 
-	constexpr int32_t assets_line_samples = 40;
+	constexpr int32_t assets_line_samples = 300;
 
 }

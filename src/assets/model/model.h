@@ -4,6 +4,7 @@
 #include "base/list/list.h"
 #include "base/text/text.h"
 #include "base/writer/writer.h"
+#include "platform/files/files.h"
 
 namespace assets {
 
@@ -52,9 +53,19 @@ namespace assets {
 
 	};
 
+	struct data_view {
+
+		const uint8_t* data = nullptr;
+		uint64_t size = 0;
+
+	};
+
 	struct asset_archive {
 
 		archive_format format = archive_format::NONE;
+		data_view main_view;
+		base::list < data_view > part_views;
+		base::list < platform::mapping > maps;
 		base::text name;
 		base::list < uint8_t > data;
 		base::list < base::list < uint8_t > > parts;
@@ -83,7 +94,17 @@ namespace assets {
 
 	bool extract_asset ( const asset_archive& archive, int32_t index, base::list < uint8_t >& out );
 
+	void sort_entries ( const asset_archive& archive, base::list < int32_t >& order );
+
 	void classify_entries ( asset_archive& archive );
+
+	const uint8_t* main_bytes ( const asset_archive& archive, uint64_t& size );
+
+	const uint8_t* part_bytes ( const asset_archive& archive, int32_t index, uint64_t& size );
+
+	bool open_archive_view ( const uint8_t* data, uint64_t size, const wchar_t* name, asset_archive& out );
+
+	void release_archive ( asset_archive& archive );
 
 	bool open_archive ( const uint8_t* data, uint64_t size, const wchar_t* name, asset_archive& out );
 

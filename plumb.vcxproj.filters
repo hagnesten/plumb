@@ -3178,6 +3178,9 @@
     <Filter Include="src\host\assets_test">
       <UniqueIdentifier>{48C38530-B067-4687-9735-81AD0864CC07}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\assets\source2">
+      <UniqueIdentifier>{BC4C795A-54B8-40CA-A2FB-DE6757FD3DA2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\analysis\arm32\arm32.cpp">
@@ -5813,6 +5816,9 @@
     </ClCompile>
     <ClCompile Include="src\host\assets_test\assets_test.cpp">
       <Filter>src\host\assets_test</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\source2\source2.cpp">
+      <Filter>src\assets\source2</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8542,6 +8548,9 @@
     </ClInclude>
     <ClInclude Include="src\host\assets_test\assets_test.h">
       <Filter>src\host\assets_test</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\source2\source2.h">
+      <Filter>src\assets\source2</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

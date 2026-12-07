@@ -44,6 +44,8 @@ namespace assets {
 
 	void sample_dds ( base::list < uint8_t >& out );
 
+	void sample_vtex ( int32_t format, base::list < uint8_t >& out );
+
 	void sample_obj ( base::list < uint8_t >& out );
 
 }

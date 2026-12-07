@@ -5,6 +5,7 @@
 #include "assets/writers/writers.h"
 #include "assets/decode/decode.h"
 #include "assets/unity/unity.h"
+#include "assets/source2/source2.h"
 #include "assets/iostore/iostore.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
@@ -225,6 +226,16 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( decode_asset_image ( tga.data ( ), static_cast < uint64_t > ( tga.count ( ) ), image ) && image.width == 16 && image.height == 16 && image.bgra [ 0 ] == 0 && image.bgra [ 2 ] == 128 && image.bgra [ 4 ] > 0, L"a TGA decodes with its pixels in place" );
 		verify ( decode_asset_image ( dds.data ( ), static_cast < uint64_t > ( dds.count ( ) ), image ) && image.width == 8 && image.bgra [ 2 ] == 255 && image.bgra [ 0 ] == 0, L"a DXT1 texture decodes" );
+		base::list < uint8_t > vtex;
+		base::list < uint8_t > vtex_unknown;
+		loader::picture texture;
+		base::text problem;
+
+		sample_vtex ( 1, vtex );
+		sample_vtex ( 98, vtex_unknown );
+
+		verify ( decode_vtex ( vtex.data ( ), static_cast < uint64_t > ( vtex.count ( ) ), texture, problem ) && texture.width == 8 && texture.bgra [ 2 ] == 255 && texture.bgra [ 0 ] == 0, L"a Source 2 texture decodes" );
+		verify ( !decode_vtex ( vtex_unknown.data ( ), static_cast < uint64_t > ( vtex_unknown.count ( ) ), texture, problem ) && !problem.empty ( ), L"an undecoded Source 2 texture format says so" );
 		verify ( read_wav ( wav.data ( ), static_cast < uint64_t > ( wav.count ( ) ), sound ) && sound.channels == 1 && sound.rate == 22050 && sound.frames == 4000 && sound.peaks [ preview_peaks - 1 ] > sound.peaks [ 2 ], L"a WAV gives its format and a waveform" );
 		verify ( mesh_wireframe ( obj.data ( ), static_cast < uint64_t > ( obj.count ( ) ), lines, vertices, faces ) && vertices == 8 && faces == 6 && lines.count ( ) == 24, L"an OBJ gives a wireframe" );
 

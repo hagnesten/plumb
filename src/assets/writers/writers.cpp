@@ -668,6 +668,54 @@ void assets::sample_dds ( base::list < uint8_t >& out ) {
 
 }
 
+void assets::sample_vtex ( int32_t format, base::list < uint8_t >& out ) {
+
+	put_u32 ( out, 0 );
+	put_u16 ( out, 12 );
+	put_u16 ( out, 0 );
+	put_u32 ( out, 8 );
+	put_u32 ( out, 1 );
+	put_text ( out, "DATA", false );
+	put_u32 ( out, 12 );
+	put_u32 ( out, 40 );
+
+	while ( out.count ( ) < 32 )
+		out.push ( 0 );
+
+	put_u16 ( out, 1 );
+	put_u16 ( out, 0 );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		put_u32 ( out, 0 );
+
+	put_u16 ( out, 8 );
+	put_u16 ( out, 8 );
+	put_u16 ( out, 1 );
+	out.push ( static_cast < uint8_t > ( format ) );
+	out.push ( 1 );
+	put_u32 ( out, 0 );
+	put_u32 ( out, 8 );
+	put_u32 ( out, 0 );
+
+	if ( format == 1 ) {
+
+		for ( int32_t b = 0; b < 4; b++ ) {
+
+			put_u16 ( out, 0xF800 );
+			put_u16 ( out, 0x001F );
+			put_u32 ( out, 0xE4E4E4E4 );
+
+		}
+
+	} else {
+
+		for ( int32_t i = 0; i < 64 * 4; i++ )
+			out.push ( static_cast < uint8_t > ( i ) );
+
+	}
+
+}
+
 void assets::sample_obj ( base::list < uint8_t >& out ) {
 
 	put_text ( out, "v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nv 0 0 1\nv 1 0 1\nv 1 1 1\nv 0 1 1\nf 1 2 3 4\nf 5 6 7 8\nf 1 2 6 5\nf 2 3 7 6\nf 3 4 8 7\nf 4 1 5 8\n", false );

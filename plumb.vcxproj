@@ -940,6 +940,7 @@
     <ClCompile Include="src\ui\views\assets\assets.cpp" />
     <ClCompile Include="src\ui\tools\assets\actions\actions.cpp" />
     <ClCompile Include="src\host\assets_test\assets_test.cpp" />
+    <ClCompile Include="src\assets\source2\source2.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\ui\views\tabs\tabs.h" />
@@ -1851,6 +1852,7 @@
     <ClInclude Include="src\ui\views\assets\assets.h" />
     <ClInclude Include="src\ui\tools\assets\actions\actions.h" />
     <ClInclude Include="src\host\assets_test\assets_test.h" />
+    <ClInclude Include="src\assets\source2\source2.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="assets\plumb.manifest" />

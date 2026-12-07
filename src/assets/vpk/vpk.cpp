@@ -105,17 +105,10 @@ bool assets::extract_vpk ( const asset_archive& archive, const asset_entry& entr
 	const uint8_t* source = nullptr;
 	uint64_t room = 0;
 
-	if ( entry.part < 0 ) {
-
-		source = archive.data.data ( );
-		room = static_cast < uint64_t > ( archive.data.count ( ) );
-
-	} else if ( entry.part < archive.parts.count ( ) ) {
-
-		source = archive.parts [ static_cast < size_t > ( entry.part ) ].data ( );
-		room = static_cast < uint64_t > ( archive.parts [ static_cast < size_t > ( entry.part ) ].count ( ) );
-
-	}
+	if ( entry.part < 0 )
+		source = main_bytes ( archive, room );
+	else
+		source = part_bytes ( archive, entry.part, room );
 
 	if ( !source || entry.offset + entry.packed > room )
 		return false;

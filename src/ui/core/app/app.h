@@ -1655,7 +1655,22 @@ namespace ui {
 	base::list < debugger::trace_function > trace_items;
 	base::list < debugger::trace_event > trace_log;
 	base::list < int64_t > trace_counts;
+	struct asset_row {
+
+		int32_t entry = -1;
+		int32_t depth = 0;
+		base::text label;
+		base::text folder;
+		bool open = false;
+
+	};
+
 	assets::asset_archive assets_archive;
+	base::list < asset_row > assets_rows;
+	base::list < int32_t > assets_order;
+	base::text assets_toggle_request;
+	base::text assets_problem;
+	base::list < base::text > assets_open_folders;
 	base::list < int32_t > assets_shown;
 	field assets_path;
 	field assets_filter;
@@ -1671,6 +1686,10 @@ namespace ui {
 	base::list < assets::line_segment > assets_lines;
 	int32_t assets_vertices = 0;
 	int32_t assets_faces = 0;
+	float assets_yaw = 0.6f;
+	float assets_pitch = 0.45f;
+	float assets_zoom = 1.0f;
+	math::vec2 assets_grab;
 	scroller assets_scroll;
 	scroller assets_text_scroll;
 	wire::decryptor decrypt_state [ 2 ];
@@ -2109,6 +2128,7 @@ namespace ui {
 	void draw_assets ( math::rect area );
 	void assets_open ( const wchar_t* path );
 	void assets_refilter ( );
+	void assets_toggle_folder ( const wchar_t* folder );
 	void assets_select ( int32_t index );
 	void assets_export ( bool everything );
 	void assets_command ( const wchar_t* rest );

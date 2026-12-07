@@ -661,10 +661,12 @@ bool assets::mesh_wireframe ( const uint8_t* data, uint64_t size, base::list < l
 
 		line_segment& made = out.emplace ( );
 
-		made.ax = pa [ 0 ] * 0.87f - pa [ 2 ] * 0.5f;
-		made.ay = pa [ 1 ] * 0.9f + pa [ 0 ] * 0.25f + pa [ 2 ] * 0.43f;
-		made.bx = pb [ 0 ] * 0.87f - pb [ 2 ] * 0.5f;
-		made.by = pb [ 1 ] * 0.9f + pb [ 0 ] * 0.25f + pb [ 2 ] * 0.43f;
+		made.ax = pa [ 0 ];
+		made.ay = pa [ 1 ];
+		made.az = pa [ 2 ];
+		made.bx = pb [ 0 ];
+		made.by = pb [ 1 ];
+		made.bz = pb [ 2 ];
 
 	}
 

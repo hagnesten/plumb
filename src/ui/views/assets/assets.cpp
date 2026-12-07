@@ -8,6 +8,16 @@ void ui::app::draw_assets ( math::rect area ) {
 	float row_h = metric::list_row;
 	float adv = c.measure ( L"0000000000", render::font::MONO ) * 0.1f;
 	float chip_h = metric::field - 4.0f;
+
+	if ( !assets_toggle_request.empty ( ) ) {
+
+		base::text request = assets_toggle_request;
+
+		assets_toggle_request.set ( L"" );
+		assets_toggle_folder ( request.get ( ) );
+
+	}
+
 	math::rect first_bar ( area.x, area.y, area.w, metric::field + 8.0f );
 	math::rect second_bar ( area.x, first_bar.bottom ( ), area.w, metric::field + 8.0f );
 	math::rect third_bar ( area.x, second_bar.bottom ( ), area.w, metric::field + 8.0f );
@@ -99,28 +109,47 @@ void ui::app::draw_assets ( math::rect area ) {
 	c.text ( L"Type", render::font::SMALL, math::vec2 ( x_kind, heads.center ( ).y ), ink ( tone::INK_FAINT ) );
 	c.text ( L"Size", render::font::SMALL, math::vec2 ( x_size, heads.center ( ).y ), ink ( tone::INK_FAINT ) );
 
-	int32_t total = assets_shown.count ( );
+	int32_t total = assets_rows.count ( );
 	int32_t first = 0;
 	float shift = 0.0f;
 	bool doubled = false;
 	int32_t picked = gauge_list ( "assets_rows", list, assets_scroll, total, first, shift, doubled );
 
-	if ( picked >= 0 && assets_shown [ static_cast < size_t > ( picked ) ] != assets_previewed )
-		assets_select ( assets_shown [ static_cast < size_t > ( picked ) ] );
+	if ( picked >= 0 ) {
+
+		const asset_row& row = assets_rows [ static_cast < size_t > ( picked ) ];
+
+		if ( row.entry < 0 )
+			assets_toggle_request.set ( row.folder.get ( ) );
+		else if ( row.entry != assets_previewed )
+			assets_select ( row.entry );
+
+	}
 
 	c.push_clip ( list );
 
 	for ( int32_t k = 0; k < static_cast < int32_t > ( list.h / row_h ) + 2 && first + k < total; k++ ) {
 
-		int32_t index = assets_shown [ static_cast < size_t > ( first + k ) ];
-		const assets::asset_entry& entry = assets_archive.entries [ static_cast < size_t > ( index ) ];
+		const asset_row& row = assets_rows [ static_cast < size_t > ( first + k ) ];
 		float ry = list.y + static_cast < float > ( k ) * row_h - shift;
 		float cy = ry + row_h * 0.5f;
+		float indent = adv * 2.0f * static_cast < float > ( row.depth );
 
-		if ( index == assets_pick )
+		if ( row.entry >= 0 && row.entry == assets_pick )
 			c.fill ( math::rect ( list.x, ry, list.w, row_h ), 0.0f, ink ( tone::SELECT ) );
 
-		c.text ( entry.path.get ( ), render::font::MONO, math::vec2 ( x_path, cy ), ink ( tone::INK ), render::align::LEFT, w_path );
+		if ( row.entry < 0 ) {
+
+			c.text ( row.open ? L"-" : L"+", render::font::MONO, math::vec2 ( x_path + indent, cy ), ink ( tone::INK_SOFT ) );
+			c.text ( row.label.get ( ), render::font::MONO, math::vec2 ( x_path + indent + adv * 2.0f, cy ), ink ( tone::FUNCTION ), render::align::LEFT, w_path - indent - adv * 2.0f );
+
+			continue;
+
+		}
+
+		const assets::asset_entry& entry = assets_archive.entries [ static_cast < size_t > ( row.entry ) ];
+
+		c.text ( row.label.get ( ), render::font::MONO, math::vec2 ( x_path + indent + adv * 2.0f, cy ), ink ( tone::INK ), render::align::LEFT, w_path - indent - adv * 2.0f );
 		c.text ( assets::kind_name ( entry.kind ), render::font::MONO, math::vec2 ( x_kind, cy ), entry.kind == assets::asset_kind::OTHER ? ink ( tone::INK_FAINT ) : ink ( tone::FUNCTION ) );
 		c.text ( base::writer ( ).grouped ( entry.size ).text ( ), render::font::MONO, math::vec2 ( x_size, cy ), ink ( tone::NUMBER ) );
 
@@ -181,6 +210,14 @@ void ui::app::draw_assets_preview ( math::rect area ) {
 
 	}
 
+	if ( !assets_problem.empty ( ) ) {
+
+		c.text ( assets_problem.get ( ), render::font::SMALL, math::vec2 ( body.x + 14.0f, body.y + 14.0f ), ink ( tone::INK_FAINT ), render::align::LEFT, body.w - 28.0f );
+
+		return;
+
+	}
+
 	if ( assets_image.width ) {
 
 		float shown = static_cast < float > ( assets_preview_cells * assets_preview_cell );
@@ -230,25 +267,58 @@ void ui::app::draw_assets_preview ( math::rect area ) {
 
 	if ( !assets_lines.empty ( ) ) {
 
+		uint64_t orbit_id = make_id ( "assets_orbit" );
+		widget& orbit = state ( orbit_id );
+
+		interact ( orbit_id, body, orbit );
+
+		if ( active_id == orbit_id && mouse_down ) {
+
+			if ( !press_event ) {
+
+				assets_yaw += ( mouse.x - assets_grab.x ) * 0.01f;
+				assets_pitch = base::clamp ( assets_pitch + ( mouse.y - assets_grab.y ) * 0.01f, -1.5f, 1.5f );
+
+			}
+
+			assets_grab = mouse;
+
+		}
+
+		if ( orbit.hover > 0.5f )
+			wanted_cursor = pointer::HAND;
+
 		float cx = body.x + body.w * 0.5f;
-		float cy = body.y + 100.0f;
-		float scale = base::min ( 90.0f, base::min ( body.w, body.h ) * 0.4f );
+		float cy = body.y + body.h * 0.5f;
+		float scale = base::min ( body.w, body.h ) * 0.42f * assets_zoom;
+		float sin_yaw = math::sin ( assets_yaw );
+		float cos_yaw = math::cos ( assets_yaw );
+		float sin_pitch = math::sin ( assets_pitch );
+		float cos_pitch = math::cos ( assets_pitch );
 
 		for ( const assets::line_segment& segment : assets_lines ) {
 
-			float dx = ( segment.bx - segment.ax ) * scale;
-			float dy = ( segment.by - segment.ay ) * scale;
-			int32_t steps = base::min ( assets_line_samples, static_cast < int32_t > ( ( math::abs ( dx ) + math::abs ( dy ) ) / 2.0f ) + 1 );
+			float ax = segment.ax * cos_yaw - segment.az * sin_yaw;
+			float az = segment.ax * sin_yaw + segment.az * cos_yaw;
+			float ay = segment.ay * cos_pitch - az * sin_pitch;
+			float bx = segment.bx * cos_yaw - segment.bz * sin_yaw;
+			float bz = segment.bx * sin_yaw + segment.bz * cos_yaw;
+			float by = segment.by * cos_pitch - bz * sin_pitch;
+			float dx = ( bx - ax ) * scale;
+			float dy = ( by - ay ) * scale;
+			int32_t steps = base::min ( assets_line_samples, static_cast < int32_t > ( ( math::abs ( dx ) + math::abs ( dy ) ) / 1.5f ) + 1 );
 
 			for ( int32_t s = 0; s <= steps; s++ ) {
 
 				float t = static_cast < float > ( s ) / static_cast < float > ( steps );
 
-				c.fill ( math::rect ( cx + ( segment.ax + ( segment.bx - segment.ax ) * t ) * scale, cy - ( segment.ay + ( segment.by - segment.ay ) * t ) * scale, 1.5f, 1.5f ), 0.0f, ink ( tone::INK_SOFT ) );
+				c.fill ( math::rect ( cx + ( ax + ( bx - ax ) * t ) * scale, cy - ( ay + ( by - ay ) * t ) * scale, 1.5f, 1.5f ), 0.0f, ink ( tone::INK_SOFT ) );
 
 			}
 
 		}
+
+		c.text ( L"Drag to turn the model", render::font::SMALL, math::vec2 ( body.right ( ) - 12.0f, body.bottom ( ) - 16.0f ), ink ( tone::INK_FAINT ), render::align::RIGHT );
 
 		return;
 

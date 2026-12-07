@@ -144,8 +144,8 @@ bool assets::open_pak ( const uint8_t* data, uint64_t size, asset_archive& out )
 
 bool assets::extract_pak ( const asset_archive& archive, const asset_entry& entry, base::list < uint8_t >& out ) {
 
-	const uint8_t* data = archive.data.data ( );
-	uint64_t size = static_cast < uint64_t > ( archive.data.count ( ) );
+	uint64_t size = 0;
+	const uint8_t* data = main_bytes ( archive, size );
 	uint32_t blocks = static_cast < uint32_t > ( entry.blocks.count ( ) / 2 );
 	uint64_t header = pak_entry_header ( 3, static_cast < uint32_t > ( entry.extra ), blocks );
 	uint64_t start = entry.offset + header;

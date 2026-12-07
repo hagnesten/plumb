@@ -76,11 +76,14 @@ bool assets::open_iostore ( const uint8_t* data, uint64_t size, asset_archive& o
 
 bool assets::extract_iostore ( const asset_archive& archive, const asset_entry& entry, base::list < uint8_t >& out ) {
 
-	if ( archive.parts.count ( ) < 2 )
+	uint64_t toc_size = 0;
+	uint64_t store_size = 0;
+	const uint8_t* toc = main_bytes ( archive, toc_size );
+	const uint8_t* store = part_bytes ( archive, 1, store_size );
+
+	if ( !store )
 		return false;
 
-	const uint8_t* toc = archive.data.data ( );
-	const base::list < uint8_t >& store = archive.parts [ 1 ];
 	uint64_t block_size = entry.packed;
 	uint64_t first = entry.offset / block_size;
 	uint64_t last = ( entry.offset + entry.size + block_size - 1 ) / block_size;
@@ -96,19 +99,19 @@ bool assets::extract_iostore ( const asset_archive& archive, const asset_entry& 
 		uint64_t plain = static_cast < uint64_t > ( block [ 8 ] ) | ( static_cast < uint64_t > ( block [ 9 ] ) << 8 ) | ( static_cast < uint64_t > ( block [ 10 ] ) << 16 );
 		uint32_t method = block [ 11 ];
 
-		if ( position + packed > static_cast < uint64_t > ( store.count ( ) ) )
+		if ( position + packed > store_size )
 			return false;
 
 		if ( method == 0 ) {
 
 			for ( uint64_t i = 0; i < plain; i++ )
-				joined.push ( store [ static_cast < size_t > ( position + i ) ] );
+				joined.push ( store [ position + i ] );
 
 		} else {
 
 			base::list < uint8_t > piece;
 
-			if ( !base::inflate_zlib ( store.data ( ) + position, packed, piece, plain ) )
+			if ( !base::inflate_zlib ( store + position, packed, piece, plain ) )
 				return false;
 
 			for ( uint8_t byte : piece )

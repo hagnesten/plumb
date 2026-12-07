@@ -70,13 +70,13 @@ bool assets::ends_with_folded ( const wchar_t* text, const wchar_t* suffix ) {
 
 assets::asset_kind assets::classify_asset ( const wchar_t* path, const uint8_t* head, int32_t size ) {
 
-	if ( ends_with_folded ( path, L".png" ) || ends_with_folded ( path, L".tga" ) || ends_with_folded ( path, L".dds" ) || ends_with_folded ( path, L".vtf" ) || ends_with_folded ( path, L".bmp" ) || ends_with_folded ( path, L".jpg" ) || ends_with_folded ( path, L".ubulk" ) )
+	if ( ends_with_folded ( path, L".png" ) || ends_with_folded ( path, L".tga" ) || ends_with_folded ( path, L".dds" ) || ends_with_folded ( path, L".vtf" ) || ends_with_folded ( path, L".bmp" ) || ends_with_folded ( path, L".jpg" ) || ends_with_folded ( path, L".ubulk" ) || ends_with_folded ( path, L".vtex_c" ) )
 		return asset_kind::TEXTURE;
 
-	if ( ends_with_folded ( path, L".wav" ) || ends_with_folded ( path, L".ogg" ) || ends_with_folded ( path, L".mp3" ) || ends_with_folded ( path, L".wem" ) || ends_with_folded ( path, L".fsb" ) )
+	if ( ends_with_folded ( path, L".wav" ) || ends_with_folded ( path, L".ogg" ) || ends_with_folded ( path, L".mp3" ) || ends_with_folded ( path, L".wem" ) || ends_with_folded ( path, L".fsb" ) || ends_with_folded ( path, L".vsnd_c" ) )
 		return asset_kind::SOUND;
 
-	if ( ends_with_folded ( path, L".obj" ) || ends_with_folded ( path, L".stl" ) || ends_with_folded ( path, L".mdl" ) || ends_with_folded ( path, L".vvd" ) || ends_with_folded ( path, L".fbx" ) )
+	if ( ends_with_folded ( path, L".obj" ) || ends_with_folded ( path, L".stl" ) || ends_with_folded ( path, L".mdl" ) || ends_with_folded ( path, L".vvd" ) || ends_with_folded ( path, L".fbx" ) || ends_with_folded ( path, L".vmdl_c" ) || ends_with_folded ( path, L".vmesh_c" ) || ends_with_folded ( path, L".phy" ) || ends_with_folded ( path, L".vtx" ) )
 		return asset_kind::MESH;
 
 	if ( ends_with_folded ( path, L".txt" ) || ends_with_folded ( path, L".cfg" ) || ends_with_folded ( path, L".json" ) || ends_with_folded ( path, L".ini" ) || ends_with_folded ( path, L".xml" ) || ends_with_folded ( path, L".lua" ) || ends_with_folded ( path, L".nut" ) || ends_with_folded ( path, L".res" ) || ends_with_folded ( path, L".vmt" ) || ends_with_folded ( path, L".csv" ) )
@@ -169,6 +169,53 @@ bool assets::extract_asset ( const asset_archive& archive, int32_t index, base::
 
 }
 
+void assets::sort_entries ( const asset_archive& archive, base::list < int32_t >& order ) {
+
+	int32_t count = archive.entries.count ( );
+	base::list < int32_t > scratch;
+
+	order.clear ( );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		order.push ( i );
+		scratch.push ( i );
+
+	}
+
+	for ( int32_t width = 1; width < count; width *= 2 ) {
+
+		for ( int32_t left = 0; left < count; left += 2 * width ) {
+
+			int32_t middle = left + width < count ? left + width : count;
+			int32_t right = left + 2 * width < count ? left + 2 * width : count;
+			int32_t a = left;
+			int32_t b = middle;
+			int32_t at = left;
+
+			while ( a < middle && b < right ) {
+
+				bool take_left = base::compare_folded ( archive.entries [ static_cast < size_t > ( order [ static_cast < size_t > ( a ) ] ) ].path.get ( ), archive.entries [ static_cast < size_t > ( order [ static_cast < size_t > ( b ) ] ) ].path.get ( ) ) <= 0;
+
+				scratch [ static_cast < size_t > ( at++ ) ] = take_left ? order [ static_cast < size_t > ( a++ ) ] : order [ static_cast < size_t > ( b++ ) ];
+
+			}
+
+			while ( a < middle )
+				scratch [ static_cast < size_t > ( at++ ) ] = order [ static_cast < size_t > ( a++ ) ];
+
+			while ( b < right )
+				scratch [ static_cast < size_t > ( at++ ) ] = order [ static_cast < size_t > ( b++ ) ];
+
+		}
+
+		for ( int32_t i = 0; i < count; i++ )
+			order [ static_cast < size_t > ( i ) ] = scratch [ static_cast < size_t > ( i ) ];
+
+	}
+
+}
+
 void assets::classify_entries ( asset_archive& archive ) {
 
 	for ( int32_t i = 0; i < archive.entries.count ( ) && i < 5000; i++ ) {
@@ -180,6 +227,77 @@ void assets::classify_entries ( asset_archive& archive ) {
 			entry.kind = classify_asset ( entry.path.get ( ), head.data ( ), head.count ( ) );
 
 	}
+
+}
+
+const uint8_t* assets::main_bytes ( const asset_archive& archive, uint64_t& size ) {
+
+	if ( archive.main_view.data ) {
+
+		size = archive.main_view.size;
+
+		return archive.main_view.data;
+
+	}
+
+	size = static_cast < uint64_t > ( archive.data.count ( ) );
+
+	return archive.data.data ( );
+
+}
+
+const uint8_t* assets::part_bytes ( const asset_archive& archive, int32_t index, uint64_t& size ) {
+
+	size = 0;
+
+	if ( index >= 0 && index < archive.part_views.count ( ) && archive.part_views [ static_cast < size_t > ( index ) ].data ) {
+
+		size = archive.part_views [ static_cast < size_t > ( index ) ].size;
+
+		return archive.part_views [ static_cast < size_t > ( index ) ].data;
+
+	}
+
+	if ( index >= 0 && index < archive.parts.count ( ) ) {
+
+		size = static_cast < uint64_t > ( archive.parts [ static_cast < size_t > ( index ) ].count ( ) );
+
+		return archive.parts [ static_cast < size_t > ( index ) ].data ( );
+
+	}
+
+	return nullptr;
+
+}
+
+bool assets::open_archive_view ( const uint8_t* data, uint64_t size, const wchar_t* name, asset_archive& out ) {
+
+	out.name.set ( name );
+	out.main_view.data = data;
+	out.main_view.size = size;
+
+	if ( open_vpk ( data, size, out ) || open_pak ( data, size, out ) || open_iostore ( data, size, out ) || open_unity ( data, size, out ) ) {
+
+		for ( asset_entry& entry : out.entries )
+			entry.kind = classify_asset ( entry.path.get ( ), nullptr, 0 );
+
+		if ( out.format != archive_format::IOSTORE && out.format != archive_format::VPK )
+			classify_entries ( out );
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
+void assets::release_archive ( asset_archive& archive ) {
+
+	for ( platform::mapping& item : archive.maps )
+		platform::unmap_file ( item );
+
+	archive = asset_archive ( );
 
 }
 

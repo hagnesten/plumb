@@ -1,12 +1,15 @@
 #include "ui/tools/assets/actions/actions.h"
+#include "assets/source2/source2.h"
 #include "base/files/files.h"
+#include "platform/files/files.h"
 #include "base/strings/strings.h"
 
 void ui::app::assets_open ( const wchar_t* path ) {
 
-	base::list < char > bytes;
+	assets::asset_archive made;
+	platform::mapping main_map;
 
-	if ( !files::read_limited ( path, bytes, assets_read_limit ) ) {
+	if ( !platform::map_file ( path, false, main_map ) || !main_map.data ) {
 
 		tap_note.set ( L"Could not read that file." );
 
@@ -19,10 +22,11 @@ void ui::app::assets_open ( const wchar_t* path ) {
 	for ( const wchar_t* at = path; *at; at++ )
 		leaf = *at == L'\\' || *at == L'/' ? at + 1 : leaf;
 
-	assets::asset_archive made;
+	made.maps.push ( main_map );
 
-	if ( !assets::open_archive ( reinterpret_cast < const uint8_t* > ( bytes.data ( ) ), static_cast < uint64_t > ( bytes.count ( ) - 1 ), leaf, made ) ) {
+	if ( !assets::open_archive_view ( main_map.data, main_map.size, leaf, made ) ) {
 
+		assets::release_archive ( made );
 		tap_note.set ( L"Plumb does not recognise that file as a Source VPK, Unreal pak or IoStore, or a Unity bundle." );
 
 		return;
@@ -33,10 +37,10 @@ void ui::app::assets_open ( const wchar_t* path ) {
 
 	if ( made.format == assets::archive_format::VPK && assets::ends_with_folded ( path, L"_dir.vpk" ) ) {
 
-		for ( int32_t part = 0; part < assets_sibling_limit; part++ ) {
+		for ( int32_t part = 0; part < 1000; part++ ) {
 
 			base::writer sibling;
-			base::list < char > extra;
+			platform::mapping map;
 
 			for ( int32_t i = 0; i < length - 8; i++ )
 				sibling.add ( path [ i ] );
@@ -51,13 +55,17 @@ void ui::app::assets_open ( const wchar_t* path ) {
 
 			sibling.number ( part ).add ( L".vpk" );
 
-			base::list < uint8_t >& store = made.parts.emplace ( );
+			assets::data_view& view = made.part_views.emplace ( );
 
-			if ( !files::read_limited ( sibling.text ( ), extra, assets_read_limit ) )
+			if ( !platform::exists ( sibling.text ( ) ) )
 				break;
 
-			for ( int32_t i = 0; i + 1 < extra.count ( ); i++ )
-				store.push ( static_cast < uint8_t > ( extra [ static_cast < size_t > ( i ) ] ) );
+			if ( !platform::map_file ( sibling.text ( ), false, map ) || !map.data )
+				continue;
+
+			made.maps.push ( map );
+			view.data = map.data;
+			view.size = map.size;
 
 		}
 
@@ -66,35 +74,40 @@ void ui::app::assets_open ( const wchar_t* path ) {
 	if ( made.format == assets::archive_format::IOSTORE && assets::ends_with_folded ( path, L".utoc" ) ) {
 
 		base::writer sibling;
-		base::list < char > extra;
+		platform::mapping map;
 
 		for ( int32_t i = 0; i < length - 5; i++ )
 			sibling.add ( path [ i ] );
 
 		sibling.add ( L".ucas" );
 
-		if ( !files::read_limited ( sibling.text ( ), extra, assets_read_limit ) ) {
+		if ( !platform::map_file ( sibling.text ( ), false, map ) || !map.data ) {
 
+			assets::release_archive ( made );
 			tap_note.set ( L"The matching .ucas file is missing next to the .utoc." );
 
 			return;
 
 		}
 
-		base::list < uint8_t >& store = made.parts.emplace ( );
+		made.maps.push ( map );
+		made.part_views.emplace ( );
+		assets::data_view& store = made.part_views.emplace ( );
 
-		for ( int32_t i = 0; i + 1 < extra.count ( ); i++ )
-			store.push ( static_cast < uint8_t > ( extra [ static_cast < size_t > ( i ) ] ) );
-
+		store.data = map.data;
+		store.size = map.size;
 		assets::classify_entries ( made );
 
 	}
 
+	assets::release_archive ( assets_archive );
 	assets_archive = base::move ( made );
 	assets_pick = -1;
 	assets_previewed = -2;
 	assets_kind = -1;
 	assets_scroll = scroller ( );
+	assets_open_folders.clear ( );
+	assets::sort_entries ( assets_archive, assets_order );
 	assets_refilter ( );
 	show_view ( view::TAP, 0 );
 	tap_mode = 7;
@@ -114,11 +127,16 @@ void ui::app::assets_capture ( const wchar_t* path, int32_t index ) {
 void ui::app::assets_refilter ( ) {
 
 	assets_shown.clear ( );
+	assets_rows.clear ( );
 	assets_filter_revision = assets_filter.revision;
 
-	for ( int32_t i = 0; i < assets_archive.entries.count ( ); i++ ) {
+	bool flat = assets_kind >= 0 || assets_filter.length > 0;
+	base::list < base::text > stack;
 
-		const assets::asset_entry& entry = assets_archive.entries [ static_cast < size_t > ( i ) ];
+	for ( int32_t k = 0; k < assets_order.count ( ); k++ ) {
+
+		int32_t index = assets_order [ static_cast < size_t > ( k ) ];
+		const assets::asset_entry& entry = assets_archive.entries [ static_cast < size_t > ( index ) ];
 
 		if ( assets_kind >= 0 && static_cast < int32_t > ( entry.kind ) != assets_kind )
 			continue;
@@ -126,9 +144,113 @@ void ui::app::assets_refilter ( ) {
 		if ( assets_filter.length && !base::contains_folded ( entry.path.get ( ), assets_filter.text ) )
 			continue;
 
-		assets_shown.push ( i );
+		assets_shown.push ( index );
+
+		if ( flat ) {
+
+			asset_row& made = assets_rows.emplace ( );
+
+			made.entry = index;
+			made.label.set ( entry.path.get ( ) );
+
+			continue;
+
+		}
+
+		const wchar_t* path = entry.path.get ( );
+		int32_t length = base::text_length ( path );
+		int32_t depth = 0;
+		int32_t start = 0;
+		bool visible = true;
+
+		for ( int32_t i = 0; i <= length; i++ ) {
+
+			if ( i < length && path [ i ] != L'/' )
+				continue;
+
+			if ( i == length ) {
+
+				if ( visible ) {
+
+					asset_row& made = assets_rows.emplace ( );
+					base::writer name;
+
+					for ( int32_t c = start; c < length; c++ )
+						name.add ( path [ c ] );
+
+					made.entry = index;
+					made.depth = depth;
+					made.label.set ( name.text ( ) );
+
+				}
+
+				break;
+
+			}
+
+			base::writer folder;
+
+			for ( int32_t c = 0; c < i; c++ )
+				folder.add ( path [ c ] );
+
+			bool same = depth < stack.count ( ) && base::same_text ( stack [ static_cast < size_t > ( depth ) ].get ( ), folder.text ( ) );
+
+			bool open = false;
+
+			for ( const base::text& item : assets_open_folders )
+				open = open || base::same_text ( item.get ( ), folder.text ( ) );
+
+			if ( !same ) {
+
+				while ( stack.count ( ) > depth )
+					stack.remove_at ( static_cast < size_t > ( stack.count ( ) - 1 ) );
+
+				stack.push ( base::text ( folder.text ( ) ) );
+
+				if ( visible ) {
+
+					asset_row& made = assets_rows.emplace ( );
+					base::writer name;
+
+					for ( int32_t c = start; c < i; c++ )
+						name.add ( path [ c ] );
+
+					made.depth = depth;
+					made.label.set ( name.text ( ) );
+					made.folder.set ( folder.text ( ) );
+					made.open = open;
+
+				}
+
+			}
+
+			visible = visible && open;
+			depth++;
+			start = i + 1;
+
+		}
 
 	}
+
+}
+
+void ui::app::assets_toggle_folder ( const wchar_t* folder ) {
+
+	for ( int32_t i = 0; i < assets_open_folders.count ( ); i++ ) {
+
+		if ( base::same_text ( assets_open_folders [ static_cast < size_t > ( i ) ].get ( ), folder ) ) {
+
+			assets_open_folders.remove_at ( static_cast < size_t > ( i ) );
+			assets_refilter ( );
+
+			return;
+
+		}
+
+	}
+
+	assets_open_folders.push ( base::text ( folder ) );
+	assets_refilter ( );
 
 }
 
@@ -157,6 +279,16 @@ void ui::app::assets_select ( int32_t index ) {
 
 	const uint8_t* data = assets_bytes.data ( );
 	uint64_t size = static_cast < uint64_t > ( assets_bytes.count ( ) );
+
+	assets_problem.set ( L"" );
+
+	if ( assets::ends_with_folded ( assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( ), L".vtex_c" ) ) {
+
+		assets::decode_vtex ( data, size, assets_image, assets_problem );
+
+		return;
+
+	}
 
 	if ( assets::decode_asset_image ( data, size, assets_image ) )
 		return;
