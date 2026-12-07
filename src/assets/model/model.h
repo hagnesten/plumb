@@ -60,8 +60,18 @@ namespace assets {
 
 	};
 
+	struct archive_chunk {
+
+		int32_t part = 0;
+		uint64_t offset = 0;
+		uint64_t size = 0;
+		uint8_t md5 [ 16 ] = { };
+
+	};
+
 	struct asset_archive {
 
+		base::list < archive_chunk > chunks;
 		archive_format format = archive_format::NONE;
 		data_view main_view;
 		base::list < data_view > part_views;
@@ -117,6 +127,10 @@ namespace assets {
 	void sort_entries ( const asset_archive& archive, const sort_options& options, base::list < int32_t >& order );
 
 	void classify_entries ( asset_archive& archive );
+
+	bool entry_missing ( const asset_archive& archive, const asset_entry& entry );
+
+	bool is_archive_path ( const wchar_t* path );
 
 	const uint8_t* main_bytes ( const asset_archive& archive, uint64_t& size );
 

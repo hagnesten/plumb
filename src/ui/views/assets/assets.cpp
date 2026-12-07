@@ -35,10 +35,23 @@ void ui::app::draw_assets_tool ( math::rect area ) {
 
 	}
 
+	assets_verify_step ( );
+
 	if ( !assets_note.empty ( ) )
 		c.text ( assets_note.get ( ), render::font::SMALL, math::vec2 ( right, header.center ( ).y ), ink ( tone::INK_FAINT ).fade ( assets_note.alpha ( base::seconds ( ) ) ), render::align::RIGHT, right - summary_x - summary_w - 40.0f );
 
-	draw_assets ( math::rect ( area.x, header.bottom ( ), area.w, area.bottom ( ) - header.bottom ( ) ) );
+	float top = header.bottom ( );
+
+	if ( !assets_tabs.empty ( ) ) {
+
+		math::rect strip ( area.x, top, area.w, metric::header );
+
+		draw_assets_tabs ( strip );
+		top = strip.bottom ( );
+
+	}
+
+	draw_assets ( math::rect ( area.x, top, area.w, area.bottom ( ) - top ) );
 
 }
 
@@ -158,6 +171,26 @@ void ui::app::draw_assets ( math::rect area ) {
 	if ( gauge_chip ( make_id ( "assets_all" ), math::rect ( x, y + 2.0f, w, chip_h ), all_label, false, !assets_archive.entries.empty ( ) && assets_folder.length > 0 ) )
 		assets_export ( true );
 
+	x += w + 10.0f + assets_tool_button * 0.5f;
+
+	bool verifying = assets_verify_at >= 0 || assets_verify_chunk >= 0;
+
+	if ( verifying )
+		c.fill ( math::rect ( x - assets_tool_button * 0.5f, third_bar.center ( ).y - assets_tool_button * 0.5f, assets_tool_button, assets_tool_button ), metric::radius, ink ( tone::SELECT ) );
+
+	if ( icon_button ( make_id ( "assets_verify" ), math::vec2 ( x, third_bar.center ( ).y ), assets_tool_button, icons::CHECK, 12.0f, verifying ? L"Stop checking" : L"Verify CRC and MD5 checksums" ) && !assets_archive.entries.empty ( ) ) {
+
+		if ( verifying ) {
+
+			assets_verify_at = -1;
+			assets_verify_chunk = -1;
+			assets_note.set ( L"Checking stopped." );
+
+		} else
+			assets_verify_start ( );
+
+	}
+
 	math::rect body ( area.x, third_bar.bottom ( ), area.w, area.bottom ( ) - third_bar.bottom ( ) );
 	float list_w = math::floor ( body.w * assets_list_share );
 	math::rect heads ( body.x, body.y, list_w, row_h + 4.0f );
@@ -190,7 +223,21 @@ void ui::app::draw_assets ( math::rect area ) {
 
 		if ( row.entry < 0 )
 			assets_toggle_request.set ( row.folder.get ( ) );
-		else if ( row.entry != assets_previewed )
+		else if ( doubled && assets::is_archive_path ( assets_archive.entries [ static_cast < size_t > ( row.entry ) ].path.get ( ) ) )
+			assets_open_nested ( row.entry );
+		else if ( doubled && ( assets_kind >= 0 || assets_filter.length > 0 ) ) {
+
+			int32_t target = row.entry;
+
+			set_field_text ( assets_filter, L"" );
+			assets_filter_revision = assets_filter.revision;
+			assets_kind = -1;
+			assets_reveal ( target );
+
+			if ( target != assets_previewed )
+				assets_select ( target );
+
+		} else if ( row.entry != assets_previewed )
 			assets_select ( row.entry );
 
 	}
@@ -253,9 +300,19 @@ void ui::app::draw_assets ( math::rect area ) {
 
 		}
 
-		c.icon ( glyph, math::vec2 ( icon_x, cy ), 13.0f, ink ( glyph_tone ) );
-		c.text ( row.label.get ( ), render::font::UI, math::vec2 ( name_x, cy ), ink ( tone::INK ), render::align::LEFT, x_path + w_path - name_x );
-		c.text ( assets::kind_name ( entry.kind ), render::font::SMALL, math::vec2 ( x_kind, cy ), ink ( tone::INK_FAINT ) );
+		bool missing = assets::entry_missing ( assets_archive, entry );
+		uint8_t status = row.entry < assets_status.count ( ) ? assets_status [ static_cast < size_t > ( row.entry ) ] : 0;
+		tone name_tone = missing ? tone::INK_FAINT : ( status == 2 ? tone::DANGER : tone::INK );
+
+		c.icon ( glyph, math::vec2 ( icon_x, cy ), 13.0f, ink ( missing ? tone::INK_FAINT : glyph_tone ) );
+		c.text ( row.label.get ( ), render::font::UI, math::vec2 ( name_x, cy ), ink ( name_tone ), render::align::LEFT, x_path + w_path - name_x );
+
+		if ( missing )
+			c.text ( L"part missing", render::font::SMALL, math::vec2 ( x_kind, cy ), ink ( tone::WARNING ) );
+		else if ( status == 2 )
+			c.text ( L"bad CRC", render::font::SMALL, math::vec2 ( x_kind, cy ), ink ( tone::DANGER ) );
+		else
+			c.text ( assets::kind_name ( entry.kind ), render::font::SMALL, math::vec2 ( x_kind, cy ), ink ( tone::INK_FAINT ) );
 		c.text ( base::writer ( ).bytes ( entry.size ).text ( ), render::font::SMALL, math::vec2 ( x_size + w_size, cy ), ink ( tone::INK_SOFT ), render::align::RIGHT );
 
 	}

@@ -1680,6 +1680,21 @@ namespace ui {
 
 	};
 
+	struct archive_tab {
+
+		assets::asset_archive archive;
+		base::text path;
+		base::list < int32_t > order;
+		base::list < base::text > open_folders;
+		base::list < uint8_t > status;
+		int32_t pick = -1;
+		scroller scroll;
+
+	};
+
+	base::list < archive_tab > assets_tabs;
+	int32_t assets_tab = -1;
+	base::text assets_open_path;
 	assets::asset_archive assets_archive;
 	base::list < asset_row > assets_rows;
 	base::list < int32_t > assets_order;
@@ -1722,6 +1737,10 @@ namespace ui {
 	bool assets_fullscreen = false;
 	float assets_view_aspect = 1.6f;
 	assets::sort_options assets_sort;
+	base::list < uint8_t > assets_status;
+	int32_t assets_verify_at = -1;
+	int32_t assets_verify_chunk = -1;
+	int32_t assets_verify_counts [ 6 ] = { };
 	assets::resource_info assets_resource;
 	bool assets_is_resource = false;
 	int32_t assets_inspect = 0;
@@ -2221,6 +2240,26 @@ namespace ui {
 	void show_assets ( );
 
 	void assets_resort ( );
+
+	void assets_stash_tab ( );
+
+	void assets_open_nested ( int32_t index );
+
+	void assets_adopt ( assets::asset_archive& made, const wchar_t* path, bool remember );
+
+	void assets_restore_tab ( int32_t index );
+
+	void assets_switch_tab ( int32_t index );
+
+	void assets_close_tab ( int32_t index );
+
+	void draw_assets_tabs ( math::rect area );
+
+	bool assets_filter_match ( const wchar_t* path ) const;
+
+	void assets_verify_start ( );
+
+	void assets_verify_step ( );
 
 	void assets_sort_by ( assets::sort_key key );
 

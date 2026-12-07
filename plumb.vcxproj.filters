@@ -3181,6 +3181,15 @@
     <Filter Include="src\ui\tools\assets\inspect">
       <UniqueIdentifier>{8D1F6A27-3E5B-4C08-9A71-B4E2C6D80F93}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\tools\assets\verify">
+      <UniqueIdentifier>{4F93B2D6-71AC-4E58-B0D3-9C26E8A1F547}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\assets\tabs">
+      <UniqueIdentifier>{97B5D3E1-4A28-4F6C-A0E9-1C83D5B7F264}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\md5">
+      <UniqueIdentifier>{E61D8A3B-25F7-4C90-8B4E-3A7F0C9D26B1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\views\resource">
       <UniqueIdentifier>{A2C7E914-6B3D-4F85-8E10-7D5B9F2A4C61}</UniqueIdentifier>
     </Filter>
@@ -5846,6 +5855,15 @@
     </ClCompile>
     <ClCompile Include="src\ui\tools\assets\inspect\inspect.cpp">
       <Filter>src\ui\tools\assets\inspect</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\assets\verify\verify.cpp">
+      <Filter>src\ui\tools\assets\verify</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\assets\tabs\tabs.cpp">
+      <Filter>src\ui\tools\assets\tabs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\md5\md5.cpp">
+      <Filter>src\base\md5</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\views\resource\resource.cpp">
       <Filter>src\ui\views\resource</Filter>
@@ -8605,6 +8623,15 @@
     </ClInclude>
     <ClInclude Include="src\ui\tools\assets\inspect\inspect.h">
       <Filter>src\ui\tools\assets\inspect</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\assets\verify\verify.h">
+      <Filter>src\ui\tools\assets\verify</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\assets\tabs\tabs.h">
+      <Filter>src\ui\tools\assets\tabs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\md5\md5.h">
+      <Filter>src\base\md5</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\views\resource\resource.h">
       <Filter>src\ui\views\resource</Filter>

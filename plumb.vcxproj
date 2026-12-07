@@ -941,6 +941,9 @@
     <ClCompile Include="src\ui\tools\assets\actions\actions.cpp" />
     <ClCompile Include="src\ui\tools\assets\model\model.cpp" />
     <ClCompile Include="src\ui\tools\assets\inspect\inspect.cpp" />
+    <ClCompile Include="src\ui\tools\assets\verify\verify.cpp" />
+    <ClCompile Include="src\ui\tools\assets\tabs\tabs.cpp" />
+    <ClCompile Include="src\base\md5\md5.cpp" />
     <ClCompile Include="src\ui\views\resource\resource.cpp" />
     <ClCompile Include="src\render\camera\camera.cpp" />
     <ClCompile Include="src\host\assets_test\assets_test.cpp" />
@@ -1862,6 +1865,9 @@
     <ClInclude Include="src\ui\tools\assets\actions\actions.h" />
     <ClInclude Include="src\ui\tools\assets\model\model.h" />
     <ClInclude Include="src\ui\tools\assets\inspect\inspect.h" />
+    <ClInclude Include="src\ui\tools\assets\verify\verify.h" />
+    <ClInclude Include="src\ui\tools\assets\tabs\tabs.h" />
+    <ClInclude Include="src\base\md5\md5.h" />
     <ClInclude Include="src\ui\views\resource\resource.h" />
     <ClInclude Include="src\render\camera\camera.h" />
     <ClInclude Include="src\host\assets_test\assets_test.h" />

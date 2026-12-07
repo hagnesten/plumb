@@ -779,6 +779,9 @@ SOURCES = \
 	src/ui/tools/assets/actions/actions.cpp \
 	src/ui/tools/assets/model/model.cpp \
 	src/ui/tools/assets/inspect/inspect.cpp \
+	src/ui/tools/assets/verify/verify.cpp \
+	src/ui/tools/assets/tabs/tabs.cpp \
+	src/base/md5/md5.cpp \
 	src/ui/views/resource/resource.cpp \
 	src/render/camera/camera.cpp \
 	src/ui/listing/arm64/arm64.cpp \

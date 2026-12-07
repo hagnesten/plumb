@@ -90,6 +90,26 @@ bool assets::open_vpk ( const uint8_t* data, uint64_t size, asset_archive& out )
 
 	}
 
+	if ( version == 2 && size >= 28 ) {
+
+		uint64_t chunks_at = end + read_u32 ( data + 12 );
+		uint64_t chunks_size = read_u32 ( data + 16 );
+
+		for ( uint64_t c = chunks_at; c + vpk_chunk_record <= chunks_at + chunks_size && c + vpk_chunk_record <= size; c += vpk_chunk_record ) {
+
+			archive_chunk& chunk = out.chunks.emplace ( );
+
+			chunk.part = static_cast < int32_t > ( read_u32 ( data + c ) );
+			chunk.offset = read_u32 ( data + c + 4 );
+			chunk.size = read_u32 ( data + c + 8 );
+
+			for ( int32_t k = 0; k < 16; k++ )
+				chunk.md5 [ k ] = data [ c + 12 + k ];
+
+		}
+
+	}
+
 	return !out.entries.empty ( );
 
 }

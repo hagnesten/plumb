@@ -313,6 +313,32 @@ const uint8_t* assets::main_bytes ( const asset_archive& archive, uint64_t& size
 
 }
 
+bool assets::is_archive_path ( const wchar_t* path ) {
+
+	const wchar_t* endings [ 6 ] = { L".vpk", L".pak", L".utoc", L".bundle", L".assets", L".unity3d" };
+
+	for ( int32_t i = 0; i < 6; i++ ) {
+
+		if ( ends_with_folded ( path, endings [ i ] ) )
+			return true;
+
+	}
+
+	return false;
+
+}
+
+bool assets::entry_missing ( const asset_archive& archive, const asset_entry& entry ) {
+
+	if ( archive.format != archive_format::VPK || entry.part < 0 || !entry.packed )
+		return false;
+
+	uint64_t room = 0;
+
+	return !part_bytes ( archive, entry.part, room ) || entry.offset + entry.packed > room;
+
+}
+
 const uint8_t* assets::part_bytes ( const asset_archive& archive, int32_t index, uint64_t& size ) {
 
 	size = 0;

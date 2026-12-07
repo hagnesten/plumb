@@ -8,6 +8,8 @@ namespace assets {
 
 	constexpr int32_t vpk_inline_archive = 0x7FFF;
 
+	constexpr uint64_t vpk_chunk_record = 28;
+
 	bool open_vpk ( const uint8_t* data, uint64_t size, asset_archive& out );
 
 	bool extract_vpk ( const asset_archive& archive, const asset_entry& entry, base::list < uint8_t >& out );

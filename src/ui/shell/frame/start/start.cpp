@@ -76,18 +76,28 @@ void ui::app::draw_welcome ( math::rect area ) {
 		uint64_t id = make_id ( "recent", i );
 		widget& item = state ( id );
 
-		if ( interact ( id, row, item ) )
-			open_file ( path );
+		bool archive = assets::is_archive_path ( path );
+
+		if ( interact ( id, row, item ) ) {
+
+			if ( archive )
+				assets_open_picked ( path );
+			else
+				open_file ( path );
+
+		}
 
 		bool inside = over ( row ) && menu_open < 0;
 
 		settle ( item.value, inside ? 1.0f : 0.0f );
 
+		float name_x = x + 22.0f;
 		float name_w = base::min ( c.measure ( tail, render::font::UI ), column * 0.45f );
 
 		c.fill ( row, 4.0f, ink ( tone::HOVER ).fade ( item.value * 1.6f ) );
-		c.text ( tail, render::font::UI, math::vec2 ( x, row.center ( ).y ), ink ( tone::INK ), render::align::LEFT, column * 0.45f );
-		c.text ( folder, render::font::SMALL, math::vec2 ( x + name_w + 14.0f, row.center ( ).y ), ink ( tone::INK_FAINT ), render::align::LEFT, column - name_w - 48.0f );
+		c.icon ( archive ? icons::PACKAGE : icons::CODE, math::vec2 ( x + 7.0f, row.center ( ).y ), 12.0f, ink ( tone::INK_FAINT ) );
+		c.text ( tail, render::font::UI, math::vec2 ( name_x, row.center ( ).y ), ink ( tone::INK ), render::align::LEFT, column * 0.45f );
+		c.text ( folder, render::font::SMALL, math::vec2 ( name_x + name_w + 14.0f, row.center ( ).y ), ink ( tone::INK_FAINT ), render::align::LEFT, column - name_w - 70.0f );
 
 		if ( item.value > 0.02f ) {
 

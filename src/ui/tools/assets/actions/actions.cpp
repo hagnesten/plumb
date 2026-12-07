@@ -100,6 +100,67 @@ void ui::app::assets_open ( const wchar_t* path ) {
 
 	}
 
+	assets_adopt ( made, path, true );
+
+}
+
+void ui::app::assets_open_nested ( int32_t index ) {
+
+	if ( index < 0 || index >= assets_archive.entries.count ( ) )
+		return;
+
+	assets::asset_archive made;
+	const wchar_t* inner = assets_archive.entries [ static_cast < size_t > ( index ) ].path.get ( );
+	const wchar_t* leaf = inner;
+	base::writer label;
+
+	for ( const wchar_t* at = inner; *at; at++ )
+		leaf = *at == L'/' ? at + 1 : leaf;
+
+	if ( !assets::extract_asset ( assets_archive, index, made.data ) || !assets::open_archive_view ( made.data.data ( ), static_cast < uint64_t > ( made.data.count ( ) ), leaf, made ) ) {
+
+		assets::release_archive ( made );
+		assets_note.set ( L"That file is not an archive Plumb can open." );
+
+		return;
+
+	}
+
+	label.add ( assets_open_path.get ( ) ).add ( L" > " ).add ( inner );
+	assets_adopt ( made, label.text ( ), false );
+
+}
+
+void ui::app::assets_adopt ( assets::asset_archive& made, const wchar_t* path, bool remember ) {
+
+	for ( int32_t k = 0; k < assets_tabs.count ( ); k++ ) {
+
+		if ( k != assets_tab && !base::compare_folded ( assets_tabs [ static_cast < size_t > ( k ) ].path.get ( ), path ) ) {
+
+			assets::release_archive ( made );
+			assets_switch_tab ( k );
+			show_assets ( );
+
+			return;
+
+		}
+
+	}
+
+	if ( assets_tab < 0 ) {
+
+		assets_tabs.emplace ( );
+		assets_tab = assets_tabs.count ( ) - 1;
+
+	} else if ( !assets_archive.entries.empty ( ) && base::compare_folded ( assets_open_path.get ( ), path ) ) {
+
+		assets_stash_tab ( );
+		assets_tabs.emplace ( );
+		assets_tab = assets_tabs.count ( ) - 1;
+
+	}
+
+	assets_open_path.set ( path );
 	assets::release_archive ( assets_archive );
 	assets_archive = base::move ( made );
 	assets_pick = -1;
@@ -107,8 +168,14 @@ void ui::app::assets_open ( const wchar_t* path ) {
 	assets_kind = -1;
 	assets_scroll = scroller ( );
 	assets_open_folders.clear ( );
+	assets_status.clear ( );
+	assets_verify_at = -1;
+	assets_verify_chunk = -1;
 	assets_resort ( );
 	show_assets ( );
+
+	if ( remember )
+		remember_recent ( path );
 
 }
 
@@ -155,6 +222,20 @@ void ui::app::assets_sort_by ( assets::sort_key key ) {
 
 }
 
+bool ui::app::assets_filter_match ( const wchar_t* path ) const {
+
+	if ( !base::has_wildcards ( assets_filter.text ) )
+		return base::contains_folded ( path, assets_filter.text );
+
+	const wchar_t* leaf = path;
+
+	for ( const wchar_t* at = path; *at; at++ )
+		leaf = *at == L'/' ? at + 1 : leaf;
+
+	return base::wildcard_folded ( path, assets_filter.text ) || base::wildcard_folded ( leaf, assets_filter.text );
+
+}
+
 void ui::app::assets_refilter ( ) {
 
 	assets_shown.clear ( );
@@ -172,7 +253,7 @@ void ui::app::assets_refilter ( ) {
 		if ( assets_kind >= 0 && static_cast < int32_t > ( entry.kind ) != assets_kind )
 			continue;
 
-		if ( assets_filter.length && !base::contains_folded ( entry.path.get ( ), assets_filter.text ) )
+		if ( assets_filter.length && !assets_filter_match ( entry.path.get ( ) ) )
 			continue;
 
 		assets_shown.push ( index );
