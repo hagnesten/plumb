@@ -118,6 +118,14 @@ namespace models {
 
 		bool model_fit_hitbox ( int32_t row );
 
+		bool model_transform_mesh ( int32_t mesh, const float* offset, float scale );
+
+		int32_t model_mesh_number ( int32_t row ) const;
+
+		float draw_mesh_tools ( float y, float left, float right );
+
+		plugin::field model_mesh_field;
+
 		bool model_play_effect ( int32_t row, const wchar_t* path );
 
 		void model_stop_effect ( );

@@ -1,0 +1,41 @@
+#pragma once
+
+#include "assets/editable_doc/editable_doc.h"
+#include "assets/vmdl/vmdl.h"
+
+namespace assets {
+
+	struct mesh_vertex_data {
+
+		int32_t mesh = -1;
+		int32_t buffer = -1;
+		int32_t block = -1;
+		int32_t node = -1;
+		int32_t count = 0;
+		int32_t stride = 0;
+		int32_t position_offset = -1;
+		int32_t position_format = 0;
+		int32_t descriptor = -1;
+		base::list < uint8_t > bytes;
+
+	};
+
+	bool read_vbib_vertices ( const editable_doc& doc, int32_t mesh, int32_t block, base::list < mesh_vertex_data >& out );
+
+	uint32_t raw_u32 ( const base::list < uint8_t >& bytes, uint64_t at );
+
+	void put_u32 ( base::list < uint8_t >& bytes, uint64_t at, uint32_t value );
+
+	int32_t control_block ( const editable_doc& doc );
+
+	int32_t embedded_mesh_count ( const editable_doc& doc );
+
+	bool read_mesh_vertices ( const editable_doc& doc, int32_t mesh, base::list < mesh_vertex_data >& out );
+
+	bool mesh_position ( const mesh_vertex_data& data, int32_t vertex, float* out );
+
+	void set_mesh_position ( mesh_vertex_data& data, int32_t vertex, const float* value );
+
+	void store_mesh_vertices ( editable_doc& doc, const mesh_vertex_data& data );
+
+}

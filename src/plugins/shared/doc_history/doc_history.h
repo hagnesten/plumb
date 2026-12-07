@@ -9,12 +9,21 @@ namespace doc_history {
 
 	constexpr int32_t step_limit = 200;
 
+	struct doc_raw {
+
+		int32_t block = -1;
+		base::list < uint8_t > before;
+		base::list < uint8_t > after;
+
+	};
+
 	struct doc_step {
 
 		int32_t block = -1;
 		base::text label;
 		assets::kv3_tree before;
 		assets::kv3_tree after;
+		base::list < doc_raw > raws;
 
 	};
 

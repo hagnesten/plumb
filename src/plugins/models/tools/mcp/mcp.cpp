@@ -26,6 +26,7 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_pose", "Play a clip in the viewport, paused at a frame, and return every bone's animated world position at that frame. Sampling is deterministic. An empty clip returns to the bind pose.", "clip:Clip name from model_animations|frame#:Frame number, default 0|filter:Only bones whose name contains this" },
 	{ "model_game_clips", "Find Counter-Strike 2 animation clips (.vnmclip) whose skeleton shares bones with the open model, so they can be played on it. Filter narrows by path, like viewmodel/rifle/rifle_ak or chicken.", "filter!:Part of the clip path|limit#:Most results, default 40" },
 	{ "model_game_clip", "Play a game animation clip on the open model, mapping its tracks to the model's bones by name, paused at a frame, and return the animated bone positions. Works for viewmodel weapon clips on weapon models (their secondary weapon track) and for character clips on matching skeletons.", "path!:Clip path like animation/anims/viewmodel/rifle/rifle_ak/draw_ak.vnmclip|frame#:Frame number, default 0|filter:Only bones whose name contains this" },
+	{ "model_transform_mesh", "Move and scale one of the model's meshes. The vertex buffers are rewritten (stored uncompressed) and the edit is one undo step. Offsets are in Source units (Z up); scale is about the mesh's bounds center.", "mesh#!:Mesh number, 0 for the first mesh in the outline|x:Offset along X|y:Offset along Y|z:Offset along Z, up|scale:Uniform scale, default 1" },
 	{ "model_effect", "Play a particle effect in the Model Editor viewport with control point 0 held on an attachment, such as a muzzle flash on muzzle_flash. The effect follows the attachment and loops. An empty path stops it.", "row#!:Attachment row from model_outline|path:Game path like particles/weapons/cs_weapon_fx/weapon_muzzle_flash_assaultrifle.vpcf, or a .vpcf_c file; empty stops" }
 };
 
@@ -630,6 +631,26 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 		}
 
 		case 18: {
+
+			int32_t mesh = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"mesh", -1.0 ) );
+			float offset [ 3 ] = { static_cast < float > ( mcp_args::mcp_number ( args, count, L"x", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"y", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"z", 0.0 ) ) };
+			float scale = static_cast < float > ( mcp_args::mcp_number ( args, count, L"scale", 1.0 ) );
+
+			if ( !model_transform_mesh ( mesh, offset, scale ) ) {
+
+				fail ( L"That mesh could not be edited. Mesh numbers start at 0 and the mesh needs float positions." );
+
+				break;
+
+			}
+
+			stats ( );
+
+			break;
+
+		}
+
+		case 19: {
 
 			int32_t row = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"row", -1.0 ) );
 			const wchar_t* path = mcp_args::mcp_text ( args, count, L"path" );

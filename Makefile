@@ -110,6 +110,9 @@ SOURCES = \
 	src/plugins/models/tools/save/save.cpp \
 	src/plugins/models/harness/edit_all/edit_all.cpp \
 	src/plugins/models/harness/anim_roundtrip/anim_roundtrip.cpp \
+	src/plugins/models/harness/mesh_all/mesh_all.cpp \
+	src/plugins/models/tools/mesh/mesh.cpp \
+	src/assets/mesh_edit/mesh_edit.cpp \
 	src/assets/nm_anim/nm_anim.cpp \
 	src/plugins/models/views/editor/editor.cpp \
 	src/plugins/models/views/outliner/outliner.cpp \

@@ -2,6 +2,8 @@
 #include "plugins/models/harness/roundtrip/roundtrip.h"
 #include "plugins/models/harness/edit_all/edit_all.h"
 #include "plugins/models/harness/anim_roundtrip/anim_roundtrip.h"
+#include "plugins/models/harness/mesh_all/mesh_all.h"
+#include "plugins/models/tools/mesh/mesh.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
@@ -160,6 +162,29 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 			model_play_game_clip ( rest );
 		else
 			model_pick_animation ( -1 );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelmove" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t parts [ 5 ] [ 32 ] = { };
+		double values [ 5 ] = { 0.0, 0.0, 0.0, 0.0, 1.0 };
+
+		for ( int32_t k = 0; k < 5; k++ ) {
+
+			line.next ( parts [ k ], 32 );
+
+			if ( parts [ k ] [ 0 ] )
+				base::parse_real ( parts [ k ], values [ k ] );
+
+		}
+
+		float offset [ 3 ] = { static_cast < float > ( values [ 1 ] ), static_cast < float > ( values [ 2 ] ), static_cast < float > ( values [ 3 ] ) };
+
+		model_transform_mesh ( static_cast < int32_t > ( values [ 0 ] ), offset, static_cast < float > ( values [ 4 ] ) );
 
 		return true;
 
@@ -421,7 +446,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) );
 
 #else
 

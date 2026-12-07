@@ -120,6 +120,9 @@ void models::editor::draw_model_inspector ( math::rect area ) {
 	if ( picked.kind == assets::outline_kind::ATTACHMENT )
 		y = draw_attachment_effect ( y, left, right );
 
+	if ( picked.kind == assets::outline_kind::MESH )
+		y = draw_mesh_tools ( y, left, right );
+
 	if ( picked.block < 0 || picked.block >= model.blocks.count ( ) || !model.blocks [ static_cast < size_t > ( picked.block ) ].structured || picked.node < 0 ) {
 
 		c.pop_clip ( );

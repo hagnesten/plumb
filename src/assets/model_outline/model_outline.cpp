@@ -99,8 +99,9 @@ void assets::build_model_outline ( const editable_doc& doc, const model_mesh& me
 		for ( int32_t k = 0; list >= 0 && k < tree.items [ static_cast < size_t > ( list ) ].children.count ( ); k++ ) {
 
 			int32_t node = tree.items [ static_cast < size_t > ( list ) ].children [ static_cast < size_t > ( k ) ];
-			int32_t data_block = static_cast < int32_t > ( tree_number ( tree, node, L"m_nDataBlock", -1.0 ) );
-			int32_t row = outline_add ( out, outline_kind::MESH, tree_string ( tree, node, L"m_Name" ), meshes, data_block, -1 );
+			int32_t data_block = static_cast < int32_t > ( tree_number ( tree, node, L"m_nDataBlock", tree_number ( tree, node, L"data_block", -1.0 ) ) );
+			const wchar_t* mesh_name = tree_string ( tree, node, L"m_Name" );
+			int32_t row = outline_add ( out, outline_kind::MESH, mesh_name && *mesh_name ? mesh_name : tree_string ( tree, node, L"name" ), meshes, data_block, -1 );
 			int32_t buffers = tree_child ( tree, node, L"m_vertexBuffers" );
 
 			for ( int32_t v = 0; buffers >= 0 && v < tree.items [ static_cast < size_t > ( buffers ) ].children.count ( ); v++ )

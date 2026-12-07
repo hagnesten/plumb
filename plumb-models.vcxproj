@@ -65,6 +65,7 @@
     <ClCompile Include="src\assets\kv3_numbers\kv3_numbers.cpp" />
     <ClCompile Include="src\assets\kv3_text\kv3_text.cpp" />
     <ClCompile Include="src\assets\kv3_writer\kv3_writer.cpp" />
+    <ClCompile Include="src\assets\mesh_edit\mesh_edit.cpp" />
     <ClCompile Include="src\assets\meshopt\meshopt.cpp" />
     <ClCompile Include="src\assets\model\model.cpp" />
     <ClCompile Include="src\assets\model_outline\model_outline.cpp" />
@@ -121,6 +122,7 @@
     <ClCompile Include="src\plugins\models\export\export.cpp" />
     <ClCompile Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\harness\edit_all\edit_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\mesh_all\mesh_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\tools\animation\animation.cpp" />
     <ClCompile Include="src\plugins\models\tools\document\document.cpp" />
@@ -129,6 +131,7 @@
     <ClCompile Include="src\plugins\models\tools\game_clips\game_clips.cpp" />
     <ClCompile Include="src\plugins\models\tools\hitbox\hitbox.cpp" />
     <ClCompile Include="src\plugins\models\tools\mcp\mcp.cpp" />
+    <ClCompile Include="src\plugins\models\tools\mesh\mesh.cpp" />
     <ClCompile Include="src\plugins\models\tools\save\save.cpp" />
     <ClCompile Include="src\plugins\models\views\editor\editor.cpp" />
     <ClCompile Include="src\plugins\models\views\inspector\inspector.cpp" />
@@ -175,6 +178,7 @@
     <ClInclude Include="src\assets\kv3_numbers\kv3_numbers.h" />
     <ClInclude Include="src\assets\kv3_text\kv3_text.h" />
     <ClInclude Include="src\assets\kv3_writer\kv3_writer.h" />
+    <ClInclude Include="src\assets\mesh_edit\mesh_edit.h" />
     <ClInclude Include="src\assets\meshopt\meshopt.h" />
     <ClInclude Include="src\assets\model\model.h" />
     <ClInclude Include="src\assets\model_outline\model_outline.h" />
@@ -240,6 +244,7 @@
     <ClInclude Include="src\plugins\models\export\export.h" />
     <ClInclude Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.h" />
     <ClInclude Include="src\plugins\models\harness\edit_all\edit_all.h" />
+    <ClInclude Include="src\plugins\models\harness\mesh_all\mesh_all.h" />
     <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h" />
     <ClInclude Include="src\plugins\models\tools\animation\animation.h" />
     <ClInclude Include="src\plugins\models\tools\document\document.h" />
@@ -248,6 +253,7 @@
     <ClInclude Include="src\plugins\models\tools\game_clips\game_clips.h" />
     <ClInclude Include="src\plugins\models\tools\hitbox\hitbox.h" />
     <ClInclude Include="src\plugins\models\tools\mcp\mcp.h" />
+    <ClInclude Include="src\plugins\models\tools\mesh\mesh.h" />
     <ClInclude Include="src\plugins\models\tools\save\save.h" />
     <ClInclude Include="src\plugins\models\views\editor\editor.h" />
     <ClInclude Include="src\plugins\models\views\inspector\inspector.h" />
