@@ -731,6 +731,86 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( splashed, L"child emitters spawn from killed parent particles at the place each one died" );
 
+		particle_scene grounded;
+		particle_system& ground_system = grounded.entries.emplace ( ).system;
+
+		{
+
+			particle_op& op = ground_system.emitters.emplace ( );
+
+			op.kind = particle_kind::EMIT_INSTANT;
+			op.inputs [ 0 ].value = 3.0f;
+
+		}
+
+		{
+
+			particle_op& op = ground_system.initializers.emplace ( );
+
+			op.kind = particle_kind::INIT_OFFSET;
+			op.vectors [ 0 ] [ 0 ] = op.vectors [ 1 ] [ 0 ] = 3.0f;
+			op.vectors [ 0 ] [ 1 ] = op.vectors [ 1 ] [ 1 ] = 4.0f;
+
+		}
+
+		{
+
+			particle_op& op = ground_system.initializers.emplace ( );
+
+			op.kind = particle_kind::INIT_VELOCITY_RADIAL;
+			op.scalars [ 0 ] = op.scalars [ 1 ] = 10.0f;
+			op.vectors [ 0 ] [ 0 ] = op.vectors [ 0 ] [ 1 ] = op.vectors [ 0 ] [ 2 ] = 1.0f;
+
+		}
+
+		{
+
+			particle_op& op = ground_system.initializers.emplace ( );
+
+			op.kind = particle_kind::INIT_ORIENT_CP;
+			op.field = 4;
+
+		}
+
+		{
+
+			particle_op& op = ground_system.operators.emplace ( );
+
+			op.kind = particle_kind::OP_GROUND;
+			op.inputs [ 0 ].value = 2.0f;
+
+		}
+
+		{
+
+			particle_op& op = ground_system.operators.emplace ( );
+
+			op.kind = particle_kind::OP_MODEL_CPS;
+			op.scalars [ 0 ] = 5.0f;
+			op.scalars [ 1 ] = 2.0f;
+
+		}
+
+		reset_particle_scene ( grounded );
+		step_particle_scene ( grounded, particle_step );
+
+		bool placed = grounded.instances.count ( ) == 1 && grounded.instances [ 0 ].particles.count ( ) == 3;
+
+		if ( placed ) {
+
+			const particle_instance& owner = grounded.instances [ 0 ];
+			const particle& first = owner.particles [ 0 ];
+			particle copy = first;
+			const float* roll = particle_scalar ( copy, 4 );
+
+			placed = math::abs ( first.position [ 2 ] - 2.0f ) < 1e-4f && math::abs ( first.velocity [ 0 ] - 6.0f ) < 1e-3f && math::abs ( first.velocity [ 1 ] - 8.0f ) < 1e-3f;
+			placed = placed && roll && math::abs ( *roll - math::atan2 ( 4.0f, 3.0f ) ) < 1e-4f;
+			placed = placed && math::abs ( owner.local [ 5 ] [ 0 ] - first.position [ 0 ] ) < 1e-4f && math::abs ( owner.local [ 6 ] [ 1 ] - owner.particles [ 1 ].position [ 1 ] ) < 1e-4f;
+
+		}
+
+		verify ( placed, L"radial velocity, orient to a control point, place on ground and control points from particles simulate" );
+
 		particle_scene turned;
 		particle_entry& turned_entry = turned.entries.emplace ( );
 		particle_op& orient = turned_entry.system.pre_emission.emplace ( );

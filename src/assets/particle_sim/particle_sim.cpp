@@ -783,6 +783,46 @@ void assets::spawn_particle ( const particle_system& system, particle_instance& 
 				item.position [ 2 ] = evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, random, system.max_particles, instance.control );
 				break;
 
+			case particle_kind::INIT_VELOCITY_RADIAL: {
+
+				float way [ 3 ] = { };
+				float length = 0.0f;
+
+				for ( int32_t i = 0; i < 3; i++ ) {
+
+					way [ i ] = item.position [ i ] - ( instance.control ? instance.control [ op.control * 3 + i ] : 0.0f );
+					length += way [ i ] * way [ i ];
+
+				}
+
+				length = math::sqrt ( length );
+
+				if ( length < 1e-5f )
+					direction ( way, nullptr );
+				else
+					for ( int32_t i = 0; i < 3; i++ )
+						way [ i ] /= length;
+
+				float speed = pick ( op.scalars [ 0 ], op.scalars [ 1 ] );
+
+				for ( int32_t i = 0; i < 3; i++ )
+					item.velocity [ i ] += way [ i ] * speed * op.vectors [ 0 ] [ i ];
+
+				break;
+
+			}
+
+			case particle_kind::INIT_ORIENT_CP: {
+
+				float* field = particle_scalar ( item, op.field );
+
+				if ( field && instance.control )
+					*field = math::atan2 ( item.position [ 1 ] - instance.control [ op.control * 3 + 1 ], item.position [ 0 ] - instance.control [ op.control * 3 ] ) + op.scalars [ 0 ] * particle_degrees;
+
+				break;
+
+			}
+
 			case particle_kind::INIT_TRANSFORM_VECTOR: {
 
 				if ( !instance.control )
@@ -1757,6 +1797,40 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 						for ( int32_t i = 0; i < 3; i++ )
 							item.position [ i ] = instance.control [ op.control * 3 + i ] + op.vectors [ 0 ] [ i ];
 					break;
+
+				case particle_kind::OP_GROUND:
+					item.position [ 2 ] = evaluate_particle_float ( op.inputs [ 0 ], item, instance.time, instance.random, system.max_particles, instance.control );
+					item.velocity [ 2 ] = base::max ( item.velocity [ 2 ], 0.0f );
+					break;
+
+				case particle_kind::OP_ORIENT_CP: {
+
+					float* field = particle_scalar ( item, op.field );
+
+					if ( field && instance.control ) {
+
+						float target = math::atan2 ( item.position [ 1 ] - instance.control [ op.control * 3 + 1 ], item.position [ 0 ] - instance.control [ op.control * 3 ] ) + op.scalars [ 0 ] * particle_degrees;
+
+						*field += ( target - *field ) * base::clamp ( op.scalars [ 1 ], 0.0f, 1.0f );
+
+					}
+
+					break;
+
+				}
+
+				case particle_kind::OP_MODEL_CPS: {
+
+					int32_t k = slot - static_cast < int32_t > ( op.scalars [ 2 ] );
+					int32_t cp = static_cast < int32_t > ( op.scalars [ 0 ] ) + k;
+
+					if ( k >= 0 && k < static_cast < int32_t > ( op.scalars [ 1 ] ) && cp >= 0 && cp < particle_control_limit )
+						for ( int32_t i = 0; i < 3; i++ )
+							instance.local [ cp ] [ i ] = item.position [ i ];
+
+					break;
+
+				}
 
 				case particle_kind::OP_DECAY_MAINTAIN:
 					if ( slot < instance.particles.count ( ) - static_cast < int32_t > ( base::max ( op.scalars [ 0 ], 0.0f ) ) )

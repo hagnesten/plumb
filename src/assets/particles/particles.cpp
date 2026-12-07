@@ -63,7 +63,18 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_INIT_RandomSecondSequence", particle_kind::NOTHING },
 	{ L"C_OP_PositionLock", particle_kind::NOTHING },
 	{ L"C_INIT_InheritVelocity", particle_kind::NOTHING },
-	{ L"C_INIT_Orient2DRelToCP", particle_kind::NOTHING },
+	{ L"C_INIT_Orient2DRelToCP", particle_kind::INIT_ORIENT_CP },
+	{ L"C_OP_Orient2DRelToCP", particle_kind::OP_ORIENT_CP },
+	{ L"C_OP_MovementPlaceOnGround", particle_kind::OP_GROUND },
+	{ L"C_OP_SetFromCPSnapshot", particle_kind::NOTHING },
+	{ L"C_OP_MovementSkinnedPositionFromCPSnapshot", particle_kind::NOTHING },
+	{ L"C_OP_LockToBone", particle_kind::NOTHING },
+	{ L"C_OP_SnapshotSkinToBones", particle_kind::NOTHING },
+	{ L"C_OP_RenderSound", particle_kind::NOTHING },
+	{ L"C_OP_SetControlPointToHMD", particle_kind::NOTHING },
+	{ L"C_INIT_VelocityRadialRandom", particle_kind::INIT_VELOCITY_RADIAL },
+	{ L"C_INIT_InitVecCollection", particle_kind::INIT_VECTOR },
+	{ L"C_OP_SetControlPointsToModelParticles", particle_kind::OP_MODEL_CPS },
 	{ L"C_INIT_InitFloatCollection", particle_kind::INIT_FLOAT },
 	{ L"C_OP_SetFloatCollection", particle_kind::OP_SET_FLOAT },
 	{ L"C_INIT_InheritFromParentParticles", particle_kind::INIT_INHERIT },
@@ -966,7 +977,33 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 			break;
 
 		case particle_kind::INIT_GROUND:
+		case particle_kind::OP_GROUND:
 			out.inputs [ 0 ] = read_particle_float ( document, node, L"m_flOffset", 0.0f );
+			break;
+
+		case particle_kind::INIT_VELOCITY_RADIAL:
+			out.scalars [ 0 ] = number ( L"m_fSpeedMin", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_fSpeedMax", 0.0f );
+			vector ( 0, L"m_vecLocalCoordinateSystemSpeedScale", 1.0f );
+			break;
+
+		case particle_kind::INIT_ORIENT_CP:
+		case particle_kind::OP_ORIENT_CP: {
+
+			int32_t cp = static_cast < int32_t > ( number ( L"m_nCP", 0.0f ) );
+
+			out.control = cp >= 0 && cp < particle_control_limit ? cp : 0;
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 4.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flRotOffset", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flSpinStrength", 1.0f );
+			break;
+
+		}
+
+		case particle_kind::OP_MODEL_CPS:
+			out.scalars [ 0 ] = number ( L"m_nFirstControlPoint", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_nNumControlPoints", 1.0f );
+			out.scalars [ 2 ] = number ( L"m_nFirstSourcePoint", 0.0f );
 			break;
 
 		case particle_kind::INIT_TRANSFORM_VECTOR:
