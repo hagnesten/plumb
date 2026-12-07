@@ -127,6 +127,7 @@
     <ClCompile Include="src\plugins\models\views\editor\editor.cpp" />
     <ClCompile Include="src\plugins\models\views\inspector\inspector.cpp" />
     <ClCompile Include="src\plugins\models\views\outliner\outliner.cpp" />
+    <ClCompile Include="src\plugins\models\views\overlays\overlays.cpp" />
     <ClCompile Include="src\plugins\models\views\viewport\viewport.cpp" />
     <ClCompile Include="src\plugins\shared\disk\disk.cpp" />
     <ClCompile Include="src\plugins\shared\doc_gate\doc_gate.cpp" />
@@ -237,6 +238,7 @@
     <ClInclude Include="src\plugins\models\views\editor\editor.h" />
     <ClInclude Include="src\plugins\models\views\inspector\inspector.h" />
     <ClInclude Include="src\plugins\models\views\outliner\outliner.h" />
+    <ClInclude Include="src\plugins\models\views\overlays\overlays.h" />
     <ClInclude Include="src\plugins\models\views\viewport\viewport.h" />
     <ClInclude Include="src\plugins\shared\disk\disk.h" />
     <ClInclude Include="src\plugins\shared\doc_gate\doc_gate.h" />

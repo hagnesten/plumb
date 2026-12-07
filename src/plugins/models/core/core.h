@@ -104,6 +104,12 @@ namespace models {
 
 		bool model_frame_pending = false;
 
+		bool model_show_bones = true;
+
+		bool model_show_hitboxes = true;
+
+		void build_hitbox_overlay ( );
+
 		math::vec2 model_drag_from;
 
 		int32_t self_test ( wchar_t* report, int32_t room ) override;

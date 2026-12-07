@@ -1,0 +1,13 @@
+plugin load vpk
+plugin load models
+assets @archive models/chicken/chicken.vmdl_c
+frames 20
+modelopen models/chicken/chicken.vmdl_c
+frames 12
+shot hitboxes
+modelpick hitbox:pelvis
+frames 6
+shot picked
+theme light
+frames 6
+shot hitboxeslight

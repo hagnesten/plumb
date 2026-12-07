@@ -107,6 +107,7 @@ SOURCES = \
 	src/plugins/models/views/outliner/outliner.cpp \
 	src/plugins/models/views/inspector/inspector.cpp \
 	src/plugins/models/views/viewport/viewport.cpp \
+	src/plugins/models/views/overlays/overlays.cpp \
 	src/assets/model_outline/model_outline.cpp \
 	src/assets/material_params/material_params.cpp \
 	src/plugins/materials/core/core.cpp \

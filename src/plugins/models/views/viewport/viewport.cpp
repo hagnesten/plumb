@@ -29,7 +29,7 @@ void models::editor::build_model_overlay ( ) {
 	render::color faint = ink ( tone::INK_FAINT );
 	render::color accent = ink ( tone::ACCENT );
 
-	for ( int32_t b = 0; b < model_mesh.bones.count ( ); b++ ) {
+	for ( int32_t b = 0; model_show_bones && b < model_mesh.bones.count ( ); b++ ) {
 
 		const assets::model_bone& bone = model_mesh.bones [ static_cast < size_t > ( b ) ];
 
@@ -39,6 +39,9 @@ void models::editor::build_model_overlay ( ) {
 		push_overlay_line ( model_lines, model_mesh.bones [ static_cast < size_t > ( bone.parent ) ].world + 12, bone.world + 12, b == picked_bone ? accent : faint );
 
 	}
+
+	if ( model_show_hitboxes )
+		build_hitbox_overlay ( );
 
 	model_lines_revision++;
 
@@ -131,6 +134,32 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 	c.scene ( view, 0.0f, 1.0f );
 	draw_model_markers ( view );
 
+	math::vec2 toggle ( view.x + 10.0f + viewport_toggle_size * 0.5f, view.y + 10.0f + viewport_toggle_size * 0.5f );
+	const bool* states [ 2 ] = { &model_show_bones, &model_show_hitboxes };
+	const uint32_t glyphs [ 2 ] = { icons::PERSON, icons::LAYERS };
+	const wchar_t* tips [ 2 ] = { L"Show bones", L"Show hitboxes of the picked set" };
+
+	for ( int32_t k = 0; k < 2; k++ ) {
+
+		if ( *states [ k ] )
+			c.fill ( math::rect ( toggle.x - viewport_toggle_size * 0.5f, toggle.y - viewport_toggle_size * 0.5f, viewport_toggle_size, viewport_toggle_size ), metric::radius, ink ( tone::SELECT ) );
+
+		if ( icon_button ( make_id ( "model_overlay_toggle", k ), toggle, viewport_toggle_size, glyphs [ k ], 12.0f, tips [ k ] ) ) {
+
+			if ( k == 0 )
+				model_show_bones = !model_show_bones;
+			else
+				model_show_hitboxes = !model_show_hitboxes;
+
+			model_overlay_pick = -2;
+			redraw ( 2 );
+
+		}
+
+		toggle.x += viewport_toggle_size + 4.0f;
+
+	}
+
 	if ( orbit.hover > 0.5f )
 		cursor ( plugin::pointer::HAND );
 
@@ -198,7 +227,7 @@ void models::editor::draw_model_markers ( math::rect view ) {
 
 	c.push_clip ( view );
 
-	for ( int32_t b = 0; b < model_mesh.bones.count ( ); b++ ) {
+	for ( int32_t b = 0; model_show_bones && b < model_mesh.bones.count ( ); b++ ) {
 
 		math::vec2 at;
 
