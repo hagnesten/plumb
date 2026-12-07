@@ -1,0 +1,14 @@
+plugin load vpk
+plugin load particles
+editor new
+frames 4
+edittemplate 1
+frames 10
+editchecks
+frames 6
+editwarning 0
+frames 12
+shot warningfield
+theme light
+frames 4
+shot warningfieldlight

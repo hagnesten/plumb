@@ -121,6 +121,15 @@ bool particles::editor::key ( uint32_t code ) {
 
 	}
 
+	if ( editor_typing && code == keys::TAB && !key_control && !key_alt ) {
+
+		editor_tab_move = key_shift ? -1 : 1;
+		redraw ( 2 );
+
+		return true;
+
+	}
+
 	if ( key_control && !key_alt && ( code == 'Z' || code == 'Y' ) && !owner->editing ( ) ) {
 
 		editor_go ( code == 'Z' && !key_shift ? editor_effect.at - 1 : editor_effect.at + 1 );
@@ -291,6 +300,17 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		int32_t found = picked >= 0 ? assets::tree_child ( tree, picked, key_name ) : -1;
 
 		editor_eyedrop = found >= 0 ? tree.items [ static_cast < size_t > ( found ) ].id : 0;
+
+	} else if ( base::same_text ( word, L"edittype" ) ) {
+
+		int32_t index = static_cast < int32_t > ( line.whole ( ) );
+
+		if ( index >= 0 && index < editor_number_last.count ( ) )
+			editor_tab_target = editor_number_last [ static_cast < size_t > ( index ) ];
+
+	} else if ( base::same_text ( word, L"editwarning" ) ) {
+
+		editor_warning_jump = static_cast < int32_t > ( line.whole ( ) );
 
 	} else if ( base::same_text ( word, L"editsavepreset" ) ) {
 

@@ -1,0 +1,31 @@
+plugin load vpk
+plugin load particles
+editor new
+frames 4
+edittemplate 0
+frames 10
+editadd C_INIT_PositionOffset
+frames 4
+editvector m_OffsetMin 6 -3 4
+editvector m_OffsetMax 9 3 7
+frames 10
+edittype 0
+frames 4
+key back
+type 2*4
+key tab
+frames 4
+key back
+key back
+type -5
+frames 4
+shot tabbed
+key tab
+frames 4
+shot tabbed2
+key enter
+frames 6
+shot tabdone
+theme light
+frames 4
+shot tabdonelight

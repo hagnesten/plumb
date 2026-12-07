@@ -78,6 +78,26 @@ bool particles::editor::editor_apply_preset ( int32_t preset ) {
 
 }
 
+void particles::editor::editor_jump_warning ( int32_t system, uint32_t item, const wchar_t* field, const wchar_t* library ) {
+
+	editor_system = system;
+	editor_item = item;
+	editor_inspector_scroll = scroller ( );
+	editor_focus_key.set ( field ? field : L"" );
+	editor_focus_at = clock;
+
+	if ( field )
+		editor_unset_open = true;
+
+	if ( library ) {
+
+		editor_tree_mode = 1;
+		set_field_text ( editor_library_query, library );
+
+	}
+
+}
+
 void particles::editor::editor_ab_toggle ( ) {
 
 	float now = editor_scene.time;
@@ -134,16 +154,19 @@ void particles::editor::draw_editor_checks ( math::rect area ) {
 
 		editor_system_label ( editor_effect.systems [ static_cast < size_t > ( s ) ].path.get ( ), editor_effect.name.get ( ), label );
 
-		auto row = [ & ] ( const wchar_t* where, const wchar_t* what, uint32_t item ) {
+		auto row = [ & ] ( const wchar_t* where, const wchar_t* what, uint32_t item, const wchar_t* field, const wchar_t* library ) {
 
 			math::rect line ( area.x + 4.0f, y, area.w - 8.0f, row_h * 2.0f );
 			uint64_t id = make_id ( "editor_check_row", found );
 			widget& row_state = state ( id );
 
-			if ( interact ( id, line, row_state ) && over ( body ) ) {
+			if ( interact ( id, line, row_state ) && over ( body ) )
+				editor_jump_warning ( s, item, field, library );
 
-				editor_system = s;
-				editor_item = item;
+			if ( editor_warning_jump == found ) {
+
+				editor_warning_jump = -1;
+				editor_jump_warning ( s, item, field, library );
 
 			}
 
@@ -162,8 +185,14 @@ void particles::editor::draw_editor_checks ( math::rect area ) {
 
 		};
 
-		if ( editor_system_warning ( s, system_note ) )
-			row ( label.text ( ), system_note.text ( ), 0 );
+		if ( editor_system_warning ( s, system_note ) ) {
+
+			int32_t emitters = assets::tree_child ( tree, tree.root, L"m_Emitters" );
+			bool no_emitter = emitters < 0 || tree.items [ static_cast < size_t > ( emitters ) ].children.empty ( );
+
+			row ( label.text ( ), system_note.text ( ), 0, nullptr, no_emitter ? L"emitter" : L"render" );
+
+		}
 
 		for ( int32_t section = 0; section <= assets::schema_section_count; section++ ) {
 
@@ -187,7 +216,9 @@ void particles::editor::draw_editor_checks ( math::rect area ) {
 				else
 					where.add ( L"Child" );
 
-				row ( where.text ( ), note.text ( ), tree.items [ static_cast < size_t > ( item ) ].id );
+				bool textureless = section == assets::schema_section_count - 1 && base::same_text ( name, L"C_OP_RenderSprites" ) && assets::tree_child ( tree, item, L"m_vecTexturesInput" ) < 0;
+
+				row ( where.text ( ), note.text ( ), tree.items [ static_cast < size_t > ( item ) ].id, textureless ? L"m_vecTexturesInput" : nullptr, nullptr );
 
 			}
 

@@ -395,6 +395,18 @@ namespace particles {
 
 		bool editor_advanced_open = false;
 		uint64_t editor_typing = 0;
+		int32_t editor_tab_move = 0;
+		base::text editor_focus_key;
+		double editor_focus_at = -10.0;
+		float editor_inspector_top = 0.0f;
+		int32_t editor_warning_jump = -1;
+
+		void editor_jump_warning ( int32_t system, uint32_t item, const wchar_t* field, const wchar_t* library );
+		uint64_t editor_tab_target = 0;
+		base::list < uint64_t > editor_number_ids;
+		base::list < uint64_t > editor_number_last;
+
+		void editor_begin_typing ( uint64_t id, double value );
 		double editor_type_start = 0.0;
 		plugin::field editor_type_field;
 		uint64_t editor_click_id = 0;

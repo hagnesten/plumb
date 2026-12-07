@@ -634,6 +634,18 @@ void particles::editor::draw_editor_unset ( assets::kv3_tree& tree, int32_t item
 
 		}
 
+		float focus_fade = base::same_text ( editor_focus_key.get ( ), param.key.get ( ) ) ? static_cast < float > ( 1.0 - ( clock - editor_focus_at ) / 2.5 ) : 0.0f;
+
+		if ( focus_fade > 0.0f ) {
+
+			if ( clock - editor_focus_at < 0.2 )
+				editor_inspector_scroll.target = base::max ( editor_inspector_scroll.offset + y - editor_inspector_top - 120.0f, 0.0f );
+
+			c.outline ( line, metric::radius, ink ( tone::ACCENT ).fade ( 0.12f * focus_fade ), 1.5f, ink ( tone::ACCENT ).fade ( focus_fade ) );
+			redraw ( 2 );
+
+		}
+
 		c.text ( param.label.get ( ), render::font::SMALL, math::vec2 ( left, line.center ( ).y ), ink ( tone::INK_FAINT ), render::align::LEFT, key_right - left );
 
 		base::writer hint;
@@ -691,6 +703,9 @@ void particles::editor::draw_editor_inspector ( math::rect area ) {
 
 	c.push_clip ( area );
 	editor_edited = false;
+	editor_number_last = editor_number_ids;
+	editor_number_ids.clear ( );
+	editor_inspector_top = area.y;
 
 	float y = area.y + 10.0f - editor_inspector_scroll.offset;
 	assets::effect_system& system = editor_effect.systems [ static_cast < size_t > ( editor_system ) ];

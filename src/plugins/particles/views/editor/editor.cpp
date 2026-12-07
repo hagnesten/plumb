@@ -13,14 +13,55 @@
 #include "base/expression/expression.h"
 #include "assets/kv3_numbers/kv3_numbers.h"
 
+void particles::editor::editor_begin_typing ( uint64_t id, double value ) {
+
+	base::writer shown;
+
+	if ( value == static_cast < double > ( static_cast < int64_t > ( value ) ) && math::abs ( static_cast < float > ( value ) ) < 1e9f )
+		shown.number ( static_cast < int64_t > ( value ) );
+	else
+		assets::kv3_real_text ( value, false, shown );
+
+	editor_typing = id;
+	editor_type_start = clock;
+	editor_click_id = 0;
+	set_field_text ( editor_type_field, shown.text ( ) );
+	focus ( make_id ( "editor_type_field" ), editor_type_field, true );
+
+}
+
 bool particles::editor::editor_number ( uint64_t id, math::rect area, double& value, double step ) {
 
 	plugin::painter& c = paint ( );
 	uint64_t type_id = make_id ( "editor_type_field" );
 
+	editor_number_ids.push ( id );
+
+	if ( editor_tab_target == id && editor_typing != id ) {
+
+		editor_tab_target = 0;
+		editor_begin_typing ( id, value );
+
+	}
+
 	if ( editor_typing == id ) {
 
 		bool submitted = text_field ( type_id, editor_type_field, area, L"", 0, render::font::MONO );
+
+		if ( editor_tab_move != 0 ) {
+
+			int32_t at = -1;
+
+			for ( int32_t k = 0; k < editor_number_last.count ( ); k++ )
+				at = editor_number_last [ static_cast < size_t > ( k ) ] == id ? k : at;
+
+			int32_t count = editor_number_last.count ( );
+
+			editor_tab_target = at >= 0 && count > 1 ? editor_number_last [ static_cast < size_t > ( ( at + editor_tab_move + count ) % count ) ] : 0;
+			editor_tab_move = 0;
+			submitted = true;
+
+		}
 
 		if ( submitted ) {
 
@@ -76,18 +117,7 @@ bool particles::editor::editor_number ( uint64_t id, math::rect area, double& va
 
 		if ( press_event && editor_click_id == id && clock - editor_click_time < 0.35 ) {
 
-			base::writer shown;
-
-			if ( value == static_cast < double > ( static_cast < int64_t > ( value ) ) && math::abs ( static_cast < float > ( value ) ) < 1e9f )
-				shown.number ( static_cast < int64_t > ( value ) );
-			else
-				assets::kv3_real_text ( value, false, shown );
-
-			editor_typing = id;
-			editor_type_start = clock;
-			editor_click_id = 0;
-			set_field_text ( editor_type_field, shown.text ( ) );
-			focus ( type_id, editor_type_field, true );
+			editor_begin_typing ( id, value );
 
 			return false;
 
