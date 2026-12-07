@@ -1,4 +1,5 @@
 #include "plugins/vpk/views/browser/browser.h"
+#include "plugins/vpk/tools/panes/panes.h"
 #include "ui/style/icons/icons.h"
 #include "plugins/vpk/views/model/model.h"
 #include "base/strings/strings.h"
@@ -196,10 +197,24 @@ void vpk::browser::draw_assets ( math::rect area ) {
 	}
 
 	math::rect body ( area.x, third_bar.bottom ( ), area.w, area.bottom ( ) - third_bar.bottom ( ) );
-	float list_w = math::floor ( body.w * assets_list_share );
-	math::rect heads ( body.x, body.y, list_w, row_h + 4.0f );
-	math::rect list ( body.x, heads.bottom ( ), list_w, body.h - heads.h );
-	math::rect preview ( body.x + list_w, body.y, body.w - list_w, body.h );
+
+	assets_layout_setup ( );
+
+	if ( !assets_dock.loaded ) {
+
+		assets_dock.panes [ assets_preview_pane ].size = body.w - math::floor ( body.w * assets_list_share );
+		assets_dock.loaded = true;
+
+	}
+
+	layout::arrange ( assets_dock, body );
+	layout::handles ( assets_dock, *this );
+
+	math::rect main = assets_dock.center;
+	float list_w = main.w;
+	math::rect heads ( main.x, main.y, list_w, row_h + 4.0f );
+	math::rect list ( main.x, heads.bottom ( ), list_w, main.h - heads.h );
+	math::rect preview = layout::area ( assets_dock, assets_preview_pane );
 	float gap = adv * 2.0f;
 	float w_kind = adv * 8.0f;
 	float w_size = adv * 9.0f;
@@ -346,8 +361,9 @@ void vpk::browser::draw_assets ( math::rect area ) {
 
 	c.pop_clip ( );
 	draw_scrollbar ( make_id ( "assets_bar" ), list, assets_scroll, static_cast < float > ( total ) + 1.0f, list.h / row_h );
-	c.fill ( math::rect ( preview.x, preview.y, 1.0f, preview.h ), 0.0f, ink ( tone::LINE ) );
 	draw_assets_preview ( math::rect ( preview.x + 1.0f, preview.y, preview.w - 1.0f, preview.h ) );
+	layout::overlay ( assets_dock, *this );
+	assets_layout_save ( );
 
 }
 

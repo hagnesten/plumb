@@ -259,6 +259,12 @@
     <Filter Include="src\plugins\shared\services">
       <UniqueIdentifier>{A3BA8522-6E04-4913-B02C-0F7C9410337F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\shared\layout">
+      <UniqueIdentifier>{7A3E5C21-9B4D-4F6E-8C12-3D5A7B9E1F42}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\vpk\tools\panes">
+      <UniqueIdentifier>{9E4B2D73-1A5C-4F08-B6D2-8C3E5A7F1B94}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\shared\stage">
       <UniqueIdentifier>{5D0B97E4-8F62-414B-B586-D04B791596EF}</UniqueIdentifier>
     </Filter>
@@ -594,6 +600,12 @@
     <ClCompile Include="src\plugins\shared\stage\stage.cpp">
       <Filter>src\plugins\shared\stage</Filter>
     </ClCompile>
+    <ClCompile Include="src\plugins\shared\layout\layout.cpp">
+      <Filter>src\plugins\shared\layout</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\vpk\tools\panes\panes.cpp">
+      <Filter>src\plugins\vpk\tools\panes</Filter>
+    </ClCompile>
     <ClCompile Include="src\plugins\vpk\core\core.cpp">
       <Filter>src\plugins\vpk\core</Filter>
     </ClCompile>
@@ -916,6 +928,12 @@
     </ClInclude>
     <ClInclude Include="src\plugins\shared\stage\stage.h">
       <Filter>src\plugins\shared\stage</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\shared\layout\layout.h">
+      <Filter>src\plugins\shared\layout</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\vpk\tools\panes\panes.h">
+      <Filter>src\plugins\vpk\tools\panes</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\vpk\core\core.h">
       <Filter>src\plugins\vpk\core</Filter>

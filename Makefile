@@ -81,6 +81,7 @@ SOURCES = \
 	src/plugins/vpk/views/source/source.cpp \
 	src/plugins/vpk/views/particles/particles.cpp \
 	src/plugins/vpk/tools/texture/texture.cpp \
+	src/plugins/vpk/tools/panes/panes.cpp \
 	src/plugins/vpk/tools/sound/sound.cpp \
 	src/plugins/vpk/tools/source/source.cpp \
 	src/plugins/vpk/tools/gltf/gltf.cpp \
@@ -818,6 +819,7 @@ SOURCES = \
 	src/plugins/particles/views/checks/checks.cpp \
 	src/plugins/particles/views/start/start.cpp \
 	src/plugins/particles/tools/autosave/autosave.cpp \
+	src/plugins/particles/tools/panes/panes.cpp \
 	src/plugins/particles/tools/templates/templates.cpp \
 	src/plugins/particles/views/import/import.cpp \
 	src/plugins/particles/tools/import/import.cpp \
@@ -833,6 +835,7 @@ SOURCES = \
 	src/plugins/vpk/core/core.cpp \
 	src/plugins/shared/harness/harness.cpp \
 	src/plugins/shared/stage/stage.cpp \
+	src/plugins/shared/layout/layout.cpp \
 	src/plugins/kit/kit.cpp \
 	src/ui/core/commands/commands.cpp \
 	src/ui/core/input/input.cpp \

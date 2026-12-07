@@ -2,6 +2,7 @@
 
 #include "plugins/kit/kit.h"
 #include "plugins/shared/stage/stage.h"
+#include "plugins/shared/layout/layout.h"
 #include "plugins/shared/services/services.h"
 #include "ui/core/status/status.h"
 #include "loader/images/images.h"
@@ -283,6 +284,14 @@ namespace vpk {
 
 
 		stage::particle_stage assets_stage;
+		layout::dock assets_dock;
+		int32_t assets_preview_pane = -1;
+
+		void assets_layout_setup ( );
+
+		void assets_layout_save ( );
+
+		bool assets_layout_file ( base::writer& out ) const;
 		ui::status_line assets_note;
 		bool assets_alone = false;
 	
