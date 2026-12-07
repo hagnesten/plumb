@@ -2,6 +2,7 @@
 #include "plugins/particles/views/save/save.h"
 #include "plugins/particles/views/timeline/timeline.h"
 #include "plugins/particles/views/viewport/viewport.h"
+#include "plugins/particles/views/import/import.h"
 #include "plugins/particles/tools/edits/edits.h"
 #include "ui/style/icons/icons.h"
 #include "base/math/math.h"
@@ -199,6 +200,7 @@ void particles::editor::draw_particle_editor ( math::rect area ) {
 	editor_tree_area = tree;
 	draw_editor_tree ( tree );
 	draw_editor_inspector ( inspector );
+
 	if ( editor_timeline ) {
 
 		float lanes = static_cast < float > ( editor_scene.instances.count ( ) );
@@ -206,6 +208,16 @@ void particles::editor::draw_particle_editor ( math::rect area ) {
 
 		preview.h -= height;
 		draw_editor_timeline ( math::rect ( preview.x, preview.bottom ( ), preview.w, height ) );
+
+	}
+
+	if ( editor_import_open ) {
+
+		float width = base::clamp ( preview.w - editor_preview_keep, editor_import_min, editor_import_width );
+
+		draw_editor_import ( math::rect ( preview.x, preview.y, width, preview.h ) );
+		preview.x += width;
+		preview.w -= width;
 
 	}
 
@@ -236,8 +248,17 @@ void particles::editor::draw_editor_toolbar ( math::rect bar ) {
 
 	x += editor_tool_button;
 
-	if ( icon_button ( make_id ( "editor_open" ), math::vec2 ( x, cy ), editor_tool_button, icons::IMPORT, 11.0f, picked_particle ? L"Open the particle system selected in the VPK Browser" : L"Select a particle system in the VPK Browser to open it here" ) && picked_particle )
-		editor_open_entry ( archive_pick ( ) );
+	if ( editor_import_open )
+		c.fill ( math::rect ( x - editor_tool_button * 0.5f, cy - editor_tool_button * 0.5f, editor_tool_button, editor_tool_button ), metric::radius, ink ( tone::SELECT ) );
+
+	if ( icon_button ( make_id ( "editor_open" ), math::vec2 ( x, cy ), editor_tool_button, icons::IMPORT, 11.0f, editor_import_open ? L"Hide the game particle browser" : L"Browse game particles: open, link, fork or merge them" ) ) {
+
+		editor_import_open = !editor_import_open;
+
+		if ( editor_import_open && picked_particle )
+			editor_import_pick = archive_pick ( );
+
+	}
 
 	x += editor_tool_button;
 

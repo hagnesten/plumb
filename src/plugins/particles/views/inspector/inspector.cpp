@@ -693,7 +693,22 @@ void particles::editor::draw_editor_inspector ( math::rect area ) {
 	if ( system.linked ) {
 
 		c.icon ( icons::LINK, math::vec2 ( left + 6.0f, y + row_h * 0.5f ), 10.0f, ink ( tone::INK_SOFT ) );
-		c.text ( L"Linked game system, read-only", render::font::SMALL, math::vec2 ( left + 18.0f, y + row_h * 0.5f ), ink ( tone::INK_FAINT ), render::align::LEFT, right - left - 18.0f );
+		c.text ( L"Linked game system, read-only", render::font::SMALL, math::vec2 ( left + 18.0f, y + row_h * 0.5f ), ink ( tone::INK_FAINT ), render::align::LEFT, right - left - 112.0f );
+
+		math::rect fork ( right - 92.0f, y, 92.0f, row_h );
+
+		if ( button ( make_id ( "editor_fork_linked" ), fork, L"Fork to edit", icons::COPY, false ) ) {
+
+			c.pop_clip ( );
+			editor_fork_linked ( editor_system );
+
+			return;
+
+		}
+
+		if ( over ( fork ) )
+			tip ( make_id ( "editor_fork_linked" ), L"Copy this game system and its children into the effect's folder and point every reference at the copy", fork );
+
 		y += row_h;
 
 	}

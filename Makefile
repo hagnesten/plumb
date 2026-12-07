@@ -810,6 +810,9 @@ SOURCES = \
 	src/plugins/particles/views/gradient/gradient.cpp \
 	src/plugins/particles/views/texture/texture.cpp \
 	src/plugins/particles/views/viewport/viewport.cpp \
+	src/plugins/particles/views/import/import.cpp \
+	src/plugins/particles/tools/import/import.cpp \
+	src/plugins/particles/tools/thumbs/thumbs.cpp \
 	src/plugins/particles/views/curve/curve.cpp \
 	src/plugins/particles/views/color/color.cpp \
 	src/plugins/particles/views/save/save.cpp \

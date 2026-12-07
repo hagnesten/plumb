@@ -353,7 +353,41 @@ bool particles::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 		editor_pick_particle ( editor_preview_area, math::vec2 ( editor_preview_area.x + editor_preview_area.w * fx, editor_preview_area.y + editor_preview_area.h * fy ), editor_preview_area.w );
 
-	} else if ( base::same_text ( word, L"editgrid" ) )
+	} else if ( base::same_text ( word, L"editimport" ) ) {
+
+		wchar_t query [ 200 ] = { };
+
+		line.next ( query, 200 );
+		editor_import_open = true;
+		set_field_text ( editor_import_query, base::same_text ( query, L"-" ) ? L"" : query );
+
+	} else if ( base::same_text ( word, L"editimportcontents" ) || base::same_text ( word, L"editimportindex" ) ) {
+
+		editor_import_contents = editor_import_contents || base::same_text ( word, L"editimportcontents" );
+		editor_import_scan ( );
+
+		while ( editor_import_indexed < editor_import_entries.count ( ) )
+			editor_import_scan ( );
+
+	} else if ( base::same_text ( word, L"editimportpick" ) ) {
+
+		int32_t wanted = static_cast < int32_t > ( line.whole ( ) );
+
+		editor_import_scan ( );
+		editor_import_filter ( );
+
+		if ( wanted >= 0 && wanted < editor_import_rows.count ( ) )
+			editor_import_pick = editor_import_entries [ static_cast < size_t > ( editor_import_rows [ static_cast < size_t > ( wanted ) ] ) ];
+
+	} else if ( base::same_text ( word, L"editimportlink" ) )
+		editor_import_link ( editor_import_pick );
+	else if ( base::same_text ( word, L"editimportfork" ) )
+		editor_import_fork ( editor_import_pick );
+	else if ( base::same_text ( word, L"editimportmerge" ) )
+		editor_import_merge ( editor_import_pick );
+	else if ( base::same_text ( word, L"editforklinked" ) )
+		editor_fork_linked ( static_cast < int32_t > ( line.whole ( ) ) );
+	else if ( base::same_text ( word, L"editgrid" ) )
 		editor_grid = !editor_grid;
 	else if ( base::same_text ( word, L"editstats" ) )
 		editor_stats = !editor_stats;

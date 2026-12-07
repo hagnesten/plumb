@@ -7,6 +7,7 @@
 #include "assets/particle_effect/particle_effect.h"
 #include "assets/particle_schema/particle_schema.h"
 #include "render/camera/camera.h"
+#include "plugins/particles/tools/thumbs/thumbs.h"
 
 namespace particles {
 
@@ -24,6 +25,8 @@ namespace particles {
 	constexpr float editor_drag_speed = 0.005f;
 
 	constexpr float editor_fly_rate = 0.8f;
+
+	constexpr uint8_t editor_resource_flag = 1;
 
 	class editor : public plugin::kit, public plugin::tool, public services::particle_editing {
 
@@ -193,6 +196,51 @@ namespace particles {
 		int32_t editor_preview_sequences = 0;
 		int32_t editor_preview_frames = 0;
 		base::list < uint8_t > editor_preview_bgra;
+
+		void editor_import_scan ( );
+
+		void editor_import_filter ( );
+
+		bool editor_game_system ( const wchar_t* game_path, base::list < uint8_t >& bytes, assets::particle_system& out ) const;
+
+		import_thumb* editor_thumb ( int32_t entry, int32_t& budget );
+
+		void editor_child_refs ( const assets::kv3_tree& tree, base::list < int32_t >& out ) const;
+
+		void editor_fork_folder ( base::writer& out ) const;
+
+		int32_t editor_fork_tree ( const wchar_t* game_path, const wchar_t* folder, int32_t depth );
+
+		bool editor_add_child_ref ( int32_t parent, const wchar_t* path );
+
+		bool editor_import_link ( int32_t entry );
+
+		bool editor_import_fork ( int32_t entry );
+
+		bool editor_import_merge ( int32_t entry );
+
+		bool editor_fork_linked ( int32_t system );
+
+		void draw_editor_import ( math::rect area );
+
+		void draw_editor_thumb ( math::rect area, int32_t entry, int32_t& budget );
+
+		bool editor_import_open = false;
+		plugin::field editor_import_query;
+		uint32_t editor_import_revision = 0xFFFFFFFFu;
+		bool editor_import_contents = false;
+		bool editor_import_contents_seen = false;
+		base::list < int32_t > editor_import_entries;
+		base::list < base::text > editor_import_words;
+		base::list < uint8_t > editor_import_ready;
+		int32_t editor_import_indexed = 0;
+		int32_t editor_import_archive = -1;
+		base::list < int32_t > editor_import_rows;
+		int32_t editor_import_pick = -1;
+		plugin::scroller editor_import_scroll;
+		base::list < import_thumb > editor_thumbs;
+		double editor_import_click_time = 0.0;
+		int32_t editor_import_click_entry = -1;
 
 		int32_t editor_controls_used ( ) const;
 

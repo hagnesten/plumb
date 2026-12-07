@@ -230,7 +230,6 @@ void particles::editor::editor_new_child ( ) {
 	if ( editor_read_only ( ) || editor_effect.systems.count ( ) >= editor_system_limit )
 		return;
 
-	assets::effect_system& parent = editor_effect.systems [ static_cast < size_t > ( editor_system ) ];
 	base::writer path;
 	int32_t number = 1;
 
@@ -270,17 +269,8 @@ void particles::editor::editor_new_child ( ) {
 	if ( assets::effect_add_system ( editor_effect, path.text ( ), false, document ) < 0 )
 		return;
 
-	assets::kv3_tree& tree = parent.tree;
-	int32_t list = assets::tree_child ( tree, tree.root, L"m_Children" );
-
-	if ( list < 0 )
-		list = assets::tree_add ( tree, tree.root, -1, assets::kv3_kind::ARRAY, L"m_Children" );
-
-	int32_t entry = assets::tree_add ( tree, list, -1, assets::kv3_kind::OBJECT, nullptr );
-
-	assets::tree_set_string ( tree, assets::tree_add ( tree, entry, -1, assets::kv3_kind::STRING, L"m_ChildRef" ), path.text ( ) );
-	editor_item = tree.items [ static_cast < size_t > ( entry ) ].id;
-	editor_changed ( L"New child system", 0 );
+	if ( editor_add_child_ref ( editor_system, path.text ( ) ) )
+		editor_changed ( L"New child system", 0 );
 
 }
 

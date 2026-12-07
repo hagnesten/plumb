@@ -376,6 +376,15 @@
     <Filter Include="src\plugins\particles\views\viewport">
       <UniqueIdentifier>{10C6AAC8-82A5-40AB-86EA-B0CF17B3A6F0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\particles\tools\thumbs">
+      <UniqueIdentifier>{DA417811-DB6A-4B43-9550-6BB6FA033295}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\particles\tools\import">
+      <UniqueIdentifier>{15043C95-9CB8-48A1-A2E2-8501B39D36EF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\particles\views\import">
+      <UniqueIdentifier>{DB75A862-2C48-4ED7-984D-29A8401AF7AA}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\assets\anim\anim.cpp">
@@ -659,6 +668,15 @@
     </ClCompile>
     <ClCompile Include="src\plugins\particles\views\viewport\viewport.cpp">
       <Filter>src\plugins\particles\views\viewport</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\tools\thumbs\thumbs.cpp">
+      <Filter>src\plugins\particles\tools\thumbs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\tools\import\import.cpp">
+      <Filter>src\plugins\particles\tools\import</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\views\import\import.cpp">
+      <Filter>src\plugins\particles\views\import</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -985,6 +1003,15 @@
     </ClInclude>
     <ClInclude Include="src\plugins\particles\views\viewport\viewport.h">
       <Filter>src\plugins\particles\views\viewport</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\tools\thumbs\thumbs.h">
+      <Filter>src\plugins\particles\tools\thumbs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\tools\import\import.h">
+      <Filter>src\plugins\particles\tools\import</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\views\import\import.h">
+      <Filter>src\plugins\particles\views\import</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
