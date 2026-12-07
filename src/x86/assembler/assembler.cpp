@@ -1029,12 +1029,12 @@ int32_t x86::assemble ( const wchar_t* text, uint64_t address, bool long_mode, r
 
 		} else if ( jump ) {
 
-			int64_t near = target - static_cast < int64_t > ( address + 2 );
+			int64_t short_reach = target - static_cast < int64_t > ( address + 2 );
 
-			if ( fits8 ( near ) ) {
+			if ( fits8 ( short_reach ) ) {
 
 				w.put ( 0xEB );
-				w.put_value ( near, 1 );
+				w.put_value ( short_reach, 1 );
 
 			} else {
 
@@ -1046,12 +1046,12 @@ int32_t x86::assemble ( const wchar_t* text, uint64_t address, bool long_mode, r
 		} else {
 
 			int32_t condition = find_condition ( mnemonic + 1 );
-			int64_t near = target - static_cast < int64_t > ( address + 2 );
+			int64_t short_reach = target - static_cast < int64_t > ( address + 2 );
 
-			if ( fits8 ( near ) ) {
+			if ( fits8 ( short_reach ) ) {
 
 				w.put ( static_cast < uint8_t > ( 0x70 + condition ) );
-				w.put_value ( near, 1 );
+				w.put_value ( short_reach, 1 );
 
 			} else {
 

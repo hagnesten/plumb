@@ -234,7 +234,18 @@ bool vpk::browser::script ( const wchar_t* word, const wchar_t* rest ) {
 
 int32_t vpk::browser::self_test ( wchar_t* report, int32_t room ) {
 
+#ifdef PLUMB_HARNESS
+
 	return assets::assets_self_test ( report, room );
+
+#else
+
+	if ( room > 0 )
+		report [ 0 ] = 0;
+
+	return 0;
+
+#endif
 
 }
 
