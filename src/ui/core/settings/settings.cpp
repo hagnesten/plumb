@@ -901,6 +901,17 @@ void ui::app::save_settings ( ) {
 		}
 
 	}
+	{
+
+		base::writer loaded;
+
+		for ( const plugin_slot& item : plugins )
+			if ( item.loaded )
+				loaded.add ( loaded.size ( ) ? L"," : L"" ).add ( item.id.get ( ) );
+
+		put_line ( out, "plugins", loaded.text ( ) );
+
+	}
 	put_line ( out, "autosave", autosave ? L"1" : L"0" );
 	put_line ( out, "opcode_bytes", show_bytes ? L"1" : L"0" );
 	put_line ( out, "debug_line_highlight", debug_line_highlight ? L"1" : L"0" );
@@ -1097,6 +1108,8 @@ void ui::app::load_settings ( ) {
 		}
 		else if ( named ( "autosave" ) )
 			autosave = value [ 0 ] == L'1';
+		else if ( named ( "plugins" ) )
+			plugins_wanted = base::text ( value );
 		else if ( named ( "opcode_bytes" ) )
 			show_bytes = value [ 0 ] == L'1';
 		else if ( named ( "debug_line_highlight" ) )

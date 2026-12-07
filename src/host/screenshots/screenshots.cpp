@@ -254,185 +254,19 @@ bool host::capture_mode ( ) {
 			step ( 3 );
 
 		}
-		else if ( base::same_text ( command, L"assets" ) ) {
+		else if ( base::same_text ( command, L"plugin" ) ) {
 
-			wchar_t path [ 400 ];
-			wchar_t pick [ 400 ];
-			int64_t index = 0;
+			wchar_t rest [ 600 ];
 
-			reader.word ( path, 400 );
-			reader.word ( pick, 400 );
-
-			if ( base::parse_integer ( pick, index ) )
-				app->assets_capture ( path, static_cast < int32_t > ( index ) );
-			else
-				app->assets_capture_entry ( path, pick );
-
+			reader.rest ( rest, 600 );
+			app->plugin_text_command ( rest );
 			step ( 3 );
 
 		}
-		else if ( base::same_text ( command, L"skin" ) ) {
+		else if ( base::same_text ( command, L"plugins" ) ) {
 
-			wchar_t name [ 200 ];
-
-			reader.word ( name, 200 );
-			app->assets_capture_skin ( name );
+			app->run ( ui::command::VIEW_PLUGINS );
 			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"panel" ) ) {
-
-			app->assets_model_panel = !app->assets_model_panel;
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"view" ) ) {
-
-			int32_t mode = static_cast < int32_t > ( reader.number ( ) );
-
-			app->assets_render_mode = static_cast < render::scene_view > ( base::clamp ( mode, 0, static_cast < int32_t > ( render::scene_view::COUNT ) - 1 ) );
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"glb" ) ) {
-
-			wchar_t folder [ 512 ];
-
-			reader.word ( folder, 512 );
-			base::copy_text ( folder, app->assets_folder.text, 512 );
-			app->assets_folder.length = base::text_length ( app->assets_folder.text );
-			app->assets_export_gltf ( );
-			step ( 2 );
-
-		}
-		else if ( base::same_text ( command, L"shadows" ) ) {
-
-			app->assets_shadows = !app->assets_shadows;
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"saveview" ) ) {
-
-			app->assets_views.push ( app->assets_camera );
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"fly" ) ) {
-
-			app->assets_fly = !app->assets_fly;
-			app->assets_fly_clock = 0.0;
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"anim" ) ) {
-
-			app->assets_anim = static_cast < int32_t > ( reader.number ( ) );
-			app->assets_anim_time = static_cast < double > ( reader.number ( ) );
-			app->assets_anim_playing = false;
-			app->assets_anim_frame = -2;
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"bones" ) ) {
-
-			app->assets_show_bones = !app->assets_show_bones;
-			app->assets_overlay_revision++;
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"inspect" ) ) {
-
-			app->assets_inspect = static_cast < int32_t > ( reader.number ( ) );
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"fullscreen" ) ) {
-
-			app->assets_fullscreen = !app->assets_fullscreen;
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"editor" ) ) {
-
-			wchar_t which [ 64 ];
-
-			reader.word ( which, 64 );
-
-			if ( base::same_text ( which, L"pick" ) )
-				app->editor_open_entry ( app->assets_pick );
-			else
-				app->show_particle_editor ( );
-
-			step ( 4 );
-
-		}
-		else if ( base::same_text ( command, L"edititem" ) ) {
-
-			int32_t wanted = static_cast < int32_t > ( reader.number ( ) );
-			const assets::kv3_tree& tree = app->editor_effect.systems [ static_cast < size_t > ( app->editor_system ) ].tree;
-			int32_t seen = 0;
-
-			app->editor_item = 0;
-
-			for ( const assets::kv3_item& item : tree.items )
-				if ( item.alive && item.kind == assets::kv3_kind::OBJECT && item.parent >= 0 && seen++ == wanted )
-					app->editor_item = item.id;
-
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"editlibrary" ) ) {
-
-			wchar_t query [ 200 ] = { };
-
-			reader.word ( query, 200 );
-			app->editor_tree_mode = 1;
-			base::copy_text ( base::same_text ( query, L"-" ) ? L"" : query, app->editor_library_query.text, 256 );
-			app->editor_library_query.length = base::text_length ( app->editor_library_query.text );
-			app->editor_library_query.caret = app->editor_library_query.length;
-			app->editor_library_query.revision++;
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"editadd" ) ) {
-
-			wchar_t name [ 200 ] = { };
-
-			reader.word ( name, 200 );
-			app->editor_add_module ( name );
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"editenum" ) ) {
-
-			wchar_t key [ 200 ] = { };
-
-			reader.word ( key, 200 );
-
-			const assets::kv3_tree& tree = app->editor_effect.systems [ static_cast < size_t > ( app->editor_system ) ].tree;
-			int32_t picked = app->editor_item ? assets::tree_find_id ( tree, app->editor_item ) : tree.root;
-			int32_t field = assets::tree_child ( tree, picked, key );
-
-			app->editor_enum_open = field >= 0 ? tree.items [ static_cast < size_t > ( field ) ].id : 0;
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"editunset" ) ) {
-
-			app->editor_unset_open = !app->editor_unset_open;
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"edithistory" ) ) {
-
-			app->editor_history = !app->editor_history;
-			step ( 3 );
-
-		}
-		else if ( base::same_text ( command, L"modules" ) ) {
-
-			app->assets_particle_panel = !app->assets_particle_panel;
-			step ( 2 );
 
 		}
 		else if ( base::same_text ( command, L"snapptr" ) ) {
@@ -692,6 +526,15 @@ bool host::capture_mode ( ) {
 			reader.word ( name, 64 );
 			line.add ( prefix ).add ( L"_" ).add ( name ).add ( L".png" );
 			gpu->save ( gpu->chrome, line.text ( ), app->tones [ static_cast < int32_t > ( ui::tone::BASE ) ], app->width, app->height );
+
+		} else {
+
+			wchar_t rest [ 600 ];
+
+			reader.rest ( rest, 600 );
+
+			if ( app->plugin_script ( command, rest ) )
+				step ( 3 );
 
 		}
 

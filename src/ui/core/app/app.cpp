@@ -1,4 +1,5 @@
 #include "ui/core/app/app.h"
+#include "ui/plugins/bridge/bridge.h"
 #include "ui/style/icons/icons.h"
 #include "ui/views/gauge/gauge.h"
 #include "base/files/files.h"
@@ -122,6 +123,7 @@ bool ui::app::setup ( render::gpu* device, void* window_handle ) {
 	theme_mix = light ? 1.0f : 0.0f;
 	update_theme ( );
 	log ( log_kind::INFO, L"Plumb is ready. Open a binary with Ctrl+O or drop one on the window." );
+	plugins_start ( );
 
 	return true;
 
@@ -131,11 +133,11 @@ void ui::app::rebuild_gpu ( render::gpu* device ) {
 
 	gpu = device;
 	pending = base::max ( pending, 3 );
-	assets_model_uploaded = -1;
-	assets_skin_uploaded = -1;
-	assets_tex_uploaded = -1;
-	assets_textures_uploaded = -1;
-	assets_overlay_uploaded = -1;
+	scene_claimant = nullptr;
+
+	for ( plugin_slot& item : plugins )
+		if ( item.loaded )
+			item.tool->lost_device ( );
 
 }
 
@@ -144,6 +146,7 @@ void ui::app::shutdown ( ) {
 	if ( persist )
 		save_settings ( );
 
+	plugins_stop ( );
 	wait_analysis ( );
 
 	if ( autosave )
@@ -314,7 +317,7 @@ double ui::app::wake_after ( ) const {
 		consider ( 0.2 );
 
 	consider ( view_shown ( view::TAP ) ? tap_note.remaining ( now_time ) : -1.0 );
-	consider ( view_shown ( view::ASSETS ) || assets_alone ? assets_note.remaining ( now_time ) : -1.0 );
+	consider ( plugin_wake ( now_time ) );
 
 	if ( best > 0.0 )
 		return best;
@@ -1081,27 +1084,16 @@ void ui::app::frame ( double seconds ) {
 	layout ( );
 	canvas.begin ( gpu, dpi, math::vec2 ( 0.0f, 0.0f ), static_cast < float > ( clock ) );
 	canvas.fill ( math::rect ( 0.0f, 0.0f, w, h ), 0.0f, ink ( tone::BASE ) );
-	scene_wanted = false;
-	editor_scene_wanted = false;
+	int32_t whole = plugin_fullscreen ( );
 
-	if ( assets_fullscreen && !assets_has_model && !assets_has_particles ) {
+	if ( whole >= 0 ) {
 
-		assets_fullscreen = false;
-		pending_request = request::WINDOWED;
-
-	}
-
-	if ( assets_fullscreen ) {
-
-		if ( assets_has_particles )
-			draw_particle_view ( math::rect ( 0.0f, 0.0f, w, h ) );
-		else
-			draw_assets_model ( math::rect ( 0.0f, 0.0f, w, h ) );
+		plugins [ static_cast < size_t > ( whole ) ].tool->draw_fullscreen ( math::rect ( 0.0f, 0.0f, w, h ) );
 		draw_tip ( );
 		end_input ( );
 		gpu->next_frame ( );
 		gpu->prepare ( width, height );
-		render_scene ( );
+		plugins_render_scene ( );
 		gpu->draw ( canvas, gpu->chrome, nullptr, true, ink ( tone::BASE ) );
 
 		if ( pending > 0 )
@@ -1111,10 +1103,13 @@ void ui::app::frame ( double seconds ) {
 
 	}
 
-	if ( !file.loaded ( ) && editor_alone )
-		draw_particle_editor ( math::rect ( 0.0f, title_area.bottom ( ), w, status_area.y - title_area.bottom ( ) ) );
-	else if ( !file.loaded ( ) && assets_alone )
-		draw_assets_tool ( math::rect ( 0.0f, title_area.bottom ( ), w, status_area.y - title_area.bottom ( ) ) );
+	int32_t alone = plugin_alone ( );
+	math::rect alone_area ( 0.0f, title_area.bottom ( ), w, status_area.y - title_area.bottom ( ) );
+
+	if ( !file.loaded ( ) && plugins_alone )
+		draw_plugins ( alone_area );
+	else if ( alone >= 0 )
+		plugins [ static_cast < size_t > ( alone ) ].tool->draw ( alone_area );
 	else if ( welcome_show > 0.01f )
 		draw_welcome ( math::rect ( 0.0f, title_area.bottom ( ), w, status_area.y - title_area.bottom ( ) ) );
 
@@ -1159,143 +1154,10 @@ void ui::app::frame ( double seconds ) {
 	end_input ( );
 	gpu->next_frame ( );
 	gpu->prepare ( width, height );
-	render_scene ( );
+	plugins_render_scene ( );
 	gpu->draw ( canvas, gpu->chrome, nullptr, true, ink ( tone::BASE ) );
 
 	if ( pending > 0 )
 		pending--;
-
-}
-
-void ui::app::render_scene ( ) {
-
-	if ( !scene_wanted )
-		return;
-
-	if ( editor_scene_wanted ) {
-
-		particle_render ( editor_scene, editor_player, editor_camera, editor_dark_backdrop );
-
-		return;
-
-	}
-
-	if ( assets_has_particles ) {
-
-		particle_render ( assets_particles, assets_player, assets_camera, false );
-
-		return;
-
-	}
-
-	if ( !assets_has_model )
-		return;
-
-	gpu->scene_show_mesh ( true );
-	gpu->particle_upload ( nullptr, 0, nullptr, 0 );
-
-	if ( assets_model_uploaded != assets_model_revision ) {
-
-		base::list < float > packed;
-
-		packed.reserve ( static_cast < size_t > ( assets_model.vertices.count ( ) ) * 8 );
-
-		for ( const assets::model_vertex& vertex : assets_model.vertices ) {
-
-			for ( int32_t i = 0; i < 3; i++ )
-				packed.push ( vertex.position [ i ] );
-
-			for ( int32_t i = 0; i < 3; i++ )
-				packed.push ( vertex.normal [ i ] );
-
-			packed.push ( vertex.uv [ 0 ] );
-			packed.push ( vertex.uv [ 1 ] );
-
-		}
-
-		gpu->scene_mesh ( packed.data ( ), assets_model.vertices.count ( ), assets_model.indices.data ( ), assets_model.indices.count ( ) );
-		assets_model_uploaded = assets_model_revision;
-		assets_anim_frame = assets_anim >= 0 ? -2 : assets_anim_frame;
-
-	}
-
-	assets_step_animation ( );
-
-	base::list < int32_t > parts;
-
-	assets_model_parts ( parts );
-
-	if ( assets_textures_uploaded != assets_textures_revision ) {
-
-		for ( int32_t slot = 0; slot < render::scene_material_slots - 1; slot++ ) {
-
-			int32_t base_slot = slot * render::scene_map_count;
-			const model_texture* item = slot < assets_model_textures.count ( ) ? &assets_model_textures [ static_cast < size_t > ( slot ) ] : nullptr;
-
-			if ( item && !item->pixels.empty ( ) )
-				gpu->scene_texture ( base_slot, item->pixels.data ( ), item->width, item->height, item->format );
-			else
-				gpu->scene_texture ( base_slot, nullptr, 0, 0, 0 );
-
-			for ( int32_t m = 0; m < 3; m++ ) {
-
-				const model_map* map = item ? &item->maps [ m ] : nullptr;
-
-				if ( map && !map->pixels.empty ( ) )
-					gpu->scene_texture ( base_slot + 1 + m, map->pixels.data ( ), map->width, map->height, map->format );
-				else
-					gpu->scene_texture ( base_slot + 1 + m, nullptr, 0, 0, 0 );
-
-			}
-
-			gpu->scene_material_flags ( slot, item ? item->flags : 0 );
-
-		}
-
-		assets_textures_uploaded = assets_textures_revision;
-
-	}
-
-	if ( assets_skin_uploaded != assets_skin_revision ) {
-
-		if ( !assets_skin_pixels.empty ( ) )
-			gpu->scene_texture ( ( render::scene_material_slots - 1 ) * render::scene_map_count, assets_skin_pixels.data ( ), assets_skin_info.width, assets_skin_info.height, assets_skin_info.format );
-		else
-			gpu->scene_texture ( ( render::scene_material_slots - 1 ) * render::scene_map_count, nullptr, 0, 0, 0 );
-
-		const model_texture* source = nullptr;
-
-		for ( const model_texture& item : assets_model_textures )
-			if ( !source && !assets_paint_folder.empty ( ) && base::contains_folded ( item.material.get ( ), assets_paint_folder.get ( ) ) )
-				source = &item;
-
-		for ( int32_t m = 0; m < 3; m++ ) {
-
-			int32_t target = ( render::scene_material_slots - 1 ) * render::scene_map_count + 1 + m;
-
-			if ( source && !source->maps [ m ].pixels.empty ( ) )
-				gpu->scene_texture ( target, source->maps [ m ].pixels.data ( ), source->maps [ m ].width, source->maps [ m ].height, source->maps [ m ].format );
-			else
-				gpu->scene_texture ( target, nullptr, 0, 0, 0 );
-
-		}
-
-		gpu->scene_material_flags ( render::scene_material_slots - 1, source ? source->flags : 0 );
-		assets_skin_uploaded = assets_skin_revision;
-
-	}
-
-	if ( assets_overlay_uploaded != assets_overlay_revision ) {
-
-		base::list < float > lines;
-
-		assets_build_overlay ( lines );
-		gpu->scene_lines ( lines.data ( ), lines.count ( ) / 8 );
-		assets_overlay_uploaded = assets_overlay_revision;
-
-	}
-
-	gpu->scene_parts ( parts.data ( ), parts.count ( ) / 3 );
-	gpu->scene_render ( scene_matrix, scene_light, scene_eye, scene_width, scene_height, ink ( tone::SUNKEN ) );
 
 }

@@ -35,17 +35,45 @@ void host::render_main ( ) {
 			set_fullscreen ( asked == ui::request::FULLSCREEN );
 			break;
 
-		case ui::request::OPEN_ARCHIVE: {
+		case ui::request::OPEN_PLUGIN_FILE: {
 
 			IFileOpenDialog* dialog = nullptr;
 
 			if ( SUCCEEDED ( CoCreateInstance ( CLSID_FileOpenDialog, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS ( &dialog ) ) ) ) {
 
-				COMDLG_FILTERSPEC kinds [ 3 ] = { { L"Game archives", L"*.vpk;*.pak;*.utoc;*.bundle;*.assets;*.unity3d" }, { L"Valve VPK", L"*.vpk" }, { L"All files", L"*.*" } };
+				wchar_t parts [ 1024 ] = { };
+				COMDLG_FILTERSPEC kinds [ 8 ] = { };
+				uint32_t kind_count = 0;
+				const wchar_t* source = program->plugin_file_filter.get ( );
+				int32_t used = 0;
+				const wchar_t* pieces [ 16 ] = { };
+				int32_t piece_count = 0;
+
+				pieces [ piece_count++ ] = parts;
+
+				for ( int32_t i = 0; source [ i ] && used < 1023; i++ ) {
+
+					if ( source [ i ] == L'\x0001' ) {
+
+						parts [ used++ ] = 0;
+
+						if ( piece_count < 16 )
+							pieces [ piece_count++ ] = parts + used;
+
+					} else
+						parts [ used++ ] = source [ i ];
+
+				}
+
+				for ( int32_t i = 0; i + 1 < piece_count && kind_count < 8; i += 2 )
+					kinds [ kind_count++ ] = { pieces [ i ], pieces [ i + 1 ] };
+
+				if ( !kind_count )
+					kinds [ kind_count++ ] = { L"All files", L"*.*" };
+
 				IShellItem* picked = nullptr;
 
-				dialog->SetFileTypes ( 3, kinds );
-				dialog->SetTitle ( L"Open a game archive" );
+				dialog->SetFileTypes ( kind_count, kinds );
 
 				if ( SUCCEEDED ( dialog->Show ( main_window ) ) && SUCCEEDED ( dialog->GetResult ( &picked ) ) ) {
 
@@ -53,7 +81,7 @@ void host::render_main ( ) {
 
 					if ( SUCCEEDED ( picked->GetDisplayName ( SIGDN_FILESYSPATH, &path ) ) ) {
 
-						program->assets_open_picked ( path );
+						program->plugin_file_picked ( path );
 						CoTaskMemFree ( path );
 
 					}

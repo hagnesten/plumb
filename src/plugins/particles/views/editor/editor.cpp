@@ -1,0 +1,283 @@
+#include "plugins/particles/views/editor/editor.h"
+#include "ui/style/icons/icons.h"
+#include "base/math/math.h"
+#include "base/strings/strings.h"
+#include "base/utility/utility.h"
+
+bool particles::editor::editor_number ( uint64_t id, math::rect area, double& value, double step ) {
+
+	plugin::painter& c = paint ( );
+	widget& item = state ( id );
+	bool changed = false;
+
+	interact ( id, area, item );
+
+	if ( item.hover > 0.5f || active_id ( ) == id )
+		cursor ( plugin::pointer::HAND );
+
+	if ( active_id ( ) == id && mouse_down ) {
+
+		if ( press_event ) {
+
+			editor_grab = mouse;
+			editor_drag_start = value;
+
+		} else {
+
+			double scale = key_shift ? 0.1 : ( key_control ? 10.0 : 1.0 );
+			double next = editor_drag_start + static_cast < double > ( mouse.x - editor_grab.x ) * step * scale;
+
+			if ( next != value ) {
+
+				value = next;
+				changed = true;
+
+			}
+
+		}
+
+	}
+
+	c.fill ( area, metric::radius, ink ( active_id ( ) == id ? tone::SELECT : tone::SUNKEN ) );
+
+	base::writer text;
+
+	if ( value == static_cast < double > ( static_cast < int64_t > ( value ) ) && math::abs ( static_cast < float > ( value ) ) < 1e9f )
+		text.number ( static_cast < int64_t > ( value ) );
+	else
+		text.fixed ( value, 3 );
+
+	float pad = area.w < 44.0f ? 3.0f : 6.0f;
+
+	c.text ( text.text ( ), render::font::MONO, math::vec2 ( area.x + pad, area.center ( ).y ), ink ( tone::INK ), render::align::LEFT, area.w - pad * 2.0f );
+
+	return changed;
+
+}
+
+void particles::editor::draw_particle_editor ( math::rect area ) {
+
+	plugin::painter& c = paint ( );
+	math::rect header ( area.x, area.y, area.w, metric::header );
+
+	c.fill ( area, 0.0f, ink ( tone::BASE ) );
+	c.fill ( header, 0.0f, ink ( tone::PANEL ) );
+	c.fill ( math::rect ( header.x, header.bottom ( ) - 1.0f, header.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
+	c.icon ( icons::STAR, math::vec2 ( area.x + 19.0f, header.center ( ).y ), 12.0f, ink ( tone::INK_SOFT ) );
+
+	float title_w = c.text ( L"Particle Editor", render::font::SMALL_STRONG, math::vec2 ( area.x + 32.0f, header.center ( ).y ), ink ( tone::INK_SOFT ) );
+	base::writer summary;
+
+	if ( editor_open ) {
+
+		summary.add ( editor_effect.name.get ( ) ).add ( assets::effect_dirty ( editor_effect ) ? L" \x2022" : L"" ).add ( L", " ).number ( editor_effect.systems.count ( ) ).add ( editor_effect.systems.count ( ) == 1 ? L" system" : L" systems" );
+
+		if ( archive_count ( ) == 0 )
+			summary.add ( L", open a game archive in the VPK Browser to load children and textures" );
+
+	}
+
+	float right = header.right ( ) - 14.0f;
+
+	if ( !binary_loaded ( ) && editor_alone ) {
+
+		if ( icon_button ( make_id ( "editor_close_tool" ), math::vec2 ( header.right ( ) - 18.0f, header.center ( ).y ), 22.0f, icons::CANCEL, 9.0f, L"Close Particle Editor" ) )
+			editor_alone = false;
+
+		right -= 26.0f;
+
+	}
+
+	c.text ( summary.text ( ), render::font::SMALL, math::vec2 ( area.x + 32.0f + title_w + 14.0f, header.center ( ).y ), ink ( tone::INK_FAINT ), render::align::LEFT, right - area.x - title_w - 60.0f );
+
+	if ( !editor_open )
+		editor_new_effect ( );
+
+	if ( editor_built != editor_effect.revision )
+		editor_rebuild ( false );
+
+	math::rect bar ( area.x, header.bottom ( ), area.w, metric::field + 8.0f );
+
+	draw_editor_toolbar ( bar );
+
+	math::rect body ( area.x, bar.bottom ( ), area.w, area.bottom ( ) - bar.bottom ( ) );
+	float tree_w = base::min ( editor_tree_width, body.w * 0.28f );
+	float inspector_w = base::min ( editor_inspector_width, body.w * 0.32f );
+	math::rect tree ( body.x, body.y, tree_w, body.h );
+	math::rect inspector ( body.right ( ) - inspector_w, body.y, inspector_w, body.h );
+	math::rect preview ( tree.right ( ), body.y, inspector.x - tree.right ( ), body.h );
+
+	if ( editor_history ) {
+
+		math::rect history ( inspector.x, inspector.bottom ( ) - editor_history_height, inspector.w, editor_history_height );
+
+		inspector.h -= editor_history_height;
+		draw_editor_history ( history );
+
+	}
+
+	if ( editor_tree_mode ) {
+
+		float library_h = base::max ( tree.h * 0.5f, base::min ( tree.h - 140.0f, 320.0f ) );
+
+		tree.h -= library_h;
+		draw_editor_library ( math::rect ( tree.x, tree.bottom ( ), tree.w, library_h ) );
+
+	}
+
+	editor_tree_area = tree;
+	draw_editor_tree ( tree );
+	draw_editor_inspector ( inspector );
+	draw_editor_preview ( preview );
+	editor_finish_drag ( );
+
+}
+
+void particles::editor::draw_editor_toolbar ( math::rect bar ) {
+
+	plugin::painter& c = paint ( );
+	float cy = bar.center ( ).y;
+	float x = bar.x + 10.0f + editor_tool_button * 0.5f;
+	bool picked_particle = archive_pick ( ) >= 0 && archive_pick ( ) < archive_count ( ) && assets::ends_with_folded ( archive_path ( archive_pick ( ) ), L".vpcf_c" );
+
+	c.fill ( bar, 0.0f, ink ( tone::PANEL ) );
+	c.fill ( math::rect ( bar.x, bar.bottom ( ) - 1.0f, bar.w, 1.0f ), 0.0f, ink ( tone::LINE ) );
+
+	if ( icon_button ( make_id ( "editor_new" ), math::vec2 ( x, cy ), editor_tool_button, icons::ADD, 11.0f, L"New effect" ) )
+		editor_new_effect ( );
+
+	x += editor_tool_button;
+
+	if ( icon_button ( make_id ( "editor_open" ), math::vec2 ( x, cy ), editor_tool_button, icons::FOLDER_OPEN, 11.0f, picked_particle ? L"Open the particle system selected in the VPK Browser" : L"Select a particle system in the VPK Browser to open it here" ) && picked_particle )
+		editor_open_entry ( archive_pick ( ) );
+
+	x += editor_tool_button;
+
+	if ( editor_tree_mode )
+		c.fill ( math::rect ( x - editor_tool_button * 0.5f, cy - editor_tool_button * 0.5f, editor_tool_button, editor_tool_button ), metric::radius, ink ( tone::SELECT ) );
+
+	if ( icon_button ( make_id ( "editor_library" ), math::vec2 ( x, cy ), editor_tool_button, icons::LIBRARY, 11.0f, editor_tree_mode ? L"Hide the module library" : L"Module library: add emitters, initializers, operators and renderers" ) )
+		editor_tree_mode = editor_tree_mode ? 0 : 1;
+
+	x += editor_tool_button + 8.0f;
+
+	if ( icon_button ( make_id ( "editor_undo" ), math::vec2 ( x, cy ), editor_tool_button, icons::UNDO, 11.0f, L"Undo (Ctrl+Z)" ) )
+		editor_go ( editor_effect.at - 1 );
+
+	x += editor_tool_button;
+
+	if ( icon_button ( make_id ( "editor_redo" ), math::vec2 ( x, cy ), editor_tool_button, icons::REDO, 11.0f, L"Redo (Ctrl+Y)" ) )
+		editor_go ( editor_effect.at + 1 );
+
+	x += editor_tool_button;
+
+	if ( editor_history )
+		c.fill ( math::rect ( x - editor_tool_button * 0.5f, cy - editor_tool_button * 0.5f, editor_tool_button, editor_tool_button ), metric::radius, ink ( tone::SELECT ) );
+
+	if ( icon_button ( make_id ( "editor_history" ), math::vec2 ( x, cy ), editor_tool_button, icons::HISTORY, 11.0f, editor_history ? L"Hide edit history" : L"Show edit history" ) )
+		editor_history = !editor_history;
+
+	x += editor_tool_button + 8.0f;
+
+	if ( icon_button ( make_id ( "editor_play" ), math::vec2 ( x, cy ), editor_tool_button, editor_player.playing ? icons::PAUSE : icons::PLAY, 11.0f, editor_player.playing ? L"Pause" : L"Play" ) ) {
+
+		editor_player.playing = !editor_player.playing;
+		editor_player.clock = 0.0;
+
+	}
+
+	x += editor_tool_button;
+
+	if ( icon_button ( make_id ( "editor_restart" ), math::vec2 ( x, cy ), editor_tool_button, icons::BACK, 11.0f, L"Restart" ) )
+		editor_stage.restart ( editor_scene, editor_player );
+
+	x += editor_tool_button;
+
+	if ( icon_button ( make_id ( "editor_slower" ), math::vec2 ( x, cy ), editor_tool_button, icons::REMOVE, 10.0f, L"Slower" ) )
+		editor_player.speed = base::max ( editor_player.speed / stage::particle_speed_rate, 0.05f );
+
+	x += editor_tool_button * 0.5f + 4.0f;
+	x += c.text ( base::writer ( ).fixed ( editor_player.speed, 2 ).add ( L"\x00D7" ).text ( ), render::font::SMALL, math::vec2 ( x, cy ), ink ( tone::INK_SOFT ) ) + 4.0f + editor_tool_button * 0.5f;
+
+	if ( icon_button ( make_id ( "editor_faster" ), math::vec2 ( x, cy ), editor_tool_button, icons::ADD, 10.0f, L"Faster" ) )
+		editor_player.speed = base::min ( editor_player.speed * stage::particle_speed_rate, 8.0f );
+
+	x += editor_tool_button * 0.5f + 12.0f;
+
+	float right = bar.right ( ) - 6.0f - editor_tool_button * 0.5f;
+
+	if ( icon_button ( make_id ( "editor_frame" ), math::vec2 ( right, cy ), editor_tool_button, icons::REFRESH, 11.0f, L"Frame the effect" ) )
+		editor_frame_camera ( );
+
+	right -= editor_tool_button;
+
+	if ( editor_dark_backdrop )
+		c.fill ( math::rect ( right - editor_tool_button * 0.5f, cy - editor_tool_button * 0.5f, editor_tool_button, editor_tool_button ), metric::radius, ink ( tone::SELECT ) );
+
+	if ( icon_button ( make_id ( "editor_backdrop" ), math::vec2 ( right, cy ), editor_tool_button, icons::MOON, 11.0f, editor_dark_backdrop ? L"Use the theme's backdrop" : L"Dark backdrop, for additive effects" ) )
+		editor_dark_backdrop = !editor_dark_backdrop;
+
+	base::writer status;
+
+	status.fixed ( editor_scene.time, 2 ).add ( L" s, " ).number ( assets::live_particles ( editor_scene ) ).add ( L" particles" );
+	c.text ( status.text ( ), render::font::SMALL, math::vec2 ( x, cy ), ink ( tone::INK_FAINT ), render::align::LEFT, right - x - editor_tool_button );
+
+}
+
+void particles::editor::draw_editor_preview ( math::rect view ) {
+
+	plugin::painter& c = paint ( );
+	uint64_t orbit_id = make_id ( "editor_orbit" );
+	widget& orbit = state ( orbit_id );
+
+	interact ( orbit_id, view, orbit );
+	scroll_region ( orbit_id, view );
+
+	if ( active_id ( ) == orbit_id && mouse_down ) {
+
+		if ( !press_event ) {
+
+			editor_camera.yaw += ( mouse.x - editor_orbit_grab.x ) * editor_drag_speed;
+			editor_camera.pitch = base::clamp ( editor_camera.pitch + ( mouse.y - editor_orbit_grab.y ) * editor_drag_speed, -1.5f, 1.5f );
+
+		}
+
+		editor_orbit_grab = mouse;
+
+	}
+
+	float wheel = take_wheel ( orbit_id );
+
+	if ( wheel != 0.0f )
+		editor_camera.distance = base::clamp ( editor_camera.distance * math::exp ( -wheel * editor_zoom_step ), 2.0f, 100000.0f );
+
+	if ( view.w < 8.0f || view.h < 8.0f )
+		return;
+
+	float aspect = view.w / view.h;
+	float near_plane = base::max ( editor_camera.distance * 0.01f, 0.05f );
+	float far_plane = editor_camera.distance * 40.0f + 1000.0f;
+
+	render::orbit_matrix ( editor_camera, aspect, near_plane, far_plane, preview_frame.matrix, preview_frame.eye );
+	preview_frame.light [ 0 ] = 0.4f;
+	preview_frame.light [ 1 ] = 1.0f;
+	preview_frame.light [ 2 ] = 0.3f;
+	preview_frame.width = base::min ( static_cast < int32_t > ( view.w * dpi * 2.0f ), 4096 );
+	preview_frame.height = base::min ( static_cast < int32_t > ( view.h * dpi * 2.0f ), 4096 );
+	scene_wanted = true;
+	editor_scene_wanted = true;
+
+	if ( gpu )
+		gpu->scene_mode ( plugin::scene_view::LIT );
+
+	c.scene ( view, 0.0f, 1.0f );
+
+	if ( orbit.hover > 0.01f ) {
+
+		c.push_alpha ( orbit.hover );
+		c.text ( L"Drag to turn, scroll to zoom", render::font::SMALL, math::vec2 ( view.right ( ) - 12.0f, view.bottom ( ) - 14.0f ), ink ( tone::INK_FAINT ), render::align::RIGHT, view.w - 24.0f );
+		c.pop ( );
+
+	}
+
+}

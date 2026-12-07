@@ -305,34 +305,12 @@ void ui::app::handle_keys ( ) {
 		if ( manifold_focused && !key_control && !key_alt && !palette_open && !prompt_open && !history_open && manifold_active ( ) && ( ( !focused_field && ( scrolling || walking ) ) || ( focused_field == &filters [ classes ] && scrolling ) ) && manifold_key ( code ) )
 			continue;
 
-		if ( code == keys::ESCAPE && assets_fullscreen ) {
-
-			assets_fullscreen = false;
-			pending_request = request::WINDOWED;
-
+		if ( !palette_open && !prompt_open && plugin_key ( code ) )
 			continue;
-
-		}
-
-		if ( focused_field == &editor_library_query && ( code == keys::UP || code == keys::DOWN ) ) {
-
-			editor_library_pick = base::max ( editor_library_pick + ( code == keys::UP ? -1 : 1 ), 0 );
-			editor_library_keyed = true;
-
-			continue;
-
-		}
 
 		if ( focused_field && edit_keys ( *focused_field, code ) )
 			continue;
 
-		if ( editor_showing ( ) && key_control && !key_alt && ( code == 'Z' || code == 'Y' ) ) {
-
-			editor_go ( code == 'Z' && !key_shift ? editor_effect.at - 1 : editor_effect.at + 1 );
-
-			continue;
-
-		}
 
 		if ( code == keys::F9 || code == keys::F7 || code == keys::F8 || code == keys::F12 || code == keys::F2 || ( code == keys::F4 && !key_alt ) ) {
 
@@ -476,10 +454,25 @@ void ui::app::handle_keys ( ) {
 				run ( command::XOR_DECODE );
 			else if ( code == 'T' )
 				run ( command::VIEW_TAP );
-			else if ( code == 'V' )
-				run ( command::VIEW_ASSETS );
-			else if ( code == 'K' )
-				run ( command::VIEW_PARTICLE_EDITOR );
+			else {
+
+				for ( int32_t k = 0; k < plugin_command_slots; k++ ) {
+
+					command action = static_cast < command > ( static_cast < int32_t > ( command::PLUGIN_COMMAND_0 ) + k );
+					int32_t slot = -1;
+					int32_t index = -1;
+
+					if ( plugin_command ( action, slot, index ) && plugins [ static_cast < size_t > ( slot ) ].tool->command ( index ) && plugins [ static_cast < size_t > ( slot ) ].tool->command ( index )->key == code ) {
+
+						run ( action );
+
+						break;
+
+					}
+
+				}
+
+			}
 
 			continue;
 

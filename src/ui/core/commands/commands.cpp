@@ -1,6 +1,7 @@
 #include "ui/core/commands/commands.h"
 #include "ui/core/app/app.h"
 #include "ui/style/icons/icons.h"
+#include "ui/plugins/registry/registry.h"
 #include "base/files/files.h"
 #include "x86/printer/printer.h"
 #include "base/strings/strings.h"
@@ -119,12 +120,31 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"Tap: see which instructions read and write an address", L"Ctrl+Alt+T" },
 	{ L"What writes this address", L"W" },
 	{ L"Run script file without the JIT", L"Alt+Shift+F7" },
-	{ L"VPK Browser: browse game archives, models and textures", L"Ctrl+Alt+V" },
-	{ L"Open VPK or game archive\x2026", L"" },
-	{ L"Particle Editor: build and edit Source 2 particle effects", L"Ctrl+Alt+K" }
+	{ L"Plugins: load tools like the VPK Browser and Particle Editor", L"" },
+	{ L"", L"" },
+	{ L"", L"" },
+	{ L"", L"" },
+	{ L"", L"" },
+	{ L"", L"" },
+	{ L"", L"" },
+	{ L"", L"" },
+	{ L"", L"" },
+	{ L"", L"" },
+	{ L"", L"" },
+	{ L"", L"" },
+	{ L"", L"" },
+	{ L"", L"" },
+	{ L"", L"" },
+	{ L"", L"" },
+	{ L"", L"" }
 };
 
 const wchar_t* ui::command_label ( command action ) {
+
+	int32_t slot = static_cast < int32_t > ( action ) - static_cast < int32_t > ( command::PLUGIN_COMMAND_0 );
+
+	if ( slot >= 0 && slot < plugin_command_slots )
+		return plugin_command_labels [ slot ] ? plugin_command_labels [ slot ] : L"";
 
 	return commands [ static_cast < int32_t > ( action ) ].label;
 
@@ -149,6 +169,11 @@ void ui::short_label ( const wchar_t* label, wchar_t* out, int32_t room ) {
 
 const wchar_t* ui::command_keys ( command action ) {
 
+	int32_t slot = static_cast < int32_t > ( action ) - static_cast < int32_t > ( command::PLUGIN_COMMAND_0 );
+
+	if ( slot >= 0 && slot < plugin_command_slots )
+		return plugin_command_keys [ slot ] ? plugin_command_keys [ slot ] : L"";
+
 	return commands [ static_cast < int32_t > ( action ) ].keys;
 
 }
@@ -157,6 +182,15 @@ bool ui::app::enabled ( command action ) const {
 
 	bool has = file.loaded ( );
 	bool analyzed = has && analysis_applied && db && !db->maps.empty ( );
+
+	if ( action >= command::PLUGIN_COMMAND_0 && action < command::COUNT ) {
+
+		int32_t slot = -1;
+		int32_t index = -1;
+
+		return plugin_command ( action, slot, index ) && plugins [ static_cast < size_t > ( slot ) ].tool->enabled ( index );
+
+	}
 
 	switch ( action ) {
 
@@ -169,9 +203,7 @@ bool ui::app::enabled ( command action ) const {
 		case command::SETTINGS:
 		case command::COLORS:
 		case command::NAME_VIRTUALS:
-		case command::VIEW_ASSETS:
-		case command::OPEN_ARCHIVE:
-		case command::VIEW_PARTICLE_EDITOR:
+		case command::VIEW_PLUGINS:
 			return true;
 
 		case command::BACK:
@@ -405,6 +437,17 @@ void ui::app::run ( command action ) {
 
 	menu_open = -1;
 	pending = base::max ( pending, 3 );
+
+	int32_t plugin_slot_index = -1;
+	int32_t plugin_command_index = -1;
+
+	if ( plugin_command ( action, plugin_slot_index, plugin_command_index ) ) {
+
+		plugins [ static_cast < size_t > ( plugin_slot_index ) ].tool->run ( plugin_command_index );
+
+		return;
+
+	}
 
 	switch ( action ) {
 
@@ -642,17 +685,14 @@ void ui::app::run ( command action ) {
 			tap_from_cursor ( );
 			break;
 
-		case command::VIEW_ASSETS:
-			show_assets ( );
-			break;
+		case command::VIEW_PLUGINS:
 
-		case command::OPEN_ARCHIVE:
-			show_assets ( );
-			pending_request = request::OPEN_ARCHIVE;
-			break;
+			if ( file.loaded ( ) )
+				show_view ( view::PLUGINS, 0 );
+			else
+				plugins_alone = true;
 
-		case command::VIEW_PARTICLE_EDITOR:
-			show_particle_editor ( );
+			pending = base::max ( pending, 2 );
 			break;
 
 		case command::VIEW_DIFF:
@@ -1745,8 +1785,10 @@ void ui::app::run_command_line ( ) {
 		trace_command ( rest );
 	else if ( base::same_text ( word, L"call" ) && file.loaded ( ) )
 		call_command ( rest );
-	else if ( base::same_text ( word, L"assets" ) )
-		assets_command ( rest );
+	else if ( base::same_text ( word, L"plugin" ) )
+		plugin_text_command ( rest );
+	else if ( plugin_script ( word, rest ) )
+		pending = base::max ( pending, 2 );
 	else if ( base::same_text ( word, L"patches" ) && file.loaded ( ) )
 		patch_command ( rest );
 	else if ( base::same_text ( word, L"emulate" ) && file.loaded ( ) )

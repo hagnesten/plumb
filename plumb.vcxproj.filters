@@ -1,6 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="src\plugins\particles\harness">
+      <UniqueIdentifier>{508FBA77-A5FE-46EE-82BE-D1ED684D29C2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\particles\harness\schema">
+      <UniqueIdentifier>{0B034AD4-7522-45B9-AA3C-936F218296E1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\vpk\harness">
+      <UniqueIdentifier>{142B9B80-99C2-4DFC-BDF4-DE7EF8BA2217}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\vpk\harness\assets_test">
+      <UniqueIdentifier>{B2D4B2F6-C0F0-48B7-B2AE-AC0289FDF1A6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\vpk\views">
+      <UniqueIdentifier>{27523169-CD5C-488B-88E9-63774D373739}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\vpk\views\browser">
+      <UniqueIdentifier>{0F92B118-66C4-490B-9BE1-79C7D966FAB3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\vpk\views\material">
+      <UniqueIdentifier>{20EB2EC9-4D31-49A0-A64E-8D94A76A2415}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\vpk\views\model">
+      <UniqueIdentifier>{A3FD82CB-F71B-4924-BDFB-5F7E95FC97E9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\vpk\views\particles">
+      <UniqueIdentifier>{8F517276-E2BD-4D0A-8C31-C5CDDFB3D28C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\vpk\views\resource">
+      <UniqueIdentifier>{6F0719C7-7B74-4BBD-94AF-3CE20A7642FA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\vpk\views\sound">
+      <UniqueIdentifier>{AB10AD0F-5A7F-4411-94BF-A80E4443E703}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\vpk\views\source">
+      <UniqueIdentifier>{E40F5298-72F7-4EAB-A982-36D46455E14C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\vpk\views\texture">
+      <UniqueIdentifier>{DC960894-7357-46FA-8473-C7874A674C69}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\particles\tools">
+      <UniqueIdentifier>{B7B79940-242F-4FFB-8CB4-AEB5AB08838E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\particles\views">
+      <UniqueIdentifier>{D5BF7E2C-16F4-4932-A782-3289E86A6BE3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\vpk\tools">
+      <UniqueIdentifier>{39CBDE53-8363-49A2-ACC8-FB6C02594773}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins">
+      <UniqueIdentifier>{4A1ED4DF-31D8-4A98-9571-F67D6CE31A6B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\api">
+      <UniqueIdentifier>{40E5D409-0A47-440A-8D25-39FD2C66990B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\kit">
+      <UniqueIdentifier>{A8443914-97B1-4D03-B354-06F5F51CAD3F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\shared">
+      <UniqueIdentifier>{BBE54C2B-553A-42A1-B9C1-512CC45A2538}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\shared\stage">
+      <UniqueIdentifier>{428DDFB1-4B4D-45FE-9E03-63C40FE810F9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\shared\services">
+      <UniqueIdentifier>{887A38CD-D7A3-42D6-BE5B-BB6BB1E95A40}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\shared\harness">
+      <UniqueIdentifier>{CC846BD2-70F0-47B4-81C6-261E9825CA5D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\vpk">
+      <UniqueIdentifier>{C4A121A6-AAB5-4A5C-B5B9-64765708968D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\vpk\core">
+      <UniqueIdentifier>{DEDC2DE9-CB7B-40B2-9CF7-AA4F6DDE2C93}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\particles">
+      <UniqueIdentifier>{C33D0E40-9192-4305-B03D-78C91AF88174}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\particles\core">
+      <UniqueIdentifier>{E45EBD86-DB07-4F03-8995-6678FD615A77}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\plugins">
+      <UniqueIdentifier>{C638C1EF-25BF-4BA5-B616-0F27AF450711}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\plugins\bridge">
+      <UniqueIdentifier>{BDD148DF-A079-4276-A22F-7AFE826E4E55}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\plugins\registry">
+      <UniqueIdentifier>{1A174823-96DC-48D8-987E-B3C79139ADBA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\plugins\manager">
+      <UniqueIdentifier>{54363162-0AA7-41CF-868C-625C3FBC2C93}</UniqueIdentifier>
+    </Filter>
     <Filter Include="assets">
       <UniqueIdentifier>{5CA259E8-3F9F-0743-5133-35FD36C4E079}</UniqueIdentifier>
     </Filter>
@@ -3169,38 +3262,26 @@
     <Filter Include="src\assets\tests">
       <UniqueIdentifier>{59191D76-D9B0-452A-AE16-923D68AAB713}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\views\assets">
-      <UniqueIdentifier>{AEE88125-14FB-4390-B04C-62662F62EAD6}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\ui\tools\assets">
-      <UniqueIdentifier>{A8C3918F-3188-45EA-933D-B80FB67144AB}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\ui\tools\assets\actions">
+    <Filter Include="src\plugins\vpk\tools\actions">
       <UniqueIdentifier>{7D64B1CF-01D9-4052-8ABF-8704EB695818}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\tools\assets\model">
+    <Filter Include="src\plugins\vpk\tools\model">
       <UniqueIdentifier>{3E9A1C52-7B04-4D61-9F2E-61B0C8D4A715}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\tools\assets\inspect">
+    <Filter Include="src\plugins\vpk\tools\inspect">
       <UniqueIdentifier>{8D1F6A27-3E5B-4C08-9A71-B4E2C6D80F93}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\tools\assets\verify">
+    <Filter Include="src\plugins\vpk\tools\verify">
       <UniqueIdentifier>{4F93B2D6-71AC-4E58-B0D3-9C26E8A1F547}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\tools\assets\tabs">
+    <Filter Include="src\plugins\vpk\tools\tabs">
       <UniqueIdentifier>{97B5D3E1-4A28-4F6C-A0E9-1C83D5B7F264}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\base\md5">
       <UniqueIdentifier>{E61D8A3B-25F7-4C90-8B4E-3A7F0C9D26B1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\views\resource">
-      <UniqueIdentifier>{A2C7E914-6B3D-4F85-8E10-7D5B9F2A4C61}</UniqueIdentifier>
-    </Filter>
     <Filter Include="src\render\camera">
       <UniqueIdentifier>{C4F27D19-58A3-4E0B-A6D2-0F93B7E18C26}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\host\assets_test">
-      <UniqueIdentifier>{48C38530-B067-4687-9735-81AD0864CC07}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\assets\source2">
       <UniqueIdentifier>{BC4C795A-54B8-40CA-A2FB-DE6757FD3DA2}</UniqueIdentifier>
@@ -3280,65 +3361,38 @@
     <Filter Include="src\assets\vmat">
       <UniqueIdentifier>{D4A86E13-5B92-4F07-8C41-7E3B9A2D6F85}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\views\particles">
-      <UniqueIdentifier>{6CEBDB07-590E-4536-ADFC-5C4D35115D05}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\ui\views\source">
-      <UniqueIdentifier>{C3558285-CEC9-468C-84B2-AA10386574D2}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\ui\views\sound">
-      <UniqueIdentifier>{B348226B-A4DD-404A-A3BC-F3F79AA298C2}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\ui\views\material">
-      <UniqueIdentifier>{61C9F2B8-3E54-4A7D-A0B6-8D2F4E9C1A37}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\ui\tools\particle_editor">
-      <UniqueIdentifier>{D0B0DD98-A102-4FDC-B55E-F7B9EAED97BD}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\ui\views\particle_editor">
-      <UniqueIdentifier>{D058D7FE-3513-42A8-8C99-DC6FE793C52F}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\ui\tools\particle_editor\document">
+    <Filter Include="src\plugins\particles\tools\document">
       <UniqueIdentifier>{9E3B03E2-B2C6-4E4E-AFBD-41FC32EB153B}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\views\particle_editor\editor">
+    <Filter Include="src\plugins\particles\views\editor">
       <UniqueIdentifier>{1E41CA56-D3C5-46F6-B21D-B0D82E3F7987}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\views\particle_editor\tree">
+    <Filter Include="src\plugins\particles\views\tree">
       <UniqueIdentifier>{677024DE-4C79-4AC3-BB04-3898F18FFE19}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\views\particle_editor\inspector">
+    <Filter Include="src\plugins\particles\views\inspector">
       <UniqueIdentifier>{CBF2FB0C-8E49-4792-A780-4CD695998A50}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\assets\particle_schema">
       <UniqueIdentifier>{448DDC7F-A040-48FD-AD5B-6101BE6E643E}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\host\particle_schema">
-      <UniqueIdentifier>{A0AD811F-CA35-431E-8D7E-84492DE85489}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\ui\views\particle_editor\library">
+    <Filter Include="src\plugins\particles\views\library">
       <UniqueIdentifier>{0166037A-93F7-41A4-B974-D8E2776AB6B6}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\tools\assets\particles">
+    <Filter Include="src\plugins\vpk\tools\particles">
       <UniqueIdentifier>{8442B71A-0C12-4554-88DA-0DFE4517B9A5}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\tools\assets\gltf">
+    <Filter Include="src\plugins\vpk\tools\gltf">
       <UniqueIdentifier>{10D7738D-7CC1-48D8-BC29-7F421983340F}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\tools\assets\source">
+    <Filter Include="src\plugins\vpk\tools\source">
       <UniqueIdentifier>{28DB39D1-C7C3-4FA8-B828-E7DA1E8E2494}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\tools\assets\sound">
+    <Filter Include="src\plugins\vpk\tools\sound">
       <UniqueIdentifier>{EE75D4F0-98BF-401F-B5CF-8F5AD9997482}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ui\tools\assets\texture">
+    <Filter Include="src\plugins\vpk\tools\texture">
       <UniqueIdentifier>{2D8F4A63-9B15-4E7C-A2D0-6F1B3C8E5A97}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\ui\views\texture">
-      <UniqueIdentifier>{C5A13E82-7D49-4B6F-9E20-1A8D4F6C3B70}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\ui\views\model">
-      <UniqueIdentifier>{E4B2A7C9-3D61-4F85-9B0E-7C2A5D8F1E46}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -5595,6 +5649,30 @@
     <ClCompile Include="src\script\tests\tests.cpp">
       <Filter>src\script\tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\plugins\kit\kit.cpp">
+      <Filter>src\plugins\kit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\shared\stage\stage.cpp">
+      <Filter>src\plugins\shared\stage</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\shared\harness\harness.cpp">
+      <Filter>src\plugins\shared\harness</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\vpk\core\core.cpp">
+      <Filter>src\plugins\vpk\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\core\core.cpp">
+      <Filter>src\plugins\particles\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\plugins\bridge\bridge.cpp">
+      <Filter>src\ui\plugins\bridge</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\plugins\registry\registry.cpp">
+      <Filter>src\ui\plugins\registry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\plugins\manager\manager.cpp">
+      <Filter>src\ui\plugins\manager</Filter>
+    </ClCompile>
     <ClCompile Include="src\ui\core\app\app.cpp">
       <Filter>src\ui\core\app</Filter>
     </ClCompile>
@@ -5970,35 +6048,35 @@
     <ClCompile Include="src\assets\tests\tests.cpp">
       <Filter>src\assets\tests</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\views\assets\assets.cpp">
-      <Filter>src\ui\views\assets</Filter>
+    <ClCompile Include="src\plugins\vpk\views\browser\browser.cpp">
+      <Filter>src\plugins\vpk\views\browser</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\tools\assets\actions\actions.cpp">
-      <Filter>src\ui\tools\assets\actions</Filter>
+    <ClCompile Include="src\plugins\vpk\tools\actions\actions.cpp">
+      <Filter>src\plugins\vpk\tools\actions</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\tools\assets\model\model.cpp">
-      <Filter>src\ui\tools\assets\model</Filter>
+    <ClCompile Include="src\plugins\vpk\tools\model\model.cpp">
+      <Filter>src\plugins\vpk\tools\model</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\tools\assets\inspect\inspect.cpp">
-      <Filter>src\ui\tools\assets\inspect</Filter>
+    <ClCompile Include="src\plugins\vpk\tools\inspect\inspect.cpp">
+      <Filter>src\plugins\vpk\tools\inspect</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\tools\assets\verify\verify.cpp">
-      <Filter>src\ui\tools\assets\verify</Filter>
+    <ClCompile Include="src\plugins\vpk\tools\verify\verify.cpp">
+      <Filter>src\plugins\vpk\tools\verify</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\tools\assets\tabs\tabs.cpp">
-      <Filter>src\ui\tools\assets\tabs</Filter>
+    <ClCompile Include="src\plugins\vpk\tools\tabs\tabs.cpp">
+      <Filter>src\plugins\vpk\tools\tabs</Filter>
     </ClCompile>
     <ClCompile Include="src\base\md5\md5.cpp">
       <Filter>src\base\md5</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\views\resource\resource.cpp">
-      <Filter>src\ui\views\resource</Filter>
+    <ClCompile Include="src\plugins\vpk\views\resource\resource.cpp">
+      <Filter>src\plugins\vpk\views\resource</Filter>
     </ClCompile>
     <ClCompile Include="src\render\camera\camera.cpp">
       <Filter>src\render\camera</Filter>
     </ClCompile>
-    <ClCompile Include="src\host\assets_test\assets_test.cpp">
-      <Filter>src\host\assets_test</Filter>
+    <ClCompile Include="src\plugins\vpk\harness\assets_test\assets_test.cpp">
+      <Filter>src\plugins\vpk\harness\assets_test</Filter>
     </ClCompile>
     <ClCompile Include="src\assets\source2\source2.cpp">
       <Filter>src\assets\source2</Filter>
@@ -6075,59 +6153,59 @@
     <ClCompile Include="src\assets\vmat\vmat.cpp">
       <Filter>src\assets\vmat</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\views\particles\particles.cpp">
-      <Filter>src\ui\views\particles</Filter>
+    <ClCompile Include="src\plugins\vpk\views\particles\particles.cpp">
+      <Filter>src\plugins\vpk\views\particles</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\views\source\source.cpp">
-      <Filter>src\ui\views\source</Filter>
+    <ClCompile Include="src\plugins\vpk\views\source\source.cpp">
+      <Filter>src\plugins\vpk\views\source</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\views\sound\sound.cpp">
-      <Filter>src\ui\views\sound</Filter>
+    <ClCompile Include="src\plugins\vpk\views\sound\sound.cpp">
+      <Filter>src\plugins\vpk\views\sound</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\views\material\material.cpp">
-      <Filter>src\ui\views\material</Filter>
+    <ClCompile Include="src\plugins\vpk\views\material\material.cpp">
+      <Filter>src\plugins\vpk\views\material</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\tools\particle_editor\document\document.cpp">
-      <Filter>src\ui\tools\particle_editor\document</Filter>
+    <ClCompile Include="src\plugins\particles\tools\document\document.cpp">
+      <Filter>src\plugins\particles\tools\document</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\views\particle_editor\editor\editor.cpp">
-      <Filter>src\ui\views\particle_editor\editor</Filter>
+    <ClCompile Include="src\plugins\particles\views\editor\editor.cpp">
+      <Filter>src\plugins\particles\views\editor</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\views\particle_editor\tree\tree.cpp">
-      <Filter>src\ui\views\particle_editor\tree</Filter>
+    <ClCompile Include="src\plugins\particles\views\tree\tree.cpp">
+      <Filter>src\plugins\particles\views\tree</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\views\particle_editor\inspector\inspector.cpp">
-      <Filter>src\ui\views\particle_editor\inspector</Filter>
+    <ClCompile Include="src\plugins\particles\views\inspector\inspector.cpp">
+      <Filter>src\plugins\particles\views\inspector</Filter>
     </ClCompile>
     <ClCompile Include="src\assets\particle_schema\particle_schema.cpp">
       <Filter>src\assets\particle_schema</Filter>
     </ClCompile>
-    <ClCompile Include="src\host\particle_schema\particle_schema.cpp">
-      <Filter>src\host\particle_schema</Filter>
+    <ClCompile Include="src\plugins\particles\harness\schema\schema.cpp">
+      <Filter>src\plugins\particles\harness\schema</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\views\particle_editor\library\library.cpp">
-      <Filter>src\ui\views\particle_editor\library</Filter>
+    <ClCompile Include="src\plugins\particles\views\library\library.cpp">
+      <Filter>src\plugins\particles\views\library</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\tools\assets\particles\particles.cpp">
-      <Filter>src\ui\tools\assets\particles</Filter>
+    <ClCompile Include="src\plugins\vpk\tools\particles\particles.cpp">
+      <Filter>src\plugins\vpk\tools\particles</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\tools\assets\gltf\gltf.cpp">
-      <Filter>src\ui\tools\assets\gltf</Filter>
+    <ClCompile Include="src\plugins\vpk\tools\gltf\gltf.cpp">
+      <Filter>src\plugins\vpk\tools\gltf</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\tools\assets\source\source.cpp">
-      <Filter>src\ui\tools\assets\source</Filter>
+    <ClCompile Include="src\plugins\vpk\tools\source\source.cpp">
+      <Filter>src\plugins\vpk\tools\source</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\tools\assets\sound\sound.cpp">
-      <Filter>src\ui\tools\assets\sound</Filter>
+    <ClCompile Include="src\plugins\vpk\tools\sound\sound.cpp">
+      <Filter>src\plugins\vpk\tools\sound</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\tools\assets\texture\texture.cpp">
-      <Filter>src\ui\tools\assets\texture</Filter>
+    <ClCompile Include="src\plugins\vpk\tools\texture\texture.cpp">
+      <Filter>src\plugins\vpk\tools\texture</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\views\texture\texture.cpp">
-      <Filter>src\ui\views\texture</Filter>
+    <ClCompile Include="src\plugins\vpk\views\texture\texture.cpp">
+      <Filter>src\plugins\vpk\views\texture</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\views\model\model.cpp">
-      <Filter>src\ui\views\model</Filter>
+    <ClCompile Include="src\plugins\vpk\views\model\model.cpp">
+      <Filter>src\plugins\vpk\views\model</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -8462,6 +8540,36 @@
     <ClInclude Include="src\script\values\values.h">
       <Filter>src\script\values</Filter>
     </ClInclude>
+    <ClInclude Include="src\plugins\api\api.h">
+      <Filter>src\plugins\api</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\kit\kit.h">
+      <Filter>src\plugins\kit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\shared\stage\stage.h">
+      <Filter>src\plugins\shared\stage</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\shared\services\services.h">
+      <Filter>src\plugins\shared\services</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\shared\harness\harness.h">
+      <Filter>src\plugins\shared\harness</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\vpk\core\core.h">
+      <Filter>src\plugins\vpk\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\core\core.h">
+      <Filter>src\plugins\particles\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\plugins\bridge\bridge.h">
+      <Filter>src\ui\plugins\bridge</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\plugins\registry\registry.h">
+      <Filter>src\ui\plugins\registry</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\plugins\manager\manager.h">
+      <Filter>src\ui\plugins\manager</Filter>
+    </ClInclude>
     <ClInclude Include="src\ui\core\app\app.h">
       <Filter>src\ui\core\app</Filter>
     </ClInclude>
@@ -8852,35 +8960,35 @@
     <ClInclude Include="src\assets\tests\tests.h">
       <Filter>src\assets\tests</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\views\assets\assets.h">
-      <Filter>src\ui\views\assets</Filter>
+    <ClInclude Include="src\plugins\vpk\views\browser\browser.h">
+      <Filter>src\plugins\vpk\views\browser</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\tools\assets\actions\actions.h">
-      <Filter>src\ui\tools\assets\actions</Filter>
+    <ClInclude Include="src\plugins\vpk\tools\actions\actions.h">
+      <Filter>src\plugins\vpk\tools\actions</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\tools\assets\model\model.h">
-      <Filter>src\ui\tools\assets\model</Filter>
+    <ClInclude Include="src\plugins\vpk\tools\model\model.h">
+      <Filter>src\plugins\vpk\tools\model</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\tools\assets\inspect\inspect.h">
-      <Filter>src\ui\tools\assets\inspect</Filter>
+    <ClInclude Include="src\plugins\vpk\tools\inspect\inspect.h">
+      <Filter>src\plugins\vpk\tools\inspect</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\tools\assets\verify\verify.h">
-      <Filter>src\ui\tools\assets\verify</Filter>
+    <ClInclude Include="src\plugins\vpk\tools\verify\verify.h">
+      <Filter>src\plugins\vpk\tools\verify</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\tools\assets\tabs\tabs.h">
-      <Filter>src\ui\tools\assets\tabs</Filter>
+    <ClInclude Include="src\plugins\vpk\tools\tabs\tabs.h">
+      <Filter>src\plugins\vpk\tools\tabs</Filter>
     </ClInclude>
     <ClInclude Include="src\base\md5\md5.h">
       <Filter>src\base\md5</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\views\resource\resource.h">
-      <Filter>src\ui\views\resource</Filter>
+    <ClInclude Include="src\plugins\vpk\views\resource\resource.h">
+      <Filter>src\plugins\vpk\views\resource</Filter>
     </ClInclude>
     <ClInclude Include="src\render\camera\camera.h">
       <Filter>src\render\camera</Filter>
     </ClInclude>
-    <ClInclude Include="src\host\assets_test\assets_test.h">
-      <Filter>src\host\assets_test</Filter>
+    <ClInclude Include="src\plugins\vpk\harness\assets_test\assets_test.h">
+      <Filter>src\plugins\vpk\harness\assets_test</Filter>
     </ClInclude>
     <ClInclude Include="src\assets\source2\source2.h">
       <Filter>src\assets\source2</Filter>
@@ -8957,59 +9065,59 @@
     <ClInclude Include="src\assets\vmat\vmat.h">
       <Filter>src\assets\vmat</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\views\particles\particles.h">
-      <Filter>src\ui\views\particles</Filter>
+    <ClInclude Include="src\plugins\vpk\views\particles\particles.h">
+      <Filter>src\plugins\vpk\views\particles</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\views\source\source.h">
-      <Filter>src\ui\views\source</Filter>
+    <ClInclude Include="src\plugins\vpk\views\source\source.h">
+      <Filter>src\plugins\vpk\views\source</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\views\sound\sound.h">
-      <Filter>src\ui\views\sound</Filter>
+    <ClInclude Include="src\plugins\vpk\views\sound\sound.h">
+      <Filter>src\plugins\vpk\views\sound</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\views\material\material.h">
-      <Filter>src\ui\views\material</Filter>
+    <ClInclude Include="src\plugins\vpk\views\material\material.h">
+      <Filter>src\plugins\vpk\views\material</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\tools\particle_editor\document\document.h">
-      <Filter>src\ui\tools\particle_editor\document</Filter>
+    <ClInclude Include="src\plugins\particles\tools\document\document.h">
+      <Filter>src\plugins\particles\tools\document</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\views\particle_editor\editor\editor.h">
-      <Filter>src\ui\views\particle_editor\editor</Filter>
+    <ClInclude Include="src\plugins\particles\views\editor\editor.h">
+      <Filter>src\plugins\particles\views\editor</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\views\particle_editor\tree\tree.h">
-      <Filter>src\ui\views\particle_editor\tree</Filter>
+    <ClInclude Include="src\plugins\particles\views\tree\tree.h">
+      <Filter>src\plugins\particles\views\tree</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\views\particle_editor\inspector\inspector.h">
-      <Filter>src\ui\views\particle_editor\inspector</Filter>
+    <ClInclude Include="src\plugins\particles\views\inspector\inspector.h">
+      <Filter>src\plugins\particles\views\inspector</Filter>
     </ClInclude>
     <ClInclude Include="src\assets\particle_schema\particle_schema.h">
       <Filter>src\assets\particle_schema</Filter>
     </ClInclude>
-    <ClInclude Include="src\host\particle_schema\particle_schema.h">
-      <Filter>src\host\particle_schema</Filter>
+    <ClInclude Include="src\plugins\particles\harness\schema\schema.h">
+      <Filter>src\plugins\particles\harness\schema</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\views\particle_editor\library\library.h">
-      <Filter>src\ui\views\particle_editor\library</Filter>
+    <ClInclude Include="src\plugins\particles\views\library\library.h">
+      <Filter>src\plugins\particles\views\library</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\tools\assets\particles\particles.h">
-      <Filter>src\ui\tools\assets\particles</Filter>
+    <ClInclude Include="src\plugins\vpk\tools\particles\particles.h">
+      <Filter>src\plugins\vpk\tools\particles</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\tools\assets\gltf\gltf.h">
-      <Filter>src\ui\tools\assets\gltf</Filter>
+    <ClInclude Include="src\plugins\vpk\tools\gltf\gltf.h">
+      <Filter>src\plugins\vpk\tools\gltf</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\tools\assets\source\source.h">
-      <Filter>src\ui\tools\assets\source</Filter>
+    <ClInclude Include="src\plugins\vpk\tools\source\source.h">
+      <Filter>src\plugins\vpk\tools\source</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\tools\assets\sound\sound.h">
-      <Filter>src\ui\tools\assets\sound</Filter>
+    <ClInclude Include="src\plugins\vpk\tools\sound\sound.h">
+      <Filter>src\plugins\vpk\tools\sound</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\tools\assets\texture\texture.h">
-      <Filter>src\ui\tools\assets\texture</Filter>
+    <ClInclude Include="src\plugins\vpk\tools\texture\texture.h">
+      <Filter>src\plugins\vpk\tools\texture</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\views\texture\texture.h">
-      <Filter>src\ui\views\texture</Filter>
+    <ClInclude Include="src\plugins\vpk\views\texture\texture.h">
+      <Filter>src\plugins\vpk\views\texture</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\views\model\model.h">
-      <Filter>src\ui\views\model</Filter>
+    <ClInclude Include="src\plugins\vpk\views\model\model.h">
+      <Filter>src\plugins\vpk\views\model</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

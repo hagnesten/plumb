@@ -14,6 +14,8 @@ namespace host {
 
 	const wchar_t* argument ( const wchar_t* name );
 
+	bool plugin_harness_mode ( );
+
 	float parse_float ( const wchar_t* text );
 
 	extern int32_t argument_count;
@@ -48,6 +50,20 @@ namespace host {
 			out [ length ] = 0;
 
 			return true;
+
+		}
+
+		void rest ( wchar_t* out, int32_t room ) {
+
+			int32_t length = 0;
+
+			while ( *cursor == L' ' || *cursor == L'\t' )
+				cursor++;
+
+			while ( *cursor && *cursor != L';' && *cursor != L'\n' && *cursor != L'\r' && length < room - 1 )
+				out [ length++ ] = *cursor++;
+
+			out [ length ] = 0;
 
 		}
 

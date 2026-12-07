@@ -34,8 +34,6 @@
 #include "host/patch_test/patch_test.h"
 #include "host/protocol_test/protocol_test.h"
 #include "host/crypt_test/crypt_test.h"
-#include "host/assets_test/assets_test.h"
-#include "host/particle_schema/particle_schema.h"
 #endif
 #include "host/pointer_test/pointer_test.h"
 #include "host/gauge_bench/gauge_bench.h"
@@ -75,6 +73,24 @@ const wchar_t* host::argument ( const wchar_t* name ) {
 	}
 
 	return nullptr;
+
+}
+
+bool host::plugin_harness_mode ( ) {
+
+	ui::app* plugin_app = new ui::app ( );
+	bool handled = false;
+
+	plugin_app->plugins_start ( );
+
+	for ( int32_t i = 0; i < plugin_app->plugins.count ( ); i++ )
+		plugin_app->plugin_load ( i );
+
+	handled = plugin_app->plugin_harness ( );
+	plugin_app->plugins_stop ( );
+	delete plugin_app;
+
+	return handled;
 
 }
 
@@ -1358,10 +1374,7 @@ bool host::debug_main ( ) {
 	if ( crypt_test_mode ( ) )
 		return true;
 
-	if ( assets_test_mode ( ) )
-		return true;
-
-	if ( particle_schema_mode ( ) )
+	if ( plugin_harness_mode ( ) )
 		return true;
 
 #endif

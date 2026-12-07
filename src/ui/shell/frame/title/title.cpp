@@ -7,20 +7,31 @@
 #include "platform/desktop/desktop.h"
 
 const ui::menu_spec ui::menus [ ] = {
-	{ L"File", { command::OPEN, command::OPEN_ARCHIVE, command::SAVE_PROJECT, command::CLOSE, command::LOAD_RAW, command::COUNT, command::RUN_SCRIPT, command::RUN_SCRIPT_INTERPRETED, command::RERUN_SCRIPT, command::COUNT, command::TOGGLE_AUTOSAVE, command::SETTINGS, command::COUNT, command::EXIT }, 14 },
+	{ L"File", { command::OPEN, command::SAVE_PROJECT, command::CLOSE, command::LOAD_RAW, command::COUNT, command::RUN_SCRIPT, command::RUN_SCRIPT_INTERPRETED, command::RERUN_SCRIPT, command::COUNT, command::TOGGLE_AUTOSAVE, command::SETTINGS, command::COUNT, command::EXIT }, 13 },
 	{ L"Edit", { command::UNDO, command::REDO, command::UNDO_HISTORY, command::COUNT, command::COPY, command::COPY_FUNCTION, command::COUNT, command::RENAME, command::COMMENT, command::NOTE, command::SET_TYPE, command::BOOKMARK, command::COUNT, command::NUMBER_RADIX, command::NUMBER_CHAR, command::NUMBER_BINARY, command::NUMBER_FLOAT, command::NUMBER_RESET }, 18 },
 	{ L"Jump", { command::GO_ADDRESS, command::GO_ENTRY, command::FOLLOW, command::COUNT, command::BACK, command::FORWARD, command::COUNT, command::NEXT_SECTION, command::PREVIOUS_SECTION, command::COUNT, command::FIND, command::PALETTE }, 12 },
 	{ L"View", { command::TOGGLE_GRAPH, command::VIEW_PSEUDOCODE, command::SWAP_VIEW, command::COUNT, command::VIEW_LISTING, command::VIEW_HEX, command::VIEW_HEADERS, command::VIEW_CALLS, command::VIEW_MEMORY, command::VIEW_GAUGE, command::VIEW_PROCESS, command::COUNT, command::SPLIT, command::NEXT_TAB, command::CLOSE_TAB, command::COUNT, command::THEME, command::COLORS, command::TOGGLE_BYTES, command::TOGGLE_SPACING, command::COUNT, command::HIDE_CASTS, command::COLLAPSE_LOCALS }, 23 },
 	{ L"Window", { command::SHOW_FUNCTIONS, command::SHOW_IMPORTS, command::SHOW_EXPORTS, command::SHOW_STRINGS, command::SHOW_SECTIONS, command::SHOW_CLASSES, command::SHOW_STRUCTS, command::SHOW_REFERENCES, command::SHOW_SEARCH, command::SHOW_NOTES, command::COUNT, command::TOGGLE_BROWSER, command::TOGGLE_INSPECTOR, command::TOGGLE_OUTPUT, command::RESET_LAYOUT }, 15 },
-	{ L"Tools", { command::SEARCH_ALL, command::SHOW_REFERENCES, command::COUNT, command::MAKE_SIGNATURE, command::FIND_SIGNATURE, command::COUNT, command::XOR_DECODE, command::STRUCT_FROM_VAR, command::EXPORT_CLASSES, command::EXPORT_STRUCTS, command::EXPORT_REPORT, command::COUNT, command::EXPORT_IDC, command::EXPORT_GHIDRA, command::IMPORT_NAMES, command::LOAD_HEADER, command::COUNT, command::LEARN_LIBRARY, command::COMPARE_FILE, command::VIEW_DIFF, command::EMULATE, command::VIEW_ASSETS, command::VIEW_PARTICLE_EDITOR, command::COUNT, command::TOGGLE_TERNARY }, 25 },
+	{ L"Tools", { command::SEARCH_ALL, command::SHOW_REFERENCES, command::COUNT, command::MAKE_SIGNATURE, command::FIND_SIGNATURE, command::COUNT, command::XOR_DECODE, command::STRUCT_FROM_VAR, command::EXPORT_CLASSES, command::EXPORT_STRUCTS, command::EXPORT_REPORT, command::COUNT, command::EXPORT_IDC, command::EXPORT_GHIDRA, command::IMPORT_NAMES, command::LOAD_HEADER, command::COUNT, command::LEARN_LIBRARY, command::COMPARE_FILE, command::VIEW_DIFF, command::EMULATE, command::COUNT, command::TOGGLE_TERNARY }, 23 },
 	{ L"Patch", { command::ASSEMBLE, command::PATCH_BYTES, command::REVERT_PATCH, command::COUNT, command::EXPORT_PATCHED }, 5 },
 	{ L"Debug", { command::VIEW_DEBUGGER, command::VIEW_WIRE, command::VIEW_TAP, command::TAP_ADDRESS, command::COUNT, command::DEBUG_RUN, command::DEBUG_COVERAGE, command::DEBUG_ATTACH, command::DEBUG_DETACH, command::DEBUG_PAUSE, command::DEBUG_STOP, command::COUNT, command::DEBUG_STEP_INTO, command::DEBUG_STEP_OVER, command::DEBUG_STEP_OUT, command::DEBUG_RUN_TO, command::COUNT, command::DEBUG_BREAKPOINT, command::DEBUG_CONDITION, command::DEBUG_HARDWARE, command::DEBUG_WATCH, command::COUNT, command::DEBUG_COMMAND_LINE }, 23 },
+	{ L"Plugins", { command::PLUGIN_COMMAND_0, command::PLUGIN_COMMAND_1, command::PLUGIN_COMMAND_2, command::PLUGIN_COMMAND_3, command::PLUGIN_COMMAND_4, command::PLUGIN_COMMAND_5, command::PLUGIN_COMMAND_6, command::PLUGIN_COMMAND_7, command::PLUGIN_COMMAND_8, command::PLUGIN_COMMAND_9, command::PLUGIN_COMMAND_10, command::PLUGIN_COMMAND_11, command::PLUGIN_COMMAND_12, command::PLUGIN_COMMAND_13, command::PLUGIN_COMMAND_14, command::PLUGIN_COMMAND_15, command::COUNT, command::VIEW_PLUGINS }, 18 },
 	{ L"Help", { command::SHORTCUTS, command::COUNT, command::ABOUT }, 3 }
 };
 
 const ui::menu_spec ui::code_menu = {
 	L"C", { command::RENAME, command::SET_TYPE, command::COMMENT, command::STRUCT_FROM_VAR, command::COUNT, command::NUMBER_RADIX, command::NUMBER_CHAR, command::NUMBER_BINARY, command::NUMBER_RESET, command::COUNT, command::HIDE_CASTS, command::COLLAPSE_LOCALS, command::TOGGLE_TERNARY, command::INDEX_POINTERS, command::COUNT, command::SHOW_REFERENCES, command::SWAP_VIEW, command::COUNT, command::COPY, command::COPY_FUNCTION }, 20
 };
+
+bool ui::menu_seen_item ( const menu_spec& spec, int32_t before ) {
+
+	for ( int32_t i = 0; i < before; i++ )
+		if ( spec.items [ i ] != command::COUNT && *command_label ( spec.items [ i ] ) )
+			return true;
+
+	return false;
+
+}
 
 float ui::menu_x [ menu_count ];
 
@@ -153,6 +164,12 @@ void ui::app::draw_menu ( ) {
 
 	for ( int32_t i = 0; i < spec.count; i++ ) {
 
+		if ( spec.items [ i ] != command::COUNT && !*command_label ( spec.items [ i ] ) )
+			continue;
+
+		if ( spec.items [ i ] == command::COUNT && !menu_seen_item ( spec, i ) )
+			continue;
+
 		height_menu += spec.items [ i ] == command::COUNT ? 7.0f : row_h;
 
 		if ( spec.items [ i ] == command::COUNT )
@@ -202,6 +219,12 @@ void ui::app::draw_menu ( ) {
 	for ( int32_t i = 0; i < spec.count; i++ ) {
 
 		command action = spec.items [ i ];
+
+		if ( action != command::COUNT && !*command_label ( action ) )
+			continue;
+
+		if ( action == command::COUNT && !menu_seen_item ( spec, i ) )
+			continue;
 
 		if ( action == command::COUNT ) {
 

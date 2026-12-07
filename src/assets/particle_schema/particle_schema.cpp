@@ -125,7 +125,17 @@ void assets::schema_label ( const wchar_t* key, base::writer& out ) {
 
 	}
 
-	schema_friendly ( key, out );
+	base::writer words;
+
+	schema_friendly ( key, words );
+
+	for ( int32_t i = 0; i < words.size ( ); i++ ) {
+
+		wchar_t c = words.text ( ) [ i ];
+
+		out.add ( i == 0 && c >= L'a' && c <= L'z' ? static_cast < wchar_t > ( c - 32 ) : c );
+
+	}
 
 }
 

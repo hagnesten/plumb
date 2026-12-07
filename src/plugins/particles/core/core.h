@@ -1,0 +1,172 @@
+#pragma once
+
+#include "plugins/kit/kit.h"
+#include "plugins/shared/stage/stage.h"
+#include "plugins/shared/services/services.h"
+#include "assets/particle_sim/particle_sim.h"
+#include "assets/particle_effect/particle_effect.h"
+#include "assets/particle_schema/particle_schema.h"
+#include "render/camera/camera.h"
+
+namespace particles {
+
+	using plugin::tone;
+	using plugin::field;
+	using plugin::scroller;
+	using plugin::widget;
+
+	namespace metric = ui::metric;
+
+	constexpr float editor_tool_button = 24.0f;
+
+	constexpr float editor_zoom_step = 0.22f;
+
+	constexpr float editor_drag_speed = 0.005f;
+
+	class editor : public plugin::kit, public plugin::tool, public services::particle_editing {
+
+	public:
+
+		const plugin::about& describe ( ) const override;
+
+		void attach ( plugin::host& owner_host ) override;
+
+		void detach ( ) override;
+
+		int32_t command_count ( ) const override;
+
+		const plugin::command_info* command ( int32_t index ) const override;
+
+		void run ( int32_t index ) override;
+
+		void draw ( math::rect area ) override;
+
+		bool alone ( ) const override;
+
+		bool wants_scene ( ) const override;
+
+		void render_scene ( ) override;
+
+		void lost_device ( ) override;
+
+		bool key ( uint32_t code ) override;
+
+		bool script ( const wchar_t* word, const wchar_t* rest ) override;
+
+		bool harness ( ) override;
+
+		void* service ( const wchar_t* name ) override;
+
+		bool open_entry ( int32_t entry ) override;
+
+		services::archive_access* archive_service ( ) const;
+
+		int32_t archive_count ( ) const;
+
+		const wchar_t* archive_path ( int32_t entry ) const;
+
+		int32_t archive_find ( const wchar_t* path ) const;
+
+		bool archive_extract ( int32_t entry, base::list < uint8_t >& out ) const;
+
+		int32_t archive_pick ( ) const;
+
+		void show_particle_editor ( );
+
+		bool editor_open_entry ( int32_t entry );
+
+		bool editor_add_module ( const wchar_t* name );
+
+		bool editor_showing ( ) const;
+
+		void editor_new_effect ( );
+
+		int32_t editor_load_system ( const wchar_t* path, bool linked );
+
+		void editor_load_children ( );
+
+		void editor_rebuild ( bool reset );
+
+		void editor_changed ( const wchar_t* label, uint64_t merge );
+
+		void editor_go ( int32_t state );
+
+		void editor_frame_camera ( );
+
+		bool editor_number ( uint64_t id, math::rect area, double& value, double step );
+
+		void draw_particle_editor ( math::rect area );
+
+		void draw_editor_toolbar ( math::rect area );
+
+		void draw_editor_tree ( math::rect area );
+
+		void draw_editor_inspector ( math::rect area );
+
+		void draw_editor_value ( assets::kv3_tree& tree, int32_t item, const assets::schema_class* owner, int32_t depth, float left, float right, float& y );
+
+		bool draw_editor_field ( assets::kv3_tree& tree, int32_t item, const assets::schema_class* owner, int32_t depth, float left, float right, float& y, const assets::schema_class*& inner, bool& skip_type );
+
+		void draw_editor_unset (assets::kv3_tree& tree, int32_t item, const assets::schema_class* owner, float left, float right, float& y );
+
+		void draw_editor_library ( math::rect area );
+
+		void editor_finish_drag ( );
+
+		void editor_load_schema ( );
+
+		void editor_library_filter ( );
+
+		void draw_editor_history ( math::rect area );
+
+		void draw_editor_preview ( math::rect area );
+
+		bool editor_alone = false;
+		bool editor_open = false;
+		bool editor_scene_wanted = false;
+		bool editor_history = false;
+		assets::particle_effect editor_effect;
+		assets::particle_scene editor_scene;
+		stage::particle_player editor_player;
+		render::orbit_camera editor_camera;
+		int32_t editor_system = 0;
+		uint32_t editor_item = 0;
+		uint32_t editor_built = 0xFFFFFFFFu;
+		plugin::scroller editor_tree_scroll;
+		plugin::scroller editor_inspector_scroll;
+		math::vec2 editor_grab;
+		double editor_drag_start = 0.0;
+		base::text editor_note;
+		bool editor_edited = false;
+		bool editor_dark_backdrop = false;
+		assets::particle_schema editor_schema;
+		bool editor_schema_loaded = false;
+		uint32_t editor_enum_open = 0;
+		bool editor_unset_open = false;
+		int32_t editor_tree_mode = 0;
+		plugin::field editor_library_query;
+		int32_t editor_library_pick = 0;
+		base::list < int32_t > editor_library_rows;
+		base::text editor_drag_class;
+		math::rect editor_tree_area;
+		plugin::scroller editor_library_scroll;
+		math::vec2 editor_library_press;
+		double editor_library_click_time = 0.0;
+		int32_t editor_library_click_row = -1;
+		bool editor_library_keyed = false;
+		stage::particle_stage editor_stage;
+		math::vec2 editor_orbit_grab;
+		bool scene_wanted = false;
+		stage::scene_frame preview_frame;
+
+	};
+
+	constexpr int32_t plugin_command_count = 1;
+
+	extern const plugin::about plugin_about;
+
+	extern const plugin::command_info plugin_commands [ plugin_command_count ];
+
+	plugin::tool* create ( uint32_t version );
+
+}

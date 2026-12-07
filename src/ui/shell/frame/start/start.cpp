@@ -19,12 +19,6 @@ void ui::app::draw_welcome ( math::rect area ) {
 	if ( button ( make_id ( "welcome_open" ), math::rect ( x + column - 132.0f, top + 4.0f, 132.0f, 30.0f ), L"Open file", icons::FOLDER_OPEN, true ) )
 		run ( command::OPEN );
 
-	math::rect vpk_slot ( x + column - 132.0f - 8.0f - 30.0f, top + 4.0f, 30.0f, 30.0f );
-
-	c.outline ( vpk_slot, metric::radius, ink ( tone::RAISED ), 1.0f, ink ( tone::LINE ) );
-
-	if ( icon_button ( make_id ( "welcome_vpk" ), vpk_slot.center ( ), 30.0f, icons::PACKAGE, 13.0f, L"VPK Browser (Ctrl+Alt+V)" ) )
-		run ( command::VIEW_ASSETS );
 
 	float y = top + 64.0f;
 
@@ -40,6 +34,39 @@ void ui::app::draw_welcome ( math::rect area ) {
 	}
 
 	c.text ( L"Recent", render::font::UI_STRONG, math::vec2 ( x, y + 8.0f ), ink ( tone::INK_SOFT ) );
+
+	float slot_x = x + column - 24.0f;
+	math::rect plugins_slot ( slot_x, y - 4.0f, 24.0f, 24.0f );
+
+	c.outline ( plugins_slot, metric::radius, ink ( tone::RAISED ), 1.0f, ink ( tone::LINE ) );
+
+	if ( icon_button ( make_id ( "welcome_plugins" ), plugins_slot.center ( ), 24.0f, icons::PUZZLE, 11.0f, L"Plugins" ) )
+		run ( command::VIEW_PLUGINS );
+
+	for ( int32_t k = 0; k < plugin_command_slots; k++ ) {
+
+		command action = static_cast < command > ( static_cast < int32_t > ( command::PLUGIN_COMMAND_0 ) + k );
+		int32_t slot = -1;
+		int32_t index = -1;
+
+		if ( !plugin_command ( action, slot, index ) )
+			continue;
+
+		const plugin::command_info* info = plugins [ static_cast < size_t > ( slot ) ].tool->command ( index );
+
+		if ( !info || !info->start )
+			continue;
+
+		slot_x -= 30.0f;
+
+		math::rect tool_slot ( slot_x, y - 4.0f, 24.0f, 24.0f );
+
+		c.outline ( tool_slot, metric::radius, ink ( tone::RAISED ), 1.0f, ink ( tone::LINE ) );
+
+		if ( icon_button ( make_id ( "welcome_plugin", k ), tool_slot.center ( ), 24.0f, info->glyph, 11.0f, info->label ) )
+			run ( action );
+
+	}
 	y += 22.0f;
 	c.fill ( math::rect ( x, y, column, 1.0f ), 0.0f, ink ( tone::LINE ) );
 	y += 6.0f;
@@ -76,12 +103,12 @@ void ui::app::draw_welcome ( math::rect area ) {
 		uint64_t id = make_id ( "recent", i );
 		widget& item = state ( id );
 
-		bool archive = assets::is_archive_path ( path );
+		bool archive = plugin_claims ( path );
 
 		if ( interact ( id, row, item ) ) {
 
 			if ( archive )
-				assets_open_picked ( path );
+				plugin_open_path ( path );
 			else
 				open_file ( path );
 

@@ -16,7 +16,9 @@ namespace ui {
 
 	extern const menu_spec code_menu;
 
-	constexpr int32_t menu_count = 9;
+	bool menu_seen_item ( const menu_spec& spec, int32_t before );
+
+	constexpr int32_t menu_count = 10;
 
 	constexpr float menu_text_inset = 28.0f;
 

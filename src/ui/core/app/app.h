@@ -17,6 +17,7 @@
 #include "decompiler/literals/literals.h"
 #include "script/engine/engine.h"
 #include "ui/style/metrics/metrics.h"
+#include "plugins/api/api.h"
 #include "ui/panels/manifold/manifold.h"
 #include "debugger/control/session/session.h"
 #include "debugger/target/modules/modules.h"
@@ -29,22 +30,6 @@
 #include "wire/protocol/protocol.h"
 #include "wire/replay/replay.h"
 #include "wire/crypt/automatic/automatic.h"
-#include "assets/model/model.h"
-#include "assets/decode/decode.h"
-#include "assets/vmdl/vmdl.h"
-#include "assets/source2/source2.h"
-#include "assets/resource/resource.h"
-#include "assets/texture/texture.h"
-#include "assets/items/items.h"
-#include "assets/anim/anim.h"
-#include "assets/vmat/vmat.h"
-#include "assets/audio/vsnd/vsnd.h"
-#include "assets/panorama/panorama.h"
-#include "assets/particle_sim/particle_sim.h"
-#include "assets/particle_effect/particle_effect.h"
-#include "assets/particle_schema/particle_schema.h"
-#include "platform/audio/audio.h"
-#include "render/camera/camera.h"
 #include "wire/crypt/routines/routines.h"
 #include "debugger/taps/arguments/arguments.h"
 #include "gauge/scan/scan.h"
@@ -108,7 +93,7 @@ namespace ui {
 		SCRIPT,
 		FULLSCREEN,
 		WINDOWED,
-		OPEN_ARCHIVE,
+		OPEN_PLUGIN_FILE,
 
 	};
 
@@ -137,8 +122,15 @@ namespace ui {
 		DIFF,
 		WIRE,
 		TAP,
-		ASSETS,
-		PARTICLE_EDITOR,
+		PLUGINS,
+		PLUGIN_0,
+		PLUGIN_1,
+		PLUGIN_2,
+		PLUGIN_3,
+		PLUGIN_4,
+		PLUGIN_5,
+		PLUGIN_6,
+		PLUGIN_7,
 		COUNT,
 
 	};
@@ -325,9 +317,23 @@ namespace ui {
 		VIEW_TAP,
 		TAP_ADDRESS,
 		RUN_SCRIPT_INTERPRETED,
-		VIEW_ASSETS,
-		OPEN_ARCHIVE,
-		VIEW_PARTICLE_EDITOR,
+		VIEW_PLUGINS,
+		PLUGIN_COMMAND_0,
+		PLUGIN_COMMAND_1,
+		PLUGIN_COMMAND_2,
+		PLUGIN_COMMAND_3,
+		PLUGIN_COMMAND_4,
+		PLUGIN_COMMAND_5,
+		PLUGIN_COMMAND_6,
+		PLUGIN_COMMAND_7,
+		PLUGIN_COMMAND_8,
+		PLUGIN_COMMAND_9,
+		PLUGIN_COMMAND_10,
+		PLUGIN_COMMAND_11,
+		PLUGIN_COMMAND_12,
+		PLUGIN_COMMAND_13,
+		PLUGIN_COMMAND_14,
+		PLUGIN_COMMAND_15,
 		COUNT,
 
 	};
@@ -792,6 +798,30 @@ namespace ui {
 
 	int32_t step_caret ( const wchar_t* text, int32_t length, int32_t column, bool right, bool word );
 
+	constexpr int32_t plugin_view_slots = 8;
+
+	constexpr int32_t plugin_command_slots = 16;
+
+	class plugin_bridge;
+
+	struct plugin_slot {
+
+		plugin::tool* tool = nullptr;
+		plugin::entry create = nullptr;
+		void* library = nullptr;
+		plugin_bridge* bridge = nullptr;
+			base::text file;
+		base::text id;
+		base::text name;
+		base::text summary;
+		base::text version;
+		uint32_t glyph = 0;
+		bool loaded = false;
+		bool built_in = false;
+		bool failed = false;
+
+	};
+
 	class app {
 
 	public:
@@ -1045,18 +1075,6 @@ namespace ui {
 	void call_capture ( uint64_t rva, uint64_t pointer, const wchar_t* rest );
 	void protocol_capture ( const wchar_t* path, const wchar_t* target );
 	void decrypt_capture ( const wchar_t* path, const wchar_t* keys );
-	void assets_capture ( const wchar_t* path, int32_t index );
-	void assets_capture_entry ( const wchar_t* path, const wchar_t* entry );
-	void assets_capture_skin ( const wchar_t* name );
-	void assets_open_picked ( const wchar_t* path );
-
-	void assets_export_gltf ( );
-
-	void show_particle_editor ( );
-
-	bool editor_open_entry ( int32_t entry );
-
-	bool editor_add_module ( const wchar_t* name );
 
 		void close_compare ( );
 
@@ -1688,255 +1706,12 @@ namespace ui {
 	uint64_t tap_pick_pc = 0;
 	scroller tap_scroll;
 	status_line tap_note;
-	status_line assets_note;
-	bool assets_alone = false;
 	bool tap_reads = true;
 	double tap_polled = 0.0;
 	int32_t tap_mode = 0;
 	base::list < debugger::trace_function > trace_items;
 	base::list < debugger::trace_event > trace_log;
 	base::list < int64_t > trace_counts;
-	struct asset_row {
-
-		int32_t entry = -1;
-		int32_t depth = 0;
-		base::text label;
-		base::text folder;
-		bool open = false;
-
-	};
-
-	struct archive_tab {
-
-		assets::asset_archive archive;
-		base::text path;
-		base::list < int32_t > order;
-		base::list < base::text > open_folders;
-		base::list < uint8_t > status;
-		int32_t pick = -1;
-		scroller scroll;
-
-	};
-
-	struct model_map {
-
-		base::list < uint8_t > pixels;
-		int32_t width = 0;
-		int32_t height = 0;
-		int32_t format = 0;
-		bool hemi = false;
-
-	};
-
-	struct model_texture {
-
-		base::text material;
-		base::list < uint8_t > pixels;
-		int32_t width = 0;
-		int32_t height = 0;
-		int32_t format = 0;
-		model_map maps [ 3 ];
-		int32_t flags = 0;
-
-	};
-
-	base::list < model_texture > assets_model_textures;
-	int32_t assets_textures_revision = 0;
-	int32_t assets_textures_uploaded = -1;
-	int32_t assets_model_lod = 0;
-	uint64_t assets_model_groups = ~0ull;
-	int32_t assets_material_group = 0;
-	base::text assets_paint_folder;
-	assets::material_info assets_material;
-	bool assets_is_material = false;
-	base::list < int32_t > assets_material_rows;
-	scroller assets_material_scroll;
-	assets::item_catalog assets_catalog;
-	bool assets_catalog_tried = false;
-	base::list < base::text > assets_skin_names;
-	base::list < base::text > assets_skin_rarity;
-	assets::anim_set assets_anims;
-	int32_t assets_anim = -1;
-	double assets_anim_time = 0.0;
-	double assets_anim_clock = 0.0;
-	bool assets_anim_playing = true;
-	float assets_anim_speed = 1.0f;
-	int32_t assets_anim_frame = -1;
-	base::list < float > assets_pose_world;
-	bool assets_model_panel = false;
-	bool assets_show_bones = false;
-	base::list < base::text > assets_body_names;
-	base::list < int32_t > assets_group_body;
-	base::list < base::text > assets_group_choice;
-	int32_t assets_overlay_revision = 0;
-	int32_t assets_overlay_uploaded = -1;
-	scroller assets_panel_scroll;
-	base::list < archive_tab > assets_tabs;
-	int32_t assets_tab = -1;
-	base::text assets_open_path;
-	assets::asset_archive assets_archive;
-	base::list < asset_row > assets_rows;
-	base::list < int32_t > assets_order;
-	base::text assets_toggle_request;
-	base::text assets_problem;
-	base::list < base::text > assets_open_folders;
-	base::list < int32_t > assets_shown;
-	field assets_path;
-	field assets_filter;
-	field assets_folder;
-	int32_t assets_kind = -1;
-	int32_t assets_pick = -1;
-	int32_t assets_previewed = -2;
-	uint32_t assets_filter_revision = 0;
-	base::list < uint8_t > assets_bytes;
-	loader::picture assets_image;
-	assets::sound_info assets_sound;
-	bool assets_has_sound = false;
-	base::list < assets::line_segment > assets_lines;
-	int32_t assets_vertices = 0;
-	int32_t assets_faces = 0;
-	float assets_yaw = 0.6f;
-	float assets_pitch = 0.45f;
-	float assets_zoom = 1.0f;
-	math::vec2 assets_grab;
-	assets::model_mesh assets_model;
-	bool assets_has_model = false;
-	int32_t assets_model_revision = 0;
-	int32_t assets_model_uploaded = -1;
-	base::list < uint8_t > assets_skin_pixels;
-	assets::vtex_info assets_skin_info;
-	int32_t assets_skin_revision = 0;
-	int32_t assets_skin_uploaded = -1;
-	base::list < int32_t > assets_skins;
-	int32_t assets_skin = -1;
-	int32_t assets_default_texture = -1;
-	field assets_skin_field;
-	uint32_t assets_skin_field_revision = 0;
-	render::orbit_camera assets_camera;
-	render::scene_view assets_render_mode = render::scene_view::LIT;
-	bool assets_fly = false;
-	bool assets_shadows = true;
-	base::list < render::orbit_camera > assets_views;
-	float assets_fly_speed = 1.0f;
-	double assets_fly_clock = 0.0;
-	bool assets_fullscreen = false;
-	float assets_view_aspect = 1.6f;
-	assets::sort_options assets_sort;
-	assets::vtex_layout assets_vtex;
-	bool assets_is_texture = false;
-	bool assets_tex_vtex = false;
-	int32_t assets_tex_mip = 0;
-	int32_t assets_tex_surface = 0;
-	uint32_t assets_tex_channels = 7;
-	float assets_tex_exposure = 0.0f;
-	assets::texture_image assets_tex_image;
-	base::list < uint8_t > assets_tex_bgra;
-	base::text assets_tex_problem;
-	bool assets_is_vsnd = false;
-	bool assets_has_pcm = false;
-	assets::vsnd_info assets_vsnd;
-	assets::sound_pcm assets_pcm;
-	base::list < int16_t > assets_wave;
-	platform::audio_out assets_audio;
-	int64_t assets_play_at = 0;
-	bool assets_play_loop = false;
-	bool assets_seek_resume = false;
-	bool assets_has_particles = false;
-	assets::particle_scene assets_particles;
-	base::list < base::text > assets_particle_textures;
-	base::list < model_map > assets_particle_maps;
-	base::list < assets::texture_sheet > assets_particle_sheets;
-	int32_t assets_particle_revision = 0;
-	int32_t assets_particle_uploaded = -1;
-	struct particle_player {
-
-		bool playing = true;
-		bool loop = true;
-		float speed = 1.0f;
-		double clock = 0.0;
-		float carry = 0.0f;
-
-	};
-
-	particle_player assets_player;
-	bool editor_alone = false;
-	bool editor_open = false;
-	bool editor_scene_wanted = false;
-	bool editor_history = false;
-	assets::particle_effect editor_effect;
-	assets::particle_scene editor_scene;
-	particle_player editor_player;
-	render::orbit_camera editor_camera;
-	int32_t editor_system = 0;
-	uint32_t editor_item = 0;
-	uint32_t editor_built = 0xFFFFFFFFu;
-	scroller editor_tree_scroll;
-	scroller editor_inspector_scroll;
-	math::vec2 editor_grab;
-	double editor_drag_start = 0.0;
-	base::text editor_note;
-	bool editor_edited = false;
-	bool editor_dark_backdrop = false;
-	assets::particle_schema editor_schema;
-	bool editor_schema_loaded = false;
-	uint32_t editor_enum_open = 0;
-	bool editor_unset_open = false;
-	int32_t editor_tree_mode = 0;
-	field editor_library_query;
-	int32_t editor_library_pick = 0;
-	base::list < int32_t > editor_library_rows;
-	base::text editor_drag_class;
-	math::rect editor_tree_area;
-	scroller editor_library_scroll;
-	math::vec2 editor_library_press;
-	double editor_library_click_time = 0.0;
-	int32_t editor_library_click_row = -1;
-	bool editor_library_keyed = false;
-	bool assets_particle_panel = true;
-	scroller assets_particle_scroll;
-	bool assets_has_source = false;
-	assets::source_kind assets_source_kind = assets::source_kind::NONE;
-	base::list < wchar_t > assets_source;
-	base::list < int32_t > assets_source_lines;
-	scroller assets_source_scroll;
-	bool assets_source_wrap = true;
-	int32_t assets_source_columns = 0;
-	base::list < int32_t > assets_source_rows;
-	int32_t assets_tex_revision = 0;
-	int32_t assets_tex_uploaded = -1;
-	float assets_tex_zoom = 0.0f;
-	math::vec2 assets_tex_center = math::vec2 ( 0.5f, 0.5f );
-	math::vec2 assets_tex_grab;
-	base::list < uint8_t > assets_status;
-	int32_t assets_verify_at = -1;
-	int32_t assets_verify_chunk = -1;
-	int32_t assets_verify_counts [ 6 ] = { };
-	assets::resource_info assets_resource;
-	bool assets_is_resource = false;
-	int32_t assets_inspect = 0;
-	int32_t assets_block = -1;
-	assets::kv3_document assets_kv3;
-	bool assets_kv3_ready = false;
-	bool assets_kv3_text = false;
-	base::list < int32_t > assets_kv3_rows;
-	base::list < int32_t > assets_kv3_depths;
-	base::list < int32_t > assets_kv3_slots;
-	base::list < uint8_t > assets_kv3_closed;
-	base::list < wchar_t > assets_kv3_flat;
-	base::list < int32_t > assets_kv3_lines;
-	scroller assets_inspect_scroll;
-	base::list < int32_t > assets_users;
-	int32_t assets_users_at = -1;
-	int32_t assets_users_for = -1;
-	bool assets_frame_pending = false;
-	bool scene_wanted = false;
-	float scene_matrix [ 16 ] = { };
-	float scene_eye [ 3 ] = { };
-	float scene_light [ 3 ] = { };
-	int32_t scene_width = 0;
-	int32_t scene_height = 0;
-	scroller assets_scroll;
-	scroller assets_text_scroll;
 	wire::decryptor decrypt_state [ 2 ];
 	base::list < wire::message_ref > decrypt_frames [ 2 ];
 	base::list < base::list < uint8_t > > decrypt_plain [ 2 ];
@@ -2010,6 +1785,67 @@ namespace ui {
 		double load_time = -10.0;
 		float welcome_show = 1.0f;
 		float band_hover = -1.0f;
+
+	friend class plugin_bridge;
+
+	base::list < plugin_slot > plugins;
+	int32_t plugin_file_owner = -1;
+	base::text plugin_file_filter;
+	scroller plugins_scroll;
+	int32_t plugins_pick = 0;
+	base::text plugins_wanted;
+	bool plugins_alone = false;
+	int32_t plugin_front = -1;
+
+	void plugins_start ( );
+
+	void plugins_stop ( );
+
+	bool plugin_load ( int32_t index );
+
+	void plugin_unload ( int32_t index );
+
+	int32_t plugin_find ( const wchar_t* id ) const;
+
+	int32_t plugin_of_view ( view kind ) const;
+
+	bool plugin_command ( command action, int32_t& slot, int32_t& index ) const;
+
+	void plugins_render_scene ( );
+
+	void* plugin_service ( const wchar_t* name );
+
+	bool plugin_script ( const wchar_t* word, const wchar_t* rest );
+
+	int32_t plugin_self_tests ( wchar_t* report, int32_t room );
+
+	bool plugin_harness ( );
+
+	void plugin_show ( int32_t index );
+
+	bool plugin_open_path ( const wchar_t* path );
+
+	bool plugin_claims ( const wchar_t* path ) const;
+
+	void draw_plugins ( math::rect area );
+
+	int32_t plugin_alone ( ) const;
+
+	int32_t plugin_fullscreen ( ) const;
+
+	bool plugin_key ( uint32_t code );
+
+	double plugin_wake ( double now ) const;
+
+	void plugins_remember ( );
+
+	void plugin_text_command ( const wchar_t* rest );
+
+	void plugin_file_picked ( const wchar_t* path );
+
+	const wchar_t* view_title ( view kind ) const;
+
+	uint32_t view_glyph ( view kind ) const;
 
 	private:
 
@@ -2370,202 +2206,6 @@ namespace ui {
 	void draw_patches ( math::rect area );
 	void draw_protocol ( math::rect area );
 	void draw_decrypt ( math::rect area );
-	void draw_assets ( math::rect area );
-	void assets_open ( const wchar_t* path );
-	void assets_refilter ( );
-	void assets_toggle_folder ( const wchar_t* folder );
-	void assets_select ( int32_t index );
-	void assets_export ( bool everything );
-	void assets_command ( const wchar_t* rest );
-	void draw_assets_preview ( math::rect area );
-
-	void draw_assets_model ( math::rect body );
-
-	void draw_assets_tool ( math::rect area );
-
-	void draw_texture_view ( math::rect body );
-
-	void draw_material_view ( math::rect body );
-
-	void assets_load_material_view ( );
-
-	void assets_load_texture_view ( );
-
-	void assets_picture_texture ( const loader::picture& picture );
-
-	void assets_decode_texture ( );
-
-	void assets_texture_display ( );
-
-	void assets_export_texture ( );
-
-	void assets_load_sound_view ( );
-
-	void assets_sound_wave ( );
-
-	void assets_sound_play ( int64_t from );
-
-	void assets_sound_stop ( );
-
-	int64_t assets_sound_position ( );
-
-	void assets_export_sound ( );
-
-	void draw_sound_view ( math::rect body );
-
-	bool assets_load_source_view ( int32_t index );
-
-	bool assets_load_particles ( int32_t index );
-
-	int32_t assets_particle_texture ( const wchar_t* texture, assets::texture_sheet& sheet );
-
-	void particle_restart ( assets::particle_scene& scene, particle_player& player );
-
-	void particle_step ( assets::particle_scene& scene, particle_player& player );
-
-	void particle_slots ( assets::particle_scene& scene );
-
-	bool editor_showing ( ) const;
-
-	void editor_new_effect ( );
-
-	int32_t editor_load_system ( const wchar_t* path, bool linked );
-
-	void editor_load_children ( );
-
-	void editor_rebuild ( bool reset );
-
-	void editor_changed ( const wchar_t* label, uint64_t merge );
-
-	void editor_go ( int32_t state );
-
-	void editor_frame_camera ( );
-
-	bool editor_number ( uint64_t id, math::rect area, double& value, double step );
-
-	void draw_particle_editor ( math::rect area );
-
-	void draw_editor_toolbar ( math::rect area );
-
-	void draw_editor_tree ( math::rect area );
-
-	void draw_editor_inspector ( math::rect area );
-
-	void draw_editor_value ( assets::kv3_tree& tree, int32_t item, const assets::schema_class* owner, int32_t depth, float left, float right, float& y );
-
-	bool draw_editor_field ( assets::kv3_tree& tree, int32_t item, const assets::schema_class* owner, int32_t depth, float left, float right, float& y, const assets::schema_class*& inner, bool& skip_type );
-
-	void draw_editor_unset (assets::kv3_tree& tree, int32_t item, const assets::schema_class* owner, float left, float right, float& y );
-
-	void draw_editor_library ( math::rect area );
-
-	void editor_finish_drag ( );
-
-	void editor_load_schema ( );
-
-	void editor_library_filter ( );
-
-	void draw_editor_history ( math::rect area );
-
-	void draw_editor_preview ( math::rect area );
-
-	void particle_render ( assets::particle_scene& scene, particle_player& player, const render::orbit_camera& camera, bool dark );
-
-	void draw_particle_view ( math::rect body );
-
-	void draw_particle_panel ( math::rect area );
-
-	void assets_export_source ( );
-
-	void draw_source_view ( math::rect body );
-
-	void draw_assets_inspector ( math::rect body, bool viewer );
-
-	void draw_inspect_blocks ( math::rect body );
-
-	void draw_inspect_data ( math::rect body );
-
-	void draw_inspect_references ( math::rect body );
-
-	void draw_inspect_hex ( math::rect body );
-
-	void assets_load_resource ( );
-
-	void assets_pick_block ( int32_t block );
-
-	void assets_kv3_collect ( int32_t node, int32_t depth, int32_t slot );
-
-	void assets_kv3_refresh ( );
-
-	void assets_reveal ( int32_t index );
-
-	void assets_open_reference ( const wchar_t* name );
-
-	void assets_users_step ( );
-
-	void show_assets ( );
-
-	void assets_resort ( );
-
-	void assets_stash_tab ( );
-
-	void assets_open_nested ( int32_t index );
-
-	void assets_adopt ( assets::asset_archive& made, const wchar_t* path, bool remember );
-
-	void assets_restore_tab ( int32_t index );
-
-	void assets_switch_tab ( int32_t index );
-
-	void assets_close_tab ( int32_t index );
-
-	void draw_assets_tabs ( math::rect area );
-
-	bool assets_filter_match ( const wchar_t* path ) const;
-
-	void assets_verify_start ( );
-
-	void assets_verify_step ( );
-
-	void assets_sort_by ( assets::sort_key key );
-
-	void assets_sort_head ( math::rect area, const wchar_t* label, assets::sort_key key, bool right_aligned );
-
-	void render_scene ( );
-
-	void assets_load_model ( int32_t index );
-
-	bool assets_load_texture ( const wchar_t* material );
-
-	void assets_pick_skin ( int32_t skin );
-
-	int32_t assets_find_entry ( const wchar_t* path );
-
-	void assets_frame_model ( );
-
-	bool assets_read_material ( const wchar_t* material, model_texture& out );
-
-	bool assets_read_map ( const wchar_t* texture, model_map& out );
-
-	bool assets_texture_png ( const wchar_t* texture, int32_t kind, base::list < uint8_t >& png );
-
-	int32_t assets_material_slot ( const wchar_t* material );
-
-	const wchar_t* assets_part_material ( const assets::model_part& part ) const;
-
-	void assets_model_parts ( base::list < int32_t >& triples );
-
-	void assets_parse_body_groups ( );
-
-	void assets_load_catalog ( );
-
-	void assets_step_animation ( );
-
-	void assets_collect_skins ( int32_t index );
-
-	void assets_build_overlay ( base::list < float >& lines );
-
-	void draw_model_panel ( math::rect area );
 	void decrypt_refresh ( );
 	void decrypt_recover ( );
 	void decrypt_begin ( );

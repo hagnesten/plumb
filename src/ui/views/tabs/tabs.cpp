@@ -6,9 +6,9 @@
 #include "decompiler/managed/types/types.h"
 #include "loader/dos/segments/segments.h"
 
-const wchar_t* ui::view_titles [ static_cast < int32_t > ( view::COUNT ) ] = { L"Disassembly", L"Graph", L"C", L"Hex", L"Binary info", L"Calls", L"Fitting", L"Gauge", L"Process", L"Debugger", L"Diff", L"Wire", L"Tap", L"VPK Browser", L"Particle Editor" };
+const wchar_t* ui::view_titles [ static_cast < int32_t > ( view::COUNT ) ] = { L"Disassembly", L"Graph", L"C", L"Hex", L"Binary info", L"Calls", L"Fitting", L"Gauge", L"Process", L"Debugger", L"Diff", L"Wire", L"Tap", L"Plugins", L"Plugin", L"Plugin", L"Plugin", L"Plugin", L"Plugin", L"Plugin", L"Plugin", L"Plugin" };
 
-const uint32_t ui::view_glyphs [ static_cast < int32_t > ( view::COUNT ) ] = { icons::CODE, icons::BRANCH, icons::FORM, icons::CHIP, icons::INFO, icons::LAYERS, icons::GRID, icons::GAUGE, icons::PROCESS, icons::BOLT, icons::TILES, icons::NETWORK, icons::TAP, icons::PACKAGE, icons::STAR };
+const uint32_t ui::view_glyphs [ static_cast < int32_t > ( view::COUNT ) ] = { icons::CODE, icons::BRANCH, icons::FORM, icons::CHIP, icons::INFO, icons::LAYERS, icons::GRID, icons::GAUGE, icons::PROCESS, icons::BOLT, icons::TILES, icons::NETWORK, icons::TAP, icons::PUZZLE, icons::PUZZLE, icons::PUZZLE, icons::PUZZLE, icons::PUZZLE, icons::PUZZLE, icons::PUZZLE, icons::PUZZLE, icons::PUZZLE };
 
 void ui::app::draw_zoomed ( math::rect body, float zoom, int32_t kind ) {
 
@@ -100,7 +100,7 @@ void ui::app::draw_tabs ( int32_t index ) {
 
 		base::writer text;
 
-		text.add ( view_titles [ static_cast < int32_t > ( doc.kind ) ] );
+		text.add ( view_title ( doc.kind ) );
 
 		if ( ( doc.kind == view::PSEUDOCODE || doc.kind == view::GRAPH || doc.kind == view::CALLS ) && db && analysis_applied ) {
 
@@ -173,7 +173,7 @@ void ui::app::draw_tabs ( int32_t index ) {
 			c.fill ( math::rect ( slot.x, slot.y, slot.w, slot.h - 1.0f ), 0.0f, ink ( tone::HOVER ) );
 
 		c.fill ( math::rect ( slot.right ( ) - 1.0f, slot.y, 1.0f, slot.h - ( selected ? 0.0f : 1.0f ) ), 0.0f, ink ( tone::LINE ) );
-		c.icon ( view_glyphs [ static_cast < int32_t > ( doc.kind ) ], math::vec2 ( slot.x + 15.0f, slot.center ( ).y ), 11.0f, selected ? ink ( tone::ACCENT ) : ink ( tone::INK_FAINT ) );
+		c.icon ( view_glyph ( doc.kind ), math::vec2 ( slot.x + 15.0f, slot.center ( ).y ), 11.0f, selected ? ink ( tone::ACCENT ) : ink ( tone::INK_FAINT ) );
 		c.text ( label, render::font::UI, math::vec2 ( slot.x + tab_text_left, slot.center ( ).y ), selected || inside ? ink ( tone::INK ) : ink ( tone::INK_SOFT ), render::align::LEFT, slot.w - tab_extra + 1.0f );
 
 		if ( closable ) {
@@ -339,16 +339,19 @@ void ui::app::draw_document ( int32_t index ) {
 			draw_tap ( item.body );
 			break;
 
-		case view::ASSETS:
-			draw_assets_tool ( item.body );
-			break;
-
-		case view::PARTICLE_EDITOR:
-			draw_particle_editor ( item.body );
+		case view::PLUGINS:
+			draw_plugins ( item.body );
 			break;
 
 		default:
-			draw_zoomed ( item.body, listing_zoom, 1 );
+
+			if ( plugin_of_view ( current.kind ) >= 0 )
+				plugins [ static_cast < size_t > ( plugin_of_view ( current.kind ) ) ].tool->draw ( item.body );
+			else if ( current.kind >= view::PLUGIN_0 )
+				c.fill ( item.body, 0.0f, ink ( tone::BASE ) );
+			else
+				draw_zoomed ( item.body, listing_zoom, 1 );
+
 			break;
 
 	}

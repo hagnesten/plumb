@@ -31,7 +31,7 @@ const ui::script_setting ui::script_settings [ ] = {
 
 };
 
-const wchar_t* ui::view_words [ static_cast < int32_t > ( view::COUNT ) ] = { L"listing", L"graph", L"c", L"hex", L"headers", L"calls", L"memory", L"gauge", L"process", L"debugger", L"diff", L"wire", L"tap" };
+const wchar_t* ui::view_words [ static_cast < int32_t > ( view::COUNT ) ] = { L"listing", L"graph", L"c", L"hex", L"headers", L"calls", L"memory", L"gauge", L"process", L"debugger", L"diff", L"wire", L"tap", L"plugins" };
 
 const wchar_t* ui::state_word ( debugger::status value ) {
 
@@ -49,7 +49,7 @@ const wchar_t* ui::state_word ( debugger::status value ) {
 
 int32_t ui::font_role ( const wchar_t* text ) {
 
-	static const wchar_t* words [ ] = { L"interface", L"disassembly", L"c" };
+	const wchar_t* words [ ] = { L"interface", L"disassembly", L"c" };
 
 	for ( int32_t i = 0; i < 3; i++ ) {
 
@@ -784,7 +784,7 @@ bool ui::app::script_control ( script_context& call ) {
 		int32_t index = static_cast < int32_t > ( showing );
 
 		if ( index >= 0 && index < static_cast < int32_t > ( view::COUNT ) )
-			call.give_text ( view_words [ index ] );
+			call.give_text ( view_words [ index ] ? view_words [ index ] : L"plugin" );
 
 		return true;
 
@@ -801,7 +801,7 @@ bool ui::app::script_control ( script_context& call ) {
 
 		for ( int32_t i = 0; i < static_cast < int32_t > ( view::COUNT ); i++ ) {
 
-			if ( base::compare_folded ( view_words [ i ], wanted ) == 0 )
+			if ( view_words [ i ] && base::compare_folded ( view_words [ i ], wanted ) == 0 )
 				found = i;
 
 		}
@@ -848,8 +848,8 @@ bool ui::app::script_control ( script_context& call ) {
 			action = command::VIEW_WIRE;
 		else if ( kind == view::TAP )
 			action = command::VIEW_TAP;
-		else if ( kind == view::ASSETS )
-			action = command::VIEW_ASSETS;
+		else if ( kind == view::PLUGINS )
+			action = command::VIEW_PLUGINS;
 
 		if ( !enabled ( action ) ) {
 
@@ -1008,7 +1008,7 @@ bool ui::app::script_control ( script_context& call ) {
 		if ( !call.takes ( 0, 0 ) )
 			return true;
 
-		static const wchar_t* const kinds [ 3 ] = { L"x", L"w", L"rw" };
+		const wchar_t* const kinds [ 3 ] = { L"x", L"w", L"rw" };
 		script::value made = call.list ( );
 
 		for ( const debugger::hardware_point& item : hardware_points ) {

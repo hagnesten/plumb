@@ -69,24 +69,24 @@ SOURCES = \
 	src/assets/particle_sim/particle_sim.cpp \
 	src/assets/particles/particles.cpp \
 	src/assets/vmat/vmat.cpp \
-	src/ui/views/material/material.cpp \
-	src/ui/views/sound/sound.cpp \
-	src/ui/views/source/source.cpp \
-	src/ui/views/particles/particles.cpp \
-	src/ui/tools/assets/texture/texture.cpp \
-	src/ui/tools/assets/sound/sound.cpp \
-	src/ui/tools/assets/source/source.cpp \
-	src/ui/tools/assets/gltf/gltf.cpp \
-	src/ui/tools/assets/particles/particles.cpp \
-	src/ui/views/particle_editor/library/library.cpp \
-	src/host/particle_schema/particle_schema.cpp \
+	src/plugins/vpk/views/material/material.cpp \
+	src/plugins/vpk/views/sound/sound.cpp \
+	src/plugins/vpk/views/source/source.cpp \
+	src/plugins/vpk/views/particles/particles.cpp \
+	src/plugins/vpk/tools/texture/texture.cpp \
+	src/plugins/vpk/tools/sound/sound.cpp \
+	src/plugins/vpk/tools/source/source.cpp \
+	src/plugins/vpk/tools/gltf/gltf.cpp \
+	src/plugins/vpk/tools/particles/particles.cpp \
+	src/plugins/particles/views/library/library.cpp \
+	src/plugins/particles/harness/schema/schema.cpp \
 	src/assets/particle_schema/particle_schema.cpp \
-	src/ui/views/particle_editor/inspector/inspector.cpp \
-	src/ui/views/particle_editor/tree/tree.cpp \
-	src/ui/views/particle_editor/editor/editor.cpp \
-	src/ui/tools/particle_editor/document/document.cpp \
-	src/ui/views/texture/texture.cpp \
-	src/ui/views/model/model.cpp \
+	src/plugins/particles/views/inspector/inspector.cpp \
+	src/plugins/particles/views/tree/tree.cpp \
+	src/plugins/particles/views/editor/editor.cpp \
+	src/plugins/particles/tools/document/document.cpp \
+	src/plugins/vpk/views/texture/texture.cpp \
+	src/plugins/vpk/views/model/model.cpp \
 	src/base/zstd/zstd.cpp \
 	src/assets/unity/unity.cpp \
 	src/assets/iostore/iostore.cpp \
@@ -791,6 +791,14 @@ SOURCES = \
 	src/script/clike/clike.cpp \
 	src/script/tests/tests.cpp \
 	src/ui/core/app/app.cpp \
+	src/ui/plugins/manager/manager.cpp \
+	src/ui/plugins/registry/registry.cpp \
+	src/ui/plugins/bridge/bridge.cpp \
+	src/plugins/particles/core/core.cpp \
+	src/plugins/vpk/core/core.cpp \
+	src/plugins/shared/harness/harness.cpp \
+	src/plugins/shared/stage/stage.cpp \
+	src/plugins/kit/kit.cpp \
 	src/ui/core/commands/commands.cpp \
 	src/ui/core/input/input.cpp \
 	src/ui/core/session/session.cpp \
@@ -808,19 +816,19 @@ SOURCES = \
 	src/ui/views/patches/patches.cpp \
 	src/ui/views/protocol/protocol.cpp \
 	src/ui/views/decrypt/decrypt.cpp \
-	src/ui/views/assets/assets.cpp \
+	src/plugins/vpk/views/browser/browser.cpp \
 	src/ui/tools/trace/actions/actions.cpp \
 	src/ui/tools/call/actions/actions.cpp \
 	src/ui/tools/patches/actions/actions.cpp \
 	src/ui/tools/protocol/actions/actions.cpp \
 	src/ui/tools/decrypt/actions/actions.cpp \
-	src/ui/tools/assets/actions/actions.cpp \
-	src/ui/tools/assets/model/model.cpp \
-	src/ui/tools/assets/inspect/inspect.cpp \
-	src/ui/tools/assets/verify/verify.cpp \
-	src/ui/tools/assets/tabs/tabs.cpp \
+	src/plugins/vpk/tools/actions/actions.cpp \
+	src/plugins/vpk/tools/model/model.cpp \
+	src/plugins/vpk/tools/inspect/inspect.cpp \
+	src/plugins/vpk/tools/verify/verify.cpp \
+	src/plugins/vpk/tools/tabs/tabs.cpp \
 	src/base/md5/md5.cpp \
-	src/ui/views/resource/resource.cpp \
+	src/plugins/vpk/views/resource/resource.cpp \
 	src/render/camera/camera.cpp \
 	src/ui/listing/arm64/arm64.cpp \
 	src/ui/listing/listing/listing.cpp \

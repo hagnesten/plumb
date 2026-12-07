@@ -341,7 +341,19 @@ The Decrypt tab recovers the keys of an encrypted game connection from the runni
 
 ![Decrypt showing the keys recovered from a game that rotates its AES-GCM key every six messages, and its decrypted messages](docs/media/decrypt.png)
 
-The VPK Browser (Ctrl+Alt+V, or its button on the start screen) opens game archives and lets you browse, inspect and export what is inside. Open an archive with the folder button or by typing its path, and several archives can be open at once in tabs. Files are a folder tree with folders first; click the File, Type or Size header to sort, and click it again to reverse. The name filter takes wildcards, and the type buttons narrow the list. Export file and Export all write into the folder typed in the field (the folder has to exist, and paths inside the archive are flattened with underscores).
+## Plugins
+
+Tools that are not reverse engineering are plugins. The Plugins tab (Plugins > Plugins, or the puzzle button on the start screen) lists them, loads and unloads them, and shows their commands. A loaded plugin adds its tab, its commands to the Plugins menu with their shortcuts, and a start-screen button. Plumb remembers which plugins are loaded. Two plugins ship with Plumb: the VPK Browser and the Particle Editor.
+
+- A plugin implements `plugin::tool` from `src/plugins/api/api.h` and reaches Plumb only through `plugin::host`. That covers drawing, widgets (buttons, fields, chips, lists, scrollbars, tooltips), input state, the 3D scene and particle pipeline, file-open requests, the log, recent files and command-line arguments.
+- Plugins can publish services to each other by name. The VPK Browser publishes its open archive (find, extract, read textures), and the Particle Editor uses it to load game systems. The Particle Editor publishes "open this system", which adds an edit button to the VPK Browser's particle view.
+- `src/plugins/kit` has a base class with the usual helpers (IDs, ink, widgets, input mirrored each frame), so a tool reads like the rest of Plumb.
+- Plugins take part in headless runs: capture scripts load them with `plugin load <id>` and send them their own script commands, their self-tests run under `--self-test`, and their harness modes (`--particle-roundtrip`, `--particle-schema` and the archive tests) run when their arguments are given.
+![Plugins tab with the VPK Browser and Particle Editor loaded](docs/media/plugins.png)
+
+## VPK Browser
+
+The VPK Browser plugin (load it under Plugins, then Ctrl+Alt+V or its button on the start screen) opens game archives and lets you browse, inspect and export what is inside. Open an archive with the folder button or by typing its path, and several archives can be open at once in tabs. Files are a folder tree with folders first; click the File, Type or Size header to sort, and click it again to reverse. The name filter takes wildcards, and the type buttons narrow the list. Export file and Export all write into the folder typed in the field (the folder has to exist, and paths inside the archive are flattened with underscores).
 
 - Source VPK (version 1 and 2, which covers Source 2 games such as Counter-Strike 2). The directory file and its numbered `_000.vpk` parts are memory-mapped rather than loaded, so archives of tens of gigabytes open at once. Files whose part is not on disk are flagged as missing, and the archive can be checked against its CRC32 and MD5 chunk hashes. Nested VPKs open in a new tab. This was tested against the real Counter-Strike 2 `pak01_dir.vpk`.
 - Any compiled Source 2 resource (`_c`) can be inspected. The inspector lists its blocks with offsets and sizes, shows KeyValues3 (versions 3, 4 and 5, including binary blobs) as a tree or as text, and shows the referenced files as links that open them. It also finds which files refer to the current one and gives a hex view of each block.
@@ -376,7 +388,7 @@ The VPK Browser (Ctrl+Alt+V, or its button on the start screen) opens game archi
 
 ## Particle Editor
 
-A tool tab (Tools > Particle Editor, Ctrl+Alt+K) for building and editing Source 2 particle effects. It is in progress; this is what works so far.
+A plugin (load it under Plugins, then Ctrl+Alt+K) for building and editing Source 2 particle effects. It is in progress; this is what works so far.
 
 - An effect is a root system plus its child systems. New starts from a small sprite emitter. The pencil button in the VPK Browser's particle view opens that game system as an effect, with its children loaded as linked (read-only) systems.
 - Systems are held as editable KeyValues3 trees. Loading a system and writing it back without edits gives the same KV3 as the original for all 386 Counter-Strike 2 systems on disk.
