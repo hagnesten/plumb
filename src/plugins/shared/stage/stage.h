@@ -16,6 +16,8 @@ namespace stage {
 
 	constexpr int32_t particle_puff_size = 128;
 
+	constexpr int32_t particle_decode_limit = 1024;
+
 	constexpr float particle_puff_brightness = 1.25f;
 
 	constexpr int32_t particle_ghost_limit = 4;
@@ -68,7 +70,7 @@ namespace stage {
 
 	public:
 
-		int32_t texture ( const wchar_t* name, assets::texture_sheet& sheet );
+		int32_t texture ( const wchar_t* name, assets::texture_sheet& sheet, bool alpha_from_rgb = false );
 
 		void forget ( );
 

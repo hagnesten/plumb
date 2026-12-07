@@ -1194,7 +1194,7 @@ void assets::read_particle_renderer ( const kv3_document& document, int32_t node
 	else
 		out.draw = particle_draw::OTHER;
 
-	if ( base::contains_folded ( blend, L"MOD2X" ) || kv3_number ( document, node, L"m_bMod2X", 0.0f ) > 0.5f )
+	if ( base::contains_folded ( blend, L"MOD2X" ) || kv3_number ( document, node, L"m_bMod2X", 0.0f ) > 0.5f || base::same_text ( type, L"C_OP_RenderProjected" ) )
 		out.blend = particle_blend::MOD;
 	else if ( base::contains_folded ( blend, L"ADD" ) || kv3_number ( document, node, L"m_bAdditive", 0.0f ) > 0.5f )
 		out.blend = particle_blend::ADD;
@@ -1202,15 +1202,17 @@ void assets::read_particle_renderer ( const kv3_document& document, int32_t node
 	int32_t inputs = kv3_child ( document, node, L"m_vecTexturesInput" );
 	const wchar_t* texture = inputs >= 0 && kv3_count ( document, inputs ) > 0 ? kv3_string ( document, kv3_element ( document, inputs, 0 ), L"m_hTexture" ) : L"";
 
+	const wchar_t* channels = inputs >= 0 && kv3_count ( document, inputs ) > 0 ? kv3_string ( document, kv3_element ( document, inputs, 0 ), L"m_nTextureChannels" ) : kv3_string ( document, node, L"m_nTextureChannels" );
+
+	out.alpha_from_rgb = base::contains_folded ( channels, L"RGBALPHA" );
+
 	if ( !texture || !*texture )
 		texture = kv3_string ( document, node, L"m_hTexture" );
 
 	if ( base::same_text ( type, L"C_OP_RenderProjected" ) ) {
 
-		int32_t materials = kv3_child ( document, node, L"m_vecProjectedMaterials" );
-
 		out.draw = particle_draw::SPRITES;
-		texture = materials >= 0 && kv3_count ( document, materials ) > 0 ? kv3_string ( document, kv3_element ( document, materials, 0 ), L"m_hMaterial" ) : kv3_string ( document, node, L"m_hProjectedMaterial" );
+		texture = L"";
 
 	}
 

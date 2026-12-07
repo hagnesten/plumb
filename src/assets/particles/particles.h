@@ -212,6 +212,7 @@ namespace assets {
 		float animation_rate = 0.1f;
 		bool fit_lifetime = false;
 		bool flat = false;
+		bool alpha_from_rgb = false;
 		float radius_scale = 1.0f;
 		float alpha_scale = 1.0f;
 		float max_length = 2000.0f;

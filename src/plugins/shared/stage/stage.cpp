@@ -1,21 +1,24 @@
 #include "plugins/shared/stage/stage.h"
-#include "assets/vmdl/vmdl.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "base/utility/utility.h"
 #include "base/clock/clock.h"
 
-int32_t stage::particle_stage::texture ( const wchar_t* name, assets::texture_sheet& sheet ) {
+int32_t stage::particle_stage::texture ( const wchar_t* name, assets::texture_sheet& sheet, bool alpha_from_rgb ) {
 
 	sheet = assets::texture_sheet ( );
 
 	if ( !name || !*name )
 		return -1;
 
+	base::writer key;
+
+	key.add ( name ).add ( alpha_from_rgb ? L"|rgb-alpha" : L"" );
+
 	for ( int32_t i = 0; i < textures.count ( ); i++ ) {
 
-		if ( !base::compare_folded ( textures [ static_cast < size_t > ( i ) ].get ( ), name ) ) {
+		if ( !base::compare_folded ( textures [ static_cast < size_t > ( i ) ].get ( ), key.text ( ) ) ) {
 
 			sheet = sheets [ static_cast < size_t > ( i ) ];
 
@@ -28,31 +31,51 @@ int32_t stage::particle_stage::texture ( const wchar_t* name, assets::texture_sh
 	if ( textures.count ( ) >= particle_puff_slot )
 		return -1;
 
-	textures.push ( base::text ( name ) );
+	textures.push ( base::text ( key.text ( ) ) );
 	maps.emplace ( );
 	sheets.emplace ( );
 
 	int32_t slot = textures.count ( ) - 1;
 	base::list < uint8_t > bytes;
 	assets::vtex_layout layout;
-	base::text resolved ( name );
 
-	if ( source && ( base::ends_with_folded ( name, L".vmat" ) || base::ends_with_folded ( name, L".vmat_c" ) ) ) {
-
-		base::text color;
-
-		if ( source->read_bytes ( base::writer ( ).add ( name ).add ( base::ends_with_folded ( name, L"_c" ) ? L"" : L"_c" ).text ( ), bytes ) && assets::material_texture ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), color ) )
-			resolved = color;
-
-		bytes.clear ( );
-
-	}
-
-	if ( source && source->read_bytes ( base::writer ( ).add ( resolved.get ( ) ).add ( base::ends_with_folded ( resolved.get ( ), L"_c" ) ? L"" : L"_c" ).text ( ), bytes ) && assets::read_vtex_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
+	if ( source && source->read_bytes ( base::writer ( ).add ( name ).add ( base::ends_with_folded ( name, L"_c" ) ? L"" : L"_c" ).text ( ), bytes ) && assets::read_vtex_layout ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout ) )
 		assets::read_vtex_sheet ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, sheets [ static_cast < size_t > ( slot ) ] );
 
 	if ( source )
-		source->read_map ( resolved.get ( ), maps [ static_cast < size_t > ( slot ) ] );
+		source->read_map ( name, maps [ static_cast < size_t > ( slot ) ] );
+
+	model_map& map = maps [ static_cast < size_t > ( slot ) ];
+
+	if ( alpha_from_rgb && map.format != 9 && !bytes.empty ( ) ) {
+
+		assets::texture_image image;
+		base::text problem;
+		int32_t mip = 0;
+
+		while ( mip + 1 < layout.info.mips && assets::vtex_level_width ( layout, mip ) > particle_decode_limit )
+			mip++;
+
+		if ( assets::decode_vtex_image ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), layout, mip, 0, image, problem ) ) {
+
+			assets::texture_display ( image, assets::channel_red | assets::channel_green | assets::channel_blue | assets::channel_alpha, 0.0f, map.pixels );
+			map.width = image.width;
+			map.height = image.height;
+			map.format = 9;
+
+		}
+
+	}
+
+	if ( alpha_from_rgb && map.format == 9 )
+		for ( int32_t at = 0; at + 3 < map.pixels.count ( ); at += 4 ) {
+
+			uint8_t* pixel = &map.pixels [ static_cast < size_t > ( at ) ];
+			int32_t bright = base::max ( base::max ( pixel [ 0 ], pixel [ 1 ] ), pixel [ 2 ] );
+
+			pixel [ 3 ] = static_cast < uint8_t > ( bright * pixel [ 3 ] / 255 );
+
+		}
 
 	sheet = sheets [ static_cast < size_t > ( slot ) ];
 	revision++;
@@ -135,7 +158,7 @@ void stage::particle_stage::slots ( assets::particle_scene& scene ) {
 		for ( int32_t r = 0; r < entry.system.renderers.count ( ); r++ ) {
 
 			assets::particle_renderer& renderer = entry.system.renderers [ static_cast < size_t > ( r ) ];
-			int32_t slot = texture ( renderer.texture.get ( ), entry.sheets [ static_cast < size_t > ( r ) ] );
+			int32_t slot = texture ( renderer.texture.get ( ), entry.sheets [ static_cast < size_t > ( r ) ], renderer.alpha_from_rgb );
 
 			if ( slot < 0 ) {
 
