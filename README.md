@@ -457,12 +457,12 @@ A plugin (load it under Plugins, then Ctrl+Alt+K) for building and editing Sourc
 
 ## Model Editor
 
-A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser's edit button. An outliner lists meshes, materials, body groups, LODs, the bone tree, attachments, hitbox sets, physics parts and animations. The viewport draws the model with its bones, the picked attachment and the hitboxes of the picked set as boxes and capsules on their bones (buttons in its corner turn bones and hitboxes off), and the inspector shows the picked item's fields; click a value to change it. Every edit is one undoable step, and the model saves as `.vmdl_c` at its game path under a chosen folder and is read back to confirm it is identical.
+A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser's edit button. An outliner lists meshes, materials, body groups, LODs, the bone tree, attachments, hitbox sets, physics parts and animations. The viewport draws the model with its bones, the picked attachment and the hitboxes of the picked set as boxes and capsules on their bones (buttons in its corner turn bones and hitboxes off; a hitbox's fit button sizes it to the vertices weighted to its bone), and the inspector shows the picked item's fields; click a value to change it. Every edit is one undoable step, and the model saves as `.vmdl_c` at its game path under a chosen folder and is read back to confirm it is identical.
 
 - `--model-roundtrip <pak01_dir.vpk> --model-out <report>` loads, saves and reloads every model: all 14,001 come back with identical blocks and the same meshes.
 - `--model-edit-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` edits a surface property, a physics shape and a bone sphere in every model, saves it to disk and reloads it: 14,001 of 14,001 pass.
 
-![Model Editor showing the Counter-Strike 2 chicken's skeleton and its pelvis hitbox capsule](docs/media/model-hitboxes.png)
+![Model Editor with the AK-47 hitbox fitted to its bone's vertices](docs/media/model-hitboxes.png)
 
 ## Material Editor
 
@@ -568,7 +568,7 @@ Plugins can add their own tools through the plugin API (`mcp_tool_count`, `mcp_t
 
 A test session over stdio opens the CS2 grenade explosion and edits two fields. It forks a game system in as a child, forks a linked child, and adds a module and a preset. It then moves control point 0, simulates, saves, and verifies that 3 of 3 saved systems reload identically from `.vpcf` and from `.vpcf_c`.
 
-The Model Editor adds 13 `model_` tools: `model_archive`, `model_list`, `model_open`, `model_outline`, `model_fields`, `model_set`, `model_stats`, `model_bones`, `model_undo`, `model_redo`, `model_history`, `model_save` and `model_verify`. The Material Editor adds 14 `material_` tools: `material_archive`, `material_list`, `material_open`, `material_new` (chams and map templates), `material_show`, `material_set`, `material_add`, `material_shader`, `material_rename`, `material_undo`, `material_redo`, `material_history`, `material_save` and `material_verify`. [docs/mcp](docs/mcp/README.md#material-tools) lists their arguments.
+The Model Editor adds 14 `model_` tools: `model_archive`, `model_list`, `model_open`, `model_outline`, `model_fields`, `model_set`, `model_fit_hitbox`, `model_stats`, `model_bones`, `model_undo`, `model_redo`, `model_history`, `model_save` and `model_verify`. The Material Editor adds 14 `material_` tools: `material_archive`, `material_list`, `material_open`, `material_new` (chams and map templates), `material_show`, `material_set`, `material_add`, `material_shader`, `material_rename`, `material_undo`, `material_redo`, `material_history`, `material_save` and `material_verify`. [docs/mcp](docs/mcp/README.md#material-tools) lists their arguments.
 
 ## Keys
 
