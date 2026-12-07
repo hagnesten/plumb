@@ -22,6 +22,10 @@ Most CS2 agent models (`characters/models/ctm_*`, `tm_*`) in `pak01` are 24-vert
 
 Hitbox bounds are stored in Source's Z-up bone space, and the editor converts them for drawing. A hitbox's fit button (also `modelfit` and `model_fit_hitbox`) sizes it to the vertices whose strongest weight is its bone. If no vertex has that bone as its strongest weight, it uses every vertex the bone touches. Boxes take the bounds; capsules run along the longest side with the radius of the widest cross side. Bones that no vertex is weighted to are refused. Each fit is one undo step.
 
+## Moving and scaling meshes
+
+Picking a mesh shows a field taking x, y and z offsets in Source units (Z up) and a uniform scale about the mesh's bounds center, for example `0 0 6 1.4`. The check button, Enter, `modelmove <mesh> <x> <y> <z> <scale>` or `model_transform_mesh` applies it. Edited vertex buffers are written uncompressed: for `MVTX` meshes the compression flags are cleared in `CTRL`, and for packed `MBUF` meshes the new payload is appended and the buffer descriptor repointed. Undo restores the exact original bytes. Bounds in the model data are not updated yet.
+
 ## Physics shapes
 
 The shield button, or picking a physics part, draws the model's collision shapes on their bones: convex hulls from their vertex and half-edge data, spheres and capsules. The picked part is highlighted. A hull whose half-edges do not pair up (each edge's twin must point back to it) is skipped rather than drawn wrong.
@@ -67,6 +71,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | --- | --- |
 | `--model-roundtrip <pak01_dir.vpk> --model-out <report>` | All 14,001 models load, save and reload with identical blocks and the same meshes. |
 | `--model-edit-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` | Every model gets a surface property, physics shape and bone sphere edit, is saved to disk and reloads identically: 14,001 of 14,001. |
+| `--model-mesh-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` | The first mesh of every model is moved, saved, reloaded identically, checked vertex by vertex and undone exactly: 13,992 of 13,992 models with a mesh. |
 | `--anim-roundtrip <pak01_dir.vpk> --model-out <report>` | All 2,841 `.vnmclip_c` decode; all 391,198 frames sample with 0 invalid rotations out of 10.4 million and no reads outside the data; track counts match all 70 skeletons; all clips, skeletons and 232 graphs save and reload identically. |
 | `--weapons-test <pak01_dir.vpk> --weapons-out <report>` | 71 weapon models and 1,456 skins load. |
 | `--self-test <report>` | Undo exactness, typed and summed input, minus signs that type back, bone matrix inversion, capsule fitting, clip rotation decoding, and clip track reads. |
