@@ -7,7 +7,7 @@ namespace ui {
 	struct menu_spec {
 
 		const wchar_t* title;
-		command items [ 24 ];
+		command items [ 25 ];
 		int32_t count;
 
 	};

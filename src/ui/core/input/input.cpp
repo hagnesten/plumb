@@ -317,6 +317,14 @@ void ui::app::handle_keys ( ) {
 		if ( focused_field && edit_keys ( *focused_field, code ) )
 			continue;
 
+		if ( editor_showing ( ) && key_control && !key_alt && ( code == 'Z' || code == 'Y' ) ) {
+
+			editor_go ( code == 'Z' && !key_shift ? editor_effect.at - 1 : editor_effect.at + 1 );
+
+			continue;
+
+		}
+
 		if ( code == keys::F9 || code == keys::F7 || code == keys::F8 || code == keys::F12 || code == keys::F2 || ( code == keys::F4 && !key_alt ) ) {
 
 			if ( code == keys::F4 )
@@ -461,6 +469,8 @@ void ui::app::handle_keys ( ) {
 				run ( command::VIEW_TAP );
 			else if ( code == 'V' )
 				run ( command::VIEW_ASSETS );
+			else if ( code == 'K' )
+				run ( command::VIEW_PARTICLE_EDITOR );
 
 			continue;
 

@@ -241,7 +241,7 @@ void ui::app::particle_render ( assets::particle_scene& scene, particle_player& 
 	assets::particle_quads ( scene, right, up, forward, vertices, batches );
 	gpu->scene_show_mesh ( false );
 	gpu->particle_upload ( vertices.data ( ), vertices.count ( ) / assets::particle_vertex_floats, batches.data ( ), batches.count ( ) / assets::particle_batch_ints );
-	gpu->scene_render ( scene_matrix, scene_light, scene_eye, scene_width, scene_height, ink ( tone::SUNKEN ) );
+	gpu->scene_render ( scene_matrix, scene_light, scene_eye, scene_width, scene_height, render::color ( 0.085f, 0.09f, 0.1f ) );
 	pending = base::max ( pending, 2 );
 
 }

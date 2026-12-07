@@ -6,9 +6,9 @@
 #include "decompiler/managed/types/types.h"
 #include "loader/dos/segments/segments.h"
 
-const wchar_t* ui::view_titles [ static_cast < int32_t > ( view::COUNT ) ] = { L"Disassembly", L"Graph", L"C", L"Hex", L"Binary info", L"Calls", L"Fitting", L"Gauge", L"Process", L"Debugger", L"Diff", L"Wire", L"Tap", L"VPK Browser" };
+const wchar_t* ui::view_titles [ static_cast < int32_t > ( view::COUNT ) ] = { L"Disassembly", L"Graph", L"C", L"Hex", L"Binary info", L"Calls", L"Fitting", L"Gauge", L"Process", L"Debugger", L"Diff", L"Wire", L"Tap", L"VPK Browser", L"Particle Editor" };
 
-const uint32_t ui::view_glyphs [ static_cast < int32_t > ( view::COUNT ) ] = { icons::CODE, icons::BRANCH, icons::FORM, icons::CHIP, icons::INFO, icons::LAYERS, icons::GRID, icons::GAUGE, icons::PROCESS, icons::BOLT, icons::TILES, icons::NETWORK, icons::TAP, icons::PACKAGE };
+const uint32_t ui::view_glyphs [ static_cast < int32_t > ( view::COUNT ) ] = { icons::CODE, icons::BRANCH, icons::FORM, icons::CHIP, icons::INFO, icons::LAYERS, icons::GRID, icons::GAUGE, icons::PROCESS, icons::BOLT, icons::TILES, icons::NETWORK, icons::TAP, icons::PACKAGE, icons::STAR };
 
 void ui::app::draw_zoomed ( math::rect body, float zoom, int32_t kind ) {
 
@@ -341,6 +341,10 @@ void ui::app::draw_document ( int32_t index ) {
 
 		case view::ASSETS:
 			draw_assets_tool ( item.body );
+			break;
+
+		case view::PARTICLE_EDITOR:
+			draw_particle_editor ( item.body );
 			break;
 
 		default:

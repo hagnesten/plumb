@@ -3292,6 +3292,24 @@
     <Filter Include="src\ui\views\material">
       <UniqueIdentifier>{61C9F2B8-3E54-4A7D-A0B6-8D2F4E9C1A37}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ui\tools\particle_editor">
+      <UniqueIdentifier>{D0B0DD98-A102-4FDC-B55E-F7B9EAED97BD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\particle_editor">
+      <UniqueIdentifier>{D058D7FE-3513-42A8-8C99-DC6FE793C52F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\tools\particle_editor\document">
+      <UniqueIdentifier>{9E3B03E2-B2C6-4E4E-AFBD-41FC32EB153B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\particle_editor\editor">
+      <UniqueIdentifier>{1E41CA56-D3C5-46F6-B21D-B0D82E3F7987}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\particle_editor\tree">
+      <UniqueIdentifier>{677024DE-4C79-4AC3-BB04-3898F18FFE19}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui\views\particle_editor\inspector">
+      <UniqueIdentifier>{CBF2FB0C-8E49-4792-A780-4CD695998A50}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ui\tools\assets\particles">
       <UniqueIdentifier>{8442B71A-0C12-4554-88DA-0DFE4517B9A5}</UniqueIdentifier>
     </Filter>
@@ -6059,6 +6077,18 @@
     </ClCompile>
     <ClCompile Include="src\ui\views\material\material.cpp">
       <Filter>src\ui\views\material</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\tools\particle_editor\document\document.cpp">
+      <Filter>src\ui\tools\particle_editor\document</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\particle_editor\editor\editor.cpp">
+      <Filter>src\ui\views\particle_editor\editor</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\particle_editor\tree\tree.cpp">
+      <Filter>src\ui\views\particle_editor\tree</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\views\particle_editor\inspector\inspector.cpp">
+      <Filter>src\ui\views\particle_editor\inspector</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\tools\assets\particles\particles.cpp">
       <Filter>src\ui\tools\assets\particles</Filter>
@@ -8920,6 +8950,18 @@
     </ClInclude>
     <ClInclude Include="src\ui\views\material\material.h">
       <Filter>src\ui\views\material</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\tools\particle_editor\document\document.h">
+      <Filter>src\ui\tools\particle_editor\document</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\particle_editor\editor\editor.h">
+      <Filter>src\ui\views\particle_editor\editor</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\particle_editor\tree\tree.h">
+      <Filter>src\ui\views\particle_editor\tree</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\views\particle_editor\inspector\inspector.h">
+      <Filter>src\ui\views\particle_editor\inspector</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\tools\assets\particles\particles.h">
       <Filter>src\ui\tools\assets\particles</Filter>

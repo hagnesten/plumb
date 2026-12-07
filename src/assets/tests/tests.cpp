@@ -19,6 +19,8 @@
 #include "render/camera/camera.h"
 #include "assets/particle_sim/particle_sim.h"
 #include "assets/gltf/gltf.h"
+#include "assets/kv3_edit/kv3_edit.h"
+#include "assets/particle_effect/particle_effect.h"
 #include "base/math/math.h"
 #include "base/md5/md5.h"
 #include "base/inflate/inflate.h"
@@ -688,6 +690,161 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 		project ( middle [ 0 ], middle [ 1 ], middle [ 2 ], centre );
 		project ( middle [ 0 ] + sun [ 0 ], middle [ 1 ] + sun [ 1 ], middle [ 2 ] + sun [ 2 ], lit );
 		verify ( math::abs ( centre [ 0 ] ) < 0.001f && math::abs ( centre [ 1 ] ) < 0.001f && centre [ 2 ] > 0.0f && centre [ 2 ] < 1.0f && lit [ 2 ] < centre [ 2 ], L"the sun's shadow view centres the model and puts points toward the sun nearer" );
+
+	}
+
+	{
+
+		kv3_tree start;
+		kv3_item& top = start.items.emplace ( );
+
+		top.kind = kv3_kind::OBJECT;
+		top.id = start.next_id++;
+		start.root = 0;
+		tree_set_string ( start, tree_add ( start, 0, -1, kv3_kind::STRING, L"_class" ), L"CParticleSystemDefinition" );
+		tree_set_number ( start, tree_add ( start, 0, -1, kv3_kind::INTEGER, L"m_nMaxParticles" ), 64.0 );
+
+		int32_t list = tree_add ( start, 0, -1, kv3_kind::ARRAY, L"m_Operators" );
+
+		const wchar_t* const names [ 3 ] = { L"C_OP_Decay", L"C_OP_BasicMovement", L"C_OP_FadeOutSimple" };
+
+		for ( const wchar_t* name : names )
+			tree_set_string ( start, tree_add ( start, tree_add ( start, list, -1, kv3_kind::OBJECT, nullptr ), -1, kv3_kind::STRING, L"_class" ), name );
+
+		tree_add ( start, 0, -1, kv3_kind::ARRAY, L"m_Children" );
+
+		kv3_document document;
+
+		tree_to_document ( start, document );
+
+		particle_effect effect;
+
+		effect_begin ( effect, L"test" );
+		effect_add_system ( effect, L"particles/test.vpcf", false, document );
+		effect_commit ( effect, L"Open", 0 );
+
+		auto snapshot = [ & ] ( base::list < wchar_t >& out ) {
+
+			out.clear ( );
+
+			for ( const effect_system& system : effect.systems ) {
+
+				kv3_document written;
+
+				tree_to_document ( system.tree, written );
+				kv3_text ( written, 0, 0, out );
+				out.push ( L'#' );
+
+			}
+
+		};
+
+		auto same = [ ] ( const base::list < wchar_t >& a, const base::list < wchar_t >& b ) {
+
+			if ( a.count ( ) != b.count ( ) )
+				return false;
+
+			for ( int32_t i = 0; i < a.count ( ); i++ )
+				if ( a [ static_cast < size_t > ( i ) ] != b [ static_cast < size_t > ( i ) ] )
+					return false;
+
+			return true;
+
+		};
+
+		base::list < wchar_t > opened;
+		base::list < wchar_t > now;
+		kv3_tree& tree = effect.systems [ 0 ].tree;
+		int32_t operators = tree_child ( tree, tree.root, L"m_Operators" );
+
+		snapshot ( opened );
+
+		kv3_document reread;
+		kv3_tree back;
+		base::list < wchar_t > original;
+
+		kv3_text ( document, 0, 0, original );
+		original.push ( L'#' );
+		verify ( same ( opened, original ), L"an opened system writes back exactly as it was read" );
+
+		int32_t limit = tree_child ( tree, tree.root, L"m_nMaxParticles" );
+
+		for ( int32_t step = 1; step <= 5; step++ ) {
+
+			tree_set_number ( tree, limit, 64.0 + step );
+			effect_commit ( effect, L"Scrub", 77 );
+
+		}
+
+		verify ( effect.history.count ( ) == 2 && tree_number ( tree, tree.root, L"m_nMaxParticles", 0.0 ) == 69.0, L"dragging one field merges into a single undo step" );
+
+		base::list < wchar_t > scrubbed;
+
+		snapshot ( scrubbed );
+
+		int32_t added = tree_add ( tree, operators, 1, kv3_kind::OBJECT, nullptr );
+
+		tree_set_string ( tree, tree_add ( tree, added, -1, kv3_kind::STRING, L"_class" ), L"C_OP_Noise" );
+		effect_commit ( effect, L"Add", 0 );
+
+		int32_t first = tree.items [ static_cast < size_t > ( operators ) ].children [ 0 ];
+
+		tree_move ( tree, first, operators, 4 );
+		effect_commit ( effect, L"Move", 0 );
+		tree_clone ( tree, tree.items [ static_cast < size_t > ( operators ) ].children [ 0 ], tree, operators, -1 );
+		effect_commit ( effect, L"Duplicate", 0 );
+		tree_remove ( tree, tree.items [ static_cast < size_t > ( operators ) ].children [ 1 ] );
+		effect_commit ( effect, L"Remove", 0 );
+
+		base::list < wchar_t > finished;
+
+		snapshot ( finished );
+
+		int32_t live = 0;
+
+		for ( int32_t child : effect.systems [ 0 ].tree.items [ static_cast < size_t > ( tree_child ( effect.systems [ 0 ].tree, effect.systems [ 0 ].tree.root, L"m_Operators" ) ) ].children )
+			live += effect.systems [ 0 ].tree.items [ static_cast < size_t > ( child ) ].alive ? 1 : 0;
+
+		verify ( live == 4 && effect.history.count ( ) == 6 && effect_dirty ( effect ), L"adding, moving, duplicating and removing modules each make one history step" );
+
+		while ( effect_undo ( effect ) ) { }
+
+		snapshot ( now );
+		verify ( effect.at == 0 && same ( now, opened ) && !effect_dirty ( effect ), L"undoing every step restores the opened system exactly" );
+
+		while ( effect_redo ( effect ) ) { }
+
+		snapshot ( now );
+		verify ( same ( now, finished ), L"redoing every step restores the edited system exactly" );
+
+		effect_jump ( effect, 1 );
+		snapshot ( now );
+		verify ( same ( now, scrubbed ), L"jumping in the history list lands on that exact state" );
+
+		kv3_tree& again = effect.systems [ 0 ].tree;
+
+		tree_set_bool ( again, tree_add ( again, again.root, -1, kv3_kind::BOOLEAN, L"m_bShouldSort" ), false );
+		effect_commit ( effect, L"Branch", 0 );
+		verify ( effect.history.count ( ) == 3 && !effect_redo ( effect ), L"a new edit after undo drops the redo steps" );
+
+		base::list < effect_system > before;
+
+		before = effect.systems;
+
+		kv3_tree& linked = effect.systems [ 0 ].tree;
+		int32_t children = tree_child ( linked, linked.root, L"m_Children" );
+		int32_t child = tree_add ( linked, children, -1, kv3_kind::OBJECT, nullptr );
+
+		tree_set_string ( linked, tree_add ( linked, child, -1, kv3_kind::STRING, L"m_ChildRef" ), L"particles/child.vpcf" );
+		verify ( !effect_same_children ( before, effect.systems ), L"adding a child system counts as a structural change" );
+
+		tree_set_number ( linked, tree_child ( linked, linked.root, L"m_nMaxParticles" ), 12.0 );
+		before = effect.systems;
+		tree_set_number ( linked, tree_child ( linked, linked.root, L"m_nMaxParticles" ), 13.0 );
+		verify ( effect_same_children ( before, effect.systems ), L"editing a field is not a structural change" );
+
+		tree_to_document ( effect.systems [ 0 ].tree, reread );
+		verify ( tree_from_document ( reread, back ) && tree_live_count ( back ) == tree_live_count ( effect.systems [ 0 ].tree ), L"an edited tree reads back with the same live items" );
 
 	}
 

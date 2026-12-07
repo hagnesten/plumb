@@ -120,7 +120,8 @@ const ui::command_info ui::commands [ static_cast < int32_t > ( command::COUNT )
 	{ L"What writes this address", L"W" },
 	{ L"Run script file without the JIT", L"Alt+Shift+F7" },
 	{ L"VPK Browser: browse game archives, models and textures", L"Ctrl+Alt+V" },
-	{ L"Open VPK or game archive\x2026", L"" }
+	{ L"Open VPK or game archive\x2026", L"" },
+	{ L"Particle Editor: build and edit Source 2 particle effects", L"Ctrl+Alt+K" }
 };
 
 const wchar_t* ui::command_label ( command action ) {
@@ -170,6 +171,7 @@ bool ui::app::enabled ( command action ) const {
 		case command::NAME_VIRTUALS:
 		case command::VIEW_ASSETS:
 		case command::OPEN_ARCHIVE:
+		case command::VIEW_PARTICLE_EDITOR:
 			return true;
 
 		case command::BACK:
@@ -647,6 +649,10 @@ void ui::app::run ( command action ) {
 		case command::OPEN_ARCHIVE:
 			show_assets ( );
 			pending_request = request::OPEN_ARCHIVE;
+			break;
+
+		case command::VIEW_PARTICLE_EDITOR:
+			show_particle_editor ( );
 			break;
 
 		case command::VIEW_DIFF:

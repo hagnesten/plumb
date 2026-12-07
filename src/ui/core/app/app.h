@@ -41,6 +41,7 @@
 #include "assets/audio/vsnd/vsnd.h"
 #include "assets/panorama/panorama.h"
 #include "assets/particle_sim/particle_sim.h"
+#include "assets/particle_effect/particle_effect.h"
 #include "platform/audio/audio.h"
 #include "render/camera/camera.h"
 #include "wire/crypt/routines/routines.h"
@@ -136,6 +137,7 @@ namespace ui {
 		WIRE,
 		TAP,
 		ASSETS,
+		PARTICLE_EDITOR,
 		COUNT,
 
 	};
@@ -324,6 +326,7 @@ namespace ui {
 		RUN_SCRIPT_INTERPRETED,
 		VIEW_ASSETS,
 		OPEN_ARCHIVE,
+		VIEW_PARTICLE_EDITOR,
 		COUNT,
 
 	};
@@ -1047,6 +1050,10 @@ namespace ui {
 	void assets_open_picked ( const wchar_t* path );
 
 	void assets_export_gltf ( );
+
+	void show_particle_editor ( );
+
+	bool editor_open_entry ( int32_t entry );
 
 		void close_compare ( );
 
@@ -1849,6 +1856,23 @@ namespace ui {
 	};
 
 	particle_player assets_player;
+	bool editor_alone = false;
+	bool editor_open = false;
+	bool editor_scene_wanted = false;
+	bool editor_history = false;
+	assets::particle_effect editor_effect;
+	assets::particle_scene editor_scene;
+	particle_player editor_player;
+	render::orbit_camera editor_camera;
+	int32_t editor_system = 0;
+	uint32_t editor_item = 0;
+	uint32_t editor_built = 0xFFFFFFFFu;
+	scroller editor_tree_scroll;
+	scroller editor_inspector_scroll;
+	math::vec2 editor_grab;
+	double editor_drag_start = 0.0;
+	base::text editor_note;
+	bool editor_edited = false;
 	bool assets_particle_panel = true;
 	scroller assets_particle_scroll;
 	bool assets_has_source = false;
@@ -2381,6 +2405,38 @@ namespace ui {
 	void particle_step ( assets::particle_scene& scene, particle_player& player );
 
 	void particle_slots ( assets::particle_scene& scene );
+
+	bool editor_showing ( ) const;
+
+	void editor_new_effect ( );
+
+	int32_t editor_load_system ( const wchar_t* path, bool linked );
+
+	void editor_load_children ( );
+
+	void editor_rebuild ( bool reset );
+
+	void editor_changed ( const wchar_t* label, uint64_t merge );
+
+	void editor_go ( int32_t state );
+
+	void editor_frame_camera ( );
+
+	bool editor_number ( uint64_t id, math::rect area, double& value, double step );
+
+	void draw_particle_editor ( math::rect area );
+
+	void draw_editor_toolbar ( math::rect area );
+
+	void draw_editor_tree ( math::rect area );
+
+	void draw_editor_inspector ( math::rect area );
+
+	void draw_editor_value ( assets::kv3_tree& tree, int32_t item, int32_t depth, float left, float right, float& y );
+
+	void draw_editor_history ( math::rect area );
+
+	void draw_editor_preview ( math::rect area );
 
 	void particle_render ( assets::particle_scene& scene, particle_player& player, const render::orbit_camera& camera );
 

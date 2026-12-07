@@ -349,6 +349,41 @@ bool host::capture_mode ( ) {
 			step ( 3 );
 
 		}
+		else if ( base::same_text ( command, L"editor" ) ) {
+
+			wchar_t which [ 64 ];
+
+			reader.word ( which, 64 );
+
+			if ( base::same_text ( which, L"pick" ) )
+				app->editor_open_entry ( app->assets_pick );
+			else
+				app->show_particle_editor ( );
+
+			step ( 4 );
+
+		}
+		else if ( base::same_text ( command, L"edititem" ) ) {
+
+			int32_t wanted = static_cast < int32_t > ( reader.number ( ) );
+			const assets::kv3_tree& tree = app->editor_effect.systems [ static_cast < size_t > ( app->editor_system ) ].tree;
+			int32_t seen = 0;
+
+			app->editor_item = 0;
+
+			for ( const assets::kv3_item& item : tree.items )
+				if ( item.alive && item.kind == assets::kv3_kind::OBJECT && item.parent >= 0 && seen++ == wanted )
+					app->editor_item = item.id;
+
+			step ( 3 );
+
+		}
+		else if ( base::same_text ( command, L"edithistory" ) ) {
+
+			app->editor_history = !app->editor_history;
+			step ( 3 );
+
+		}
 		else if ( base::same_text ( command, L"modules" ) ) {
 
 			app->assets_particle_panel = !app->assets_particle_panel;

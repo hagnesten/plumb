@@ -1082,6 +1082,7 @@ void ui::app::frame ( double seconds ) {
 	canvas.begin ( gpu, dpi, math::vec2 ( 0.0f, 0.0f ), static_cast < float > ( clock ) );
 	canvas.fill ( math::rect ( 0.0f, 0.0f, w, h ), 0.0f, ink ( tone::BASE ) );
 	scene_wanted = false;
+	editor_scene_wanted = false;
 
 	if ( assets_fullscreen && !assets_has_model && !assets_has_particles ) {
 
@@ -1110,7 +1111,9 @@ void ui::app::frame ( double seconds ) {
 
 	}
 
-	if ( !file.loaded ( ) && assets_alone )
+	if ( !file.loaded ( ) && editor_alone )
+		draw_particle_editor ( math::rect ( 0.0f, title_area.bottom ( ), w, status_area.y - title_area.bottom ( ) ) );
+	else if ( !file.loaded ( ) && assets_alone )
 		draw_assets_tool ( math::rect ( 0.0f, title_area.bottom ( ), w, status_area.y - title_area.bottom ( ) ) );
 	else if ( welcome_show > 0.01f )
 		draw_welcome ( math::rect ( 0.0f, title_area.bottom ( ), w, status_area.y - title_area.bottom ( ) ) );
@@ -1168,6 +1171,14 @@ void ui::app::render_scene ( ) {
 
 	if ( !scene_wanted )
 		return;
+
+	if ( editor_scene_wanted ) {
+
+		particle_render ( editor_scene, editor_player, editor_camera );
+
+		return;
+
+	}
 
 	if ( assets_has_particles ) {
 

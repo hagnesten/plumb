@@ -374,6 +374,18 @@ The VPK Browser (Ctrl+Alt+V, or its button on the start screen) opens game archi
 
 ![VPK Browser playing a Counter-Strike 2 explosion dust particle system with its modules listed](docs/media/vpk-particles.png)
 
+## Particle Editor
+
+A tool tab (Tools > Particle Editor, Ctrl+Alt+K) for building and editing Source 2 particle effects. It is in progress; this is what works so far.
+
+- An effect is a root system plus its child systems. New starts from a small sprite emitter. The pencil button in the VPK Browser's particle view opens that game system as an effect, with its children loaded as linked (read-only) systems.
+- Systems are held as editable KeyValues3 trees. Loading a system and writing it back without edits gives the same KV3 as the original for all 386 Counter-Strike 2 systems on disk.
+- The tree lists the systems and, for the selected one, its pre-emission operators, emitters, initializers, operators, renderers and children. The inspector shows every field of the selected module or system. Numbers can be typed or dragged (Shift for fine, Ctrl for coarse), and booleans toggle.
+- Every edit goes into an undo history (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z, and a history list to jump to any state). Dragging one field is one step. Field edits rebuild the preview without restarting it; adding or removing child systems restarts it.
+- The preview orbits with the mouse and has play, pause, restart, speed and frame-to-fit.
+
+![Particle Editor with the Counter-Strike 2 HE grenade explosion and its ten child systems](docs/media/particle-editor.png)
+
 ## Binary info
 
 Headers for PE, ELF and Mach-O, sections, imports, exports, relocations, TLS, resources with icons, version info and manifests, certificates, the Rich header, debug directories, an entropy graph, packer and compiler detection, and a rule matcher in the style of YARA.

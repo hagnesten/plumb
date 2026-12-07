@@ -71,5 +71,8 @@ namespace icons {
 	constexpr uint32_t PAUSE = 0xE769;
 	constexpr uint32_t WRAP = 0xE751;
 	constexpr uint32_t FLY = 0xE709;
+	constexpr uint32_t UNDO = 0xE7A7;
+	constexpr uint32_t REDO = 0xE7A6;
+	constexpr uint32_t STAR = 0xE734;
 
 }

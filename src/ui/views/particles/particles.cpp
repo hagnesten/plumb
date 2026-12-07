@@ -63,6 +63,11 @@ void ui::app::draw_particle_view ( math::rect body ) {
 	if ( icon_button ( make_id ( "particle_panel" ), math::vec2 ( right, cy ), assets_tool_button, icons::LAYERS, 12.0f, assets_particle_panel ? L"Hide the system's modules" : L"Show the system's modules" ) )
 		assets_particle_panel = !assets_particle_panel;
 
+	right -= assets_tool_button;
+
+	if ( icon_button ( make_id ( "particle_edit" ), math::vec2 ( right, cy ), assets_tool_button, icons::PENCIL, 12.0f, L"Edit in the Particle Editor" ) )
+		editor_open_entry ( assets_pick );
+
 	base::writer status;
 
 	status.fixed ( assets_particles.time, 2 ).add ( L" s, " ).number ( assets::live_particles ( assets_particles ) ).add ( L" particles, " ).number ( assets_particles.instances.count ( ) ).add ( assets_particles.instances.count ( ) == 1 ? L" system" : L" systems" );
