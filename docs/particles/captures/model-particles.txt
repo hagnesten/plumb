@@ -1,0 +1,12 @@
+plugin load vpk
+plugin load particles
+assets @archive particles/explosions_fx/explosion_hegrenade_brief_debris.vpcf_c
+frames 10
+editor pick
+frames 10
+editseek 0.04
+frames 4
+shot models
+theme light
+frames 4
+shot modelslight

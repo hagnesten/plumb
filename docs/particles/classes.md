@@ -151,7 +151,7 @@ Spin Yaw  section operator  category Rotation  simulated in the preview
 
 (Render Models, renderer, used by 89 game systems)  Draws a model at each particle.
 
-Render Models  section renderer  category Rendering  not simulated in the preview, kept and saved as is
+Render Models  section renderer  category Rendering  simulated in the preview
 
 - m_ModelList  array  typical null
 - m_modelInput  object
