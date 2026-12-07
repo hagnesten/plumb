@@ -117,6 +117,8 @@ const assets::particle_class_name assets::particle_classes [ ] = {
 	{ L"C_INIT_CreateInEpitrochoid", particle_kind::INIT_EPITROCHOID },
 	{ L"C_OP_MovementLoopInsideSphere", particle_kind::OP_LOOP_SPHERE },
 	{ L"C_OP_DifferencePreviousParticle", particle_kind::OP_DIFFERENCE_PREVIOUS },
+	{ L"C_OP_RemapSpeedtoCP", particle_kind::PRE_SPEED_CP },
+	{ L"C_OP_RemapCPVelocityToVector", particle_kind::OP_CP_VELOCITY },
 	{ L"C_OP_DistanceToTransform", particle_kind::OP_DISTANCE_CP },
 	{ L"C_OP_PlaneCull", particle_kind::OP_PLANE_CULL },
 	{ L"C_OP_DistanceCull", particle_kind::OP_DISTANCE_CULL },
@@ -987,6 +989,28 @@ void assets::read_particle_op ( const kv3_document& document, int32_t node, part
 
 		case particle_kind::OP_END_CAP_TIMED:
 			out.scalars [ 0 ] = number ( L"m_flDecayTime", 1.0f );
+			break;
+
+		case particle_kind::PRE_SPEED_CP: {
+
+			int32_t input = static_cast < int32_t > ( number ( L"m_nInControlPointNumber", 0.0f ) );
+			int32_t output = static_cast < int32_t > ( number ( L"m_nOutControlPointNumber", 1.0f ) );
+
+			out.control = input >= 0 && input < particle_control_limit ? input : 0;
+			out.second = output >= 0 && output < particle_control_limit ? output : -1;
+			out.scalars [ 0 ] = number ( L"m_flInputMin", 0.0f );
+			out.scalars [ 1 ] = number ( L"m_flInputMax", 1000.0f );
+			out.scalars [ 2 ] = number ( L"m_flOutputMin", 0.0f );
+			out.scalars [ 3 ] = number ( L"m_flOutputMax", 1.0f );
+			out.scalars [ 5 ] = number ( L"m_nField", 0.0f );
+			break;
+
+		}
+
+		case particle_kind::OP_CP_VELOCITY:
+			out.field = static_cast < int32_t > ( number ( L"m_nFieldOutput", 0.0f ) );
+			out.scalars [ 0 ] = number ( L"m_flScale", 1.0f );
+			out.scalars [ 1 ] = number ( L"m_bNormalize", 0.0f );
 			break;
 
 		case particle_kind::OP_COLOR_RANDOM:

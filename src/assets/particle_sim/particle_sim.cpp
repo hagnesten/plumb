@@ -1632,6 +1632,21 @@ void assets::step_particle_instance ( const particle_system& system, particle_in
 
 				}
 
+				case particle_kind::OP_CP_VELOCITY: {
+
+					float value [ 3 ] = { instance.control_velocity [ op.control ] [ 0 ], instance.control_velocity [ op.control ] [ 1 ], instance.control_velocity [ op.control ] [ 2 ] };
+					float length = math::sqrt ( value [ 0 ] * value [ 0 ] + value [ 1 ] * value [ 1 ] + value [ 2 ] * value [ 2 ] );
+					float factor = op.scalars [ 0 ] * ( op.scalars [ 1 ] > 0.5f && length > 1e-6f ? 1.0f / length : 1.0f );
+
+					for ( int32_t i = 0; i < 3; i++ )
+						value [ i ] *= factor;
+
+					particle_field_write ( item, op.field, value, 3, false );
+
+					break;
+
+				}
+
 				case particle_kind::OP_COLOR_RANDOM: {
 
 					float t = base::clamp ( ( fraction - op.scalars [ 0 ] ) / base::max ( op.scalars [ 1 ] - op.scalars [ 0 ], 1e-5f ), 0.0f, 1.0f );
@@ -2503,6 +2518,10 @@ void assets::set_child_controls ( const particle_system& system, int32_t at, par
 
 void assets::run_pre_emission ( const particle_system& system, particle_instance& instance, particle_scene& scene ) {
 
+	for ( int32_t cp = 0; cp < particle_control_limit; cp++ )
+		for ( int32_t i = 0; i < 3; i++ )
+			instance.control_velocity [ cp ] [ i ] = instance.prior_set ? ( instance.local [ cp ] [ i ] - instance.prior [ cp ] [ i ] ) / particle_step : 0.0f;
+
 	for ( const particle_op& op : system.pre_emission ) {
 
 		if ( op.off )
@@ -2665,12 +2684,32 @@ void assets::run_pre_emission ( const particle_system& system, particle_instance
 
 			}
 
+			case particle_kind::PRE_SPEED_CP: {
+
+				if ( op.second < 0 || op.second >= particle_control_limit )
+					break;
+
+				const float* moving = instance.control_velocity [ op.control ];
+				float speed = math::sqrt ( moving [ 0 ] * moving [ 0 ] + moving [ 1 ] * moving [ 1 ] + moving [ 2 ] * moving [ 2 ] );
+
+				instance.local [ op.second ] [ base::clamp ( static_cast < int32_t > ( op.scalars [ 5 ] ), 0, 2 ) ] = particle_remap ( speed, op.scalars );
+
+				break;
+
+			}
+
 			default:
 				break;
 
 		}
 
 	}
+
+	for ( int32_t cp = 0; cp < particle_control_limit; cp++ )
+		for ( int32_t i = 0; i < 3; i++ )
+			instance.prior [ cp ] [ i ] = instance.local [ cp ] [ i ];
+
+	instance.prior_set = true;
 
 }
 

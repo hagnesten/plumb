@@ -68,6 +68,9 @@ namespace assets {
 		float local_angles [ particle_control_limit ] [ 3 ] = { };
 		float forced [ particle_control_limit ] [ 3 ] = { };
 		uint64_t forced_mask = 0;
+		float prior [ particle_control_limit ] [ 3 ] = { };
+		float control_velocity [ particle_control_limit ] [ 3 ] = { };
+		bool prior_set = false;
 		bool end_cap = false;
 		bool stopped = false;
 		float stop_age = 0.0f;

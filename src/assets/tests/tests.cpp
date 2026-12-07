@@ -1081,6 +1081,27 @@ int32_t assets::assets_self_test ( wchar_t* report, int32_t room ) {
 
 		verify ( wrapped, L"movement loop inside sphere wraps a particle that leaves the sphere to the far side" );
 
+		particle_scene speedy;
+		particle_system& speed_system = speedy.entries.emplace ( ).system;
+		particle_op& speed_op = speed_system.pre_emission.emplace ( );
+
+		speed_op.kind = particle_kind::PRE_SPEED_CP;
+		speed_op.control = 3;
+		speed_op.second = 5;
+		speed_op.scalars [ 1 ] = 10.0f / particle_step;
+		speed_op.scalars [ 3 ] = 1.0f;
+		reset_particle_scene ( speedy );
+		step_particle_scene ( speedy, particle_step );
+
+		float resting = speedy.instances.empty ( ) ? -1.0f : speedy.instances [ 0 ].local [ 5 ] [ 0 ];
+
+		speedy.control_base [ 3 ] [ 0 ] = 10.0f;
+		step_particle_scene ( speedy, particle_step );
+
+		float moving = speedy.instances.empty ( ) ? -1.0f : speedy.instances [ 0 ].local [ 5 ] [ 0 ];
+
+		verify ( resting == 0.0f && math::abs ( moving - 1.0f ) < 1e-3f, L"remap speed to CP reads how fast a control point moves" );
+
 		particle_scene turned;
 		particle_entry& turned_entry = turned.entries.emplace ( );
 		particle_op& orient = turned_entry.system.pre_emission.emplace ( );
