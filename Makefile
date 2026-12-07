@@ -117,6 +117,7 @@ SOURCES = \
 	src/plugins/models/tools/skin/skin.cpp \
 	src/plugins/models/tools/ik/ik.cpp \
 	src/plugins/models/tools/graph/graph.cpp \
+	src/plugins/models/tools/clip_edit/clip_edit.cpp \
 	src/plugins/models/views/graph/graph.cpp \
 	src/assets/ik/ik.cpp \
 	src/plugins/models/tools/mesh/mesh.cpp \

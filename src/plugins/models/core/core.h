@@ -12,6 +12,7 @@
 #include "assets/anim/anim.h"
 #include "assets/nm_anim/nm_anim.h"
 #include "assets/nm_graph/nm_graph.h"
+#include "base/writer/writer.h"
 
 namespace models {
 
@@ -269,6 +270,12 @@ namespace models {
 		base::list < int32_t > model_game_map;
 
 		bool model_game_active = false;
+
+		assets::editable_doc model_game_doc;
+
+		bool model_rotate_clip_bone ( int32_t bone, const float* axis, float degrees );
+
+		bool model_save_clip ( const wchar_t* folder, base::writer& note );
 
 		math::vec2 model_drag_from;
 

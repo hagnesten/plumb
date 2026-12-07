@@ -71,6 +71,7 @@ bool assets::load_nm_part ( const kv3_tree& tree, int32_t node, int32_t parent, 
 	int32_t root = tree_child ( tree, node, L"m_rootMotion" );
 	int32_t events = tree_child ( tree, node, L"m_events" );
 
+	part.node = node;
 	part.skeleton.set ( skeleton ? skeleton : L"" );
 	part.frames = static_cast < int32_t > ( tree_number ( tree, node, L"m_nNumFrames", 0.0 ) );
 	part.duration = static_cast < float > ( tree_number ( tree, node, L"m_flDuration", 0.0 ) );
@@ -227,6 +228,136 @@ bool assets::load_nm_skeleton ( const uint8_t* data, uint64_t size, nm_skeleton&
 	}
 
 	return !out.bones.empty ( ) && out.bones.count ( ) == out.parents.count ( );
+
+}
+
+void assets::encode_nm_quaternion ( const float* rotation, uint16_t* out ) {
+
+	float q [ 4 ] = { rotation [ 0 ], rotation [ 1 ], rotation [ 2 ], rotation [ 3 ] };
+	float length = math::sqrt ( q [ 0 ] * q [ 0 ] + q [ 1 ] * q [ 1 ] + q [ 2 ] * q [ 2 ] + q [ 3 ] * q [ 3 ] );
+	int32_t largest = 0;
+
+	for ( int32_t k = 0; k < 4; k++ )
+		q [ k ] = length > 0.0f ? q [ k ] / length : ( k == 3 ? 1.0f : 0.0f );
+
+	for ( int32_t k = 1; k < 4; k++ )
+		if ( math::abs ( q [ k ] ) >= math::abs ( q [ largest ] ) )
+			largest = k;
+
+	if ( q [ largest ] < 0.0f )
+		for ( int32_t k = 0; k < 4; k++ )
+			q [ k ] = -q [ k ];
+
+	uint16_t small [ 3 ] = { };
+	int32_t next = 0;
+
+	for ( int32_t k = 0; k < 4; k++ ) {
+
+		if ( k == largest )
+			continue;
+
+		float scaled = ( q [ k ] - nm_quaternion_low ) / nm_quaternion_range * 32767.0f + 0.5f;
+
+		small [ next++ ] = static_cast < uint16_t > ( base::clamp ( scaled, 0.0f, 32767.0f ) );
+
+	}
+
+	out [ 0 ] = static_cast < uint16_t > ( small [ 0 ] | ( ( largest >> 1 ) & 1 ) << 15 );
+	out [ 1 ] = static_cast < uint16_t > ( small [ 1 ] | ( largest & 1 ) << 15 );
+	out [ 2 ] = small [ 2 ];
+
+}
+
+uint16_t assets::quantize_nm ( float value, float start, float length ) {
+
+	if ( length <= 0.0f )
+		return 0;
+
+	float scaled = ( value - start ) / length * 65535.0f + 0.5f;
+
+	return static_cast < uint16_t > ( base::clamp ( scaled, 0.0f, 65535.0f ) );
+
+}
+
+bool assets::encode_nm_part ( nm_clip_data& part, int32_t frame, const base::list < nm_transform >& pose ) {
+
+	if ( frame < 0 || frame >= part.frames || pose.count ( ) < part.tracks.count ( ) )
+		return false;
+
+	int64_t base_at = frame < part.frame_offsets.count ( ) ? part.frame_offsets [ static_cast < size_t > ( frame ) ] : 0;
+
+	for ( int32_t t = 0; t < part.tracks.count ( ); t++ ) {
+
+		const nm_track& track = part.tracks [ static_cast < size_t > ( t ) ];
+		const nm_transform& value = pose [ static_cast < size_t > ( t ) ];
+		int64_t at = base_at + track.offset;
+		uint16_t packed [ 7 ] = { };
+		int32_t count = 0;
+
+		if ( !track.rotation_static ) {
+
+			encode_nm_quaternion ( value.rotation, packed );
+			count = 3;
+
+		}
+
+		if ( !track.translation_static )
+			for ( int32_t k = 0; k < 3; k++ )
+				packed [ count++ ] = quantize_nm ( value.translation [ k ], track.start [ k ], track.length [ k ] );
+
+		if ( !track.scale_static )
+			packed [ count++ ] = quantize_nm ( value.scale, track.start [ 3 ], track.length [ 3 ] );
+
+		if ( at < 0 || at + count > part.data.count ( ) )
+			return false;
+
+		for ( int32_t k = 0; k < count; k++ )
+			part.data [ static_cast < size_t > ( at + k ) ] = packed [ k ];
+
+	}
+
+	return true;
+
+}
+
+void assets::store_nm_part ( kv3_tree& tree, const nm_clip_data& part ) {
+
+	int32_t data = tree_child ( tree, part.node, L"m_compressedPoseData" );
+
+	if ( data >= 0 ) {
+
+		base::list < uint8_t >& blob = tree.items [ static_cast < size_t > ( data ) ].blob;
+
+		blob.clear ( );
+
+		for ( uint16_t value : part.data ) {
+
+			blob.push ( static_cast < uint8_t > ( value ) );
+			blob.push ( static_cast < uint8_t > ( value >> 8 ) );
+
+		}
+
+	}
+
+	int32_t settings = tree_child ( tree, part.node, L"m_trackCompressionSettings" );
+
+	for ( int32_t t = 0; settings >= 0 && t < part.tracks.count ( ) && t < tree.items [ static_cast < size_t > ( settings ) ].children.count ( ); t++ ) {
+
+		const nm_track& track = part.tracks [ static_cast < size_t > ( t ) ];
+		int32_t setting = tree.items [ static_cast < size_t > ( settings ) ].children [ static_cast < size_t > ( t ) ];
+		int32_t constant = tree_child ( tree, setting, L"m_constantRotation" );
+
+		for ( int32_t k = 0; constant >= 0 && k < 4 && k < tree.items [ static_cast < size_t > ( constant ) ].children.count ( ); k++ ) {
+
+			int32_t item = tree.items [ static_cast < size_t > ( constant ) ].children [ static_cast < size_t > ( k ) ];
+			double stored = tree.items [ static_cast < size_t > ( item ) ].kind == kv3_kind::REAL ? tree.items [ static_cast < size_t > ( item ) ].real : static_cast < double > ( tree.items [ static_cast < size_t > ( item ) ].integer );
+
+			if ( math::abs ( static_cast < float > ( stored ) - track.constant_rotation [ k ] ) > 1e-7f )
+				tree_set_number ( tree, item, static_cast < double > ( track.constant_rotation [ k ] ) );
+
+		}
+
+	}
 
 }
 

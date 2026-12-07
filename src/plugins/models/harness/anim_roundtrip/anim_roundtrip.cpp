@@ -4,6 +4,7 @@
 #include "plugins/shared/harness/harness.h"
 #include "plugins/shared/doc_gate/doc_gate.h"
 #include "assets/nm_anim/nm_anim.h"
+#include "assets/editable_doc/editable_doc.h"
 #include "assets/model/model.h"
 #include "platform/files/files.h"
 #include "base/math/math.h"
@@ -93,6 +94,10 @@ bool harness::anim_roundtrip_mode ( plugin::host& owner ) {
 	int32_t track_mismatch = 0;
 	int64_t frames = 0;
 	assets::nm_sample_check check;
+	int32_t reencoded = 0;
+	int64_t reencode_values = 0;
+	int64_t reencode_mismatch = 0;
+	int64_t pose_mismatch = 0;
 
 	for ( int32_t i = 0; i < archive.entries.count ( ); i++ ) {
 
@@ -116,6 +121,78 @@ bool harness::anim_roundtrip_mode ( plugin::host& owner ) {
 		}
 
 		clips_loaded++;
+
+		bool same_bytes = true;
+		assets::editable_doc rewritten;
+		assets::editable_doc original;
+
+		assets::load_editable_doc ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), original );
+		rewritten = original;
+
+		int32_t data_block = assets::editable_doc_block ( rewritten, "DATA" );
+
+		for ( const assets::nm_clip_data& part : clip.parts ) {
+
+			assets::nm_clip_data copy = part;
+			base::list < assets::nm_transform > pose;
+
+			for ( int32_t f = 0; f < part.frames; f++ )
+				if ( assets::sample_nm_part ( part, f, pose ) )
+					assets::encode_nm_part ( copy, f, pose );
+
+			for ( int32_t k = 0; k < copy.data.count ( ); k++ ) {
+
+				if ( copy.data [ static_cast < size_t > ( k ) ] != part.data [ static_cast < size_t > ( k ) ] ) {
+
+					reencode_mismatch++;
+					same_bytes = false;
+
+				}
+
+			}
+
+			reencode_values += copy.data.count ( );
+
+			base::list < assets::nm_transform > again;
+			base::list < assets::nm_transform > first;
+
+			for ( int32_t f = 0; f < part.frames; f++ ) {
+
+				assets::sample_nm_part ( part, f, first );
+				assets::sample_nm_part ( copy, f, again );
+
+				for ( int32_t t = 0; t < first.count ( ) && t < again.count ( ); t++ ) {
+
+					const assets::nm_transform& a = first [ static_cast < size_t > ( t ) ];
+					const assets::nm_transform& b = again [ static_cast < size_t > ( t ) ];
+					const assets::nm_track& track = part.tracks [ static_cast < size_t > ( t ) ];
+					float dot = math::abs ( a.rotation [ 0 ] * b.rotation [ 0 ] + a.rotation [ 1 ] * b.rotation [ 1 ] + a.rotation [ 2 ] * b.rotation [ 2 ] + a.rotation [ 3 ] * b.rotation [ 3 ] );
+
+					if ( 1.0f - dot > 1e-6f )
+						pose_mismatch++;
+
+					for ( int32_t k = 0; k < 3; k++ )
+						if ( math::abs ( a.translation [ k ] - b.translation [ k ] ) > track.length [ k ] / 65535.0f * 1.5f + 1e-6f )
+							pose_mismatch++;
+
+				}
+
+			}
+
+			if ( data_block >= 0 )
+				assets::store_nm_part ( rewritten.blocks [ static_cast < size_t > ( data_block ) ].tree, copy );
+
+		}
+
+		base::list < uint8_t > saved;
+		assets::editable_doc reloaded;
+		assets::editable_compare compared;
+
+		if ( data_block >= 0 )
+			rewritten.blocks [ static_cast < size_t > ( data_block ) ].changed = true;
+
+		if ( same_bytes && assets::save_editable_doc ( rewritten, saved ) && assets::load_editable_doc ( saved.data ( ), static_cast < uint64_t > ( saved.count ( ) ), reloaded ) && assets::compare_editable_docs ( original, reloaded, compared ) )
+			reencoded++;
 
 		bool good = true;
 
@@ -189,6 +266,7 @@ bool harness::anim_roundtrip_mode ( plugin::host& owner ) {
 	append ( report, base::writer ( ).add ( L"clips " ).number ( clips ).add ( L" loaded " ).number ( clips_loaded ).add ( L" decoded cleanly " ).number ( clips_good ).add ( L" parts " ).number ( parts ).add ( L" frames sampled " ).number ( frames ) );
 	append ( report, base::writer ( ).add ( L"rotations decoded " ).number ( check.rotations ).add ( L" invalid " ).number ( check.bad_rotations ).add ( L" reads " ).number ( check.reads ).add ( L" out of range " ).number ( check.bad_reads ).add ( L" track count mismatches " ).number ( track_mismatch ) );
 	append ( report, base::writer ( ).add ( L"mean rotation change between frames (1 - |dot|) " ).fixed ( mean_step * 1000000.0, 2 ).add ( L" millionths" ) );
+	append ( report, base::writer ( ).add ( L"clips decoded and re-encoded to the same bytes, saved and reloaded identically " ).number ( reencoded ).add ( L" of " ).number ( clips_loaded ).add ( L"; values encoded " ).number ( reencode_values ).add ( L" differing " ).number ( reencode_mismatch ).add ( L"; re-encoded poses that decode differently (beyond one quantization step) " ).number ( pose_mismatch ) );
 	append ( report, documents );
 	write_text ( out_path, report );
 

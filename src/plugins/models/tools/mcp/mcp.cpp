@@ -36,7 +36,9 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_bone_weights", "Skin influence per bone: how many vertices each bone moves and their summed weight, largest first. Bones that move no vertex are left out.", "limit#:Most bones listed, default 40" },
 	{ "model_ik", "Pose the skeleton with IK and show it on the skinned mesh: two_bone moves the bone's parent and grandparent so the bone reaches the target (like a hand or foot); look_at turns the bone so its forward axis points at the target (like a head). Starts from the current pose and returns where the bone ended up.", "bone!:Bone name|x!:Target X in Source units|y!:Target Y|z!:Target Z, up|mode:two_bone or look_at, default two_bone" },
 	{ "model_graph", "Open a Counter-Strike 2 animation graph (.vnmgraph) for the open model, evaluate it with default parameters and play the clip it reaches. Returns the control parameters, the active node chain from the root to the clip, and the clip.", "path!:Graph path like animation/graphs/chicken/chicken.vnmgraph" },
-	{ "model_graph_set", "Set a control parameter of the open graph (IDs as text, bools as true or false, floats as numbers), evaluate the graph again and play the clip it now reaches.", "parameter!:Parameter name from model_graph|value!:New value" }
+	{ "model_graph_set", "Set a control parameter of the open graph (IDs as text, bools as true or false, floats as numbers), evaluate the graph again and play the clip it now reaches.", "parameter!:Parameter name from model_graph|value!:New value" },
+	{ "model_clip_rotate", "Edit the playing game clip: rotate one bone by an angle about an axis in its parent space on every frame. Animated tracks are re-encoded frame by frame, still tracks get a new constant rotation. The model shows the edited clip at once.", "bone!:Bone name|x!:Axis X|y!:Axis Y|z!:Axis Z|degrees!:Angle" },
+	{ "model_clip_save", "Save the playing game clip, with its edits, as .vnmclip_c under a folder at its game path, then reload it and compare every frame.", "folder!:Folder to write into" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -961,6 +963,53 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 			const wchar_t* clip_path = assets::graph_clip_path ( model_graph, model_graph_clip );
 
 			text.add ( L"\nclip: " ).add ( clip_path ? clip_path : L"none" ).add ( model_game_active ? L", playing on the model" : L", not playable on this model" );
+
+			break;
+
+		}
+
+		case 28: {
+
+			int32_t bone = model_bone_index ( mcp_args::mcp_text ( args, count, L"bone" ) );
+			float axis [ 3 ] = { static_cast < float > ( mcp_args::mcp_number ( args, count, L"x", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"y", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"z", 0.0 ) ) };
+
+			base::list < float > before = model_pose_world;
+
+			if ( !model_rotate_clip_bone ( bone, axis, static_cast < float > ( mcp_args::mcp_number ( args, count, L"degrees", 0.0 ) ) ) ) {
+
+				fail ( L"Nothing was edited: play a game clip first (model_game_clip), and name a bone the clip animates." );
+
+				break;
+
+			}
+
+			advance_model_animation ( );
+
+			float moved = 0.0f;
+			int32_t moved_bones = 0;
+
+			for ( int32_t b = 0; b < model_mesh.bones.count ( ) && before.count ( ) == model_pose_world.count ( ); b++ ) {
+
+				float d [ 3 ] = { model_pose_world [ static_cast < size_t > ( b * 16 + 12 ) ] - before [ static_cast < size_t > ( b * 16 + 12 ) ], model_pose_world [ static_cast < size_t > ( b * 16 + 13 ) ] - before [ static_cast < size_t > ( b * 16 + 13 ) ], model_pose_world [ static_cast < size_t > ( b * 16 + 14 ) ] - before [ static_cast < size_t > ( b * 16 + 14 ) ] };
+				float distance = math::sqrt ( d [ 0 ] * d [ 0 ] + d [ 1 ] * d [ 1 ] + d [ 2 ] * d [ 2 ] );
+
+				moved = base::max ( moved, distance );
+				moved_bones += distance > 0.001f ? 1 : 0;
+
+			}
+
+			text.add ( L"Rotated " ).add ( model_mesh.bones [ static_cast < size_t > ( bone ) ].name.get ( ) ).add ( L" in " ).add ( model_game_path.get ( ) ).add ( L"; at frame " ).number ( model_anim_frame ).add ( L" " ).number ( moved_bones ).add ( L" bones moved, up to " ).fixed ( moved, 2 ).add ( L" units" );
+
+			break;
+
+		}
+
+		case 29: {
+
+			base::writer note;
+
+			ok = model_save_clip ( mcp_args::mcp_text ( args, count, L"folder" ), note );
+			text.add ( note.text ( ) );
 
 			break;
 

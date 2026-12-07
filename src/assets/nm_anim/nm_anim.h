@@ -37,6 +37,7 @@ namespace assets {
 		float duration = 0.0f;
 		bool additive = false;
 		int32_t parent = -1;
+		int32_t node = -1;
 		base::list < uint16_t > data;
 		base::list < int32_t > frame_offsets;
 		base::list < nm_track > tracks;
@@ -84,5 +85,13 @@ namespace assets {
 	bool sample_nm_part ( const nm_clip_data& part, int32_t frame, base::list < nm_transform >& out, nm_sample_check* check = nullptr );
 
 	bool read_nm_transform ( const kv3_tree& tree, int32_t node, nm_transform& out );
+
+	void encode_nm_quaternion ( const float* rotation, uint16_t* out );
+
+	uint16_t quantize_nm ( float value, float start, float length );
+
+	bool encode_nm_part ( nm_clip_data& part, int32_t frame, const base::list < nm_transform >& pose );
+
+	void store_nm_part ( kv3_tree& tree, const nm_clip_data& part );
 
 }

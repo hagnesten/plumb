@@ -241,6 +241,39 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modelcliprotate" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t bone [ 128 ] = { };
+		wchar_t parts [ 4 ] [ 32 ] = { };
+		double values [ 4 ] = { };
+
+		line.next ( bone, 128 );
+
+		for ( int32_t k = 0; k < 4; k++ ) {
+
+			line.next ( parts [ k ], 32 );
+			base::parse_real ( parts [ k ], values [ k ] );
+
+		}
+
+		float axis [ 3 ] = { static_cast < float > ( values [ 0 ] ), static_cast < float > ( values [ 1 ] ), static_cast < float > ( values [ 2 ] ) };
+
+		return model_rotate_clip_bone ( model_bone_index ( bone ), axis, static_cast < float > ( values [ 3 ] ) ) || true;
+
+	}
+
+	if ( base::same_text ( word, L"modelclipsave" ) && rest ) {
+
+		base::writer note;
+
+		model_save_clip ( rest, note );
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"modelgraph" ) && rest )
 		return model_open_graph ( rest ) || true;
 

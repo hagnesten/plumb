@@ -1,0 +1,20 @@
+plugin load vpk
+plugin load models
+assets @archive models/chicken/chicken.vmdl_c
+frames 20
+modelopen models/chicken/chicken.vmdl_c
+frames 10
+modelgameclip animation/anims/chicken/world/chick_idle01.vnmclip
+modelframe 10
+frames 8
+shot original
+modelcliprotate neck_1 0 0 1 35
+modelframe 10
+frames 8
+shot rotated
+modelclipsave captures-out\clips
+frames 4
+shot saved
+theme light
+frames 6
+shot savedlight

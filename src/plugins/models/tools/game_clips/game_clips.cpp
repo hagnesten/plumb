@@ -98,6 +98,7 @@ bool models::editor::model_play_game_clip ( const wchar_t* path ) {
 		return false;
 
 	model_pick_animation ( -1 );
+	assets::load_editable_doc ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), model_game_doc );
 	model_game_clip = static_cast < assets::nm_clip&& > ( clip );
 	model_game_part = best;
 	model_game_map = static_cast < base::list < int32_t >&& > ( best_map );
