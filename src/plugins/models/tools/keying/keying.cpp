@@ -34,7 +34,7 @@ bool models::editor::model_rebake_keys ( ) {
 
 }
 
-bool models::editor::model_set_key ( int32_t bone, int32_t frame, const float* degrees, base::writer& note ) {
+bool models::editor::model_set_key ( int32_t bone, int32_t frame, const float* degrees, const float* translation, base::writer& note ) {
 
 	if ( !model_game_active || model_game_part < 0 ) {
 
@@ -65,7 +65,7 @@ bool models::editor::model_set_key ( int32_t bone, int32_t frame, const float* d
 	float rotation [ 4 ];
 
 	assets::euler_to_quaternion ( degrees, rotation );
-	assets::set_key ( model_keys, track, frame, rotation );
+	assets::set_key ( model_keys, track, frame, rotation, translation );
 
 	if ( !model_rebake_keys ( ) ) {
 

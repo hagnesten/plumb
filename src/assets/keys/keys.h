@@ -8,6 +8,7 @@ namespace assets {
 
 		int32_t frame = 0;
 		float rotation [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+		float translation [ 3 ] = { };
 
 	};
 
@@ -20,7 +21,11 @@ namespace assets {
 
 	void slerp ( const float* a, const float* b, float t, float* out );
 
-	void set_key ( base::list < key_track >& tracks, int32_t track, int32_t frame, const float* rotation );
+	void set_key ( base::list < key_track >& tracks, int32_t track, int32_t frame, const float* rotation, const float* translation = nullptr );
+
+	void key_translation ( const key_track& track, int32_t frame, float* out );
+
+	bool keys_move ( const key_track& track );
 
 	bool remove_key ( base::list < key_track >& tracks, int32_t track, int32_t frame );
 

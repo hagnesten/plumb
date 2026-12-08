@@ -202,7 +202,7 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_attachment` | `name`, `bone`, `x`, `y`, `z` | Adds an attachment on a bone, or moves an existing one. |
 | `model_export_gltf` | `path` | Writes the open model as `.glb`: LOD 0, skin, bone names, animations. |
 | `model_import_gltf` | `path` | Reads a `.glb` with the model's vertices and takes its positions, as one undo step. |
-| `model_key` | `bone`, `frame`, `rx`, `ry`, `rz`, `op` (`set`) | Keys a bone's rotation on the playing game clip, or clears keys (`op` = `clear`). |
+| `model_key` | `bone`, `frame`, `rx`, `ry`, `rz`, `tx`, `ty`, `tz`, `op` (`set`) | Keys a bone's rotation and translation on the playing game clip, or clears keys (`op` = `clear`). |
 | `model_keys` | | The keyed bones and their key frames. |
 | `model_joints` | | Every physics joint with its bones, limits and anchor. |
 | `model_joint` | `op`, `index`, `body1`, `body2`, `swing`, `twist_min`, `twist_max` | `limits`, `add` or `remove` a physics joint; angles in degrees. |

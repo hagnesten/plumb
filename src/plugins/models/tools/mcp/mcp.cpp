@@ -55,7 +55,7 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_ragdoll", "Preview the model as a ragdoll: its physics joints become a chain of bodies that falls under gravity onto the ground below the model, with joint lengths and swing limits held, then the skinned mesh is posed by the result. Deterministic for a given time.", "seconds:Simulated time, default 2" },
 	{ "model_export_gltf", "Export the open model, with its edits, as a glTF 2.0 binary (.glb): LOD 0 meshes with normals and UVs, materials by name, the skeleton as a skin, and every embedded animation. Opens in Blender and other tools.", "path!:Full path of the .glb to write" },
 	{ "model_import_gltf", "Import a .glb back into the open model: vertex positions from the file replace the model's, so a model exported with model_export_gltf, reshaped in another tool and exported again comes back with its edits. One undo step.", "path!:Full path of the .glb to read" },
-	{ "model_key", "Set a rotation key on a bone of the playing game clip at a frame (degrees about X, Y, Z, applied on top of the clip's own rotation). Keys are interpolated with slerp between frames and held before the first and after the last; the clip is encoded again at once and can be saved with model_clip_save. Use op clear to remove a bone's keys (or all keys with no bone).", "bone:Bone name|frame#:Frame number|rx:Rotation about X in degrees|ry:Rotation about Y|rz:Rotation about Z|op:set or clear, default set" },
+	{ "model_key", "Set a rotation key on a bone of the playing game clip at a frame (degrees about X, Y, Z, applied on top of the clip's own rotation). Keys are interpolated with slerp between frames and held before the first and after the last; the clip is encoded again at once and can be saved with model_clip_save. Use op clear to remove a bone's keys (or all keys with no bone).", "bone:Bone name|frame#:Frame number|rx:Rotation about X in degrees|ry:Rotation about Y|rz:Rotation about Z|tx:Translation along X in the parent's space|ty:Translation along Y|tz:Translation along Z|op:set or clear, default set" },
 	{ "model_keys", "List the keyed bones of the playing game clip and their key frames.", "" }
 };
 
@@ -1210,8 +1210,9 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 			} else {
 
 				const float degrees [ 3 ] = { static_cast < float > ( mcp_args::mcp_number ( args, count, L"rx", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"ry", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"rz", 0.0 ) ) };
+				const float shift [ 3 ] = { static_cast < float > ( mcp_args::mcp_number ( args, count, L"tx", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"ty", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"tz", 0.0 ) ) };
 
-				ok = model_set_key ( bone, frame, degrees, note );
+				ok = model_set_key ( bone, frame, degrees, shift, note );
 
 			}
 

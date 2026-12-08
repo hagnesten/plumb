@@ -270,12 +270,12 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		plugin::words line = { rest };
 		wchar_t bone [ 128 ] = { };
 		wchar_t part [ 32 ] = { };
-		double numbers [ 4 ] = { 0.0, 0.0, 0.0, 0.0 };
+		double numbers [ 7 ] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
 		base::writer note;
 
 		line.next ( bone, 128 );
 
-		for ( int32_t k = 0; k < 4; k++ ) {
+		for ( int32_t k = 0; k < 7; k++ ) {
 
 			part [ 0 ] = 0;
 			line.next ( part, 32 );
@@ -287,10 +287,12 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 		const float degrees [ 3 ] = { static_cast < float > ( numbers [ 1 ] ), static_cast < float > ( numbers [ 2 ] ), static_cast < float > ( numbers [ 3 ] ) };
 
+		const float shift [ 3 ] = { static_cast < float > ( numbers [ 4 ] ), static_cast < float > ( numbers [ 5 ] ), static_cast < float > ( numbers [ 6 ] ) };
+
 		if ( base::same_text ( bone, L"clear" ) )
 			model_clear_keys ( -1, -1, note );
 		else
-			model_set_key ( model_bone_index ( bone ), static_cast < int32_t > ( numbers [ 0 ] ), degrees, note );
+			model_set_key ( model_bone_index ( bone ), static_cast < int32_t > ( numbers [ 0 ] ), degrees, shift, note );
 
 		model_save_note = base::text ( note.text ( ) );
 

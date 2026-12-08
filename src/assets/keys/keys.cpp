@@ -34,7 +34,57 @@ void assets::slerp ( const float* a, const float* b, float t, float* out ) {
 
 }
 
-void assets::set_key ( base::list < key_track >& tracks, int32_t track, int32_t frame, const float* rotation ) {
+void assets::key_translation ( const key_track& track, int32_t frame, float* out ) {
+
+	out [ 0 ] = 0.0f;
+	out [ 1 ] = 0.0f;
+	out [ 2 ] = 0.0f;
+
+	if ( track.keys.empty ( ) )
+		return;
+
+	const bone_key& first = track.keys [ 0 ];
+	const bone_key& last = track.keys [ static_cast < size_t > ( track.keys.count ( ) - 1 ) ];
+	const bone_key* a = &first;
+	const bone_key* b = &first;
+
+	if ( frame >= last.frame ) {
+
+		a = &last;
+		b = &last;
+
+	} else if ( frame > first.frame ) {
+
+		for ( int32_t i = 0; i + 1 < track.keys.count ( ); i++ )
+			if ( frame >= track.keys [ static_cast < size_t > ( i ) ].frame && frame <= track.keys [ static_cast < size_t > ( i + 1 ) ].frame ) {
+
+				a = &track.keys [ static_cast < size_t > ( i ) ];
+				b = &track.keys [ static_cast < size_t > ( i + 1 ) ];
+
+				break;
+
+			}
+
+	}
+
+	float t = b->frame > a->frame ? static_cast < float > ( frame - a->frame ) / static_cast < float > ( b->frame - a->frame ) : 0.0f;
+
+	for ( int32_t k = 0; k < 3; k++ )
+		out [ k ] = a->translation [ k ] + ( b->translation [ k ] - a->translation [ k ] ) * t;
+
+}
+
+bool assets::keys_move ( const key_track& track ) {
+
+	for ( const bone_key& key : track.keys )
+		if ( key.translation [ 0 ] != 0.0f || key.translation [ 1 ] != 0.0f || key.translation [ 2 ] != 0.0f )
+			return true;
+
+	return false;
+
+}
+
+void assets::set_key ( base::list < key_track >& tracks, int32_t track, int32_t frame, const float* rotation, const float* translation ) {
 
 	key_track* target = nullptr;
 
@@ -54,6 +104,9 @@ void assets::set_key ( base::list < key_track >& tracks, int32_t track, int32_t 
 
 			for ( int32_t k = 0; k < 4; k++ )
 				key.rotation [ k ] = rotation [ k ];
+
+			for ( int32_t k = 0; k < 3; k++ )
+				key.translation [ k ] = translation ? translation [ k ] : 0.0f;
 
 			return;
 
@@ -76,6 +129,9 @@ void assets::set_key ( base::list < key_track >& tracks, int32_t track, int32_t 
 
 	for ( int32_t k = 0; k < 4; k++ )
 		made.rotation [ k ] = rotation [ k ];
+
+	for ( int32_t k = 0; k < 3; k++ )
+		made.translation [ k ] = translation ? translation [ k ] : 0.0f;
 
 }
 
@@ -194,24 +250,94 @@ bool assets::bake_keys ( const nm_clip_data& base_part, const base::list < key_t
 
 	}
 
+	base::list < nm_transform > poses;
 	base::list < nm_transform > pose;
+	int32_t track_count = base_part.tracks.count ( );
 
 	for ( int32_t f = 0; f < out.frames; f++ ) {
 
-		if ( !sample_nm_part ( base_part, f, pose ) )
+		if ( !sample_nm_part ( base_part, f, pose ) || pose.count ( ) != track_count )
 			return false;
 
 		for ( const key_track& item : tracks ) {
 
-			if ( base_part.tracks [ static_cast < size_t > ( item.track ) ].rotation_static )
-				continue;
+			const nm_track& source = base_part.tracks [ static_cast < size_t > ( item.track ) ];
+			nm_transform& value = pose [ static_cast < size_t > ( item.track ) ];
 
-			float turn [ 4 ];
+			if ( !source.rotation_static ) {
 
-			key_rotation ( item, f, turn );
-			quaternion_multiply ( pose [ static_cast < size_t > ( item.track ) ].rotation, turn, pose [ static_cast < size_t > ( item.track ) ].rotation );
+				float turn [ 4 ];
+
+				key_rotation ( item, f, turn );
+				quaternion_multiply ( value.rotation, turn, value.rotation );
+
+			}
+
+			if ( !source.translation_static && keys_move ( item ) ) {
+
+				float shift [ 3 ];
+
+				key_translation ( item, f, shift );
+
+				for ( int32_t k = 0; k < 3; k++ )
+					value.translation [ k ] += shift [ k ];
+
+			}
 
 		}
+
+		for ( const nm_transform& value : pose )
+			poses.push ( value );
+
+	}
+
+	for ( const key_track& item : tracks ) {
+
+		if ( !keys_move ( item ) )
+			continue;
+
+		nm_track& track = out.tracks [ static_cast < size_t > ( item.track ) ];
+
+		if ( track.translation_static ) {
+
+			float shift [ 3 ];
+
+			key_translation ( item, 0, shift );
+
+			for ( int32_t k = 0; k < 3; k++ )
+				track.start [ k ] += shift [ k ];
+
+			continue;
+
+		}
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			float low = 1e30f;
+			float high = -1e30f;
+
+			for ( int32_t f = 0; f < out.frames; f++ ) {
+
+				float value = poses [ static_cast < size_t > ( f * track_count + item.track ) ].translation [ k ];
+
+				low = base::min ( low, value );
+				high = base::max ( high, value );
+
+			}
+
+			track.start [ k ] = low;
+			track.length [ k ] = high - low;
+
+		}
+
+	}
+
+	for ( int32_t f = 0; f < out.frames; f++ ) {
+
+		pose.clear ( );
+
+		for ( int32_t t = 0; t < track_count; t++ )
+			pose.push ( poses [ static_cast < size_t > ( f * track_count + t ) ] );
 
 		if ( !encode_nm_part ( out, f, pose ) )
 			return false;

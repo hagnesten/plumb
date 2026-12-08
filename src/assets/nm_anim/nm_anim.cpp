@@ -357,6 +357,22 @@ void assets::store_nm_part ( kv3_tree& tree, const nm_clip_data& part ) {
 
 		}
 
+		const wchar_t* range_keys [ 3 ] = { L"m_translationRangeX", L"m_translationRangeY", L"m_translationRangeZ" };
+
+		for ( int32_t r = 0; r < 3; r++ ) {
+
+			int32_t range = tree_child ( tree, setting, range_keys [ r ] );
+			int32_t start = tree_child ( tree, range, L"m_flRangeStart" );
+			int32_t length = tree_child ( tree, range, L"m_flRangeLength" );
+
+			if ( start >= 0 && static_cast < float > ( tree_number ( tree, range, L"m_flRangeStart", 0.0 ) ) != track.start [ r ] )
+				tree_set_number ( tree, start, static_cast < double > ( track.start [ r ] ) );
+
+			if ( length >= 0 && static_cast < float > ( tree_number ( tree, range, L"m_flRangeLength", 0.0 ) ) != track.length [ r ] )
+				tree_set_number ( tree, length, static_cast < double > ( track.length [ r ] ) );
+
+		}
+
 	}
 
 }

@@ -320,7 +320,7 @@ namespace models {
 
 		bool model_rebake_keys ( );
 
-		bool model_set_key ( int32_t bone, int32_t frame, const float* degrees, base::writer& note );
+		bool model_set_key ( int32_t bone, int32_t frame, const float* degrees, const float* translation, base::writer& note );
 
 		bool model_clear_keys ( int32_t bone, int32_t frame, base::writer& note );
 
