@@ -166,6 +166,7 @@
     <ClCompile Include="src\plugins\models\tools\keying\keying.cpp" />
     <ClCompile Include="src\plugins\models\tools\mcp\mcp.cpp" />
     <ClCompile Include="src\plugins\models\tools\mesh\mesh.cpp" />
+    <ClCompile Include="src\plugins\models\tools\panes\panes.cpp" />
     <ClCompile Include="src\plugins\models\tools\retarget\retarget.cpp" />
     <ClCompile Include="src\plugins\models\tools\save\save.cpp" />
     <ClCompile Include="src\plugins\models\tools\selection\selection.cpp" />
@@ -333,6 +334,7 @@
     <ClInclude Include="src\plugins\models\tools\keying\keying.h" />
     <ClInclude Include="src\plugins\models\tools\mcp\mcp.h" />
     <ClInclude Include="src\plugins\models\tools\mesh\mesh.h" />
+    <ClInclude Include="src\plugins\models\tools\panes\panes.h" />
     <ClInclude Include="src\plugins\models\tools\retarget\retarget.h" />
     <ClInclude Include="src\plugins\models\tools\save\save.h" />
     <ClInclude Include="src\plugins\models\tools\selection\selection.h" />

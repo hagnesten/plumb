@@ -469,6 +469,7 @@ A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser
 - Two-bone IK and look-at pose the skeleton on the skinned mesh: a chicken's foot can be lifted toward a point, or its head turned to look at one.
 - Game clips can be keyframed. Rotation and translation keys on any bone are interpolated between frames and encoded into the clip, and a dope sheet above the timeline shows them. Bones that do not move in a clip are made animated by laying out the clip's compressed stream again. `--anim-keys-all` keys all 2,759 multi-frame clips and checks all 17.8 million baked rotations and 53.4 million translation values against the clip plus the keys.
 - New clips can be started from scratch in the reference pose and keyed.
+- The outliner, inspector, history and graph are dockable panes that can be moved to any edge and resized; the layout is saved per user.
 - A model browser lists every model in the archive with search and rendered thumbnails, and models can be forked to new game paths.
 - Turntables export as PNG frames or H.264 MP4.
 - A viewmodel camera shows weapons from the first-person eye point, with CS2's 68-degree viewmodel field of view.

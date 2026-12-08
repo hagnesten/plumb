@@ -79,12 +79,6 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 
 	}
 
-	if ( model_graph_open && view.h > graph_pane_height * 2.2f ) {
-
-		draw_model_graph ( math::rect ( view.x, view.bottom ( ) - graph_pane_height, view.w, graph_pane_height ) );
-		view.h -= graph_pane_height;
-
-	}
 
 	if ( model_animating ( ) && view.h > timeline_height * 3.0f ) {
 

@@ -1,6 +1,7 @@
 #include "plugins/models/views/editor/editor.h"
 #include "plugins/models/views/inspector/inspector.h"
 #include "plugins/models/views/browser/browser.h"
+#include "plugins/models/tools/panes/panes.h"
 #include "base/writer/writer.h"
 
 void models::editor::draw_model_editor ( math::rect area ) {
@@ -104,17 +105,20 @@ void models::editor::draw_model_editor ( math::rect area ) {
 
 	}
 
-	float outline_w = base::min ( outliner_width, body.w * 0.3f );
-	float inspect_w = base::min ( inspector_width, body.w * 0.32f );
-	math::rect outline_area ( body.x, body.y, outline_w, body.h );
-	float history_h = base::min ( body.h * 0.3f, 200.0f );
-	math::rect inspect_area ( body.right ( ) - inspect_w, body.y, inspect_w, body.h - history_h );
-	math::rect history_area ( inspect_area.x, inspect_area.bottom ( ), inspect_w, history_h );
-	math::rect view ( outline_area.right ( ), body.y, inspect_area.x - outline_area.right ( ), body.h );
+	model_layout_setup ( );
+	layout::show ( model_dock, model_panes [ pane_graph ], model_graph_open );
+	layout::arrange ( model_dock, body );
+	layout::handles ( model_dock, *this );
 
-	draw_model_outliner ( outline_area );
-	draw_model_inspector ( inspect_area );
-	draw_model_history ( history_area );
-	draw_model_viewport ( view );
+	draw_model_outliner ( layout::area ( model_dock, model_panes [ pane_outliner ] ) );
+	draw_model_inspector ( layout::area ( model_dock, model_panes [ pane_inspector ] ) );
+	draw_model_history ( layout::area ( model_dock, model_panes [ pane_history ] ) );
+
+	if ( model_graph_open )
+		draw_model_graph ( layout::area ( model_dock, model_panes [ pane_graph ] ) );
+
+	draw_model_viewport ( model_dock.center );
+	layout::overlay ( model_dock, *this );
+	model_layout_save ( );
 
 }

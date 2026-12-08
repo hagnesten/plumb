@@ -115,6 +115,10 @@ With a game clip playing, `modelkey <bone> <frame> <rx> <ry> <rz> [<tx> <ty> <tz
 
 The evaluator handles layer blends (their base layer), state machines (the first state whose entry condition holds, otherwise the first state that reaches a clip), states, parameterized and ID-based selectors, 1D blends (the source nearest the parameter in its blend range), and ID-comparison, bool, Not, And and Or conditions. Transitions, layered additive blending and referenced graphs are not evaluated yet.
 
+## Panes
+
+The outliner, inspector, history and animation graph are dockable panes, built on the same dock layout as the Particle Editor. By default the outliner sits left, the inspector and history right, and the graph at the bottom while a graph is open. Each pane can be dragged by its header to any edge or beside another pane, with a preview of where it will land, and resized by the splitters between panes. The layout is saved per user as `model-layout.txt` in Plumb's settings folder. It is never read or written in capture, self-test, script or MCP runs.
+
 ## Model browser
 
 With no model open, or after the library button in the header, the Model Editor lists every `.vmdl_c` in the open archive with a search field (`modelbrowse <filter>`). Each row shows a thumbnail, the file name and the game path, and clicking a row opens the model. Thumbnails are rendered one per frame for the rows in view. Each model is loaded, framed and drawn lit and textured at 128×128 through the editor's own scene, then box-filtered into a 64×64 cell of a 1024×1024 atlas with 256 cells reused in turn. They are kept for the session; they are not written to disk yet.

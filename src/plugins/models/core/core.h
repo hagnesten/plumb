@@ -7,6 +7,7 @@
 #include "plugins/shared/local_archive/local_archive.h"
 #include "render/camera/camera.h"
 #include "render/video/video.h"
+#include "plugins/shared/layout/layout.h"
 #include "assets/editable_doc/editable_doc.h"
 #include "assets/model_outline/model_outline.h"
 #include "assets/vmdl/vmdl.h"
@@ -398,6 +399,18 @@ namespace models {
 		void model_thumb_render ( );
 
 		bool model_fork ( const wchar_t* game_path, base::writer& note );
+
+		layout::dock model_dock;
+
+		int32_t model_panes [ 4 ] = { };
+
+		bool model_headless ( ) const;
+
+		bool model_layout_file ( base::writer& out ) const;
+
+		void model_layout_setup ( );
+
+		void model_layout_save ( );
 
 		math::vec2 model_drag_from;
 
