@@ -203,6 +203,9 @@ SOURCES = \
 	src/assets/uv_unwrap/uv_unwrap.cpp \
 	src/plugins/models/tools/uv/uv.cpp \
 	src/plugins/models/harness/uv_all/uv_all.cpp \
+	src/assets/anim_import/anim_import.cpp \
+	src/plugins/models/harness/anim_import_all/anim_import_all.cpp \
+	src/plugins/models/tools/clip_files/clip_files.cpp \
 	src/plugins/models/harness/checks_all/checks_all.cpp \
 	src/plugins/models/harness/geometry_all/geometry_all.cpp \
 	src/plugins/models/harness/normals_all/normals_all.cpp \

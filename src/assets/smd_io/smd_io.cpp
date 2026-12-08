@@ -279,6 +279,82 @@ void assets::write_smd ( const model_mesh& mesh, base::list < char >& out ) {
 
 }
 
+void assets::euler_from_quaternion_smd ( const float* q, float* euler ) {
+
+	float x = q [ 0 ];
+	float y = q [ 1 ];
+	float z = q [ 2 ];
+	float w = q [ 3 ];
+	float m [ 9 ] = {
+		1.0f - 2.0f * ( y * y + z * z ), 2.0f * ( x * y - w * z ), 2.0f * ( x * z + w * y ),
+		2.0f * ( x * y + w * z ), 1.0f - 2.0f * ( x * x + z * z ), 2.0f * ( y * z - w * x ),
+		2.0f * ( x * z - w * y ), 2.0f * ( y * z + w * x ), 1.0f - 2.0f * ( x * x + y * y )
+	};
+	float cosine = math::sqrt ( m [ 0 ] * m [ 0 ] + m [ 3 ] * m [ 3 ] );
+
+	euler [ 1 ] = math::atan2 ( -m [ 6 ], cosine );
+	euler [ 0 ] = math::atan2 ( m [ 7 ], m [ 8 ] );
+
+	float sa = math::sin ( euler [ 0 ] );
+	float ca = math::cos ( euler [ 0 ] );
+
+	euler [ 2 ] = math::atan2 ( sa * m [ 2 ] - ca * m [ 1 ], ca * m [ 4 ] - sa * m [ 5 ] );
+
+}
+
+void assets::write_smd_animation ( const base::list < base::text >& names, const base::list < int32_t >& parents, const base::list < float >& frames, int32_t frame_count, base::list < char >& out ) {
+
+	base::writer line;
+	int32_t bones = names.count ( );
+
+	auto emit = [ & ] ( ) {
+
+		narrow_text ( line.text ( ), out );
+		line.clear ( );
+
+	};
+
+	line.add ( L"version 1\nnodes\n" );
+	emit ( );
+
+	for ( int32_t b = 0; b < bones; b++ ) {
+
+		line.number ( b ).add ( L" \"" ).add ( names [ static_cast < size_t > ( b ) ].get ( ) ).add ( L"\" " ).number ( b < parents.count ( ) ? parents [ static_cast < size_t > ( b ) ] : -1 ).add ( L"\n" );
+		emit ( );
+
+	}
+
+	line.add ( L"end\nskeleton\n" );
+	emit ( );
+
+	for ( int32_t f = 0; f < frame_count; f++ ) {
+
+		line.add ( L"time " ).number ( f ).add ( L"\n" );
+		emit ( );
+
+		for ( int32_t b = 0; b < bones; b++ ) {
+
+			line.number ( b );
+
+			for ( int32_t k = 0; k < 6; k++ ) {
+
+				line.add ( L" " );
+				write_real ( line, frames [ static_cast < size_t > ( ( f * bones + b ) * 6 + k ) ] );
+
+			}
+
+			line.add ( L"\n" );
+			emit ( );
+
+		}
+
+	}
+
+	line.add ( L"end\n" );
+	emit ( );
+
+}
+
 bool assets::read_smd ( const uint8_t* data, uint64_t size, smd_scene& out ) {
 
 	out = smd_scene ( );
@@ -358,13 +434,39 @@ bool assets::read_smd ( const uint8_t* data, uint64_t size, smd_scene& out ) {
 
 				if ( !ok || id < 0 || id >= out.bones.count ( ) )
 					out.bad_lines++;
-				else if ( time == 0 )
-					for ( int32_t k = 0; k < 3; k++ ) {
+				else {
 
-						out.bones [ static_cast < size_t > ( id ) ].position [ k ] = values [ k ];
-						out.bones [ static_cast < size_t > ( id ) ].euler [ k ] = values [ 3 + k ];
+					if ( time == 0 )
+						for ( int32_t k = 0; k < 3; k++ ) {
+
+							out.bones [ static_cast < size_t > ( id ) ].position [ k ] = values [ k ];
+							out.bones [ static_cast < size_t > ( id ) ].euler [ k ] = values [ 3 + k ];
+
+						}
+
+					if ( time >= 0 && time < smd_frame_limit ) {
+
+						int32_t bones = out.bones.count ( );
+
+						while ( out.frame_count <= time ) {
+
+							int32_t start = out.frame_count * bones * 6;
+
+							out.frames.resize ( ( out.frame_count + 1 ) * bones * 6 );
+
+							for ( int32_t k = 0; k < bones * 6; k++ )
+								out.frames [ static_cast < size_t > ( start + k ) ] = out.frame_count > 0 ? out.frames [ static_cast < size_t > ( start - bones * 6 + k ) ] : 0.0f;
+
+							out.frame_count++;
+
+						}
+
+						for ( int32_t k = 0; k < 6; k++ )
+							out.frames [ static_cast < size_t > ( ( time * bones + id ) * 6 + k ) ] = values [ k ];
 
 					}
+
+				}
 
 			}
 

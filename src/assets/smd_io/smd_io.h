@@ -31,11 +31,19 @@ namespace assets {
 		base::list < smd_corner > corners;
 		base::list < int32_t > triangle_materials;
 		base::list < base::text > materials;
+		base::list < float > frames;
+		int32_t frame_count = 0;
 		int32_t bad_lines = 0;
 
 	};
 
+	constexpr int32_t smd_frame_limit = 20000;
+
 	void view_to_smd ( const float* view, float* out );
+
+	void write_smd_animation ( const base::list < base::text >& names, const base::list < int32_t >& parents, const base::list < float >& frames, int32_t frame_count, base::list < char >& out );
+
+	void euler_from_quaternion_smd ( const float* q, float* euler );
 
 	void smd_to_view ( const float* source, float* out );
 

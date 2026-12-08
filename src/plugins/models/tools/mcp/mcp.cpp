@@ -89,7 +89,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_curve", "Curve editor for a bone of the playing game clip: report lists its rotation curves (x, y, z in degrees, Euler ZYX) by frame; set keys one channel to a value at a frame, keeping the other two, which bakes the clip like model_key; show opens the curve pane in the viewport and off closes it.", "bone!:Bone name|op:report, set, show or off, default report|frame#:Frame for set|channel#:0 x, 1 y, 2 z|degrees#:New value for set" },
 	{ "model_graph_edit", "Edit the open animation graph and save it: fields lists a node's number, bool and string fields (one level into sub-objects, like m_transitionDuration.m_flValue); set changes one; resource replaces a clip the graph plays (index into m_resources) with another clip path; save writes .vnmgraph_c under a folder at its game path and checks it reloads identically. The graph pane updates at once.", "op!:fields, set, resource or save|node#:Node number for fields and set|field:Field key for set|value:New value for set, or clip path for resource|index#:Resource number for resource|folder:Folder for save" },
 	{ "model_uv", "UV editor for one draw call: show opens a UV pane with the call's triangles in texture space; unwrap makes new UVs as one undoable step: faces are grouped into charts by their dominant axis, vertices shared by two charts are split so each chart has its own seam, every chart is projected along its axis at one shared scale and the charts are shelf-packed into the unit square with a margin. off closes the pane.", "op!:show, unwrap or off|mesh#:Mesh number, default 0|call#:Draw call in that mesh, default 0|margin#:Gap between charts as a share of the largest chart, default 0.02" },
-	{ "model_render", "Render the open model offline with Plumb's own path tracer: a studio with a key, fill and rim area light and a seamless floor, game textures, soft shadows, a few bounces of indirect light, an edge-aware denoiser and filmic tone mapping. A .png path writes one still; a .mp4 path or a folder with frames above 1 writes a turntable (turn degrees over the frames) or, with animate, the playing clip frame by frame through Plumb's own H.264 writer. Finishes set roughness, metalness, sheen, tint and an optional PNG texture per material whose path contains the match.", "path!:Output .png, .mp4 or folder|width#:Pixels, default 1920|height#:Pixels, default 1080|samples#:Samples per pixel, default 128|bounces#:Light bounces, default 4|frames#:Frame count, default 1|first#:First clip frame, default 0|step#:Clip frames per rendered frame, default 1|yaw#:Camera angle around the model in degrees, default 35|pitch#:Camera height angle in degrees, default 8|zoom#:Distance multiple, default 1|turn#:Degrees the camera turns over all frames, default 0|field#:Vertical field of view in degrees, default 30|exposure#:Exposure multiple, default 1|theme:dark or light studio, default dark|animate:true renders the playing clip|finishes:match|roughness|metalness|sheen|rrggbb|texture.png entries separated by ;" }
+	{ "model_render", "Render the open model offline with Plumb's own path tracer: a studio with a key, fill and rim area light and a seamless floor, game textures, soft shadows, a few bounces of indirect light, an edge-aware denoiser and filmic tone mapping. A .png path writes one still; a .mp4 path or a folder with frames above 1 writes a turntable (turn degrees over the frames) or, with animate, the playing clip frame by frame through Plumb's own H.264 writer. Finishes set roughness, metalness, sheen, tint and an optional PNG texture per material whose path contains the match.", "path!:Output .png, .mp4 or folder|width#:Pixels, default 1920|height#:Pixels, default 1080|samples#:Samples per pixel, default 128|bounces#:Light bounces, default 4|frames#:Frame count, default 1|first#:First clip frame, default 0|step#:Clip frames per rendered frame, default 1|yaw#:Camera angle around the model in degrees, default 35|pitch#:Camera height angle in degrees, default 8|zoom#:Distance multiple, default 1|turn#:Degrees the camera turns over all frames, default 0|field#:Vertical field of view in degrees, default 30|exposure#:Exposure multiple, default 1|theme:dark or light studio, default dark|animate:true renders the playing clip|finishes:match|roughness|metalness|sheen|rrggbb|texture.png entries separated by ;" },
+	{ "model_clip_file", "Move the playing game clip through Valve SMD animation files: export writes every frame of every bone as local positions and Euler angles in Source axes; import reads an .smd animation (from Blender or any DCC), matches its bones to the clip's skeleton by name, keeps the reference pose on unmatched bones, encodes it with the clip's compression layout and writes <clip>_import.vnmclip_c under a folder.", "op!:export or import|path!:.smd file|folder:Folder for import" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1468,6 +1469,21 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				request.finishes = base::text ( finishes );
 
 			ok = model_render ( mcp_args::mcp_text ( args, count, L"path" ), request, note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 78: {
+
+			base::writer note;
+
+			ok = model_clip_file ( mcp_args::mcp_text ( args, count, L"op" ), mcp_args::mcp_text ( args, count, L"path" ), mcp_args::mcp_text ( args, count, L"folder" ), note );
 
 			if ( !ok )
 				fail ( note.text ( ) );

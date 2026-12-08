@@ -372,6 +372,8 @@ namespace models {
 
 		bool model_unwrap ( int32_t mesh, int32_t call, float margin, base::writer& note );
 
+		bool model_clip_file ( const wchar_t* op, const wchar_t* path, const wchar_t* folder, base::writer& note );
+
 		void draw_model_uvs ( math::rect area );
 
 		bool model_clip_events ( const wchar_t* op, int32_t index, const wchar_t* id, float start, float duration, base::writer& note );

@@ -46,6 +46,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\assets\anim\anim.cpp" />
+    <ClCompile Include="src\assets\anim_import\anim_import.cpp" />
     <ClCompile Include="src\assets\audio\mp3\mp3.cpp" />
     <ClCompile Include="src\assets\audio\spec\spec.cpp" />
     <ClCompile Include="src\assets\audio\vsnd\vsnd.cpp" />
@@ -151,6 +152,7 @@
     <ClCompile Include="src\plugins\models\core\core.cpp" />
     <ClCompile Include="src\plugins\models\export\export.cpp" />
     <ClCompile Include="src\plugins\models\harness\aim_all\aim_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\anim_import_all\anim_import_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\harness\blend_all\blend_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\brush_all\brush_all.cpp" />
@@ -191,6 +193,7 @@
     <ClCompile Include="src\plugins\models\tools\brush\brush.cpp" />
     <ClCompile Include="src\plugins\models\tools\checks\checks.cpp" />
     <ClCompile Include="src\plugins\models\tools\clip_edit\clip_edit.cpp" />
+    <ClCompile Include="src\plugins\models\tools\clip_files\clip_files.cpp" />
     <ClCompile Include="src\plugins\models\tools\companions\companions.cpp" />
     <ClCompile Include="src\plugins\models\tools\curves\curves.cpp" />
     <ClCompile Include="src\plugins\models\tools\decimate\decimate.cpp" />
@@ -265,6 +268,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\assets\anim\anim.h" />
+    <ClInclude Include="src\assets\anim_import\anim_import.h" />
     <ClInclude Include="src\assets\audio\mp3\mp3.h" />
     <ClInclude Include="src\assets\audio\spec\spec.h" />
     <ClInclude Include="src\assets\audio\vsnd\vsnd.h" />
@@ -379,6 +383,7 @@
     <ClInclude Include="src\plugins\models\core\core.h" />
     <ClInclude Include="src\plugins\models\export\export.h" />
     <ClInclude Include="src\plugins\models\harness\aim_all\aim_all.h" />
+    <ClInclude Include="src\plugins\models\harness\anim_import_all\anim_import_all.h" />
     <ClInclude Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.h" />
     <ClInclude Include="src\plugins\models\harness\blend_all\blend_all.h" />
     <ClInclude Include="src\plugins\models\harness\brush_all\brush_all.h" />
@@ -419,6 +424,7 @@
     <ClInclude Include="src\plugins\models\tools\brush\brush.h" />
     <ClInclude Include="src\plugins\models\tools\checks\checks.h" />
     <ClInclude Include="src\plugins\models\tools\clip_edit\clip_edit.h" />
+    <ClInclude Include="src\plugins\models\tools\clip_files\clip_files.h" />
     <ClInclude Include="src\plugins\models\tools\companions\companions.h" />
     <ClInclude Include="src\plugins\models\tools\curves\curves.h" />
     <ClInclude Include="src\plugins\models\tools\decimate\decimate.h" />
