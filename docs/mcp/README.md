@@ -212,6 +212,8 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_import_file` | `path` | Imports vertex positions from a `.glb`, `.obj` or `.smd` as one undo step. |
 | `model_new` | `template` (prop, character, weapon, knife, chicken, hostage), `path` | Opens the template's game model and forks it to the new game path. |
 | `model_preset` | `op` (save or apply), `path` | Saves the model's hitboxes as a preset file, or applies one to the same bones as one undo step. |
+| `model_decimate` | `keep`, `mesh` | Quadric decimation to the share of triangles, seams and open edges locked; reports the error in units. |
+| `model_view` | `mode` | Viewport mode: lit, albedo, normals, uv, clay or wireframe. |
 | `model_save_vpk` | `path` | Packs the model, and the edited game clip, into a VPK at their game paths. |
 | `model_export_vmdl` | `folder` | Writes the model as ModelDoc-style `.vmdl` source with its mesh and animations in a `.glb` beside it. |
 | `model_fork` | `path` | Gives the open model a new game path, so saves never touch the original. |

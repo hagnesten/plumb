@@ -26,6 +26,17 @@ Hitbox bounds are stored in Source's Z-up bone space, and the editor converts th
 
 Picking a mesh shows a field taking x, y and z offsets in Source units (Z up) and a uniform scale about the mesh's bounds center, for example `0 0 6 1.4`. The check button, Enter, `modelmove <mesh> <x> <y> <z> <scale>` or `model_transform_mesh` applies it. Edited buffers that were meshopt-compressed are compressed again with Plumb's own meshopt encoder, so they stay near their original size; zstd is dropped. For `MVTX` meshes the flags in `CTRL` are updated, and for packed `MBUF` meshes the new payload is appended and the buffer descriptor repointed. Undo restores the exact original bytes. Bounds in the model data are not updated yet.
 
+## LOD decimation
+
+`modeldecimate <mesh or all> <keep>` (or `model_decimate`) cuts triangles for a lighter LOD with Plumb's own quadric decimation (`assets/decimate`). Each vertex carries the summed, area-weighted planes of its triangles. The cheapest half-edge collapse comes off a heap and merges a vertex into an existing neighbour, so vertex buffers stay as they are. Some vertices and collapses are protected:
+
+- open edges and UV seams are locked, so no holes open;
+- collapses that would flip a face are refused, and so are collapses that break the link condition (the two vertices may share only the two neighbours across their edge).
+
+Removed triangles become degenerate, so draw ranges stay valid. The status line reports triangles before and after, and the real error: the largest and mean distance from each removed vertex to the triangles that replace its fan. `modelview wireframe` (or `model_view`) shows the result; the modes are lit, albedo, normals, uv, clay and wireframe.
+
+![The chicken decimated from 7,305 to 2,191 triangles in wireframe](../media/model-decimate.png)
+
 ## Mesh buffer compression
 
 CS2 stores most vertex and index buffers meshopt-compressed. Plumb decodes them and encodes them again with its own encoders: vertex buffers as zigzag deltas per byte lane in 16-value groups (version 0, and version 1 with 8- or 16-bit delta channels picked per 4-byte column and a 0/1/2/4/8-bit or literal mode per lane), index buffers with the edge and vertex FIFOs (versions 0 and 1, matching the original buffer). Re-encoded triangles can come back rotated (b c a instead of a b c), which keeps their winding, as in the reference codec. `modelbuffers` (or `model_buffers`) lists every buffer of the open model with its element count, stride, compression, stored size and encoded size, and checks that each one decodes back exactly.
@@ -246,6 +257,8 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelab mark`, `modelab swap`, `modelab clear` | Marks, swaps to or forgets the B state. |
 | `modelnew <template> [<game path>]` | Starts a new model from a template, forked to the game path. |
 | `modelpreset save <file>`, `modelpreset apply <file>` | Saves the model's hitboxes as a preset, or applies one. |
+| `modeldecimate <mesh or all> <keep>` | Decimates to the given share of triangles. |
+| `modelview <mode>` | Sets the viewport mode: lit, albedo, normals, uv, clay or wireframe. |
 | `modelvpk <path.vpk>` | Packs the model and edited clip into a VPK at their game paths. |
 | `modelvmdl <folder>` | Writes the model as `.vmdl` source with a `.glb` beside it. |
 | `modelbrowse [<filter>]` | Shows the model browser. |
@@ -263,7 +276,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 
 ## MCP
 
-62 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, keys, retargeting, physics, joints and ragdolls, mesh buffers, glTF, OBJ and SMD files, cameras and turntables, diff, checks, autosave, A/B compare, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
+64 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, keys, retargeting, physics, joints and ragdolls, mesh buffers, glTF, OBJ and SMD files, cameras and turntables, diff, checks, autosave, A/B compare, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
 
 ## Gates
 
@@ -287,6 +300,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--graph-all <pak01_dir.vpk> --model-out <report>` | All 232 graphs (42,936 nodes) load with every node link and data slot in range. All 232 reach a clip with default parameters; in 192 that clip is in the archive (the rest are templates whose clips come from variations). Driving each graph's ID parameters through every ID it compares reaches 832 distinct clips. |
 | `--anim-roundtrip <pak01_dir.vpk> --model-out <report>` | All 2,841 `.vnmclip_c` decode; all 391,198 frames sample with 0 invalid rotations out of 10.4 million and no reads outside the data; track counts match all 70 skeletons; all clips, skeletons and 232 graphs save and reload identically. Every frame is also encoded again with Plumb's encoder. 2,452 clips come back byte-identical; in the rest the encoder sometimes picks a different but equivalent component (0.04% of 38.5 million values). Every re-encoded pose decodes to the original within one quantization step (0 mismatches). |
 | `--model-interchange-all <pak01_dir.vpk> --model-out <report>` | Every model with a mesh is written as `.obj` and `.smd` and read back by Plumb's readers. The `.obj` must keep every vertex, UV and LOD 0 face. The `.smd` must keep every LOD 0 triangle, bone name and parent, and skin weight, and its bind skeleton must put every bone where the model has it, including bones at gimbal lock. Every 10th model is also lifted 3 units in the `.smd`, imported, saved, reloaded and checked: 13,992 of 13,992 both ways (25.3 million vertices, 26.9 million triangles, 1,399 imports). |
+| `--model-decimate-all <pak01_dir.vpk> --model-out <report>` | Every model with a mesh is decimated to half its triangles. Each must lose triangles, keep exactly the same open edges, reload identically, draw the right number of triangles and undo exactly: 10,138 of 10,138 (26.0 million triangles to 16.1 million, mean error 0.41 units). The other 3,854 have nothing collapsible because every vertex sits on a seam or open edge. The worst error, 1,018 units, is on the dust skydome, which is a sky sphere thousands of units across. |
 | `--model-presets-all <pak01_dir.vpk> --model-out <report>` | Every model's hitboxes are saved as a preset, the preset is changed and applied, every hitbox is checked against it, and the model reloads identically and undoes exactly: 339 of 339 (7,061 hitboxes). |
 | `--model-checks-all <pak01_dir.vpk> --model-out <report>` | All 6 templates find and load their game model. Every model is checked. 13,783 of 14,001 have no problems. The game itself names 404 bones its skeletons lack, uses 149 materials that are not in `pak01`, and has 9 models with no readable mesh. A bone name planted in each of the 768 skinned models is reported every time. |
 | `--weapons-test <pak01_dir.vpk> --weapons-out <report>` | 71 weapon models and 1,456 skins load. |
@@ -297,7 +311,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 These are on the plan in `plumb-model-editor-plan.md` and are not in the editor yet:
 
 - importing new topology, skeletons and animations, and DMX;
-- extrude, inset, bevel, bridge, weld, split, mirror, normals, the UV editor and LOD decimation;
+- extrude, inset, bevel, bridge, weld, split, mirror, normals and the UV editor; decimated LODs that also shrink the vertex and index buffers;
 - the weight brush in the viewport and aim IK;
 - the curve editor, animation layers, blending, root motion editing, events and onion skin;
 - the anim graph editor and saving `.vnmgraph_c`;

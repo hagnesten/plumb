@@ -1,0 +1,15 @@
+plugin load vpk
+plugin load models
+assets @archive models/chicken/chicken.vmdl_c
+frames 20
+modelopen models/chicken/chicken.vmdl_c
+frames 10
+modelview wireframe
+frames 6
+shot wirebefore
+modeldecimate all 0.3
+frames 10
+shot decimated
+theme light
+frames 6
+shot decimatedlight
