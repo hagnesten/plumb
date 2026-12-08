@@ -159,105 +159,6 @@ These need no binary either. Start with `material_archive`, then `material_open`
 | `material_verify` | `folder` | Reopens what `material_save` wrote and compares every block. |
 | `material_texture` | `png`, `path`, `folder`, `format` (`bc7`), `data`, `param` | Writes a PNG as a compiled texture (`.vtex_c`) at the game path under `folder`, with a full mip chain, reads it back and reports the PSNR. `format` is `bc7`, `rgba8888`, `bgra8888`, `dxt1` or `dxt5`; `data` set to `true` filters mips in plain values for normal and data maps. `param` points an existing texture parameter of the open material, such as `g_tColor`, at the new texture as one undo step. |
 
-## Model tools
-
-Start with `model_archive`, then `model_open`. `model_outline` numbers every row, and the other tools take those numbers.
-
-| Tool | Arguments | What it does |
-| --- | --- | --- |
-| `model_archive` | `path` | Opens a Source 2 archive such as `pak01_dir.vpk`. |
-| `model_list` | `filter`, `limit` (100) | Models in the archive. |
-| `model_open` | `path` | A game path such as `weapons/models/ak47/weapon_rif_ak47.vmdl`, or a `.vmdl_c` file on disk. |
-| `model_outline` | `kind`, `filter` | Numbered rows: meshes, materials, body groups, LODs, bones, attachments, hitbox sets, hitboxes, physics parts, animations and sequences. |
-| `model_fields` | `row` | Every field under a row as dotted paths, such as `m_vMaxBounds.2 = 1.547`. |
-| `model_set` | `row`, `field`, `value` | Sets a field. The first path part is searched for under the row; later parts are child keys or array positions. Numbers take a number or a sum. |
-| `model_stats` | | Vertices, triangles, draw parts, bones, LODs, mesh and material groups, blocks. |
-| `model_bones` | `filter` | Every bone with its index, parent and bind position, its position in model units and its own X, Y and Z axes in model space (the axes `model_key` rotates about). |
-| `model_undo`, `model_redo`, `model_history` | | The edit history. |
-| `model_save` | `folder` | Writes the `.vmdl_c` under `folder` at its game path, then reloads and compares every block. |
-| `model_verify` | `folder` | Reopens what `model_save` wrote and compares it. |
-| `model_animations` | `filter` | Clips with frame count, rate, and whether they loop or are delta clips. |
-| `model_pose` | `clip`, `frame`, `filter` | Plays a clip paused at a frame and returns every bone's animated world position. An empty clip returns to the bind pose. |
-| `model_game_clips` | `filter`, `limit` (40) | Standalone `.vnmclip` clips whose skeleton shares bones with the open model. |
-| `model_game_clip` | `path`, `frame`, `filter` | Plays a `.vnmclip` on the model, with tracks mapped to bones by name, paused at a frame, and returns the animated bone positions. |
-| `model_effect` | `row`, `path` | Plays a particle system with control point 0 on an attachment row, and reports how many particles it reaches and where they are. An empty path stops it. |
-| `model_fit_hitbox` | `row` | Fits a hitbox to the vertices weighted to its bone. Boxes take the bounds; capsules run along the longest side. |
-| `model_transform_mesh` | `mesh`, `x`, `y`, `z`, `scale` (1) | Moves and scales one mesh about its bounds center, in Source units. One undo step. |
-| `model_select` | `rule`, `value`, `add` | Selects vertices: `mesh` (mesh number), `above` or `below` (a height), `grow` or `clear`. Returns the count. |
-| `model_move_selection` | `x`, `y`, `z`, `scale` (1) | Moves and scales the selected vertices about their center. |
-| `model_delete_faces` | | Deletes the faces whose three corners are all selected. |
-| `model_bind_vertices` | `bone` | Binds the selected vertices fully to a bone, adding it to the mesh's remapping table when needed. |
-| `model_bone_weights` | `limit` (40) | Vertex count and summed weight per bone, largest first. |
-| `model_ik` | `bone`, `x`, `y`, `z`, `mode` (`two_bone`), `chain`, `attachment` | Two-bone IK, `look_at`, or `aim` (a chain of bones turned until the axis from an attachment points at the target) toward a target, shown on the skinned mesh. |
-| `model_graph` | `path` | Opens a `.vnmgraph`, evaluates it and plays the clip it reaches. Returns the parameters and the active node chain. |
-| `model_graph_set` | `parameter`, `value` | Sets a graph parameter, evaluates again and plays the new clip. |
-| `model_clip_rotate` | `bone`, `x`, `y`, `z`, `degrees` | Rotates a bone about an axis on every frame of the playing game clip. |
-| `model_clip_save` | `folder` | Saves the playing clip as `.vnmclip_c` and compares every frame after a reload. |
-| `model_transform_physics` | `row`, `x`, `y`, `z`, `scale` (1) | Moves and scales a physics part: hulls with their planes, spheres and capsules. |
-| `model_buffers` | | Every vertex and index buffer with count, stride, compression, stored size and the size of Plumb's meshopt encoding, each checked to decode back exactly. |
-| `model_rename_bone` | `bone`, `name` | Renames a bone in every block that names it, recomputing physics name hashes. |
-| `model_add_bone` | `name`, `parent`, `x`, `y`, `z`, `rx`, `ry`, `rz` | Adds a bone under a parent at a local offset and rotation (degrees). |
-| `model_reparent_bone` | `bone`, `parent` | Moves a bone under a new parent, keeping its world pose. |
-| `model_remove_bone` | `bone` | Removes a bone nothing uses; says what blocks it otherwise. |
-| `model_bind_pose` | `bone`, `x`, `y`, `z`, `rx`, `ry`, `rz` | Sets a bone's bind pose and updates the inverse bind matrices below it. |
-| `model_attachment` | `name`, `bone`, `x`, `y`, `z` | Adds an attachment on a bone, or moves an existing one. |
-| `model_export_gltf` | `path` | Writes the open model as `.glb`: LOD 0, skin, bone names, animations. |
-| `model_import_gltf` | `path` | Reads a `.glb` with the model's vertices and takes its positions, as one undo step. |
-| `model_key` | `bone`, `frame`, `rx`, `ry`, `rz`, `tx`, `ty`, `tz`, `op` (`set`) | Keys a bone's rotation and translation on the playing game clip, or clears keys (`op` = `clear`). |
-| `model_keys` | | The keyed bones and their key frames. |
-| `model_diff` | | Every field and raw block that differs from the model as it was opened. |
-| `model_checks` | | Problems in the open model: missing bones, uneven weights, empty hitboxes, missing materials, broken joints. |
-| `model_autosave` | `op` (save or restore), `path` | Writes the model as an autosave now, or reopens one at its game path. |
-| `model_ab` | `op` (mark, swap or clear) | A/B compare between the model and a marked state, each with its own undo history. |
-| `model_export_file` | `path` | Exports the model as `.glb`, `.obj` (Y-up) or `.smd` (Source axes, skeleton and weights). |
-| `model_import_file` | `path` | Imports vertex positions from a `.glb`, `.obj` or `.smd` as one undo step. `model_export_file` also writes `.dmx`. |
-| `model_new` | `template` (prop, character, weapon, knife, chicken, hostage), `path` | Opens the template's game model and forks it to the new game path. |
-| `model_preset` | `op` (save or apply), `path` | Saves the model's hitboxes, attachments and joint limits as a preset file, or applies one as one undo step. |
-| `model_decimate` | `keep`, `mesh` | Quadric decimation to the share of triangles, seams and open edges locked; reports the error in units. |
-| `model_subdivide` | `mesh`, `call`, `levels` | Loop subdivision of one draw call, one to three levels; seams welded, open edges kept as creases, UVs and skin weights interpolated, normals recomputed. |
-| `model_sculpt` | `brush`, `points`, `radius`, `strength`, `mirror`, `delta`, `subtract`, `mesh`, `call` | One sculpt stroke: draw, clay, inflate, blob, smooth, flatten, scrape, pinch, crease, grab or layer, on front faces with a smooth falloff; seams welded, normals recomputed. |
-| `model_view` | `mode` | Viewport mode: lit, albedo, normals, uv, clay or wireframe. |
-| `model_geometry` | `op`, `amount`, `depth` | Extrude, inset, bevel, split, weld, mirror, bridge, flip or normals on the selected vertices as one undo step; new vertices get recomputed normals and become the selection. |
-| `model_brush` | `bone`, `vertex`, `radius`, `strength`, `subtract` | One weight brush dab around a vertex with a smooth falloff, as one undo step. |
-| `model_import_mesh` | `path`, `mesh`, `call`, `skeleton` | Imports new geometry from a `.glb`, `.obj`, `.smd` or `.dmx` into a draw call, adding the file's missing bones. |
-| `model_physics_mesh` | `row`, `from` | Rebuilds a physics mesh's tree, or builds the mesh from the selected faces. |
-| `model_root_motion` | `op` (report, scale, offset, flatten), `x`, `y`, `z` | Reports or edits the game clip's root motion, recomputing delta and velocities. |
-| `model_events` | `op` (list, add, move, remove), `index`, `id`, `start`, `duration` | Lists or edits the game clip's events; times are fractions of the clip. |
-| `model_clip_file` | `op` (export, import), `path`, `folder` | Exports the game clip as an SMD, glTF (`.glb`) or DMX animation, or imports one by bone name into a new `.vnmclip_c`. |
-| `model_uv` | `op` (show, unwrap, off), `mesh`, `call`, `margin` | UV pane, and box-projection unwrap with split seams and shelf packing. |
-| `model_graph_edit` | `op` (fields, text, set, resource, save), `node`, `field`, `value`, `index`, `folder` | Lists and edits graph node fields, prints a node as KV3, swaps clips, and saves `.vnmgraph_c`. |
-| `model_curve` | `bone`, `op` (report, set, show, off), `frame`, `channel`, `degrees` | Reports a bone's rotation curves, keys one channel, or opens and closes the curve pane. |
-| `model_onion` | `step`, `count` | Onion skin: ghost poses step frames apart, count each way; step 0 turns it off. |
-| `model_companion` | `op` (add, list or clear), `path`, `attach` | Shows other models with the open one, following its bones by name or riding on one bone. |
-| `model_viewmodel` | `action`, `extra` | With a weapon path, opens the first-person arms with the weapon and a glove; with fire, reload, draw, inspect or idle, plays that viewmodel clip, fire with a muzzle flash. |
-| `model_render` | `path`, `width`, `height`, `samples`, `bounces`, `frames`, `first`, `step`, `yaw`, `pitch`, `zoom`, `turn`, `field`, `exposure`, `theme`, `animate`, `finishes` | Renders the model with Plumb's path tracer in a studio: one PNG, numbered PNGs, or an MP4 turntable or clip. |
-| `model_body` | `spec`, `mesh`, `call`, `only`, `margin` | Builds a skinned body mesh from shapes on the skeleton, imports it into a draw call and unwraps its UVs. |
-| `model_paint` | `spec`, `mesh`, `call`, `size`, `fresh` | Paints a draw call's texture in 3D with fills, bone regions, shapes, projected decals, patterns, grime and baked occlusion. |
-| `model_blend_clip` | `path`, `weight`, `mode` (override, additive), `mask`, `folder` | Blends or layers another clip of the same skeleton into the game clip, optionally on one bone's subtree, and bakes it. |
-| `model_save_vpk` | `path` | Packs the model, and the edited game clip, into a VPK at their game paths. |
-| `model_export_vmdl` | `folder` | Writes the model as ModelDoc-style `.vmdl` source with its mesh and animations in a `.glb` beside it. |
-| `model_fork` | `path` | Gives the open model a new game path, so saves never touch the original. |
-| `model_turntable` | `path`, `frames` (72) | Turns the camera once around the model and writes 640×360 PNG frames to a folder or an `.mp4`. |
-| `model_camera` | `mode`, `fov` (68), `x`, `y`, `z` | Switches the viewport to the viewmodel camera at the given eye point, or back to the orbit camera. |
-| `model_new_clip` | `frames`, `fps` (30) | Starts a new clip for the model's skeleton in the reference pose, ready for keys. |
-| `model_retarget` | `template`, `folder` | Bakes the playing game clip onto the skeleton of the template clip and writes it as a new `.vnmclip_c`. |
-| `model_joints` | | Every physics joint with its bones, limits and anchor. |
-| `model_joint` | `op`, `index`, `body1`, `body2`, `swing`, `twist_min`, `twist_max` | `limits`, `add` or `remove` a physics joint; angles in degrees. |
-| `model_ragdoll` | `seconds` (2) | Simulates the joints as a ragdoll and poses the skinned mesh with the result. |
-| `model_hull` | `row`, `from` (`part`) | Rebuilds a physics part's hulls with Plumb's quickhull, or replaces its first hull with the hull of the selected vertices (`from` = `selection`). |
-| `model_weights` | `op`, `bone`, `amount` (0.25), `mesh` (0) | Edits the selected vertices' weights: `add`, `subtract`, `set`, `smooth`, `normalize`, `mirror`, `auto` or `transfer`. |
-
-## Example: a longer AK-47 hitbox
-
-```
-model_archive    path = C:\...\game\csgo\pak01_dir.vpk
-model_open       path = weapons/models/ak47/weapon_rif_ak47.vmdl
-model_outline    kind = hitbox
-model_fields     row = 41
-model_set        row = 41, field = m_vMaxBounds.2, value = 8*2
-model_save       folder = C:\mods
-```
-
 ## Example: red chams
 
 Asking the assistant "make red chams that show through walls and save them to C:\mods" leads to calls like these:
@@ -310,7 +211,7 @@ save_project
   Start-Process C:\tools\plumb\Plumb.exe -ArgumentList --mcp -RedirectStandardInput requests.txt -RedirectStandardOutput tools.txt -Wait
   ```
 
-  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 55 starting with `model_` and 15 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
+  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_` and 15 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
 - **Only the binary tools appear.** The `plugins` folder is not next to `Plumb.exe`. Copy the whole release folder, not just the executable.
 - **"No archive is open"**. Call `particle_archive` first, with the full path to `pak01_dir.vpk`.
 - **Textures draw as soft round sprites.** That part of the archive (`pak01_NNN.vpk`) is not on disk. Effects still edit and save correctly.

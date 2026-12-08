@@ -343,11 +343,11 @@ The Decrypt tab recovers the keys of an encrypted game connection from the runni
 
 ## Plugins
 
-Tools that are not reverse engineering are plugins. The Plugins tab (Plugins > Plugins, or the puzzle button on the start screen) lists them, loads and unloads them, and shows their commands. A loaded plugin adds its tab, its commands to the Plugins menu with their shortcuts, and a start-screen button. Plumb remembers which plugins are loaded. Four plugins ship with Plumb: the VPK Browser, the Particle Editor, the Model Editor and the Material Editor.
+Tools that are not reverse engineering are plugins. The Plugins tab (Plugins > Plugins, or the puzzle button on the start screen) lists them, loads and unloads them, and shows their commands. A loaded plugin adds its tab, its commands to the Plugins menu with their shortcuts, and a start-screen button. Plumb remembers which plugins are loaded. Three plugins ship with Plumb: the VPK Browser, the Particle Editor and the Material Editor.
 
 - On Windows each plugin is a DLL in the `plugins` folder next to Plumb.exe that exports `plumb_plugin`. Plumb finds them at start, and they share nothing with the executable except the API. The Linux build compiles them in.
 - A plugin implements `plugin::tool` from `src/plugins/api/api.h` and reaches Plumb only through `plugin::host`. That covers drawing, widgets (buttons, fields with focus, chips, lists, scrollbars, tooltips), input state, the 3D scene and particle pipeline, a shared picture slot with a stamp that tells a plugin when another one replaced its image, reading back the rendered 3D scene, file-open requests, the log, recent files and command-line arguments. The API version is 5; plugins built for another version are not loaded.
-- Plugins can publish services to each other by name. The VPK Browser publishes its open archive (find, extract, read textures), and the Particle Editor uses it to load game systems. The Particle Editor publishes "open this system", which adds an edit button to the VPK Browser's particle view; the Model Editor and Material Editor do the same for models and materials.
+- Plugins can publish services to each other by name. The VPK Browser publishes its open archive (find, extract, read textures), and the Particle Editor uses it to load game systems. The Particle Editor publishes "open this system", which adds an edit button to the VPK Browser's particle view; the Material Editor does the same for materials.
 - `src/plugins/kit` has a base class with the usual helpers (IDs, ink, widgets, input mirrored each frame), so a tool reads like the rest of Plumb.
 - Plugins take part in headless runs: capture scripts load them with `plugin load <id>` and send them their own script commands, their self-tests run under `--self-test`, and their harness modes (`--particle-roundtrip`, `--particle-schema` and the archive tests) run when their arguments are given.
 ![Plugins tab with the VPK Browser and Particle Editor loaded](docs/media/plugins.png)
@@ -455,98 +455,9 @@ A plugin (load it under Plugins, then Ctrl+Alt+K) for building and editing Sourc
 
 ![Particle Editor start page with live template thumbnails](docs/media/particle-start.png)
 
-## Model Editor
+## Models
 
-A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser's edit button. An outliner lists meshes, materials, body groups, LODs, the bone tree, attachments, hitbox sets, physics parts and animations. The viewport draws the model with its bones, the picked attachment and the hitboxes of the picked set as boxes and capsules on their bones (buttons in its corner turn bones and hitboxes off and physics shapes on: convex hulls from their half-edge data, spheres and capsules; a hitbox's fit button sizes it to the vertices weighted to its bone), and the inspector shows the picked item's fields; click a value to change it. Every edit is one undoable step, and the model saves as `.vmdl_c` at its game path under a chosen folder and is read back to confirm it is identical.
-
-- `--model-roundtrip <pak01_dir.vpk> --model-out <report>` loads, saves and reloads every model: all 14,001 come back with identical blocks and the same meshes.
-- `--model-edit-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` edits a surface property, a physics shape and a bone sphere in every model, saves it to disk and reloads it: 14,001 of 14,001 pass.
-- Vertices can be box-selected in the viewport (Ctrl-drag), grown along triangles, and moved or scaled as one undo step. Faces whose corners are all selected can be deleted, and the index buffer is written again.
-- Picking a bone shows the vertices it moves, weighted. Selected vertices can be bound fully to a bone, which rewrites their blend data and extends the mesh's bone remapping table when needed. `--model-skin-all` binds vertices in all 377 skinned models and checks every vertex after reload: 377 of 377 pass.
-- Physics parts can be moved and scaled. Convex hulls keep their planes consistent, and spheres and capsules follow. `--model-physics-all` checks all 1,371 models whose first part has such shapes: every hull stays inside its planes, every point is exact, and the edit reloads and undoes exactly.
-- Game clips can be edited (rotate a bone across every frame) and saved as `.vnmclip_c` with Plumb's own encoder. Saved clips reload frame for frame. Re-encoding all 2,841 CS2 clips reproduces every pose within one quantization step.
-- CS2 animation graphs (`.vnmgraph_c`) open in a graph pane with their control parameters and the active node chain. Changing a parameter re-evaluates the state machines and selectors and plays the clip they reach on the model. `--graph-all` checks all 232 graphs: every one reaches a clip, and driving their ID parameters reaches 832 distinct clips.
-- Two-bone IK and look-at pose the skeleton on the skinned mesh: a chicken's foot can be lifted toward a point, or its head turned to look at one.
-- Game clips can be keyframed. Rotation and translation keys on any bone are interpolated between frames and encoded into the clip, and a dope sheet above the timeline shows them. Bones that do not move in a clip are made animated by laying out the clip's compressed stream again. `--anim-keys-all` keys all 2,759 multi-frame clips and checks all 17.8 million baked rotations and 53.4 million translation values against the clip plus the keys.
-- New clips can be started from scratch in the reference pose and keyed.
-- The outliner, inspector, history and graph are dockable panes that can be moved to any edge and resized; the layout is saved per user.
-- A model browser lists every model in the archive with search and rendered thumbnails, and models can be forked to new game paths.
-- Models write out as `.vmdl` source in ModelDoc's node layout, with the mesh and animations in a `.glb` beside it. `--model-vmdl-all` writes all 14,001 and parses them back with every attachment, hitbox, body group and animation.
-- A diff lists every field and buffer changed since the model was opened.
-- Checks list missing bones, uneven weights, empty hitboxes, missing materials and broken joints. `--model-checks-all` checks all 14,001 models and catches a planted missing bone in all 768 skinned ones.
-- Topology edits extrude, inset, bevel, split, weld, mirror, bridge and flip selected faces. Vertex and index buffers grow and draw calls are updated in place. `--model-geometry-all` runs them all on 13,977 models, checks the counts after a reload, and undoes each one to the original bytes.
-- Normals and tangents are decoded and written in both of CS2's compressed formats and recomputed after topology edits and decimation. All 24.9 million compressed normals in the game encode back to the same direction.
-- New meshes import from `.glb`, `.obj`, `.smd` and `.dmx` (keyvalues2 and binary DMX, read by Plumb's own reader) into any draw call, with UVs, normals, skin weights and missing bones added.
-- Physics triangle meshes draw in the viewport, move and scale with their part, and get bounding-volume trees from Plumb's own builder. All 4,918 trees in the game check under Plumb's reading of the format.
-- Viewmodel previews open the first-person arms with a weapon on the `wpn` bone and a glove on the hands, then play fire, reload, draw and inspect clips with the muzzle flash on the weapon's attachment. All 11 gloves and 81 weapons pair with the arms.
-- Presets carry hitboxes, attachments and ragdoll joint limits from one model to another.
-- The open model autosaves a minute after the last edit, and an A/B button swaps between it and a marked state, each with its own undo history.
-- Models export to `.obj` and Valve `.smd` (skeleton and weights) with Plumb's own writers and import edited positions back. `--model-interchange-all` round-trips all 13,992 models with meshes both ways.
-- New models start from templates (prop, character, weapon, knife, chicken, hostage), and hitboxes save and apply as presets by bone (`--model-presets-all`: 339 of 339).
-- Edited models show in the Particle Editor as model particles and stand-ins.
-- LODs decimate with Plumb's own quadric edge collapse, with seams and open edges locked and the real error reported. `--model-decimate-all` halves 10,138 models with no holes opened.
-- Draw calls can be Loop-subdivided one to three levels, with UV seams welded, open edges kept as creases, and UVs and skin weights interpolated. `--model-subdivide-all` subdivides 13,989 models with four times the triangles and no new holes.
-- Draw calls can be sculpted with eleven brushes (draw, clay, inflate, blob, smooth, flatten, scrape, pinch, crease, grab, layer), with mirroring, front-face masking and welded seams. `--model-sculpt-all` runs every brush on 1,359 models with nothing outside the brush moved and every stroke undone exactly.
-- Edited models and clips pack into VPKs at their game paths. `--model-vpk-all` packs 1,401 game models and reads every one back identically.
-- Turntables export as PNG frames or H.264 MP4.
-- Models render offline with Plumb's own path tracer in a studio, with soft area lights, a seamless floor, denoising and filmic tone mapping, as stills, turntables or animated clips.
-- New skinned bodies build from smooth shapes placed on the skeleton, meshed with surface nets and weighted to their bones. Textures paint in 3D on the model with shapes, projected decals, patterns, grime and ray-traced occlusion.
-- A viewmodel camera shows weapons from the first-person eye point, with CS2's 68-degree viewmodel field of view.
-- Clips can be retargeted onto another skeleton by bone name and baked as new `.vnmclip_c` files, with translations scaled to the target's bone lengths. `--anim-retarget-all` retargets all 2,841 clips onto their own skeletons through another clip and gets every frame back.
-- Edited models export as glTF binaries, with skin and animations, and an export reshaped in Blender imports back as a vertex edit. `--model-gltf-all` exports all 13,992 models with meshes and reads them back with identical positions, UVs, triangles, bone names and skin weights. It also imports moved positions back into each one, and every one reloads exactly.
-- Physics joints can be listed, given new limits, added and removed. Any jointed model, such as an agent, can be previewed as a ragdoll that falls onto the ground and poses its skinned mesh. `--model-joints-all` edits and simulates all 83 jointed models; for 1,124 of their 1,134 joints, both frames agree on the anchor.
-- Convex physics hulls can be rebuilt with Plumb's own quickhull, or made from selected mesh vertices, and written back in CS2's half-edge layout. `--model-hull-all` rebuilds all 7,470 non-empty hulls in the game: every one builds and keeps its vertices, the bounds, centroid and radius match, and all 7,470 match Valve's stored volume. 7,377 are written back exactly; the other 93 need more half-edges than the format allows and are written as support-point approximations.
-- Skin weights of selected vertices can be added to, subtracted from, set, smoothed, normalized, mirrored left to right, auto-weighted from bone distance, and transferred from another mesh. Weights always keep four bones summing to exactly one. `--model-weights-all` runs all eight edits on every one of the 759 skinned models, reloading after each and checking every vertex: 759 pass.
-- Bones can be renamed (in every block that names them, with physics name hashes recomputed), added, reparented with their world pose kept, and removed when nothing is skinned, attached or hit-tested to them. A bone's bind pose can be set; the inverse bind matrices below it follow so the mesh stays at rest. Attachments can be added and moved. `--model-skeleton-all` does all of this to every one of the 768 models with a skeleton (11,302 bones): 768 pass, reload identically and undo exactly.
-- Meshes can be moved and scaled. The vertex buffers are decoded from both CS2 layouts (per-buffer `MVTX` blocks and packed `MBUF`/VBIB blocks, meshopt- or zstd-compressed) and written back as one undo step. Buffers that were meshopt-compressed are compressed again with Plumb's own meshopt vertex and index encoders. `--model-meshopt-all` re-encodes all 30,588 compressed buffers in the game and decodes them back exactly, at 411.75 MB against the original 411.58 MB. `--model-mesh-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` moves the first mesh of every model, saves to disk, reloads, checks that exactly that mesh's vertices moved by the requested amount, then undoes. 13,992 of 13,992 models with a mesh pass (22.4 million vertices); the other 9 have no mesh.
-
-Picking an animation in the outline plays it on the model with a timeline under the viewport: play, pause, stop back to the bind pose, scrub to any frame, and speed from 0.05x to 4x. Bones, hitboxes, attachments and attached effects follow the animated skeleton, so a muzzle effect rides along with the shoot clip. Frames are sampled by number, so the same frame always gives the same pose. Counter-Strike 2's standalone clips (`.vnmclip`, the animation-graph format) play too: their tracks are mapped onto the model's bones by name, so the AK-47 world model can play its viewmodel draw, reload and inspect clips through the weapon skeleton they carry.
-
-- `--anim-roundtrip <pak01_dir.vpk> --model-out <report>` decodes every one of the 2,841 `.vnmclip_c` files and samples all 391,198 frames. All 10.4 million compressed rotations decode as valid quaternions, no read leaves its clip's data, and every clip's track count matches its skeleton. All `.vnmclip_c`, `.vnmskel_c` and `.vnmgraph_c` files also save and reload identically.
-
-Picking an attachment shows a field for a particle system. Any CS2 effect (or a `.vpcf_c` saved by the Particle Editor) then plays in the viewport with control point 0 held on that attachment, so a muzzle flash sits on `muzzle_flash` and follows the model. The effect loader is shared with the VPK Browser.
-
-![Model Editor with the AK-47 hitbox fitted to its bone's vertices](docs/media/model-hitboxes.png)
-
-![Model Editor drawing the AK-47's convex physics hull](docs/media/model-physics.png)
-
-![Model Editor with the chicken's head and tail vertices selected and lifted](docs/media/model-vertices.png)
-
-![Model Editor showing the chicken's head_ENV skin weights](docs/media/model-weights.png)
-
-![Model Editor posing the chicken with two-bone IK on a leg and look-at on the head](docs/media/model-ik.png)
-
-![Model Editor browser with thumbnails of the Dust props](docs/media/model-browser.png)
-
-![Model Editor showing the AK-47 drawing in the viewmodel camera](docs/media/model-viewmodel.png)
-
-![Model Editor with neck and head keys on the chicken's idle clip in the dope sheet](docs/media/model-keys.png)
-
-![Model Editor showing the FBI agent as a ragdoll after 1.5 seconds](docs/media/model-ragdoll.png)
-
-![Model Editor replacing the AK-47's physics hull with the convex hull of its mesh](docs/media/model-hull.png)
-
-![Model Editor painting weights onto the chicken's neck and smoothing them](docs/media/model-weightpaint.png)
-
-![Model Editor bone panel after renaming the chicken's head, adding a comb bone and attachment, and moving the bind pose](docs/media/model-skeleton.png)
-
-![Model Editor driving the chicken's animation graph into its Squat state](docs/media/model-graph.png)
-
-![Model Editor with the chicken's idle clip edited to bend the neck, saved and reloaded](docs/media/model-clip-edit.png)
-
-![Model Editor playing CS2 sparks on the AK-47's muzzle_flash attachment](docs/media/model-effects.png)
-
-![Model Editor paused on frame 30 of the AK-47 reload, with the magazine pulled out](docs/media/model-animation.png)
-
-### Showcase: the Redline karambit
-
-Redline is an original skin for the CS2 karambit, made only through the Model Editor's MCP tools from [docs/models/showcase/redline.json](docs/models/showcase/redline.json): `model_fork` copies the karambit, `model_paint` paints an etched crimson hex scale on a black blade, a polished edge, V marks and a red-striped grip from `redline_paint.txt`, and `material_texture` writes it as a BC7 `.vtex_c`. The stills and the turntable were rendered by Plumb's own path tracer and written by its own H.264 encoder.
-
-![The Redline karambit: an etched crimson hex scale on a black blade, a polished edge, V marks and a red-striped grip](docs/media/showcase/redline-dark.png)
-
-![Redline in the light studio](docs/media/showcase/redline-light.png)
-
-Video: [the Redline turntable](docs/media/showcase/redline-turntable.mp4).
+Model editing moved out of Plumb into its own program, Kiln: a 3D modeler for meshes and Counter-Strike 2 models with its own interface, MCP server and tests. The VPK Browser still opens, draws and exports models.
 
 ## Material Editor
 
@@ -652,7 +563,7 @@ Plugins can add their own tools through the plugin API (`mcp_tool_count`, `mcp_t
 
 A test session over stdio opens the CS2 grenade explosion and edits two fields. It forks a game system in as a child, forks a linked child, and adds a module and a preset. It then moves control point 0, simulates, saves, and verifies that 3 of 3 saved systems reload identically from `.vpcf` and from `.vpcf_c`.
 
-The Model Editor adds 19 `model_` tools: `model_archive`, `model_list`, `model_open`, `model_outline`, `model_fields`, `model_set`, `model_fit_hitbox`, `model_animations`, `model_pose`, `model_game_clips`, `model_game_clip`, `model_effect`, `model_stats`, `model_bones`, `model_undo`, `model_redo`, `model_history`, `model_save` and `model_verify`. The Material Editor adds 14 `material_` tools: `material_archive`, `material_list`, `material_open`, `material_new` (chams and map templates), `material_show`, `material_set`, `material_add`, `material_shader`, `material_rename`, `material_undo`, `material_redo`, `material_history`, `material_save` and `material_verify`. [docs/mcp](docs/mcp/README.md#material-tools) lists their arguments.
+The Material Editor adds 14 `material_` tools: `material_archive`, `material_list`, `material_open`, `material_new` (chams and map templates), `material_show`, `material_set`, `material_add`, `material_shader`, `material_rename`, `material_undo`, `material_redo`, `material_history`, `material_save` and `material_verify`. [docs/mcp](docs/mcp/README.md#material-tools) lists their arguments.
 
 ## Keys
 
@@ -706,4 +617,4 @@ Linux (static executable with its own X11 client, renderer and font engine, cros
 msbuild props\unix.proj
 ```
 
-Output: `build\release\linux\plumb`. The Linux build is one static executable, so the VPK Browser, Particle Editor, Model Editor and Material Editor are compiled in and listed as built-in plugins.
+Output: `build\release\linux\plumb`. The Linux build is one static executable, so the VPK Browser, Particle Editor and Material Editor are compiled in and listed as built-in plugins.
