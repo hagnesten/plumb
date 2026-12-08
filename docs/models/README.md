@@ -45,6 +45,23 @@ CS2 stores most vertex and index buffers meshopt-compressed. Plumb decodes them 
 
 Ctrl-drag in the viewport draws a box and selects the vertices inside it; Ctrl+Shift adds to the selection. When the model is animating, the box uses the posed vertices. Selected vertices show as accent dots. While a selection exists, a panel at the top of the inspector shows the count, a grow button (adds every vertex sharing a triangle with the selection), a clear button and a move field (x y z in Source units, then a scale about the selection's center). Moving is one undo step. The minus button deletes every face whose three corners are all selected. Deleted triangles are collapsed in the index buffer, which is written again (meshopt-compressed if it was), so draw call ranges stay valid. Scripts and MCP select by rule: `modelselect mesh <n>`, `modelselect above <height>`, `modelselect below <height>`, `modelselect grow`, `modelselect clear`, `modelmovesel <x> <y> <z> <scale>` and `modeldeletefaces`, or `model_select`, `model_move_selection` and `model_delete_faces`.
 
+## Geometry
+
+The geometry row of the selection panel, `modelgeometry <op> [<amount>] [<depth>]` and `model_geometry` change the mesh's topology. A face counts as selected when all three of its corners are. Every operation is one undo step:
+
+- **extrude** moves the selected faces outward by the amount in units and closes the sides with walls;
+- **inset** pulls the border of the selected faces in by the fraction, with walls joining it to the old border;
+- **bevel** insets by the fraction, then raises by the depth;
+- **split** gives the selected faces their own vertices;
+- **weld** merges selected vertices closer than the amount and drops triangles that collapse;
+- **mirror** copies whole draw calls across axis 0, 1 or 2 with the winding reversed;
+- **bridge** removes two separate groups of faces and joins their borders with a tube;
+- **flip** reverses the winding of the selected faces.
+
+Vertices that share a position, such as the two sides of a UV seam, move together and count as one when finding borders, so seams inside a selection do not open. New vertices copy every attribute (UVs, normals, weights) from the vertex they come from and become the selection, so extrudes chain. Plumb grows the vertex and index buffers (`assets/mesh_topology`). It writes the new element counts, shifts the start index of every later draw call that shares the index buffer, and updates the draw call's index count and vertex range and its scene object's bounds. A 16-bit index buffer becomes 32-bit when a new vertex needs it. Draw calls split into meshlets and meshes with morph targets are refused, because their extra data depends on the vertex layout. Copied normals are not recomputed yet.
+
+![The chicken's head and tail extruded 0.6 units, with the 1,974 new vertices selected and the geometry row in the selection panel](../media/model-geometry.png)
+
 ## Skin weights
 
 Picking a bone shows the vertices it moves as dots, more opaque where the weight is higher. CS2 characters often skin through `_ENV` helper bones; `model_bone_weights` lists the bones that actually carry weight. With vertices selected and a bone picked, the person button in the selection panel binds those vertices fully to that bone (`modelbind <bone>`, `model_bind_vertices`). The vertex buffers' blend indices and weights are rewritten. If the bone is not yet in the mesh's slice of `m_remappingTable`, it is inserted there and the starts of later meshes shift. The edit covers both blocks and the buffers in one undo step.
@@ -253,6 +270,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelkey <bone> <frame> <rx> <ry> <rz> [<tx> <ty> <tz>]`, `modelkey clear` | Keys a bone of the playing game clip, or clears all keys. |
 | `modeldiff` | Compares the model with the file as opened. |
 | `modelchecks` | Lists problems in the model. |
+| `modelgeometry <op> [<amount>] [<depth>]` | Extrude, inset, bevel, split, weld, mirror, bridge or flip on the selection. |
 | `modelautosave [<file>]`, `modelrestore [<file>]` | Writes an autosave now, or reopens one. |
 | `modelab mark`, `modelab swap`, `modelab clear` | Marks, swaps to or forgets the B state. |
 | `modelnew <template> [<game path>]` | Starts a new model from a template, forked to the game path. |
@@ -276,7 +294,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 
 ## MCP
 
-64 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, keys, retargeting, physics, joints and ragdolls, mesh buffers, glTF, OBJ and SMD files, cameras and turntables, diff, checks, autosave, A/B compare, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
+65 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, topology edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, keys, retargeting, physics, joints and ragdolls, mesh buffers, glTF, OBJ and SMD files, cameras and turntables, diff, checks, autosave, A/B compare, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
 
 ## Gates
 
@@ -301,6 +319,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--anim-roundtrip <pak01_dir.vpk> --model-out <report>` | All 2,841 `.vnmclip_c` decode; all 391,198 frames sample with 0 invalid rotations out of 10.4 million and no reads outside the data; track counts match all 70 skeletons; all clips, skeletons and 232 graphs save and reload identically. Every frame is also encoded again with Plumb's encoder. 2,452 clips come back byte-identical; in the rest the encoder sometimes picks a different but equivalent component (0.04% of 38.5 million values). Every re-encoded pose decodes to the original within one quantization step (0 mismatches). |
 | `--model-interchange-all <pak01_dir.vpk> --model-out <report>` | Every model with a mesh is written as `.obj` and `.smd` and read back by Plumb's readers. The `.obj` must keep every vertex, UV and LOD 0 face. The `.smd` must keep every LOD 0 triangle, bone name and parent, and skin weight, and its bind skeleton must put every bone where the model has it, including bones at gimbal lock. Every 10th model is also lifted 3 units in the `.smd`, imported, saved, reloaded and checked: 13,992 of 13,992 both ways (25.3 million vertices, 26.9 million triangles, 1,399 imports). |
 | `--model-decimate-all <pak01_dir.vpk> --model-out <report>` | Every model with a mesh is decimated to half its triangles. Each must lose triangles, keep exactly the same open edges, reload identically, draw the right number of triangles and undo exactly: 10,138 of 10,138 (26.0 million triangles to 16.1 million, mean error 0.41 units). The other 3,854 have nothing collapsible because every vertex sits on a seam or open edge. The worst error, 1,018 units, is on the dust skydome, which is a sky sphere thousands of units across. |
+| `--model-geometry-all <pak01_dir.vpk> --model-out <report>` | In every model with an editable mesh, a triangle that is the only face on its three vertices is extruded 2 units, inset, bevelled, split, welded, mirrored, bridged to a distant triangle and flipped. After each operation the model must reload with exactly the vertex and index counts the operation makes. Extruded vertices must sit 2 units along the face normal, and the extruded model must reload identically. Every operation must undo to the original bytes: 13,977 of 13,977 (17.3 million vertices added, 17.9 million triangles changed; 13,661 bridges, the rest have no suitable second triangle). 202 welds are refused because they would empty a two-triangle draw call. 24 models have no mesh the operations can take (one has morph targets). |
 | `--model-presets-all <pak01_dir.vpk> --model-out <report>` | Every model's hitboxes are saved as a preset, the preset is changed and applied, every hitbox is checked against it, and the model reloads identically and undoes exactly: 339 of 339 (7,061 hitboxes). |
 | `--model-checks-all <pak01_dir.vpk> --model-out <report>` | All 6 templates find and load their game model. Every model is checked. 13,783 of 14,001 have no problems. The game itself names 404 bones its skeletons lack, uses 149 materials that are not in `pak01`, and has 9 models with no readable mesh. A bone name planted in each of the 768 skinned models is reported every time. |
 | `--weapons-test <pak01_dir.vpk> --weapons-out <report>` | 71 weapon models and 1,456 skins load. |
@@ -311,7 +330,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 These are on the plan in `plumb-model-editor-plan.md` and are not in the editor yet:
 
 - importing new topology, skeletons and animations, and DMX;
-- extrude, inset, bevel, bridge, weld, split, mirror, normals and the UV editor; decimated LODs that also shrink the vertex and index buffers;
+- recomputing and writing normals and tangents, and the UV editor; topology edits on meshlet draw calls and morphing meshes; decimated LODs that also shrink the vertex and index buffers;
 - the weight brush in the viewport and aim IK;
 - the curve editor, animation layers, blending, root motion editing, events and onion skin;
 - the anim graph editor and saving `.vnmgraph_c`;
