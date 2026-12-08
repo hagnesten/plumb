@@ -536,29 +536,33 @@ Picking an attachment shows a field for a particle system. Any CS2 effect (or a 
 
 ![Model Editor paused on frame 30 of the AK-47 reload, with the magazine pulled out](docs/media/model-animation.png)
 
-### Showcase: Vex and the Redline knife
+### Showcase: Vex and the Redline karambit
 
-Vex is an original masked mercenary in red and black, and Redline is an original skin for the CS2 default knife. Both were made only through the Model Editor's MCP tools, from the recipes in [docs/models/showcase](docs/models/showcase). Every picture and video below was rendered by Plumb's own path tracer and H.264 writer. Steps:
+Vex is an original masked mercenary in red and black, and Redline is an original skin for the CS2 karambit. Vex's mesh was sculpted in Blender from scratch by the scripts in [docs/models/showcase/blender](docs/models/showcase/blender) and brought into the Model Editor through its MCP tools; Redline was painted entirely in Plumb. The recipes are in [docs/models/showcase](docs/models/showcase).
 
-1. `model_fork` copies a CS2 agent to `agents/models/vex/vex.vmdl`.
-2. `model_body` builds a new skinned body around its skeleton from smooth shapes: a fitted base, a masked head with raised lenses, a belt with pouches and buckle, a thigh holster, knee pads, boots and two sheaths crossed on the back.
-3. `model_paint` paints the suit in 3D: a crimson hex weave, black flanks, a projected V crest and tactical harness, gloves, boots, a crested mask, grime and ray-traced occlusion.
-4. The walk cycle is a new 32-frame clip. It is keyed bone by bone with `model_key`, with keys solved from the bones' world axes so the feet stay planted.
-5. The knife rides on the right hand through `model_companion`.
+1. `vex_build.py` builds the body as a signed distance field on the CS2 agent skeleton: layered deltoids, biceps, triceps and forearm heads, pecs, abs, obliques, lats and traps, quads, hamstrings and calves, with grooves carved along the sternum, abs and pec lines. The gear is modelled into the same field: a belt with a steel and enamel buckle and pouches, an X harness with a chest ring, thigh holsters with grips and straps, two swords crossed on the back, gloves and boots. OpenVDB meshes it, and each vertex is weighted to the bones of the shapes nearest to it.
+2. `vex_render.py` shades the suit (pebbled fabric, black flanks and stripes, almond lenses in black eye patches), renders the Blender stills, and bakes a 4096 colour map and a tangent-space normal map before exporting a skinned `.glb`.
+3. In Plumb, `model_fork` copies a CS2 agent to `agents/models/vex/vex.vmdl`, `model_import_mesh` brings in the 220,001-vertex skinned mesh, and `material_texture` writes the colour map as a BC7 `.vtex_c`.
+4. The walk cycle is a new 32-frame clip keyed bone by bone with `model_key`, with keys solved from the bones' world axes so the feet stay planted.
+5. The karambit rides on the right hand through `model_companion`, wearing the Redline texture painted with `model_paint`.
 
-![Vex mid-stride with the Redline knife, path-traced in the dark studio](docs/media/showcase/vex-walk-dark.png)
+![Vex mid-stride with the Redline karambit, rendered in Blender Cycles](docs/media/showcase/vex-blender-dark.png)
 
-![Vex in the light studio](docs/media/showcase/vex-walk-light.png)
+![The same pose in the light studio, Blender Cycles](docs/media/showcase/vex-blender-light.png)
 
-![Vex from behind, with the crossed sheaths and wrapped handles](docs/media/showcase/vex-back.png)
+![Vex walking in Plumb's dark studio, path-traced by Plumb with the baked colour and normal maps](docs/media/showcase/vex-walk-dark.png)
 
-![The Redline knife skin: an etched crimson hex scale on gunmetal, a polished edge, the V mark and a red-wrapped grip](docs/media/showcase/redline-dark.png)
+![Vex in Plumb's light studio](docs/media/showcase/vex-walk-light.png)
+
+![Vex from behind, with the crossed swords and harness](docs/media/showcase/vex-back.png)
+
+![The Redline karambit: an etched crimson hex scale on a black blade, a polished edge, V marks and a red-striped grip](docs/media/showcase/redline-dark.png)
 
 ![Redline in the light studio](docs/media/showcase/redline-light.png)
 
-Videos: [the walk cycle](docs/media/showcase/vex-walk.mp4), [a walking turntable](docs/media/showcase/vex-turntable.mp4) and [the Redline turntable](docs/media/showcase/redline-turntable.mp4). Each is a 720p H.264 file under 1 MB, and ffmpeg reads them as Constrained Baseline.
+Videos, rendered by Plumb's path tracer and written by its own H.264 encoder: [the walk cycle](docs/media/showcase/vex-walk.mp4), [a walking turntable](docs/media/showcase/vex-turntable.mp4) and [the Redline turntable](docs/media/showcase/redline-turntable.mp4).
 
-The recipes also write the game files to `build/showcase`: `vex.vmdl_c`, the walk clip as `.vnmclip_c`, the forked knife model, and both painted textures as BC7 `.vtex_c` with mips.
+The recipes also write the game files to `build/showcase`: `vex.vmdl_c`, the walk clip as `.vnmclip_c`, the forked karambit model, and both textures as BC7 `.vtex_c` with mips.
 
 ## Material Editor
 
