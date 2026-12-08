@@ -1,6 +1,5 @@
 #include "assets/gltf_anim/gltf_anim.h"
 #include "assets/gltf/gltf.h"
-#include "assets/keys/keys.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 
@@ -59,104 +58,6 @@ void assets::rotation_matrix_quaternion ( const float* matrix, float* out ) {
 
 }
 
-void assets::sample_gltf_channel ( const gltf_channel& channel, float time, float* out ) {
-
-	int32_t keys = channel.times.count ( );
-	int32_t width = channel.width;
-	int32_t stride = channel.mode == gltf_mode_cubic ? 3 : 1;
-	int32_t middle = channel.mode == gltf_mode_cubic ? 1 : 0;
-
-	if ( keys <= 0 || width <= 0 || channel.values.count ( ) < keys * stride * width )
-		return;
-
-	auto value = [ & ] ( int32_t key, int32_t part ) {
-
-		return channel.values.data ( ) + static_cast < size_t > ( ( key * stride + part ) * width );
-
-	};
-
-	auto copy = [ & ] ( const float* from ) {
-
-		for ( int32_t k = 0; k < width; k++ )
-			out [ k ] = from [ k ];
-
-	};
-
-	if ( keys == 1 || time <= channel.times [ 0 ] ) {
-
-		copy ( value ( 0, middle ) );
-
-		return;
-
-	}
-
-	if ( time >= channel.times [ static_cast < size_t > ( keys - 1 ) ] ) {
-
-		copy ( value ( keys - 1, middle ) );
-
-		return;
-
-	}
-
-	int32_t low = 0;
-	int32_t high = keys - 1;
-
-	while ( high - low > 1 ) {
-
-		int32_t mid = ( low + high ) / 2;
-
-		if ( channel.times [ static_cast < size_t > ( mid ) ] <= time )
-			low = mid;
-		else
-			high = mid;
-
-	}
-
-	float t0 = channel.times [ static_cast < size_t > ( low ) ];
-	float span = channel.times [ static_cast < size_t > ( high ) ] - t0;
-	float u = span > 0.0f ? ( time - t0 ) / span : 0.0f;
-
-	if ( channel.mode == gltf_mode_step ) {
-
-		copy ( value ( low, middle ) );
-
-		return;
-
-	}
-
-	if ( channel.mode == gltf_mode_cubic ) {
-
-		float u2 = u * u;
-		float u3 = u2 * u;
-		const float* p0 = value ( low, 1 );
-		const float* m0 = value ( low, 2 );
-		const float* p1 = value ( high, 1 );
-		const float* m1 = value ( high, 0 );
-
-		for ( int32_t k = 0; k < width; k++ )
-			out [ k ] = ( 2.0f * u3 - 3.0f * u2 + 1.0f ) * p0 [ k ] + ( u3 - 2.0f * u2 + u ) * span * m0 [ k ] + ( -2.0f * u3 + 3.0f * u2 ) * p1 [ k ] + ( u3 - u2 ) * span * m1 [ k ];
-
-	} else if ( width == 4 ) {
-
-		slerp ( value ( low, 0 ), value ( high, 0 ), u, out );
-
-		return;
-
-	} else
-		for ( int32_t k = 0; k < width; k++ )
-			out [ k ] = value ( low, 0 ) [ k ] + ( value ( high, 0 ) [ k ] - value ( low, 0 ) [ k ] ) * u;
-
-	if ( width == 4 ) {
-
-		float length = math::sqrt ( out [ 0 ] * out [ 0 ] + out [ 1 ] * out [ 1 ] + out [ 2 ] * out [ 2 ] + out [ 3 ] * out [ 3 ] );
-
-		for ( int32_t k = 0; k < 4; k++ )
-			out [ k ] = length > 1e-12f ? out [ k ] / length : ( k == 3 ? 1.0f : 0.0f );
-
-	}
-
-}
-
 bool assets::build_motion_glb ( const base::list < base::text >& names, const base::list < int32_t >& parents, const base::list < nm_transform >& poses, int32_t frames, float step, const wchar_t* name, base::list < uint8_t >& out ) {
 
 	out.clear ( );
@@ -195,10 +96,10 @@ bool assets::build_motion_glb ( const base::list < base::text >& names, const ba
 
 			const nm_transform& pose = poses [ static_cast < size_t > ( f * count + node ) ];
 
-			if ( kind == gltf_path_translation )
+			if ( kind == key_path_translation )
 				for ( int32_t k = 0; k < 3; k++ )
 					put_float ( pose.translation [ k ] );
-			else if ( kind == gltf_path_scale )
+			else if ( kind == key_path_scale )
 				for ( int32_t k = 0; k < 3; k++ )
 					put_float ( pose.scale );
 			else {
@@ -220,9 +121,9 @@ bool assets::build_motion_glb ( const base::list < base::text >& names, const ba
 
 	for ( int32_t n = 0; n < count; n++ ) {
 
-		section ( n, gltf_path_translation );
-		section ( n, gltf_path_rotation );
-		section ( n, gltf_path_scale );
+		section ( n, key_path_translation );
+		section ( n, key_path_rotation );
+		section ( n, key_path_scale );
 
 	}
 
@@ -372,9 +273,9 @@ bool assets::build_motion_glb ( const base::list < base::text >& names, const ba
 
 }
 
-bool assets::read_glb_motion ( const uint8_t* data, uint64_t size, int32_t animation, float step, gltf_motion& out, base::text& problem ) {
+bool assets::read_glb_motion ( const uint8_t* data, uint64_t size, int32_t animation, float step, key_motion& out, base::text& problem ) {
 
-	out = gltf_motion ( );
+	out = key_motion ( );
 
 	auto u32 = [ & ] ( uint64_t at ) {
 
@@ -504,9 +405,7 @@ bool assets::read_glb_motion ( const uint8_t* data, uint64_t size, int32_t anima
 	const json::value& clip = animations->items [ static_cast < size_t > ( animation ) ];
 	const json::value* samplers = json_array ( &clip, "samplers" );
 	const json::value* channels = json_array ( &clip, "channels" );
-	base::list < gltf_channel > read;
-	float start = 1e30f;
-	float end = -1e30f;
+	base::list < key_channel > read;
 
 	for ( int32_t c = 0; channels && samplers && c < channels->items.count ( ); c++ ) {
 
@@ -516,7 +415,7 @@ bool assets::read_glb_motion ( const uint8_t* data, uint64_t size, int32_t anima
 		int32_t sampler_index = json_int ( &item, "sampler", -1 );
 		int32_t node = json_int ( target, "node", -1 );
 		const char* path_name = path ? path->string ( ) : "";
-		int32_t kind = base::same_text ( path_name, "translation" ) ? gltf_path_translation : base::same_text ( path_name, "rotation" ) ? gltf_path_rotation : base::same_text ( path_name, "scale" ) ? gltf_path_scale : 0;
+		int32_t kind = base::same_text ( path_name, "translation" ) ? key_path_translation : base::same_text ( path_name, "rotation" ) ? key_path_rotation : base::same_text ( path_name, "scale" ) ? key_path_scale : 0;
 
 		if ( !kind || node < 0 || node >= node_count || sampler_index < 0 || sampler_index >= samplers->items.count ( ) )
 			continue;
@@ -524,12 +423,12 @@ bool assets::read_glb_motion ( const uint8_t* data, uint64_t size, int32_t anima
 		const json::value& sampler = samplers->items [ static_cast < size_t > ( sampler_index ) ];
 		const json::value* interpolation = sampler.get ( "interpolation" );
 		const char* mode = interpolation ? interpolation->string ( ) : "LINEAR";
-		gltf_channel made;
+		key_channel made;
 		int32_t time_width = 0;
 
 		made.node = node;
 		made.path = kind;
-		made.mode = base::same_text ( mode, "STEP" ) ? gltf_mode_step : base::same_text ( mode, "CUBICSPLINE" ) ? gltf_mode_cubic : gltf_mode_linear;
+		made.mode = base::same_text ( mode, "STEP" ) ? key_mode_step : base::same_text ( mode, "CUBICSPLINE" ) ? key_mode_cubic : key_mode_linear;
 
 		if ( !read_accessor ( source, json_int ( &sampler, "input", -1 ), made.times, time_width ) || time_width != 1 || made.times.empty ( ) || !read_accessor ( source, json_int ( &sampler, "output", -1 ), made.values, made.width ) ) {
 
@@ -539,7 +438,7 @@ bool assets::read_glb_motion ( const uint8_t* data, uint64_t size, int32_t anima
 
 		}
 
-		if ( made.width != ( kind == gltf_path_rotation ? 4 : 3 ) || made.values.count ( ) != made.times.count ( ) * made.width * ( made.mode == gltf_mode_cubic ? 3 : 1 ) ) {
+		if ( made.width != ( kind == key_path_rotation ? 4 : 3 ) || made.values.count ( ) != made.times.count ( ) * made.width * ( made.mode == key_mode_cubic ? 3 : 1 ) ) {
 
 			problem.set ( L"an animation sampler has the wrong size" );
 
@@ -547,62 +446,10 @@ bool assets::read_glb_motion ( const uint8_t* data, uint64_t size, int32_t anima
 
 		}
 
-		start = base::min ( start, made.times [ 0 ] );
-		end = base::max ( end, made.times [ static_cast < size_t > ( made.times.count ( ) - 1 ) ] );
-		read.push ( static_cast < gltf_channel&& > ( made ) );
+		read.push ( static_cast < key_channel&& > ( made ) );
 
 	}
 
-	if ( read.empty ( ) ) {
-
-		problem.set ( L"the animation moves no node" );
-
-		return false;
-
-	}
-
-	out.channels = read.count ( );
-	out.duration = end - start;
-	out.frames = static_cast < int32_t > ( out.duration / step + 0.5f ) + 1;
-
-	if ( out.frames > gltf_frame_limit ) {
-
-		problem.set ( L"the animation is too long" );
-
-		return false;
-
-	}
-
-	out.poses.reserve ( out.frames * node_count );
-
-	for ( int32_t f = 0; f < out.frames; f++ ) {
-
-		int32_t first = out.poses.count ( );
-		float time = base::min ( start + static_cast < float > ( f ) * step, end );
-
-		for ( const nm_transform& pose : rest )
-			out.poses.push ( pose );
-
-		for ( const gltf_channel& channel : read ) {
-
-			nm_transform& pose = out.poses [ static_cast < size_t > ( first + channel.node ) ];
-			float value [ 4 ] = { };
-
-			sample_gltf_channel ( channel, time, value );
-
-			if ( channel.path == gltf_path_translation )
-				for ( int32_t k = 0; k < 3; k++ )
-					pose.translation [ k ] = value [ k ];
-			else if ( channel.path == gltf_path_rotation )
-				for ( int32_t k = 0; k < 4; k++ )
-					pose.rotation [ k ] = value [ k ];
-			else
-				pose.scale = ( value [ 0 ] + value [ 1 ] + value [ 2 ] ) / 3.0f;
-
-		}
-
-	}
-
-	return true;
+	return bake_key_motion ( rest, read, step, out, problem );
 
 }

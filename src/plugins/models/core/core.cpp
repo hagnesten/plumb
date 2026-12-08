@@ -2055,17 +2055,17 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	verify ( reduced_ok && reduced.triangles_before == 200 && reduced.triangles_after <= 50 && reduced.max_error < 1e-4 && assets::boundary_edge_count ( sheet_faces ) == open_before && reduced.locked == 40, L"decimating a flat sheet to a quarter keeps its border, opens no hole and adds no error" );
 
-	assets::gltf_channel cubic;
-	assets::gltf_channel stepped;
+	assets::key_channel cubic;
+	assets::key_channel stepped;
 	float cubic_out [ 4 ] = { };
 	float stepped_out [ 4 ] = { };
 	float node_turn [ 4 ] = { };
 	const float cubic_values [ 6 ] = { 0.0f, 0.0f, 2.0f, 0.0f, 1.0f, 0.0f };
 	const float node_matrix [ 16 ] = { 0.0f, 2.0f, 0.0f, 0.0f, -2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
-	cubic.mode = assets::gltf_mode_cubic;
+	cubic.mode = assets::key_mode_cubic;
 	cubic.width = 1;
-	stepped.mode = assets::gltf_mode_step;
+	stepped.mode = assets::key_mode_step;
 	stepped.width = 1;
 
 	for ( int32_t k = 0; k < 2; k++ ) {
@@ -2079,8 +2079,8 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 	for ( float value : cubic_values )
 		cubic.values.push ( value );
 
-	assets::sample_gltf_channel ( cubic, 0.5f, cubic_out );
-	assets::sample_gltf_channel ( stepped, 0.9f, stepped_out );
+	assets::sample_key_channel ( cubic, 0.5f, cubic_out );
+	assets::sample_key_channel ( stepped, 0.9f, stepped_out );
 	assets::rotation_matrix_quaternion ( node_matrix, node_turn );
 
 	verify ( math::abs ( cubic_out [ 0 ] - 0.75f ) < 1e-5f && stepped_out [ 0 ] == 0.0f && math::abs ( node_turn [ 2 ] - 0.70710678f ) < 1e-5f && math::abs ( node_turn [ 3 ] - 0.70710678f ) < 1e-5f && math::abs ( node_turn [ 0 ] ) + math::abs ( node_turn [ 1 ] ) < 1e-5f, L"glTF cubic and step channels sample by the spec and a scaled node matrix gives its rotation" );
