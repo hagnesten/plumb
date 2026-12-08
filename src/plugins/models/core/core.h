@@ -7,6 +7,7 @@
 #include "plugins/shared/local_archive/local_archive.h"
 #include "render/camera/camera.h"
 #include "render/video/video.h"
+#include "render/trace/scene/scene.h"
 #include "plugins/shared/layout/layout.h"
 #include "assets/editable_doc/editable_doc.h"
 #include "assets/model_outline/model_outline.h"
@@ -45,6 +46,27 @@ namespace models {
 		base::list < base::text > attachment_names;
 		base::list < int32_t > attachment_bones;
 		base::list < float > attachment_offsets;
+
+	};
+
+	struct studio_request {
+
+		int32_t width = 1920;
+		int32_t height = 1080;
+		int32_t samples = 128;
+		int32_t bounces = 4;
+		int32_t frames = 1;
+		int32_t first_frame = 0;
+		int32_t frame_step = 1;
+		float yaw = 35.0f;
+		float pitch = 8.0f;
+		float zoom = 1.0f;
+		float turn = 0.0f;
+		float field = 30.0f;
+		float exposure = 1.0f;
+		bool light = false;
+		bool animate = false;
+		base::text finishes;
 
 	};
 
@@ -431,6 +453,14 @@ namespace models {
 		bool model_turntable_begin ( const wchar_t* target, int32_t frames, bool video, base::writer& note );
 
 		void model_turntable_capture ( );
+
+		bool model_render ( const wchar_t* path, const studio_request& request, base::writer& note );
+
+		void model_trace_materials ( const studio_request& request, render::trace_scene& scene, base::list < int32_t >& slots );
+
+		void model_trace_geometry ( const base::list < float >* posed, const base::list < int32_t >& slots, render::trace_scene& scene );
+
+		void model_trace_frame ( const studio_request& request, float turn, render::trace_scene& scene, render::trace_settings& settings, render::trace_camera& camera );
 
 		bool model_turning = false;
 

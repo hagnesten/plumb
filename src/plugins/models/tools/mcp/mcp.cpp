@@ -1,4 +1,5 @@
 #include "plugins/models/tools/mcp/mcp.h"
+#include "plugins/models/tools/studio/studio.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/tools/graph_edit/graph_edit.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
@@ -87,7 +88,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_viewmodel", "First-person preview: with a weapon model path, opens the first-person arms, puts the weapon on the wpn bone and a glove on the hands. With fire, reload, draw, inspect or idle, plays that clip of the weapon's viewmodel graph on the arms; fire also plays a muzzle flash (or the given effect) on the weapon's muzzle attachment.", "action!:A weapon model path, or fire, reload, draw, inspect or idle|extra:Glove model path for setup, or an effect path for fire" },
 	{ "model_curve", "Curve editor for a bone of the playing game clip: report lists its rotation curves (x, y, z in degrees, Euler ZYX) by frame; set keys one channel to a value at a frame, keeping the other two, which bakes the clip like model_key; show opens the curve pane in the viewport and off closes it.", "bone!:Bone name|op:report, set, show or off, default report|frame#:Frame for set|channel#:0 x, 1 y, 2 z|degrees#:New value for set" },
 	{ "model_graph_edit", "Edit the open animation graph and save it: fields lists a node's number, bool and string fields (one level into sub-objects, like m_transitionDuration.m_flValue); set changes one; resource replaces a clip the graph plays (index into m_resources) with another clip path; save writes .vnmgraph_c under a folder at its game path and checks it reloads identically. The graph pane updates at once.", "op!:fields, set, resource or save|node#:Node number for fields and set|field:Field key for set|value:New value for set, or clip path for resource|index#:Resource number for resource|folder:Folder for save" },
-	{ "model_uv", "UV editor for one draw call: show opens a UV pane with the call's triangles in texture space; unwrap makes new UVs as one undoable step: faces are grouped into charts by their dominant axis, vertices shared by two charts are split so each chart has its own seam, every chart is projected along its axis at one shared scale and the charts are shelf-packed into the unit square with a margin. off closes the pane.", "op!:show, unwrap or off|mesh#:Mesh number, default 0|call#:Draw call in that mesh, default 0|margin#:Gap between charts as a share of the largest chart, default 0.02" }
+	{ "model_uv", "UV editor for one draw call: show opens a UV pane with the call's triangles in texture space; unwrap makes new UVs as one undoable step: faces are grouped into charts by their dominant axis, vertices shared by two charts are split so each chart has its own seam, every chart is projected along its axis at one shared scale and the charts are shelf-packed into the unit square with a margin. off closes the pane.", "op!:show, unwrap or off|mesh#:Mesh number, default 0|call#:Draw call in that mesh, default 0|margin#:Gap between charts as a share of the largest chart, default 0.02" },
+	{ "model_render", "Render the open model offline with Plumb's own path tracer: a studio with a key, fill and rim area light and a seamless floor, game textures, soft shadows, a few bounces of indirect light, an edge-aware denoiser and filmic tone mapping. A .png path writes one still; a .mp4 path or a folder with frames above 1 writes a turntable (turn degrees over the frames) or, with animate, the playing clip frame by frame through Plumb's own H.264 writer. Finishes set roughness, metalness, sheen, tint and an optional PNG texture per material whose path contains the match.", "path!:Output .png, .mp4 or folder|width#:Pixels, default 1920|height#:Pixels, default 1080|samples#:Samples per pixel, default 128|bounces#:Light bounces, default 4|frames#:Frame count, default 1|first#:First clip frame, default 0|step#:Clip frames per rendered frame, default 1|yaw#:Camera angle around the model in degrees, default 35|pitch#:Camera height angle in degrees, default 8|zoom#:Distance multiple, default 1|turn#:Degrees the camera turns over all frames, default 0|field#:Vertical field of view in degrees, default 30|exposure#:Exposure multiple, default 1|theme:dark or light studio, default dark|animate:true renders the playing clip|finishes:match|roughness|metalness|sheen|rrggbb|texture.png entries separated by ;" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1428,6 +1430,44 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				ok = model_new_from_template ( mcp_args::mcp_text ( args, count, L"template" ), mcp_args::mcp_text ( args, count, L"path" ), note );
 			else
 				ok = model_preset ( mcp_args::mcp_text ( args, count, L"op" ), mcp_args::mcp_text ( args, count, L"path" ), note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 77: {
+
+			base::writer note;
+			studio_request request;
+			const wchar_t* theme = mcp_args::mcp_text ( args, count, L"theme" );
+			const wchar_t* animate = mcp_args::mcp_text ( args, count, L"animate" );
+			const wchar_t* finishes = mcp_args::mcp_text ( args, count, L"finishes" );
+
+			request.width = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"width", 1920.0 ) );
+			request.height = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"height", 1080.0 ) );
+			request.samples = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"samples", 128.0 ) );
+			request.bounces = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"bounces", 4.0 ) );
+			request.frames = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"frames", 1.0 ) );
+			request.first_frame = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"first", 0.0 ) );
+			request.frame_step = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"step", 1.0 ) );
+			request.yaw = static_cast < float > ( mcp_args::mcp_number ( args, count, L"yaw", 35.0 ) );
+			request.pitch = static_cast < float > ( mcp_args::mcp_number ( args, count, L"pitch", 8.0 ) );
+			request.zoom = static_cast < float > ( mcp_args::mcp_number ( args, count, L"zoom", 1.0 ) );
+			request.turn = static_cast < float > ( mcp_args::mcp_number ( args, count, L"turn", 0.0 ) );
+			request.field = static_cast < float > ( mcp_args::mcp_number ( args, count, L"field", 30.0 ) );
+			request.exposure = static_cast < float > ( mcp_args::mcp_number ( args, count, L"exposure", 1.0 ) );
+			request.light = theme && base::same_text ( theme, L"light" );
+			request.animate = animate && ( base::same_text ( animate, L"true" ) || base::same_text ( animate, L"1" ) );
+
+			if ( finishes )
+				request.finishes = base::text ( finishes );
+
+			ok = model_render ( mcp_args::mcp_text ( args, count, L"path" ), request, note );
 
 			if ( !ok )
 				fail ( note.text ( ) );

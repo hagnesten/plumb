@@ -223,6 +223,7 @@
     <ClCompile Include="src\plugins\models\tools\selection\selection.cpp" />
     <ClCompile Include="src\plugins\models\tools\skeleton\skeleton.cpp" />
     <ClCompile Include="src\plugins\models\tools\skin\skin.cpp" />
+    <ClCompile Include="src\plugins\models\tools\studio\studio.cpp" />
     <ClCompile Include="src\plugins\models\tools\templates\templates.cpp" />
     <ClCompile Include="src\plugins\models\tools\thumbs\thumbs.cpp" />
     <ClCompile Include="src\plugins\models\tools\turntable\turntable.cpp" />
@@ -252,6 +253,10 @@
     <ClCompile Include="src\plugins\shared\stage\stage.cpp" />
     <ClCompile Include="src\render\camera\camera.cpp" />
     <ClCompile Include="src\render\png\png.cpp" />
+    <ClCompile Include="src\render\trace\bvh\bvh.cpp" />
+    <ClCompile Include="src\render\trace\film\film.cpp" />
+    <ClCompile Include="src\render\trace\scene\scene.cpp" />
+    <ClCompile Include="src\render\trace\shade\shade.cpp" />
     <ClCompile Include="src\render\video\video.cpp" />
     <ClCompile Include="src\runtime\arithmetic\arithmetic.cpp" />
     <ClCompile Include="src\runtime\memory\memory.cpp" />
@@ -446,6 +451,7 @@
     <ClInclude Include="src\plugins\models\tools\selection\selection.h" />
     <ClInclude Include="src\plugins\models\tools\skeleton\skeleton.h" />
     <ClInclude Include="src\plugins\models\tools\skin\skin.h" />
+    <ClInclude Include="src\plugins\models\tools\studio\studio.h" />
     <ClInclude Include="src\plugins\models\tools\templates\templates.h" />
     <ClInclude Include="src\plugins\models\tools\thumbs\thumbs.h" />
     <ClInclude Include="src\plugins\models\tools\turntable\turntable.h" />
@@ -478,6 +484,10 @@
     <ClInclude Include="src\render\colors\colors.h" />
     <ClInclude Include="src\render\fonts\fonts.h" />
     <ClInclude Include="src\render\png\png.h" />
+    <ClInclude Include="src\render\trace\bvh\bvh.h" />
+    <ClInclude Include="src\render\trace\film\film.h" />
+    <ClInclude Include="src\render\trace\scene\scene.h" />
+    <ClInclude Include="src\render\trace\shade\shade.h" />
     <ClInclude Include="src\render\video\video.h" />
     <ClInclude Include="src\runtime\arithmetic\arithmetic.h" />
     <ClInclude Include="src\runtime\memory\memory.h" />

@@ -1,4 +1,5 @@
 #include "plugins/models/core/core.h"
+#include "plugins/models/tools/studio/studio.h"
 #include "plugins/models/harness/roundtrip/roundtrip.h"
 #include "plugins/models/harness/edit_all/edit_all.h"
 #include "plugins/models/harness/anim_roundtrip/anim_roundtrip.h"
@@ -575,6 +576,75 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 			base::parse_real ( part, frames );
 
 		model_turntable_begin ( path, static_cast < int32_t > ( frames ), base::ends_with_folded ( path, L".mp4" ), note );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelrender" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t path [ 260 ] = { };
+		wchar_t part [ 1024 ] = { };
+		studio_request request;
+		base::writer note;
+
+		line.next ( path, 260 );
+
+		while ( line.next ( part, 1024 ) ) {
+
+			wchar_t* split = part;
+
+			while ( *split && *split != L'=' )
+				split++;
+
+			if ( !*split )
+				continue;
+
+			*split++ = 0;
+
+			double value = 0.0;
+			bool number = base::parse_real ( split, value );
+			int32_t whole = static_cast < int32_t > ( value );
+			float real = static_cast < float > ( value );
+
+			if ( base::same_text ( part, L"width" ) && number )
+				request.width = whole;
+			else if ( base::same_text ( part, L"height" ) && number )
+				request.height = whole;
+			else if ( base::same_text ( part, L"samples" ) && number )
+				request.samples = whole;
+			else if ( base::same_text ( part, L"bounces" ) && number )
+				request.bounces = whole;
+			else if ( base::same_text ( part, L"frames" ) && number )
+				request.frames = whole;
+			else if ( base::same_text ( part, L"first" ) && number )
+				request.first_frame = whole;
+			else if ( base::same_text ( part, L"step" ) && number )
+				request.frame_step = whole;
+			else if ( base::same_text ( part, L"yaw" ) && number )
+				request.yaw = real;
+			else if ( base::same_text ( part, L"pitch" ) && number )
+				request.pitch = real;
+			else if ( base::same_text ( part, L"zoom" ) && number )
+				request.zoom = real;
+			else if ( base::same_text ( part, L"turn" ) && number )
+				request.turn = real;
+			else if ( base::same_text ( part, L"field" ) && number )
+				request.field = real;
+			else if ( base::same_text ( part, L"exposure" ) && number )
+				request.exposure = real;
+			else if ( base::same_text ( part, L"theme" ) )
+				request.light = base::same_text ( split, L"light" );
+			else if ( base::same_text ( part, L"animate" ) )
+				request.animate = base::same_text ( split, L"true" ) || base::same_text ( split, L"1" );
+			else if ( base::same_text ( part, L"finishes" ) )
+				request.finishes = base::text ( split );
+
+		}
+
+		model_render ( path, request, note );
+		model_save_note = base::text ( note.text ( ) );
 
 		return true;
 
@@ -1866,6 +1936,11 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 	bool reduced_ok = assets::decimate_indices ( sheet.data ( ), 121, sheet_faces, 0.25f, reduced );
 
 	verify ( reduced_ok && reduced.triangles_before == 200 && reduced.triangles_after <= 50 && reduced.max_error < 1e-4 && assets::boundary_edge_count ( sheet_faces ) == open_before && reduced.locked == 40, L"decimating a flat sheet to a quarter keeps its border, opens no hole and adds no error" );
+
+	base::writer studio_why;
+	bool studio_ok = studio_self_test ( studio_why );
+
+	verify ( studio_ok, studio_ok ? L"" : studio_why.text ( ) );
 
 	notes.add ( L"models: " ).number ( passed ).add ( L" passed, " ).number ( failed ).add ( L" failed" );
 

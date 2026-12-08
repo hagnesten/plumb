@@ -162,6 +162,11 @@ SOURCES = \
 	src/plugins/models/harness/retarget_all/retarget_all.cpp \
 	src/plugins/models/tools/retarget/retarget.cpp \
 	src/plugins/models/tools/turntable/turntable.cpp \
+	src/plugins/models/tools/studio/studio.cpp \
+	src/render/trace/scene/scene.cpp \
+	src/render/trace/bvh/bvh.cpp \
+	src/render/trace/shade/shade.cpp \
+	src/render/trace/film/film.cpp \
 	src/plugins/models/tools/thumbs/thumbs.cpp \
 	src/plugins/models/tools/fork/fork.cpp \
 	src/plugins/models/tools/panes/panes.cpp \
