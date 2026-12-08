@@ -1,6 +1,7 @@
 #include "plugins/particles/core/core.h"
 #include "plugins/particles/harness/schema/schema.h"
 #include "plugins/particles/harness/edit/edit.h"
+#include "plugins/particles/harness/models_all/models_all.h"
 #include "platform/keys/keys.h"
 #include "assets/kv3_text/kv3_text.h"
 #include "assets/panorama/panorama.h"
@@ -1640,7 +1641,7 @@ bool particles::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::schema_mode ( *owner ) || harness::edit_mode ( *this, *owner ) || harness::edit_all_mode ( *this, *owner ) );
+	return owner && ( harness::schema_mode ( *owner ) || harness::edit_mode ( *this, *owner ) || harness::edit_all_mode ( *this, *owner ) || harness::particle_models_all_mode ( *owner ) );
 
 #else
 

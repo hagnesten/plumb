@@ -230,7 +230,7 @@ SOURCES = \
 	src/plugins/models/tools/companions/companions.cpp \
 	src/plugins/models/tools/geometry/geometry.cpp \
 	src/plugins/models/tools/brush/brush.cpp \
-	src/plugins/models/harness/particles_all/particles_all.cpp \
+	src/plugins/particles/harness/models_all/models_all.cpp \
 	src/plugins/models/harness/vpk_all/vpk_all.cpp \
 	src/plugins/models/views/browser/browser.cpp \
 	src/assets/nm_anim/nm_anim.cpp \

@@ -74,6 +74,7 @@ All of these run without a window and never write the app's settings.
 | --- | --- |
 | `--self-test <report>` | Every suite, including the editor's and the simulation's. Ends in `failures 0`. |
 | `--particle-edit-all <pak01_dir.vpk> --particle-out <report> --particle-work <folder>` | Opens every system with its children, edits it, adds a child, plays it with a moving control point, saves `.vpcf` and `.vpcf_c`, and reloads both. |
+| `--particle-models-all <pak01_dir.vpk> --particle-out <report>` | Loads every model through the model stage the Particle Editor draws Render Models particles with: all 13,992 models with meshes load with every vertex (25.3 million). Every 10th of them, 1,400, has its first mesh raised one unit, is saved, and is served at its own game path through the archive service, as the VPK Browser serves the Model Editor's edited model; all 1,400 are drawn with the edit (2.1 million vertices moved). |
 | `--particle-roundtrip <pak01_dir.vpk> --particle-out <report>` | Writes and rereads every system as text and compiled resource and compares them. |
 | `--particle-survey <pak01_dir.vpk> --particle-out <report> [--particle-frames N]` | Simulates every system and counts which module classes are handled and which systems make particles. |
 | `--particle-schema <pak01_dir.vpk> --particle-out <file>` | Regenerates the module schema from the game files. |

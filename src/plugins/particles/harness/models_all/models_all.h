@@ -20,6 +20,6 @@ namespace harness {
 
 	};
 
-	bool model_particles_all_mode ( plugin::host& owner );
+	bool particle_models_all_mode ( plugin::host& owner );
 
 }

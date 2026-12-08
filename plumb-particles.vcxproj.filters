@@ -427,6 +427,18 @@
     <Filter Include="src\plugins\particles\views\checks">
       <UniqueIdentifier>{FD206BE2-5BE0-429A-8C63-8E2A04DA07FC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\particles\harness\models_all">
+      <UniqueIdentifier>{588F0307-4589-4E05-9F7B-D6F7D7E063C7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\editable_doc">
+      <UniqueIdentifier>{457E358F-FE49-4B86-94A0-3ACA3A847C80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\mesh_edit">
+      <UniqueIdentifier>{6416F1E9-224E-4C20-A87B-808DAD86F73B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\meshopt_encode">
+      <UniqueIdentifier>{7BEF70B0-806F-4F49-9D48-472834CB407B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\particles\harness\edit">
       <UniqueIdentifier>{1290D13B-3CF0-40BF-9BB2-E5EE3EF4AB42}</UniqueIdentifier>
     </Filter>
@@ -776,6 +788,18 @@
     </ClCompile>
     <ClCompile Include="src\plugins\particles\views\checks\checks.cpp">
       <Filter>src\plugins\particles\views\checks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\particles\harness\models_all\models_all.cpp">
+      <Filter>src\plugins\particles\harness\models_all</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\editable_doc\editable_doc.cpp">
+      <Filter>src\assets\editable_doc</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\mesh_edit\mesh_edit.cpp">
+      <Filter>src\assets\mesh_edit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\meshopt_encode\meshopt_encode.cpp">
+      <Filter>src\assets\meshopt_encode</Filter>
     </ClCompile>
     <ClCompile Include="src\plugins\particles\harness\edit\edit.cpp">
       <Filter>src\plugins\particles\harness\edit</Filter>
@@ -1168,6 +1192,18 @@
     </ClInclude>
     <ClInclude Include="src\plugins\particles\views\checks\checks.h">
       <Filter>src\plugins\particles\views\checks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\particles\harness\models_all\models_all.h">
+      <Filter>src\plugins\particles\harness\models_all</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\editable_doc\editable_doc.h">
+      <Filter>src\assets\editable_doc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\mesh_edit\mesh_edit.h">
+      <Filter>src\assets\mesh_edit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\meshopt_encode\meshopt_encode.h">
+      <Filter>src\assets\meshopt_encode</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\particles\harness\edit\edit.h">
       <Filter>src\plugins\particles\harness\edit</Filter>

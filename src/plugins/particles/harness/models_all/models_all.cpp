@@ -1,6 +1,6 @@
 #ifdef PLUMB_HARNESS
 
-#include "plugins/models/harness/particles_all/particles_all.h"
+#include "plugins/particles/harness/models_all/models_all.h"
 #include "plugins/shared/harness/harness.h"
 #include "plugins/shared/stage/stage.h"
 #include "assets/model/model.h"
@@ -32,12 +32,12 @@ bool harness::edited_source::read_bytes ( const wchar_t* path, base::list < uint
 
 }
 
-bool harness::model_particles_all_mode ( plugin::host& owner ) {
+bool harness::particle_models_all_mode ( plugin::host& owner ) {
 
 	bind ( owner );
 
-	const wchar_t* archive_path = argument ( L"--model-particles-all" );
-	const wchar_t* out_path = argument ( L"--model-out" );
+	const wchar_t* archive_path = argument ( L"--particle-models-all" );
+	const wchar_t* out_path = argument ( L"--particle-out" );
 
 	if ( !archive_path || !out_path )
 		return false;

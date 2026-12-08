@@ -190,7 +190,6 @@
     <ClCompile Include="src\plugins\models\harness\skin_all\skin_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\uv_all\uv_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\vmdl_all\vmdl_all.cpp" />
-    <ClCompile Include="src\plugins\models\harness\particles_all\particles_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\vpk_all\vpk_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\weights_all\weights_all.cpp" />
     <ClCompile Include="src\plugins\models\tools\animation\animation.cpp" />
@@ -433,7 +432,6 @@
     <ClInclude Include="src\plugins\models\harness\skin_all\skin_all.h" />
     <ClInclude Include="src\plugins\models\harness\uv_all\uv_all.h" />
     <ClInclude Include="src\plugins\models\harness\vmdl_all\vmdl_all.h" />
-    <ClInclude Include="src\plugins\models\harness\particles_all\particles_all.h" />
     <ClInclude Include="src\plugins\models\harness\vpk_all\vpk_all.h" />
     <ClInclude Include="src\plugins\models\harness\weights_all\weights_all.h" />
     <ClInclude Include="src\plugins\models\tools\animation\animation.h" />
