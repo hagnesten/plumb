@@ -6,6 +6,7 @@
 #include "plugins/shared/harness/harness.h"
 #include "assets/mesh_edit/mesh_edit.h"
 #include "assets/normals/normals.h"
+#include "assets/kv3_text/kv3_text.h"
 #include "assets/model/model.h"
 #include "platform/files/files.h"
 #include "base/math/math.h"
@@ -33,6 +34,10 @@ bool harness::model_geometry_all_mode ( plugin::host& owner ) {
 	int32_t skipped_morphs = 0;
 	int32_t skipped_other = 0;
 	int32_t refused = 0;
+	int32_t morph_tested = 0;
+	int32_t morph_edited = 0;
+	int32_t morph_refused = 0;
+	int32_t morph_listed = 0;
 	int32_t op_listed [ models::geometry_op_count ] = { };
 	int64_t op_runs [ models::geometry_op_count ] = { };
 	int64_t op_ok [ models::geometry_op_count ] = { };
@@ -107,6 +112,116 @@ bool harness::model_geometry_all_mode ( plugin::host& owner ) {
 				pick_mesh = m;
 				pick_call = c;
 				call = candidate;
+
+			}
+
+		}
+
+		for ( int32_t m = 0; saw_morphs && m < assets::embedded_mesh_count ( doc ); m++ ) {
+
+			base::list < assets::topology_call > calls;
+			bool done_mesh = false;
+			int32_t last_buffer = -1;
+
+			if ( !assets::read_topology_calls ( doc, m, calls ) )
+				continue;
+
+			for ( const models::vertex_span& span : spans )
+				if ( span.mesh == m )
+					last_buffer = base::max ( last_buffer, span.buffer );
+
+			for ( const assets::topology_call& candidate : calls ) {
+
+				if ( candidate.vertex_buffer != last_buffer )
+					continue;
+
+				assets::topology_mesh morph_mesh;
+				const models::vertex_span* morph_span = nullptr;
+
+				for ( const models::vertex_span& span : spans )
+					if ( span.mesh == m && span.buffer == candidate.vertex_buffer )
+						morph_span = &span;
+
+				if ( done_mesh || !candidate.morphs || !morph_span || candidate.count < 6 || !assets::read_topology_mesh ( doc, candidate, morph_mesh ) )
+					continue;
+
+				done_mesh = true;
+				morph_tested++;
+
+				assets::editable_doc work = doc;
+				base::list < uint8_t > before_bytes;
+				base::list < int32_t > selection;
+				doc_history::doc_step step;
+				base::list < models::geometry_added > added;
+				base::text problem;
+				int32_t control = assets::control_block ( work );
+				const assets::kv3_tree& ctrl = work.blocks [ static_cast < size_t > ( control ) ].tree;
+				int32_t embedded = ctrl.items [ static_cast < size_t > ( assets::tree_child ( ctrl, ctrl.root, L"embedded_meshes" ) ) ].children [ static_cast < size_t > ( m ) ];
+				int32_t morph_block = static_cast < int32_t > ( assets::tree_number ( ctrl, embedded, L"m_nMorphBlock", assets::tree_number ( ctrl, embedded, L"morph_block", -1.0 ) ) );
+				base::list < char > morph_before;
+				base::list < char > morph_after;
+
+				if ( morph_block >= 0 && morph_block < work.blocks.count ( ) && work.blocks [ static_cast < size_t > ( morph_block ) ].structured )
+					assets::kv3_write_text ( work.blocks [ static_cast < size_t > ( morph_block ) ].tree, morph_before );
+
+				for ( assets::editable_block& block : work.blocks )
+					block.changed = false;
+
+				assets::save_editable_doc ( work, before_bytes );
+
+				for ( int32_t k = 0; k < 3; k++ )
+					selection.push ( morph_span->first + static_cast < int32_t > ( morph_mesh.triangles [ static_cast < size_t > ( k ) ] ) );
+
+				int32_t result = models::geometry_doc ( work, spans, selection, 0, 2.0f, 1.0f, &step, added, problem );
+				const wchar_t* morph_failure = nullptr;
+
+				if ( result <= 0 ) {
+
+					if ( problem.get ( ) && base::contains_folded ( problem.get ( ), L"morph" ) )
+						morph_refused++;
+					else
+						morph_failure = L"a morph mesh edit failed without a morph reason";
+
+				} else {
+
+					base::list < uint8_t > saved;
+					assets::editable_doc reloaded;
+					assets::editable_compare compared;
+					doc_history::history history;
+					base::list < uint8_t > restored;
+
+					if ( morph_block >= 0 && morph_block < work.blocks.count ( ) && work.blocks [ static_cast < size_t > ( morph_block ) ].structured )
+						assets::kv3_write_text ( work.blocks [ static_cast < size_t > ( morph_block ) ].tree, morph_after );
+
+					if ( morph_after.count ( ) != morph_before.count ( ) )
+						morph_failure = L"the morph block changed";
+
+					for ( int32_t b = 0; !morph_failure && b < morph_after.count ( ); b++ )
+						if ( morph_after [ static_cast < size_t > ( b ) ] != morph_before [ static_cast < size_t > ( b ) ] )
+							morph_failure = L"the morph block changed";
+
+					if ( !morph_failure && ( !assets::save_editable_doc ( work, saved ) || !assets::load_editable_doc ( saved.data ( ), static_cast < uint64_t > ( saved.count ( ) ), reloaded ) || !assets::compare_editable_docs ( work, reloaded, compared ) ) )
+						morph_failure = L"the edited morph mesh does not reload identically";
+
+					history.commit ( work, static_cast < doc_history::doc_step&& > ( step ) );
+					history.undo ( work );
+					assets::save_editable_doc ( work, restored );
+
+					bool same = restored.count ( ) == before_bytes.count ( );
+
+					for ( int32_t b = 0; same && b < restored.count ( ); b++ )
+						same = restored [ static_cast < size_t > ( b ) ] == before_bytes [ static_cast < size_t > ( b ) ];
+
+					if ( !morph_failure && !same )
+						morph_failure = L"the morph mesh edit does not undo exactly";
+
+					if ( !morph_failure )
+						morph_edited++;
+
+				}
+
+				if ( morph_failure && morph_listed++ < 10 )
+					append ( report, base::writer ( ).add ( L"FAIL morph: " ).add ( morph_failure ).add ( L" " ).add ( problem.get ( ) ? problem.get ( ) : L"" ).add ( L" " ).add ( entry.path.get ( ) ) );
 
 			}
 
@@ -480,7 +595,7 @@ bool harness::model_geometry_all_mode ( plugin::host& owner ) {
 
 	base::writer line;
 
-	line.add ( L"models " ).number ( models ).add ( L" tested " ).number ( tested ).add ( L" all eight operations, reload counts and exact undo " ).number ( passed ).add ( L" skipped: meshlets " ).number ( skipped_meshlets ).add ( L" morphs " ).number ( skipped_morphs ).add ( L" other " ).number ( skipped_other ).add ( L" welds refused because they would empty a draw call " ).number ( refused ).add ( L" vertices added " ).number ( vertices_added ).add ( L" written normals checked " ).number ( normals_checked ).add ( L" triangles changed " ).number ( triangles_added );
+	line.add ( L"models " ).number ( models ).add ( L" tested " ).number ( tested ).add ( L" all nine operations, reload counts and exact undo " ).number ( passed ).add ( L" skipped: meshlets " ).number ( skipped_meshlets ).add ( L" morphs " ).number ( skipped_morphs ).add ( L" other " ).number ( skipped_other ).add ( L" welds refused because they would empty a draw call " ).number ( refused ).add ( L" morph meshes tried " ).number ( morph_tested ).add ( L" extruded with the morph block unchanged, an identical reload and an exact undo " ).number ( morph_edited ).add ( L" refused for morph numbering " ).number ( morph_refused ).add ( L" vertices added " ).number ( vertices_added ).add ( L" written normals checked " ).number ( normals_checked ).add ( L" triangles changed " ).number ( triangles_added );
 
 	for ( int32_t op = 0; op < models::geometry_op_count; op++ )
 		line.add ( L" | " ).add ( models::geometry_op_names [ op ] ).add ( L" " ).number ( op_ok [ op ] ).add ( L"/" ).number ( op_runs [ op ] );

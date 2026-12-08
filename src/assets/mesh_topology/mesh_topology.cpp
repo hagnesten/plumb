@@ -168,6 +168,66 @@ bool assets::topology_blocks ( const editable_doc& doc, const topology_call& cal
 
 }
 
+bool assets::morph_room ( const editable_doc& doc, const topology_call& call, int32_t added, base::text& problem ) {
+
+	int32_t control = control_block ( doc );
+
+	if ( control < 0 )
+		return false;
+
+	const kv3_tree& ctrl = doc.blocks [ static_cast < size_t > ( control ) ].tree;
+	int32_t meshes = tree_child ( ctrl, ctrl.root, L"embedded_meshes" );
+
+	if ( meshes < 0 || call.mesh < 0 || call.mesh >= ctrl.items [ static_cast < size_t > ( meshes ) ].children.count ( ) )
+		return false;
+
+	int32_t embedded = ctrl.items [ static_cast < size_t > ( meshes ) ].children [ static_cast < size_t > ( call.mesh ) ];
+	int32_t block = static_cast < int32_t > ( tree_number ( ctrl, embedded, L"m_nMorphBlock", tree_number ( ctrl, embedded, L"morph_block", -1.0 ) ) );
+
+	if ( block < 0 || block >= doc.blocks.count ( ) || !doc.blocks [ static_cast < size_t > ( block ) ].structured )
+		return true;
+
+	const kv3_tree& morph = doc.blocks [ static_cast < size_t > ( block ) ].tree;
+	int64_t cells = static_cast < int64_t > ( tree_number ( morph, morph.root, L"m_nWidth", 0.0 ) ) * static_cast < int64_t > ( tree_number ( morph, morph.root, L"m_nHeight", 0.0 ) );
+
+	if ( cells <= 0 || added <= 0 )
+		return true;
+
+	base::list < mesh_vertex_data > vertex_list;
+
+	if ( !read_mesh_vertices ( doc, call.mesh, vertex_list ) )
+		return false;
+
+	int64_t total = added;
+	int32_t last = -1;
+
+	for ( const mesh_vertex_data& data : vertex_list ) {
+
+		total += data.count;
+		last = base::max ( last, data.buffer );
+
+	}
+
+	if ( call.vertex_buffer != last ) {
+
+		problem = base::text ( L"morph targets number vertices across all of this mesh's buffers; only its last buffer can take new vertices" );
+
+		return false;
+
+	}
+
+	if ( total > cells ) {
+
+		problem = base::text ( L"the morph grid has no room for that many new vertices" );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
 bool assets::apply_topology ( editable_doc& doc, const topology_call& call, const topology_edit& edit, base::list < int32_t >& raw_blocks, base::text& problem ) {
 
 	raw_blocks.clear ( );
@@ -183,8 +243,8 @@ bool assets::apply_topology ( editable_doc& doc, const topology_call& call, cons
 	if ( call.meshlets )
 		return fail ( L"this draw call is split into meshlets, which topology edits do not rebuild yet" );
 
-	if ( call.morphs )
-		return fail ( L"this mesh has morph targets, whose data depends on the vertex count" );
+	if ( call.morphs && !morph_room ( doc, call, edit.sources.count ( ), problem ) )
+		return false;
 
 	if ( edit.positions.count ( ) != edit.sources.count ( ) * 3 || edit.triangles.count ( ) % 3 )
 		return fail ( L"the edit is malformed" );

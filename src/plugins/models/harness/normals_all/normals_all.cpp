@@ -32,6 +32,10 @@ bool harness::model_normals_all_mode ( plugin::host& owner ) {
 	int64_t morph_calls = 0;
 	int32_t meshlet_examples = 0;
 	int32_t morph_examples = 0;
+	int32_t morph_meshes = 0;
+	int32_t morph_fit_largest = 0;
+	int32_t morph_fit_total = 0;
+	int32_t morph_listed = 0;
 
 	if ( !platform::map_file ( archive_path, false, map ) || !assets::open_archive_view ( map.data, map.size, L"normals", archive ) ) {
 
@@ -60,6 +64,39 @@ bool harness::model_normals_all_mode ( plugin::host& owner ) {
 			continue;
 
 		bool any = false;
+		int32_t control = assets::control_block ( doc );
+
+		for ( int32_t m = 0; control >= 0 && m < assets::embedded_mesh_count ( doc ); m++ ) {
+
+			const assets::kv3_tree& ctrl = doc.blocks [ static_cast < size_t > ( control ) ].tree;
+			int32_t meshes_node = assets::tree_child ( ctrl, ctrl.root, L"embedded_meshes" );
+			int32_t embedded = ctrl.items [ static_cast < size_t > ( meshes_node ) ].children [ static_cast < size_t > ( m ) ];
+			int32_t morph = static_cast < int32_t > ( assets::tree_number ( ctrl, embedded, L"m_nMorphBlock", assets::tree_number ( ctrl, embedded, L"morph_block", -1.0 ) ) );
+			base::list < assets::mesh_vertex_data > buffers;
+
+			if ( morph < 0 || morph >= doc.blocks.count ( ) || !doc.blocks [ static_cast < size_t > ( morph ) ].structured || !assets::read_mesh_vertices ( doc, m, buffers ) )
+				continue;
+
+			const assets::kv3_tree& morph_tree = doc.blocks [ static_cast < size_t > ( morph ) ].tree;
+			int64_t cells = static_cast < int64_t > ( assets::tree_number ( morph_tree, morph_tree.root, L"m_nWidth", 0.0 ) ) * static_cast < int64_t > ( assets::tree_number ( morph_tree, morph_tree.root, L"m_nHeight", 0.0 ) );
+			int64_t largest = 0;
+			int64_t total = 0;
+
+			for ( const assets::mesh_vertex_data& data : buffers ) {
+
+				largest = base::max ( largest, static_cast < int64_t > ( data.count ) );
+				total += data.count;
+
+			}
+
+			morph_meshes++;
+			morph_fit_largest += largest <= cells ? 1 : 0;
+			morph_fit_total += total <= cells ? 1 : 0;
+
+			if ( morph_listed++ < 8 )
+				append ( report, base::writer ( ).add ( L"morph mesh cells " ).number ( cells ).add ( L" largest buffer " ).number ( largest ).add ( L" all buffers " ).number ( total ).add ( L" buffers " ).number ( buffers.count ( ) ).add ( L" " ).add ( entry.path.get ( ) ) );
+
+		}
 
 		for ( int32_t m = 0; m < assets::embedded_mesh_count ( doc ); m++ ) {
 
@@ -197,7 +234,7 @@ bool harness::model_normals_all_mode ( plugin::host& owner ) {
 
 	}
 
-	append ( report, base::writer ( ).add ( L"models " ).number ( models ).add ( L" with decoded normals " ).number ( with_normals ).add ( L" draw calls " ).number ( total_calls ).add ( L" with meshlets " ).number ( meshlet_calls ).add ( L" on morphing meshes " ).number ( morph_calls ) );
+	append ( report, base::writer ( ).add ( L"models " ).number ( models ).add ( L" with decoded normals " ).number ( with_normals ).add ( L" draw calls " ).number ( total_calls ).add ( L" with meshlets " ).number ( meshlet_calls ).add ( L" on morphing meshes " ).number ( morph_calls ).add ( L" morph meshes " ).number ( morph_meshes ).add ( L" whose largest buffer fits the morph grid " ).number ( morph_fit_largest ).add ( L" whose buffers together fit " ).number ( morph_fit_total ) );
 
 	for ( int32_t f = 0; f < normal_format_slots; f++ ) {
 

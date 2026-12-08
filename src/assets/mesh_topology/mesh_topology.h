@@ -46,6 +46,8 @@ namespace assets {
 
 	bool topology_blocks ( const editable_doc& doc, const topology_call& call, base::list < int32_t >& out );
 
+	bool morph_room ( const editable_doc& doc, const topology_call& call, int32_t added, base::text& problem );
+
 	bool apply_topology ( editable_doc& doc, const topology_call& call, const topology_edit& edit, base::list < int32_t >& raw_blocks, base::text& problem );
 
 }
