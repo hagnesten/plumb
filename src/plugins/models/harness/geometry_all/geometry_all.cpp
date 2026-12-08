@@ -219,8 +219,36 @@ bool harness::model_geometry_all_mode ( plugin::host& owner ) {
 
 		base::sort ( far_list.data ( ), far_list.count ( ), [ ] ( const assets::cell_vertex& a, const assets::cell_vertex& b ) { return a.cell > b.cell; } );
 
+		auto only_two = [ & ] ( int32_t other ) {
+
+			int32_t covered = 0;
+
+			for ( int32_t g = 0; g < face_count && covered <= 2; g++ ) {
+
+				bool inside = true;
+
+				for ( int32_t k = 0; k < 3 && inside; k++ ) {
+
+					uint32_t corner = mesh.triangles [ static_cast < size_t > ( g * 3 + k ) ];
+					bool found = false;
+
+					for ( int32_t j = 0; j < 3; j++ )
+						found = found || corner == mesh.triangles [ static_cast < size_t > ( first * 3 + j ) ] || corner == mesh.triangles [ static_cast < size_t > ( other * 3 + j ) ];
+
+					inside = found;
+
+				}
+
+				covered += inside ? 1 : 0;
+
+			}
+
+			return covered == 2;
+
+		};
+
 		for ( int32_t k = 0; k < far_list.count ( ) && k < 32 && far < 0; k++ )
-			if ( alone ( far_list [ static_cast < size_t > ( k ) ].vertex ) )
+			if ( alone ( far_list [ static_cast < size_t > ( k ) ].vertex ) && only_two ( far_list [ static_cast < size_t > ( k ) ].vertex ) )
 				far = far_list [ static_cast < size_t > ( k ) ].vertex;
 
 		base::list < uint8_t > original;
