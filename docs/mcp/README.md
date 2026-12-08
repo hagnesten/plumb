@@ -194,6 +194,12 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_clip_save` | `folder` | Saves the playing clip as `.vnmclip_c` and compares every frame after a reload. |
 | `model_transform_physics` | `row`, `x`, `y`, `z`, `scale` (1) | Moves and scales a physics part: hulls with their planes, spheres and capsules. |
 | `model_buffers` | | Every vertex and index buffer with count, stride, compression, stored size and the size of Plumb's meshopt encoding, each checked to decode back exactly. |
+| `model_rename_bone` | `bone`, `name` | Renames a bone in every block that names it, recomputing physics name hashes. |
+| `model_add_bone` | `name`, `parent`, `x`, `y`, `z`, `rx`, `ry`, `rz` | Adds a bone under a parent at a local offset and rotation (degrees). |
+| `model_reparent_bone` | `bone`, `parent` | Moves a bone under a new parent, keeping its world pose. |
+| `model_remove_bone` | `bone` | Removes a bone nothing uses; says what blocks it otherwise. |
+| `model_bind_pose` | `bone`, `x`, `y`, `z`, `rx`, `ry`, `rz` | Sets a bone's bind pose and updates the inverse bind matrices below it. |
+| `model_attachment` | `name`, `bone`, `x`, `y`, `z` | Adds an attachment on a bone, or moves an existing one. |
 
 ## Example: a longer AK-47 hitbox
 
@@ -258,7 +264,7 @@ save_project
   Start-Process C:\tools\plumb\Plumb.exe -ArgumentList --mcp -RedirectStandardInput requests.txt -RedirectStandardOutput tools.txt -Wait
   ```
 
-  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 32 starting with `model_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
+  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 38 starting with `model_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
 - **Only the binary tools appear.** The `plugins` folder is not next to `Plumb.exe`. Copy the whole release folder, not just the executable.
 - **"No archive is open"**. Call `particle_archive` first, with the full path to `pak01_dir.vpk`.
 - **Textures draw as soft round sprites.** That part of the archive (`pak01_NNN.vpk`) is not on disk. Effects still edit and save correctly.

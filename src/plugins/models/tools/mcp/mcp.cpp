@@ -40,7 +40,13 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_clip_rotate", "Edit the playing game clip: rotate one bone by an angle about an axis in its parent space on every frame. Animated tracks are re-encoded frame by frame, still tracks get a new constant rotation. The model shows the edited clip at once.", "bone!:Bone name|x!:Axis X|y!:Axis Y|z!:Axis Z|degrees!:Angle" },
 	{ "model_clip_save", "Save the playing game clip, with its edits, as .vnmclip_c under a folder at its game path, then reload it and compare every frame.", "folder!:Folder to write into" },
 	{ "model_transform_physics", "Move and scale a physics part: convex hull vertices, hull planes, bounds, centroid and radii, spheres and capsules. Scale is about the part's center. One undo step.", "row#!:Physics row from model_outline|x:Offset along X|y:Offset along Y|z:Offset along Z, up|scale:Uniform scale, default 1" },
-	{ "model_buffers", "List every vertex and index buffer of the open model: element count, stride, whether it is meshopt-compressed, stored size and the size Plumb's own meshopt encoder writes. Every compressed buffer is re-encoded and decoded back to prove it saves exactly.", "" }
+	{ "model_buffers", "List every vertex and index buffer of the open model: element count, stride, whether it is meshopt-compressed, stored size and the size Plumb's own meshopt encoder writes. Every compressed buffer is re-encoded and decoded back to prove it saves exactly.", "" },
+	{ "model_rename_bone", "Rename a bone everywhere it is named: the model skeleton, mesh skeletons, hitboxes, attachments, physics bodies (with their name hashes) and embedded animation channels. One undo step.", "bone!:Current bone name|name!:New name, not used by another bone" },
+	{ "model_add_bone", "Add a bone under a parent with a local offset (and optional rotation in degrees), at the end of the skeleton. One undo step.", "name!:New bone name|parent:Parent bone name, empty for a root bone|x:Local offset X in Source units|y:Local offset Y|z:Local offset Z|rx:Rotation about X in degrees|ry:Rotation about Y|rz:Rotation about Z" },
+	{ "model_reparent_bone", "Move a bone under another parent and keep its world pose. The new parent must come earlier in the skeleton and must not be below the bone. Mesh skeletons get the new parent name. One undo step.", "bone!:Bone name|parent:New parent name, empty for the root" },
+	{ "model_remove_bone", "Remove a bone that nothing is skinned, attached or hit-tested to. Its children move to its parent and keep their world pose; later bone indices shift. Explains what blocks the removal otherwise.", "bone!:Bone name" },
+	{ "model_bind_pose", "Set a bone's bind pose (local offset, and rotation in degrees when given). The inverse bind matrices of the bone and everything below it are updated so the mesh stays where it is at rest. One undo step.", "bone!:Bone name|x!:Local X|y!:Local Y|z!:Local Z|rx:Rotation about X in degrees|ry:Rotation about Y|rz:Rotation about Z" },
+	{ "model_attachment", "Add an attachment on a bone at a local offset, or move an existing attachment to a new offset. One undo step.", "name!:Attachment name|bone:Bone for a new attachment|x:Offset X in Source units|y:Offset Y|z:Offset Z" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1044,6 +1050,55 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				fail ( L"The open model has no readable mesh buffers." );
 			else
 				text.add ( report.text ( ) );
+
+			break;
+
+		}
+
+		case 32:
+		case 33:
+		case 34:
+		case 35:
+		case 36:
+		case 37: {
+
+			const int32_t ops [ 6 ] = { 0, 1, 2, 3, 4, 5 };
+			const wchar_t* first_keys [ 6 ] = { L"bone", L"name", L"bone", L"bone", L"bone", L"name" };
+			const wchar_t* second_keys [ 6 ] = { L"name", L"parent", L"parent", L"", L"", L"bone" };
+			const wchar_t* number_keys [ 6 ] = { L"x", L"y", L"z", L"rx", L"ry", L"rz" };
+			int32_t pick = index - 32;
+			float values [ 6 ] = { };
+			int32_t given = 0;
+			const wchar_t* first_text = mcp_args::mcp_text ( args, count, first_keys [ pick ] );
+			const wchar_t* second_text = *second_keys [ pick ] ? mcp_args::mcp_text ( args, count, second_keys [ pick ] ) : nullptr;
+			base::text first ( first_text ? first_text : L"" );
+			base::text second ( second_text ? second_text : L"" );
+
+			for ( int32_t k = 0; k < 6; k++ ) {
+
+				const wchar_t* number = mcp_args::mcp_text ( args, count, number_keys [ k ] );
+
+				values [ k ] = static_cast < float > ( mcp_args::mcp_number ( args, count, number_keys [ k ], 0.0 ) );
+
+				if ( number && *number )
+					given = k + 1;
+
+			}
+
+			if ( pick == 4 && given < 3 )
+				given = 3;
+
+			if ( given > 3 && given < 6 )
+				given = 6;
+
+			base::writer note;
+
+			ok = model_skeleton_edit ( ops [ pick ], first.get ( ), second.get ( ), values, given, note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
 
 			break;
 

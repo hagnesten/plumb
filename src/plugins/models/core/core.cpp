@@ -7,6 +7,9 @@
 #include "plugins/models/harness/graph_all/graph_all.h"
 #include "plugins/models/harness/physics_all/physics_all.h"
 #include "plugins/models/harness/meshopt_all/meshopt_all.h"
+#include "plugins/models/harness/skeleton_all/skeleton_all.h"
+#include "assets/skeleton_edit/skeleton_edit.h"
+#include "base/murmur/murmur.h"
 #include "assets/meshopt/meshopt.h"
 #include "assets/meshopt_encode/meshopt_encode.h"
 #include "plugins/models/tools/mesh/mesh.h"
@@ -192,6 +195,51 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		float offset [ 3 ] = { static_cast < float > ( values [ 0 ] ), static_cast < float > ( values [ 1 ] ), static_cast < float > ( values [ 2 ] ) };
 
 		return model_transform_physics ( outline_pick, offset, static_cast < float > ( values [ 3 ] ) ) || true;
+
+	}
+
+	const wchar_t* skeleton_words [ 6 ] = { L"modelrenamebone", L"modeladdbone", L"modelreparent", L"modelremovebone", L"modelbindpose", L"modelattach" };
+
+	for ( int32_t op = 0; op < 6; op++ ) {
+
+		if ( !base::same_text ( word, skeleton_words [ op ] ) || !rest )
+			continue;
+
+		plugin::words line = { rest };
+		wchar_t first [ 128 ] = { };
+		wchar_t second [ 128 ] = { };
+		wchar_t part [ 32 ] = { };
+		float values [ 6 ] = { };
+		int32_t given = 0;
+
+		line.next ( first, 128 );
+
+		if ( op != 3 && op != 4 )
+			line.next ( second, 128 );
+
+		if ( ( op == 1 || op == 2 ) && base::same_text ( second, L"-" ) )
+			second [ 0 ] = 0;
+
+		for ( ; given < 6; given++ ) {
+
+			double value = 0.0;
+
+			part [ 0 ] = 0;
+			line.next ( part, 32 );
+
+			if ( !part [ 0 ] || !base::parse_real ( part, value ) )
+				break;
+
+			values [ given ] = static_cast < float > ( value );
+
+		}
+
+		base::writer note;
+
+		model_skeleton_edit ( op, first, second, values, given > 3 && given < 6 ? 3 : given, note );
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
 
 	}
 
@@ -650,6 +698,40 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	verify ( looked && facing_dot > 0.9999f, L"look-at turns the bone's forward axis onto the target" );
 
+	assets::bone_transform posed;
+	const float turn [ 3 ] = { 20.0f, -35.0f, 110.0f };
+	float posed_matrix [ 12 ];
+	float posed_inverse [ 12 ];
+	float posed_product [ 12 ];
+	assets::bone_transform posed_back;
+	bool transform_ok = true;
+
+	posed.position [ 0 ] = 3.0f;
+	posed.position [ 1 ] = -7.5f;
+	posed.position [ 2 ] = 12.0f;
+	posed.scale = 1.25f;
+	assets::euler_to_quaternion ( turn, posed.rotation );
+	assets::transform_to_matrix ( posed, posed_matrix );
+	transform_ok = assets::matrix_invert ( posed_matrix, posed_inverse );
+	assets::matrix_multiply ( posed_inverse, posed_matrix, posed_product );
+	assets::matrix_to_transform ( posed_matrix, posed_back );
+
+	for ( int32_t k = 0; k < 12 && transform_ok; k++ )
+		transform_ok = math::abs ( posed_product [ k ] - ( k % 5 == 0 ? 1.0f : 0.0f ) ) < 0.0001f;
+
+	float rotation_dot = 0.0f;
+
+	for ( int32_t k = 0; k < 4; k++ )
+		rotation_dot += posed.rotation [ k ] * posed_back.rotation [ k ];
+
+	transform_ok = transform_ok && math::abs ( math::abs ( rotation_dot ) - 1.0f ) < 0.0001f && math::abs ( posed_back.scale - 1.25f ) < 0.0001f && math::abs ( posed_back.position [ 1 ] + 7.5f ) < 0.0001f;
+
+	verify ( transform_ok, L"bone transforms turn into matrices and back, and a matrix times its inverse is the identity" );
+
+	const uint8_t murmur_text [ 5 ] = { 'h', 'e', 'l', 'l', 'o' };
+
+	verify ( base::murmur2 ( murmur_text, 5, 0 ) == 0xE56129CBu && base::murmur2_lower ( L"HeLLo", 0 ) == 0xE56129CBu, L"MurmurHash2 matches the reference value and lower-cases names" );
+
 	base::list < uint8_t > grid_vertices;
 	base::list < uint32_t > grid_indices;
 	uint32_t seed = 12345;
@@ -731,7 +813,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) );
 
 #else
 

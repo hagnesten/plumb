@@ -1,0 +1,16 @@
+plugin load vpk
+plugin load models
+assets @archive models/chicken/chicken.vmdl_c
+frames 20
+modelopen models/chicken/chicken.vmdl_c
+frames 10
+modelrenamebone head chicken_head
+modeladdbone comb chicken_head 1 0 2
+modelattach comb_fx comb 0 0 0.5
+modelbindpose chicken_head 1 0 0 0 0 15
+modelpick bone:chicken_head
+frames 8
+shot skeleton
+theme light
+frames 6
+shot skeletonlight

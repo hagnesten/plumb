@@ -38,6 +38,18 @@ Ctrl-drag in the viewport draws a box and selects the vertices inside it; Ctrl+S
 
 Picking a bone shows the vertices it moves as dots, more opaque where the weight is higher. CS2 characters often skin through `_ENV` helper bones; `model_bone_weights` lists the bones that actually carry weight. With vertices selected and a bone picked, the person button in the selection panel binds those vertices fully to that bone (`modelbind <bone>`, `model_bind_vertices`). The vertex buffers' blend indices and weights are rewritten. If the bone is not yet in the mesh's slice of `m_remappingTable`, it is inserted there and the starts of later meshes shift. The edit covers both blocks and the buffers in one undo step.
 
+## Skeleton
+
+Picking a bone shows a bone panel above its fields:
+
+- **Rename** (`modelrenamebone <bone> <name>`, `model_rename_bone`) replaces the name wherever a bone is named: the model skeleton, every mesh skeleton (bone and parent names), hitboxes, attachment influences, physics bodies and embedded animation channels. Physics bodies also store a MurmurHash2 of each lower-cased bone name (seed `0x31415926`; all 1,350 in the game match), so those hashes are recomputed.
+- **Parent** (`modelreparent <bone> <parent>`, `model_reparent_bone`) moves the bone under another one and keeps its world pose by recomputing its local transform. The new parent has to come earlier in the skeleton and must not be below the bone. Mesh skeletons get the new parent name. `-` or an empty field means the root.
+- **Bind pose** (`modelbindpose <bone> <x> <y> <z> [<rx> <ry> <rz>]`, `model_bind_pose`) sets the bone's local offset, and its rotation in degrees when given. The inverse bind matrices of the bone and every bone below it are recomputed from the skeleton, so the mesh stays where it is at rest. Across the game, 24,544 of 24,546 stored inverse bind matrices equal the ones Plumb computes.
+- **Add** (`modeladdbone <name> <parent> <x> <y> <z> [<rx> <ry> <rz>]`, `model_add_bone`) appends a bone to every skeleton array, under a parent and at a local offset.
+- **Remove** (`modelremovebone <bone>`, `model_remove_bone`) deletes a bone that no vertex is skinned to and no hitbox, attachment, physics body or mesh skeleton uses, and otherwise says which one does. Its children move to its parent and keep their world pose; later parent indices and the bone remapping table shift down.
+
+Picking an attachment shows a field to move it on its bone (`modelattach <name> <bone> <x> <y> <z>`, `model_attachment`, which also adds a new attachment when the name is new). Every skeleton edit is one undo step across all the blocks it touches.
+
 ## IK
 
 `modelik <bone> <x> <y> <z>` (or `model_ik` with mode `two_bone`) bends the bone's parent and grandparent so the bone reaches the target, like a foot or hand. The bend stays in the chain's current plane, and both bone lengths are kept. Out-of-reach targets straighten the chain toward them. `modellookat <bone> <x> <y> <z>` (mode `look_at`) turns the bone so its forward axis points at the target, like a head. Targets are in Source units. Each solve starts from the current pose, animated or bind, and the result skins the mesh like an animation frame. Picking another animation or stopping returns to normal playback. The self-test checks reach, length keeping, straightening and look-at direction.
@@ -87,12 +99,18 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelundo`, `modelredo` | Undo and redo. |
 | `modelsave <folder>` | Saves and compares. |
 | `modelbuffers` | Re-encodes every mesh buffer and shows the totals in the status line. |
+| `modelrenamebone <bone> <name>` | Renames a bone everywhere. |
+| `modeladdbone <name> <parent> <x> <y> <z> [<rx> <ry> <rz>]` | Adds a bone. |
+| `modelreparent <bone> <parent>` | Moves a bone under another parent, world pose kept. |
+| `modelremovebone <bone>` | Removes an unused bone. |
+| `modelbindpose <bone> <x> <y> <z> [<rx> <ry> <rz>]` | Sets a bind pose. |
+| `modelattach <name> <bone> <x> <y> <z>` | Adds or moves an attachment. |
 
 The scripts in [captures](captures) produce the README screenshots: `open.txt`, `edit.txt`, `hitboxes.txt`, `effects.txt`, `animation.txt` and `gameclips.txt`.
 
 ## MCP
 
-32 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, IK, anim graphs, clip editing, physics, mesh buffers, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
+38 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, skeleton edits and attachments, IK, anim graphs, clip editing, physics, mesh buffers, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
 
 ## Gates
 
@@ -102,12 +120,13 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--model-edit-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` | Every model gets a surface property, physics shape and bone sphere edit, is saved to disk and reloads identically: 14,001 of 14,001. |
 | `--model-mesh-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` | The first mesh of every model is moved, saved, reloaded identically, checked vertex by vertex and undone exactly. Then every other vertex of one buffer is moved alone, and every vertex is checked to have moved only if it was selected. Then all faces of one buffer are deleted, the drawn triangle count is checked, and the delete is undone. 13,992 of 13,992 models with a mesh pass (22.4 million vertices moved, 22.6 million faces deleted). |
 | `--model-meshopt-all <pak01_dir.vpk> --model-out <report>` | Every meshopt-compressed buffer of every model is decoded, encoded again with Plumb's encoders in its original version and decoded back: 13,992 of 13,992 models (15,102 vertex buffers, 2,139 of them version 1, and 15,486 index buffers; 24.7 million vertices, 82.2 million indices). All vertices come back byte for byte and all triangles in the same rotation. The encoded buffers total 411.75 MB against 411.58 MB in the game files. |
+| `--model-skeleton-all <pak01_dir.vpk> --model-out <report>` | In every model with a skeleton the last bone is renamed, a bone is added under the first and checked to sit where it was put, the last bone with a non-root parent is moved under the first bone with its world pose checked for it and everything below it, the first bone's bind pose is moved (stored inverse binds must still match), an attachment is added and moved, the added bone is removed, and the model saves, reloads identically and undoes exactly: 768 of 768 (11,302 bones, 3,838 names replaced, 324 reparented, 258 attachments added). |
 | `--model-skin-all <pak01_dir.vpk> --model-out <report>` | In every skinned model, 16 vertices are bound to the last bone. After a reload exactly those vertices weigh fully on it, every other vertex keeps its bones and weights, positions are unchanged, and the bind undoes exactly: 377 of 377. |
 | `--model-physics-all <pak01_dir.vpk> --model-out <report>` | In every model whose first physics part has hulls, spheres or capsules, the part is scaled 1.5x and moved. Every hull coordinate is checked, every hull must still lie inside its own planes, the model must reload identically, and undo must restore it: 1,371 of 1,371 (7,467 hulls, 274,932 coordinates). |
 | `--graph-all <pak01_dir.vpk> --model-out <report>` | All 232 graphs (42,936 nodes) load with every node link and data slot in range. All 232 reach a clip with default parameters; in 192 that clip is in the archive (the rest are templates whose clips come from variations). Driving each graph's ID parameters through every ID it compares reaches 832 distinct clips. |
 | `--anim-roundtrip <pak01_dir.vpk> --model-out <report>` | All 2,841 `.vnmclip_c` decode; all 391,198 frames sample with 0 invalid rotations out of 10.4 million and no reads outside the data; track counts match all 70 skeletons; all clips, skeletons and 232 graphs save and reload identically. Every frame is also encoded again with Plumb's encoder. 2,452 clips come back byte-identical; in the rest the encoder sometimes picks a different but equivalent component (0.04% of 38.5 million values). Every re-encoded pose decodes to the original within one quantization step (0 mismatches). |
 | `--weapons-test <pak01_dir.vpk> --weapons-out <report>` | 71 weapon models and 1,456 skins load. |
-| `--self-test <report>` | Undo exactness, typed and summed input, minus signs that type back, bone matrix inversion, capsule fitting, clip rotation decoding, clip track reads, IK, and both meshopt encoders in both versions. |
+| `--self-test <report>` | Undo exactness, typed and summed input, minus signs that type back, bone matrix inversion, capsule fitting, clip rotation decoding, clip track reads, IK, both meshopt encoders in both versions, bone transform and matrix round trips, and MurmurHash2. |
 
 ## Not done yet
 

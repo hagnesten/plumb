@@ -297,6 +297,9 @@ int32_t assets::tree_clone ( const kv3_tree& source, int32_t item, kv3_tree& tar
 	copy.real = original.real;
 	copy.text = original.text;
 	copy.blob = original.blob;
+	copy.type = original.type;
+	copy.flag = original.flag;
+	copy.element = original.element;
 
 	base::list < int32_t > children = original.children;
 

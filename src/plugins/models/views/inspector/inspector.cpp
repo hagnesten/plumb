@@ -126,8 +126,15 @@ void models::editor::draw_model_inspector ( math::rect area ) {
 	}
 	y += row_h + 8.0f;
 
-	if ( picked.kind == assets::outline_kind::ATTACHMENT )
+	if ( picked.kind == assets::outline_kind::ATTACHMENT ) {
+
+		y = draw_attachment_tools ( y, left, right );
 		y = draw_attachment_effect ( y, left, right );
+
+	}
+
+	if ( picked.kind == assets::outline_kind::BONE )
+		y = draw_bone_tools ( y, left, right );
 
 	if ( picked.kind == assets::outline_kind::MESH || picked.kind == assets::outline_kind::PHYSICS )
 		y = draw_mesh_tools ( y, left, right );

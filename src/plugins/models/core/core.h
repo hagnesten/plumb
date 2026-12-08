@@ -165,6 +165,20 @@ namespace models {
 
 		int32_t model_bind_selection ( int32_t bone );
 
+		bool model_skeleton_edit ( int32_t op, const wchar_t* first, const wchar_t* second, const float* values, int32_t count, base::writer& note );
+
+		float draw_bone_tools ( float y, float left, float right );
+
+		float draw_attachment_tools ( float y, float left, float right );
+
+		plugin::field model_bone_name_field;
+
+		plugin::field model_bone_parent_field;
+
+		plugin::field model_bone_pose_field;
+
+		plugin::field model_attach_field;
+
 		void draw_weight_marks ( math::rect view );
 
 		int32_t model_select_box ( math::rect box, math::rect view, bool add );

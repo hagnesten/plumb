@@ -128,6 +128,11 @@ SOURCES = \
 	src/assets/mesh_edit/mesh_edit.cpp \
 	src/assets/meshopt_encode/meshopt_encode.cpp \
 	src/plugins/models/harness/meshopt_all/meshopt_all.cpp \
+	src/plugins/models/harness/skeleton_all/skeleton_all.cpp \
+	src/plugins/models/tools/skeleton/skeleton.cpp \
+	src/plugins/models/views/skeleton/skeleton.cpp \
+	src/assets/skeleton_edit/skeleton_edit.cpp \
+	src/base/murmur/murmur.cpp \
 	src/assets/nm_anim/nm_anim.cpp \
 	src/plugins/models/views/editor/editor.cpp \
 	src/plugins/models/views/outliner/outliner.cpp \
