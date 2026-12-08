@@ -898,6 +898,7 @@ SOURCES = \
 	src/render/software/software.cpp \
 	src/render/symbols/symbols.cpp \
 	src/render/typeface/typeface.cpp \
+	src/render/variation/variation.cpp \
 	src/runtime/memory/memory.cpp \
 	src/runtime/rounding/rounding.cpp \
 	src/runtime/startup/startup.cpp \
@@ -906,7 +907,6 @@ SOURCES = \
 	src/script/jit/jit.cpp \
 	src/script/lexer/lexer.cpp \
 	src/script/parser/parser.cpp \
-	src/render/variation/variation.cpp \
 	src/script/resolver/resolver.cpp \
 	src/script/clike/clike.cpp \
 	src/script/tests/tests.cpp \
