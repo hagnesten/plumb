@@ -30,6 +30,7 @@
 #include "plugins/models/harness/interchange_all/interchange_all.h"
 #include "plugins/models/harness/presets_all/presets_all.h"
 #include "plugins/models/harness/decimate_all/decimate_all.h"
+#include "plugins/models/harness/aim_all/aim_all.h"
 #include "assets/decimate/decimate.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
@@ -780,6 +781,41 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modelaim" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t bone [ 128 ] = { };
+		wchar_t chain_text [ 32 ] = { };
+		wchar_t parts [ 3 ] [ 32 ] = { };
+		wchar_t attachment [ 128 ] = { };
+		double values [ 3 ] = { };
+		int64_t chain = 3;
+		base::writer note;
+
+		line.next ( bone, 128 );
+		line.next ( chain_text, 32 );
+		base::parse_integer ( chain_text, chain );
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			line.next ( parts [ k ], 32 );
+			base::parse_real ( parts [ k ], values [ k ] );
+
+		}
+
+		line.next ( attachment, 128 );
+
+		float source [ 3 ] = { static_cast < float > ( values [ 0 ] ), static_cast < float > ( values [ 1 ] ), static_cast < float > ( values [ 2 ] ) };
+		float view [ 3 ] = { };
+
+		source_to_view ( source, view );
+		model_solve_aim ( model_bone_index ( bone ), static_cast < int32_t > ( chain ), attachment, view, note );
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"modelcliprotate" ) && rest ) {
 
 		plugin::words line = { rest };
@@ -1242,6 +1278,19 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	verify ( looked && facing_dot > 0.9999f, L"look-at turns the bone's forward axis onto the target" );
 
+	chain_world.clear ( );
+
+	for ( const assets::model_bone& link : chain.bones )
+		for ( int32_t k = 0; k < 16; k++ )
+			chain_world.push ( link.world [ k ] );
+
+	const float muzzle [ 3 ] = { 5.0f, 0.0f, 0.0f };
+	const float aim_target [ 3 ] = { -5.0f, 30.0f, 12.0f };
+	float aim_off = 1.0f;
+	bool aimed = assets::solve_aim ( chain, chain_world, 2, 3, muzzle, forward, aim_target, &aim_off );
+
+	verify ( aimed && aim_off < 0.0002f && math::abs ( distance ( 0, 1 ) - 10.0f ) < 0.01f && math::abs ( distance ( 1, 2 ) - 10.0f ) < 0.01f, L"aim IK turns a three-bone chain until a muzzle ahead of its last bone points at the target, keeping bone lengths" );
+
 	assets::bone_transform posed;
 	const float turn [ 3 ] = { 20.0f, -35.0f, 110.0f };
 	float posed_matrix [ 12 ];
@@ -1409,7 +1458,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) || harness::model_geometry_all_mode ( *owner ) || harness::model_interchange_all_mode ( *owner ) || harness::model_presets_all_mode ( *owner ) || harness::model_decimate_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) || harness::model_geometry_all_mode ( *owner ) || harness::model_interchange_all_mode ( *owner ) || harness::model_presets_all_mode ( *owner ) || harness::model_decimate_all_mode ( *owner ) || harness::model_aim_all_mode ( *owner ) );
 
 #else
 

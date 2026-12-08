@@ -176,6 +176,88 @@ bool assets::solve_two_bone ( const model_mesh& mesh, base::list < float >& worl
 
 }
 
+float assets::aim_error ( const base::list < float >& world, int32_t end, const float* local_origin, const float* local_axis, const float* target ) {
+
+	const float* m = world.data ( ) + static_cast < size_t > ( end ) * 16;
+	float origin [ 3 ] = { };
+	float facing [ 3 ] = { };
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		origin [ k ] = local_origin [ 0 ] * m [ k ] + local_origin [ 1 ] * m [ 4 + k ] + local_origin [ 2 ] * m [ 8 + k ] + m [ 12 + k ];
+		facing [ k ] = local_axis [ 0 ] * m [ k ] + local_axis [ 1 ] * m [ 4 + k ] + local_axis [ 2 ] * m [ 8 + k ];
+
+	}
+
+	float toward [ 3 ] = { target [ 0 ] - origin [ 0 ], target [ 1 ] - origin [ 1 ], target [ 2 ] - origin [ 2 ] };
+	float axis [ 3 ] = { };
+	float angle = 0.0f;
+
+	return arc_between ( facing, toward, axis, angle ) ? angle : 0.0f;
+
+}
+
+bool assets::solve_aim ( const model_mesh& mesh, base::list < float >& world, int32_t end, int32_t chain, const float* local_origin, const float* local_axis, const float* target, float* error ) {
+
+	if ( end < 0 || end >= mesh.bones.count ( ) || world.count ( ) < mesh.bones.count ( ) * 16 || chain < 1 )
+		return false;
+
+	int32_t bones [ aim_chain_limit ] = { };
+	int32_t count = 0;
+
+	for ( int32_t at = end; at >= 0 && count < chain && count < aim_chain_limit; at = mesh.bones [ static_cast < size_t > ( at ) ].parent ) {
+
+		bones [ count++ ] = at;
+
+		if ( mesh.bones [ static_cast < size_t > ( at ) ].parent >= at )
+			break;
+
+	}
+
+	for ( int32_t pass = 0; pass < aim_passes; pass++ ) {
+
+		for ( int32_t j = count - 1; j >= 0; j-- ) {
+
+			const float* e = world.data ( ) + static_cast < size_t > ( end ) * 16;
+			const float* b = world.data ( ) + static_cast < size_t > ( bones [ j ] ) * 16;
+			float origin [ 3 ] = { };
+			float facing [ 3 ] = { };
+			float pivot [ 3 ] = { b [ 12 ], b [ 13 ], b [ 14 ] };
+
+			for ( int32_t k = 0; k < 3; k++ ) {
+
+				origin [ k ] = local_origin [ 0 ] * e [ k ] + local_origin [ 1 ] * e [ 4 + k ] + local_origin [ 2 ] * e [ 8 + k ] + e [ 12 + k ];
+				facing [ k ] = local_axis [ 0 ] * e [ k ] + local_axis [ 1 ] * e [ 4 + k ] + local_axis [ 2 ] * e [ 8 + k ];
+
+			}
+
+			float toward [ 3 ] = { target [ 0 ] - origin [ 0 ], target [ 1 ] - origin [ 1 ], target [ 2 ] - origin [ 2 ] };
+			float from_pivot [ 3 ] = { target [ 0 ] - pivot [ 0 ], target [ 1 ] - pivot [ 1 ], target [ 2 ] - pivot [ 2 ] };
+			float reach = math::sqrt ( from_pivot [ 0 ] * from_pivot [ 0 ] + from_pivot [ 1 ] * from_pivot [ 1 ] + from_pivot [ 2 ] * from_pivot [ 2 ] );
+			float axis [ 3 ] = { };
+			float angle = 0.0f;
+
+			if ( reach < 1e-4f || !arc_between ( facing, toward, axis, angle ) )
+				continue;
+
+			float share = pass == aim_passes - 1 || j == 0 ? 1.0f : 1.0f / static_cast < float > ( j + 1 );
+
+			rotate_subtree ( mesh, world, bones [ j ], pivot, axis, angle * share );
+
+		}
+
+		if ( aim_error ( world, end, local_origin, local_axis, target ) < 1e-5f )
+			break;
+
+	}
+
+	if ( error )
+		*error = aim_error ( world, end, local_origin, local_axis, target );
+
+	return true;
+
+}
+
 bool assets::solve_look_at ( const model_mesh& mesh, base::list < float >& world, int32_t bone, const float* target, const float* local_axis ) {
 
 	if ( bone < 0 || bone >= mesh.bones.count ( ) || world.count ( ) < mesh.bones.count ( ) * 16 )

@@ -177,6 +177,7 @@ SOURCES = \
 	src/assets/decimate/decimate.cpp \
 	src/plugins/models/tools/decimate/decimate.cpp \
 	src/plugins/models/harness/decimate_all/decimate_all.cpp \
+	src/plugins/models/harness/aim_all/aim_all.cpp \
 	src/plugins/models/harness/checks_all/checks_all.cpp \
 	src/plugins/models/harness/geometry_all/geometry_all.cpp \
 	src/plugins/models/tools/geometry/geometry.cpp \

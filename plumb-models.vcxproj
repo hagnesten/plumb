@@ -141,6 +141,7 @@
     <ClCompile Include="src\plugins\kit\kit.cpp" />
     <ClCompile Include="src\plugins\models\core\core.cpp" />
     <ClCompile Include="src\plugins\models\export\export.cpp" />
+    <ClCompile Include="src\plugins\models\harness\aim_all\aim_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\harness\checks_all\checks_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\decimate_all\decimate_all.cpp" />
@@ -332,6 +333,7 @@
     <ClInclude Include="src\plugins\kit\kit.h" />
     <ClInclude Include="src\plugins\models\core\core.h" />
     <ClInclude Include="src\plugins\models\export\export.h" />
+    <ClInclude Include="src\plugins\models\harness\aim_all\aim_all.h" />
     <ClInclude Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.h" />
     <ClInclude Include="src\plugins\models\harness\checks_all\checks_all.h" />
     <ClInclude Include="src\plugins\models\harness\decimate_all\decimate_all.h" />

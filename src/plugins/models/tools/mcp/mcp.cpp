@@ -35,7 +35,7 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_delete_faces", "Delete the faces whose three corners are all selected, as one undo step. The triangles are collapsed in the index buffer, so draw ranges stay valid.", "" },
 	{ "model_bind_vertices", "Bind the selected vertices fully to one bone (weight 1), rewriting their blend indices and weights. The bone is added to the mesh's bone remapping table when it is not there yet. One undo step.", "bone!:Bone name from model_bones" },
 	{ "model_bone_weights", "Skin influence per bone: how many vertices each bone moves and their summed weight, largest first. Bones that move no vertex are left out.", "limit#:Most bones listed, default 40" },
-	{ "model_ik", "Pose the skeleton with IK and show it on the skinned mesh: two_bone moves the bone's parent and grandparent so the bone reaches the target (like a hand or foot); look_at turns the bone so its forward axis points at the target (like a head). Starts from the current pose and returns where the bone ended up.", "bone!:Bone name|x!:Target X in Source units|y!:Target Y|z!:Target Z, up|mode:two_bone or look_at, default two_bone" },
+	{ "model_ik", "Pose the skeleton with IK and show it on the skinned mesh: two_bone moves the bone's parent and grandparent so the bone reaches the target (like a hand or foot); look_at turns the bone so its forward axis points at the target (like a head); aim turns a chain of bones ending at the bone, sharing the rotation along the chain, until the bone's forward axis from an attachment (like a muzzle) points at the target. Starts from the current pose and returns where the bone ended up, or for aim how many degrees off it is.", "bone!:Bone name|x!:Target X in Source units|y!:Target Y|z!:Target Z, up|mode:two_bone, look_at or aim, default two_bone|chain#:Bones in the aim chain, default 3|attachment:Attachment to aim from, default the bone origin" },
 	{ "model_graph", "Open a Counter-Strike 2 animation graph (.vnmgraph) for the open model, evaluate it with default parameters and play the clip it reaches. Returns the control parameters, the active node chain from the root to the clip, and the clip.", "path!:Graph path like animation/graphs/chicken/chicken.vnmgraph" },
 	{ "model_graph_set", "Set a control parameter of the open graph (IDs as text, bools as true or false, floats as numbers), evaluate the graph again and play the clip it now reaches.", "parameter!:Parameter name from model_graph|value!:New value" },
 	{ "model_clip_rotate", "Edit the playing game clip: rotate one bone by an angle about an axis in its parent space on every frame. Animated tracks are re-encoded frame by frame, still tracks get a new constant rotation. The model shows the edited clip at once.", "bone!:Bone name|x!:Axis X|y!:Axis Y|z!:Axis Z|degrees!:Angle" },
@@ -941,6 +941,21 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 			float view [ 3 ] = { };
 
 			source_to_view ( source, view );
+
+			if ( mode && base::same_text ( mode, L"aim" ) ) {
+
+				base::writer note;
+
+				ok = model_solve_aim ( bone, static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"chain", 3.0 ) ), mcp_args::mcp_text ( args, count, L"attachment" ), view, note );
+
+				if ( !ok )
+					fail ( note.text ( ) );
+				else
+					text.add ( note.text ( ) );
+
+				break;
+
+			}
 
 			if ( !model_solve_ik ( bone, view, mode && base::same_text ( mode, L"look_at" ) ) ) {
 
