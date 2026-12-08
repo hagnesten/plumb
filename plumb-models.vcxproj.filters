@@ -490,6 +490,9 @@
     <Filter Include="src\plugins\models\harness\vmdl_all">
       <UniqueIdentifier>{05ACF1FF-E48C-4CC1-A251-DC2B0747C0C0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\models\harness\particles_all">
+      <UniqueIdentifier>{1CE15954-BF4A-4D62-91B3-7409DEB40F21}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\models\harness\vpk_all">
       <UniqueIdentifier>{DB7DCC6D-FCA3-40C7-8328-B26DF1BEBDB3}</UniqueIdentifier>
     </Filter>
@@ -1227,6 +1230,9 @@
     <ClCompile Include="src\plugins\models\harness\vmdl_all\vmdl_all.cpp">
       <Filter>src\plugins\models\harness\vmdl_all</Filter>
     </ClCompile>
+    <ClCompile Include="src\plugins\models\harness\particles_all\particles_all.cpp">
+      <Filter>src\plugins\models\harness\particles_all</Filter>
+    </ClCompile>
     <ClCompile Include="src\plugins\models\harness\vpk_all\vpk_all.cpp">
       <Filter>src\plugins\models\harness\vpk_all</Filter>
     </ClCompile>
@@ -1948,6 +1954,9 @@
     </ClInclude>
     <ClInclude Include="src\plugins\models\harness\vmdl_all\vmdl_all.h">
       <Filter>src\plugins\models\harness\vmdl_all</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\models\harness\particles_all\particles_all.h">
+      <Filter>src\plugins\models\harness\particles_all</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\models\harness\vpk_all\vpk_all.h">
       <Filter>src\plugins\models\harness\vpk_all</Filter>
