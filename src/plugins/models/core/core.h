@@ -279,6 +279,16 @@ namespace models {
 
 		bool model_blend_clip ( const wchar_t* other_path, float weight, bool additive, const wchar_t* mask_bone, const wchar_t* folder, base::writer& note );
 
+		void model_frame_pose ( int32_t frame, base::list < float >& world );
+
+		int32_t model_onion_step = 0;
+
+		int32_t model_onion_count = 2;
+
+		void build_onion_overlay ( );
+
+		bool model_set_onion ( int32_t step, int32_t count, base::writer& note );
+
 		bool model_clip_events ( const wchar_t* op, int32_t index, const wchar_t* id, float start, float duration, base::writer& note );
 
 		bool model_open_graph ( const wchar_t* path );

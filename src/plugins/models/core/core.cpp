@@ -39,6 +39,7 @@
 #include "plugins/models/harness/aim_all/aim_all.h"
 #include "plugins/models/harness/events_all/events_all.h"
 #include "plugins/models/harness/blend_all/blend_all.h"
+#include "plugins/models/tools/onion/onion.h"
 #include "assets/decimate/decimate.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
@@ -849,6 +850,29 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modelonion" ) ) {
+
+		plugin::words line = { rest ? rest : L"" };
+		wchar_t step_text [ 32 ] = { };
+		wchar_t count_text [ 32 ] = { };
+		int64_t step = 0;
+		int64_t count = model_onion_count;
+		base::writer note;
+
+		line.next ( step_text, 32 );
+		line.next ( count_text, 32 );
+		base::parse_integer ( step_text, step );
+
+		if ( count_text [ 0 ] )
+			base::parse_integer ( count_text, count );
+
+		model_set_onion ( static_cast < int32_t > ( step ), static_cast < int32_t > ( count ), note );
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"modelblend" ) && rest ) {
 
 		plugin::words line = { rest };
@@ -1491,6 +1515,16 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 	float facing_dot = ( m [ 0 ] * toward [ 0 ] + m [ 1 ] * toward [ 1 ] + m [ 2 ] * toward [ 2 ] ) / toward_length;
 
 	verify ( looked && facing_dot > 0.9999f, L"look-at turns the bone's forward axis onto the target" );
+
+	base::list < int32_t > ghosts;
+	bool ghosts_ok = true;
+
+	onion_frames ( 1, 30, 3, 2, true, ghosts );
+	ghosts_ok = ghosts.count ( ) == 4 && ghosts [ 0 ] == 28 && ghosts [ 1 ] == 4 && ghosts [ 2 ] == 25 && ghosts [ 3 ] == 7;
+	onion_frames ( 1, 30, 3, 2, false, ghosts );
+	ghosts_ok = ghosts_ok && ghosts.count ( ) == 2 && ghosts [ 0 ] == 4 && ghosts [ 1 ] == 7;
+	onion_frames ( 5, 30, 0, 2, true, ghosts );
+	verify ( ghosts_ok && ghosts.empty ( ), L"onion skin picks ghost frames each way, wraps looping clips, clips the ends of one-shot clips, and step 0 shows none" );
 
 	chain_world.clear ( );
 

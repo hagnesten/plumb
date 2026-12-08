@@ -204,6 +204,7 @@
     <ClCompile Include="src\plugins\models\tools\mcp\mcp.cpp" />
     <ClCompile Include="src\plugins\models\tools\mesh\mesh.cpp" />
     <ClCompile Include="src\plugins\models\tools\motion\motion.cpp" />
+    <ClCompile Include="src\plugins\models\tools\onion\onion.cpp" />
     <ClCompile Include="src\plugins\models\tools\panes\panes.cpp" />
     <ClCompile Include="src\plugins\models\tools\physmesh\physmesh.cpp" />
     <ClCompile Include="src\plugins\models\tools\presets\presets.cpp" />
@@ -415,6 +416,7 @@
     <ClInclude Include="src\plugins\models\tools\mcp\mcp.h" />
     <ClInclude Include="src\plugins\models\tools\mesh\mesh.h" />
     <ClInclude Include="src\plugins\models\tools\motion\motion.h" />
+    <ClInclude Include="src\plugins\models\tools\onion\onion.h" />
     <ClInclude Include="src\plugins\models\tools\panes\panes.h" />
     <ClInclude Include="src\plugins\models\tools\physmesh\physmesh.h" />
     <ClInclude Include="src\plugins\models\tools\presets\presets.h" />

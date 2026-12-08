@@ -189,6 +189,7 @@ SOURCES = \
 	src/assets/nm_blend/nm_blend.cpp \
 	src/plugins/models/harness/blend_all/blend_all.cpp \
 	src/plugins/models/tools/blend/blend.cpp \
+	src/plugins/models/tools/onion/onion.cpp \
 	src/plugins/models/harness/checks_all/checks_all.cpp \
 	src/plugins/models/harness/geometry_all/geometry_all.cpp \
 	src/plugins/models/harness/normals_all/normals_all.cpp \

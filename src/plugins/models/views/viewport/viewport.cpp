@@ -46,6 +46,9 @@ void models::editor::build_model_overlay ( ) {
 
 	}
 
+	if ( model_show_bones )
+		build_onion_overlay ( );
+
 	if ( model_show_hitboxes )
 		build_hitbox_overlay ( );
 
@@ -271,6 +274,22 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 		}
 
 		toggle.x += viewport_toggle_size + 4.0f;
+
+	}
+
+	if ( model_animating ( ) ) {
+
+		if ( model_onion_step > 0 )
+			c.fill ( math::rect ( toggle.x - viewport_toggle_size * 0.5f, toggle.y - viewport_toggle_size * 0.5f, viewport_toggle_size, viewport_toggle_size ), metric::radius, ink ( tone::SELECT ) );
+
+		if ( icon_button ( make_id ( "model_onion_toggle" ), toggle, viewport_toggle_size, icons::HISTORY, 12.0f, L"Onion skin: ghost skeletons of the poses before and after this frame" ) ) {
+
+			base::writer note;
+
+			model_set_onion ( model_onion_step > 0 ? 0 : 3, model_onion_count, note );
+			model_save_note = base::text ( note.text ( ) );
+
+		}
 
 	}
 

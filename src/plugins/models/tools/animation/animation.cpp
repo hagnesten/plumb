@@ -145,6 +145,16 @@ void models::editor::advance_model_animation ( ) {
 	if ( frame == model_anim_frame && model_pose_world.count ( ) == model_mesh.bones.count ( ) * 16 )
 		return;
 
+	model_frame_pose ( frame, model_pose_world );
+	assets::skin_vertices ( model_mesh, model_pose_world, model_skinned );
+	model_anim_frame = frame;
+	model_skin_pending = true;
+	model_overlay_pick = -2;
+
+}
+
+void models::editor::model_frame_pose ( int32_t frame, base::list < float >& world ) {
+
 	base::list < assets::bone_pose > pose;
 
 	if ( model_anim >= 0 )
@@ -193,10 +203,6 @@ void models::editor::advance_model_animation ( ) {
 
 	}
 
-	assets::pose_matrices ( model_mesh, pose, model_pose_world );
-	assets::skin_vertices ( model_mesh, model_pose_world, model_skinned );
-	model_anim_frame = frame;
-	model_skin_pending = true;
-	model_overlay_pick = -2;
+	assets::pose_matrices ( model_mesh, pose, world );
 
 }
