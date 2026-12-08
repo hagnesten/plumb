@@ -163,6 +163,7 @@ SOURCES = \
 	src/plugins/models/tools/vpk_out/vpk_out.cpp \
 	src/plugins/models/tools/diff/diff.cpp \
 	src/plugins/models/tools/checks/checks.cpp \
+	src/plugins/models/tools/autosave/autosave.cpp \
 	src/plugins/models/harness/checks_all/checks_all.cpp \
 	src/plugins/models/harness/vpk_all/vpk_all.cpp \
 	src/plugins/models/views/browser/browser.cpp \

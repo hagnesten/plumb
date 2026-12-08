@@ -65,7 +65,9 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_export_vmdl", "Write the open model as ModelDoc-style .vmdl source (KV3 text) under a folder at its game path: render mesh, material group, attachments with parent bones and offsets, hitbox sets with boxes and capsules, body groups and animations, with the mesh and animations exported beside it as .glb.", "folder!:Folder to write into" },
 	{ "model_save_vpk", "Save the open model, and the edited game clip if there is one, into a .vpk at their game paths, so the package mounts like game content. The VPK is opened again with Plumb's reader before reporting.", "path!:Path of the .vpk to write" },
 	{ "model_diff", "Compare the open model with the file as it was opened: every changed, added or removed field in each structured block by its path with old and new values, and every raw block (mesh buffers) whose bytes changed.", "" },
-	{ "model_checks", "Check the open model for problems: names of bones the skeleton does not have, skin weights that do not sum to one, hitboxes with no size, materials missing from the archive, joints on bodies that do not exist, and missing meshes.", "" }
+	{ "model_checks", "Check the open model for problems: names of bones the skeleton does not have, skin weights that do not sum to one, hitboxes with no size, materials missing from the archive, joints on bodies that do not exist, and missing meshes.", "" },
+	{ "model_autosave", "Write the open model now as an autosave (.vmdl_c plus a .txt beside it holding the game path), or restore one. The editor also autosaves to the settings folder a minute after the last edit; with no path these use that file.", "op!:save or restore|path:File to write or read, default the settings-folder autosave" },
+	{ "model_ab", "A/B compare: mark copies the current model and its undo history as B, swap trades the shown model with B (each keeps its own undo history), clear forgets B.", "op!:mark, swap or clear" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1377,6 +1379,35 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				fail ( L"No model is open." );
 			else
 				text.add ( report.text ( ) );
+
+			break;
+
+		}
+
+		case 56:
+		case 57: {
+
+			const wchar_t* op = mcp_args::mcp_text ( args, count, L"op" );
+			const wchar_t* path = mcp_args::mcp_text ( args, count, L"path" );
+			base::writer note;
+
+			if ( index == 57 )
+				ok = model_ab_op ( op, note );
+			else if ( base::same_text ( op, L"restore" ) )
+				ok = model_restore ( path, note );
+			else if ( base::same_text ( op, L"save" ) )
+				ok = model_autosave ( path, note );
+			else {
+
+				ok = false;
+				note.add ( L"Use save or restore." );
+
+			}
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
 
 			break;
 

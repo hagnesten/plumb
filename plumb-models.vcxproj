@@ -154,6 +154,7 @@
     <ClCompile Include="src\plugins\models\harness\vpk_all\vpk_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\weights_all\weights_all.cpp" />
     <ClCompile Include="src\plugins\models\tools\animation\animation.cpp" />
+    <ClCompile Include="src\plugins\models\tools\autosave\autosave.cpp" />
     <ClCompile Include="src\plugins\models\tools\checks\checks.cpp" />
     <ClCompile Include="src\plugins\models\tools\clip_edit\clip_edit.cpp" />
     <ClCompile Include="src\plugins\models\tools\diff\diff.cpp" />
@@ -329,6 +330,7 @@
     <ClInclude Include="src\plugins\models\harness\vpk_all\vpk_all.h" />
     <ClInclude Include="src\plugins\models\harness\weights_all\weights_all.h" />
     <ClInclude Include="src\plugins\models\tools\animation\animation.h" />
+    <ClInclude Include="src\plugins\models\tools\autosave\autosave.h" />
     <ClInclude Include="src\plugins\models\tools\checks\checks.h" />
     <ClInclude Include="src\plugins\models\tools\clip_edit\clip_edit.h" />
     <ClInclude Include="src\plugins\models\tools\diff\diff.h" />

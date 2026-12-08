@@ -422,6 +422,30 @@ namespace models {
 
 		bool model_check_report ( base::writer& text ) const;
 
+		int32_t model_edit_revision = 0;
+
+		int32_t model_autosaved_revision = 0;
+
+		double model_edit_time = 0.0;
+
+		bool model_autosave_file ( base::writer& out ) const;
+
+		bool model_autosave ( const wchar_t* path, base::writer& note );
+
+		bool model_restore ( const wchar_t* path, base::writer& note );
+
+		void model_autosave_tick ( );
+
+		assets::editable_doc model_ab;
+
+		doc_history::history model_ab_steps;
+
+		bool model_ab_set = false;
+
+		bool model_ab_showing = false;
+
+		bool model_ab_op ( const wchar_t* op, base::writer& note );
+
 		math::vec2 model_drag_from;
 
 		int32_t self_test ( wchar_t* report, int32_t room ) override;

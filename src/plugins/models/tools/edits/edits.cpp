@@ -58,6 +58,8 @@ void models::editor::model_rebuild ( ) {
 
 	model_problem = problem;
 	model_spans_ready = false;
+	model_edit_revision++;
+	model_edit_time = clock;
 
 	base::text picked_name;
 	assets::outline_kind picked_kind = assets::outline_kind::GROUP;

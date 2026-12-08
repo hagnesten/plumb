@@ -24,6 +24,7 @@
 #include "plugins/models/harness/vmdl_all/vmdl_all.h"
 #include "plugins/models/harness/vpk_all/vpk_all.h"
 #include "plugins/models/harness/checks_all/checks_all.h"
+#include "plugins/models/tools/autosave/autosave.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
@@ -286,6 +287,23 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 				last = at + 1;
 
 		model_save_note = base::text ( last );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelautosave" ) || base::same_text ( word, L"modelrestore" ) || ( base::same_text ( word, L"modelab" ) && rest ) ) {
+
+		base::writer note;
+
+		if ( base::same_text ( word, L"modelautosave" ) )
+			model_autosave ( rest, note );
+		else if ( base::same_text ( word, L"modelrestore" ) )
+			model_restore ( rest, note );
+		else
+			model_ab_op ( rest, note );
+
+		model_save_note = base::text ( note.text ( ) );
 
 		return true;
 
@@ -922,6 +940,43 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 	kv3_value_text ( model.blocks [ 0 ].tree, mass_item, negative );
 	verify ( base::same_text ( negative.text ( ), L"-2.500" ) && model_set_value ( 0, mass_item, negative.text ( ), L"Again" ) && model.blocks [ 0 ].tree.items [ static_cast < size_t > ( mass_item ) ].real == -2.5, L"negative values show with a plain minus and type back unchanged" );
 
+	bool saved_open = model_open;
+	base::list < char > a_text;
+	base::list < char > b_text;
+	base::list < char > shown;
+	base::writer ab_note;
+
+	model_open = true;
+	assets::kv3_write_text ( model.blocks [ 0 ].tree, a_text );
+
+	int32_t a_steps = model_steps.steps.count ( );
+	bool marked = model_ab_op ( L"mark", ab_note );
+
+	model_set_value ( 0, mass_item, L"99", L"After mark" );
+	assets::kv3_write_text ( model.blocks [ 0 ].tree, b_text );
+
+	bool swapped = model_ab_op ( L"swap", ab_note );
+
+	assets::kv3_write_text ( model.blocks [ 0 ].tree, shown );
+
+	bool shows_mark = swapped && model_ab_showing && same ( shown, a_text ) && model_steps.steps.count ( ) == a_steps;
+	bool back_again = model_ab_op ( L"swap", ab_note );
+
+	shown.clear ( );
+	assets::kv3_write_text ( model.blocks [ 0 ].tree, shown );
+
+	bool shows_edit = back_again && !model_ab_showing && same ( shown, b_text ) && model_steps.steps.count ( ) == a_steps + 1 && model_undo ( );
+
+	model_ab_op ( L"clear", ab_note );
+	verify ( marked && shows_mark && shows_edit && !model_ab_set && !model_ab_op ( L"swap", ab_note ), L"A/B marks a state, swaps to it and back exactly, each side keeps its own undo history, and swapping needs a mark" );
+
+	base::writer side;
+	base::writer refused;
+
+	autosave_note_path ( L"C:\\a.b\\model-autosave.vmdl_c", side );
+	verify ( base::same_text ( side.text ( ), L"C:\\a.b\\model-autosave.txt" ) && !model_autosave_file ( refused ) && !model_autosave ( nullptr, refused ), L"autosave keeps the game path in a .txt beside the file and never writes user settings in headless runs" );
+
+	model_open = saved_open;
 	model = saved_model;
 	model_steps = saved_steps;
 

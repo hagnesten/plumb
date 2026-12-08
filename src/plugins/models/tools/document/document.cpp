@@ -37,6 +37,11 @@ bool models::editor::open_model_bytes ( const uint8_t* data, uint64_t size, cons
 	model_mesh = static_cast < assets::model_mesh&& > ( mesh );
 	model_problem = problem;
 	model_steps.clear ( );
+	model_ab = assets::editable_doc ( );
+	model_ab_steps.clear ( );
+	model_ab_set = false;
+	model_ab_showing = false;
+	model_autosaved_revision = model_edit_revision;
 	model_save_note = base::text ( );
 	model_stop_effect ( );
 	model_selection.clear ( );

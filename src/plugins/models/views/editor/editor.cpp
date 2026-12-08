@@ -21,7 +21,21 @@ void models::editor::draw_model_editor ( math::rect area ) {
 
 		float right = header.right ( ) - 10.0f;
 		float folder_w = base::min ( save_folder_width, area.w * 0.28f );
-		math::rect folder_area ( right - editor_tool_button * 5.0f - 14.0f - folder_w, header.y + 4.0f, folder_w, header.h - 8.0f );
+		math::rect folder_area ( right - editor_tool_button * 6.0f - 16.0f - folder_w, header.y + 4.0f, folder_w, header.h - 8.0f );
+
+		if ( model_ab_showing )
+			c.fill ( math::rect ( right - editor_tool_button * 6.0f - 10.0f, header.y + 4.0f, editor_tool_button, header.h - 8.0f ), metric::radius, ink ( tone::SELECT ) );
+
+		if ( icon_button ( make_id ( "model_ab" ), math::vec2 ( right - editor_tool_button * 5.5f - 10.0f, header.center ( ).y ), editor_tool_button, icons::SWITCH, 12.0f, !model_ab_set ? L"Mark this state as B for an A/B compare" : model_ab_showing ? L"Swap back to A" : L"Swap to B, the marked state" ) ) {
+
+			base::writer note;
+
+			model_ab_op ( model_ab_set ? L"swap" : L"mark", note );
+			model_save_note = base::text ( note.text ( ) );
+
+		}
+
+		model_autosave_tick ( );
 
 		if ( model_browsing )
 			c.fill ( math::rect ( right - editor_tool_button * 5.0f - 8.0f, header.y + 4.0f, editor_tool_button, header.h - 8.0f ), metric::radius, ink ( tone::SELECT ) );
