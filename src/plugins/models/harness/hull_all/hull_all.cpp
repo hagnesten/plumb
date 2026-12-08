@@ -381,6 +381,8 @@ bool harness::model_hull_all_mode ( plugin::host& owner ) {
 
 						if ( assets::store_hull ( fallback_tree, hull, points.data ( ), count ) && assets::read_hull_mesh ( fallback_tree, hull, fallback_mesh ) && assets::hull_mesh_valid ( fallback_mesh ) )
 							fallback_written++;
+						else
+							failure = L"a hull cannot be written, even as the hull of fewer support points";
 
 						assets::hull_result probe;
 						assets::hull_mesh probe_mesh;

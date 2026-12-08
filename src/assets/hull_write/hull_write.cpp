@@ -676,10 +676,20 @@ bool assets::store_hull ( kv3_tree& tree, int32_t hull_item, const float* points
 		return true;
 
 	base::list < float > reduced;
+	int32_t directions = support_directions;
 
-	support_points ( points, count, support_directions, reduced );
+	while ( directions >= 6 ) {
 
-	return reduced.count ( ) / 3 < count && write_hull ( tree, hull_item, reduced.data ( ), reduced.count ( ) / 3 );
+		support_points ( points, count, directions, reduced );
+
+		if ( reduced.count ( ) / 3 < count && write_hull ( tree, hull_item, reduced.data ( ), reduced.count ( ) / 3 ) )
+			return true;
+
+		directions = directions * 2 / 3;
+
+	}
+
+	return false;
 
 }
 
