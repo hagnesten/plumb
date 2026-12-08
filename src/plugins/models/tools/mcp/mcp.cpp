@@ -67,7 +67,11 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_diff", "Compare the open model with the file as it was opened: every changed, added or removed field in each structured block by its path with old and new values, and every raw block (mesh buffers) whose bytes changed.", "" },
 	{ "model_checks", "Check the open model for problems: names of bones the skeleton does not have, skin weights that do not sum to one, hitboxes with no size, materials missing from the archive, joints on bodies that do not exist, and missing meshes.", "" },
 	{ "model_autosave", "Write the open model now as an autosave (.vmdl_c plus a .txt beside it holding the game path), or restore one. The editor also autosaves to the settings folder a minute after the last edit; with no path these use that file.", "op!:save or restore|path:File to write or read, default the settings-folder autosave" },
-	{ "model_ab", "A/B compare: mark copies the current model and its undo history as B, swap trades the shown model with B (each keeps its own undo history), clear forgets B.", "op!:mark, swap or clear" }
+	{ "model_ab", "A/B compare: mark copies the current model and its undo history as B, swap trades the shown model with B (each keeps its own undo history), clear forgets B.", "op!:mark, swap or clear" },
+	{ "model_export_file", "Export the open model by file type: .glb (glTF with skeleton and animations), .obj (Y-up, every vertex in order, LOD 0 faces grouped by part with usemtl) or .smd (Valve SMD in Source Z-up axes with nodes, the bind skeleton and weighted triangles).", "path!:Path ending in .glb, .obj or .smd" },
+	{ "model_import_file", "Import vertex positions from a .glb, .obj or .smd edited in another tool into the open model as one undoable step. The file must have the model's vertices (.glb, .obj) or LOD 0 triangles (.smd) in the exported order; positions within rounding of the current ones are kept exactly.", "path!:Path ending in .glb, .obj or .smd" },
+	{ "model_new", "Start a new model from a template: the matching game model is opened and forked to the new game path, so edits and saves never touch the game file. Templates: prop (static prop with hull and LODs), character (skinned agent with hitboxes, joints, body groups), weapon (world rifle), knife, chicken (small animated creature), hostage (civilian character).", "template!:prop, character, weapon, knife, chicken or hostage|path:New game path ending in .vmdl" },
+	{ "model_preset", "Hitbox presets: save writes every hitbox of the open model (bone, box bounds, capsule radius) to a text file; apply sets the hitboxes of the open model on the same bones (case-insensitive, in order) from such a file as one undoable step, for example to carry tuned hitboxes from one agent to its variants.", "op!:save or apply|path!:Preset file" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1379,6 +1383,41 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				fail ( L"No model is open." );
 			else
 				text.add ( report.text ( ) );
+
+			break;
+
+		}
+
+		case 60:
+		case 61: {
+
+			base::writer note;
+
+			if ( index == 60 )
+				ok = model_new_from_template ( mcp_args::mcp_text ( args, count, L"template" ), mcp_args::mcp_text ( args, count, L"path" ), note );
+			else
+				ok = model_preset ( mcp_args::mcp_text ( args, count, L"op" ), mcp_args::mcp_text ( args, count, L"path" ), note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 58:
+		case 59: {
+
+			base::writer note;
+
+			ok = index == 58 ? model_export_file ( mcp_args::mcp_text ( args, count, L"path" ), note ) : model_import_file ( mcp_args::mcp_text ( args, count, L"path" ), note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
 
 			break;
 

@@ -25,6 +25,8 @@
 #include "plugins/models/harness/vpk_all/vpk_all.h"
 #include "plugins/models/harness/checks_all/checks_all.h"
 #include "plugins/models/tools/autosave/autosave.h"
+#include "plugins/models/harness/interchange_all/interchange_all.h"
+#include "plugins/models/harness/presets_all/presets_all.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
@@ -260,9 +262,9 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		base::writer note;
 
 		if ( base::same_text ( word, L"modelexport" ) )
-			model_export_gltf ( rest, note );
+			model_export_file ( rest, note );
 		else
-			model_import_gltf ( rest, note );
+			model_import_file ( rest, note );
 
 		model_save_note = base::text ( note.text ( ) );
 
@@ -287,6 +289,32 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 				last = at + 1;
 
 		model_save_note = base::text ( last );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelnew" ) || base::same_text ( word, L"modelpreset" ) ) {
+
+		wchar_t kind [ 64 ] = { };
+		const wchar_t* at = rest ? rest : L"";
+		int32_t length = 0;
+		base::writer note;
+
+		while ( *at == L' ' )
+			at++;
+
+		while ( *at && *at != L' ' && length < 63 )
+			kind [ length++ ] = *at++;
+
+		while ( *at == L' ' )
+			at++;
+
+		if ( base::same_text ( word, L"modelnew" ) )
+			model_new_from_template ( kind, at, note );
+		else
+			model_preset ( kind, at, note );
+		model_save_note = base::text ( note.text ( ) );
 
 		return true;
 
@@ -976,6 +1004,17 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 	autosave_note_path ( L"C:\\a.b\\model-autosave.vmdl_c", side );
 	verify ( base::same_text ( side.text ( ), L"C:\\a.b\\model-autosave.txt" ) && !model_autosave_file ( refused ) && !model_autosave ( nullptr, refused ), L"autosave keeps the game path in a .txt beside the file and never writes user settings in headless runs" );
 
+	base::list < uint8_t > shared;
+	assets::editable_doc shared_doc;
+
+	model.path = base::text ( L"models/test/edited.vmdl_c" );
+	model_set_value ( 0, mass_item, L"7", L"Shared" );
+
+	bool shared_ok = edited_model ( L"Models/Test/Edited.vmdl", shared ) && assets::load_editable_doc ( shared.data ( ), static_cast < uint64_t > ( shared.count ( ) ), shared_doc ) && shared_doc.blocks.count ( ) == model.blocks.count ( );
+
+	shared.clear ( );
+	verify ( shared_ok && !edited_model ( L"models/test/other.vmdl", shared ), L"the edited model is handed to other tools at its game path, with or without _c, and no other path" );
+
 	model_open = saved_open;
 	model = saved_model;
 	model_steps = saved_steps;
@@ -1220,7 +1259,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) || harness::model_interchange_all_mode ( *owner ) || harness::model_presets_all_mode ( *owner ) );
 
 #else
 

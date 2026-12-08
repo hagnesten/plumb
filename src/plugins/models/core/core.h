@@ -182,6 +182,10 @@ namespace models {
 
 		bool model_import_gltf ( const wchar_t* path, base::writer& note );
 
+		bool model_export_file ( const wchar_t* path, base::writer& note );
+
+		bool model_import_file ( const wchar_t* path, base::writer& note );
+
 		int32_t model_weight_op ( int32_t op, int32_t bone, float amount, int32_t source_mesh, base::writer& note );
 
 		float draw_bone_tools ( float y, float left, float right );
@@ -446,6 +450,10 @@ namespace models {
 
 		bool model_ab_op ( const wchar_t* op, base::writer& note );
 
+		bool model_new_from_template ( const wchar_t* kind, const wchar_t* game_path, base::writer& note );
+
+		bool model_preset ( const wchar_t* op, const wchar_t* path, base::writer& note );
+
 		math::vec2 model_drag_from;
 
 		int32_t self_test ( wchar_t* report, int32_t room ) override;
@@ -455,6 +463,8 @@ namespace models {
 		void* service ( const wchar_t* name ) override;
 
 		bool open_model_entry ( int32_t entry ) override;
+
+		bool edited_model ( const wchar_t* path, base::list < uint8_t >& out ) override;
 
 		bool open_model_bytes ( const uint8_t* data, uint64_t size, const wchar_t* path );
 

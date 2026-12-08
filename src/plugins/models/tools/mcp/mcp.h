@@ -5,7 +5,7 @@
 
 namespace models {
 
-	constexpr int32_t model_mcp_count = 58;
+	constexpr int32_t model_mcp_count = 62;
 
 	constexpr int32_t model_mcp_list_limit = 400;
 

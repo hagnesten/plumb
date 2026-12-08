@@ -164,6 +164,14 @@ SOURCES = \
 	src/plugins/models/tools/diff/diff.cpp \
 	src/plugins/models/tools/checks/checks.cpp \
 	src/plugins/models/tools/autosave/autosave.cpp \
+	src/plugins/models/tools/interchange/interchange.cpp \
+	src/plugins/models/harness/interchange_all/interchange_all.cpp \
+	src/base/scan/scan.cpp \
+	src/assets/obj_io/obj_io.cpp \
+	src/assets/smd_io/smd_io.cpp \
+	src/plugins/models/tools/templates/templates.cpp \
+	src/plugins/models/tools/presets/presets.cpp \
+	src/plugins/models/harness/presets_all/presets_all.cpp \
 	src/plugins/models/harness/checks_all/checks_all.cpp \
 	src/plugins/models/harness/vpk_all/vpk_all.cpp \
 	src/plugins/models/views/browser/browser.cpp \

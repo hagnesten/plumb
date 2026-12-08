@@ -2,6 +2,8 @@
 
 #include "plugins/models/harness/checks_all/checks_all.h"
 #include "plugins/models/tools/checks/checks.h"
+#include "plugins/models/tools/templates/templates.h"
+#include "plugins/models/tools/fork/fork.h"
 #include "plugins/shared/harness/harness.h"
 #include "assets/skeleton_edit/skeleton_edit.h"
 #include "assets/model/model.h"
@@ -126,9 +128,30 @@ bool harness::model_checks_all_mode ( plugin::host& owner ) {
 
 	}
 
+	int32_t templates = 0;
+
+	for ( const models::model_template& wanted : models::model_templates ) {
+
+		int32_t entry = models::find_template_entry ( archive, wanted );
+		base::list < uint8_t > bytes;
+		assets::editable_doc doc;
+		assets::model_mesh mesh;
+		base::text problem;
+
+		if ( entry >= 0 && assets::extract_asset ( archive, entry, bytes ) && assets::load_editable_doc ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), doc ) && assets::load_vmdl ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), mesh, problem ) && !mesh.vertices.empty ( ) && models::valid_game_path ( L"models/mine/new_model.vmdl" ) ) {
+
+			templates++;
+			append ( report, base::writer ( ).add ( L"template " ).add ( wanted.kind ).add ( L": " ).add ( archive.entries [ static_cast < size_t > ( entry ) ].path.get ( ) ).add ( L", " ).number ( mesh.vertices.count ( ) ).add ( L" vertices, " ).number ( mesh.bones.count ( ) ).add ( L" bones" ) );
+
+		}
+		else
+			append ( report, base::writer ( ).add ( L"FAIL template " ).add ( wanted.kind ).add ( L" has no readable model" ) );
+
+	}
+
 	base::writer line;
 
-	line.add ( L"models " ).number ( models ).add ( L" checked " ).number ( checked ).add ( L" with no problems " ).number ( clean ).add ( L" planted missing bones " ).number ( injected ).add ( L" reported " ).number ( caught );
+	line.add ( L"templates " ).number ( templates ).add ( L" of " ).number ( models::model_template_count ).add ( L" | models " ).number ( models ).add ( L" checked " ).number ( checked ).add ( L" with no problems " ).number ( clean ).add ( L" planted missing bones " ).number ( injected ).add ( L" reported " ).number ( caught );
 
 	for ( int32_t k = 0; k < 6; k++ )
 		line.add ( L" | " ).add ( kinds [ k ] ).add ( L" " ).number ( found [ k ] );

@@ -1,4 +1,5 @@
 #include "plugins/models/tools/document/document.h"
+#include "plugins/models/tools/save/save.h"
 #include "base/strings/strings.h"
 
 void* models::editor::service ( const wchar_t* name ) {
@@ -59,6 +60,31 @@ bool models::editor::open_model_bytes ( const uint8_t* data, uint64_t size, cons
 	redraw ( 2 );
 
 	return true;
+
+}
+
+bool models::editor::edited_model ( const wchar_t* path, base::list < uint8_t >& out ) {
+
+	if ( !model_open || !path || !*path || !model.path.get ( ) || ( model_steps.steps.empty ( ) && !model_ab_set && base::compare_folded ( model.path.get ( ), model_original.path.get ( ) ) == 0 ) )
+		return false;
+
+	const wchar_t* mine = archive_relative ( model.path.get ( ) );
+	const wchar_t* wanted = archive_relative ( path );
+	int32_t k = 0;
+
+	for ( ; mine [ k ] && wanted [ k ]; k++ ) {
+
+		wchar_t a = mine [ k ] == L'\\' ? L'/' : base::fold_case ( mine [ k ] );
+		wchar_t b = wanted [ k ] == L'\\' ? L'/' : base::fold_case ( wanted [ k ] );
+
+		if ( a != b )
+			return false;
+
+	}
+
+	bool same = ( !mine [ k ] && !wanted [ k ] ) || ( !mine [ k ] && base::same_text ( wanted + k, L"_c" ) ) || ( !wanted [ k ] && base::same_text ( mine + k, L"_c" ) );
+
+	return same && assets::save_editable_doc ( model, out );
 
 }
 

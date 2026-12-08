@@ -45,6 +45,8 @@ namespace services {
 
 		virtual bool open_model_entry ( int32_t entry ) = 0;
 
+		virtual bool edited_model ( const wchar_t* path, base::list < uint8_t >& out ) = 0;
+
 	};
 
 	class material_editing {
