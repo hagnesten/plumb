@@ -849,7 +849,408 @@ bool assets::build_hull ( const float* points, int32_t count, hull_result& out )
 	if ( built )
 		merge_flush_faces ( points, out );
 
+	if ( built && !hull_is_closed ( out ) ) {
+
+		hull_result exact;
+
+		if ( build_exact_hull ( points, count, exact ) )
+			out = exact;
+
+	}
+
 	return built;
+
+}
+
+bool assets::hull_is_closed ( const hull_result& hull ) {
+
+	base::list < int32_t > from;
+	base::list < int32_t > to;
+
+	for ( const hull_face& face : hull.faces ) {
+
+		int32_t n = face.corners.count ( );
+
+		if ( n < 3 )
+			return false;
+
+		for ( int32_t i = 0; i < n; i++ ) {
+
+			from.push ( face.corners [ static_cast < size_t > ( i ) ] );
+			to.push ( face.corners [ static_cast < size_t > ( ( i + 1 ) % n ) ] );
+
+		}
+
+	}
+
+	for ( int32_t p = 0; p < from.count ( ); p++ ) {
+
+		int32_t twins = 0;
+		int32_t same = 0;
+
+		for ( int32_t q = 0; q < from.count ( ); q++ ) {
+
+			twins += from [ static_cast < size_t > ( q ) ] == to [ static_cast < size_t > ( p ) ] && to [ static_cast < size_t > ( q ) ] == from [ static_cast < size_t > ( p ) ] ? 1 : 0;
+			same += from [ static_cast < size_t > ( q ) ] == from [ static_cast < size_t > ( p ) ] && to [ static_cast < size_t > ( q ) ] == to [ static_cast < size_t > ( p ) ] ? 1 : 0;
+
+		}
+
+		if ( twins != 1 || same != 1 )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+bool assets::build_exact_hull ( const float* points, int32_t count, hull_result& out ) {
+
+	out = hull_result ( );
+
+	base::list < int64_t > grid;
+	base::list < int32_t > source;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		int64_t q [ 3 ];
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			double value = static_cast < double > ( points [ i * 3 + k ] ) * exact_hull_grid;
+
+			q [ k ] = static_cast < int64_t > ( value < 0.0 ? value - 0.5 : value + 0.5 );
+
+		}
+
+		bool known = false;
+
+		for ( int32_t j = 0; j < source.count ( ) && !known; j++ )
+			known = grid [ static_cast < size_t > ( j * 3 ) ] == q [ 0 ] && grid [ static_cast < size_t > ( j * 3 + 1 ) ] == q [ 1 ] && grid [ static_cast < size_t > ( j * 3 + 2 ) ] == q [ 2 ];
+
+		if ( known )
+			continue;
+
+		for ( int32_t k = 0; k < 3; k++ )
+			grid.push ( q [ k ] );
+
+		source.push ( i );
+
+	}
+
+	int32_t n = source.count ( );
+
+	if ( n < 4 )
+		return false;
+
+	auto at = [ & ] ( int32_t i, int32_t k ) {
+
+		return static_cast < __int128 > ( grid [ static_cast < size_t > ( i * 3 + k ) ] );
+
+	};
+
+	auto orient = [ & ] ( int32_t a, int32_t b, int32_t c, int32_t d ) {
+
+		__int128 u [ 3 ];
+		__int128 w [ 3 ];
+		__int128 x [ 3 ];
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			u [ k ] = at ( b, k ) - at ( a, k );
+			w [ k ] = at ( c, k ) - at ( a, k );
+			x [ k ] = at ( d, k ) - at ( a, k );
+
+		}
+
+		__int128 det = u [ 0 ] * ( w [ 1 ] * x [ 2 ] - w [ 2 ] * x [ 1 ] ) - u [ 1 ] * ( w [ 0 ] * x [ 2 ] - w [ 2 ] * x [ 0 ] ) + u [ 2 ] * ( w [ 0 ] * x [ 1 ] - w [ 1 ] * x [ 0 ] );
+
+		return det > 0 ? 1 : ( det < 0 ? -1 : 0 );
+
+	};
+
+	int32_t c = -1;
+	int32_t d = -1;
+
+	for ( int32_t i = 2; i < n && c < 0; i++ ) {
+
+		__int128 u [ 3 ];
+		__int128 w [ 3 ];
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			u [ k ] = at ( 1, k ) - at ( 0, k );
+			w [ k ] = at ( i, k ) - at ( 0, k );
+
+		}
+
+		if ( u [ 1 ] * w [ 2 ] - u [ 2 ] * w [ 1 ] != 0 || u [ 2 ] * w [ 0 ] - u [ 0 ] * w [ 2 ] != 0 || u [ 0 ] * w [ 1 ] - u [ 1 ] * w [ 0 ] != 0 )
+			c = i;
+
+	}
+
+	for ( int32_t i = 2; c >= 0 && i < n && d < 0; i++ )
+		if ( i != c && orient ( 0, 1, c, i ) != 0 )
+			d = i;
+
+	if ( d < 0 )
+		return false;
+
+	base::list < int32_t > tri;
+	base::list < uint8_t > alive;
+	int32_t simplex [ 4 ] = { 0, 1, c, d };
+	int32_t sides [ 4 ] [ 4 ] = { { 0, 1, 2, 3 }, { 0, 1, 3, 2 }, { 0, 2, 3, 1 }, { 1, 2, 3, 0 } };
+
+	for ( const int32_t* side : sides ) {
+
+		int32_t a = simplex [ side [ 0 ] ];
+		int32_t b = simplex [ side [ 1 ] ];
+		int32_t e = simplex [ side [ 2 ] ];
+
+		if ( orient ( a, b, e, simplex [ side [ 3 ] ] ) > 0 ) {
+
+			int32_t swap = b;
+
+			b = e;
+			e = swap;
+
+		}
+
+		tri.push ( a );
+		tri.push ( b );
+		tri.push ( e );
+		alive.push ( 1 );
+
+	}
+
+	base::list < int32_t > visible;
+	base::list < int32_t > horizon;
+
+	for ( int32_t p = 2; p < n; p++ ) {
+
+		if ( p == c || p == d )
+			continue;
+
+		visible.clear ( );
+
+		for ( int32_t f = 0; f < alive.count ( ); f++ )
+			if ( alive [ static_cast < size_t > ( f ) ] && orient ( tri [ static_cast < size_t > ( f * 3 ) ], tri [ static_cast < size_t > ( f * 3 + 1 ) ], tri [ static_cast < size_t > ( f * 3 + 2 ) ], p ) > 0 )
+				visible.push ( f );
+
+		if ( visible.empty ( ) )
+			continue;
+
+		horizon.clear ( );
+
+		for ( int32_t f : visible ) {
+
+			for ( int32_t e = 0; e < 3; e++ ) {
+
+				int32_t u = tri [ static_cast < size_t > ( f * 3 + e ) ];
+				int32_t v = tri [ static_cast < size_t > ( f * 3 + ( e + 1 ) % 3 ) ];
+				bool inner = false;
+
+				for ( int32_t g : visible )
+					for ( int32_t k = 0; k < 3 && !inner; k++ )
+						inner = tri [ static_cast < size_t > ( g * 3 + k ) ] == v && tri [ static_cast < size_t > ( g * 3 + ( k + 1 ) % 3 ) ] == u;
+
+				if ( !inner ) {
+
+					horizon.push ( u );
+					horizon.push ( v );
+
+				}
+
+			}
+
+		}
+
+		for ( int32_t f : visible )
+			alive [ static_cast < size_t > ( f ) ] = 0;
+
+		for ( int32_t h = 0; h + 1 < horizon.count ( ); h += 2 ) {
+
+			tri.push ( horizon [ static_cast < size_t > ( h ) ] );
+			tri.push ( horizon [ static_cast < size_t > ( h + 1 ) ] );
+			tri.push ( p );
+			alive.push ( 1 );
+
+		}
+
+	}
+
+	base::list < int32_t > faces;
+
+	for ( int32_t f = 0; f < alive.count ( ); f++ )
+		if ( alive [ static_cast < size_t > ( f ) ] )
+			faces.push ( f );
+
+	base::list < int32_t > group;
+
+	for ( int32_t i = 0; i < faces.count ( ); i++ )
+		group.push ( i );
+
+	auto root = [ & ] ( int32_t i ) {
+
+		while ( group [ static_cast < size_t > ( i ) ] != i )
+			i = group [ static_cast < size_t > ( i ) ];
+
+		return i;
+
+	};
+
+	auto corner = [ & ] ( int32_t i, int32_t k ) {
+
+		return tri [ static_cast < size_t > ( faces [ static_cast < size_t > ( i ) ] * 3 + k ) ];
+
+	};
+
+	for ( int32_t i = 0; i < faces.count ( ); i++ )
+		for ( int32_t j = i + 1; j < faces.count ( ); j++ ) {
+
+			bool adjacent = false;
+
+			for ( int32_t e = 0; e < 3 && !adjacent; e++ )
+				for ( int32_t k = 0; k < 3 && !adjacent; k++ )
+					adjacent = corner ( i, e ) == corner ( j, ( k + 1 ) % 3 ) && corner ( i, ( e + 1 ) % 3 ) == corner ( j, k );
+
+			if ( !adjacent )
+				continue;
+
+			bool flat = true;
+
+			for ( int32_t k = 0; k < 3 && flat; k++ )
+				flat = orient ( corner ( i, 0 ), corner ( i, 1 ), corner ( i, 2 ), corner ( j, k ) ) == 0;
+
+			if ( flat && root ( i ) != root ( j ) )
+				group [ static_cast < size_t > ( root ( i ) ) ] = root ( j );
+
+		}
+
+	for ( int32_t top = 0; top < faces.count ( ); top++ ) {
+
+		if ( root ( top ) != top )
+			continue;
+
+		base::list < int32_t > edges;
+		base::list < int32_t > members;
+
+		for ( int32_t i = 0; i < faces.count ( ); i++ )
+			if ( root ( i ) == top )
+				members.push ( i );
+
+		for ( int32_t i : members )
+			for ( int32_t e = 0; e < 3; e++ ) {
+
+				int32_t u = corner ( i, e );
+				int32_t v = corner ( i, ( e + 1 ) % 3 );
+				bool inner = false;
+
+				for ( int32_t j : members )
+					for ( int32_t k = 0; k < 3 && !inner; k++ )
+						inner = corner ( j, k ) == v && corner ( j, ( k + 1 ) % 3 ) == u;
+
+				if ( !inner ) {
+
+					edges.push ( u );
+					edges.push ( v );
+
+				}
+
+			}
+
+		base::list < int32_t > loop;
+		int32_t start = edges.empty ( ) ? -1 : edges [ 0 ];
+		int32_t now = start;
+
+		for ( int32_t step = 0; now >= 0 && step < edges.count ( ) / 2; step++ ) {
+
+			loop.push ( now );
+
+			int32_t next = -1;
+
+			for ( int32_t e = 0; e + 1 < edges.count ( ) && next < 0; e += 2 )
+				if ( edges [ static_cast < size_t > ( e ) ] == now )
+					next = edges [ static_cast < size_t > ( e + 1 ) ];
+
+			if ( next == start )
+				break;
+
+			now = next;
+
+		}
+
+		base::list < base::list < int32_t > > rings;
+
+		if ( loop.count ( ) * 2 == edges.count ( ) && loop.count ( ) >= 3 )
+			rings.push ( loop );
+		else
+			for ( int32_t i : members ) {
+
+				base::list < int32_t >& single = rings.emplace ( );
+
+				for ( int32_t k = 0; k < 3; k++ )
+					single.push ( corner ( i, k ) );
+
+			}
+
+		for ( const base::list < int32_t >& ring : rings ) {
+
+			hull_face& face = out.faces.emplace ( );
+			double newell [ 3 ] = { };
+			int32_t m = ring.count ( );
+
+			for ( int32_t i = 0; i < m; i++ ) {
+
+				const float* a = points + source [ static_cast < size_t > ( ring [ static_cast < size_t > ( i ) ] ) ] * 3;
+				const float* b = points + source [ static_cast < size_t > ( ring [ static_cast < size_t > ( ( i + 1 ) % m ) ] ) ] * 3;
+
+				newell [ 0 ] += ( static_cast < double > ( a [ 1 ] ) - b [ 1 ] ) * ( static_cast < double > ( a [ 2 ] ) + b [ 2 ] );
+				newell [ 1 ] += ( static_cast < double > ( a [ 2 ] ) - b [ 2 ] ) * ( static_cast < double > ( a [ 0 ] ) + b [ 0 ] );
+				newell [ 2 ] += ( static_cast < double > ( a [ 0 ] ) - b [ 0 ] ) * ( static_cast < double > ( a [ 1 ] ) + b [ 1 ] );
+				face.corners.push ( source [ static_cast < size_t > ( ring [ static_cast < size_t > ( i ) ] ) ] );
+
+			}
+
+			double length = math::sqrt ( static_cast < float > ( newell [ 0 ] * newell [ 0 ] + newell [ 1 ] * newell [ 1 ] + newell [ 2 ] * newell [ 2 ] ) );
+			double offset = 0.0;
+
+			for ( int32_t k = 0; k < 3; k++ )
+				face.normal [ k ] = length > 0.0 ? newell [ k ] / length : 0.0;
+
+			for ( int32_t i : face.corners )
+				offset += face.normal [ 0 ] * points [ i * 3 ] + face.normal [ 1 ] * points [ i * 3 + 1 ] + face.normal [ 2 ] * points [ i * 3 + 2 ];
+
+			face.offset = offset / static_cast < double > ( m );
+
+		}
+
+	}
+
+	for ( const hull_face& face : out.faces )
+		for ( int32_t used : face.corners ) {
+
+			bool known = false;
+
+			for ( int32_t seen : out.used )
+				known = known || seen == used;
+
+			if ( !known )
+				out.used.push ( used );
+
+		}
+
+	for ( int32_t i = 1; i < out.used.count ( ); i++ )
+		for ( int32_t j = i; j > 0 && out.used [ static_cast < size_t > ( j - 1 ) ] > out.used [ static_cast < size_t > ( j ) ]; j-- ) {
+
+			int32_t swap = out.used [ static_cast < size_t > ( j ) ];
+
+			out.used [ static_cast < size_t > ( j ) ] = out.used [ static_cast < size_t > ( j - 1 ) ];
+			out.used [ static_cast < size_t > ( j - 1 ) ] = swap;
+
+		}
+
+	return out.faces.count ( ) >= 4;
 
 }
 

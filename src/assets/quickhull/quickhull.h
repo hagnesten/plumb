@@ -65,6 +65,12 @@ namespace assets {
 
 	bool build_hull ( const float* points, int32_t count, hull_result& out );
 
+	constexpr double exact_hull_grid = 65536.0;
+
+	bool build_exact_hull ( const float* points, int32_t count, hull_result& out );
+
+	bool hull_is_closed ( const hull_result& hull );
+
 	double hull_depth ( const float* points, int32_t point, const hull_result& hull );
 
 	void merge_coplanar ( const float* points, const base::list < hull_triangle >& triangles, double epsilon, hull_result& out );
