@@ -73,7 +73,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_new", "Start a new model from a template: the matching game model is opened and forked to the new game path, so edits and saves never touch the game file. Templates: prop (static prop with hull and LODs), character (skinned agent with hitboxes, joints, body groups), weapon (world rifle), knife, chicken (small animated creature), hostage (civilian character).", "template!:prop, character, weapon, knife, chicken or hostage|path:New game path ending in .vmdl" },
 	{ "model_preset", "Hitbox presets: save writes every hitbox of the open model (bone, box bounds, capsule radius) to a text file; apply sets the hitboxes of the open model on the same bones (case-insensitive, in order) from such a file as one undoable step, for example to carry tuned hitboxes from one agent to its variants.", "op!:save or apply|path!:Preset file" },
 	{ "model_decimate", "Reduce triangles for a lighter LOD with Plumb's own quadric decimation: vertices are collapsed into neighbours by least quadric error, open edges and UV seams stay locked so no holes open, collapses that would flip a face are refused, and removed triangles become degenerate so draw ranges stay valid. One undoable step; reports triangles before and after and the max and mean error in units.", "keep#!:Share of triangles to keep, between 0 and 1|mesh#:Mesh number, default every mesh" },
-	{ "model_view", "Set the viewport render mode: lit, albedo, normals, uv, clay or wireframe (wireframe shows the result of model_decimate).", "mode!:lit, albedo, normals, uv, clay or wireframe" }
+	{ "model_view", "Set the viewport render mode: lit, albedo, normals, uv, clay or wireframe (wireframe shows the result of model_decimate).", "mode!:lit, albedo, normals, uv, clay or wireframe" },
+	{ "model_geometry", "Change mesh topology on the selected vertices as one undo step: extrude (faces outward by amount units, with side walls), inset (border pulled in by fraction amount), bevel (inset by amount, then out by depth), split (detach faces), weld (merge vertices within amount units), mirror (copy whole draw calls across axis amount: 0 x, 1 y, 2 z), bridge (join two face groups with a tube) or flip (reverse winding). Faces count as selected when all three corners are. New vertices become the selection.", "op!:extrude, inset, bevel, split, weld, mirror, bridge or flip|amount#:Distance, fraction or axis|depth#:Bevel depth" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1401,6 +1402,21 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				ok = model_preset ( mcp_args::mcp_text ( args, count, L"op" ), mcp_args::mcp_text ( args, count, L"path" ), note );
 
 			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 64: {
+
+			base::writer note;
+			const wchar_t* op = mcp_args::mcp_text ( args, count, L"op" );
+			double fallback = base::same_text ( op ? op : L"", L"weld" ) ? 0.01 : base::same_text ( op ? op : L"", L"inset" ) || base::same_text ( op ? op : L"", L"bevel" ) ? 0.25 : base::same_text ( op ? op : L"", L"mirror" ) ? 1.0 : 2.0;
+
+			if ( model_geometry_op ( op, static_cast < float > ( mcp_args::mcp_number ( args, count, L"amount", fallback ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"depth", 1.0 ) ), note ) <= 0 )
 				fail ( note.text ( ) );
 			else
 				text.add ( note.text ( ) );

@@ -126,6 +126,8 @@ SOURCES = \
 	src/plugins/models/tools/selection/selection.cpp \
 	src/plugins/models/views/selection/selection.cpp \
 	src/assets/mesh_edit/mesh_edit.cpp \
+	src/assets/mesh_topology/mesh_topology.cpp \
+	src/assets/mesh_ops/mesh_ops.cpp \
 	src/assets/meshopt_encode/meshopt_encode.cpp \
 	src/plugins/models/harness/meshopt_all/meshopt_all.cpp \
 	src/plugins/models/harness/skeleton_all/skeleton_all.cpp \
@@ -176,6 +178,8 @@ SOURCES = \
 	src/plugins/models/tools/decimate/decimate.cpp \
 	src/plugins/models/harness/decimate_all/decimate_all.cpp \
 	src/plugins/models/harness/checks_all/checks_all.cpp \
+	src/plugins/models/harness/geometry_all/geometry_all.cpp \
+	src/plugins/models/tools/geometry/geometry.cpp \
 	src/plugins/models/harness/vpk_all/vpk_all.cpp \
 	src/plugins/models/views/browser/browser.cpp \
 	src/assets/nm_anim/nm_anim.cpp \

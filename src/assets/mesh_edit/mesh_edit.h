@@ -73,4 +73,6 @@ namespace assets {
 
 	void store_mesh_vertices ( editable_doc& doc, const mesh_vertex_data& data );
 
+	void set_element_shape ( kv3_tree& tree, int32_t node, int32_t count, int32_t stride );
+
 }

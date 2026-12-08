@@ -1,0 +1,406 @@
+#ifdef PLUMB_HARNESS
+
+#include "plugins/models/harness/geometry_all/geometry_all.h"
+#include "plugins/models/tools/geometry/geometry.h"
+#include "plugins/models/tools/mesh/mesh.h"
+#include "plugins/shared/harness/harness.h"
+#include "assets/mesh_edit/mesh_edit.h"
+#include "assets/model/model.h"
+#include "platform/files/files.h"
+#include "base/math/math.h"
+#include "base/sort/sort.h"
+#include "base/strings/strings.h"
+#include "base/writer/writer.h"
+
+bool harness::model_geometry_all_mode ( plugin::host& owner ) {
+
+	bind ( owner );
+
+	const wchar_t* archive_path = argument ( L"--model-geometry-all" );
+	const wchar_t* out_path = argument ( L"--model-out" );
+
+	if ( !archive_path || !out_path )
+		return false;
+
+	base::list < char > report;
+	platform::mapping map;
+	assets::asset_archive archive;
+	int32_t models = 0;
+	int32_t tested = 0;
+	int32_t passed = 0;
+	int32_t skipped_meshlets = 0;
+	int32_t skipped_morphs = 0;
+	int32_t skipped_other = 0;
+	int32_t refused = 0;
+	int32_t op_listed [ models::geometry_op_count ] = { };
+	int64_t op_runs [ models::geometry_op_count ] = { };
+	int64_t op_ok [ models::geometry_op_count ] = { };
+	int64_t vertices_added = 0;
+	int64_t triangles_added = 0;
+
+	if ( !platform::map_file ( archive_path, false, map ) || !assets::open_archive_view ( map.data, map.size, L"geometry", archive ) ) {
+
+		append ( report, base::writer ( ).add ( L"FAIL open " ).add ( archive_path ) );
+		write_text ( out_path, report );
+
+		return true;
+
+	}
+
+	map_archive_parts ( archive_path, archive );
+
+	for ( int32_t i = 0; i < archive.entries.count ( ); i++ ) {
+
+		const assets::asset_entry& entry = archive.entries [ static_cast < size_t > ( i ) ];
+
+		if ( !assets::ends_with_folded ( entry.path.get ( ), L".vmdl_c" ) )
+			continue;
+
+		models++;
+
+		base::list < uint8_t > bytes;
+		assets::editable_doc doc;
+
+		if ( assets::entry_missing ( archive, entry ) || !assets::extract_asset ( archive, i, bytes ) || !assets::load_editable_doc ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), doc ) )
+			continue;
+
+		base::list < models::vertex_span > spans;
+		int32_t span_total = 0;
+		int32_t pick_mesh = -1;
+		int32_t pick_call = -1;
+		assets::topology_call call;
+		assets::topology_mesh mesh;
+		bool saw_meshlets = false;
+		bool saw_morphs = false;
+
+		if ( !models::build_vertex_spans ( doc, spans, span_total ) || spans.empty ( ) ) {
+
+			skipped_other++;
+
+			continue;
+
+		}
+
+		for ( int32_t m = 0; m < assets::embedded_mesh_count ( doc ) && pick_call < 0; m++ ) {
+
+			base::list < assets::topology_call > calls;
+
+			if ( !assets::read_topology_calls ( doc, m, calls ) )
+				continue;
+
+			for ( int32_t c = 0; c < calls.count ( ) && pick_call < 0; c++ ) {
+
+				const assets::topology_call& candidate = calls [ static_cast < size_t > ( c ) ];
+				bool has_span = false;
+
+				for ( const models::vertex_span& span : spans )
+					has_span = has_span || ( span.mesh == m && span.buffer == candidate.vertex_buffer );
+
+				saw_meshlets = saw_meshlets || candidate.meshlets;
+				saw_morphs = saw_morphs || candidate.morphs;
+
+				if ( !has_span || candidate.meshlets || candidate.morphs || candidate.count < 6 || !assets::read_topology_mesh ( doc, candidate, mesh ) )
+					continue;
+
+				pick_mesh = m;
+				pick_call = c;
+				call = candidate;
+
+			}
+
+		}
+
+		if ( pick_call < 0 ) {
+
+			if ( saw_meshlets )
+				skipped_meshlets++;
+			else if ( saw_morphs )
+				skipped_morphs++;
+			else
+				skipped_other++;
+
+			continue;
+
+		}
+
+		const models::vertex_span* span = nullptr;
+
+		for ( const models::vertex_span& candidate : spans )
+			if ( candidate.mesh == pick_mesh && candidate.buffer == call.vertex_buffer )
+				span = &candidate;
+
+		base::list < int32_t > canon;
+		int32_t face_count = mesh.triangles.count ( ) / 3;
+		int32_t first = -1;
+		int32_t far = -1;
+		base::list < assets::cell_vertex > far_list;
+
+		assets::canonical_vertices ( mesh, canon );
+
+		auto live = [ & ] ( int32_t f ) {
+
+			int32_t a = canon [ static_cast < size_t > ( mesh.triangles [ static_cast < size_t > ( f * 3 ) ] ) ];
+			int32_t b = canon [ static_cast < size_t > ( mesh.triangles [ static_cast < size_t > ( f * 3 + 1 ) ] ) ];
+			int32_t c = canon [ static_cast < size_t > ( mesh.triangles [ static_cast < size_t > ( f * 3 + 2 ) ] ) ];
+			float normal [ 3 ] = { };
+
+			assets::face_normal ( mesh, f, normal );
+
+			return a != b && b != c && a != c && normal [ 0 ] * normal [ 0 ] + normal [ 1 ] * normal [ 1 ] + normal [ 2 ] * normal [ 2 ] > 1e-6f;
+
+		};
+
+		auto alone = [ & ] ( int32_t f ) {
+
+			int32_t covered = 0;
+
+			for ( int32_t g = 0; g < face_count && covered < 2; g++ ) {
+
+				bool inside = true;
+
+				for ( int32_t k = 0; k < 3; k++ ) {
+
+					uint32_t corner = mesh.triangles [ static_cast < size_t > ( g * 3 + k ) ];
+
+					inside = inside && ( corner == mesh.triangles [ static_cast < size_t > ( f * 3 ) ] || corner == mesh.triangles [ static_cast < size_t > ( f * 3 + 1 ) ] || corner == mesh.triangles [ static_cast < size_t > ( f * 3 + 2 ) ] );
+
+				}
+
+				covered += inside ? 1 : 0;
+
+			}
+
+			return covered == 1;
+
+		};
+
+		for ( int32_t f = 0; f < face_count && first < 0 && f < 64; f++ )
+			if ( live ( f ) && alone ( f ) )
+				first = f;
+
+		if ( first < 0 ) {
+
+			skipped_other++;
+
+			continue;
+
+		}
+
+		for ( int32_t f = 0; f < face_count; f++ ) {
+
+			if ( f == first || !live ( f ) )
+				continue;
+
+			bool touches = false;
+
+			for ( int32_t a = 0; a < 3; a++ )
+				for ( int32_t b = 0; b < 3; b++ )
+					touches = touches || canon [ static_cast < size_t > ( mesh.triangles [ static_cast < size_t > ( f * 3 + a ) ] ) ] == canon [ static_cast < size_t > ( mesh.triangles [ static_cast < size_t > ( first * 3 + b ) ] ) ];
+
+			if ( touches )
+				continue;
+
+			float d = 0.0f;
+
+			for ( int32_t k = 0; k < 3; k++ ) {
+
+				float delta = mesh.positions [ static_cast < size_t > ( mesh.triangles [ static_cast < size_t > ( f * 3 ) ] ) * 3 + k ] - mesh.positions [ static_cast < size_t > ( mesh.triangles [ static_cast < size_t > ( first * 3 ) ] ) * 3 + k ];
+
+				d += delta * delta;
+
+			}
+
+			assets::cell_vertex& candidate = far_list.emplace ( );
+
+			candidate.cell = static_cast < uint64_t > ( d * 1024.0f );
+			candidate.vertex = f;
+
+		}
+
+		base::sort ( far_list.data ( ), far_list.count ( ), [ ] ( const assets::cell_vertex& a, const assets::cell_vertex& b ) { return a.cell > b.cell; } );
+
+		for ( int32_t k = 0; k < far_list.count ( ) && k < 32 && far < 0; k++ )
+			if ( alone ( far_list [ static_cast < size_t > ( k ) ].vertex ) )
+				far = far_list [ static_cast < size_t > ( k ) ].vertex;
+
+		base::list < uint8_t > original;
+		assets::model_mesh before;
+		base::text problem;
+
+		assets::save_editable_doc ( doc, original );
+		assets::load_vmdl ( original.data ( ), static_cast < uint64_t > ( original.count ( ) ), before, problem );
+
+		tested++;
+
+		const wchar_t* failure = nullptr;
+		doc_history::history steps;
+
+		for ( int32_t op = 0; op < models::geometry_op_count && !failure; op++ ) {
+
+			if ( op == 6 && far < 0 )
+				continue;
+
+			base::list < int32_t > selection;
+
+			for ( int32_t k = 0; k < 3; k++ )
+				selection.push ( span->first + static_cast < int32_t > ( mesh.triangles [ static_cast < size_t > ( first * 3 + k ) ] ) );
+
+			if ( op == 6 )
+				for ( int32_t k = 0; k < 3; k++ )
+					selection.push ( span->first + static_cast < int32_t > ( mesh.triangles [ static_cast < size_t > ( far * 3 + k ) ] ) );
+
+			float amounts [ models::geometry_op_count ] = { 2.0f, 0.25f, 0.25f, 0.0f, 1e6f, 0.0f, 0.0f, 0.0f };
+			doc_history::doc_step step;
+			base::list < models::geometry_added > added;
+			int32_t done = models::geometry_doc ( doc, spans, selection, op, amounts [ op ], 1.0f, &step, added, problem );
+
+			op_runs [ op ]++;
+
+			if ( done <= 0 && op == 4 && problem.get ( ) && base::contains_folded ( problem.get ( ), L"every triangle" ) ) {
+
+				op_ok [ op ]++;
+				refused++;
+
+				continue;
+
+			}
+
+			if ( done <= 0 ) {
+
+				failure = L"an operation changed nothing";
+
+				if ( op_listed [ op ]++ < 6 )
+					append ( report, base::writer ( ).add ( L"FAIL " ).add ( models::geometry_op_names [ op ] ).add ( L" did nothing: " ).add ( problem.get ( ) ? problem.get ( ) : L"" ).add ( L" " ).add ( entry.path.get ( ) ) );
+
+				break;
+
+			}
+
+			base::list < uint8_t > saved;
+			assets::model_mesh after;
+			base::text after_problem;
+			int32_t new_vertices = 0;
+
+			for ( const models::geometry_added& item : added )
+				new_vertices += item.count;
+
+			assets::save_editable_doc ( doc, saved );
+
+			if ( !assets::load_vmdl ( saved.data ( ), static_cast < uint64_t > ( saved.count ( ) ), after, after_problem ) )
+				failure = L"the edited model does not load";
+			else if ( after.vertices.count ( ) != before.vertices.count ( ) + new_vertices )
+				failure = L"the vertex count is not the old count plus the new vertices";
+			else {
+
+				int32_t index_delta = after.indices.count ( ) - before.indices.count ( );
+				bool counts_ok = true;
+
+				if ( op <= 2 )
+					counts_ok = index_delta == 18 && new_vertices == 3;
+				else if ( op == 3 )
+					counts_ok = index_delta == 0 && new_vertices == 3;
+				else if ( op == 4 )
+					counts_ok = index_delta <= -3 && new_vertices == 0;
+				else if ( op == 5 )
+					counts_ok = index_delta == static_cast < int32_t > ( call.count ) && new_vertices > 0;
+				else if ( op == 6 )
+					counts_ok = index_delta == 12 && new_vertices == 0;
+				else if ( op == 7 )
+					counts_ok = index_delta == 0 && new_vertices == 0;
+
+				if ( !counts_ok )
+					failure = L"index or vertex counts are not what the operation should make";
+
+				triangles_added += index_delta / 3;
+				vertices_added += new_vertices;
+
+			}
+
+			if ( !failure && op == 0 ) {
+
+				assets::topology_mesh moved;
+				base::list < assets::topology_call > calls;
+				float normal [ 3 ] = { };
+				float sign = assets::outward_sign ( mesh );
+
+				assets::face_normal ( mesh, first, normal );
+
+				float length = math::sqrt ( normal [ 0 ] * normal [ 0 ] + normal [ 1 ] * normal [ 1 ] + normal [ 2 ] * normal [ 2 ] );
+
+				if ( assets::read_topology_calls ( doc, pick_mesh, calls ) && pick_call < calls.count ( ) && assets::read_topology_mesh ( doc, calls [ static_cast < size_t > ( pick_call ) ], moved ) ) {
+
+					for ( int32_t k = 0; k < 3 && !failure; k++ ) {
+
+						int32_t source = static_cast < int32_t > ( mesh.triangles [ static_cast < size_t > ( first * 3 + k ) ] );
+						int32_t copy = mesh.vertex_count + k;
+						float error = 0.0f;
+
+						for ( int32_t axis = 0; axis < 3; axis++ ) {
+
+							float expected = mesh.positions [ static_cast < size_t > ( source ) * 3 + axis ] + normal [ axis ] / length * sign * 2.0f;
+
+							error = base::max ( error, math::abs ( moved.positions [ static_cast < size_t > ( copy ) * 3 + axis ] - expected ) );
+
+						}
+
+						if ( error > 1e-3f * base::max ( 1.0f, math::abs ( mesh.positions [ static_cast < size_t > ( source ) * 3 ] ) ) )
+							failure = L"extruded vertices are not two units along the face normal";
+
+					}
+
+				} else
+					failure = L"the extruded mesh cannot be read back";
+
+				assets::editable_doc reloaded;
+				assets::editable_compare compared;
+
+				if ( !failure && ( !assets::load_editable_doc ( saved.data ( ), static_cast < uint64_t > ( saved.count ( ) ), reloaded ) || !assets::compare_editable_docs ( doc, reloaded, compared ) ) )
+					failure = L"the extruded model does not reload identically";
+
+			}
+
+			steps.commit ( doc, static_cast < doc_history::doc_step&& > ( step ) );
+			steps.undo ( doc );
+
+			base::list < uint8_t > restored;
+
+			assets::save_editable_doc ( doc, restored );
+
+			bool same = restored.count ( ) == original.count ( );
+
+			for ( int32_t b = 0; same && b < restored.count ( ); b++ )
+				same = restored [ static_cast < size_t > ( b ) ] == original [ static_cast < size_t > ( b ) ];
+
+			if ( !failure && !same )
+				failure = L"undo does not restore the original bytes";
+
+			if ( failure ) {
+
+				if ( op_listed [ op ]++ < 6 )
+					append ( report, base::writer ( ).add ( L"FAIL " ).add ( models::geometry_op_names [ op ] ).add ( L": " ).add ( failure ).add ( L" " ).add ( entry.path.get ( ) ) );
+
+			} else
+				op_ok [ op ]++;
+
+		}
+
+		if ( !failure )
+			passed++;
+
+	}
+
+	base::writer line;
+
+	line.add ( L"models " ).number ( models ).add ( L" tested " ).number ( tested ).add ( L" all eight operations, reload counts and exact undo " ).number ( passed ).add ( L" skipped: meshlets " ).number ( skipped_meshlets ).add ( L" morphs " ).number ( skipped_morphs ).add ( L" other " ).number ( skipped_other ).add ( L" welds refused because they would empty a draw call " ).number ( refused ).add ( L" vertices added " ).number ( vertices_added ).add ( L" triangles changed " ).number ( triangles_added );
+
+	for ( int32_t op = 0; op < models::geometry_op_count; op++ )
+		line.add ( L" | " ).add ( models::geometry_op_names [ op ] ).add ( L" " ).number ( op_ok [ op ] ).add ( L"/" ).number ( op_runs [ op ] );
+
+	append ( report, line );
+	write_text ( out_path, report );
+
+	return true;
+
+}
+
+#endif

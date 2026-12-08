@@ -83,7 +83,7 @@ void models::editor::draw_model_inspector ( math::rect area ) {
 	float right = area.right ( ) - 12.0f;
 	uint64_t scroll_id = make_id ( "model_inspector_scroll" );
 
-	if ( !model_selection.empty ( ) && area.h > selection_panel_height * 2.0f ) {
+	if ( !model_selection.empty ( ) && area.h > selection_panel_height + metric::list_row * 2.0f ) {
 
 		draw_selection_tools ( math::rect ( area.x, area.y, area.w, selection_panel_height ) );
 		area.y += selection_panel_height;

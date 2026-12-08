@@ -426,6 +426,10 @@ namespace models {
 
 		bool model_check_report ( base::writer& text ) const;
 
+		int32_t model_geometry_op ( const wchar_t* name, float amount, float depth, base::writer& note );
+
+		plugin::field model_geometry_field;
+
 		int32_t model_edit_revision = 0;
 
 		int32_t model_autosaved_revision = 0;

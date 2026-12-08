@@ -24,6 +24,8 @@
 #include "plugins/models/harness/vmdl_all/vmdl_all.h"
 #include "plugins/models/harness/vpk_all/vpk_all.h"
 #include "plugins/models/harness/checks_all/checks_all.h"
+#include "plugins/models/harness/geometry_all/geometry_all.h"
+#include "assets/mesh_ops/mesh_ops.h"
 #include "plugins/models/tools/autosave/autosave.h"
 #include "plugins/models/harness/interchange_all/interchange_all.h"
 #include "plugins/models/harness/presets_all/presets_all.h"
@@ -268,6 +270,41 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		else
 			model_import_file ( rest, note );
 
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelgeometry" ) && rest ) {
+
+		wchar_t parts [ 3 ] [ 32 ] = { };
+		const wchar_t* at = rest;
+		base::writer note;
+		double amount = 0.0;
+		double depth = 1.0;
+
+		for ( int32_t k = 0; k < 3 && *at; k++ ) {
+
+			int32_t n = 0;
+
+			while ( *at == L' ' )
+				at++;
+
+			while ( *at && *at != L' ' && n < 31 )
+				parts [ k ] [ n++ ] = *at++;
+
+		}
+
+		amount = base::same_text ( parts [ 0 ], L"weld" ) ? 0.01 : base::same_text ( parts [ 0 ], L"inset" ) || base::same_text ( parts [ 0 ], L"bevel" ) ? 0.25 : base::same_text ( parts [ 0 ], L"mirror" ) ? 1.0 : 2.0;
+
+		if ( parts [ 1 ] [ 0 ] )
+			base::parse_real ( parts [ 1 ], amount );
+
+		if ( parts [ 2 ] [ 0 ] )
+			base::parse_real ( parts [ 2 ], depth );
+
+		model_geometry_op ( parts [ 0 ], static_cast < float > ( amount ), static_cast < float > ( depth ), note );
 		model_save_note = base::text ( note.text ( ) );
 
 		return true;
@@ -937,6 +974,54 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 	assets::fourcc_text ( 0x41544144u, name );
 	verify ( name [ 0 ] == L'D' && name [ 3 ] == L'A' && name [ 4 ] == 0, L"block names read as four letters" );
 
+	{
+
+		assets::topology_mesh cube;
+		const float corners [ 24 ] = { 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1 };
+		const uint32_t faces [ 36 ] = { 0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7 };
+		base::list < uint8_t > top;
+		base::list < uint8_t > two;
+		base::list < uint8_t > all_vertices;
+		assets::topology_edit edit;
+		base::text problem;
+
+		for ( float value : corners )
+			cube.positions.push ( value );
+
+		for ( uint32_t value : faces )
+			cube.triangles.push ( value );
+
+		cube.vertex_count = 8;
+
+		for ( int32_t f = 0; f < 12; f++ ) {
+
+			top.push ( f == 2 || f == 3 ? 1 : 0 );
+			two.push ( f == 0 || f == 2 ? 1 : 0 );
+
+		}
+
+		verify ( assets::outward_sign ( cube ) > 0.0f, L"cube faces point outward" );
+		verify ( assets::extrude_faces ( cube, top, 2.0f, 0.0f, true, edit ) == 2 + 8 && edit.sources.count ( ) == 4 && edit.triangles.count ( ) == 36 + 24, L"extruding the cube top adds four vertices and eight wall triangles" );
+
+		bool raised = edit.positions.count ( ) == 12;
+
+		for ( int32_t k = 0; raised && k < 4; k++ )
+			raised = edit.positions [ static_cast < size_t > ( k * 3 + 2 ) ] == 3.0f;
+
+		verify ( raised, L"the extruded top sits two units above the cube" );
+		verify ( assets::extrude_faces ( cube, top, 0.0f, 1.0f, true, edit ) > 0 && edit.positions.count ( ) == 12 && math::abs ( edit.positions [ 0 ] - 0.5f ) < 1e-5f && math::abs ( edit.positions [ 1 ] - 0.5f ) < 1e-5f, L"a full inset pulls the top's corners to its center" );
+		verify ( assets::extrude_faces ( cube, top, 0.0f, 0.0f, false, edit ) == 2 && edit.triangles.count ( ) == 36 && edit.sources.count ( ) == 4, L"split detaches the top onto four new vertices" );
+		verify ( assets::mirror_faces ( cube, 0, edit ) == 12 && edit.sources.count ( ) == 8 && edit.positions [ 3 ] == -1.0f && edit.triangles.count ( ) == 72, L"mirror copies the cube across x" );
+		verify ( assets::flip_faces ( cube, top, edit ) == 2 && edit.triangles [ 7 ] == 6 && edit.triangles [ 8 ] == 5, L"flip reverses the top's winding" );
+
+		all_vertices.fill ( 8, 0 );
+		all_vertices [ 4 ] = 1;
+		all_vertices [ 5 ] = 1;
+		verify ( assets::weld_vertices ( cube, all_vertices, 1.5f, edit ) == 1 && edit.triangles.count ( ) < 36, L"welding two top corners drops the triangles between them" );
+		verify ( assets::bridge_faces ( cube, two, edit, problem ) == 6 && edit.triangles.count ( ) == 30 + 18, L"bridging the bottom and top joins them with six triangles" );
+
+	}
+
 	assets::editable_doc saved_model = model;
 	doc_history::history saved_steps = model_steps;
 	int32_t root = -1;
@@ -1324,7 +1409,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) || harness::model_interchange_all_mode ( *owner ) || harness::model_presets_all_mode ( *owner ) || harness::model_decimate_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) || harness::model_geometry_all_mode ( *owner ) || harness::model_interchange_all_mode ( *owner ) || harness::model_presets_all_mode ( *owner ) || harness::model_decimate_all_mode ( *owner ) );
 
 #else
 

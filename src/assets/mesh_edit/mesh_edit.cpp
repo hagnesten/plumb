@@ -565,7 +565,15 @@ void assets::store_mesh_indices ( editable_doc& doc, const mesh_index_data& data
 		for ( uint8_t value : bytes )
 			raw.push ( value );
 
-		put_u32 ( raw, at + 4, raw_u32 ( raw, at + 4 ) & ~vbib_zstd_flag );
+		uint32_t size_field = raw_u32 ( raw, at + 4 ) & ~vbib_zstd_flag;
+
+		if ( static_cast < int32_t > ( size_field & vbib_size_mask ) != data.stride )
+			size_field = ( size_field & ~vbib_size_mask ) | ( static_cast < uint32_t > ( data.stride ) & vbib_size_mask );
+
+		if ( raw_u32 ( raw, at ) != static_cast < uint32_t > ( data.values.count ( ) ) )
+			put_u32 ( raw, at, static_cast < uint32_t > ( data.values.count ( ) ) );
+
+		put_u32 ( raw, at + 4, size_field );
 		put_u32 ( raw, at + 16, static_cast < uint32_t > ( payload - ( at + 16 ) ) );
 		put_u32 ( raw, at + 20, static_cast < uint32_t > ( bytes.count ( ) ) );
 		doc.blocks [ static_cast < size_t > ( data.block ) ].changed = true;
@@ -586,9 +594,23 @@ void assets::store_mesh_indices ( editable_doc& doc, const mesh_index_data& data
 
 	}
 
+	set_element_shape ( tree, data.node, data.values.count ( ), data.stride );
 	doc.blocks [ static_cast < size_t > ( block ) ].changed = true;
 	doc.blocks [ static_cast < size_t > ( data.block ) ].raw = bytes;
 	doc.blocks [ static_cast < size_t > ( data.block ) ].changed = true;
+
+}
+
+void assets::set_element_shape ( kv3_tree& tree, int32_t node, int32_t count, int32_t stride ) {
+
+	int32_t count_item = tree_child ( tree, node, L"m_nElementCount" );
+	int32_t stride_item = tree_child ( tree, node, L"m_nElementSizeInBytes" );
+
+	if ( count_item >= 0 && static_cast < int32_t > ( tree_number ( tree, node, L"m_nElementCount", 0.0 ) ) != count )
+		tree_set_number ( tree, count_item, static_cast < double > ( count ) );
+
+	if ( stride_item >= 0 && static_cast < int32_t > ( tree_number ( tree, node, L"m_nElementSizeInBytes", 0.0 ) ) != stride )
+		tree_set_number ( tree, stride_item, static_cast < double > ( stride ) );
 
 }
 
@@ -657,6 +679,9 @@ void assets::store_mesh_vertices ( editable_doc& doc, const mesh_vertex_data& da
 		for ( uint8_t value : bytes )
 			raw.push ( value );
 
+		if ( raw_u32 ( raw, at ) != static_cast < uint32_t > ( data.count ) )
+			put_u32 ( raw, at, static_cast < uint32_t > ( data.count ) );
+
 		put_u32 ( raw, at + 4, raw_u32 ( raw, at + 4 ) & ~vbib_zstd_flag );
 		put_u32 ( raw, at + 16, static_cast < uint32_t > ( payload - ( at + 16 ) ) );
 		put_u32 ( raw, at + 20, static_cast < uint32_t > ( bytes.count ( ) ) );
@@ -678,6 +703,7 @@ void assets::store_mesh_vertices ( editable_doc& doc, const mesh_vertex_data& da
 
 	}
 
+	set_element_shape ( tree, data.node, data.count, data.stride );
 	doc.blocks [ static_cast < size_t > ( block ) ].changed = true;
 	doc.blocks [ static_cast < size_t > ( data.block ) ].raw = bytes;
 	doc.blocks [ static_cast < size_t > ( data.block ) ].changed = true;

@@ -72,6 +72,8 @@
     <ClCompile Include="src\assets\kv3_text\kv3_text.cpp" />
     <ClCompile Include="src\assets\kv3_writer\kv3_writer.cpp" />
     <ClCompile Include="src\assets\mesh_edit\mesh_edit.cpp" />
+    <ClCompile Include="src\assets\mesh_ops\mesh_ops.cpp" />
+    <ClCompile Include="src\assets\mesh_topology\mesh_topology.cpp" />
     <ClCompile Include="src\assets\meshopt\meshopt.cpp" />
     <ClCompile Include="src\assets\meshopt_encode\meshopt_encode.cpp" />
     <ClCompile Include="src\assets\model\model.cpp" />
@@ -143,6 +145,7 @@
     <ClCompile Include="src\plugins\models\harness\checks_all\checks_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\decimate_all\decimate_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\edit_all\edit_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\geometry_all\geometry_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\gltf_all\gltf_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\graph_all\graph_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\hull_all\hull_all.cpp" />
@@ -171,6 +174,7 @@
     <ClCompile Include="src\plugins\models\tools\effects\effects.cpp" />
     <ClCompile Include="src\plugins\models\tools\fork\fork.cpp" />
     <ClCompile Include="src\plugins\models\tools\game_clips\game_clips.cpp" />
+    <ClCompile Include="src\plugins\models\tools\geometry\geometry.cpp" />
     <ClCompile Include="src\plugins\models\tools\gltf_io\gltf_io.cpp" />
     <ClCompile Include="src\plugins\models\tools\graph\graph.cpp" />
     <ClCompile Include="src\plugins\models\tools\hitbox\hitbox.cpp" />
@@ -250,6 +254,8 @@
     <ClInclude Include="src\assets\kv3_text\kv3_text.h" />
     <ClInclude Include="src\assets\kv3_writer\kv3_writer.h" />
     <ClInclude Include="src\assets\mesh_edit\mesh_edit.h" />
+    <ClInclude Include="src\assets\mesh_ops\mesh_ops.h" />
+    <ClInclude Include="src\assets\mesh_topology\mesh_topology.h" />
     <ClInclude Include="src\assets\meshopt\meshopt.h" />
     <ClInclude Include="src\assets\meshopt_encode\meshopt_encode.h" />
     <ClInclude Include="src\assets\model\model.h" />
@@ -330,6 +336,7 @@
     <ClInclude Include="src\plugins\models\harness\checks_all\checks_all.h" />
     <ClInclude Include="src\plugins\models\harness\decimate_all\decimate_all.h" />
     <ClInclude Include="src\plugins\models\harness\edit_all\edit_all.h" />
+    <ClInclude Include="src\plugins\models\harness\geometry_all\geometry_all.h" />
     <ClInclude Include="src\plugins\models\harness\gltf_all\gltf_all.h" />
     <ClInclude Include="src\plugins\models\harness\graph_all\graph_all.h" />
     <ClInclude Include="src\plugins\models\harness\hull_all\hull_all.h" />
@@ -358,6 +365,7 @@
     <ClInclude Include="src\plugins\models\tools\effects\effects.h" />
     <ClInclude Include="src\plugins\models\tools\fork\fork.h" />
     <ClInclude Include="src\plugins\models\tools\game_clips\game_clips.h" />
+    <ClInclude Include="src\plugins\models\tools\geometry\geometry.h" />
     <ClInclude Include="src\plugins\models\tools\gltf_io\gltf_io.h" />
     <ClInclude Include="src\plugins\models\tools\graph\graph.h" />
     <ClInclude Include="src\plugins\models\tools\hitbox\hitbox.h" />

@@ -1,6 +1,7 @@
 #include "plugins/models/views/selection/selection.h"
 #include "plugins/models/tools/mesh/mesh.h"
 #include "plugins/models/tools/skin/skin.h"
+#include "plugins/models/tools/geometry/geometry.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 
@@ -176,6 +177,40 @@ void models::editor::draw_selection_tools ( math::rect area ) {
 				base::parse_real ( model_weight_field.text, amount );
 
 			model_weight_op ( k, bone_picked ? static_cast < int32_t > ( model_outline [ static_cast < size_t > ( outline_pick ) ].stat ) : -1, static_cast < float > ( amount ), static_cast < int32_t > ( amount ), note );
+			model_save_note = base::text ( note.text ( ) );
+
+		}
+
+		x += 26.0f;
+
+	}
+
+	y = amount_area.bottom ( ) + 8.0f;
+	c.text ( L"Geometry: amount (units, fraction or axis), then an edit", render::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_SOFT ), render::align::LEFT, right - left );
+	y += row_h + 2.0f;
+
+	math::rect geometry_area ( left, y, 72.0f, 24.0f );
+
+	text_field ( make_id ( "model_geometry_amount" ), model_geometry_field, geometry_area, L"2", icons::EXPORT, render::font::MONO );
+
+	const uint32_t geometry_icons [ geometry_op_count ] = { icons::ARROW_UP, icons::BACK_TO_WINDOW, icons::LAYERS, icons::COPY, icons::LINK, icons::SWITCH, icons::BRANCH, icons::ROTATE };
+	const wchar_t* geometry_tips [ geometry_op_count ] = { L"Extrude the selected faces outward by the amount, with side walls", L"Inset the selected faces: pull their border in by the fraction", L"Bevel: inset by the fraction, then raise by one unit", L"Split the selected faces off onto their own vertices", L"Weld selected vertices closer than the amount", L"Mirror the selected draw calls across axis 0, 1 or 2", L"Bridge two selected face groups with a tube", L"Flip the winding of the selected faces" };
+	const char* geometry_ids [ geometry_op_count ] = { "model_geometry_extrude", "model_geometry_inset", "model_geometry_bevel", "model_geometry_split", "model_geometry_weld", "model_geometry_mirror", "model_geometry_bridge", "model_geometry_flip" };
+	const double geometry_defaults [ geometry_op_count ] = { 2.0, 0.25, 0.25, 0.0, 0.01, 1.0, 0.0, 0.0 };
+
+	x = geometry_area.right ( ) + 18.0f;
+
+	for ( int32_t k = 0; k < geometry_op_count && x <= right - 8.0f; k++ ) {
+
+		if ( icon_button ( make_id ( geometry_ids [ k ] ), math::vec2 ( x, geometry_area.center ( ).y ), 22.0f, geometry_icons [ k ], 10.0f, geometry_tips [ k ] ) ) {
+
+			double amount = geometry_defaults [ k ];
+			base::writer note;
+
+			if ( model_geometry_field.text [ 0 ] )
+				base::parse_real ( model_geometry_field.text, amount );
+
+			model_geometry_op ( geometry_op_names [ k ], static_cast < float > ( amount ), 1.0f, note );
 			model_save_note = base::text ( note.text ( ) );
 
 		}
