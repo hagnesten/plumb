@@ -19,10 +19,46 @@ void models::editor::draw_model_editor ( math::rect area ) {
 
 		float right = header.right ( ) - 10.0f;
 		float folder_w = base::min ( save_folder_width, area.w * 0.28f );
-		math::rect folder_area ( right - editor_tool_button - 6.0f - folder_w, header.y + 4.0f, folder_w, header.h - 8.0f );
+		math::rect folder_area ( right - editor_tool_button * 3.0f - 10.0f - folder_w, header.y + 4.0f, folder_w, header.h - 8.0f );
 
 		if ( icon_button ( make_id ( "model_save" ), math::vec2 ( right - editor_tool_button * 0.5f, header.center ( ).y ), editor_tool_button, icons::EXPORT, 12.0f, L"Save as .vmdl_c into the folder, keeping the game path, then reload and compare" ) )
 			model_save ( model_save_folder.text );
+
+		base::writer glb_path;
+		const wchar_t* stem = model_game_path.get ( );
+
+		for ( const wchar_t* at = model_game_path.get ( ); at && *at; at++ )
+			stem = *at == L'/' || *at == L'\\' ? at + 1 : stem;
+
+		glb_path.add ( model_save_folder.text ).add ( L"\\" );
+
+		for ( const wchar_t* at = stem; at && *at && *at != L'.'; at++ ) {
+
+			const wchar_t one [ 2 ] = { *at, 0 };
+
+			glb_path.add ( one );
+
+		}
+
+		glb_path.add ( L".glb" );
+
+		if ( icon_button ( make_id ( "model_export_gltf" ), math::vec2 ( right - editor_tool_button * 1.5f - 2.0f, header.center ( ).y ), editor_tool_button, icons::PACKAGE, 12.0f, L"Export as .glb into the folder, for Blender and other tools" ) && model_save_folder.text [ 0 ] ) {
+
+			base::writer note;
+
+			model_export_gltf ( glb_path.text ( ), note );
+			model_save_note = base::text ( note.text ( ) );
+
+		}
+
+		if ( icon_button ( make_id ( "model_import_gltf" ), math::vec2 ( right - editor_tool_button * 2.5f - 4.0f, header.center ( ).y ), editor_tool_button, icons::IMPORT, 12.0f, L"Import the .glb of the same name from the folder, taking its vertex positions" ) && model_save_folder.text [ 0 ] ) {
+
+			base::writer note;
+
+			model_import_gltf ( glb_path.text ( ), note );
+			model_save_note = base::text ( note.text ( ) );
+
+		}
 
 		text_field ( make_id ( "model_save_folder" ), model_save_folder, folder_area, L"Folder to save into", icons::FOLDER, render::font::SMALL );
 

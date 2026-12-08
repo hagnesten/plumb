@@ -57,6 +57,7 @@
     <ClCompile Include="src\assets\etc\etc.cpp" />
     <ClCompile Include="src\assets\exr\exr.cpp" />
     <ClCompile Include="src\assets\gltf\gltf.cpp" />
+    <ClCompile Include="src\assets\gltf_read\gltf_read.cpp" />
     <ClCompile Include="src\assets\hull_write\hull_write.cpp" />
     <ClCompile Include="src\assets\ik\ik.cpp" />
     <ClCompile Include="src\assets\iostore\iostore.cpp" />
@@ -133,6 +134,7 @@
     <ClCompile Include="src\plugins\models\export\export.cpp" />
     <ClCompile Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\harness\edit_all\edit_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\gltf_all\gltf_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\graph_all\graph_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\hull_all\hull_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\joints_all\joints_all.cpp" />
@@ -149,6 +151,7 @@
     <ClCompile Include="src\plugins\models\tools\edits\edits.cpp" />
     <ClCompile Include="src\plugins\models\tools\effects\effects.cpp" />
     <ClCompile Include="src\plugins\models\tools\game_clips\game_clips.cpp" />
+    <ClCompile Include="src\plugins\models\tools\gltf_io\gltf_io.cpp" />
     <ClCompile Include="src\plugins\models\tools\graph\graph.cpp" />
     <ClCompile Include="src\plugins\models\tools\hitbox\hitbox.cpp" />
     <ClCompile Include="src\plugins\models\tools\hulls\hulls.cpp" />
@@ -201,6 +204,7 @@
     <ClInclude Include="src\assets\etc\etc.h" />
     <ClInclude Include="src\assets\exr\exr.h" />
     <ClInclude Include="src\assets\gltf\gltf.h" />
+    <ClInclude Include="src\assets\gltf_read\gltf_read.h" />
     <ClInclude Include="src\assets\hull_write\hull_write.h" />
     <ClInclude Include="src\assets\ik\ik.h" />
     <ClInclude Include="src\assets\iostore\iostore.h" />
@@ -286,6 +290,7 @@
     <ClInclude Include="src\plugins\models\export\export.h" />
     <ClInclude Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.h" />
     <ClInclude Include="src\plugins\models\harness\edit_all\edit_all.h" />
+    <ClInclude Include="src\plugins\models\harness\gltf_all\gltf_all.h" />
     <ClInclude Include="src\plugins\models\harness\graph_all\graph_all.h" />
     <ClInclude Include="src\plugins\models\harness\hull_all\hull_all.h" />
     <ClInclude Include="src\plugins\models\harness\joints_all\joints_all.h" />
@@ -302,6 +307,7 @@
     <ClInclude Include="src\plugins\models\tools\edits\edits.h" />
     <ClInclude Include="src\plugins\models\tools\effects\effects.h" />
     <ClInclude Include="src\plugins\models\tools\game_clips\game_clips.h" />
+    <ClInclude Include="src\plugins\models\tools\gltf_io\gltf_io.h" />
     <ClInclude Include="src\plugins\models\tools\graph\graph.h" />
     <ClInclude Include="src\plugins\models\tools\hitbox\hitbox.h" />
     <ClInclude Include="src\plugins\models\tools\hulls\hulls.h" />

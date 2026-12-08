@@ -175,6 +175,10 @@ namespace models {
 
 		bool model_joint_report ( base::writer& text ) const;
 
+		bool model_export_gltf ( const wchar_t* path, base::writer& note );
+
+		bool model_import_gltf ( const wchar_t* path, base::writer& note );
+
 		int32_t model_weight_op ( int32_t op, int32_t bone, float amount, int32_t source_mesh, base::writer& note );
 
 		float draw_bone_tools ( float y, float left, float right );

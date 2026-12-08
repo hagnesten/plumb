@@ -52,7 +52,9 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_hull", "Rebuild convex physics hulls with Plumb's own quickhull: rebuild every hull of a physics part from its own vertices (after editing them), or replace the part's first hull with the convex hull of the selected mesh vertices. Writes half-edges, planes, volume, area, centroid, bounds and radii. One undo step.", "row#!:Physics row from model_outline|from:part (rebuild its hulls) or selection (hull from selected vertices), default part" },
 	{ "model_joints", "List the physics joints: type, the two bodies' bones, swing and twist limits in degrees, the anchor, and how closely the two joint frames agree on it.", "" },
 	{ "model_joint", "Edit physics joints: limits sets swing max and twist min/max (degrees) and enables both; add joins two bodies, anchored at the second body's bone; remove deletes a joint. One undo step.", "op!:limits, add or remove|index#:Joint number for limits and remove|body1#:First body for add|body2#:Second body for add|swing:Swing limit in degrees|twist_min:Twist minimum in degrees|twist_max:Twist maximum in degrees" },
-	{ "model_ragdoll", "Preview the model as a ragdoll: its physics joints become a chain of bodies that falls under gravity onto the ground below the model, with joint lengths and swing limits held, then the skinned mesh is posed by the result. Deterministic for a given time.", "seconds:Simulated time, default 2" }
+	{ "model_ragdoll", "Preview the model as a ragdoll: its physics joints become a chain of bodies that falls under gravity onto the ground below the model, with joint lengths and swing limits held, then the skinned mesh is posed by the result. Deterministic for a given time.", "seconds:Simulated time, default 2" },
+	{ "model_export_gltf", "Export the open model, with its edits, as a glTF 2.0 binary (.glb): LOD 0 meshes with normals and UVs, materials by name, the skeleton as a skin, and every embedded animation. Opens in Blender and other tools.", "path!:Full path of the .glb to write" },
+	{ "model_import_gltf", "Import a .glb back into the open model: vertex positions from the file replace the model's, so a model exported with model_export_gltf, reshaped in another tool and exported again comes back with its edits. One undo step.", "path!:Full path of the .glb to read" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1161,6 +1163,23 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 			base::writer note;
 
 			ok = model_ragdoll ( static_cast < float > ( mcp_args::mcp_number ( args, count, L"seconds", 2.0 ) ), note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 43:
+		case 44: {
+
+			const wchar_t* path = mcp_args::mcp_text ( args, count, L"path" );
+			base::writer note;
+
+			ok = index == 43 ? model_export_gltf ( path, note ) : model_import_gltf ( path, note );
 
 			if ( !ok )
 				fail ( note.text ( ) );
