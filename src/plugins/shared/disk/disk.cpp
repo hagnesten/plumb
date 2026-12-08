@@ -2,7 +2,7 @@
 #include "platform/files/files.h"
 #include "base/strings/strings.h"
 
-const wchar_t* const disk::game_roots [ game_root_count ] = { L"particles", L"models", L"materials", L"maps", L"weapons", L"characters" };
+const wchar_t* const disk::game_roots [ game_root_count ] = { L"particles", L"models", L"materials", L"maps", L"weapons", L"characters", L"agents", L"animation" };
 
 const wchar_t* disk::game_path_start ( const wchar_t* path ) {
 

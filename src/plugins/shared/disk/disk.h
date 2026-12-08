@@ -6,7 +6,7 @@
 
 namespace disk {
 
-	constexpr int32_t game_root_count = 6;
+	constexpr int32_t game_root_count = 8;
 
 	extern const wchar_t* const game_roots [ game_root_count ];
 
