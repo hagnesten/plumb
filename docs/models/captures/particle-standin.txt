@@ -1,0 +1,24 @@
+plugin load vpk
+plugin load models
+plugin load particles
+assets @archive weapons/models/ak47/weapon_rif_ak47.vmdl_c
+frames 20
+modelopen weapons/models/ak47/weapon_rif_ak47.vmdl_c
+frames 10
+modelmove 0 0 0 0 4
+modelmove 1 0 0 0 4
+frames 10
+shot edited
+assets @archive particles/explosions_fx/explosion_hegrenade_brief.vpcf_c
+frames 10
+editor new
+frames 4
+edittemplate 2
+frames 10
+editstandin 1
+editseek 0.4
+frames 20
+shot standin
+theme light
+frames 4
+shot standinlight

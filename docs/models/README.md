@@ -79,11 +79,18 @@ Plumb has its own convex hull builder (`assets/quickhull`): quickhull in double 
 
 With a physics part picked, the refresh button rebuilds all its hulls from their own vertices (`modelhull`, `model_hull`). The shield button replaces the part's first hull with the hull of the selected mesh vertices, taken into the part bone's space (`modelhull selection`, `model_hull` with `from` = `selection`). A hull over the format's limit of 255 half-edges is reduced to the extreme points in 40 directions. Each rebuild is one undo step.
 
-## glTF export and import
+## glTF, OBJ and SMD export and import
 
 The package button by the save folder exports the open model, with its edits, as `<folder>\<model>.glb` (`modelexport <path>`, `model_export_gltf`). The file holds LOD 0 with positions, normals, UVs, materials by name, the skeleton as a glTF skin with each joint named after its bone, and every embedded animation. Plumb reads glTF binaries with its own reader (`assets/gltf_read`): accessors of every component type, strides, normalized weights, the node tree and skins.
 
 The import button reads the `.glb` of the same name back (`modelimport <path>`, `model_import_gltf`). When the file has the model's vertices, as an export reshaped in Blender does, its positions replace the model's in every buffer as one undo step. Importing new topology, new skeletons and new animations is not done yet.
+
+`modelexport` and `modelimport` (and `model_export_file`, `model_import_file`) pick the format by extension:
+
+- `.obj` holds every vertex in model order with its normal and UV, Y-up like glTF, and LOD 0 faces grouped by part with `usemtl` set to the material path.
+- `.smd` is Valve's text format in Source's Z-up axes: the bone list, the bind skeleton as local positions and Euler angles, and LOD 0 triangles with up to four weighted bones per corner.
+
+Plumb writes and reads both itself (`assets/obj_io`, `assets/smd_io`). An import must have the model's vertices (`.obj`) or its LOD 0 triangles in the exported order (`.smd`). Positions within text rounding of the current ones keep their exact values, so an unchanged file moves nothing.
 
 ## Joints and ragdolls
 
@@ -153,6 +160,21 @@ With no model open, or after the library button in the header, the Model Editor 
 
 The status line shows the count.
 
+## Templates
+
+`modelnew <template> [<game path>]` (or `model_new`) starts a new model from a game model of the chosen kind. It opens that model and forks it to the new game path, so edits and saves never touch the game file:
+
+- `prop`: a static crate prop with a hull and LODs;
+- `character`: a skinned agent with hitboxes, ragdoll joints and body groups;
+- `weapon`: the world AK-47 with its attachments;
+- `knife`: the default CT knife;
+- `chicken`: a small skinned animal with embedded animations;
+- `hostage`: a skinned civilian.
+
+## Hitbox presets
+
+`modelpreset save <file>` (or `model_preset`) writes every hitbox of the open model to a text file, one line per hitbox with its bone, box bounds and capsule radius. `modelpreset apply <file>` sets the hitboxes on the same bones from such a file as one undo step. Bones are matched case-insensitively, in order, so tuned hitboxes can be carried from one agent to its variants.
+
 ## Autosave
 
 A minute after the last edit, the editor writes the open model to `model-autosave.vmdl_c` in the settings folder. The model's game path goes in `model-autosave.txt` beside it. `modelautosave [<file>]` (or `model_autosave` with `op` save) writes it now. `modelrestore [<file>]` (op restore) opens it again at its game path. Headless runs (captures, scripts, self-tests, MCP) never write the settings-folder file; give them an explicit file.
@@ -174,6 +196,12 @@ The video button by the save folder exports a 72-frame turntable as `turntable.m
 ## Viewmodel camera
 
 The camera button in the viewport corner switches to a viewmodel camera, as do `modelcamera viewmodel [<fov>]` and `model_camera`. It looks along +X from an eye point behind, beside and above the model origin (−18, −5, 3.5 in Source units by default, adjustable through `model_camera`). Its horizontal field of view defaults to 68 degrees, CS2's viewmodel field of view, converted to a vertical angle for 16:9. A weapon playing its viewmodel clips is seen roughly as in first person. Pressing the button again returns to the previous orbit view. The first-person arms model, which in game carries the weapon on its hand bone, is not loaded with it yet.
+
+## Edited models in the Particle Editor
+
+While a model is open with edits, or forked to a new path, every tool that loads models through the VPK Browser gets the edited copy at its game path. That includes Particle Editor model particles and stand-ins. Below, the AK-47 is scaled 4x in the Model Editor and shows that way as the Particle Editor's stand-in (`captures/particle-standin.txt`).
+
+![The Model Editor's 4x AK-47 as the Particle Editor stand-in](../media/model-particle-standin.png)
 
 ## Particle effects on attachments
 
@@ -216,6 +244,8 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelchecks` | Lists problems in the model. |
 | `modelautosave [<file>]`, `modelrestore [<file>]` | Writes an autosave now, or reopens one. |
 | `modelab mark`, `modelab swap`, `modelab clear` | Marks, swaps to or forgets the B state. |
+| `modelnew <template> [<game path>]` | Starts a new model from a template, forked to the game path. |
+| `modelpreset save <file>`, `modelpreset apply <file>` | Saves the model's hitboxes as a preset, or applies one. |
 | `modelvpk <path.vpk>` | Packs the model and edited clip into a VPK at their game paths. |
 | `modelvmdl <folder>` | Writes the model as `.vmdl` source with a `.glb` beside it. |
 | `modelbrowse [<filter>]` | Shows the model browser. |
@@ -224,7 +254,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelcamera viewmodel [<fov>]`, `modelcamera orbit` | Switches between the viewmodel camera and the orbit camera. |
 | `modelnewclip <frames> [<fps>]` | Starts a new clip in the reference pose. |
 | `modelretarget <template> <folder>` | Bakes the playing clip onto the template's skeleton as a new clip. |
-| `modelexport <path>`, `modelimport <path>` | Exports the model as `.glb`, or imports a `.glb`'s vertex positions. |
+| `modelexport <path>`, `modelimport <path>` | Exports the model as `.glb`, `.obj` or `.smd`, or imports vertex positions from one. |
 | `modelragdoll <seconds>` | Shows the model as a ragdoll after that much simulated time. |
 | `modelhull [selection]` | Rebuilds the picked physics part's hulls, or its first hull from the selected vertices. |
 | `modelweights <op> [<bone>] [<amount or mesh>]` | Edits the selected vertices' weights: add, subtract, set, smooth, normalize, mirror, auto, transfer. |
@@ -233,7 +263,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 
 ## MCP
 
-55 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, physics, mesh buffers, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
+62 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, keys, retargeting, physics, joints and ragdolls, mesh buffers, glTF, OBJ and SMD files, cameras and turntables, diff, checks, autosave, A/B compare, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
 
 ## Gates
 
@@ -256,9 +286,21 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--model-physics-all <pak01_dir.vpk> --model-out <report>` | In every model whose first physics part has hulls, spheres or capsules, the part is scaled 1.5x and moved. Every hull coordinate is checked, every hull must still lie inside its own planes, the model must reload identically, and undo must restore it: 1,371 of 1,371 (7,467 hulls, 274,932 coordinates). |
 | `--graph-all <pak01_dir.vpk> --model-out <report>` | All 232 graphs (42,936 nodes) load with every node link and data slot in range. All 232 reach a clip with default parameters; in 192 that clip is in the archive (the rest are templates whose clips come from variations). Driving each graph's ID parameters through every ID it compares reaches 832 distinct clips. |
 | `--anim-roundtrip <pak01_dir.vpk> --model-out <report>` | All 2,841 `.vnmclip_c` decode; all 391,198 frames sample with 0 invalid rotations out of 10.4 million and no reads outside the data; track counts match all 70 skeletons; all clips, skeletons and 232 graphs save and reload identically. Every frame is also encoded again with Plumb's encoder. 2,452 clips come back byte-identical; in the rest the encoder sometimes picks a different but equivalent component (0.04% of 38.5 million values). Every re-encoded pose decodes to the original within one quantization step (0 mismatches). |
+| `--model-interchange-all <pak01_dir.vpk> --model-out <report>` | Every model with a mesh is written as `.obj` and `.smd` and read back by Plumb's readers. The `.obj` must keep every vertex, UV and LOD 0 face. The `.smd` must keep every LOD 0 triangle, bone name and parent, and skin weight, and its bind skeleton must put every bone where the model has it, including bones at gimbal lock. Every 10th model is also lifted 3 units in the `.smd`, imported, saved, reloaded and checked: 13,992 of 13,992 both ways (25.3 million vertices, 26.9 million triangles, 1,399 imports). |
+| `--model-presets-all <pak01_dir.vpk> --model-out <report>` | Every model's hitboxes are saved as a preset, the preset is changed and applied, every hitbox is checked against it, and the model reloads identically and undoes exactly: 339 of 339 (7,061 hitboxes). |
+| `--model-checks-all <pak01_dir.vpk> --model-out <report>` | All 6 templates find and load their game model. Every model is checked. 13,783 of 14,001 have no problems. The game itself names 404 bones its skeletons lack, uses 149 materials that are not in `pak01`, and has 9 models with no readable mesh. A bone name planted in each of the 768 skinned models is reported every time. |
 | `--weapons-test <pak01_dir.vpk> --weapons-out <report>` | 71 weapon models and 1,456 skins load. |
-| `--self-test <report>` | Undo exactness, typed and summed input, minus signs that type back, bone matrix inversion, capsule fitting, clip rotation decoding, clip track reads, IK, both meshopt encoders in both versions, bone transform and matrix round trips, and MurmurHash2. |
+| `--self-test <report>` | Undo exactness, typed and summed input, minus signs that type back, bone matrix inversion, capsule fitting, clip rotation decoding, clip track reads, IK, both meshopt encoders in both versions, bone transform and matrix round trips, MurmurHash2, A/B swaps with their own undo histories, autosave staying off in headless runs, and the edited model handed to other tools only at its own game path. |
 
 ## Not done yet
 
-Mesh editing, weight painting, IK, the anim graph editor, physics shape editing, importers (glTF, OBJ, SMD, DMX), `.vmdl` text output, writing new animation data, and dockable panes are on the plan in `plumb-model-editor-plan.md` and are not in the editor yet.
+These are on the plan in `plumb-model-editor-plan.md` and are not in the editor yet:
+
+- importing new topology, skeletons and animations, and DMX;
+- extrude, inset, bevel, bridge, weld, split, mirror, normals, the UV editor and LOD decimation;
+- the weight brush in the viewport and aim IK;
+- the curve editor, animation layers, blending, root motion editing, events and onion skin;
+- the anim graph editor and saving `.vnmgraph_c`;
+- physics triangle meshes;
+- viewmodel and arms pairs, agent variants, gloves, and fire and reload previews;
+- presets beyond hitboxes.
