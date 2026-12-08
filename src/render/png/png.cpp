@@ -87,46 +87,8 @@ void render::encode_png ( const uint8_t* bgra, int32_t width, int32_t height, ba
 	chunk ( "IHDR", header, 13 );
 
 	base::list < uint8_t > packed;
-	uint32_t a = 1;
-	uint32_t b = 0;
 
-	packed.push ( 0x78 );
-	packed.push ( 0x01 );
-
-	for ( size_t at = 0; at < raw.size ( ) || at == 0; ) {
-
-		size_t block = raw.size ( ) - at > 65535 ? 65535 : raw.size ( ) - at;
-		bool last = at + block >= raw.size ( );
-
-		packed.push ( last ? 1 : 0 );
-		packed.push ( static_cast < uint8_t > ( block ) );
-		packed.push ( static_cast < uint8_t > ( block >> 8 ) );
-		packed.push ( static_cast < uint8_t > ( ~block ) );
-		packed.push ( static_cast < uint8_t > ( ~block >> 8 ) );
-
-		for ( size_t i = 0; i < block; i++ ) {
-
-			uint8_t value = raw [ at + i ];
-
-			packed.push ( value );
-			a = ( a + value ) % 65521;
-			b = ( b + a ) % 65521;
-
-		}
-
-		at += block;
-
-		if ( last )
-			break;
-
-	}
-
-	uint32_t adler = ( b << 16 ) | a;
-
-	packed.push ( static_cast < uint8_t > ( adler >> 24 ) );
-	packed.push ( static_cast < uint8_t > ( adler >> 16 ) );
-	packed.push ( static_cast < uint8_t > ( adler >> 8 ) );
-	packed.push ( static_cast < uint8_t > ( adler ) );
+	base::deflate_zlib ( raw.data ( ), raw.size ( ), packed );
 	chunk ( "IDAT", packed.data ( ), packed.size ( ) );
 	chunk ( "IEND", nullptr, 0 );
 
