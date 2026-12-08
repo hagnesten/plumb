@@ -1,0 +1,12 @@
+plugin load vpk
+plugin load models
+assets @archive models/chicken/chicken.vmdl_c
+frames 20
+modelopen models/chicken/chicken.vmdl_c
+frames 10
+modelbrowse props/de_dust
+frames 80
+shot browser
+theme light
+frames 10
+shot browserlight

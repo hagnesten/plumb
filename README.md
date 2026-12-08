@@ -469,6 +469,7 @@ A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser
 - Two-bone IK and look-at pose the skeleton on the skinned mesh: a chicken's foot can be lifted toward a point, or its head turned to look at one.
 - Game clips can be keyframed. Rotation and translation keys on any bone are interpolated between frames and encoded into the clip, and a dope sheet above the timeline shows them. Bones that do not move in a clip are made animated by laying out the clip's compressed stream again. `--anim-keys-all` keys all 2,759 multi-frame clips and checks all 17.8 million baked rotations and 53.4 million translation values against the clip plus the keys.
 - New clips can be started from scratch in the reference pose and keyed.
+- A model browser lists every model in the archive with search and rendered thumbnails, and models can be forked to new game paths.
 - Turntables export as PNG frames or H.264 MP4.
 - A viewmodel camera shows weapons from the first-person eye point, with CS2's 68-degree viewmodel field of view.
 - Clips can be retargeted onto another skeleton by bone name and baked as new `.vnmclip_c` files, with translations scaled to the target's bone lengths. `--anim-retarget-all` retargets all 2,841 clips onto their own skeletons through another clip and gets every frame back.
@@ -494,6 +495,8 @@ Picking an attachment shows a field for a particle system. Any CS2 effect (or a 
 ![Model Editor showing the chicken's head_ENV skin weights](docs/media/model-weights.png)
 
 ![Model Editor posing the chicken with two-bone IK on a leg and look-at on the head](docs/media/model-ik.png)
+
+![Model Editor browser with thumbnails of the Dust props](docs/media/model-browser.png)
 
 ![Model Editor showing the AK-47 drawing in the viewmodel camera](docs/media/model-viewmodel.png)
 

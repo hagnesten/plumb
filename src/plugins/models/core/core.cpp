@@ -266,6 +266,27 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modelfork" ) && rest ) {
+
+		base::writer note;
+
+		model_fork ( rest, note );
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelbrowse" ) ) {
+
+		model_browsing = true;
+		set_field_text ( model_browse_field, rest ? rest : L"" );
+		redraw ( 2 );
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"modelturntable" ) && rest ) {
 
 		plugin::words line = { rest };

@@ -115,6 +115,12 @@ With a game clip playing, `modelkey <bone> <frame> <rx> <ry> <rz> [<tx> <ty> <tz
 
 The evaluator handles layer blends (their base layer), state machines (the first state whose entry condition holds, otherwise the first state that reaches a clip), states, parameterized and ID-based selectors, 1D blends (the source nearest the parameter in its blend range), and ID-comparison, bool, Not, And and Or conditions. Transitions, layered additive blending and referenced graphs are not evaluated yet.
 
+## Model browser
+
+With no model open, or after the library button in the header, the Model Editor lists every `.vmdl_c` in the open archive with a search field (`modelbrowse <filter>`). Each row shows a thumbnail, the file name and the game path, and clicking a row opens the model. Thumbnails are rendered one per frame for the rows in view. Each model is loaded, framed and drawn lit and textured at 128×128 through the editor's own scene, then box-filtered into a 64×64 cell of a 1024×1024 atlas with 256 cells reused in turn. They are kept for the session; they are not written to disk yet.
+
+`modelfork <game path>` (or `model_fork`) gives the open model a new game path such as `models/mine/crate_red.vmdl`. Later saves write it there, so a game model can start a new one and the original file stays as it is.
+
 ## Turntables
 
 The video button by the save folder exports a 72-frame turntable as `turntable.mp4` into the folder. `modelturntable <folder or .mp4> [<frames>]` and `model_turntable` take any frame count up to 720. The camera turns once around the model at its current pitch and distance. Frames render at 640×360 without overlays and go to numbered PNG files or to an H.264 MP4 written by Plumb itself, as the Particle Editor does. The status line counts the frames and reports when the file is written.
@@ -160,6 +166,8 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelattach <name> <bone> <x> <y> <z>` | Adds or moves an attachment. |
 | `modeljoint limits <joint> <swing> <twist min> <twist max>`, `modeljoint add <body1> <body2>`, `modeljoint remove <joint>` | Edits physics joints. |
 | `modelkey <bone> <frame> <rx> <ry> <rz> [<tx> <ty> <tz>]`, `modelkey clear` | Keys a bone of the playing game clip, or clears all keys. |
+| `modelbrowse [<filter>]` | Shows the model browser. |
+| `modelfork <game path>` | Gives the open model a new game path for saving. |
 | `modelturntable <folder or .mp4> [<frames>]` | Exports a turntable as PNG frames or MP4. |
 | `modelcamera viewmodel [<fov>]`, `modelcamera orbit` | Switches between the viewmodel camera and the orbit camera. |
 | `modelnewclip <frames> [<fps>]` | Starts a new clip in the reference pose. |
@@ -173,7 +181,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 
 ## MCP
 
-51 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, physics, mesh buffers, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
+52 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, physics, mesh buffers, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
 
 ## Gates
 

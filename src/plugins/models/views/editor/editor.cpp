@@ -1,5 +1,6 @@
 #include "plugins/models/views/editor/editor.h"
 #include "plugins/models/views/inspector/inspector.h"
+#include "plugins/models/views/browser/browser.h"
 #include "base/writer/writer.h"
 
 void models::editor::draw_model_editor ( math::rect area ) {
@@ -19,7 +20,17 @@ void models::editor::draw_model_editor ( math::rect area ) {
 
 		float right = header.right ( ) - 10.0f;
 		float folder_w = base::min ( save_folder_width, area.w * 0.28f );
-		math::rect folder_area ( right - editor_tool_button * 4.0f - 12.0f - folder_w, header.y + 4.0f, folder_w, header.h - 8.0f );
+		math::rect folder_area ( right - editor_tool_button * 5.0f - 14.0f - folder_w, header.y + 4.0f, folder_w, header.h - 8.0f );
+
+		if ( model_browsing )
+			c.fill ( math::rect ( right - editor_tool_button * 5.0f - 8.0f, header.y + 4.0f, editor_tool_button, header.h - 8.0f ), metric::radius, ink ( tone::SELECT ) );
+
+		if ( icon_button ( make_id ( "model_browse" ), math::vec2 ( right - editor_tool_button * 4.5f - 8.0f, header.center ( ).y ), editor_tool_button, icons::LIBRARY, 12.0f, model_browsing ? L"Back to the open model" : L"Browse every model in the archive" ) ) {
+
+			model_browsing = !model_browsing;
+			redraw ( 2 );
+
+		}
 
 		if ( icon_button ( make_id ( "model_turntable" ), math::vec2 ( right - editor_tool_button * 3.5f - 6.0f, header.center ( ).y ), editor_tool_button, icons::VIDEO, 12.0f, L"Export a 72-frame turntable as turntable.mp4 into the folder" ) && model_save_folder.text [ 0 ] ) {
 
@@ -85,9 +96,9 @@ void models::editor::draw_model_editor ( math::rect area ) {
 
 	math::rect body ( area.x, header.bottom ( ), area.w, area.h - editor_header_height );
 
-	if ( !model_open ) {
+	if ( !model_open || model_browsing ) {
 
-		c.text ( L"Open a model from the VPK Browser with its Edit button.", render::font::UI, math::vec2 ( body.x + 18.0f, body.y + 18.0f + row_h * 0.5f ), ink ( tone::INK_SOFT ), render::align::LEFT, body.w - 36.0f );
+		draw_model_browser ( body );
 
 		return;
 

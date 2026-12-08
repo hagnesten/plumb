@@ -155,6 +155,7 @@
     <ClCompile Include="src\plugins\models\tools\document\document.cpp" />
     <ClCompile Include="src\plugins\models\tools\edits\edits.cpp" />
     <ClCompile Include="src\plugins\models\tools\effects\effects.cpp" />
+    <ClCompile Include="src\plugins\models\tools\fork\fork.cpp" />
     <ClCompile Include="src\plugins\models\tools\game_clips\game_clips.cpp" />
     <ClCompile Include="src\plugins\models\tools\gltf_io\gltf_io.cpp" />
     <ClCompile Include="src\plugins\models\tools\graph\graph.cpp" />
@@ -170,8 +171,10 @@
     <ClCompile Include="src\plugins\models\tools\selection\selection.cpp" />
     <ClCompile Include="src\plugins\models\tools\skeleton\skeleton.cpp" />
     <ClCompile Include="src\plugins\models\tools\skin\skin.cpp" />
+    <ClCompile Include="src\plugins\models\tools\thumbs\thumbs.cpp" />
     <ClCompile Include="src\plugins\models\tools\turntable\turntable.cpp" />
     <ClCompile Include="src\plugins\models\tools\weights\weights.cpp" />
+    <ClCompile Include="src\plugins\models\views\browser\browser.cpp" />
     <ClCompile Include="src\plugins\models\views\editor\editor.cpp" />
     <ClCompile Include="src\plugins\models\views\graph\graph.cpp" />
     <ClCompile Include="src\plugins\models\views\inspector\inspector.cpp" />
@@ -319,6 +322,7 @@
     <ClInclude Include="src\plugins\models\tools\document\document.h" />
     <ClInclude Include="src\plugins\models\tools\edits\edits.h" />
     <ClInclude Include="src\plugins\models\tools\effects\effects.h" />
+    <ClInclude Include="src\plugins\models\tools\fork\fork.h" />
     <ClInclude Include="src\plugins\models\tools\game_clips\game_clips.h" />
     <ClInclude Include="src\plugins\models\tools\gltf_io\gltf_io.h" />
     <ClInclude Include="src\plugins\models\tools\graph\graph.h" />
@@ -334,8 +338,10 @@
     <ClInclude Include="src\plugins\models\tools\selection\selection.h" />
     <ClInclude Include="src\plugins\models\tools\skeleton\skeleton.h" />
     <ClInclude Include="src\plugins\models\tools\skin\skin.h" />
+    <ClInclude Include="src\plugins\models\tools\thumbs\thumbs.h" />
     <ClInclude Include="src\plugins\models\tools\turntable\turntable.h" />
     <ClInclude Include="src\plugins\models\tools\weights\weights.h" />
+    <ClInclude Include="src\plugins\models\views\browser\browser.h" />
     <ClInclude Include="src\plugins\models\views\editor\editor.h" />
     <ClInclude Include="src\plugins\models\views\graph\graph.h" />
     <ClInclude Include="src\plugins\models\views\inspector\inspector.h" />

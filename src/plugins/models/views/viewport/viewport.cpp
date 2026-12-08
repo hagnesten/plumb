@@ -392,6 +392,14 @@ void models::editor::render_scene ( ) {
 
 	model_scene_wanted = false;
 	sync ( );
+
+	if ( ( model_browsing || !model_open ) && model_thumb_wanted >= 0 ) {
+
+		model_thumb_render ( );
+
+		return;
+
+	}
 	model_stage.source = archive_service ( );
 
 	int32_t uploads_before = model_stage.mesh_uploads;

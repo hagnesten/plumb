@@ -361,6 +361,44 @@ namespace models {
 
 		render::video_writer model_video;
 
+		bool model_browsing = false;
+
+		plugin::field model_browse_field;
+
+		base::text model_browse_filter;
+
+		base::list < int32_t > model_browse_entries;
+
+		const assets::asset_archive* model_browse_source = nullptr;
+
+		float model_browse_offset = 0.0f;
+
+		void model_browse_refresh ( );
+
+		void draw_model_browser ( math::rect area );
+
+		base::list < uint8_t > model_thumb_atlas;
+
+		base::list < int32_t > model_thumb_entries;
+
+		base::list < int32_t > model_thumb_failed;
+
+		int32_t model_thumb_next = 0;
+
+		int32_t model_thumb_wanted = -1;
+
+		int32_t model_thumb_revision = 0;
+
+		assets::model_mesh model_thumb_mesh;
+
+		stage::model_scene model_thumb_stage;
+
+		int32_t model_thumb_slot ( int32_t entry ) const;
+
+		void model_thumb_render ( );
+
+		bool model_fork ( const wchar_t* game_path, base::writer& note );
+
 		math::vec2 model_drag_from;
 
 		int32_t self_test ( wchar_t* report, int32_t room ) override;
