@@ -340,6 +340,42 @@ void assets::store_nm_part ( kv3_tree& tree, const nm_clip_data& part ) {
 	}
 
 	int32_t offsets = tree_child ( tree, part.node, L"m_compressedPoseOffsets" );
+	int32_t frame_count = tree_child ( tree, part.node, L"m_nNumFrames" );
+	int32_t duration = tree_child ( tree, part.node, L"m_flDuration" );
+
+	if ( frame_count >= 0 && static_cast < int32_t > ( tree_number ( tree, part.node, L"m_nNumFrames", 0.0 ) ) != part.frames )
+		tree_set_number ( tree, frame_count, part.frames );
+
+	if ( duration >= 0 && static_cast < float > ( tree_number ( tree, part.node, L"m_flDuration", 0.0 ) ) != part.duration )
+		tree_set_number ( tree, duration, static_cast < double > ( part.duration ) );
+
+	while ( offsets >= 0 && tree.items [ static_cast < size_t > ( offsets ) ].children.count ( ) > part.frame_offsets.count ( ) && tree.items [ static_cast < size_t > ( offsets ) ].children.count ( ) > 0 )
+		tree_remove ( tree, tree.items [ static_cast < size_t > ( offsets ) ].children [ static_cast < size_t > ( tree.items [ static_cast < size_t > ( offsets ) ].children.count ( ) - 1 ) ] );
+
+	while ( offsets >= 0 && tree.items [ static_cast < size_t > ( offsets ) ].children.count ( ) < part.frame_offsets.count ( ) && tree.items [ static_cast < size_t > ( offsets ) ].children.count ( ) > 0 )
+		tree_clone ( tree, tree.items [ static_cast < size_t > ( offsets ) ].children [ 0 ], tree, offsets, -1 );
+
+	int32_t root_motion = tree_child ( tree, part.node, L"m_rootMotion" );
+	int32_t root_frames = tree_child ( tree, root_motion, L"m_nNumFrames" );
+	int32_t root_transforms = tree_child ( tree, root_motion, L"m_transforms" );
+
+	if ( root_frames >= 0 && static_cast < int32_t > ( tree_number ( tree, root_motion, L"m_nNumFrames", 0.0 ) ) != part.frames ) {
+
+		int32_t old_frames = static_cast < int32_t > ( tree_number ( tree, root_motion, L"m_nNumFrames", 0.0 ) );
+
+		tree_set_number ( tree, root_frames, part.frames );
+
+		if ( root_transforms >= 0 && tree.items [ static_cast < size_t > ( root_transforms ) ].children.count ( ) == old_frames && old_frames > 1 ) {
+
+			while ( tree.items [ static_cast < size_t > ( root_transforms ) ].children.count ( ) > part.frames && tree.items [ static_cast < size_t > ( root_transforms ) ].children.count ( ) > 1 )
+				tree_remove ( tree, tree.items [ static_cast < size_t > ( root_transforms ) ].children [ static_cast < size_t > ( tree.items [ static_cast < size_t > ( root_transforms ) ].children.count ( ) - 1 ) ] );
+
+			while ( tree.items [ static_cast < size_t > ( root_transforms ) ].children.count ( ) < part.frames )
+				tree_clone ( tree, tree.items [ static_cast < size_t > ( root_transforms ) ].children [ static_cast < size_t > ( tree.items [ static_cast < size_t > ( root_transforms ) ].children.count ( ) - 1 ) ], tree, root_transforms, -1 );
+
+		}
+
+	}
 
 	for ( int32_t f = 0; offsets >= 0 && f < part.frame_offsets.count ( ) && f < tree.items [ static_cast < size_t > ( offsets ) ].children.count ( ); f++ ) {
 

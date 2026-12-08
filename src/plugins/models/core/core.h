@@ -328,6 +328,8 @@ namespace models {
 
 		void draw_model_dope ( math::rect area );
 
+		bool model_retarget_clip ( const wchar_t* template_path, const wchar_t* folder, base::writer& note );
+
 		math::vec2 model_drag_from;
 
 		int32_t self_test ( wchar_t* report, int32_t room ) override;

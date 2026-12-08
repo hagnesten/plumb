@@ -89,6 +89,7 @@
     <ClCompile Include="src\assets\ragdoll\ragdoll.cpp" />
     <ClCompile Include="src\assets\resource\resource.cpp" />
     <ClCompile Include="src\assets\resource_writer\resource_writer.cpp" />
+    <ClCompile Include="src\assets\retarget\retarget.cpp" />
     <ClCompile Include="src\assets\skeleton_edit\skeleton_edit.cpp" />
     <ClCompile Include="src\assets\source2\source2.cpp" />
     <ClCompile Include="src\assets\tests\tests.cpp" />
@@ -144,6 +145,7 @@
     <ClCompile Include="src\plugins\models\harness\mesh_all\mesh_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\meshopt_all\meshopt_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\physics_all\physics_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\retarget_all\retarget_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\harness\skeleton_all\skeleton_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\skin_all\skin_all.cpp" />
@@ -163,6 +165,7 @@
     <ClCompile Include="src\plugins\models\tools\keying\keying.cpp" />
     <ClCompile Include="src\plugins\models\tools\mcp\mcp.cpp" />
     <ClCompile Include="src\plugins\models\tools\mesh\mesh.cpp" />
+    <ClCompile Include="src\plugins\models\tools\retarget\retarget.cpp" />
     <ClCompile Include="src\plugins\models\tools\save\save.cpp" />
     <ClCompile Include="src\plugins\models\tools\selection\selection.cpp" />
     <ClCompile Include="src\plugins\models\tools\skeleton\skeleton.cpp" />
@@ -240,6 +243,7 @@
     <ClInclude Include="src\assets\ragdoll\ragdoll.h" />
     <ClInclude Include="src\assets\resource\resource.h" />
     <ClInclude Include="src\assets\resource_writer\resource_writer.h" />
+    <ClInclude Include="src\assets\retarget\retarget.h" />
     <ClInclude Include="src\assets\skeleton_edit\skeleton_edit.h" />
     <ClInclude Include="src\assets\source2\source2.h" />
     <ClInclude Include="src\assets\tests\tests.h" />
@@ -304,6 +308,7 @@
     <ClInclude Include="src\plugins\models\harness\mesh_all\mesh_all.h" />
     <ClInclude Include="src\plugins\models\harness\meshopt_all\meshopt_all.h" />
     <ClInclude Include="src\plugins\models\harness\physics_all\physics_all.h" />
+    <ClInclude Include="src\plugins\models\harness\retarget_all\retarget_all.h" />
     <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h" />
     <ClInclude Include="src\plugins\models\harness\skeleton_all\skeleton_all.h" />
     <ClInclude Include="src\plugins\models\harness\skin_all\skin_all.h" />
@@ -323,6 +328,7 @@
     <ClInclude Include="src\plugins\models\tools\keying\keying.h" />
     <ClInclude Include="src\plugins\models\tools\mcp\mcp.h" />
     <ClInclude Include="src\plugins\models\tools\mesh\mesh.h" />
+    <ClInclude Include="src\plugins\models\tools\retarget\retarget.h" />
     <ClInclude Include="src\plugins\models\tools\save\save.h" />
     <ClInclude Include="src\plugins\models\tools\selection\selection.h" />
     <ClInclude Include="src\plugins\models\tools\skeleton\skeleton.h" />

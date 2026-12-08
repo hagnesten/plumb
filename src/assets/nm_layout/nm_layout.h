@@ -8,4 +8,6 @@ namespace assets {
 
 	bool relayout_nm_part ( nm_clip_data& part, const base::list < bool >& rotation, const base::list < bool >& translation );
 
+	bool build_nm_part ( nm_clip_data& part, const base::list < nm_transform >& poses, int32_t frames );
+
 }
