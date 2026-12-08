@@ -140,6 +140,10 @@ SOURCES = \
 	src/assets/quickhull/quickhull.cpp \
 	src/assets/hull_write/hull_write.cpp \
 	src/plugins/models/tools/hulls/hulls.cpp \
+	src/plugins/models/tools/joints/joints.cpp \
+	src/plugins/models/harness/joints_all/joints_all.cpp \
+	src/assets/joints/joints.cpp \
+	src/assets/ragdoll/ragdoll.cpp \
 	src/assets/nm_anim/nm_anim.cpp \
 	src/plugins/models/views/editor/editor.cpp \
 	src/plugins/models/views/outliner/outliner.cpp \

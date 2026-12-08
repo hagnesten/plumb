@@ -467,6 +467,7 @@ A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser
 - Game clips can be edited (rotate a bone across every frame) and saved as `.vnmclip_c` with Plumb's own encoder. Saved clips reload frame for frame. Re-encoding all 2,841 CS2 clips reproduces every pose within one quantization step.
 - CS2 animation graphs (`.vnmgraph_c`) open in a graph pane with their control parameters and the active node chain. Changing a parameter re-evaluates the state machines and selectors and plays the clip they reach on the model. `--graph-all` checks all 232 graphs: every one reaches a clip, and driving their ID parameters reaches 832 distinct clips.
 - Two-bone IK and look-at pose the skeleton on the skinned mesh: a chicken's foot can be lifted toward a point, or its head turned to look at one.
+- Physics joints can be listed, given new limits, added and removed. Any jointed model, such as an agent, can be previewed as a ragdoll that falls onto the ground and poses its skinned mesh. `--model-joints-all` edits and simulates all 83 jointed models; for 1,124 of their 1,134 joints, both frames agree on the anchor.
 - Convex physics hulls can be rebuilt with Plumb's own quickhull, or made from selected mesh vertices, and written back in CS2's half-edge layout. `--model-hull-all` rebuilds all 7,470 non-empty hulls in the game: every one builds and keeps its vertices, the bounds, centroid and radius match, and 7,120 match Valve's stored volume exactly. The other 350 are stored polytopes that are not the convex hull of their own points.
 - Skin weights of selected vertices can be added to, subtracted from, set, smoothed, normalized, mirrored left to right, auto-weighted from bone distance, and transferred from another mesh. Weights always keep four bones summing to exactly one. `--model-weights-all` runs all eight edits on every one of the 759 skinned models, reloading after each and checking every vertex: 759 pass.
 - Bones can be renamed (in every block that names them, with physics name hashes recomputed), added, reparented with their world pose kept, and removed when nothing is skinned, attached or hit-tested to them. A bone's bind pose can be set; the inverse bind matrices below it follow so the mesh stays at rest. Attachments can be added and moved. `--model-skeleton-all` does all of this to every one of the 768 models with a skeleton (11,302 bones): 768 pass, reload identically and undo exactly.
@@ -487,6 +488,8 @@ Picking an attachment shows a field for a particle system. Any CS2 effect (or a 
 ![Model Editor showing the chicken's head_ENV skin weights](docs/media/model-weights.png)
 
 ![Model Editor posing the chicken with two-bone IK on a leg and look-at on the head](docs/media/model-ik.png)
+
+![Model Editor showing the FBI agent as a ragdoll after 1.5 seconds](docs/media/model-ragdoll.png)
 
 ![Model Editor replacing the AK-47's physics hull with the convex hull of its mesh](docs/media/model-hull.png)
 

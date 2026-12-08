@@ -59,6 +59,15 @@ int32_t assets::skeleton_bone_index ( const editable_doc& doc, const wchar_t* na
 
 	}
 
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		const wchar_t* candidate = skeleton_bone_name ( doc, i );
+
+		if ( candidate && base::text_length ( candidate ) == base::text_length ( name ) && base::ends_with_folded ( candidate, name ) )
+			return i;
+
+	}
+
 	return -1;
 
 }

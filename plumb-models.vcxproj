@@ -61,6 +61,7 @@
     <ClCompile Include="src\assets\ik\ik.cpp" />
     <ClCompile Include="src\assets\iostore\iostore.cpp" />
     <ClCompile Include="src\assets\items\items.cpp" />
+    <ClCompile Include="src\assets\joints\joints.cpp" />
     <ClCompile Include="src\assets\keyvalues\keyvalues.cpp" />
     <ClCompile Include="src\assets\kv3\kv3.cpp" />
     <ClCompile Include="src\assets\kv3_edit\kv3_edit.cpp" />
@@ -82,6 +83,7 @@
     <ClCompile Include="src\assets\particles\particles.cpp" />
     <ClCompile Include="src\assets\phys_edit\phys_edit.cpp" />
     <ClCompile Include="src\assets\quickhull\quickhull.cpp" />
+    <ClCompile Include="src\assets\ragdoll\ragdoll.cpp" />
     <ClCompile Include="src\assets\resource\resource.cpp" />
     <ClCompile Include="src\assets\resource_writer\resource_writer.cpp" />
     <ClCompile Include="src\assets\skeleton_edit\skeleton_edit.cpp" />
@@ -133,6 +135,7 @@
     <ClCompile Include="src\plugins\models\harness\edit_all\edit_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\graph_all\graph_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\hull_all\hull_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\joints_all\joints_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\mesh_all\mesh_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\meshopt_all\meshopt_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\physics_all\physics_all.cpp" />
@@ -150,6 +153,7 @@
     <ClCompile Include="src\plugins\models\tools\hitbox\hitbox.cpp" />
     <ClCompile Include="src\plugins\models\tools\hulls\hulls.cpp" />
     <ClCompile Include="src\plugins\models\tools\ik\ik.cpp" />
+    <ClCompile Include="src\plugins\models\tools\joints\joints.cpp" />
     <ClCompile Include="src\plugins\models\tools\mcp\mcp.cpp" />
     <ClCompile Include="src\plugins\models\tools\mesh\mesh.cpp" />
     <ClCompile Include="src\plugins\models\tools\save\save.cpp" />
@@ -201,6 +205,7 @@
     <ClInclude Include="src\assets\ik\ik.h" />
     <ClInclude Include="src\assets\iostore\iostore.h" />
     <ClInclude Include="src\assets\items\items.h" />
+    <ClInclude Include="src\assets\joints\joints.h" />
     <ClInclude Include="src\assets\keyvalues\keyvalues.h" />
     <ClInclude Include="src\assets\kv3\kv3.h" />
     <ClInclude Include="src\assets\kv3_edit\kv3_edit.h" />
@@ -222,6 +227,7 @@
     <ClInclude Include="src\assets\particles\particles.h" />
     <ClInclude Include="src\assets\phys_edit\phys_edit.h" />
     <ClInclude Include="src\assets\quickhull\quickhull.h" />
+    <ClInclude Include="src\assets\ragdoll\ragdoll.h" />
     <ClInclude Include="src\assets\resource\resource.h" />
     <ClInclude Include="src\assets\resource_writer\resource_writer.h" />
     <ClInclude Include="src\assets\skeleton_edit\skeleton_edit.h" />
@@ -282,6 +288,7 @@
     <ClInclude Include="src\plugins\models\harness\edit_all\edit_all.h" />
     <ClInclude Include="src\plugins\models\harness\graph_all\graph_all.h" />
     <ClInclude Include="src\plugins\models\harness\hull_all\hull_all.h" />
+    <ClInclude Include="src\plugins\models\harness\joints_all\joints_all.h" />
     <ClInclude Include="src\plugins\models\harness\mesh_all\mesh_all.h" />
     <ClInclude Include="src\plugins\models\harness\meshopt_all\meshopt_all.h" />
     <ClInclude Include="src\plugins\models\harness\physics_all\physics_all.h" />
@@ -299,6 +306,7 @@
     <ClInclude Include="src\plugins\models\tools\hitbox\hitbox.h" />
     <ClInclude Include="src\plugins\models\tools\hulls\hulls.h" />
     <ClInclude Include="src\plugins\models\tools\ik\ik.h" />
+    <ClInclude Include="src\plugins\models\tools\joints\joints.h" />
     <ClInclude Include="src\plugins\models\tools\mcp\mcp.h" />
     <ClInclude Include="src\plugins\models\tools\mesh\mesh.h" />
     <ClInclude Include="src\plugins\models\tools\save\save.h" />

@@ -49,7 +49,10 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_bind_pose", "Set a bone's bind pose (local offset, and rotation in degrees when given). The inverse bind matrices of the bone and everything below it are updated so the mesh stays where it is at rest. One undo step.", "bone!:Bone name|x!:Local X|y!:Local Y|z!:Local Z|rx:Rotation about X in degrees|ry:Rotation about Y|rz:Rotation about Z" },
 	{ "model_attachment", "Add an attachment on a bone at a local offset, or move an existing attachment to a new offset. One undo step.", "name!:Attachment name|bone:Bone for a new attachment|x:Offset X in Source units|y:Offset Y|z:Offset Z" },
 	{ "model_weights", "Edit the skin weights of the selected vertices (select with model_select first): add, subtract or set a bone's weight by amount, smooth with triangle neighbors, normalize, mirror from the other side (left/right bones swapped by name), auto-weight from the distance to each deforming bone, or transfer from the nearest vertex of another mesh. Every vertex keeps at most 4 bones summing to exactly 1. One undo step.", "op!:add, subtract, set, smooth, normalize, mirror, auto or transfer|bone:Bone name for add, subtract and set|amount:Weight for add, subtract and set, default 0.25|mesh#:Source mesh number for transfer, default 0" },
-	{ "model_hull", "Rebuild convex physics hulls with Plumb's own quickhull: rebuild every hull of a physics part from its own vertices (after editing them), or replace the part's first hull with the convex hull of the selected mesh vertices. Writes half-edges, planes, volume, area, centroid, bounds and radii. One undo step.", "row#!:Physics row from model_outline|from:part (rebuild its hulls) or selection (hull from selected vertices), default part" }
+	{ "model_hull", "Rebuild convex physics hulls with Plumb's own quickhull: rebuild every hull of a physics part from its own vertices (after editing them), or replace the part's first hull with the convex hull of the selected mesh vertices. Writes half-edges, planes, volume, area, centroid, bounds and radii. One undo step.", "row#!:Physics row from model_outline|from:part (rebuild its hulls) or selection (hull from selected vertices), default part" },
+	{ "model_joints", "List the physics joints: type, the two bodies' bones, swing and twist limits in degrees, the anchor, and how closely the two joint frames agree on it.", "" },
+	{ "model_joint", "Edit physics joints: limits sets swing max and twist min/max (degrees) and enables both; add joins two bodies, anchored at the second body's bone; remove deletes a joint. One undo step.", "op!:limits, add or remove|index#:Joint number for limits and remove|body1#:First body for add|body2#:Second body for add|swing:Swing limit in degrees|twist_min:Twist minimum in degrees|twist_max:Twist maximum in degrees" },
+	{ "model_ragdoll", "Preview the model as a ragdoll: its physics joints become a chain of bodies that falls under gravity onto the ground below the model, with joint lengths and swing limits held, then the skinned mesh is posed by the result. Deterministic for a given time.", "seconds:Simulated time, default 2" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1113,6 +1116,51 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 			base::writer note;
 
 			ok = model_hull_edit ( static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"row", -1.0 ) ), from && base::same_text ( from, L"selection" ), note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 40: {
+
+			base::writer report;
+
+			if ( !model_joint_report ( report ) )
+				fail ( L"The open model has no physics data." );
+			else
+				text.add ( report.text ( ) );
+
+			break;
+
+		}
+
+		case 41: {
+
+			const wchar_t* op = mcp_args::mcp_text ( args, count, L"op" );
+			const float limits [ 3 ] = { static_cast < float > ( mcp_args::mcp_number ( args, count, L"swing", 15.0 ) / 57.2957795 ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"twist_min", -30.0 ) / 57.2957795 ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"twist_max", 30.0 ) / 57.2957795 ) };
+			base::writer note;
+
+			ok = model_joint_edit ( op ? op : L"", static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"index", -1.0 ) ), static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"body1", -1.0 ) ), static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"body2", -1.0 ) ), limits, note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 42: {
+
+			base::writer note;
+
+			ok = model_ragdoll ( static_cast < float > ( mcp_args::mcp_number ( args, count, L"seconds", 2.0 ) ), note );
 
 			if ( !ok )
 				fail ( note.text ( ) );

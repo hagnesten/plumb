@@ -17,6 +17,7 @@
 #include "plugins/models/harness/weights_all/weights_all.h"
 #include "assets/weights/weights.h"
 #include "plugins/models/harness/hull_all/hull_all.h"
+#include "plugins/models/harness/joints_all/joints_all.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
@@ -241,6 +242,67 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		base::writer note;
 
 		model_skeleton_edit ( op, first, second, values, given > 3 && given < 6 ? 3 : given, note );
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelragdoll" ) ) {
+
+		double seconds = 2.0;
+		base::writer note;
+
+		if ( rest && *rest )
+			base::parse_real ( rest, seconds );
+
+		model_ragdoll ( static_cast < float > ( seconds ), note );
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modeljoint" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t op [ 32 ] = { };
+		float values [ 3 ] = { };
+		double numbers [ 3 ] = { -1.0, -1.0, -1.0 };
+		base::writer note;
+
+		line.next ( op, 32 );
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			wchar_t part [ 32 ] = { };
+
+			line.next ( part, 32 );
+
+			if ( part [ 0 ] )
+				base::parse_real ( part, numbers [ k ] );
+
+		}
+
+		if ( base::same_text ( op, L"limits" ) ) {
+
+			wchar_t part [ 32 ] = { };
+			double twist_max = 30.0;
+
+			line.next ( part, 32 );
+
+			if ( part [ 0 ] )
+				base::parse_real ( part, twist_max );
+
+			values [ 0 ] = static_cast < float > ( numbers [ 1 ] / 57.2957795 );
+			values [ 1 ] = static_cast < float > ( numbers [ 2 ] / 57.2957795 );
+			values [ 2 ] = static_cast < float > ( twist_max / 57.2957795 );
+
+		}
+
+		bool adding = base::same_text ( op, L"add" );
+
+		model_joint_edit ( op, static_cast < int32_t > ( numbers [ 0 ] ), adding ? static_cast < int32_t > ( numbers [ 0 ] ) : -1, adding ? static_cast < int32_t > ( numbers [ 1 ] ) : -1, values, note );
 		model_save_note = base::text ( note.text ( ) );
 
 		return true;
@@ -899,7 +961,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) );
 
 #else
 

@@ -169,6 +169,12 @@ namespace models {
 
 		bool model_hull_edit ( int32_t row, bool from_selection, base::writer& note );
 
+		bool model_ragdoll ( float seconds, base::writer& note );
+
+		bool model_joint_edit ( const wchar_t* op, int32_t index, int32_t body1, int32_t body2, const float* limits, base::writer& note );
+
+		bool model_joint_report ( base::writer& text ) const;
+
 		int32_t model_weight_op ( int32_t op, int32_t bone, float amount, int32_t source_mesh, base::writer& note );
 
 		float draw_bone_tools ( float y, float left, float right );

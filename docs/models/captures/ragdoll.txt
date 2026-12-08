@@ -1,0 +1,13 @@
+plugin load vpk
+plugin load models
+assets @archive agents/models/ctm_fbi/ctm_fbi.vmdl_c
+frames 20
+modelopen agents/models/ctm_fbi/ctm_fbi.vmdl_c
+frames 10
+modelpick bone:pelvis
+modelragdoll 1.5
+frames 10
+shot ragdoll
+theme light
+frames 6
+shot ragdolllight
