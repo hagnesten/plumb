@@ -5,6 +5,8 @@
 
 namespace render {
 
+	constexpr float raster_text_contrast = 1.35f;
+
 	struct pixel_target {
 
 		float* pixels = nullptr;
@@ -32,6 +34,8 @@ namespace render {
 	void raster_clear ( pixel_target& target, color fill );
 
 	void raster_quad ( pixel_target& target, const quad& shape );
+
+	void raster_image ( pixel_target& target, const quad& shape, const uint8_t* bgra, int32_t width, int32_t height );
 
 	void raster_mask ( pixel_target& target, const glyph_bitmap& mask, int32_t x, int32_t y, color tint, const float* clip );
 

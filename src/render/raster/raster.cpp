@@ -292,6 +292,70 @@ void render::raster_quad ( pixel_target& target, const quad& shape ) {
 
 }
 
+void render::raster_image ( pixel_target& target, const quad& shape, const uint8_t* bgra, int32_t width, int32_t height ) {
+
+	if ( !bgra || width <= 0 || height <= 0 || shape.rect [ 2 ] <= 0.0f || shape.rect [ 3 ] <= 0.0f )
+		return;
+
+	int32_t x0 = base::max ( static_cast < int32_t > ( math::floor ( base::max ( shape.rect [ 0 ], shape.clip [ 0 ] ) ) ), 0 );
+	int32_t y0 = base::max ( static_cast < int32_t > ( math::floor ( base::max ( shape.rect [ 1 ], shape.clip [ 1 ] ) ) ), 0 );
+	int32_t x1 = base::min ( static_cast < int32_t > ( math::ceil ( base::min ( shape.rect [ 0 ] + shape.rect [ 2 ], shape.clip [ 2 ] ) ) ), target.width );
+	int32_t y1 = base::min ( static_cast < int32_t > ( math::ceil ( base::min ( shape.rect [ 1 ] + shape.rect [ 3 ], shape.clip [ 3 ] ) ) ), target.height );
+	float alpha = shape.fill [ 3 ];
+	float step_x = static_cast < float > ( width ) / shape.rect [ 2 ];
+	float step_y = static_cast < float > ( height ) / shape.rect [ 3 ];
+
+	for ( int32_t y = y0; y < y1; y++ ) {
+
+		float* row = target.pixels + static_cast < size_t > ( y ) * static_cast < size_t > ( target.width ) * 4;
+		float from_y = ( static_cast < float > ( y ) - shape.rect [ 1 ] ) * step_y;
+		float to_y = from_y + step_y;
+
+		for ( int32_t x = x0; x < x1; x++ ) {
+
+			float from_x = ( static_cast < float > ( x ) - shape.rect [ 0 ] ) * step_x;
+			float to_x = from_x + step_x;
+			int32_t sx0 = base::max ( static_cast < int32_t > ( math::floor ( from_x ) ), 0 );
+			int32_t sy0 = base::max ( static_cast < int32_t > ( math::floor ( from_y ) ), 0 );
+			int32_t sx1 = base::min ( base::max ( static_cast < int32_t > ( math::ceil ( to_x ) ), sx0 + 1 ), width );
+			int32_t sy1 = base::min ( base::max ( static_cast < int32_t > ( math::ceil ( to_y ) ), sy0 + 1 ), height );
+			float sum [ 4 ] = { };
+			float weight = 0.0f;
+
+			for ( int32_t sy = sy0; sy < sy1; sy++ ) {
+
+				float wy = base::min ( static_cast < float > ( sy + 1 ), to_y ) - base::max ( static_cast < float > ( sy ), from_y );
+
+				for ( int32_t sx = sx0; sx < sx1; sx++ ) {
+
+					float wx = base::min ( static_cast < float > ( sx + 1 ), to_x ) - base::max ( static_cast < float > ( sx ), from_x );
+					float w = base::max ( wx, 0.0f ) * base::max ( wy, 0.0f );
+					const uint8_t* px = bgra + ( static_cast < size_t > ( sy ) * static_cast < size_t > ( width ) + static_cast < size_t > ( sx ) ) * 4;
+
+					sum [ 0 ] += px [ 2 ] * w;
+					sum [ 1 ] += px [ 1 ] * w;
+					sum [ 2 ] += px [ 0 ] * w;
+					sum [ 3 ] += px [ 3 ] * w;
+					weight += w;
+
+				}
+
+			}
+
+			if ( weight <= 0.0f )
+				continue;
+
+			float scale = alpha / ( weight * 255.0f );
+
+			if ( sum [ 3 ] * scale > 0.0f )
+				raster_blend ( row + x * 4, sum [ 0 ] * scale, sum [ 1 ] * scale, sum [ 2 ] * scale, sum [ 3 ] * scale );
+
+		}
+
+	}
+
+}
+
 void render::raster_mask ( pixel_target& target, const glyph_bitmap& mask, int32_t x, int32_t y, color tint, const float* clip ) {
 
 	int32_t clip_x0 = base::max ( static_cast < int32_t > ( math::ceil ( clip [ 0 ] - 0.5f ) ), 0 );
@@ -320,6 +384,8 @@ void render::raster_mask ( pixel_target& target, const glyph_bitmap& mask, int32
 				continue;
 
 			float coverage = static_cast < float > ( source [ column ] ) * ( 1.0f / 255.0f );
+
+			coverage *= raster_text_contrast - ( raster_text_contrast - 1.0f ) * coverage;
 
 			raster_blend ( line + tx * 4, r * coverage, g * coverage, b * coverage, tint.a * coverage );
 

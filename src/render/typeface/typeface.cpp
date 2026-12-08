@@ -85,6 +85,11 @@ bool render::typeface::load ( const wchar_t* path ) {
 	glyf = table ( "glyf" );
 	loca = table ( "loca" );
 	hmtx = table ( "hmtx" );
+	fvar = table ( "fvar" );
+	avar = table ( "avar" );
+	gvar = table ( "gvar" );
+	variation = variation_source ( );
+	varied_advances.clear ( );
 
 	if ( !head || !hhea || !maxp || !cmap || !glyf || !loca || !hmtx )
 		return false;
@@ -251,6 +256,103 @@ uint16_t render::typeface::glyph_index ( uint32_t code ) const {
 
 float render::typeface::advance ( uint16_t glyph ) const {
 
+	if ( glyph < varied_advances.count ( ) )
+		return varied_advances [ glyph ];
+
+	return base_advance ( glyph );
+
+}
+
+render::variation_source render::typeface::varied ( ) const {
+
+	variation_source source = variation;
+
+	source.bytes = bytes.data ( );
+	source.size = static_cast < uint64_t > ( bytes.size ( ) );
+
+	return source;
+
+}
+
+bool render::typeface::variable ( ) const {
+
+	return variation_active ( varied ( ) );
+
+}
+
+int32_t render::typeface::glyph_points ( uint16_t glyph ) const {
+
+	uint64_t start = 0;
+	uint64_t end = 0;
+
+	if ( !glyph_range ( glyph, start, end ) )
+		return 0;
+
+	int16_t contours = s16 ( start );
+
+	if ( contours > 0 )
+		return u16 ( start + 10 + static_cast < uint64_t > ( contours - 1 ) * 2 ) + 1;
+
+	if ( contours == 0 )
+		return 0;
+
+	int32_t count = 0;
+	uint64_t at = start + 10;
+
+	while ( at + 4 <= end ) {
+
+		uint16_t flags = u16 ( at );
+
+		count++;
+		at += 4 + ( ( flags & 1 ) ? 4 : 2 ) + ( ( flags & 8 ) ? 2 : ( flags & 0x40 ) ? 4 : ( flags & 0x80 ) ? 8 : 0 );
+
+		if ( !( flags & 0x20 ) )
+			break;
+
+	}
+
+	return count;
+
+}
+
+bool render::typeface::set_weight ( float weight ) {
+
+	varied_advances.clear ( );
+	variation = variation_source ( );
+
+	if ( !fvar || !gvar || !variation_coords ( bytes.data ( ), static_cast < uint64_t > ( bytes.size ( ) ), fvar, avar, variation_weight_tag, weight, variation.coords, variation.axis_count ) )
+		return false;
+
+	variation.gvar = gvar;
+
+	variation_source source = varied ( );
+
+	if ( !variation_active ( source ) )
+		return true;
+
+	base::list < int32_t > no_ends;
+	base::list < float > dx;
+	base::list < float > dy;
+
+	varied_advances.resize ( glyphs );
+
+	for ( uint16_t g = 0; g < glyphs; g++ ) {
+
+		int32_t count = glyph_points ( g ) + 4;
+
+		dx.resize ( static_cast < size_t > ( count ) );
+		dy.resize ( static_cast < size_t > ( count ) );
+		variation_glyph ( source, g, count, nullptr, nullptr, no_ends, dx.data ( ), dy.data ( ) );
+		varied_advances [ g ] = base_advance ( g ) + dx [ static_cast < size_t > ( count - 3 ) ] - dx [ static_cast < size_t > ( count - 4 ) ];
+
+	}
+
+	return true;
+
+}
+
+float render::typeface::base_advance ( uint16_t glyph ) const {
+
 	if ( !metric_count )
 		return 0.0f;
 
@@ -400,6 +502,36 @@ bool render::typeface::append_outline ( uint16_t glyph, float a, float b, float 
 
 		}
 
+		variation_source source = varied ( );
+
+		if ( variation_active ( source ) && total > 0 ) {
+
+			base::list < float > dx;
+			base::list < float > dy;
+
+			for ( int32_t k = 0; k < 4; k++ ) {
+
+				xs.push ( 0.0f );
+				ys.push ( 0.0f );
+
+			}
+
+			dx.resize ( static_cast < size_t > ( total + 4 ) );
+			dy.resize ( static_cast < size_t > ( total + 4 ) );
+
+			if ( variation_glyph ( source, glyph, total + 4, xs.data ( ), ys.data ( ), local_ends, dx.data ( ), dy.data ( ) ) ) {
+
+				for ( int32_t i = 0; i < total; i++ ) {
+
+					xs [ static_cast < size_t > ( i ) ] += dx [ static_cast < size_t > ( i ) ];
+					ys [ static_cast < size_t > ( i ) ] += dy [ static_cast < size_t > ( i ) ];
+
+				}
+
+			}
+
+		}
+
 		for ( int32_t i = 0; i < total; i++ ) {
 
 			float x = xs [ static_cast < size_t > ( i ) ];
@@ -420,6 +552,21 @@ bool render::typeface::append_outline ( uint16_t glyph, float a, float b, float 
 	}
 
 	uint64_t at = start + 10;
+	variation_source source = varied ( );
+	base::list < float > component_dx;
+	base::list < float > component_dy;
+	int32_t component_index = 0;
+
+	if ( variation_active ( source ) ) {
+
+		base::list < int32_t > no_ends;
+		int32_t count = glyph_points ( glyph ) + 4;
+
+		component_dx.resize ( static_cast < size_t > ( count ) );
+		component_dy.resize ( static_cast < size_t > ( count ) );
+		variation_glyph ( source, glyph, count, nullptr, nullptr, no_ends, component_dx.data ( ), component_dy.data ( ) );
+
+	}
 
 	while ( at + 4 <= end ) {
 
@@ -469,6 +616,15 @@ bool render::typeface::append_outline ( uint16_t glyph, float a, float b, float 
 			at += 8;
 
 		}
+
+		if ( component_index < component_dx.count ( ) ) {
+
+			offset_x += component_dx [ static_cast < size_t > ( component_index ) ];
+			offset_y += component_dy [ static_cast < size_t > ( component_index ) ];
+
+		}
+
+		component_index++;
 
 		if ( !( flags & 2 ) ) {
 

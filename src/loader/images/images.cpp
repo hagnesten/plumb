@@ -355,6 +355,53 @@ bool loader::decode_icon_image ( const uint8_t* data, uint64_t size, picture& ou
 
 }
 
+bool loader::decode_icon_file ( const uint8_t* data, uint64_t size, int32_t want, picture& out ) {
+
+	if ( !data || size < 6 || data [ 0 ] || data [ 1 ] || data [ 2 ] != 1 || data [ 3 ] )
+		return false;
+
+	uint32_t count = static_cast < uint32_t > ( data [ 4 ] | ( data [ 5 ] << 8 ) );
+	int64_t best = -1;
+	int32_t best_size = 0;
+	int32_t best_bits = 0;
+
+	for ( uint32_t i = 0; i < count && 6 + ( i + 1 ) * 16 <= size; i++ ) {
+
+		const uint8_t* entry = data + 6 + i * 16;
+		int32_t edge = entry [ 0 ] ? entry [ 0 ] : 256;
+		int32_t bits = entry [ 6 ] | ( entry [ 7 ] << 8 );
+		bool better = false;
+
+		if ( best < 0 )
+			better = true;
+		else if ( ( edge >= want ) != ( best_size >= want ) )
+			better = edge >= want;
+		else if ( edge != best_size )
+			better = edge >= want ? edge < best_size : edge > best_size;
+		else
+			better = bits > best_bits;
+
+		if ( better ) {
+
+			best = i;
+			best_size = edge;
+			best_bits = bits;
+
+		}
+
+	}
+
+	if ( best < 0 )
+		return false;
+
+	const uint8_t* entry = data + 6 + best * 16;
+	uint64_t length = static_cast < uint64_t > ( entry [ 8 ] | ( entry [ 9 ] << 8 ) | ( entry [ 10 ] << 16 ) ) | ( static_cast < uint64_t > ( entry [ 11 ] ) << 24 );
+	uint64_t offset = static_cast < uint64_t > ( entry [ 12 ] | ( entry [ 13 ] << 8 ) | ( entry [ 14 ] << 16 ) ) | ( static_cast < uint64_t > ( entry [ 15 ] ) << 24 );
+
+	return offset < size && length <= size - offset && decode_icon_image ( data + offset, length, out );
+
+}
+
 void loader::premultiply ( picture& image ) {
 
 	int32_t count = image.width * image.height;

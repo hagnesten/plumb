@@ -316,6 +316,7 @@
     <ClCompile Include="src\render\software\software.cpp" />
     <ClCompile Include="src\render\symbols\symbols.cpp" />
     <ClCompile Include="src\render\typeface\typeface.cpp" />
+    <ClCompile Include="src\render\variation\variation.cpp" />
     <ClCompile Include="src\render\raster\raster.cpp" />
     <ClCompile Include="src\render\png\png.cpp" />
     <ClCompile Include="src\python\big\big.cpp" />
@@ -1266,6 +1267,7 @@
     <ClInclude Include="src\render\software\software.h" />
     <ClInclude Include="src\render\symbols\symbols.h" />
     <ClInclude Include="src\render\typeface\typeface.h" />
+    <ClInclude Include="src\render\variation\variation.h" />
     <ClInclude Include="src\render\raster\raster.h" />
     <ClInclude Include="src\render\png\png.h" />
     <ClInclude Include="src\python\big\big.h" />

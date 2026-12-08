@@ -3,6 +3,7 @@
 #include "ui/style/icons/icons.h"
 #include "procinfo/modules/modules.h"
 #include "platform/process/process.h"
+#include "platform/embedded/embedded.h"
 #include "loader/images/images.h"
 
 void ui::app::draw_brand ( math::vec2 center, float height ) {
@@ -15,7 +16,20 @@ void ui::app::draw_brand ( math::vec2 center, float height ) {
 		wchar_t path [ 1024 ] = { };
 		loader::picture image;
 
-		brand_missing = !( platform::executable_path ( path, 1024 ) > 0 && procinfo::file_icon ( path, brand_edge, image ) && gpu->brand_upload ( image.bgra.data ( ), brand_edge ) );
+		loader::picture decoded;
+		const uint8_t* icon = nullptr;
+		uint64_t icon_size = 0;
+		bool loaded = platform::executable_path ( path, 1024 ) > 0 && procinfo::file_icon ( path, brand_edge, image );
+
+		if ( !loaded && platform::embedded_data ( platform::embedded_brand_icon, icon, icon_size ) && loader::decode_icon_file ( icon, icon_size, brand_edge, decoded ) ) {
+
+			loader::scale_square ( decoded, brand_edge, image );
+			loader::premultiply ( image );
+			loaded = true;
+
+		}
+
+		brand_missing = !( loaded && gpu->brand_upload ( image.bgra.data ( ), brand_edge ) );
 
 	}
 

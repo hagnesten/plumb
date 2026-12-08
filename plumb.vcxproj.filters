@@ -763,6 +763,9 @@
     <Filter Include="src\render\typeface">
       <UniqueIdentifier>{3D6E9F1B-7A2C-4E37-B8D4-3C6F9B2A7D56}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\render\variation">
+      <UniqueIdentifier>{8E2B4C6A-1F3D-4A59-9C7E-5B8D2F4A6C13}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\render\raster">
       <UniqueIdentifier>{5F8A1C2D-8B3E-4F48-C9E5-4D7A1C3B8E67}</UniqueIdentifier>
     </Filter>
@@ -3837,6 +3840,9 @@
     <ClCompile Include="src\render\typeface\typeface.cpp">
       <Filter>src\render\typeface</Filter>
     </ClCompile>
+    <ClCompile Include="src\render\variation\variation.cpp">
+      <Filter>src\render\variation</Filter>
+    </ClCompile>
     <ClCompile Include="src\render\raster\raster.cpp">
       <Filter>src\render\raster</Filter>
     </ClCompile>
@@ -6472,6 +6478,9 @@
     </ClInclude>
     <ClInclude Include="src\render\typeface\typeface.h">
       <Filter>src\render\typeface</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\variation\variation.h">
+      <Filter>src\render\variation</Filter>
     </ClInclude>
     <ClInclude Include="src\render\raster\raster.h">
       <Filter>src\render\raster</Filter>

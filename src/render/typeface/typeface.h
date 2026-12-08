@@ -1,6 +1,7 @@
 #pragma once
 
 #include "base/list/list.h"
+#include "render/variation/variation.h"
 
 namespace render {
 
@@ -52,6 +53,10 @@ namespace render {
 
 		bool glyph_outline ( uint16_t glyph, outline& out ) const;
 
+		bool set_weight ( float weight );
+
+		bool variable ( ) const;
+
 		float units = 2048.0f;
 		float ascent = 0.0f;
 		float descent = 0.0f;
@@ -71,6 +76,18 @@ namespace render {
 		bool glyph_range ( uint16_t glyph, uint64_t& start, uint64_t& end ) const;
 
 		bool append_outline ( uint16_t glyph, float a, float b, float c, float d, float dx, float dy, outline& out, int32_t depth ) const;
+
+		int32_t glyph_points ( uint16_t glyph ) const;
+
+		float base_advance ( uint16_t glyph ) const;
+
+		variation_source varied ( ) const;
+
+		uint64_t fvar = 0;
+		uint64_t avar = 0;
+		uint64_t gvar = 0;
+		variation_source variation;
+		base::list < float > varied_advances;
 
 		base::list < uint8_t > bytes;
 		uint64_t glyf = 0;

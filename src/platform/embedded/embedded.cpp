@@ -81,10 +81,11 @@ __asm__ (
 	".section .rodata.plumb_data,\"a\"\n"
 	"plumb_data_0:\n.incbin \"../assets/particles/schema.txt\"\nplumb_data_0_end:\n"
 	"plumb_data_1:\n.incbin \"../assets/particles/help.txt\"\nplumb_data_1_end:\n"
+	"plumb_data_2:\n.incbin \"../assets/plumb.ico\"\nplumb_data_2_end:\n"
 	".globl plumb_data_table\n"
 	".balign 8\n"
 	"plumb_data_table:\n"
-	".quad plumb_data_0, plumb_data_0_end, plumb_data_1, plumb_data_1_end\n"
+	".quad plumb_data_0, plumb_data_0_end, plumb_data_1, plumb_data_1_end, plumb_data_2, plumb_data_2_end\n"
 	".text\n"
 );
 

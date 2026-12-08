@@ -21,6 +21,8 @@ namespace loader {
 
 	bool decode_icon_image ( const uint8_t* data, uint64_t size, picture& out );
 
+	bool decode_icon_file ( const uint8_t* data, uint64_t size, int32_t want, picture& out );
+
 	void premultiply ( picture& image );
 
 	void scale_square ( const picture& source, int32_t edge, picture& out );

@@ -895,6 +895,7 @@ SOURCES = \
 	src/script/jit/jit.cpp \
 	src/script/lexer/lexer.cpp \
 	src/script/parser/parser.cpp \
+	src/render/variation/variation.cpp \
 	src/script/resolver/resolver.cpp \
 	src/script/clike/clike.cpp \
 	src/script/tests/tests.cpp \

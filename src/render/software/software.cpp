@@ -456,6 +456,10 @@ bool render::gpu::set_fonts ( ) {
 
 	}
 
+	for ( int32_t f = 0; f < 4; f++ )
+		if ( store.present [ f ] )
+			store.faces [ f ].set_weight ( software_face_weights [ f ] );
+
 	const int32_t group_of [ 4 ] = { 0, 0, 1, 2 };
 	const float base_size [ 3 ] = { 12.0f, 13.0f, 13.0f };
 
@@ -565,13 +569,26 @@ void render::gpu::picture_forget ( ) {
 
 bool render::gpu::brand_upload ( const uint8_t* bgra, int32_t edge ) {
 
-	return bgra && edge > 0 && false;
+	if ( !bgra || edge <= 0 || !raster_state )
+		return false;
+
+	raster_store& store = software_store_of ( raster_state );
+	size_t total = static_cast < size_t > ( edge ) * static_cast < size_t > ( edge ) * 4;
+
+	store.brand.resize ( total );
+
+	for ( size_t i = 0; i < total; i++ )
+		store.brand [ i ] = bgra [ i ];
+
+	store.brand_edge = edge;
+
+	return true;
 
 }
 
 bool render::gpu::brand_ready ( ) const {
 
-	return false;
+	return raster_state && software_store_of ( raster_state ).brand_edge > 0;
 
 }
 
@@ -655,8 +672,22 @@ void render::gpu::draw ( canvas& source, surface& target, const surface*, bool c
 
 		if ( item.type == 0 ) {
 
-			for ( int32_t q = item.first; q < item.first + item.count; q++ )
-				raster_quad ( pixels, source.quads [ static_cast < size_t > ( q ) ] );
+			for ( int32_t q = item.first; q < item.first + item.count; q++ ) {
+
+				const quad& shape = source.quads [ static_cast < size_t > ( q ) ];
+
+				if ( static_cast < int32_t > ( shape.shape [ 3 ] ) == static_cast < int32_t > ( kind::BRAND ) ) {
+
+					if ( store.brand_edge > 0 )
+						raster_image ( pixels, shape, store.brand.data ( ), store.brand_edge, store.brand_edge );
+
+					continue;
+
+				}
+
+				raster_quad ( pixels, shape );
+
+			}
 
 		} else if ( item.type == 1 )
 			draw_layout ( store, pixels, source.texts [ static_cast < size_t > ( item.first ) ] );

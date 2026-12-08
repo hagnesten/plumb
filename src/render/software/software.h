@@ -10,6 +10,8 @@ namespace render {
 
 	constexpr int32_t software_cache_room = 8192;
 
+	constexpr float software_face_weights [ 4 ] = { 400.0f, 600.0f, 400.0f, 700.0f };
+
 	struct software_role_spec {
 
 		int32_t family;
@@ -67,6 +69,8 @@ namespace render {
 		int32_t cached = 0;
 		base::list < float > chrome_pixels;
 		base::list < float > scene_pixels;
+		base::list < uint8_t > brand;
+		int32_t brand_edge = 0;
 
 	};
 
