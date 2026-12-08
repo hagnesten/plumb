@@ -266,6 +266,54 @@ int32_t assets::graph_pose ( const nm_graph& graph, const nm_graph_values& value
 
 		int32_t states = tree_child ( tree, item.item, L"m_stateDefinitions" );
 		int32_t count = states >= 0 ? tree.items [ static_cast < size_t > ( states ) ].children.count ( ) : 0;
+		int32_t current = -1;
+
+		for ( int32_t k = 0; k < count && current < 0; k++ ) {
+
+			int32_t entry = static_cast < int32_t > ( tree_number ( tree, tree.items [ static_cast < size_t > ( states ) ].children [ static_cast < size_t > ( k ) ], L"m_nEntryConditionNodeIdx", -1.0 ) );
+
+			if ( entry >= 0 && graph_condition ( graph, values, entry, depth + 1 ) )
+				current = k;
+
+		}
+
+		bool entered = current >= 0;
+
+		if ( current < 0 )
+			current = static_cast < int32_t > ( tree_number ( tree, item.item, L"m_nDefaultStateIndex", -1.0 ) );
+
+		if ( !entered && current >= 0 && current < count ) {
+
+			int32_t transitions = tree_child ( tree, tree.items [ static_cast < size_t > ( states ) ].children [ static_cast < size_t > ( current ) ], L"m_transitionDefinitions" );
+			int32_t next = -1;
+
+			for ( int32_t t = 0; transitions >= 0 && t < tree.items [ static_cast < size_t > ( transitions ) ].children.count ( ) && next < 0; t++ ) {
+
+				int32_t transition = tree.items [ static_cast < size_t > ( transitions ) ].children [ static_cast < size_t > ( t ) ];
+				int32_t condition = static_cast < int32_t > ( tree_number ( tree, transition, L"m_nConditionNodeIdx", -1.0 ) );
+
+				if ( condition >= 0 && graph_condition ( graph, values, condition, depth + 1 ) )
+					next = static_cast < int32_t > ( tree_number ( tree, transition, L"m_nTargetStateIdx", -1.0 ) );
+
+			}
+
+			if ( next >= 0 && next < count )
+				current = next;
+
+		}
+
+		if ( current >= 0 && current < count ) {
+
+			int32_t mark = active.count ( );
+			int32_t found = graph_pose ( graph, values, static_cast < int32_t > ( tree_number ( tree, tree.items [ static_cast < size_t > ( states ) ].children [ static_cast < size_t > ( current ) ], L"m_nStateNodeIdx", -1.0 ) ), depth + 1, active );
+
+			if ( found >= 0 )
+				return found;
+
+			while ( active.count ( ) > mark )
+				active.pop ( );
+
+		}
 
 		for ( int32_t pass = 0; pass < 2; pass++ ) {
 

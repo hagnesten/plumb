@@ -147,20 +147,30 @@ bool harness::model_graph_all_mode ( plugin::host& owner ) {
 		graph_ids ( graph, ids );
 		distinct.push ( clip );
 
-		for ( const base::text& id : ids ) {
+		for ( int32_t flags = 0; flags < 2; flags++ ) {
 
-			for ( int32_t p = 0; p < graph.parameters.count ( ); p++ )
-				if ( base::contains_folded ( graph.parameter_kinds [ static_cast < size_t > ( p ) ].get ( ), L"ControlParameterID" ) )
-					values.text [ static_cast < size_t > ( p ) ] = id;
+			for ( const base::text& id : ids ) {
 
-			int32_t found = assets::evaluate_nm_graph ( graph, values, active );
-			bool known = false;
+				for ( int32_t p = 0; p < graph.parameters.count ( ); p++ ) {
 
-			for ( int32_t have : distinct )
-				known = known || have == found;
+					if ( base::contains_folded ( graph.parameter_kinds [ static_cast < size_t > ( p ) ].get ( ), L"ControlParameterID" ) )
+						values.text [ static_cast < size_t > ( p ) ] = id;
 
-			if ( !known )
-				distinct.push ( found );
+					if ( base::contains_folded ( graph.parameter_kinds [ static_cast < size_t > ( p ) ].get ( ), L"ControlParameterBool" ) )
+						values.numbers [ static_cast < size_t > ( p ) ] = static_cast < double > ( flags );
+
+				}
+
+				int32_t found = assets::evaluate_nm_graph ( graph, values, active );
+				bool known = false;
+
+				for ( int32_t have : distinct )
+					known = known || have == found;
+
+				if ( !known )
+					distinct.push ( found );
+
+			}
 
 		}
 
