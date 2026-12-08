@@ -668,7 +668,3 @@ msbuild props\unix.proj
 ```
 
 Output: `build\release\linux\plumb`. The Linux build is one static executable, so the VPK Browser, Particle Editor, Model Editor and Material Editor are compiled in and listed as built-in plugins.
-
-## Support
-
-`bc1q8fdk4vnea7syk4chnjqayfdgphads2pv8kc3zz`
