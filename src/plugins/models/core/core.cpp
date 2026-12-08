@@ -1751,8 +1751,16 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	bool shared_ok = edited_model ( L"Models/Test/Edited.vmdl", shared ) && assets::load_editable_doc ( shared.data ( ), static_cast < uint64_t > ( shared.count ( ) ), shared_doc ) && shared_doc.blocks.count ( ) == model.blocks.count ( );
 
+	base::list < uint8_t > through_archive;
+	services::archive_access* particle_source = archive_service ( );
+	bool archive_ok = particle_source && particle_source->read_bytes ( L"models/test/edited.vmdl_c", through_archive ) && through_archive.count ( ) == shared.count ( );
+
+	for ( size_t i = 0; archive_ok && i < shared.count ( ); i++ )
+		archive_ok = through_archive [ i ] == shared [ i ];
+
 	shared.clear ( );
 	verify ( shared_ok && !edited_model ( L"models/test/other.vmdl", shared ), L"the edited model is handed to other tools at its game path, with or without _c, and no other path" );
+	verify ( archive_ok, L"the archive service the Particle Editor and VPK Browser read models through returns the edited model's bytes at its game path" );
 
 	model_open = saved_open;
 	model = saved_model;
