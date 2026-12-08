@@ -81,7 +81,9 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_root_motion", "Report or edit the root motion of the playing game clip: scale multiplies every frame's root translation per axis, offset adds a straight-line drift that grows to the given amount by the last frame, flatten drops the vertical motion. The total delta and linear velocity are recomputed; Valve's stored angular velocity is kept, scaled by how much the turning changed. Save with model_clip_save.", "op:report, scale, offset or flatten, default report|x#:X factor or offset|y#:Y factor or offset|z#:Z factor or offset" },
 	{ "model_events", "List or edit the events of the playing game clip (sound, particle, ID, orientation warp, material attribute, legacy, float curve). Times are fractions of the clip from 0 to 1. add makes an ID event, move sets an event's start and duration, remove deletes one. Save with model_clip_save.", "op:list, add, move or remove, default list|index#:Event number for move and remove|id:ID for add|start#:Start as a fraction of the clip|duration#:Duration as a fraction of the clip" },
 	{ "model_blend_clip", "Blend another clip of the same skeleton into the playing game clip and bake the result as <clip>_blend.vnmclip_c under a folder: override slerps every bone toward the other clip by the weight; additive adds the other clip's motion relative to its first frame on top (layering a recoil or breathing on a walk). A mask bone limits the blend to that bone and everything under it, like an upper-body layer. The other clip is resampled to this clip's length.", "path!:The clip to blend in, game path or file|weight#:Weight from 0 to 1, default 0.5|mode:override or additive, default override|mask:Bone whose subtree is blended, default every bone|folder!:Folder to write into" },
-	{ "model_onion", "Onion skin for the playing clip: draws ghost skeletons of the poses count frames-steps before and after the current frame (wrapping for looping clips). Step 0 turns it off.", "step#!:Frames between ghost poses, 0 to turn off|count#:Ghost poses each way, 1 to 4, default 2" }
+	{ "model_onion", "Onion skin for the playing clip: draws ghost skeletons of the poses count frames-steps before and after the current frame (wrapping for looping clips). Step 0 turns it off.", "step#!:Frames between ghost poses, 0 to turn off|count#:Ghost poses each way, 1 to 4, default 2" },
+	{ "model_companion", "Show other models with the open one, for display only: add loads a model from the archive or disk and either follows the open model's bones by name (gloves on arms, a variant's parts on its agent) or, with attach, rides rigidly on one bone (a weapon on the arms' wpn bone). Companions are skinned by the open model's animation and pose. list and clear manage them; at most four.", "op!:add, list or clear|path:Model path for add|attach:Bone to ride on instead of following bones by name" },
+	{ "model_viewmodel", "First-person preview: with a weapon model path, opens the first-person arms, puts the weapon on the wpn bone and a glove on the hands. With fire, reload, draw, inspect or idle, plays that clip of the weapon's viewmodel graph on the arms; fire also plays a muzzle flash (or the given effect) on the weapon's muzzle attachment.", "action!:A weapon model path, or fire, reload, draw, inspect or idle|extra:Glove model path for setup, or an effect path for fire" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1422,6 +1424,32 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				ok = model_new_from_template ( mcp_args::mcp_text ( args, count, L"template" ), mcp_args::mcp_text ( args, count, L"path" ), note );
 			else
 				ok = model_preset ( mcp_args::mcp_text ( args, count, L"op" ), mcp_args::mcp_text ( args, count, L"path" ), note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 72:
+		case 73: {
+
+			base::writer note;
+
+			if ( index == 72 )
+				ok = model_companion_op ( mcp_args::mcp_text ( args, count, L"op" ), mcp_args::mcp_text ( args, count, L"path" ), mcp_args::mcp_text ( args, count, L"attach" ), note );
+			else {
+
+				const wchar_t* action = mcp_args::mcp_text ( args, count, L"action" );
+				const wchar_t* extra = mcp_args::mcp_text ( args, count, L"extra" );
+				bool verb = action && ( base::same_text ( action, L"fire" ) || base::same_text ( action, L"reload" ) || base::same_text ( action, L"draw" ) || base::same_text ( action, L"inspect" ) || base::same_text ( action, L"idle" ) );
+
+				ok = verb ? model_viewmodel_action ( action, extra, note ) : model_viewmodel_pair ( action, extra, note );
+
+			}
 
 			if ( !ok )
 				fail ( note.text ( ) );

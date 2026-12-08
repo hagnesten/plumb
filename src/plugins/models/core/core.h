@@ -35,6 +35,19 @@ namespace models {
 
 	};
 
+	struct model_companion {
+
+		base::text path;
+		base::text attach;
+		assets::model_mesh mesh;
+		base::list < int32_t > bones;
+		int32_t matched = 0;
+		base::list < base::text > attachment_names;
+		base::list < int32_t > attachment_bones;
+		base::list < float > attachment_offsets;
+
+	};
+
 	class editor : public plugin::kit, public plugin::tool, public services::model_editing {
 
 	public:
@@ -450,6 +463,32 @@ namespace models {
 		bool model_import_mesh ( const wchar_t* path, int32_t mesh, int32_t call, bool skeleton, base::writer& note );
 
 		bool model_physics_mesh ( int32_t row, bool from_selection, base::writer& note );
+
+		bool model_companion_op ( const wchar_t* op, const wchar_t* path, const wchar_t* attach, base::writer& note );
+
+		void model_refresh_display ( );
+
+		bool model_viewmodel_pair ( const wchar_t* weapon, const wchar_t* glove, base::writer& note );
+
+		bool model_viewmodel_action ( const wchar_t* action, const wchar_t* effect, base::writer& note );
+
+		bool model_companion_point ( int32_t companion, int32_t attachment, float* out ) const;
+
+		int32_t model_effect_companion = -1;
+
+		int32_t model_effect_companion_attachment = -1;
+
+		base::list < model_companion > model_companions;
+
+		assets::model_mesh model_display;
+
+		int32_t model_display_revision = 0;
+
+		int32_t model_display_mesh_revision = -1;
+
+		int32_t model_display_companions = -1;
+
+		int32_t model_companion_revision = 0;
 
 		bool model_brush_dab ( math::vec2 at, math::rect view, bool subtract );
 

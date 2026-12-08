@@ -153,6 +153,7 @@
     <ClCompile Include="src\plugins\models\harness\blend_all\blend_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\brush_all\brush_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\checks_all\checks_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\companion_all\companion_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\decimate_all\decimate_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\dmx_all\dmx_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\edit_all\edit_all.cpp" />
@@ -172,6 +173,7 @@
     <ClCompile Include="src\plugins\models\harness\physics_all\physics_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\presets_all\presets_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\retarget_all\retarget_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\rig_presets_all\rig_presets_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\harness\skeleton_all\skeleton_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\skin_all\skin_all.cpp" />
@@ -184,6 +186,7 @@
     <ClCompile Include="src\plugins\models\tools\brush\brush.cpp" />
     <ClCompile Include="src\plugins\models\tools\checks\checks.cpp" />
     <ClCompile Include="src\plugins\models\tools\clip_edit\clip_edit.cpp" />
+    <ClCompile Include="src\plugins\models\tools\companions\companions.cpp" />
     <ClCompile Include="src\plugins\models\tools\decimate\decimate.cpp" />
     <ClCompile Include="src\plugins\models\tools\diff\diff.cpp" />
     <ClCompile Include="src\plugins\models\tools\document\document.cpp" />
@@ -365,6 +368,7 @@
     <ClInclude Include="src\plugins\models\harness\blend_all\blend_all.h" />
     <ClInclude Include="src\plugins\models\harness\brush_all\brush_all.h" />
     <ClInclude Include="src\plugins\models\harness\checks_all\checks_all.h" />
+    <ClInclude Include="src\plugins\models\harness\companion_all\companion_all.h" />
     <ClInclude Include="src\plugins\models\harness\decimate_all\decimate_all.h" />
     <ClInclude Include="src\plugins\models\harness\dmx_all\dmx_all.h" />
     <ClInclude Include="src\plugins\models\harness\edit_all\edit_all.h" />
@@ -384,6 +388,7 @@
     <ClInclude Include="src\plugins\models\harness\physics_all\physics_all.h" />
     <ClInclude Include="src\plugins\models\harness\presets_all\presets_all.h" />
     <ClInclude Include="src\plugins\models\harness\retarget_all\retarget_all.h" />
+    <ClInclude Include="src\plugins\models\harness\rig_presets_all\rig_presets_all.h" />
     <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h" />
     <ClInclude Include="src\plugins\models\harness\skeleton_all\skeleton_all.h" />
     <ClInclude Include="src\plugins\models\harness\skin_all\skin_all.h" />
@@ -396,6 +401,7 @@
     <ClInclude Include="src\plugins\models\tools\brush\brush.h" />
     <ClInclude Include="src\plugins\models\tools\checks\checks.h" />
     <ClInclude Include="src\plugins\models\tools\clip_edit\clip_edit.h" />
+    <ClInclude Include="src\plugins\models\tools\companions\companions.h" />
     <ClInclude Include="src\plugins\models\tools\decimate\decimate.h" />
     <ClInclude Include="src\plugins\models\tools\diff\diff.h" />
     <ClInclude Include="src\plugins\models\tools\document\document.h" />

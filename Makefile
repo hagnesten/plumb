@@ -197,8 +197,11 @@ SOURCES = \
 	src/plugins/models/harness/import_all/import_all.cpp \
 	src/plugins/models/harness/dmx_all/dmx_all.cpp \
 	src/plugins/models/harness/phys_mesh_all/phys_mesh_all.cpp \
+	src/plugins/models/harness/companion_all/companion_all.cpp \
+	src/plugins/models/harness/rig_presets_all/rig_presets_all.cpp \
 	src/plugins/models/tools/importer/importer.cpp \
 	src/plugins/models/tools/physmesh/physmesh.cpp \
+	src/plugins/models/tools/companions/companions.cpp \
 	src/plugins/models/tools/geometry/geometry.cpp \
 	src/plugins/models/tools/brush/brush.cpp \
 	src/plugins/models/harness/vpk_all/vpk_all.cpp \
