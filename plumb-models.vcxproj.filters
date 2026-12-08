@@ -490,6 +490,9 @@
     <Filter Include="src\plugins\models\harness\vmdl_all">
       <UniqueIdentifier>{05ACF1FF-E48C-4CC1-A251-DC2B0747C0C0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\models\harness\subdivide_all">
+      <UniqueIdentifier>{9575EAA6-CD26-499A-AD22-A23B6226097B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\models\harness\vpk_all">
       <UniqueIdentifier>{DB7DCC6D-FCA3-40C7-8328-B26DF1BEBDB3}</UniqueIdentifier>
     </Filter>
@@ -528,6 +531,12 @@
     </Filter>
     <Filter Include="src\plugins\models\tools\curves">
       <UniqueIdentifier>{131BA871-24E4-4BFF-9B23-3E53632CA9D9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\subdivide">
+      <UniqueIdentifier>{6BF5874E-62C5-4713-BFED-84D69050C999}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\models\tools\subdivide">
+      <UniqueIdentifier>{8BE3FC93-383A-426A-AFDF-9E792113D166}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\plugins\models\tools\decimate">
       <UniqueIdentifier>{853EDA29-319B-487B-9D2C-2D3FCC82CE26}</UniqueIdentifier>
@@ -1227,6 +1236,9 @@
     <ClCompile Include="src\plugins\models\harness\vmdl_all\vmdl_all.cpp">
       <Filter>src\plugins\models\harness\vmdl_all</Filter>
     </ClCompile>
+    <ClCompile Include="src\plugins\models\harness\subdivide_all\subdivide_all.cpp">
+      <Filter>src\plugins\models\harness\subdivide_all</Filter>
+    </ClCompile>
     <ClCompile Include="src\plugins\models\harness\vpk_all\vpk_all.cpp">
       <Filter>src\plugins\models\harness\vpk_all</Filter>
     </ClCompile>
@@ -1262,6 +1274,12 @@
     </ClCompile>
     <ClCompile Include="src\plugins\models\tools\curves\curves.cpp">
       <Filter>src\plugins\models\tools\curves</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\subdivide\subdivide.cpp">
+      <Filter>src\assets\subdivide</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\models\tools\subdivide\subdivide.cpp">
+      <Filter>src\plugins\models\tools\subdivide</Filter>
     </ClCompile>
     <ClCompile Include="src\plugins\models\tools\decimate\decimate.cpp">
       <Filter>src\plugins\models\tools\decimate</Filter>
@@ -1949,6 +1967,9 @@
     <ClInclude Include="src\plugins\models\harness\vmdl_all\vmdl_all.h">
       <Filter>src\plugins\models\harness\vmdl_all</Filter>
     </ClInclude>
+    <ClInclude Include="src\plugins\models\harness\subdivide_all\subdivide_all.h">
+      <Filter>src\plugins\models\harness\subdivide_all</Filter>
+    </ClInclude>
     <ClInclude Include="src\plugins\models\harness\vpk_all\vpk_all.h">
       <Filter>src\plugins\models\harness\vpk_all</Filter>
     </ClInclude>
@@ -1984,6 +2005,12 @@
     </ClInclude>
     <ClInclude Include="src\plugins\models\tools\curves\curves.h">
       <Filter>src\plugins\models\tools\curves</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\subdivide\subdivide.h">
+      <Filter>src\assets\subdivide</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\models\tools\subdivide\subdivide.h">
+      <Filter>src\plugins\models\tools\subdivide</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\models\tools\decimate\decimate.h">
       <Filter>src\plugins\models\tools\decimate</Filter>

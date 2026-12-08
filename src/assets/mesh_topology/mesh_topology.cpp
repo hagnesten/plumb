@@ -1,6 +1,7 @@
 #include "assets/mesh_topology/mesh_topology.h"
 #include "assets/mesh_edit/mesh_edit.h"
 #include "assets/kv3_edit/kv3_edit.h"
+#include "assets/vmdl/vmdl.h"
 #include "base/math/math.h"
 
 bool assets::read_topology_calls ( const editable_doc& doc, int32_t mesh, base::list < topology_call >& out ) {
@@ -300,6 +301,107 @@ bool assets::apply_topology ( editable_doc& doc, const topology_call& call, cons
 
 		for ( int32_t k = 0; k < added; k++ )
 			set_mesh_position ( *vertices, old_count + k, edit.positions.data ( ) + static_cast < size_t > ( k ) * 3 );
+
+		bool blends = edit.blend_with.count ( ) == added && edit.blend_weight.count ( ) == added;
+
+		for ( int32_t k = 0; blends && k < added; k++ ) {
+
+			int32_t other = edit.blend_with [ static_cast < size_t > ( k ) ];
+			float t = edit.blend_weight [ static_cast < size_t > ( k ) ];
+			int32_t first = edit.sources [ static_cast < size_t > ( k ) ];
+
+			if ( other < 0 || other >= old_count || t <= 0.0f )
+				continue;
+
+			uint8_t* made = vertices->bytes.data ( ) + static_cast < size_t > ( old_count + k ) * vertices->stride;
+
+			if ( vertices->uv_offset >= 0 ) {
+
+				vertex_field field;
+				float a [ 2 ] = { };
+				float b [ 2 ] = { };
+
+				field.format = vertices->uv_format;
+				field.offset = vertices->uv_offset;
+
+				if ( read_field ( vertices->bytes.data ( ) + static_cast < size_t > ( first ) * vertices->stride, field, 2, a ) && read_field ( vertices->bytes.data ( ) + static_cast < size_t > ( other ) * vertices->stride, field, 2, b ) ) {
+
+					float mixed [ 2 ] = { a [ 0 ] + ( b [ 0 ] - a [ 0 ] ) * t, a [ 1 ] + ( b [ 1 ] - a [ 1 ] ) * t };
+
+					write_field ( made, vertices->uv_offset, vertices->uv_format, 2, mixed );
+
+				}
+
+			}
+
+			int32_t joints [ 2 ] [ 4 ] = { };
+			float weights [ 2 ] [ 4 ] = { };
+
+			if ( read_blend ( *vertices, first, joints [ 0 ], weights [ 0 ] ) && read_blend ( *vertices, other, joints [ 1 ], weights [ 1 ] ) ) {
+
+				int32_t merged_joints [ 8 ] = { };
+				float merged_weights [ 8 ] = { };
+				int32_t merged = 0;
+
+				for ( int32_t side = 0; side < 2; side++ )
+					for ( int32_t j = 0; j < 4; j++ ) {
+
+						float w = weights [ side ] [ j ] * ( side ? t : 1.0f - t );
+
+						if ( w <= 0.0f )
+							continue;
+
+						int32_t slot = -1;
+
+						for ( int32_t m = 0; m < merged; m++ )
+							if ( merged_joints [ m ] == joints [ side ] [ j ] )
+								slot = m;
+
+						if ( slot < 0 ) {
+
+							slot = merged++;
+							merged_joints [ slot ] = joints [ side ] [ j ];
+
+						}
+
+						merged_weights [ slot ] += w;
+
+					}
+
+				for ( int32_t a = 1; a < merged; a++ )
+					for ( int32_t b = a; b > 0 && merged_weights [ b - 1 ] < merged_weights [ b ]; b-- ) {
+
+						float w = merged_weights [ b ];
+						int32_t j = merged_joints [ b ];
+
+						merged_weights [ b ] = merged_weights [ b - 1 ];
+						merged_joints [ b ] = merged_joints [ b - 1 ];
+						merged_weights [ b - 1 ] = w;
+						merged_joints [ b - 1 ] = j;
+
+					}
+
+				int32_t out_joints [ 4 ] = { };
+				float out_weights [ 4 ] = { };
+				float total = 0.0f;
+
+				for ( int32_t j = 0; j < 4 && j < merged; j++ ) {
+
+					out_joints [ j ] = merged_joints [ j ];
+					out_weights [ j ] = merged_weights [ j ];
+					total += merged_weights [ j ];
+
+				}
+
+				for ( int32_t j = 0; j < 4 && total > 0.0f; j++ )
+					out_weights [ j ] /= total;
+
+				if ( merged > 0 && total > 0.0f )
+					write_blend ( *vertices, old_count + k, out_joints, out_weights );
+
+			}
+
+		}
 
 	}
 

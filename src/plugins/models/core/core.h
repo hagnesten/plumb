@@ -640,6 +640,8 @@ namespace models {
 
 		bool model_decimate ( int32_t mesh, float keep, base::writer& note );
 
+		bool model_subdivide ( int32_t mesh, int32_t call, int32_t levels, base::writer& note );
+
 		bool model_set_view ( const wchar_t* mode, base::writer& note );
 
 		math::vec2 model_drag_from;

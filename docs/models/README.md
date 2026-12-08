@@ -1,4 +1,7 @@
 # Model Editor
+- matching the game's exact orthographic coverage for physics meshes; writing the 93 hulls whose true hull needs more than 255 half-edges exactly (the format cannot hold them; they are written as support-point approximations); one morph mesh whose grid is full.
+| `--model-subdivide-all <pak01_dir.vpk> --model-out <report>` | Every model's first plain draw call of up to 40,000 triangles is subdivided once: 13,989 of 13,989 pass with four times the triangles (17.0 million to 68.2 million), every vertex inside the original bounds, no open edge beyond the split of each original one (2.3 million open edges), an identical reload and an exact undo. In 432 calls a split open edge lands on a vertex of another piece (a T-junction) and closes. |
+# Model Editor
 
 The Model Editor is a plugin for opening, inspecting and editing Counter-Strike 2 models (`.vmdl_c`). It edits the compiled model directly: every resource block is kept, edited blocks are rewritten, and a saved model reloads with identical blocks.
 
@@ -49,6 +52,10 @@ The status line reports the charts, seam vertices and the share of the square in
 The removed triangles are then taken out of the index buffer, draw call by draw call: the call's index count shrinks and later calls in the same buffer move down (through the same `apply_topology` the geometry ops use). Calls split into meshlets or carrying morph targets keep them as degenerate triangles, which draw nothing. The status line reports triangles before and after, and the real error: the largest and mean distance from each removed vertex to the triangles that replace its fan. `modelview wireframe` (or `model_view`) shows the result; the modes are lit, albedo, normals, uv, clay and wireframe.
 
 ![The chicken decimated from 7,305 to 2,191 triangles in wireframe](../media/model-decimate.png)
+
+## Subdivision surfaces
+
+`modelsubdivide <mesh> <call> <levels>` (or `model_subdivide`) Loop-subdivides one draw call as one undo step, one to three levels. Every triangle becomes four: an edge point takes 3/8 of its two ends and 1/8 of the two opposite corners, and every vertex moves toward its neighbours by Loop's weight (3/16 with three neighbours, 3/(8n) otherwise), so the surface smooths and gains density to sculpt or paint on. Vertices are welded by position first, so UV seams stay closed. Open and non-manifold edges are creases: their points stay on the straight edge, a vertex on two of them moves along the boundary, and a vertex on one or three or more stays put. New vertices interpolate the UVs and skin weights of the edge they split, keeping at most four bones that sum to one, and their normals and tangents are recomputed in the game's compressed format. The call gets fresh vertices, so other calls that share the buffer are untouched. Morph meshes and meshlet calls cannot take new vertices and are refused.
 
 ## Mesh buffer compression
 
@@ -464,6 +471,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelnew <template> [<game path>]` | Starts a new model from a template, forked to the game path. |
 | `modelpreset save <file>`, `modelpreset apply <file>` | Saves the model's hitboxes as a preset, or applies one. |
 | `modeldecimate <mesh or all> <keep>` | Decimates to the given share of triangles. |
+| `modelsubdivide <mesh> <call> <levels>` | Loop-subdivides a draw call one to three levels. |
 | `modelaim <bone> <chain> <x> <y> <z> [<attachment>]` | Aims a chain of bones at a point. |
 | `modelrootmotion [report\|scale\|offset\|flatten] [<x> <y> <z>]` | Reports or edits the game clip's root motion. |
 | `modelblend <clip> <weight> <override\|additive> <mask bone or -> <folder>` | Blends or layers another clip in and bakes it. |

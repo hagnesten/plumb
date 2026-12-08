@@ -485,6 +485,7 @@ A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser
 - New models start from templates (prop, character, weapon, knife, chicken, hostage), and hitboxes save and apply as presets by bone (`--model-presets-all`: 339 of 339).
 - Edited models show in the Particle Editor as model particles and stand-ins.
 - LODs decimate with Plumb's own quadric edge collapse, with seams and open edges locked and the real error reported. `--model-decimate-all` halves 10,138 models with no holes opened.
+- Draw calls can be Loop-subdivided one to three levels, with UV seams welded, open edges kept as creases, and UVs and skin weights interpolated. `--model-subdivide-all` subdivides 13,989 models with four times the triangles and no new holes.
 - Edited models and clips pack into VPKs at their game paths. `--model-vpk-all` packs 1,401 game models and reads every one back identically.
 - Turntables export as PNG frames or H.264 MP4.
 - Models render offline with Plumb's own path tracer in a studio, with soft area lights, a seamless floor, denoising and filmic tone mapping, as stills, turntables or animated clips.

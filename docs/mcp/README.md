@@ -214,6 +214,7 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_new` | `template` (prop, character, weapon, knife, chicken, hostage), `path` | Opens the template's game model and forks it to the new game path. |
 | `model_preset` | `op` (save or apply), `path` | Saves the model's hitboxes, attachments and joint limits as a preset file, or applies one as one undo step. |
 | `model_decimate` | `keep`, `mesh` | Quadric decimation to the share of triangles, seams and open edges locked; reports the error in units. |
+| `model_subdivide` | `mesh`, `call`, `levels` | Loop subdivision of one draw call, one to three levels; seams welded, open edges kept as creases, UVs and skin weights interpolated, normals recomputed. |
 | `model_view` | `mode` | Viewport mode: lit, albedo, normals, uv, clay or wireframe. |
 | `model_geometry` | `op`, `amount`, `depth` | Extrude, inset, bevel, split, weld, mirror, bridge, flip or normals on the selected vertices as one undo step; new vertices get recomputed normals and become the selection. |
 | `model_brush` | `bone`, `vertex`, `radius`, `strength`, `subtract` | One weight brush dab around a vertex with a smooth falloff, as one undo step. |

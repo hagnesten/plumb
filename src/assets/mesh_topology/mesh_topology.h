@@ -27,6 +27,8 @@ namespace assets {
 		base::list < int32_t > sources;
 		base::list < float > positions;
 		base::list < uint32_t > triangles;
+		base::list < int32_t > blend_with;
+		base::list < float > blend_weight;
 
 	};
 
