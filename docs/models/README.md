@@ -193,6 +193,16 @@ The total delta and the average linear velocity are recomputed. Valve's linear v
 
 ![Event ticks on the timeline of chick_feed01, with an added event spanning 0.6 to 0.75](../media/model-events.png)
 
+## Blending and layers
+
+`modelblend <clip> <weight> <override|additive> <mask bone or -> <folder>` (or `model_blend_clip`) blends another clip of the same skeleton into the playing game clip. It bakes the result as `<clip>_blend.vnmclip_c` under the folder:
+
+- **Override** slerps every bone toward the other clip by the weight, and moves translations and scale the same share.
+- **Additive** adds the other clip's motion, measured against its own first frame, on top. Use it to layer a recoil or breathing clip onto a walk.
+- **Mask bone** limits the blend to that bone and everything below it, the way an upper-body layer works.
+
+The other clip is resampled to this clip's length. The baked clip goes through the same encoder as keys and retargeting.
+
 ## Retargeting
 
 `modelretarget <template> <folder>` (or `model_retarget`) bakes the playing game clip, keys included, onto another skeleton. The template is any clip of the target skeleton. Bones are matched by name without case. Rotations are copied, translations are scaled by the ratio of the two skeletons' reference bone lengths, and bones with no match keep the target's reference pose. The poses are written into a copy of the template as a new compressed stream (`build_nm_part`): tracks that do not change stay constant, the others get fitted ranges. The clip's frame count, duration, frame offsets and root motion frame count follow the source. The result is saved as `<template folder>/<source>_retargeted.vnmclip_c` under the folder and plays with `modelgameclip <file>`.
@@ -333,6 +343,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modeldecimate <mesh or all> <keep>` | Decimates to the given share of triangles. |
 | `modelaim <bone> <chain> <x> <y> <z> [<attachment>]` | Aims a chain of bones at a point. |
 | `modelrootmotion [report\|scale\|offset\|flatten] [<x> <y> <z>]` | Reports or edits the game clip's root motion. |
+| `modelblend <clip> <weight> <override\|additive> <mask bone or -> <folder>` | Blends or layers another clip in and bakes it. |
 | `modelevent [list\|add\|move\|remove] ...` | Lists or edits the game clip's events. |
 | `modelview <mode>` | Sets the viewport mode: lit, albedo, normals, uv, clay or wireframe. |
 | `modelvpk <path.vpk>` | Packs the model and edited clip into a VPK at their game paths. |
@@ -383,6 +394,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--model-import-all <pak01_dir.vpk> --model-out <report>` | A UV sphere written as `.obj` text is imported into the first plain draw call of every model. The call must draw exactly the sphere's triangles, and positions, UVs and normals must come back. The model must reload identically and undo to its original bytes: 13,991 of 13,991. Every skinned model also takes the sphere as `.smd`, weighted half to its root bone and half to a new bone, which must be added once. Every vertex must reload on those two bones with those weights: 758 of 758. Models whose buffers have no weight field keep each vertex on its strongest bone (1.35 million vertices imported). |
 | `--model-physmesh-all <pak01_dir.vpk> --model-out <report>` | Every physics mesh in the game is read and its tree checked (4,918 of 4,918), rebuilt by Plumb's builder and checked again (4,918 of 4,918, 952,296 nodes against Valve's 962,130), and written back. The first mesh part of each model is then moved 1, −2, 3 and scaled 1.25: every vertex must land exactly and the tree must still check (4,605 parts). All 4,611 models reload identically. |
 | `--model-dmx-all <pak01_dir.vpk> --model-out <report>` | Every model with a mesh is written as keyvalues2 DMX and as binary DMX version 5, read back and turned into an import. Every vertex position, UV, LOD 0 triangle, joint name, joint parent and skin weight must come back (exactly from binary, within text rounding from keyvalues2): 13,992 of 13,992 (25.3 million vertices, 26.9 million triangles, 4.55 GB of text, 1.72 GB of binary). |
+| `--anim-blend-all <pak01_dir.vpk> --model-out <report>` | Every multi-frame clip is paired with the previous clip of its skeleton and blended four ways: override at weight 0, which must give the first clip; override at weight 1, which must give the second, resampled; additive at weight 0, which must give the first; and override through the subtree mask of a middle bone, which must give the second clip inside the subtree and the first outside it. Each blend is baked, saved and reloaded before it is checked: 2,755 of 2,755 pairs (229,432 frames, worst rotation gap 0.18 millionths). |
 | `--anim-events-all <pak01_dir.vpk> --model-out <report>` | Every clip's root motion and events are read. For the 127 clips whose root moves, the computed total delta matches Valve's in 126 and the linear velocity in all 127. The root motion is doubled, saved and reloaded with doubled translations, doubled linear velocity and the same angular velocity: 127 of 127. In the 1,083 clips with events (4,605 events in 7 classes), the first event is moved, an ID event is added and the last removed, and the clip saves and reloads with exactly those changes: 1,083 of 1,083. |
 | `--model-aim-all <pak01_dir.vpk> --model-out <report>` | In every model with a bone at least four deep, the deepest bone aims over a three-bone chain at a target off to the side, from a point 4 units along its axis. It must end within half a degree with every bone length kept: 140 of 140, worst 0.0000 degrees. |
 | `--model-presets-all <pak01_dir.vpk> --model-out <report>` | Every model's hitboxes are saved as a preset, the preset is changed and applied, every hitbox is checked against it, and the model reloads identically and undoes exactly: 339 of 339 (7,061 hitboxes). |
@@ -396,7 +408,7 @@ These are on the plan in `plumb-model-editor-plan.md` and are not in the editor 
 
 - importing animations;
 - the UV editor; topology edits on morphing meshes (no CS2 draw call uses meshlets); dropping vertices that decimation leaves unused;
-- the curve editor, animation layers, blending and onion skin;
+- the curve editor and onion skin;
 - the anim graph editor and saving `.vnmgraph_c`;
 - matching the game's exact orthographic coverage for physics meshes; hulls with T-junctions in the hull writer;
 - viewmodel and arms pairs, agent variants, gloves, and fire and reload previews;

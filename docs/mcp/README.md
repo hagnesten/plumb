@@ -220,6 +220,7 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_physics_mesh` | `row`, `from` | Rebuilds a physics mesh's tree, or builds the mesh from the selected faces. |
 | `model_root_motion` | `op` (report, scale, offset, flatten), `x`, `y`, `z` | Reports or edits the game clip's root motion, recomputing delta and velocities. |
 | `model_events` | `op` (list, add, move, remove), `index`, `id`, `start`, `duration` | Lists or edits the game clip's events; times are fractions of the clip. |
+| `model_blend_clip` | `path`, `weight`, `mode` (override, additive), `mask`, `folder` | Blends or layers another clip of the same skeleton into the game clip, optionally on one bone's subtree, and bakes it. |
 | `model_save_vpk` | `path` | Packs the model, and the edited game clip, into a VPK at their game paths. |
 | `model_export_vmdl` | `folder` | Writes the model as ModelDoc-style `.vmdl` source with its mesh and animations in a `.glb` beside it. |
 | `model_fork` | `path` | Gives the open model a new game path, so saves never touch the original. |
