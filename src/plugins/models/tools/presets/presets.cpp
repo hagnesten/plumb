@@ -122,6 +122,14 @@ int32_t models::read_rig_preset ( const uint8_t* data, uint64_t size, base::list
 
 	};
 
+	auto token = [ & ] ( char* out ) {
+
+		int32_t length = base::scan_token ( text, out, 256 );
+
+		return length > 0 || ( text.at > reinterpret_cast < const char* > ( data ) && text.at [ -1 ] == '"' );
+
+	};
+
 	while ( !base::scan_done ( text ) ) {
 
 		if ( base::scan_word ( text, "attachment" ) ) {
@@ -129,7 +137,7 @@ int32_t models::read_rig_preset ( const uint8_t* data, uint64_t size, base::list
 			char name [ 256 ] = { };
 			char bone [ 256 ] = { };
 			attachment_preset made;
-			bool ok = base::scan_token ( text, name, 256 ) > 0 && base::scan_token ( text, bone, 256 ) > 0;
+			bool ok = token ( name ) && token ( bone );
 
 			for ( int32_t k = 0; k < 3 && ok; k++ )
 				ok = base::scan_float ( text, made.offset [ k ] );
@@ -145,7 +153,7 @@ int32_t models::read_rig_preset ( const uint8_t* data, uint64_t size, base::list
 			char first [ 256 ] = { };
 			char second [ 256 ] = { };
 			joint_preset made;
-			bool ok = base::scan_token ( text, first, 256 ) > 0 && base::scan_token ( text, second, 256 ) > 0 && base::scan_float ( text, made.swing ) && base::scan_float ( text, made.twist_min ) && base::scan_float ( text, made.twist_max );
+			bool ok = token ( first ) && token ( second ) &&base::scan_float ( text, made.swing ) && base::scan_float ( text, made.twist_min ) && base::scan_float ( text, made.twist_max );
 
 			made.first = wide ( first );
 			made.second = wide ( second );
