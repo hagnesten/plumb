@@ -45,13 +45,13 @@ def frame(a, b, fwd=None):
     return u, f, s
 
 MAT = {
-    'suit': ((0x70, 0x12, 0x16), 0.55, 0.0, 1.0),
-    'panel': ((0x15, 0x15, 0x17), 0.6, 0.0, 1.0),
+    'suit': ((0x6c, 0x0a, 0x10), 0.78, 0.0, 1.0),
+    'panel': ((0x17, 0x17, 0x19), 0.82, 0.0, 1.0),
     'belt': ((0x3b, 0x2a, 0x1e), 0.45, 0.0, 0.3),
     'metal': ((0x8a, 0x8d, 0x91), 0.3, 1.0, 0.0),
     'lens': ((0xe6, 0xe8, 0xea), 0.22, 0.0, 0.0),
-    'leather': ((0x10, 0x10, 0x11), 0.38, 0.0, 0.3),
-    'nylon': ((0x1b, 0x1b, 0x1c), 0.72, 0.0, 0.6),
+    'leather': ((0x12, 0x12, 0x13), 0.5, 0.0, 0.3),
+    'nylon': ((0x1d, 0x1d, 0x1e), 0.88, 0.0, 0.6),
     'enamel': ((0x8c, 0x10, 0x16), 0.28, 0.0, 0.0),
     'wrap': ((0x1c, 0x1c, 0x1e), 0.8, 0.0, 0.9),
     'gun': ((0x2c, 0x2e, 0x31), 0.35, 1.0, 0.0),
@@ -202,8 +202,8 @@ ell((-2.6, 0, 56.8), (5.7, 7.6, 6.8), k=1.5, bones=T, tag='torso', mirror=False)
 ell((-2.2, 0, 49.2), (4.9, 6.5, 5.6), k=2.0, bones=T, tag='torso', mirror=False)
 ell((-2.8, 0, 42.4), (5.0, 7.5, 4.6), k=2.0, bones=T, tag='torso', mirror=False)
 ell((-3.0, 0, 61.6), (4.4, 8.6, 3.0), k=1.5, bones=T, tag='torso', mirror=False)
-ell((1.4, 3.7, 58.5), (2.35, 4.3, 2.9), rotx(-22), k=0.7, bones=T, tag='torso')
-ell((0.5, 6.6, 60.2), (1.9, 2.3, 2.4), rotx(-40), k=0.8, bones=T + ['clavicle_L'], tag='torso')
+ell((1.3, 3.7, 59.3), (2.05, 4.5, 2.45), rotx(-14), k=0.6, bones=T, tag='torso')
+ell((0.4, 6.5, 60.6), (1.7, 2.3, 2.1), rotx(-40), k=0.8, bones=T + ['clavicle_L'], tag='torso')
 for z in (53.0, 50.6, 48.2):
     ell((2.05, 1.3, z), (0.7, 1.25, 1.15), k=0.55, bones=T, tag='torso')
 ell((2.0, 0, 45.4), (0.75, 2.4, 1.8), k=0.8, bones=T, tag='torso', mirror=False)
@@ -321,6 +321,53 @@ groove(front_path([(0, 44), (0, 48), (0, 52), (0, 56), (0, 60)], 0.05, -1.0), 0.
 for s in grooves:
     apply(s)
 log("grooves applied", len(grooves))
+
+rng = np.random.default_rng(7)
+
+def folds(center, axis, length, reach, amp, wave, bias=None, bias_pow=1.0, seed=0):
+    axis = nrm(axis)
+    f = v(1, 0, 0) if abs(axis[0]) < 0.9 else v(0, 1, 0)
+    f = nrm(f - (f @ axis) * axis)
+    s = np.cross(axis, f)
+    e = np.abs(axis) * length + reach
+    lo, hi = center - e, center + e
+    i0 = np.maximum(np.floor((lo - O) / H).astype(int), 0)
+    i1 = np.minimum(np.ceil((hi - O) / H).astype(int) + 1, N)
+    if np.any(i1 <= i0):
+        return
+    axes = [O[k] + H * np.arange(i0[k], i1[k]) for k in range(3)]
+    G = np.stack(np.meshgrid(*axes, indexing='ij'), -1)
+    sh = G.shape[:3]
+    P = G.reshape(-1, 3)
+    q = P - center
+    t = q @ axis
+    rad = q - t[:, None] * axis
+    rl = np.linalg.norm(rad, axis=1)
+    ang = np.arctan2(rad @ s, rad @ f)
+    ks = rng.normal(size=(3, 3)) * 0.9
+    ph = rng.uniform(0, 6.28, 3)
+    warp = sum(np.sin(P @ ks[j] + ph[j]) for j in range(3)) / 3.0
+    pat = np.sin(2 * np.pi * t / wave + 1.1 * np.sin(2 * ang + seed) + 1.6 * warp)
+    pat = np.sign(pat) * np.abs(pat) ** 0.7
+    fall = np.exp(-(t / length) ** 2) * np.clip(1.0 - (rl / reach) ** 4, 0, 1)
+    if bias is not None:
+        bd = rad / np.maximum(rl[:, None], 1e-6)
+        fall = fall * np.clip(0.25 + 0.75 * (bd @ nrm(bias)), 0, 1) ** bias_pow
+    sub = D[i0[0]:i1[0], i0[1]:i1[1], i0[2]:i1[2]]
+    sub -= (amp * fall * pat).reshape(sh).astype(np.float32)
+
+for side, sg in (('L', 1), ('R', -1)):
+    S_, E_, W_ = J['arm_upper_' + side], J['arm_lower_' + side], J['hand_' + side]
+    folds(E_, E_ - S_, 1.8, 3.2, 0.07, 0.75, bias=v(1, -0.3 * sg, 0.2), bias_pow=1.5, seed=1)
+    folds(S_ + v(0.5, -1.2 * sg, -1.6), v(0.3, 0.6 * sg, -1), 1.4, 2.6, 0.05, 0.6, bias=v(0, -sg, -0.6), seed=2)
+    Hs, Ks, As = J['leg_upper_' + side], J['leg_lower_' + side], J['ankle_' + side]
+    folds(Ks, Ks - Hs, 2.0, 3.6, 0.07, 0.85, bias=v(-1, 0, 0), bias_pow=1.2, seed=3)
+    folds(Ks + v(0.8, 0, 0.6), Ks - Hs, 1.5, 3.4, 0.04, 0.9, bias=v(1, 0, 0), bias_pow=2.0, seed=4)
+    folds(Hs + v(2.2, -0.5 * sg, -0.8), v(0.3, 0.9 * sg, -0.6), 1.3, 3.0, 0.05, 0.7, bias=v(1, 0, 0), seed=5)
+    folds(As + v(0.6, 0, 1.6), v(0, 0, 1), 1.2, 3.0, 0.06, 0.55, bias=v(1, 0, 0), bias_pow=1.5, seed=6)
+    folds(v(-2.2, 6.2 * sg, 48.0), v(0, 0, 1), 2.6, 3.5, 0.05, 0.9, bias=v(0, sg, 0), bias_pow=1.5, seed=7)
+folds(v(1.6, 0, 46.0), v(0, 0, 1), 1.0, 6.0, 0.03, 0.8, bias=v(1, 0, 0), bias_pow=2.0, seed=8)
+log("folds applied")
 
 gear = []
 
@@ -488,7 +535,7 @@ bpy.ops.object.modifier_apply(modifier="v2m")
 log("meshed", len(mob.data.vertices), len(mob.data.polygons))
 bpy.data.objects.remove(vob)
 
-target = 340000
+target = 460000
 tris = sum(len(p.vertices) - 2 for p in mob.data.polygons)
 vg = mob.vertex_groups.new(name="dec")
 coarse = [vv.index for vv in mob.data.vertices if not (vv.co.z > 66.0 and vv.co.x > -1.0)]
@@ -657,6 +704,8 @@ for sg in (1, -1):
     lens = np.maximum(lens, head * (V[:, 0] > 1.2) * (1 - sstep(0.92, 0.98, lr)))
 panel = panel * suit
 seam = np.clip(1 - np.abs(panel - 0.5) * 2.4, 0, 1) * suit
+seam = np.maximum(seam, (tags == 'head') * np.clip(1 - np.abs(V[:, 1]) / 0.09, 0, 1) * (V[:, 2] > 69.0) * suit * 0.8)
+seam = np.maximum(seam, (tags == 'torso') * np.clip(1 - np.abs(V[:, 1]) / 0.08, 0, 1) * (V[:, 0] < -5.0) * suit * 0.6)
 
 cols = np.zeros((nv, 4)); rough = np.zeros(nv); metal = np.zeros(nv); fab = np.zeros(nv)
 for i, name in enumerate(mats):
@@ -667,7 +716,7 @@ for i, name in enumerate(mats):
 pc_ = MAT['panel'][0]
 plin = np.array([((c / 255.0 + 0.055) / 1.055) ** 2.4 for c in pc_])
 cols[:, :3] = cols[:, :3] * (1 - panel[:, None]) + plin[None, :] * panel[:, None]
-rough = rough * (1 - panel) + 0.62 * panel
+rough = rough * (1 - panel) + 0.82 * panel
 llin = np.array([((c / 255.0 + 0.055) / 1.055) ** 2.4 for c in MAT['lens'][0]])
 cols[:, :3] = cols[:, :3] * (1 - lens[:, None]) + llin[None, :] * lens[:, None]
 rough = rough * (1 - lens) + 0.18 * lens

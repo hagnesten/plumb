@@ -110,9 +110,9 @@ def suit_material():
     nt.links.new(me.outputs['Fac'], bsdf.inputs['Metallic'])
     sw = node(nt, 'ShaderNodeMath', (300, -200), operation='MULTIPLY')
     nt.links.new(fa.outputs['Fac'], sw.inputs[0])
-    sw.inputs[1].default_value = 0.6
+    sw.inputs[1].default_value = 0.22
     nt.links.new(sw.outputs[0], bsdf.inputs['Sheen Weight'])
-    bsdf.inputs['Sheen Roughness'].default_value = 0.45
+    bsdf.inputs['Sheen Roughness'].default_value = 0.6
     return m
 
 vex.data.materials.clear()
@@ -171,8 +171,8 @@ def area(name, loc, size, power, color=(1, 1, 1)):
     ob.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     return ob
 
-key = area("key", (150, 110, 150), (90, 120), 6.0e5, (1.0, 0.96, 0.9))
-fill = area("fill", (130, -170, 70), (120, 120), 2.2e5, (0.88, 0.93, 1.0))
+key = area("key", (150, 110, 150), (170, 200), 6.5e5, (1.0, 0.96, 0.9))
+fill = area("fill", (130, -170, 70), (200, 200), 3.0e5, (0.88, 0.93, 1.0))
 rim = area("rim", (-160, -60, 140), (40, 140), 7.0e5, (1.0, 1.0, 1.0))
 rim2 = area("rim2", (-140, 120, 110), (40, 120), 3.5e5, (1.0, 0.95, 0.92))
 
