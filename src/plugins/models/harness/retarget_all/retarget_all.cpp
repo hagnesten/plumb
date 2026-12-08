@@ -3,6 +3,9 @@
 #include "plugins/models/harness/retarget_all/retarget_all.h"
 #include "plugins/shared/harness/harness.h"
 #include "assets/retarget/retarget.h"
+#include "assets/nm_layout/nm_layout.h"
+#include "assets/keys/keys.h"
+#include "assets/skeleton_edit/skeleton_edit.h"
 #include "assets/editable_doc/editable_doc.h"
 #include "assets/model/model.h"
 #include "platform/files/files.h"
@@ -121,6 +124,8 @@ bool harness::anim_retarget_all_mode ( plugin::host& owner ) {
 	int32_t listed = 0;
 	int64_t frames_checked = 0;
 	float worst = 0.0f;
+	int32_t new_clips = 0;
+	int32_t new_passed = 0;
 	base::list < bool > crossed;
 
 	for ( int32_t s = 0; s < skeletons.count ( ); s++ )
@@ -254,6 +259,109 @@ bool harness::anim_retarget_all_mode ( plugin::host& owner ) {
 
 		crossed [ static_cast < size_t > ( skeleton ) ] = true;
 
+		base::list < assets::nm_transform > reference;
+
+		if ( bones.reference.count ( ) == target.parts [ 0 ].tracks.count ( ) )
+			reference = bones.reference;
+		else
+			assets::sample_nm_part ( target.parts [ 0 ], 0, reference );
+
+		if ( reference.count ( ) == target.parts [ 0 ].tracks.count ( ) && !reference.empty ( ) ) {
+
+			base::list < assets::nm_transform > rest;
+			assets::nm_clip_data fresh = target.parts [ 0 ];
+			const wchar_t* fresh_failure = nullptr;
+
+			for ( int32_t f = 0; f < 30; f++ )
+				for ( const assets::nm_transform& value : reference )
+					rest.push ( value );
+
+			new_clips++;
+
+			if ( !assets::build_nm_part ( fresh, rest, 30 ) )
+				fresh_failure = L"a new clip could not be built";
+
+			for ( int32_t f = 0; !fresh_failure && f < 30; f += 7 ) {
+
+				if ( !assets::sample_nm_part ( fresh, f, b ) || b.count ( ) != reference.count ( ) ) {
+
+					fresh_failure = L"a new clip frame does not decode";
+
+					break;
+
+				}
+
+				for ( int32_t t = 0; t < b.count ( ) && !fresh_failure; t++ ) {
+
+					if ( gap ( b [ static_cast < size_t > ( t ) ].rotation, reference [ static_cast < size_t > ( t ) ].rotation ) > 1e-6f )
+						fresh_failure = L"a new clip bone is not in the reference pose";
+
+					for ( int32_t k = 0; k < 3 && !fresh_failure; k++ )
+						if ( b [ static_cast < size_t > ( t ) ].translation [ k ] != reference [ static_cast < size_t > ( t ) ].translation [ k ] )
+							fresh_failure = L"a new clip bone is not at its reference position";
+
+				}
+
+			}
+
+			base::list < assets::key_track > keys;
+			assets::nm_clip_data keyed;
+			const float turn [ 3 ] = { 0.0f, 0.0f, 35.0f };
+			float rotation [ 4 ];
+
+			assets::euler_to_quaternion ( turn, rotation );
+			assets::set_key ( keys, 0, 29, rotation );
+
+			if ( b.count ( ) > 1 )
+				assets::set_key ( keys, b.count ( ) - 1, 15, rotation );
+
+			if ( !fresh_failure && !assets::bake_keys ( fresh, keys, keyed ) )
+				fresh_failure = L"keys on a new clip could not be baked";
+
+			if ( !fresh_failure && ( !assets::sample_nm_part ( keyed, 29, b ) || b.empty ( ) ) )
+				fresh_failure = L"a keyed new clip does not decode";
+
+			if ( !fresh_failure ) {
+
+				float expected [ 4 ];
+
+				assets::quaternion_multiply ( reference [ 0 ].rotation, rotation, expected );
+
+				if ( gap ( expected, b [ 0 ].rotation ) > 2e-4f )
+					fresh_failure = L"a key on a new clip did not land";
+
+			}
+
+			if ( !fresh_failure ) {
+
+				assets::editable_doc fresh_doc;
+				base::list < uint8_t > saved;
+				assets::nm_clip reloaded;
+				int32_t block = -1;
+
+				if ( !assets::load_editable_doc ( template_bytes.data ( ), static_cast < uint64_t > ( template_bytes.count ( ) ), fresh_doc ) || ( block = assets::editable_doc_block ( fresh_doc, "DATA" ) ) < 0 )
+					fresh_failure = L"template could not be reopened";
+				else {
+
+					keyed.node = target.parts [ 0 ].node;
+					keyed.duration = 29.0f / 30.0f;
+					assets::store_nm_part ( fresh_doc.blocks [ static_cast < size_t > ( block ) ].tree, keyed );
+					fresh_doc.blocks [ static_cast < size_t > ( block ) ].changed = true;
+
+					if ( !assets::save_editable_doc ( fresh_doc, saved ) || !assets::load_nm_clip ( saved.data ( ), static_cast < uint64_t > ( saved.count ( ) ), reloaded ) || reloaded.parts.empty ( ) || reloaded.parts [ 0 ].frames != 30 )
+						fresh_failure = L"a new clip does not reload with 30 frames";
+
+				}
+
+			}
+
+			if ( !fresh_failure )
+				new_passed++;
+			else if ( listed++ < 40 )
+				append ( report, base::writer ( ).add ( L"FAIL " ).add ( fresh_failure ).add ( L" " ).add ( skeleton_paths [ static_cast < size_t > ( skeleton ) ].get ( ) ) );
+
+		}
+
 		for ( int32_t other = 0; other < skeletons.count ( ); other++ ) {
 
 			if ( other == skeleton )
@@ -321,7 +429,13 @@ bool harness::anim_retarget_all_mode ( plugin::host& owner ) {
 
 	}
 
-	append ( report, base::writer ( ).add ( L"clips " ).number ( clips ).add ( L" on a known skeleton " ).number ( with_skeleton ).add ( L" retargeted onto another clip of the same skeleton with every frame matching and saved and reloaded with the source frame count " ).number ( self_passed ).add ( L" frames " ).number ( frames_checked ).add ( L" worst rotation gap " ).fixed ( worst * 1000000.0f, 2 ).add ( L" millionths; skeletons " ).number ( skeletons.count ( ) ).add ( L" cross-skeleton retargets (at least 8 bones shared by name) " ).number ( cross_runs ).add ( L" with every mapped bone carrying the source rotation " ).number ( cross_passed ) );
+	int32_t used_skeletons = 0;
+
+	for ( bool used : crossed )
+		used_skeletons += used ? 1 : 0;
+
+	append ( report, base::writer ( ).add ( L"skeletons used by clips " ).number ( used_skeletons ) );
+	append ( report, base::writer ( ).add ( L"clips " ).number ( clips ).add ( L" on a known skeleton " ).number ( with_skeleton ).add ( L" retargeted onto another clip of the same skeleton with every frame matching and saved and reloaded with the source frame count " ).number ( self_passed ).add ( L" frames " ).number ( frames_checked ).add ( L" worst rotation gap " ).fixed ( worst * 1000000.0f, 2 ).add ( L" millionths; skeletons " ).number ( skeletons.count ( ) ).add ( L" cross-skeleton retargets (at least 8 bones shared by name) " ).number ( cross_runs ).add ( L" with every mapped bone carrying the source rotation " ).number ( cross_passed ).add ( L"; new 30-frame clips from the reference pose " ).number ( new_clips ).add ( L" decoding to the reference, keyed, saved and reloaded " ).number ( new_passed ) );
 	write_text ( out_path, report );
 
 	return true;

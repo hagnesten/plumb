@@ -204,6 +204,7 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_import_gltf` | `path` | Reads a `.glb` with the model's vertices and takes its positions, as one undo step. |
 | `model_key` | `bone`, `frame`, `rx`, `ry`, `rz`, `tx`, `ty`, `tz`, `op` (`set`) | Keys a bone's rotation and translation on the playing game clip, or clears keys (`op` = `clear`). |
 | `model_keys` | | The keyed bones and their key frames. |
+| `model_new_clip` | `frames`, `fps` (30) | Starts a new clip for the model's skeleton in the reference pose, ready for keys. |
 | `model_retarget` | `template`, `folder` | Bakes the playing game clip onto the skeleton of the template clip and writes it as a new `.vnmclip_c`. |
 | `model_joints` | | Every physics joint with its bones, limits and anchor. |
 | `model_joint` | `op`, `index`, `body1`, `body2`, `swing`, `twist_min`, `twist_max` | `limits`, `add` or `remove` a physics joint; angles in degrees. |
@@ -274,7 +275,7 @@ save_project
   Start-Process C:\tools\plumb\Plumb.exe -ArgumentList --mcp -RedirectStandardInput requests.txt -RedirectStandardOutput tools.txt -Wait
   ```
 
-  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 48 starting with `model_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
+  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 49 starting with `model_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
 - **Only the binary tools appear.** The `plugins` folder is not next to `Plumb.exe`. Copy the whole release folder, not just the executable.
 - **"No archive is open"**. Call `particle_archive` first, with the full path to `pak01_dir.vpk`.
 - **Textures draw as soft round sprites.** That part of the archive (`pak01_NNN.vpk`) is not on disk. Effects still edit and save correctly.

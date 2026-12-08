@@ -2,6 +2,7 @@
 #include "plugins/models/tools/game_clips/game_clips.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/shared/disk/disk.h"
+#include "assets/nm_layout/nm_layout.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
@@ -37,6 +38,82 @@ void models::retarget_game_path ( const wchar_t* template_path, const wchar_t* s
 	}
 
 	out.add ( L"_retargeted.vnmclip_c" );
+
+}
+
+bool models::editor::model_new_clip ( int32_t frames, float fps, base::writer& note ) {
+
+	services::archive_access* archive = archive_service ( );
+
+	if ( !model_game_active || model_game_part < 0 || !archive || frames < 2 || frames > 100000 || fps <= 0.0f ) {
+
+		note.add ( L"Play any game clip of this model's skeleton first; it is used as the template. Give at least 2 frames." );
+
+		return false;
+
+	}
+
+	assets::nm_clip_data& part = model_game_clip.parts [ static_cast < size_t > ( model_game_part ) ];
+	base::list < uint8_t > skeleton_bytes;
+	assets::nm_skeleton skeleton;
+	base::list < assets::nm_transform > rest;
+	base::list < assets::nm_transform > poses;
+
+	if ( read_archive_file ( *archive, part.skeleton.get ( ), skeleton_bytes ) && assets::load_nm_skeleton ( skeleton_bytes.data ( ), static_cast < uint64_t > ( skeleton_bytes.count ( ) ), skeleton ) && skeleton.reference.count ( ) == part.tracks.count ( ) )
+		rest = skeleton.reference;
+	else if ( !assets::sample_nm_part ( part, 0, rest ) ) {
+
+		note.add ( L"The template clip could not be read." );
+
+		return false;
+
+	}
+
+	for ( int32_t f = 0; f < frames; f++ )
+		for ( const assets::nm_transform& value : rest )
+			poses.push ( value );
+
+	assets::nm_clip_data made = part;
+	int32_t block = assets::editable_doc_block ( model_game_doc, "DATA" );
+
+	if ( block < 0 || !assets::build_nm_part ( made, poses, frames ) ) {
+
+		note.add ( L"The new clip could not be built." );
+
+		return false;
+
+	}
+
+	made.duration = static_cast < float > ( frames - 1 ) / fps;
+	part = static_cast < assets::nm_clip_data&& > ( made );
+	assets::store_nm_part ( model_game_doc.blocks [ static_cast < size_t > ( block ) ].tree, part );
+	model_game_doc.blocks [ static_cast < size_t > ( block ) ].changed = true;
+	model_keys.clear ( );
+	model_key_base_set = false;
+
+	base::writer path;
+	const wchar_t* slash = nullptr;
+
+	for ( const wchar_t* at = model_game_path.get ( ); at && *at; at++ )
+		if ( *at == L'/' || *at == L'\\' )
+			slash = at;
+
+	for ( const wchar_t* at = model_game_path.get ( ); slash && at <= slash; at++ ) {
+
+		const wchar_t one [ 2 ] = { *at, 0 };
+
+		path.add ( one );
+
+	}
+
+	path.add ( L"new_clip.vnmclip" );
+	model_game_path = base::text ( path.text ( ) );
+	model_anim_time = 0.0;
+	model_anim_frame = -1;
+	redraw ( 2 );
+	note.add ( L"New clip " ).add ( model_game_path.get ( ) ).add ( L": " ).number ( frames ).add ( L" frames at " ).fixed ( fps, 1 ).add ( L" fps in the reference pose; key bones with model_key and save with model_clip_save" );
+
+	return true;
 
 }
 

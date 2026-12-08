@@ -266,6 +266,29 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modelnewclip" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t part [ 32 ] = { };
+		double frames = 0.0;
+		double fps = 30.0;
+		base::writer note;
+
+		line.next ( part, 32 );
+		base::parse_real ( part, frames );
+		part [ 0 ] = 0;
+		line.next ( part, 32 );
+
+		if ( part [ 0 ] )
+			base::parse_real ( part, fps );
+
+		model_new_clip ( static_cast < int32_t > ( frames ), static_cast < float > ( fps ), note );
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"modelretarget" ) && rest ) {
 
 		plugin::words line = { rest };

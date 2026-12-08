@@ -57,7 +57,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_import_gltf", "Import a .glb back into the open model: vertex positions from the file replace the model's, so a model exported with model_export_gltf, reshaped in another tool and exported again comes back with its edits. One undo step.", "path!:Full path of the .glb to read" },
 	{ "model_key", "Set a rotation key on a bone of the playing game clip at a frame (degrees about X, Y, Z, applied on top of the clip's own rotation). Keys are interpolated with slerp between frames and held before the first and after the last; the clip is encoded again at once and can be saved with model_clip_save. Use op clear to remove a bone's keys (or all keys with no bone).", "bone:Bone name|frame#:Frame number|rx:Rotation about X in degrees|ry:Rotation about Y|rz:Rotation about Z|tx:Translation along X in the parent's space|ty:Translation along Y|tz:Translation along Z|op:set or clear, default set" },
 	{ "model_keys", "List the keyed bones of the playing game clip and their key frames.", "" },
-	{ "model_retarget", "Retarget the playing game clip (with its keys) onto another skeleton and bake it as a new .vnmclip_c: bones are matched by name, rotations are copied, translations are scaled by the two skeletons' reference bone lengths, and unmatched bones keep the target's reference pose. A clip of the target skeleton serves as the template. The result is written under the folder as <template folder>/<source>_retargeted.vnmclip_c and can be played with model_game_clip.", "template!:A clip of the target skeleton, game path or file|folder!:Folder to write into" }
+	{ "model_retarget", "Retarget the playing game clip (with its keys) onto another skeleton and bake it as a new .vnmclip_c: bones are matched by name, rotations are copied, translations are scaled by the two skeletons' reference bone lengths, and unmatched bones keep the target's reference pose. A clip of the target skeleton serves as the template. The result is written under the folder as <template folder>/<source>_retargeted.vnmclip_c and can be played with model_game_clip.", "template!:A clip of the target skeleton, game path or file|folder!:Folder to write into" },
+	{ "model_new_clip", "Start a new clip from scratch for the model's skeleton: every bone in the reference pose for the given frame count, using the playing game clip as the template. Key it with model_key and save it with model_clip_save.", "frames#!:Number of frames|fps:Frames per second, default 30" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1242,6 +1243,21 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 			base::writer note;
 
 			ok = model_retarget_clip ( mcp_args::mcp_text ( args, count, L"template" ), mcp_args::mcp_text ( args, count, L"folder" ), note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 48: {
+
+			base::writer note;
+
+			ok = model_new_clip ( static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"frames", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"fps", 30.0 ) ), note );
 
 			if ( !ok )
 				fail ( note.text ( ) );
