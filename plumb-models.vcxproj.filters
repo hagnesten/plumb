@@ -493,6 +493,9 @@
     <Filter Include="src\plugins\models\harness\subdivide_all">
       <UniqueIdentifier>{9575EAA6-CD26-499A-AD22-A23B6226097B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\models\harness\sculpt_all">
+      <UniqueIdentifier>{2225C3C8-88E4-465B-8061-337D9009CDAA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\models\harness\vpk_all">
       <UniqueIdentifier>{DB7DCC6D-FCA3-40C7-8328-B26DF1BEBDB3}</UniqueIdentifier>
     </Filter>
@@ -537,6 +540,12 @@
     </Filter>
     <Filter Include="src\plugins\models\tools\subdivide">
       <UniqueIdentifier>{8BE3FC93-383A-426A-AFDF-9E792113D166}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\sculpt">
+      <UniqueIdentifier>{EB4A50C8-9CB1-4122-8000-284176369B56}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\models\tools\sculpt">
+      <UniqueIdentifier>{00270345-6749-48D7-B7A8-271DB4FFEB87}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\plugins\models\tools\decimate">
       <UniqueIdentifier>{853EDA29-319B-487B-9D2C-2D3FCC82CE26}</UniqueIdentifier>
@@ -1239,6 +1248,9 @@
     <ClCompile Include="src\plugins\models\harness\subdivide_all\subdivide_all.cpp">
       <Filter>src\plugins\models\harness\subdivide_all</Filter>
     </ClCompile>
+    <ClCompile Include="src\plugins\models\harness\sculpt_all\sculpt_all.cpp">
+      <Filter>src\plugins\models\harness\sculpt_all</Filter>
+    </ClCompile>
     <ClCompile Include="src\plugins\models\harness\vpk_all\vpk_all.cpp">
       <Filter>src\plugins\models\harness\vpk_all</Filter>
     </ClCompile>
@@ -1280,6 +1292,12 @@
     </ClCompile>
     <ClCompile Include="src\plugins\models\tools\subdivide\subdivide.cpp">
       <Filter>src\plugins\models\tools\subdivide</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\sculpt\sculpt.cpp">
+      <Filter>src\assets\sculpt</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\models\tools\sculpt\sculpt.cpp">
+      <Filter>src\plugins\models\tools\sculpt</Filter>
     </ClCompile>
     <ClCompile Include="src\plugins\models\tools\decimate\decimate.cpp">
       <Filter>src\plugins\models\tools\decimate</Filter>
@@ -1970,6 +1988,9 @@
     <ClInclude Include="src\plugins\models\harness\subdivide_all\subdivide_all.h">
       <Filter>src\plugins\models\harness\subdivide_all</Filter>
     </ClInclude>
+    <ClInclude Include="src\plugins\models\harness\sculpt_all\sculpt_all.h">
+      <Filter>src\plugins\models\harness\sculpt_all</Filter>
+    </ClInclude>
     <ClInclude Include="src\plugins\models\harness\vpk_all\vpk_all.h">
       <Filter>src\plugins\models\harness\vpk_all</Filter>
     </ClInclude>
@@ -2011,6 +2032,12 @@
     </ClInclude>
     <ClInclude Include="src\plugins\models\tools\subdivide\subdivide.h">
       <Filter>src\plugins\models\tools\subdivide</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\sculpt\sculpt.h">
+      <Filter>src\assets\sculpt</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\models\tools\sculpt\sculpt.h">
+      <Filter>src\plugins\models\tools\sculpt</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\models\tools\decimate\decimate.h">
       <Filter>src\plugins\models\tools\decimate</Filter>

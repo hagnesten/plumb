@@ -1,5 +1,8 @@
 # Model Editor
 - matching the game's exact orthographic coverage for physics meshes; writing the 93 hulls whose true hull needs more than 255 half-edges exactly (the format cannot hold them; they are written as support-point approximations); one morph mesh whose grid is full.
+| `--model-sculpt-all <pak01_dir.vpk> --model-out <report>` | Every 10th model's first draw call, 1,359 calls, gets one stroke of each of the 11 brushes centred on one of its vertices with a radius of 8% of its size: no vertex outside the brush moves, welded seams stay closed, draw, clay, inflate, blob and layer move the surface outward, crease cuts inward, smooth moves every vertex toward its neighbours' average, grab moves its centre exactly by the delta, the model reloads identically, and all 14,399 strokes undo exactly (952,449 vertex moves). |
+# Model Editor
+- matching the game's exact orthographic coverage for physics meshes; writing the 93 hulls whose true hull needs more than 255 half-edges exactly (the format cannot hold them; they are written as support-point approximations); one morph mesh whose grid is full.
 | `--model-subdivide-all <pak01_dir.vpk> --model-out <report>` | Every model's first plain draw call of up to 40,000 triangles is subdivided once: 13,989 of 13,989 pass with four times the triangles (17.0 million to 68.2 million), every vertex inside the original bounds, no open edge beyond the split of each original one (2.3 million open edges), an identical reload and an exact undo. In 432 calls a split open edge lands on a vertex of another piece (a T-junction) and closes. |
 # Model Editor
 
@@ -56,6 +59,26 @@ The removed triangles are then taken out of the index buffer, draw call by draw 
 ## Subdivision surfaces
 
 `modelsubdivide <mesh> <call> <levels>` (or `model_subdivide`) Loop-subdivides one draw call as one undo step, one to three levels. Every triangle becomes four: an edge point takes 3/8 of its two ends and 1/8 of the two opposite corners, and every vertex moves toward its neighbours by Loop's weight (3/16 with three neighbours, 3/(8n) otherwise), so the surface smooths and gains density to sculpt or paint on. Vertices are welded by position first, so UV seams stay closed. Open and non-manifold edges are creases: their points stay on the straight edge, a vertex on two of them moves along the boundary, and a vertex on one or three or more stays put. New vertices interpolate the UVs and skin weights of the edge they split, keeping at most four bones that sum to one, and their normals and tangents are recomputed in the game's compressed format. The call gets fresh vertices, so other calls that share the buffer are untouched. Morph meshes and meshlet calls cannot take new vertices and are refused.
+
+## Sculpting
+
+`modelsculpt <brush> <radius> <strength> <mirror> <mesh> <call> <x y z ...>` (or `model_sculpt`) sculpts one draw call as one undo step. The stroke is a list of x y z centres in model units, each snapped to the nearest point of the surface within four radii and joined into dabs a quarter radius apart. A dab moves the position-welded vertices within the radius by a smooth (1 - (d/r)^2)^2 falloff, so UV seams never open, and only vertices facing the same way as the surface under the brush (front faces), so thin sheets are not pushed through from behind. Normals are refreshed after every dab and written back in the game's compressed format at the end.
+
+| Brush | What it does |
+| --- | --- |
+| `draw` | Raises along the area's average normal. |
+| `clay` | Builds up to a plane raised above the area, filling dips first. |
+| `inflate` | Pushes every vertex along its own normal. |
+| `blob` | Swells the area into a ball around the brush centre. |
+| `smooth` | Moves every vertex toward the average of its neighbours (front and back). |
+| `flatten` | Levels the area onto its average plane. |
+| `scrape` | Levels only what sticks out above that plane. |
+| `pinch` | Pulls the surface toward the stroke along it. |
+| `crease` | Cuts a groove and pinches its sides in. |
+| `grab` | Moves the area by a delta, fully at the centre. |
+| `layer` | Raises to a fixed height once per stroke, however often it passes. |
+
+`subtract` inverts the direction of any brush, and `mirror x|y|z` repeats every dab across that plane (for grab, with the delta mirrored too).
 
 ## Mesh buffer compression
 
@@ -472,6 +495,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelpreset save <file>`, `modelpreset apply <file>` | Saves the model's hitboxes as a preset, or applies one. |
 | `modeldecimate <mesh or all> <keep>` | Decimates to the given share of triangles. |
 | `modelsubdivide <mesh> <call> <levels>` | Loop-subdivides a draw call one to three levels. |
+| `modelsculpt <brush> <radius> <strength> <mirror> <mesh> <call> <x y z ...>` | One sculpt stroke with any brush. |
 | `modelaim <bone> <chain> <x> <y> <z> [<attachment>]` | Aims a chain of bones at a point. |
 | `modelrootmotion [report\|scale\|offset\|flatten] [<x> <y> <z>]` | Reports or edits the game clip's root motion. |
 | `modelblend <clip> <weight> <override\|additive> <mask bone or -> <folder>` | Blends or layers another clip in and bakes it. |

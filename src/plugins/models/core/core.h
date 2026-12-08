@@ -642,6 +642,8 @@ namespace models {
 
 		bool model_subdivide ( int32_t mesh, int32_t call, int32_t levels, base::writer& note );
 
+		bool model_sculpt ( int32_t mesh, int32_t call, const wchar_t* brush, const wchar_t* points, float radius, float strength, const wchar_t* mirror, const wchar_t* delta, bool subtract, base::writer& note );
+
 		bool model_set_view ( const wchar_t* mode, base::writer& note );
 
 		math::vec2 model_drag_from;

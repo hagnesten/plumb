@@ -194,6 +194,8 @@ SOURCES = \
 	src/assets/decimate/decimate.cpp \
 	src/assets/subdivide/subdivide.cpp \
 	src/plugins/models/tools/subdivide/subdivide.cpp \
+	src/assets/sculpt/sculpt.cpp \
+	src/plugins/models/tools/sculpt/sculpt.cpp \
 	src/plugins/models/tools/decimate/decimate.cpp \
 	src/plugins/models/harness/decimate_all/decimate_all.cpp \
 	src/plugins/models/harness/aim_all/aim_all.cpp \
@@ -234,6 +236,7 @@ SOURCES = \
 	src/plugins/models/tools/brush/brush.cpp \
 	src/plugins/particles/harness/models_all/models_all.cpp \
 	src/plugins/models/harness/subdivide_all/subdivide_all.cpp \
+	src/plugins/models/harness/sculpt_all/sculpt_all.cpp \
 	src/plugins/models/harness/vpk_all/vpk_all.cpp \
 	src/plugins/models/views/browser/browser.cpp \
 	src/assets/nm_anim/nm_anim.cpp \

@@ -191,6 +191,7 @@
     <ClCompile Include="src\plugins\models\harness\uv_all\uv_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\vmdl_all\vmdl_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\subdivide_all\subdivide_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\sculpt_all\sculpt_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\vpk_all\vpk_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\weights_all\weights_all.cpp" />
     <ClCompile Include="src\plugins\models\tools\animation\animation.cpp" />
@@ -205,6 +206,8 @@
     <ClCompile Include="src\plugins\models\tools\curves\curves.cpp" />
     <ClCompile Include="src\assets\subdivide\subdivide.cpp" />
     <ClCompile Include="src\plugins\models\tools\subdivide\subdivide.cpp" />
+    <ClCompile Include="src\assets\sculpt\sculpt.cpp" />
+    <ClCompile Include="src\plugins\models\tools\sculpt\sculpt.cpp" />
     <ClCompile Include="src\plugins\models\tools\decimate\decimate.cpp" />
     <ClCompile Include="src\plugins\models\tools\diff\diff.cpp" />
     <ClCompile Include="src\plugins\models\tools\document\document.cpp" />
@@ -436,6 +439,7 @@
     <ClInclude Include="src\plugins\models\harness\uv_all\uv_all.h" />
     <ClInclude Include="src\plugins\models\harness\vmdl_all\vmdl_all.h" />
     <ClInclude Include="src\plugins\models\harness\subdivide_all\subdivide_all.h" />
+    <ClInclude Include="src\plugins\models\harness\sculpt_all\sculpt_all.h" />
     <ClInclude Include="src\plugins\models\harness\vpk_all\vpk_all.h" />
     <ClInclude Include="src\plugins\models\harness\weights_all\weights_all.h" />
     <ClInclude Include="src\plugins\models\tools\animation\animation.h" />
@@ -450,6 +454,8 @@
     <ClInclude Include="src\plugins\models\tools\curves\curves.h" />
     <ClInclude Include="src\assets\subdivide\subdivide.h" />
     <ClInclude Include="src\plugins\models\tools\subdivide\subdivide.h" />
+    <ClInclude Include="src\assets\sculpt\sculpt.h" />
+    <ClInclude Include="src\plugins\models\tools\sculpt\sculpt.h" />
     <ClInclude Include="src\plugins\models\tools\decimate\decimate.h" />
     <ClInclude Include="src\plugins\models\tools\diff\diff.h" />
     <ClInclude Include="src\plugins\models\tools\document\document.h" />
