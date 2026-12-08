@@ -22,7 +22,7 @@ void models::parse_studio_finishes ( const wchar_t* text, base::list < studio_fi
 
 	while ( *at ) {
 
-		wchar_t fields [ 6 ] [ 260 ] = { };
+		wchar_t fields [ 7 ] [ 260 ] = { };
 		int32_t field = 0;
 		int32_t length = 0;
 
@@ -30,7 +30,7 @@ void models::parse_studio_finishes ( const wchar_t* text, base::list < studio_fi
 
 			if ( *at == L'|' ) {
 
-				if ( field < 5 )
+				if ( field < 6 )
 					field++;
 
 				length = 0;
@@ -71,7 +71,36 @@ void models::parse_studio_finishes ( const wchar_t* text, base::list < studio_fi
 		if ( fields [ 5 ] [ 0 ] )
 			made.image = base::text ( fields [ 5 ] );
 
+		if ( fields [ 6 ] [ 0 ] )
+			made.normal = base::text ( fields [ 6 ] );
+
 	}
+
+}
+
+bool models::load_studio_png ( const wchar_t* path, int32_t& width, int32_t& height, base::list < uint8_t >& rgba ) {
+
+	base::list < uint8_t > bytes;
+	loader::picture picture;
+
+	if ( !disk::read_bytes_from_disk ( path, bytes ) || !loader::decode_png ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), picture ) )
+		return false;
+
+	rgba.resize ( picture.bgra.size ( ) );
+
+	for ( size_t i = 0; i + 3 < picture.bgra.size ( ); i += 4 ) {
+
+		rgba [ i ] = picture.bgra [ i + 2 ];
+		rgba [ i + 1 ] = picture.bgra [ i + 1 ];
+		rgba [ i + 2 ] = picture.bgra [ i ];
+		rgba [ i + 3 ] = picture.bgra [ i + 3 ];
+
+	}
+
+	width = picture.width;
+	height = picture.height;
+
+	return true;
 
 }
 
@@ -292,25 +321,17 @@ void models::editor::model_trace_materials ( const studio_request& request, rend
 
 		}
 
-		if ( finish && !finish->image.empty ( ) && !plain && material.texture < 0 ) {
+		base::list < uint8_t > loaded;
+		int32_t loaded_width = 0;
+		int32_t loaded_height = 0;
 
-			base::list < uint8_t > bytes;
-			loader::picture picture;
+		if ( finish && !finish->image.empty ( ) && !plain && material.texture < 0 && load_studio_png ( finish->image.get ( ), loaded_width, loaded_height, loaded ) )
+			material.texture = render::add_trace_texture ( scene, loaded.data ( ), loaded_width, loaded_height );
 
-			if ( disk::read_bytes_from_disk ( finish->image.get ( ), bytes ) && loader::decode_png ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), picture ) ) {
+		if ( finish && !finish->normal.empty ( ) && material.normal < 0 && load_studio_png ( finish->normal.get ( ), loaded_width, loaded_height, loaded ) ) {
 
-				for ( size_t i = 0; i + 3 < picture.bgra.size ( ); i += 4 ) {
-
-					uint8_t blue = picture.bgra [ i ];
-
-					picture.bgra [ i ] = picture.bgra [ i + 2 ];
-					picture.bgra [ i + 2 ] = blue;
-
-				}
-
-				material.texture = render::add_trace_texture ( scene, picture.bgra.data ( ), picture.width, picture.height );
-
-			}
+			material.normal = render::add_trace_texture ( scene, loaded.data ( ), loaded_width, loaded_height, true );
+			material.normal_mode = 0;
 
 		}
 
@@ -529,6 +550,18 @@ void models::editor::model_trace_frame ( const studio_request& request, float tu
 }
 
 bool models::studio_self_test ( base::writer& report ) {
+
+	base::list < studio_finish > parsed;
+
+	parse_studio_finishes ( L"suit|0.6|0|0.5|ff0000|suit.png|suit_normal.png;knife|0.3", parsed );
+
+	if ( parsed.count ( ) != 2 || !base::same_text ( parsed [ 0 ].image.get ( ), L"suit.png" ) || !base::same_text ( parsed [ 0 ].normal.get ( ), L"suit_normal.png" ) || !parsed [ 1 ].normal.empty ( ) || math::abs ( parsed [ 0 ].sheen - 0.5f ) > 1e-6f || math::abs ( parsed [ 0 ].tint [ 0 ] - 1.0f ) > 1e-6f || parsed [ 0 ].tint [ 1 ] != 0.0f || math::abs ( parsed [ 1 ].roughness - 0.3f ) > 1e-6f ) {
+
+		report.add ( L"finishes do not parse into material, texture and normal map fields" );
+
+		return false;
+
+	}
 
 	render::trace_scene soup;
 	base::random random;

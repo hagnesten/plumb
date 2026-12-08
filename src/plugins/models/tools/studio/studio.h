@@ -23,10 +23,13 @@ namespace models {
 		float sheen = 0.0f;
 		float tint [ 3 ] = { 1.0f, 1.0f, 1.0f };
 		base::text image;
+		base::text normal;
 
 	};
 
 	void parse_studio_finishes ( const wchar_t* text, base::list < studio_finish >& out );
+
+	bool load_studio_png ( const wchar_t* path, int32_t& width, int32_t& height, base::list < uint8_t >& rgba );
 
 	void studio_light ( render::trace_scene& scene, const float* center, const float* from, float width, float height, const float* color, float irradiance );
 
