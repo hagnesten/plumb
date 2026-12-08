@@ -301,11 +301,6 @@ bool vpk::browser::read_map ( const wchar_t* texture, model_map& out ) {
 
 bool vpk::browser::read_bytes ( const wchar_t* path, base::list < uint8_t >& out ) {
 
-	services::model_editing* models = owner ? static_cast < services::model_editing* > ( owner->service ( services::model_editor_name ) ) : nullptr;
-
-	if ( models && models->edited_model ( path, out ) )
-		return true;
-
 	return extract ( assets_find_entry ( path ), out );
 
 }

@@ -11,8 +11,6 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "plumb-vpk", "plumb-vpk.vcxp
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "plumb-particles", "plumb-particles.vcxproj", "{0D4C8A7E-2B6F-4F13-8E95-7A1C3B5D9E24}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "plumb-models", "plumb-models.vcxproj", "{5A3E9C17-4D82-4B6E-A1F0-8C2D7E9B3F51}"
-EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "plumb-materials", "plumb-materials.vcxproj", "{7C2B5E91-3A64-4F08-9D17-B6E40A8C2F35}"
 EndProject
 Global
@@ -67,10 +65,6 @@ Global
 		{0D4C8A7E-2B6F-4F13-8E95-7A1C3B5D9E24}.Debug|x64.Build.0 = Debug|x64
 		{0D4C8A7E-2B6F-4F13-8E95-7A1C3B5D9E24}.Release|x64.ActiveCfg = Release|x64
 		{0D4C8A7E-2B6F-4F13-8E95-7A1C3B5D9E24}.Release|x64.Build.0 = Release|x64
-		{5A3E9C17-4D82-4B6E-A1F0-8C2D7E9B3F51}.Debug|x64.ActiveCfg = Debug|x64
-		{5A3E9C17-4D82-4B6E-A1F0-8C2D7E9B3F51}.Debug|x64.Build.0 = Debug|x64
-		{5A3E9C17-4D82-4B6E-A1F0-8C2D7E9B3F51}.Release|x64.ActiveCfg = Release|x64
-		{5A3E9C17-4D82-4B6E-A1F0-8C2D7E9B3F51}.Release|x64.Build.0 = Release|x64
 		{7C2B5E91-3A64-4F08-9D17-B6E40A8C2F35}.Debug|x64.ActiveCfg = Debug|x64
 		{7C2B5E91-3A64-4F08-9D17-B6E40A8C2F35}.Debug|x64.Build.0 = Debug|x64
 		{7C2B5E91-3A64-4F08-9D17-B6E40A8C2F35}.Release|x64.ActiveCfg = Release|x64

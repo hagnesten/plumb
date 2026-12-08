@@ -98,155 +98,16 @@ SOURCES = \
 	src/plugins/particles/views/editor/editor.cpp \
 	src/plugins/particles/tools/document/document.cpp \
 	src/assets/editable_doc/editable_doc.cpp \
-	src/plugins/models/core/core.cpp \
-	src/plugins/models/export/export.cpp \
-	src/plugins/models/harness/roundtrip/roundtrip.cpp \
-	src/plugins/models/tools/document/document.cpp \
-	src/plugins/models/tools/edits/edits.cpp \
-	src/plugins/models/tools/mcp/mcp.cpp \
-	src/plugins/models/tools/hitbox/hitbox.cpp \
-	src/plugins/models/tools/effects/effects.cpp \
-	src/plugins/models/tools/animation/animation.cpp \
-	src/plugins/models/tools/game_clips/game_clips.cpp \
-	src/plugins/models/views/timeline/timeline.cpp \
 	src/plugins/shared/effect_load/effect_load.cpp \
-	src/plugins/models/tools/save/save.cpp \
-	src/plugins/models/harness/edit_all/edit_all.cpp \
-	src/plugins/models/harness/anim_roundtrip/anim_roundtrip.cpp \
-	src/plugins/models/harness/mesh_all/mesh_all.cpp \
-	src/plugins/models/harness/skin_all/skin_all.cpp \
-	src/plugins/models/harness/graph_all/graph_all.cpp \
-	src/plugins/models/harness/physics_all/physics_all.cpp \
-	src/assets/phys_edit/phys_edit.cpp \
-	src/assets/nm_graph/nm_graph.cpp \
-	src/plugins/models/tools/skin/skin.cpp \
-	src/plugins/models/tools/ik/ik.cpp \
-	src/plugins/models/tools/graph/graph.cpp \
-	src/plugins/models/tools/clip_edit/clip_edit.cpp \
-	src/plugins/models/views/graph/graph.cpp \
-	src/assets/ik/ik.cpp \
-	src/plugins/models/tools/mesh/mesh.cpp \
-	src/plugins/models/tools/selection/selection.cpp \
-	src/plugins/models/views/sculpt_tools/sculpt_tools.cpp \
-	src/plugins/models/views/selection/selection.cpp \
 	src/assets/mesh_edit/mesh_edit.cpp \
-	src/assets/mesh_topology/mesh_topology.cpp \
-	src/assets/mesh_ops/mesh_ops.cpp \
-	src/assets/normals/normals.cpp \
-	src/assets/mesh_import/mesh_import.cpp \
-	src/assets/dmx/dmx.cpp \
-	src/assets/dmx_model/dmx_model.cpp \
-	src/assets/phys_mesh/phys_mesh.cpp \
 	src/assets/meshopt_encode/meshopt_encode.cpp \
-	src/plugins/models/harness/meshopt_all/meshopt_all.cpp \
-	src/plugins/models/harness/skeleton_all/skeleton_all.cpp \
-	src/plugins/models/tools/skeleton/skeleton.cpp \
-	src/plugins/models/views/skeleton/skeleton.cpp \
-	src/assets/skeleton_edit/skeleton_edit.cpp \
 	src/base/murmur/murmur.cpp \
-	src/assets/weights/weights.cpp \
-	src/plugins/models/tools/weights/weights.cpp \
-	src/plugins/models/harness/weights_all/weights_all.cpp \
-	src/plugins/models/harness/hull_all/hull_all.cpp \
-	src/assets/quickhull/quickhull.cpp \
-	src/assets/hull_write/hull_write.cpp \
-	src/plugins/models/tools/hulls/hulls.cpp \
-	src/plugins/models/tools/joints/joints.cpp \
-	src/plugins/models/harness/joints_all/joints_all.cpp \
-	src/assets/joints/joints.cpp \
-	src/assets/ragdoll/ragdoll.cpp \
-	src/assets/gltf_read/gltf_read.cpp \
-	src/plugins/models/tools/gltf_io/gltf_io.cpp \
-	src/plugins/models/harness/gltf_all/gltf_all.cpp \
-	src/plugins/models/harness/keys_all/keys_all.cpp \
-	src/plugins/models/tools/keying/keying.cpp \
-	src/assets/keys/keys.cpp \
-	src/assets/nm_layout/nm_layout.cpp \
-	src/assets/retarget/retarget.cpp \
-	src/plugins/models/harness/retarget_all/retarget_all.cpp \
-	src/plugins/models/tools/retarget/retarget.cpp \
-	src/plugins/models/tools/turntable/turntable.cpp \
-	src/plugins/models/tools/studio/studio.cpp \
-	src/plugins/models/tools/body/body.cpp \
-	src/assets/body_mesh/body_mesh.cpp \
-	src/plugins/models/tools/paint/paint.cpp \
-	src/assets/paint/paint.cpp \
 	src/render/trace/scene/scene.cpp \
 	src/render/trace/bvh/bvh.cpp \
 	src/render/trace/shade/shade.cpp \
 	src/render/trace/film/film.cpp \
-	src/plugins/models/tools/thumbs/thumbs.cpp \
-	src/plugins/models/tools/fork/fork.cpp \
-	src/plugins/models/tools/panes/panes.cpp \
-	src/plugins/models/tools/vmdl_out/vmdl_out.cpp \
-	src/plugins/models/harness/vmdl_all/vmdl_all.cpp \
-	src/plugins/models/tools/vpk_out/vpk_out.cpp \
-	src/plugins/models/tools/diff/diff.cpp \
-	src/plugins/models/tools/checks/checks.cpp \
-	src/plugins/models/tools/autosave/autosave.cpp \
-	src/plugins/models/tools/interchange/interchange.cpp \
-	src/plugins/models/harness/interchange_all/interchange_all.cpp \
 	src/base/scan/scan.cpp \
-	src/assets/obj_io/obj_io.cpp \
-	src/assets/smd_io/smd_io.cpp \
-	src/plugins/models/tools/templates/templates.cpp \
-	src/plugins/models/tools/presets/presets.cpp \
-	src/plugins/models/harness/presets_all/presets_all.cpp \
-	src/assets/decimate/decimate.cpp \
-	src/assets/subdivide/subdivide.cpp \
-	src/plugins/models/tools/subdivide/subdivide.cpp \
-	src/assets/sculpt/sculpt.cpp \
-	src/plugins/models/tools/sculpt/sculpt.cpp \
-	src/plugins/models/tools/decimate/decimate.cpp \
-	src/plugins/models/harness/decimate_all/decimate_all.cpp \
-	src/plugins/models/harness/aim_all/aim_all.cpp \
-	src/plugins/models/harness/events_all/events_all.cpp \
-	src/assets/nm_motion/nm_motion.cpp \
-	src/plugins/models/tools/motion/motion.cpp \
-	src/assets/nm_blend/nm_blend.cpp \
-	src/plugins/models/harness/blend_all/blend_all.cpp \
-	src/plugins/models/tools/blend/blend.cpp \
-	src/plugins/models/tools/onion/onion.cpp \
-	src/plugins/models/tools/curves/curves.cpp \
-	src/plugins/models/harness/curves_all/curves_all.cpp \
-	src/assets/nm_graph_edit/nm_graph_edit.cpp \
-	src/plugins/models/harness/graph_edit_all/graph_edit_all.cpp \
-	src/plugins/models/tools/graph_edit/graph_edit.cpp \
-	src/assets/uv_unwrap/uv_unwrap.cpp \
-	src/plugins/models/tools/uv/uv.cpp \
-	src/plugins/models/harness/uv_all/uv_all.cpp \
-	src/assets/anim_import/anim_import.cpp \
-	src/assets/gltf_anim/gltf_anim.cpp \
-	src/assets/key_motion/key_motion.cpp \
-	src/assets/dmx_anim/dmx_anim.cpp \
-	src/plugins/models/harness/anim_import_all/anim_import_all.cpp \
-	src/plugins/models/tools/clip_files/clip_files.cpp \
-	src/plugins/models/harness/checks_all/checks_all.cpp \
-	src/plugins/models/harness/geometry_all/geometry_all.cpp \
-	src/plugins/models/harness/normals_all/normals_all.cpp \
-	src/plugins/models/harness/brush_all/brush_all.cpp \
-	src/plugins/models/harness/import_all/import_all.cpp \
-	src/plugins/models/harness/dmx_all/dmx_all.cpp \
-	src/plugins/models/harness/phys_mesh_all/phys_mesh_all.cpp \
-	src/plugins/models/harness/companion_all/companion_all.cpp \
-	src/plugins/models/harness/rig_presets_all/rig_presets_all.cpp \
-	src/plugins/models/tools/importer/importer.cpp \
-	src/plugins/models/tools/physmesh/physmesh.cpp \
-	src/plugins/models/tools/companions/companions.cpp \
-	src/plugins/models/tools/geometry/geometry.cpp \
-	src/plugins/models/tools/brush/brush.cpp \
 	src/plugins/particles/harness/models_all/models_all.cpp \
-	src/plugins/models/harness/subdivide_all/subdivide_all.cpp \
-	src/plugins/models/harness/sculpt_all/sculpt_all.cpp \
-	src/plugins/models/harness/vpk_all/vpk_all.cpp \
-	src/plugins/models/views/browser/browser.cpp \
-	src/assets/nm_anim/nm_anim.cpp \
-	src/plugins/models/views/editor/editor.cpp \
-	src/plugins/models/views/outliner/outliner.cpp \
-	src/plugins/models/views/inspector/inspector.cpp \
-	src/plugins/models/views/viewport/viewport.cpp \
-	src/plugins/models/views/overlays/overlays.cpp \
-	src/assets/model_outline/model_outline.cpp \
 	src/assets/material_params/material_params.cpp \
 	src/plugins/materials/core/core.cpp \
 	src/plugins/materials/export/export.cpp \

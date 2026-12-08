@@ -4,17 +4,15 @@
 
 #include "plugins/vpk/core/core.h"
 #include "plugins/particles/core/core.h"
-#include "plugins/models/core/core.h"
 #include "plugins/materials/core/core.h"
 
 const ui::builtin_plugin ui::builtin_plugins [ ] = {
 	{ L"vpk", vpk::create },
 	{ L"particles", particles::create },
-	{ L"models", models::create },
 	{ L"materials", materials::create }
 };
 
-const int32_t ui::builtin_plugin_count = 4;
+const int32_t ui::builtin_plugin_count = 3;
 
 #else
 

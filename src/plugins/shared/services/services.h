@@ -9,8 +9,6 @@ namespace services {
 
 	constexpr const wchar_t* particle_editor_name = L"particles.editor";
 
-	constexpr const wchar_t* model_editor_name = L"models.editor";
-
 	constexpr const wchar_t* material_editor_name = L"materials.editor";
 
 	class archive_access : public stage::texture_source {
@@ -34,18 +32,6 @@ namespace services {
 		virtual ~particle_editing ( ) = default;
 
 		virtual bool open_entry ( int32_t entry ) = 0;
-
-	};
-
-	class model_editing {
-
-	public:
-
-		virtual ~model_editing ( ) = default;
-
-		virtual bool open_model_entry ( int32_t entry ) = 0;
-
-		virtual bool edited_model ( const wchar_t* path, base::list < uint8_t >& out ) = 0;
 
 	};
 
