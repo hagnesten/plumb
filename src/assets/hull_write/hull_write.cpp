@@ -131,6 +131,287 @@ void assets::orient_faces ( const float* points, hull_result& hull ) {
 	}
 
 }
+
+int32_t assets::orient_by_neighbours ( const float* points, hull_result& hull ) {
+
+	int32_t count = hull.faces.count ( );
+	int32_t flipped = 0;
+	base::list < uint8_t > seen;
+	base::list < double > areas;
+	base::list < int32_t > queue;
+
+	for ( const hull_face& face : hull.faces ) {
+
+		int32_t n = face.corners.count ( );
+		double newell [ 3 ] = { };
+
+		for ( int32_t i = 0; i < n; i++ ) {
+
+			const float* a = points + face.corners [ static_cast < size_t > ( i ) ] * 3;
+			const float* b = points + face.corners [ static_cast < size_t > ( ( i + 1 ) % n ) ] * 3;
+
+			newell [ 0 ] += ( static_cast < double > ( a [ 1 ] ) - b [ 1 ] ) * ( static_cast < double > ( a [ 2 ] ) + b [ 2 ] );
+			newell [ 1 ] += ( static_cast < double > ( a [ 2 ] ) - b [ 2 ] ) * ( static_cast < double > ( a [ 0 ] ) + b [ 0 ] );
+			newell [ 2 ] += ( static_cast < double > ( a [ 0 ] ) - b [ 0 ] ) * ( static_cast < double > ( a [ 1 ] ) + b [ 1 ] );
+
+		}
+
+		seen.push ( 0 );
+		areas.push ( newell [ 0 ] * newell [ 0 ] + newell [ 1 ] * newell [ 1 ] + newell [ 2 ] * newell [ 2 ] );
+
+	}
+
+	auto direction = [ & ] ( const hull_face& face, int32_t a, int32_t b ) {
+
+		int32_t n = face.corners.count ( );
+
+		for ( int32_t i = 0; i < n; i++ ) {
+
+			int32_t u = face.corners [ static_cast < size_t > ( i ) ];
+			int32_t w = face.corners [ static_cast < size_t > ( ( i + 1 ) % n ) ];
+
+			if ( u == a && w == b )
+				return 1;
+
+			if ( u == b && w == a )
+				return -1;
+
+		}
+
+		return 0;
+
+	};
+
+	while ( true ) {
+
+		int32_t seed = -1;
+
+		for ( int32_t f = 0; f < count; f++ )
+			if ( !seen [ static_cast < size_t > ( f ) ] && ( seed < 0 || areas [ static_cast < size_t > ( f ) ] > areas [ static_cast < size_t > ( seed ) ] ) )
+				seed = f;
+
+		if ( seed < 0 )
+			break;
+
+		seen [ static_cast < size_t > ( seed ) ] = 1;
+		queue.clear ( );
+		queue.push ( seed );
+
+		for ( int32_t at = 0; at < queue.count ( ); at++ ) {
+
+			const hull_face& face = hull.faces [ static_cast < size_t > ( queue [ static_cast < size_t > ( at ) ] ) ];
+			int32_t n = face.corners.count ( );
+
+			for ( int32_t i = 0; i < n; i++ ) {
+
+				int32_t u = face.corners [ static_cast < size_t > ( i ) ];
+				int32_t w = face.corners [ static_cast < size_t > ( ( i + 1 ) % n ) ];
+
+				for ( int32_t g = 0; g < count; g++ ) {
+
+					if ( seen [ static_cast < size_t > ( g ) ] )
+						continue;
+
+					hull_face& other = hull.faces [ static_cast < size_t > ( g ) ];
+					int32_t way = direction ( other, u, w );
+
+					if ( !way )
+						continue;
+
+					if ( way > 0 ) {
+
+						int32_t m = other.corners.count ( );
+
+						for ( int32_t k = 0; k < m / 2; k++ ) {
+
+							int32_t swap = other.corners [ static_cast < size_t > ( k ) ];
+
+							other.corners [ static_cast < size_t > ( k ) ] = other.corners [ static_cast < size_t > ( m - 1 - k ) ];
+							other.corners [ static_cast < size_t > ( m - 1 - k ) ] = swap;
+
+						}
+
+						flipped++;
+
+					}
+
+					seen [ static_cast < size_t > ( g ) ] = 1;
+					queue.push ( g );
+
+				}
+
+			}
+
+		}
+
+	}
+
+	return flipped;
+
+}
+
+int32_t assets::close_open_edges ( hull_result& hull ) {
+
+	int32_t inserted = 0;
+	base::list < int32_t > from;
+	base::list < int32_t > to;
+	base::list < int32_t > path;
+	base::list < int32_t > found;
+
+	base::list < int32_t > open_from;
+	base::list < int32_t > open_to;
+
+	auto rebuild = [ & ] ( ) {
+
+		from.clear ( );
+		to.clear ( );
+		open_from.clear ( );
+		open_to.clear ( );
+
+		for ( const hull_face& face : hull.faces ) {
+
+			int32_t n = face.corners.count ( );
+
+			for ( int32_t i = 0; i < n; i++ ) {
+
+				from.push ( face.corners [ static_cast < size_t > ( i ) ] );
+				to.push ( face.corners [ static_cast < size_t > ( ( i + 1 ) % n ) ] );
+
+			}
+
+		}
+
+		for ( int32_t p = 0; p < from.count ( ); p++ ) {
+
+			bool paired = false;
+
+			for ( int32_t q = 0; q < from.count ( ) && !paired; q++ )
+				paired = from [ static_cast < size_t > ( q ) ] == to [ static_cast < size_t > ( p ) ] && to [ static_cast < size_t > ( q ) ] == from [ static_cast < size_t > ( p ) ];
+
+			if ( !paired ) {
+
+				open_from.push ( from [ static_cast < size_t > ( p ) ] );
+				open_to.push ( to [ static_cast < size_t > ( p ) ] );
+
+			}
+
+		}
+
+	};
+
+	auto open = [ & ] ( int32_t a, int32_t b ) {
+
+		for ( int32_t p = 0; p < open_from.count ( ); p++ )
+			if ( open_from [ static_cast < size_t > ( p ) ] == a && open_to [ static_cast < size_t > ( p ) ] == b )
+				return true;
+
+		return false;
+
+	};
+
+	auto search = [ & ] ( auto& self, int32_t at, int32_t target ) -> bool {
+
+		if ( at == target && path.count ( ) > 1 ) {
+
+			found = path;
+
+			return true;
+
+		}
+
+		if ( path.count ( ) > 6 )
+			return false;
+
+		for ( int32_t p = 0; p < open_from.count ( ); p++ ) {
+
+			int32_t next = open_to [ static_cast < size_t > ( p ) ];
+
+			if ( open_from [ static_cast < size_t > ( p ) ] != at )
+				continue;
+
+			bool repeat = false;
+
+			for ( int32_t v : path )
+				repeat = repeat || ( v == next && next != target );
+
+			if ( repeat || ( next == target && path.count ( ) < 2 ) )
+				continue;
+
+			path.push ( next );
+
+			if ( self ( self, next, target ) )
+				return true;
+
+			path.resize ( path.count ( ) - 1 );
+
+		}
+
+		return false;
+
+	};
+
+	for ( int32_t round = 0; round < 256; round++ ) {
+
+		bool changed = false;
+
+		rebuild ( );
+
+		for ( int32_t f = 0; f < hull.faces.count ( ) && !changed; f++ ) {
+
+			hull_face& face = hull.faces [ static_cast < size_t > ( f ) ];
+			int32_t n = face.corners.count ( );
+
+			for ( int32_t i = 0; i < n && !changed; i++ ) {
+
+				int32_t u = face.corners [ static_cast < size_t > ( i ) ];
+				int32_t w = face.corners [ static_cast < size_t > ( ( i + 1 ) % n ) ];
+
+				if ( !open ( u, w ) )
+					continue;
+
+				path.clear ( );
+				found.clear ( );
+				path.push ( w );
+
+				if ( !search ( search, w, u ) || found.count ( ) < 3 )
+					continue;
+
+				int32_t extra = found.count ( ) - 2;
+
+				for ( int32_t k = 0; k < extra; k++ )
+					face.corners.push ( 0 );
+
+				for ( int32_t k = face.corners.count ( ) - 1; k > i + extra; k-- )
+					face.corners [ static_cast < size_t > ( k ) ] = face.corners [ static_cast < size_t > ( k - extra ) ];
+
+				for ( int32_t k = 0; k < extra; k++ )
+					face.corners [ static_cast < size_t > ( i + 1 + k ) ] = found [ static_cast < size_t > ( found.count ( ) - 2 - k ) ];
+
+				inserted += extra;
+				changed = true;
+
+			}
+
+		}
+
+		if ( !changed )
+			break;
+
+	}
+
+	return inserted;
+
+}
+
+void assets::prepare_hull ( const float* points, hull_result& hull ) {
+
+	drop_collinear ( points, hull );
+	insert_t_junctions ( points, hull );
+	orient_faces ( points, hull );
+	orient_by_neighbours ( points, hull );
+	close_open_edges ( hull );
+
+}
 int32_t assets::insert_t_junctions ( const float* points, hull_result& hull ) {
 
 	int32_t inserted = 0;
@@ -411,10 +692,7 @@ bool assets::write_hull ( kv3_tree& tree, int32_t hull_item, const float* points
 	if ( !build_hull ( points, count, hull ) )
 		return false;
 
-	drop_collinear ( points, hull );
-	insert_t_junctions ( points, hull );
-
-	orient_faces ( points, hull );
+	prepare_hull ( points, hull );
 
 	if ( !build_hull_mesh ( points, hull, mesh ) )
 		return false;

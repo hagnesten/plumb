@@ -841,16 +841,223 @@ bool assets::build_flat_hull ( const float* points, int32_t count, hull_result& 
 
 bool assets::build_hull ( const float* points, int32_t count, hull_result& out ) {
 
-	if ( build_quickhull ( points, count, out ) && hull_is_convex ( points, count, out, hull_epsilon ( points, count ) ) )
-		return true;
+	bool built = build_quickhull ( points, count, out ) && hull_is_convex ( points, count, out, hull_epsilon ( points, count ) );
 
-	if ( count > plane_hull_limit )
-		return false;
+	if ( !built && count <= plane_hull_limit )
+		built = build_plane_hull ( points, count, out ) || build_flat_hull ( points, count, out );
 
-	if ( build_plane_hull ( points, count, out ) )
-		return true;
+	if ( built )
+		merge_flush_faces ( points, out );
 
-	return build_flat_hull ( points, count, out );
+	return built;
+
+}
+
+int32_t assets::merge_flush_faces ( const float* points, hull_result& hull ) {
+
+	int32_t count = hull.faces.count ( );
+	int32_t merged = 0;
+	double scale = 0.0;
+
+	auto magnitude = [ ] ( double value ) {
+
+		return value < 0.0 ? -value : value;
+
+	};
+
+	for ( int32_t v : hull.used )
+		for ( int32_t k = 0; k < 3; k++ )
+			scale = base::max ( scale, magnitude ( static_cast < double > ( points [ v * 3 + k ] ) ) );
+
+	double plane_gap = base::max ( scale, 1.0 ) * 1e-5;
+
+	auto flush = [ & ] ( const hull_face& plane, const hull_face& other ) {
+
+		int32_t shared = 0;
+
+		for ( int32_t c : other.corners ) {
+
+			const float* p = points + c * 3;
+			double distance = plane.normal [ 0 ] * p [ 0 ] + plane.normal [ 1 ] * p [ 1 ] + plane.normal [ 2 ] * p [ 2 ] - plane.offset;
+
+			if ( magnitude ( distance ) > plane_gap )
+				return false;
+
+			for ( int32_t d : plane.corners )
+				shared += d == c ? 1 : 0;
+
+		}
+
+		return shared >= 2;
+
+	};
+	base::list < int32_t > group;
+
+	for ( int32_t f = 0; f < count; f++ )
+		group.push ( f );
+
+	for ( int32_t i = 0; i < count; i++ )
+		for ( int32_t j = i + 1; j < count; j++ ) {
+
+			const hull_face& a = hull.faces [ static_cast < size_t > ( i ) ];
+			const hull_face& b = hull.faces [ static_cast < size_t > ( j ) ];
+			double dot = a.normal [ 0 ] * b.normal [ 0 ] + a.normal [ 1 ] * b.normal [ 1 ] + a.normal [ 2 ] * b.normal [ 2 ];
+
+			if ( dot < 0.99 || !flush ( a, b ) || !flush ( b, a ) )
+				continue;
+
+			int32_t from = group [ static_cast < size_t > ( j ) ];
+			int32_t into = group [ static_cast < size_t > ( i ) ];
+
+			for ( int32_t& g : group )
+				if ( g == from )
+					g = into;
+
+		}
+
+	base::list < hull_face > faces;
+
+	for ( int32_t root = 0; root < count; root++ ) {
+
+		base::list < int32_t > members;
+
+		for ( int32_t f = 0; f < count; f++ )
+			if ( group [ static_cast < size_t > ( f ) ] == root )
+				members.push ( f );
+
+		if ( members.empty ( ) )
+			continue;
+
+		const hull_face& first = hull.faces [ static_cast < size_t > ( members [ 0 ] ) ];
+
+		if ( members.count ( ) == 1 ) {
+
+			faces.push ( first );
+
+			continue;
+
+		}
+
+		merged += members.count ( ) - 1;
+
+		base::list < int32_t > corners;
+
+		for ( int32_t f : members )
+			for ( int32_t c : hull.faces [ static_cast < size_t > ( f ) ].corners ) {
+
+				bool known = false;
+
+				for ( int32_t k : corners )
+					known = known || k == c;
+
+				if ( !known )
+					corners.push ( c );
+
+			}
+
+		const double* n = first.normal;
+		double e [ 3 ] = { 1.0, 0.0, 0.0 };
+
+		if ( magnitude ( n [ 0 ] ) > 0.8 ) {
+
+			e [ 0 ] = 0.0;
+			e [ 1 ] = 1.0;
+
+		}
+
+		double along = e [ 0 ] * n [ 0 ] + e [ 1 ] * n [ 1 ] + e [ 2 ] * n [ 2 ];
+
+		for ( int32_t k = 0; k < 3; k++ )
+			e [ k ] -= n [ k ] * along;
+
+		double length = math::sqrt ( e [ 0 ] * e [ 0 ] + e [ 1 ] * e [ 1 ] + e [ 2 ] * e [ 2 ] );
+
+		for ( int32_t k = 0; k < 3; k++ )
+			e [ k ] /= length;
+
+		double g [ 3 ] = { n [ 1 ] * e [ 2 ] - n [ 2 ] * e [ 1 ], n [ 2 ] * e [ 0 ] - n [ 0 ] * e [ 2 ], n [ 0 ] * e [ 1 ] - n [ 1 ] * e [ 0 ] };
+		base::list < double > xs;
+		base::list < double > ys;
+
+		for ( int32_t c : corners ) {
+
+			const float* p = points + c * 3;
+
+			xs.push ( p [ 0 ] * e [ 0 ] + p [ 1 ] * e [ 1 ] + p [ 2 ] * e [ 2 ] );
+			ys.push ( p [ 0 ] * g [ 0 ] + p [ 1 ] * g [ 1 ] + p [ 2 ] * g [ 2 ] );
+
+		}
+
+		base::list < int32_t > order;
+
+		for ( int32_t k = 0; k < corners.count ( ); k++ )
+			order.push ( k );
+
+		for ( int32_t a = 1; a < order.count ( ); a++ )
+			for ( int32_t b = a; b > 0; b-- ) {
+
+				int32_t l = order [ static_cast < size_t > ( b - 1 ) ];
+				int32_t r = order [ static_cast < size_t > ( b ) ];
+
+				if ( xs [ static_cast < size_t > ( l ) ] < xs [ static_cast < size_t > ( r ) ] || ( xs [ static_cast < size_t > ( l ) ] == xs [ static_cast < size_t > ( r ) ] && ys [ static_cast < size_t > ( l ) ] <= ys [ static_cast < size_t > ( r ) ] ) )
+					break;
+
+				order [ static_cast < size_t > ( b - 1 ) ] = r;
+				order [ static_cast < size_t > ( b ) ] = l;
+
+			}
+
+		auto turn = [ & ] ( int32_t o, int32_t a, int32_t b ) {
+
+			return ( xs [ static_cast < size_t > ( a ) ] - xs [ static_cast < size_t > ( o ) ] ) * ( ys [ static_cast < size_t > ( b ) ] - ys [ static_cast < size_t > ( o ) ] ) - ( ys [ static_cast < size_t > ( a ) ] - ys [ static_cast < size_t > ( o ) ] ) * ( xs [ static_cast < size_t > ( b ) ] - xs [ static_cast < size_t > ( o ) ] );
+
+		};
+
+		base::list < int32_t > ring;
+
+		for ( int32_t pass = 0; pass < 2; pass++ ) {
+
+			int32_t start = ring.count ( );
+
+			for ( int32_t step = 0; step < order.count ( ); step++ ) {
+
+				int32_t k = order [ static_cast < size_t > ( pass ? order.count ( ) - 1 - step : step ) ];
+
+				while ( ring.count ( ) >= start + 2 && turn ( ring [ static_cast < size_t > ( ring.count ( ) - 2 ) ], ring [ static_cast < size_t > ( ring.count ( ) - 1 ) ], k ) <= 0.0 )
+					ring.resize ( ring.count ( ) - 1 );
+
+				ring.push ( k );
+
+			}
+
+			ring.resize ( ring.count ( ) - 1 );
+
+		}
+
+		if ( ring.count ( ) < 3 ) {
+
+			faces.push ( first );
+
+			continue;
+
+		}
+
+		hull_face made;
+
+		for ( int32_t k : ring )
+			made.corners.push ( corners [ static_cast < size_t > ( k ) ] );
+
+		for ( int32_t k = 0; k < 3; k++ )
+			made.normal [ k ] = n [ k ];
+
+		made.offset = first.offset;
+		faces.push ( made );
+
+	}
+
+	hull.faces = faces;
+
+	return merged;
 
 }
 

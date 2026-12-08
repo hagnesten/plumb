@@ -33,6 +33,12 @@ namespace assets {
 
 	void orient_faces ( const float* points, hull_result& hull );
 
+	int32_t orient_by_neighbours ( const float* points, hull_result& hull );
+
+	int32_t close_open_edges ( hull_result& hull );
+
+	void prepare_hull ( const float* points, hull_result& hull );
+
 	bool build_hull_mesh ( const float* points, const hull_result& hull, hull_mesh& out );
 
 	void set_vector ( kv3_tree& tree, int32_t node, const double* values, int32_t count );

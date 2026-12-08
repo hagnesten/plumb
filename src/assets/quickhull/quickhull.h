@@ -61,6 +61,8 @@ namespace assets {
 
 	bool build_flat_hull ( const float* points, int32_t count, hull_result& out );
 
+	int32_t merge_flush_faces ( const float* points, hull_result& hull );
+
 	bool build_hull ( const float* points, int32_t count, hull_result& out );
 
 	double hull_depth ( const float* points, int32_t point, const hull_result& hull );
