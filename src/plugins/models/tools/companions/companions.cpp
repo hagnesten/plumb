@@ -273,9 +273,34 @@ bool models::editor::model_viewmodel_action ( const wchar_t* action, const wchar
 	const wchar_t* word = base::same_text ( action, L"fire" ) ? L"/shoot" : base::same_text ( action, L"inspect" ) ? L"/lookat" : base::same_text ( action, L"reload" ) ? L"/reload" : base::same_text ( action, L"draw" ) ? L"/draw" : L"/idle";
 	const wchar_t* clip = nullptr;
 
+	auto wanted = [ & ] ( const wchar_t* name ) {
+
+		return base::contains_folded ( name, word ) && base::contains_folded ( name, L".vnmclip" ) && !base::contains_folded ( name, L"silent" ) && !base::contains_folded ( name, L"_draw" );
+
+	};
+
 	for ( const assets::resource_reference& reference : info.references )
-		if ( !clip && base::contains_folded ( reference.name.get ( ), word ) && base::contains_folded ( reference.name.get ( ), L".vnmclip" ) && !base::contains_folded ( reference.name.get ( ), L"silent" ) && !base::contains_folded ( reference.name.get ( ), L"_draw" ) )
+		if ( !clip && wanted ( reference.name.get ( ) ) )
 			clip = reference.name.get ( );
+
+	base::text referenced_clip;
+
+	for ( const assets::resource_reference& reference : info.references ) {
+
+		base::list < uint8_t > child_bytes;
+		assets::resource_info child;
+
+		if ( clip || !base::contains_folded ( reference.name.get ( ), L".vnmgraph" ) || !read_archive_file ( *archive, reference.name.get ( ), child_bytes ) || !assets::read_resource ( child_bytes.data ( ), static_cast < uint64_t > ( child_bytes.count ( ) ), child ) )
+			continue;
+
+		for ( const assets::resource_reference& inner : child.references )
+			if ( referenced_clip.empty ( ) && wanted ( inner.name.get ( ) ) )
+				referenced_clip = inner.name;
+
+		if ( !referenced_clip.empty ( ) )
+			clip = referenced_clip.get ( );
+
+	}
 
 	if ( !clip || !model_play_game_clip ( clip ) ) {
 
