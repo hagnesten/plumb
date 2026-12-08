@@ -150,6 +150,7 @@
     <ClCompile Include="src\plugins\models\harness\skeleton_all\skeleton_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\skin_all\skin_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\vmdl_all\vmdl_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\vpk_all\vpk_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\weights_all\weights_all.cpp" />
     <ClCompile Include="src\plugins\models\tools\animation\animation.cpp" />
     <ClCompile Include="src\plugins\models\tools\clip_edit\clip_edit.cpp" />
@@ -176,6 +177,7 @@
     <ClCompile Include="src\plugins\models\tools\thumbs\thumbs.cpp" />
     <ClCompile Include="src\plugins\models\tools\turntable\turntable.cpp" />
     <ClCompile Include="src\plugins\models\tools\vmdl_out\vmdl_out.cpp" />
+    <ClCompile Include="src\plugins\models\tools\vpk_out\vpk_out.cpp" />
     <ClCompile Include="src\plugins\models\tools\weights\weights.cpp" />
     <ClCompile Include="src\plugins\models\views\browser\browser.cpp" />
     <ClCompile Include="src\plugins\models\views\editor\editor.cpp" />
@@ -320,6 +322,7 @@
     <ClInclude Include="src\plugins\models\harness\skeleton_all\skeleton_all.h" />
     <ClInclude Include="src\plugins\models\harness\skin_all\skin_all.h" />
     <ClInclude Include="src\plugins\models\harness\vmdl_all\vmdl_all.h" />
+    <ClInclude Include="src\plugins\models\harness\vpk_all\vpk_all.h" />
     <ClInclude Include="src\plugins\models\harness\weights_all\weights_all.h" />
     <ClInclude Include="src\plugins\models\tools\animation\animation.h" />
     <ClInclude Include="src\plugins\models\tools\clip_edit\clip_edit.h" />
@@ -346,6 +349,7 @@
     <ClInclude Include="src\plugins\models\tools\thumbs\thumbs.h" />
     <ClInclude Include="src\plugins\models\tools\turntable\turntable.h" />
     <ClInclude Include="src\plugins\models\tools\vmdl_out\vmdl_out.h" />
+    <ClInclude Include="src\plugins\models\tools\vpk_out\vpk_out.h" />
     <ClInclude Include="src\plugins\models\tools\weights\weights.h" />
     <ClInclude Include="src\plugins\models\views\browser\browser.h" />
     <ClInclude Include="src\plugins\models\views\editor\editor.h" />

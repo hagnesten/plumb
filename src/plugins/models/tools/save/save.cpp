@@ -2,12 +2,22 @@
 #include "plugins/shared/disk/disk.h"
 #include "base/strings/strings.h"
 
+const wchar_t* models::archive_relative ( const wchar_t* game_path ) {
+
+	for ( const wchar_t* at = game_path; at && *at; at++ )
+		if ( *at == L':' || *at == L'\\' )
+			return disk::game_path_start ( game_path );
+
+	return game_path;
+
+}
+
 bool models::model_output_path ( const wchar_t* folder, const wchar_t* game_path, base::writer& out ) {
 
 	if ( !folder || !*folder || !game_path || !*game_path )
 		return false;
 
-	const wchar_t* rooted = disk::game_path_start ( game_path );
+	const wchar_t* rooted = archive_relative ( game_path );
 
 	out.add ( folder );
 
@@ -28,7 +38,7 @@ bool models::source_output_path ( const wchar_t* folder, const wchar_t* game_pat
 	if ( !folder || !*folder || !game_path || !*game_path )
 		return false;
 
-	const wchar_t* rooted = disk::game_path_start ( game_path );
+	const wchar_t* rooted = archive_relative ( game_path );
 
 	out.add ( folder );
 

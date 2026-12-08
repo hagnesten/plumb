@@ -4,6 +4,8 @@
 
 namespace models {
 
+	const wchar_t* archive_relative ( const wchar_t* game_path );
+
 	bool model_output_path ( const wchar_t* folder, const wchar_t* game_path, base::writer& out );
 
 	bool source_output_path ( const wchar_t* folder, const wchar_t* game_path, base::writer& out );

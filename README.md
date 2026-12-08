@@ -472,6 +472,7 @@ A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser
 - The outliner, inspector, history and graph are dockable panes that can be moved to any edge and resized; the layout is saved per user.
 - A model browser lists every model in the archive with search and rendered thumbnails, and models can be forked to new game paths.
 - Models write out as `.vmdl` source in ModelDoc's node layout, with the mesh and animations in a `.glb` beside it. `--model-vmdl-all` writes all 14,001 and parses them back with every attachment, hitbox, body group and animation.
+- Edited models and clips pack into VPKs at their game paths. `--model-vpk-all` packs 1,401 game models and reads every one back identically.
 - Turntables export as PNG frames or H.264 MP4.
 - A viewmodel camera shows weapons from the first-person eye point, with CS2's 68-degree viewmodel field of view.
 - Clips can be retargeted onto another skeleton by bone name and baked as new `.vnmclip_c` files, with translations scaled to the target's bone lengths. `--anim-retarget-all` retargets all 2,841 clips onto their own skeletons through another clip and gets every frame back.
