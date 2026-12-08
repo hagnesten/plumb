@@ -1,5 +1,6 @@
 #include "plugins/models/tools/interchange/interchange.h"
 #include "plugins/models/tools/gltf_io/gltf_io.h"
+#include "assets/dmx_model/dmx_model.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 #include "base/files/files.h"
@@ -80,10 +81,11 @@ bool models::editor::model_export_file ( const wchar_t* path, base::writer& note
 
 	bool obj = path && base::ends_with_folded ( path, L".obj" );
 	bool smd = path && base::ends_with_folded ( path, L".smd" );
+	bool dmx = path && base::ends_with_folded ( path, L".dmx" );
 
-	if ( model_mesh.vertices.empty ( ) || ( !obj && !smd ) ) {
+	if ( model_mesh.vertices.empty ( ) || ( !obj && !smd && !dmx ) ) {
 
-		note.add ( L"Open a model and give a .glb, .obj or .smd path." );
+		note.add ( L"Open a model and give a .glb, .obj, .smd or .dmx path." );
 
 		return false;
 
@@ -91,7 +93,15 @@ bool models::editor::model_export_file ( const wchar_t* path, base::writer& note
 
 	base::list < char > text;
 
-	if ( obj )
+	if ( dmx ) {
+
+		assets::dmx_document document;
+
+		assets::model_to_dmx ( model_mesh, document );
+		assets::write_dmx_text ( document, text );
+		smd = true;
+
+	} else if ( obj )
 		assets::write_obj ( model_mesh, model.path.get ( ), text );
 	else
 		assets::write_smd ( model_mesh, text );
