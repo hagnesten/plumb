@@ -445,12 +445,13 @@ void models::editor::render_scene ( ) {
 
 	}
 	model_stage.source = archive_service ( );
+	model_refresh_display ( );
 
 	int32_t uploads_before = model_stage.mesh_uploads;
 
-	if ( ( model_animating ( ) || model_ik_active ) && model_skin_pending && model_stage.mesh_uploaded == model_mesh_revision && model_skinned.count ( ) == model_mesh.vertices.count ( ) * stage::mesh_vertex_floats ) {
+	if ( ( model_animating ( ) || model_ik_active ) && model_skin_pending && model_stage.mesh_uploaded == model_display_revision && model_skinned.count ( ) == model_display.vertices.count ( ) * stage::mesh_vertex_floats ) {
 
-		gpu->scene_update_vertices ( model_skinned.data ( ), model_mesh.vertices.count ( ) );
+		gpu->scene_update_vertices ( model_skinned.data ( ), model_display.vertices.count ( ) );
 		model_skin_pending = false;
 
 	}
@@ -459,7 +460,9 @@ void models::editor::render_scene ( ) {
 	base::list < int32_t > batches;
 	float point [ 3 ] = { };
 
-	if ( !model_effect.entries.empty ( ) && model_attachment_point ( model_effect_row, point ) ) {
+	bool anchored = !model_effect.entries.empty ( ) && ( model_effect_row >= 0 ? model_attachment_point ( model_effect_row, point ) : model_companion_point ( model_effect_companion, model_effect_companion_attachment, point ) );
+
+	if ( anchored ) {
 
 		float source [ 3 ] = { };
 
@@ -480,7 +483,7 @@ void models::editor::render_scene ( ) {
 
 	base::list < float > no_lines;
 
-	model_stage.render ( *gpu, this, model_mesh, model_mesh_revision, 1u, model_mesh.default_groups, model_frame, ink ( tone::SUNKEN ), model_turning ? no_lines : model_lines, model_turning ? -1 - model_lines_revision : model_lines_revision, model_effect.entries.empty ( ) ? nullptr : &model_effect_stage, &quads, &batches );
+	model_stage.render ( *gpu, this, model_display, model_display_revision, 1u, model_mesh.default_groups, model_frame, ink ( tone::SUNKEN ), model_turning ? no_lines : model_lines, model_turning ? -1 - model_lines_revision : model_lines_revision, model_effect.entries.empty ( ) ? nullptr : &model_effect_stage, &quads, &batches );
 
 	if ( ( model_animating ( ) || model_ik_active ) && model_stage.mesh_uploads != uploads_before ) {
 

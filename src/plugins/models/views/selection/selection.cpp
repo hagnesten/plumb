@@ -11,7 +11,7 @@ void models::editor::draw_selection_marks ( math::rect view ) {
 		return;
 
 	plugin::painter& c = paint ( );
-	bool posed = ( model_animating ( ) || model_ik_active ) && model_skinned.count ( ) == model_mesh.vertices.count ( ) * stage::mesh_vertex_floats;
+	bool posed = ( model_animating ( ) || model_ik_active ) && model_skinned.count ( ) >= model_mesh.vertices.count ( ) * stage::mesh_vertex_floats;
 	int32_t step = base::max ( 1, model_selection.count ( ) / selection_draw_limit );
 
 	c.push_clip ( view );
@@ -42,7 +42,7 @@ void models::editor::draw_weight_marks ( math::rect view ) {
 
 	plugin::painter& c = paint ( );
 	int32_t bone = static_cast < int32_t > ( model_outline [ static_cast < size_t > ( outline_pick ) ].stat );
-	bool posed = ( model_animating ( ) || model_ik_active ) && model_skinned.count ( ) == model_mesh.vertices.count ( ) * stage::mesh_vertex_floats;
+	bool posed = ( model_animating ( ) || model_ik_active ) && model_skinned.count ( ) >= model_mesh.vertices.count ( ) * stage::mesh_vertex_floats;
 	int32_t step = base::max ( 1, model_mesh.vertices.count ( ) / weight_draw_limit );
 	render::color accent = ink ( tone::ACCENT );
 

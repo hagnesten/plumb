@@ -1,0 +1,16 @@
+plugin load vpk
+plugin load models
+assets @archive weapons/models/shared/arms/weapon_arms.vmdl_c
+frames 20
+modelviewmodel weapons/models/ak47/weapon_rif_ak47.vmdl agents/models/shared/arms/glove_sporty/glove_sporty.vmdl
+frames 20
+shot pairrest
+modelcamera viewmodel 68
+frames 6
+shot paircam
+modelviewmodel fire
+frames 6
+shot pairfire
+theme light
+frames 6
+shot pairfirelight

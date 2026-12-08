@@ -146,7 +146,8 @@ void models::editor::advance_model_animation ( ) {
 		return;
 
 	model_frame_pose ( frame, model_pose_world );
-	assets::skin_vertices ( model_mesh, model_pose_world, model_skinned );
+	model_refresh_display ( );
+	assets::skin_vertices ( model_display, model_pose_world, model_skinned );
 	model_anim_frame = frame;
 	model_skin_pending = true;
 	model_overlay_pick = -2;

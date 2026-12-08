@@ -84,7 +84,8 @@ bool models::editor::model_ragdoll ( float seconds, base::writer& note ) {
 	assets::pose_ragdoll ( model_mesh, start, state, posed );
 	model_anim_playing = false;
 	model_pose_world = static_cast < base::list < float >&& > ( posed );
-	assets::skin_vertices ( model_mesh, model_pose_world, model_skinned );
+	model_refresh_display ( );
+	assets::skin_vertices ( model_display, model_pose_world, model_skinned );
 	model_ik_active = true;
 	model_skin_pending = true;
 	model_overlay_pick = -2;

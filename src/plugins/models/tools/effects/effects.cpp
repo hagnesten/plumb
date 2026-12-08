@@ -25,6 +25,7 @@ bool models::editor::model_play_effect ( int32_t row, const wchar_t* path ) {
 	model_effect = static_cast < assets::particle_scene&& > ( loaded );
 	model_effect_path = base::text ( path );
 	model_effect_row = row;
+	model_effect_companion = -1;
 	model_effect_stage.kit = this;
 	model_effect_stage.source = archive;
 	model_effect_stage.forget ( );
@@ -42,6 +43,7 @@ void models::editor::model_stop_effect ( ) {
 
 	model_effect = assets::particle_scene ( );
 	model_effect_row = -1;
+	model_effect_companion = -1;
 	model_effect_path = base::text ( );
 	redraw ( 2 );
 

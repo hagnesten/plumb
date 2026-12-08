@@ -66,7 +66,8 @@ bool models::editor::model_solve_aim ( int32_t bone, int32_t chain, const wchar_
 
 	model_anim_playing = false;
 	model_pose_world = static_cast < base::list < float >&& > ( solved );
-	assets::skin_vertices ( model_mesh, model_pose_world, model_skinned );
+	model_refresh_display ( );
+	assets::skin_vertices ( model_display, model_pose_world, model_skinned );
 	model_ik_active = true;
 	model_skin_pending = true;
 	model_overlay_pick = -2;
@@ -101,7 +102,8 @@ bool models::editor::model_solve_ik ( int32_t bone, const float* target, bool lo
 
 	model_anim_playing = false;
 	model_pose_world = static_cast < base::list < float >&& > ( solved );
-	assets::skin_vertices ( model_mesh, model_pose_world, model_skinned );
+	model_refresh_display ( );
+	assets::skin_vertices ( model_display, model_pose_world, model_skinned );
 	model_ik_active = true;
 	model_skin_pending = true;
 	model_overlay_pick = -2;
