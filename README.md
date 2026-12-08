@@ -478,6 +478,8 @@ A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser
 - Normals and tangents are decoded and written in both of CS2's compressed formats and recomputed after topology edits and decimation. All 24.9 million compressed normals in the game encode back to the same direction.
 - New meshes import from `.glb`, `.obj`, `.smd` and `.dmx` (keyvalues2 and binary DMX, read by Plumb's own reader) into any draw call, with UVs, normals, skin weights and missing bones added.
 - Physics triangle meshes draw in the viewport, move and scale with their part, and get bounding-volume trees from Plumb's own builder. All 4,918 trees in the game check under Plumb's reading of the format.
+- Viewmodel previews open the first-person arms with a weapon on the `wpn` bone and a glove on the hands, then play fire, reload, draw and inspect clips with the muzzle flash on the weapon's attachment. All 11 gloves and 81 weapons pair with the arms.
+- Presets carry hitboxes, attachments and ragdoll joint limits from one model to another.
 - The open model autosaves a minute after the last edit, and an A/B button swaps between it and a marked state, each with its own undo history.
 - Models export to `.obj` and Valve `.smd` (skeleton and weights) with Plumb's own writers and import edited positions back. `--model-interchange-all` round-trips all 13,992 models with meshes both ways.
 - New models start from templates (prop, character, weapon, knife, chicken, hostage), and hitboxes save and apply as presets by bone (`--model-presets-all`: 339 of 339).

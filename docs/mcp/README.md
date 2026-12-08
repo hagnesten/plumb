@@ -211,7 +211,7 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_export_file` | `path` | Exports the model as `.glb`, `.obj` (Y-up) or `.smd` (Source axes, skeleton and weights). |
 | `model_import_file` | `path` | Imports vertex positions from a `.glb`, `.obj` or `.smd` as one undo step. `model_export_file` also writes `.dmx`. |
 | `model_new` | `template` (prop, character, weapon, knife, chicken, hostage), `path` | Opens the template's game model and forks it to the new game path. |
-| `model_preset` | `op` (save or apply), `path` | Saves the model's hitboxes as a preset file, or applies one to the same bones as one undo step. |
+| `model_preset` | `op` (save or apply), `path` | Saves the model's hitboxes, attachments and joint limits as a preset file, or applies one as one undo step. |
 | `model_decimate` | `keep`, `mesh` | Quadric decimation to the share of triangles, seams and open edges locked; reports the error in units. |
 | `model_view` | `mode` | Viewport mode: lit, albedo, normals, uv, clay or wireframe. |
 | `model_geometry` | `op`, `amount`, `depth` | Extrude, inset, bevel, split, weld, mirror, bridge, flip or normals on the selected vertices as one undo step; new vertices get recomputed normals and become the selection. |
@@ -224,6 +224,8 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_graph_edit` | `op` (fields, set, resource, save), `node`, `field`, `value`, `index`, `folder` | Lists and edits graph node fields, swaps clips, and saves `.vnmgraph_c`. |
 | `model_curve` | `bone`, `op` (report, set, show, off), `frame`, `channel`, `degrees` | Reports a bone's rotation curves, keys one channel, or opens and closes the curve pane. |
 | `model_onion` | `step`, `count` | Onion skin: ghost poses step frames apart, count each way; step 0 turns it off. |
+| `model_companion` | `op` (add, list or clear), `path`, `attach` | Shows other models with the open one, following its bones by name or riding on one bone. |
+| `model_viewmodel` | `action`, `extra` | With a weapon path, opens the first-person arms with the weapon and a glove; with fire, reload, draw, inspect or idle, plays that viewmodel clip, fire with a muzzle flash. |
 | `model_blend_clip` | `path`, `weight`, `mode` (override, additive), `mask`, `folder` | Blends or layers another clip of the same skeleton into the game clip, optionally on one bone's subtree, and bakes it. |
 | `model_save_vpk` | `path` | Packs the model, and the edited game clip, into a VPK at their game paths. |
 | `model_export_vmdl` | `folder` | Writes the model as ModelDoc-style `.vmdl` source with its mesh and animations in a `.glb` beside it. |
