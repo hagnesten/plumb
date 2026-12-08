@@ -394,9 +394,10 @@ The canvas replaces the material's texture in the viewport and in `model_render`
 
 [showcase](showcase) holds the inputs behind the showcase in the main README:
 
-- `vex_body.txt` is the body description;
+- `vex_body.txt` is the body description for `model_body` (440 shapes, framed boxes and ellipsoids);
 - `vex_paint.txt` and `redline_paint.txt` are the paint descriptions;
-- `vex.json` and `redline.json` are the complete MCP call lists.
+- `vex.json` (Vex with the regular knife, the walk and turntable videos), `vex_karambit.json` (Vex with the Redline karambit) and `redline.json` are the complete MCP call lists;
+- `blender/vex_build.py` lays out the two Vex descriptions from the skeleton's joints and builds the same design in Blender as a reference, and `blender/vex_render.py` renders the Blender reference stills.
 
 The call lists open the archive (`@archive` stands for the path to `pak01_dir.vpk`), fork the game models, build and paint, key the walk, and render. They use paths relative to the repository root. Sent in order by any MCP client to `Plumb.exe --mcp`, they reproduce `docs/media/showcase`, and the saved model and clip go to `build/showcase`.
 

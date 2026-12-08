@@ -20,25 +20,25 @@
     {
         "tool":  "model_body",
         "args":  {
-                     "spec":  "sphere pelvis 0 0 0 0.3",
+                     "spec":  "docs/models/showcase/vex_body.txt",
                      "mesh":  1,
                      "call":  0,
                      "only":  "true"
                  }
     },
     {
-        "tool":  "model_import_mesh",
+        "tool":  "model_paint",
         "args":  {
-                     "path":  "build/showcase/vex.glb",
+                     "spec":  "docs/models/showcase/vex_paint.txt",
                      "mesh":  1,
                      "call":  0,
-                     "skeleton":  "false"
+                     "size":  4096
                  }
     },
     {
         "tool":  "material_texture",
         "args":  {
-                     "png":  "build/showcase/vex-color.png",
+                     "png":  "build/showcase/vex-suit.png",
                      "path":  "agents/models/vex/materials/vex_suit_color.vtex",
                      "folder":  "build/showcase",
                      "format":  "bc7"
@@ -48,7 +48,7 @@
         "tool":  "model_companion",
         "args":  {
                      "op":  "add",
-                     "path":  "weapons/models/knife/knife_karambit/weapon_knife_karambit.vmdl",
+                     "path":  "weapons/models/knife/knife_default_t/weapon_knife_default_t.vmdl",
                      "attach":  "hand_R"
                  }
     },
@@ -2748,7 +2748,7 @@
                      "zoom":  0.92,
                      "exposure":  1.3,
                      "denoise":  "false",
-                     "finishes":  "glove|0.55|0|0.45|ffffff|build/showcase/vex-color.png|build/showcase/vex-normal.png;karambit|0.3|0.9|0|ffffff|build/showcase/redline-texture.png",
+                     "finishes":  "glove|0.75|0|0.25;knife|0.3|0.9|0",
                      "animate":  "true",
                      "frames":  1,
                      "first":  10
@@ -2767,7 +2767,7 @@
                      "zoom":  0.92,
                      "exposure":  1.3,
                      "denoise":  "false",
-                     "finishes":  "glove|0.55|0|0.45|ffffff|build/showcase/vex-color.png|build/showcase/vex-normal.png;karambit|0.3|0.9|0|ffffff|build/showcase/redline-texture.png",
+                     "finishes":  "glove|0.75|0|0.25;knife|0.3|0.9|0",
                      "animate":  "true",
                      "frames":  1,
                      "first":  10,
@@ -2787,7 +2787,7 @@
                      "zoom":  0.92,
                      "exposure":  1.3,
                      "denoise":  "false",
-                     "finishes":  "glove|0.55|0|0.45|ffffff|build/showcase/vex-color.png|build/showcase/vex-normal.png;karambit|0.3|0.9|0|ffffff|build/showcase/redline-texture.png",
+                     "finishes":  "glove|0.75|0|0.25;knife|0.3|0.9|0",
                      "animate":  "true",
                      "first":  26,
                      "frames":  1
@@ -2806,7 +2806,7 @@
                      "zoom":  0.32,
                      "exposure":  1.3,
                      "denoise":  "false",
-                     "finishes":  "glove|0.55|0|0.45|ffffff|build/showcase/vex-color.png|build/showcase/vex-normal.png;karambit|0.3|0.9|0|ffffff|build/showcase/redline-texture.png",
+                     "finishes":  "glove|0.75|0|0.25;knife|0.3|0.9|0",
                      "focus":  0.88,
                      "frames":  1,
                      "first":  10,
@@ -2826,7 +2826,7 @@
                      "zoom":  0.95,
                      "exposure":  1.3,
                      "denoise":  "true",
-                     "finishes":  "glove|0.55|0|0.45|ffffff|build/showcase/vex-color.png|build/showcase/vex-normal.png;karambit|0.3|0.9|0|ffffff|build/showcase/redline-texture.png",
+                     "finishes":  "glove|0.75|0|0.25;knife|0.3|0.9|0",
                      "animate":  "true",
                      "frames":  96
                  }
@@ -2844,10 +2844,11 @@
                      "zoom":  0.95,
                      "exposure":  1.3,
                      "denoise":  "true",
-                     "finishes":  "glove|0.55|0|0.45|ffffff|build/showcase/vex-color.png|build/showcase/vex-normal.png;karambit|0.3|0.9|0|ffffff|build/showcase/redline-texture.png",
+                     "finishes":  "glove|0.75|0|0.25;knife|0.3|0.9|0",
                      "turn":  360,
                      "frames":  128,
                      "animate":  "true"
                  }
     }
 ]
+

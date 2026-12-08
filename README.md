@@ -72,7 +72,7 @@ Plumb is a disassembler, decompiler, debugger and memory analysis tool for Windo
 ## Formats
 
 - **PE:** PE32/PE32+, WOW64, Windows on ARM. PDB files are read by Plumb's own reader.
-- **ELF:** 32/64-bit, both byte orders, relocatable objects with relocations applied, all PLT/GOT forms, DWARF 2–5. Separate debug files by build ID and `.gnu_debuglink`.
+- **ELF:** 32/64-bit, both byte orders, relocatable objects with relocations applied, all PLT/GOT forms, DWARF 2â€“5. Separate debug files by build ID and `.gnu_debuglink`.
 - **Mach-O:** thin and fat binaries, chained fixups.
 - **.NET:** all metadata tables, IL bodies with exception clauses, generics.
 - **Java/Android:** `.class`, `.jar`, DEX, multi-DEX APK, vdex/OAT.
@@ -216,7 +216,7 @@ Memory scanner (Ctrl+6). Works on any running process opened from its process li
 
 Class reconstruction over live memory (Ctrl+5), in the style of ReClass.
 
-- Field types: hex 8–64, signed and unsigned integers, bool, float, double, Vector2/3/4, 3×3 and 4×4 matrices, inline ASCII and UTF-16, `char*`, `wchar_t*`, class pointers, nested classes, arrays of any type or class, vtables and function pointers.
+- Field types: hex 8â€“64, signed and unsigned integers, bool, float, double, Vector2/3/4, 3Ã—3 and 4Ã—4 matrices, inline ASCII and UTF-16, `char*`, `wchar_t*`, class pointers, nested classes, arrays of any type or class, vtables and function pointers.
 - Class addresses are expressions: `game.exe+1A2B0`, `[game.exe+10]+18`, nested dereferences.
 - Retype keeps the layout: smaller types leave hex padding, larger types absorb the following fields.
 - Reordering by drag or Ctrl+Up/Down, insertion and removal of fields.
@@ -359,7 +359,7 @@ The VPK Browser plugin (load it under Plugins, then Ctrl+Alt+V or its button on 
 - Source VPK (version 1 and 2, which covers Source 2 games such as Counter-Strike 2). The directory file and its numbered `_000.vpk` parts are memory-mapped rather than loaded, so archives of tens of gigabytes open at once. Files whose part is not on disk are flagged as missing, and the archive can be checked against its CRC32 and MD5 chunk hashes. Nested VPKs open in a new tab. This was tested against the real Counter-Strike 2 `pak01_dir.vpk`.
 - Any compiled Source 2 resource (`_c`) can be inspected. The inspector lists its blocks with offsets and sizes, shows KeyValues3 (versions 3, 4 and 5, including binary blobs) as a tree or as text, and shows the referenced files as links that open them. It also finds which files refer to the current one and gives a hex view of each block.
 - `.vtex_c` textures decode BC1, BC3, BC4, BC5, BC6H, BC7, ETC2 and EAC, plain 8- and 16-bit and float formats, YCoCg and hemi-octahedral normals. A texture view has pickers for mip level, cube face and slice, toggles for the RGBA channels, exposure for HDR, zoom and pan, and PNG or EXR export, all with Plumb's own encoders.
-- `.vmdl_c` models draw every mesh with its textures, LODs, body groups and material groups, including models that keep their buffers in the older VBIB layout and models with more than 64 resource blocks. The skeleton can be shown as an overlay, and animations from the model's animation group play with a timeline, speed control and frame stepping. On a weapon, the skins named in `items_game.txt` are listed with their real names and rarities, including newer skins stored as composite materials (`.vcompmat_c`), which use their albedo texture. `--weapons-test <pak01_dir.vpk> --weapons-out <report>` loads every weapon model in the item catalog and resolves and decodes every skin for it: all 71 weapon models and all 1,456 skins pass (3 of them are solid colors with no pattern texture). `docs/captures/weapon-skins.txt` captures a few of them. Lit models use physically based shading. The material's normal map (including Source 2's hemi-octahedral normals), roughness and metalness map and ambient occlusion map are read from its parameters. Lighting is a key and a fill light plus sky lighting for ambient and reflections, with ACES tone mapping and 4× MSAA. The key light casts soft shadows from a 2048 shadow map, which can be turned off. Camera positions can be saved as views and jumped back to. Painted skins keep the weapon's normal and roughness detail. The View section of the model options switches between lit, albedo, normals, UV, clay, wireframe, overdraw, roughness and metalness rendering, and sets the field of view. The fly button turns the orbit camera into a free camera: drag to look, WASD to move, Q and E for down and up, and Shift to go faster. Scrolling changes the fly speed.
+- `.vmdl_c` models draw every mesh with its textures, LODs, body groups and material groups, including models that keep their buffers in the older VBIB layout and models with more than 64 resource blocks. The skeleton can be shown as an overlay, and animations from the model's animation group play with a timeline, speed control and frame stepping. On a weapon, the skins named in `items_game.txt` are listed with their real names and rarities, including newer skins stored as composite materials (`.vcompmat_c`), which use their albedo texture. `--weapons-test <pak01_dir.vpk> --weapons-out <report>` loads every weapon model in the item catalog and resolves and decodes every skin for it: all 71 weapon models and all 1,456 skins pass (3 of them are solid colors with no pattern texture). `docs/captures/weapon-skins.txt` captures a few of them. Lit models use physically based shading. The material's normal map (including Source 2's hemi-octahedral normals), roughness and metalness map and ambient occlusion map are read from its parameters. Lighting is a key and a fill light plus sky lighting for ambient and reflections, with ACES tone mapping and 4Ã— MSAA. The key light casts soft shadows from a 2048 shadow map, which can be turned off. Camera positions can be saved as views and jumped back to. Painted skins keep the weapon's normal and roughness detail. The View section of the model options switches between lit, albedo, normals, UV, clay, wireframe, overdraw, roughness and metalness rendering, and sets the field of view. The fly button turns the orbit camera into a free camera: drag to look, WASD to move, Q and E for down and up, and Shift to go faster. Scrolling changes the fly speed.
 - `.vpcf_c` particle systems play in the viewer. Emitters, initializers, operators and renderers are read into a CPU simulation, and child systems start with their delays.
   - The simulation handles instant, continuous and maintain emitters. Particles start in spheres, boxes and rings with random lifetime, radius, alpha, color, rotation, sequence, velocity and trail length, plus float and vector inputs: literals, random ranges, noise, and remaps of age, speed, particle number, particle attributes and vector components, control points and detail level.
   - Operators cover movement with gravity and drag, decay, the fade variants, radius and color interpolation, spin, oscillation, scalar lerps and ramps, set float and vector, and velocity limits.
@@ -419,7 +419,7 @@ A plugin (load it under Plugins, then Ctrl+Alt+K) for building and editing Sourc
 - Every one of the 2,490 CS2 systems reloads identically after saving to `.vpcf_c` and after saving to `.vpcf` (`--particle-roundtrip <pak01_dir.vpk> --particle-out <report>`). The open button loads `.vpcf` and `.vpcf_c` files from disk, with child systems found next to them or in the open archive. The save pane lists the changes in the selected system against the file it came from.
 - The timeline under the preview (stopwatch button) has play, pause, frame steps, 0.05x to 4x speed and a ruler to scrub. Shift-dragging the ruler sets a loop range with handles. Each system has a lane showing its start delay, its emitters (bursts as ticks, continuous emission as bars) and its live particle count. A child's lane has a handle at its start; dragging it writes the child's `m_flDelay` in its parent, in 0.01 s steps and with undo. Onion skin draws earlier frames faded. Scrubbing replays the effect from the start with a fixed step, so the same time always shows the same particles.
 - The preview uses the theme's background. The moon button cycles it through dark (for additive effects), mid grey and light. The Grid chip shows the size of one grid cell in game units. The Stand-in chip puts an AK-47, AWP or knife from the archive at the picked control point to judge scale.
-- The save pane exports the timeline, or the loop range when one is set, at 640×360 and 30 frames per second, without the grid and gizmos. The output is either numbered PNG files or an MP4. Plumb writes the MP4 itself: Constrained Baseline H.264 inside its own MP4 container. It has its own encoder, with Intra 16x16 and full-pel motion-compensated P frames, CAVLC, and a key frame every 60 frames at QP 22. A self-test decodes every frame with an independent decoder and matches the encoder's reconstruction bit for bit. A 720p frame costs about 47 KB as a key frame and 7 KB as a P frame, where the old uncompressed macroblocks cost 1.4 MB.
+- The save pane exports the timeline, or the loop range when one is set, at 640Ã—360 and 30 frames per second, without the grid and gizmos. The output is either numbered PNG files or an MP4. Plumb writes the MP4 itself: Constrained Baseline H.264 inside its own MP4 container. It has its own encoder, with Intra 16x16 and full-pel motion-compensated P frames, CAVLC, and a key frame every 60 frames at QP 22. A self-test decodes every frame with an independent decoder and matches the encoder's reconstruction bit for bit. A 720p frame costs about 47 KB as a key frame and 7 KB as a P frame, where the old uncompressed macroblocks cost 1.4 MB.
 - Every edit goes into an undo history (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z, and a history list to jump to any state). Dragging one field is one step. Field edits rebuild the preview without restarting it; adding or removing child systems restarts it.
 - `--particle-edit <script> --particle-out <report> --particle-archive <pak01_dir.vpk> --particle-work <folder>` runs an edit script headless. Each line is either a capture-script word (`edititem`, `editset KEY value`, `editchild`, `editimport`, `editimportfork`, `editforklinked`, `editmotion`, `editendcap`, `editseek`, `editsave`, `editopenfile`, `editcompare` and the rest), `archive <path>`, `open <entry>`, or a check (`check systems N`, `check particles N`, `check history N`, `check file <path>`, `check note <text>`, `check reloaded`). `@archive` and `@out` expand to the archive and work folder. `docs/particles/edit-full.txt` covers the whole flow: it opens the CS2 grenade explosion, edits it, adds a new child, forks a game system and a linked child, plays it with an orbiting control point and an end cap, then saves and reloads it from `.vpcf` and from `.vpcf_c`. All 12 checks pass.
 - `--particle-edit-all <pak01_dir.vpk> --particle-out <report> --particle-work <folder>` runs the same flow on every particle system in the archive. Each one is opened with its children, edited, given a new child system, played with a moving control point and stepped on the timeline, saved as `.vpcf` and `.vpcf_c`, and reopened from both. All 2,490 Counter-Strike 2 systems pass: 4,980 files of each kind are written, and every saved system reloads identically from both formats.
@@ -538,33 +538,35 @@ Picking an attachment shows a field for a particle system. Any CS2 effect (or a 
 
 ### Showcase: Vex and the Redline karambit
 
-Vex is an original masked mercenary in red and black, and Redline is an original skin for the CS2 karambit. Vex's mesh was sculpted in Blender from scratch by the scripts in [docs/models/showcase/blender](docs/models/showcase/blender) and brought into the Model Editor through its MCP tools; Redline was painted entirely in Plumb. The recipes are in [docs/models/showcase](docs/models/showcase).
+Vex is an original masked mercenary in red and black, and Redline is an original skin for the CS2 karambit. Both are built only through the Model Editor's MCP tools, from the call lists in [docs/models/showcase](docs/models/showcase), and every picture and video below except the two Blender reference stills was rendered by Plumb's own path tracer and written by its own H.264 encoder.
 
-1. `vex_build.py` builds the body as a signed distance field on the CS2 agent skeleton: layered deltoids, biceps, triceps and forearm heads, pecs, abs, obliques, lats and traps, quads, hamstrings and calves, with grooves carved along the sternum, abs and pec lines and fabric folds at the elbows, knees, hips, waist and ankles. The gear is modelled into the same field: a belt with a steel and enamel buckle and pouches, an X harness with a chest ring, thigh holsters with grips and straps, two swords crossed on the back, gloves and boots. OpenVDB meshes it, and each vertex is weighted to the bones of the shapes nearest to it.
-2. `vex_render.py` shades the suit (pebbled fabric, black flanks and stripes, almond lenses in black eye patches), renders the Blender stills, and bakes a 4096 colour map and a tangent-space normal map before exporting a skinned `.glb`.
-3. In Plumb, `model_fork` copies a CS2 agent to `agents/models/vex/vex.vmdl`, `model_import_mesh` brings in the 288,532-vertex skinned mesh, and `material_texture` writes the colour map as a BC7 `.vtex_c`.
+1. `model_fork` copies a CS2 agent to `agents/models/vex/vex.vmdl`.
+2. `model_body` builds the body and gear from `vex_body.txt`: 440 shapes on the agent's skeleton, with framed ellipsoids for layered deltoids, biceps, triceps and forearm heads, pecs, abs, obliques, lats, traps, quads, hamstrings and calves, grooves cut along the sternum and abs, and the gear in the same field: a belt with a steel and enamel buckle and pouches, an X harness with a chest ring, thigh holsters with grips and straps, two swords crossed on the back, gloves and boots. It meshes 213,434 vertices on a 27-million-cell grid and weights each to the bones of its nearest shapes.
+3. `model_paint` paints the suit from `vex_paint.txt` on a 4096 canvas: crimson fabric with black flanks, shoulder caps and outer stripes, leather gloves and boots, every piece of gear in its own colour, almond lenses in black eye patches, a hex relief and noise for the fabric's normal map, grime and ray-traced occlusion. `material_texture` writes it as a BC7 `.vtex_c`.
 4. The walk cycle is a new 32-frame clip keyed bone by bone with `model_key`, with keys solved from the bones' world axes so the feet stay planted.
-5. The karambit rides on the right hand through `model_companion`, wearing the Redline texture painted with `model_paint`.
+5. The regular CS2 knife rides on the right hand through `model_companion`; `vex_karambit.json` renders the same walk with the Redline karambit.
 
-![Vex mid-stride with the Redline karambit, rendered in Blender Cycles](docs/media/showcase/vex-blender-dark.png)
+The two description files are generated by [vex_build.py](docs/models/showcase/blender/vex_build.py), which lays the shapes out from the skeleton's joint positions. It also builds the same design in Blender as a reference; those two Cycles stills are the first pictures.
 
-![The same pose in the light studio, Blender Cycles](docs/media/showcase/vex-blender-light.png)
+![Reference: the same design built and rendered in Blender Cycles](docs/media/showcase/vex-blender-dark.png)
 
-![Vex walking in Plumb's dark studio, path-traced by Plumb with the baked colour and normal maps](docs/media/showcase/vex-walk-dark.png)
+![Reference in the light studio, Blender Cycles](docs/media/showcase/vex-blender-light.png)
+
+![Vex mid-stride with the regular knife, built with model_body and model_paint and path-traced by Plumb](docs/media/showcase/vex-walk-dark.png)
 
 ![Vex in Plumb's light studio](docs/media/showcase/vex-walk-light.png)
 
 ![Vex from behind, with the crossed swords and harness](docs/media/showcase/vex-back.png)
 
-![Vex with the regular CS2 knife, from vex_default_knife.json](docs/media/showcase/vex-default-knife-dark.png)
+![Vex with the Redline karambit, from vex_karambit.json](docs/media/showcase/vex-karambit-dark.png)
 
-![The regular knife in the light studio](docs/media/showcase/vex-default-knife-light.png)
+![The karambit in the light studio](docs/media/showcase/vex-karambit-light.png)
 
 ![The Redline karambit: an etched crimson hex scale on a black blade, a polished edge, V marks and a red-striped grip](docs/media/showcase/redline-dark.png)
 
 ![Redline in the light studio](docs/media/showcase/redline-light.png)
 
-Videos, rendered by Plumb's path tracer and written by its own H.264 encoder: [the walk cycle](docs/media/showcase/vex-walk.mp4), [a walking turntable](docs/media/showcase/vex-turntable.mp4) and [the Redline turntable](docs/media/showcase/redline-turntable.mp4).
+Videos: [the walk cycle](docs/media/showcase/vex-walk.mp4), [a walking turntable](docs/media/showcase/vex-turntable.mp4) and [the Redline turntable](docs/media/showcase/redline-turntable.mp4).
 
 The recipes also write the game files to `build/showcase`: `vex.vmdl_c`, the walk clip as `.vnmclip_c`, the forked karambit model, and both textures as BC7 `.vtex_c` with mips.
 
@@ -683,7 +685,7 @@ The Model Editor adds 19 `model_` tools: `model_archive`, `model_list`, `model_o
 | X | References | N | Rename |
 | Y | Set type or prototype | ; or / | Comment |
 | H R B F | Number format | Ctrl+D | Bookmark |
-| \\ | Hide casts | Ctrl+Num − / + | Collapse or expand locals |
+| \\ | Hide casts | Ctrl+Num âˆ’ / + | Collapse or expand locals |
 | Ctrl+, | Settings | Ctrl+Shift+, | Colors |
 | Alt+F7 | Run script | Ctrl+F7 | Rerun script |
 | Alt+Shift+F7 | Run script without the JIT | | |

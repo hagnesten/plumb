@@ -503,6 +503,126 @@ for s in gear:
     apply(s)
 log("gear applied")
 
+kids = {}
+for bb in arm.data.bones:
+    if bb.parent and 'TWIST' not in bb.name and bb.name not in ('eye_target', 'eyeball_l', 'eyeball_r', 'jiggle_primary', 'scap_AIMUP', 'scap_R_AIMAT', 'scap_L_AIMAT', 'scapula_L', 'scapula_R', 'head_0_TWIST'):
+        kids.setdefault(bb.parent.name, []).append(bb.name)
+
+def bone_end(n):
+    c = kids.get(n, [])
+    if c:
+        return np.mean([J[k] for k in c], axis=0)
+    return J[n] + v(0, 0, 3.0) if n == 'head_0' else J[n]
+
+def seg_gap(n, point):
+    a, b = J[n], bone_end(n)
+    ab = b - a
+    t = 0.0 if ab @ ab < 1e-9 else float(np.clip((point - a) @ ab / (ab @ ab), 0, 1))
+    return float(np.linalg.norm(point - (a + t * ab)))
+
+skip_bones = ('root_motion', 'wpn', 'wpnPivot', 'eye_target', 'jiggle_primary', 'eyeball_l', 'eyeball_r', 'scap_AIMUP', 'scap_R_AIMAT', 'scap_L_AIMAT', 'scapula_L', 'scapula_R')
+
+def anchor(s, point):
+    names = [b for b in s['bones'] if b in J]
+    if not names:
+        names = [n for n in J if 'TWIST' not in n and n not in skip_bones]
+    return min(names, key=lambda n: seg_gap(n, point))
+
+def rel(name, point):
+    d = point - J[name]
+    return "%s %.4f %.4f %.4f" % (name, d[0], d[1], d[2])
+
+def emit(s):
+    p = s['p']; kind = s['kind']
+    head = "cut " if s['op'] == 'cut' else ""
+    if kind == 'cap':
+        b0 = anchor(s, p['a'])
+        b1 = anchor(s, p['b'])
+        return "%scapsule %s %s %.4f %.4f %.4f" % (head, rel(b0, p['a']), rel(b1, p['b']), p['ra'], p['rb'], s['k'])
+    if kind in ('ell', 'box', 'cyl'):
+        R = p['R']
+        if kind == 'cyl':
+            r = (p['r'], p['r'], p['hh'])
+            word, rr = 'ellipsoid', 0.0
+        elif kind == 'ell':
+            r = tuple(p['r'])
+            word, rr = 'ellipsoid', 0.0
+        else:
+            r = tuple(p['h'])
+            word, rr = 'box', p['rr']
+        b0 = anchor(s, p['c'])
+        x, y = R[:, 0], R[:, 1]
+        return "%s%s %s %.4f %.4f %.4f %.4f %.4f frame %.5f %.5f %.5f %.5f %.5f %.5f" % (head, word, rel(b0, p['c']), r[0], r[1], r[2], rr, s['k'], x[0], x[1], x[2], y[0], y[1], y[2])
+    raise ValueError(kind)
+
+spec = ["cell %s" % os.environ.get("VEX_CELL", "0.18"), "blend 0.8", "falloff 1.2", "smooth 1"]
+spec += [emit(s) for s in shapes]
+spec += [emit(s) for s in gear]
+def gear_gap(point):
+    return min(float(sdf(g, point[None, :])[0]) for g in gear)
+
+kept = [s for s in grooves if gear_gap((s['p']['a'] + s['p']['b']) / 2) > 0.9 and gear_gap(s['p']['a']) > 0.6 and gear_gap(s['p']['b']) > 0.6]
+spec += [emit(s) for s in kept]
+with open(os.path.join(OUT, "vex_body.txt"), "w", newline="\n") as fh:
+    fh.write("\n".join(spec))
+log("spec written", len(spec), "grooves kept", len(kept), "of", len(grooves))
+
+def hx(name):
+    return "%02x%02x%02x" % MAT[name][0]
+
+def pt(p):
+    return "model %.4f %.4f %.4f" % (p[0], p[1], p[2])
+
+paint = ["fill %s" % hx('suit'), "mask bone pelvis spine_0 spine_1 spine_2 spine_3", "mask and band z 40.6 60.6 0.25"]
+for sg in (1, -1):
+    paint.append("plane %s model 0 %.3f 45 0 %.4f -0.0665 0.12" % (hx('panel'), 4.8 * sg, 0.9978 * sg))
+for side, sg in (('L', 1), ('R', -1)):
+    S_, E_, W_ = J['arm_upper_' + side], J['arm_lower_' + side], J['hand_' + side]
+    up = nrm(v(0, 0.45 * sg, 1))
+    paint += ["mask bone clavicle_%s arm_upper_%s" % (side, side), "plane %s %s %.4f %.4f %.4f 0.12" % (hx('panel'), pt(S_ + v(0, 0, -0.9)), up[0], up[1], up[2])]
+    for names, a2, b2, off in (('arm_upper_%s arm_lower_%s' % (side, side), S_, W_, 0.95), ('leg_upper_%s leg_lower_%s' % (side, side), J['leg_upper_' + side], J['ankle_' + side], 1.9)):
+        u_, f_, s_ = frame(a2, b2)
+        s_ = s_ * sg
+        mid = (a2 + b2) / 2 + s_ * off
+        paint += ["mask bone %s" % names, "plane %s %s %.4f %.4f %.4f 0.1" % (hx('panel'), pt(mid), s_[0], s_[1], s_[2])]
+    paint += ["mask none", "capsule %s %s %s 3.0 0.06" % (hx('leather'), pt(E_ + 0.66 * (W_ - E_)), pt(W_ + (W_ - E_) * 0.2))]
+    Kx, Ax = J['leg_lower_' + side], J['ankle_' + side]
+    paint += ["capsule %s %s %s 3.3 0.06" % (hx('leather'), pt(Ax + v(0, 0, -6)), pt(Ax + 0.43 * (Kx - Ax)))]
+paint += ["mask none", "bone %s hand_L+ hand_R+ ankle_L+ ankle_R+" % hx('leather'), "mask bone ankle_L+ ankle_R+", "band 0b0b0c z -2 0.95 0.05", "mask none"]
+
+def gear_paint(g):
+    p = g['p']; col = hx(g['mat'])
+    if g['kind'] == 'cap':
+        return "capsule %s %s %s %.3f 0.05" % (col, pt(p['a']), pt(p['b']), max(p['ra'], p['rb']) + 0.12)
+    R = p['R']
+    h = np.array(p['r'] if g['kind'] == 'ell' else (p['h'] if g['kind'] == 'box' else (p['r'], p['r'], p['hh'])), dtype=float)
+    i = int(np.argmax(h))
+    rest = max(h[j] for j in range(3) if j != i)
+    along = max(h[i] - rest, 0.0)
+    a = p['c'] - R[:, i] * along
+    b = p['c'] + R[:, i] * along
+    return "capsule %s %s %s %.3f 0.05" % (col, pt(a), pt(b), rest + 0.12)
+
+def volume(g):
+    p = g['p']
+    if g['kind'] == 'cap':
+        return np.linalg.norm(p['a'] - p['b']) * max(p['ra'], p['rb']) ** 2
+    h = p['r'] if g['kind'] == 'ell' else (p['h'] if g['kind'] == 'box' else (p['r'], p['r'], p['hh']))
+    return float(np.prod(h))
+
+for g in sorted(gear, key=volume, reverse=True):
+    paint.append(gear_paint(g))
+paint.append("project x")
+for sg in (1, -1):
+    for c, major, minor, ang, col in ((v(3.1, 1.45 * sg, 73.25), 1.75, 1.25, -28, hx('panel')), (v(3.1, 1.6 * sg, 73.35), 1.08, 0.6, -22, hx('lens'))):
+        a = math.radians(ang * sg)
+        d = v(0, math.cos(a), math.sin(a))
+        paint.append("capsule %s %s %s %.3f 0.04" % (col, pt(c - d * (major - minor)), pt(c + d * (major - minor)), minor))
+paint += ["project off", "mask bone pelvis spine_0 spine_1 spine_2 spine_3 neck_0 clavicle_L clavicle_R arm_upper_L arm_upper_R arm_lower_L arm_lower_R leg_upper_L leg_upper_R leg_lower_L leg_lower_R head_0", "relief pattern hex 0.32 0.08 0.012", "relief noise 0.15 0.006", "mask none", "grime 2a0608 0.35 2.5", "occlusion 0.7 24 6", "save build/showcase/vex-suit.png"]
+with open(os.path.join(OUT, "vex_paint.txt"), "w", newline="\n") as fh:
+    fh.write("\n".join(paint))
+log("paint written", len(paint))
+
 dens = np.clip(0.5 - D / 0.6, 0.0, 1.0).astype(np.float32)
 grid = vdb.FloatGrid()
 grid.background = 0.0
