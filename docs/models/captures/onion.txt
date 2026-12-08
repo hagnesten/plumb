@@ -1,0 +1,15 @@
+plugin load vpk
+plugin load models
+assets @archive models/chicken/chicken.vmdl_c
+frames 20
+modelopen models/chicken/chicken.vmdl_c
+frames 10
+modelgameclip animation/anims/chicken/world/chick_trick04.vnmclip
+frames 10
+modelonion 15 2
+modelframe 60
+frames 10
+shot onion
+theme light
+frames 6
+shot onionlight

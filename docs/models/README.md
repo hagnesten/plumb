@@ -193,6 +193,12 @@ The total delta and the average linear velocity are recomputed. Valve's linear v
 
 ![Event ticks on the timeline of chick_feed01, with an added event spanning 0.6 to 0.75](../media/model-events.png)
 
+## Onion skin
+
+While a clip plays or is paused, the clock button in the viewport corner turns on onion skin: ghost skeletons of the poses before (grey) and after (accent) the current frame. `modelonion <step> [<count>]` (or `model_onion`) sets how many frames apart they are and how many there are each way, up to 4. Looping clips wrap around, and one-shot clips stop at their ends. Step 0 turns it off.
+
+![Onion skin on chick_trick04, two poses each way 15 frames apart](../media/model-onion.png)
+
 ## Blending and layers
 
 `modelblend <clip> <weight> <override|additive> <mask bone or -> <folder>` (or `model_blend_clip`) blends another clip of the same skeleton into the playing game clip. It bakes the result as `<clip>_blend.vnmclip_c` under the folder:
@@ -344,6 +350,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelaim <bone> <chain> <x> <y> <z> [<attachment>]` | Aims a chain of bones at a point. |
 | `modelrootmotion [report\|scale\|offset\|flatten] [<x> <y> <z>]` | Reports or edits the game clip's root motion. |
 | `modelblend <clip> <weight> <override\|additive> <mask bone or -> <folder>` | Blends or layers another clip in and bakes it. |
+| `modelonion <step> [<count>]` | Shows ghost poses before and after the current frame; 0 turns it off. |
 | `modelevent [list\|add\|move\|remove] ...` | Lists or edits the game clip's events. |
 | `modelview <mode>` | Sets the viewport mode: lit, albedo, normals, uv, clay or wireframe. |
 | `modelvpk <path.vpk>` | Packs the model and edited clip into a VPK at their game paths. |
@@ -408,7 +415,7 @@ These are on the plan in `plumb-model-editor-plan.md` and are not in the editor 
 
 - importing animations;
 - the UV editor; topology edits on morphing meshes (no CS2 draw call uses meshlets); dropping vertices that decimation leaves unused;
-- the curve editor and onion skin;
+- the curve editor;
 - the anim graph editor and saving `.vnmgraph_c`;
 - matching the game's exact orthographic coverage for physics meshes; hulls with T-junctions in the hull writer;
 - viewmodel and arms pairs, agent variants, gloves, and fire and reload previews;
