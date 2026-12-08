@@ -59,8 +59,13 @@ void models::editor::draw_model_graph ( math::rect area ) {
 
 	y += row_h + 6.0f;
 
-	float split = area.x + base::min ( graph_parameter_width, area.w * 0.36f );
-	float field_x = left + ( split - left ) * 0.48f;
+	float split = area.x + base::min ( graph_parameter_width, base::max ( area.w * 0.36f, base::min ( area.w * 0.56f, graph_parameter_width ) ) );
+	float names_w = 0.0f;
+
+	for ( int32_t p = 0; p < model_graph.parameters.count ( ) && p < graph_field_limit; p++ )
+		names_w = base::max ( names_w, c.measure ( model_graph.parameters [ static_cast < size_t > ( p ) ].get ( ), render::font::SMALL ) );
+
+	float field_x = left + base::min ( names_w + 10.0f, ( split - left ) * 0.62f );
 
 	c.push_clip ( math::rect ( area.x, y, split - area.x, area.bottom ( ) - y ) );
 
