@@ -68,14 +68,16 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_checks", "Check the open model for problems: names of bones the skeleton does not have, skin weights that do not sum to one, hitboxes with no size, materials missing from the archive, joints on bodies that do not exist, and missing meshes.", "" },
 	{ "model_autosave", "Write the open model now as an autosave (.vmdl_c plus a .txt beside it holding the game path), or restore one. The editor also autosaves to the settings folder a minute after the last edit; with no path these use that file.", "op!:save or restore|path:File to write or read, default the settings-folder autosave" },
 	{ "model_ab", "A/B compare: mark copies the current model and its undo history as B, swap trades the shown model with B (each keeps its own undo history), clear forgets B.", "op!:mark, swap or clear" },
-	{ "model_export_file", "Export the open model by file type: .glb (glTF with skeleton and animations), .obj (Y-up, every vertex in order, LOD 0 faces grouped by part with usemtl) or .smd (Valve SMD in Source Z-up axes with nodes, the bind skeleton and weighted triangles).", "path!:Path ending in .glb, .obj or .smd" },
+	{ "model_export_file", "Export the open model by file type: .glb (glTF with skeleton and animations), .obj (Y-up, every vertex in order, LOD 0 faces grouped by part with usemtl) .smd (Valve SMD in Source Z-up axes with nodes, the bind skeleton and weighted triangles) or .dmx (keyvalues2 DmeModel with joints, vertex data, weights and face sets).", "path!:Path ending in .glb, .obj, .smd or .dmx" },
 	{ "model_import_file", "Import vertex positions from a .glb, .obj or .smd edited in another tool into the open model as one undoable step. The file must have the model's vertices (.glb, .obj) or LOD 0 triangles (.smd) in the exported order; positions within rounding of the current ones are kept exactly.", "path!:Path ending in .glb, .obj or .smd" },
 	{ "model_new", "Start a new model from a template: the matching game model is opened and forked to the new game path, so edits and saves never touch the game file. Templates: prop (static prop with hull and LODs), character (skinned agent with hitboxes, joints, body groups), weapon (world rifle), knife, chicken (small animated creature), hostage (civilian character).", "template!:prop, character, weapon, knife, chicken or hostage|path:New game path ending in .vmdl" },
 	{ "model_preset", "Hitbox presets: save writes every hitbox of the open model (bone, box bounds, capsule radius) to a text file; apply sets the hitboxes of the open model on the same bones (case-insensitive, in order) from such a file as one undoable step, for example to carry tuned hitboxes from one agent to its variants.", "op!:save or apply|path!:Preset file" },
 	{ "model_decimate", "Reduce triangles for a lighter LOD with Plumb's own quadric decimation: vertices are collapsed into neighbours by least quadric error, open edges and UV seams stay locked so no holes open, collapses that would flip a face are refused, and removed triangles become degenerate so draw ranges stay valid. One undoable step; reports triangles before and after and the max and mean error in units.", "keep#!:Share of triangles to keep, between 0 and 1|mesh#:Mesh number, default every mesh" },
 	{ "model_view", "Set the viewport render mode: lit, albedo, normals, uv, clay or wireframe (wireframe shows the result of model_decimate).", "mode!:lit, albedo, normals, uv, clay or wireframe" },
-	{ "model_geometry", "Change mesh topology on the selected vertices as one undo step: extrude (faces outward by amount units, with side walls), inset (border pulled in by fraction amount), bevel (inset by amount, then out by depth), split (detach faces), weld (merge vertices within amount units), mirror (copy whole draw calls across axis amount: 0 x, 1 y, 2 z), bridge (join two face groups with a tube) or flip (reverse winding). Faces count as selected when all three corners are. New vertices become the selection.", "op!:extrude, inset, bevel, split, weld, mirror, bridge or flip|amount#:Distance, fraction or axis|depth#:Bevel depth" },
-	{ "model_brush", "One weight brush dab as one undo step: adds strength times a smooth falloff, (1 - (d/r)^2)^2, of the bone's weight to every vertex within radius units of a vertex, or removes it with subtract. Weights stay at four bones summing to one.", "bone!:Bone name|vertex#!:Center vertex number|radius#:Brush radius in units|strength#:Weight added at the center|subtract?:Remove weight instead" }
+	{ "model_geometry", "Change mesh topology on the selected vertices as one undo step: extrude (faces outward by amount units, with side walls), inset (border pulled in by fraction amount), bevel (inset by amount, then out by depth), split (detach faces), weld (merge vertices within amount units), mirror (copy whole draw calls across axis amount: 0 x, 1 y, 2 z), bridge (join two face groups with a tube), flip (reverse winding) or normals (recompute smooth normals and tangents of the selected vertices in the game's own compressed format). Faces count as selected when all three corners are. New vertices get recomputed normals and become the selection.", "op!:extrude, inset, bevel, split, weld, mirror, bridge, flip or normals|amount#:Distance, fraction or axis|depth#:Bevel depth" },
+	{ "model_brush", "One weight brush dab as one undo step: adds strength times a smooth falloff, (1 - (d/r)^2)^2, of the bone's weight to every vertex within radius units of a vertex, or removes it with subtract. Weights stay at four bones summing to one.", "bone!:Bone name|vertex#!:Center vertex number|radius#:Brush radius in units|strength#:Weight added at the center|subtract?:Remove weight instead" },
+	{ "model_import_mesh", "Import new geometry from a .glb, .obj, .smd or .dmx (keyvalues2 text or binary) into a draw call of the open model as one undo step: the file's vertices are appended to the vertex buffer (copying the layout of the call's first vertex), its triangles replace the call's, and positions, UVs, normals (or recomputed ones) and skin weights are written in the game's own formats. Bones are matched by name; with skeleton true, bones the model lacks are added at the file's bind positions under their parents.", "path!:.glb, .obj, .smd or .dmx file|mesh#:Mesh number, default 0|call#:Draw call number in that mesh, default 0|skeleton?:Add the file's missing bones, default true" },
+	{ "model_physics_mesh", "Edit a physics part's triangle mesh as one undo step: rebuild builds its bounding-volume tree again with Plumb's own builder (median splits on the longest axis, four triangles per leaf) and recomputes the bounds; selection replaces the mesh with the selected render faces in the part bone's space first and estimates its orthographic coverage on a 9x9 grid.", "row#!:Physics row from model_outline|from:rebuild or selection, default rebuild" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1418,6 +1420,34 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				ok = model_preset ( mcp_args::mcp_text ( args, count, L"op" ), mcp_args::mcp_text ( args, count, L"path" ), note );
 
 			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 67: {
+
+			base::writer note;
+			const wchar_t* from = mcp_args::mcp_text ( args, count, L"from" );
+
+			if ( !model_physics_mesh ( static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"row", -1.0 ) ), from && base::same_text ( from, L"selection" ), note ) )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 66: {
+
+			base::writer note;
+			const wchar_t* skeleton = mcp_args::mcp_text ( args, count, L"skeleton" );
+
+			if ( !model_import_mesh ( mcp_args::mcp_text ( args, count, L"path" ), static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"mesh", 0.0 ) ), static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"call", 0.0 ) ), !skeleton || !base::same_text ( skeleton, L"false" ), note ) )
 				fail ( note.text ( ) );
 			else
 				text.add ( note.text ( ) );

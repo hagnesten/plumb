@@ -431,6 +431,10 @@ namespace models {
 
 		int32_t model_geometry_op ( const wchar_t* name, float amount, float depth, base::writer& note );
 
+		bool model_import_mesh ( const wchar_t* path, int32_t mesh, int32_t call, bool skeleton, base::writer& note );
+
+		bool model_physics_mesh ( int32_t row, bool from_selection, base::writer& note );
+
 		bool model_brush_dab ( math::vec2 at, math::rect view, bool subtract );
 
 		int32_t model_brush_finish ( base::writer& note );

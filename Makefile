@@ -128,6 +128,11 @@ SOURCES = \
 	src/assets/mesh_edit/mesh_edit.cpp \
 	src/assets/mesh_topology/mesh_topology.cpp \
 	src/assets/mesh_ops/mesh_ops.cpp \
+	src/assets/normals/normals.cpp \
+	src/assets/mesh_import/mesh_import.cpp \
+	src/assets/dmx/dmx.cpp \
+	src/assets/dmx_model/dmx_model.cpp \
+	src/assets/phys_mesh/phys_mesh.cpp \
 	src/assets/meshopt_encode/meshopt_encode.cpp \
 	src/plugins/models/harness/meshopt_all/meshopt_all.cpp \
 	src/plugins/models/harness/skeleton_all/skeleton_all.cpp \
@@ -180,6 +185,13 @@ SOURCES = \
 	src/plugins/models/harness/aim_all/aim_all.cpp \
 	src/plugins/models/harness/checks_all/checks_all.cpp \
 	src/plugins/models/harness/geometry_all/geometry_all.cpp \
+	src/plugins/models/harness/normals_all/normals_all.cpp \
+	src/plugins/models/harness/brush_all/brush_all.cpp \
+	src/plugins/models/harness/import_all/import_all.cpp \
+	src/plugins/models/harness/dmx_all/dmx_all.cpp \
+	src/plugins/models/harness/phys_mesh_all/phys_mesh_all.cpp \
+	src/plugins/models/tools/importer/importer.cpp \
+	src/plugins/models/tools/physmesh/physmesh.cpp \
 	src/plugins/models/tools/geometry/geometry.cpp \
 	src/plugins/models/tools/brush/brush.cpp \
 	src/plugins/models/harness/vpk_all/vpk_all.cpp \

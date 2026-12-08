@@ -25,7 +25,13 @@
 #include "plugins/models/harness/vpk_all/vpk_all.h"
 #include "plugins/models/harness/checks_all/checks_all.h"
 #include "plugins/models/harness/geometry_all/geometry_all.h"
+#include "plugins/models/harness/normals_all/normals_all.h"
+#include "plugins/models/harness/brush_all/brush_all.h"
+#include "plugins/models/harness/import_all/import_all.h"
+#include "plugins/models/harness/dmx_all/dmx_all.h"
+#include "plugins/models/harness/phys_mesh_all/phys_mesh_all.h"
 #include "assets/mesh_ops/mesh_ops.h"
+#include "assets/normals/normals.h"
 #include "plugins/models/tools/autosave/autosave.h"
 #include "plugins/models/harness/interchange_all/interchange_all.h"
 #include "plugins/models/harness/presets_all/presets_all.h"
@@ -271,6 +277,66 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		else
 			model_import_file ( rest, note );
 
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelphysmesh" ) && rest ) {
+
+		wchar_t parts [ 2 ] [ 32 ] = { };
+		const wchar_t* at = rest;
+		base::writer note;
+		double row = -1.0;
+
+		for ( int32_t k = 0; k < 2 && *at; k++ ) {
+
+			int32_t n = 0;
+
+			while ( *at == L' ' )
+				at++;
+
+			while ( *at && *at != L' ' && n < 31 )
+				parts [ k ] [ n++ ] = *at++;
+
+		}
+
+		base::parse_real ( parts [ 0 ], row );
+		model_physics_mesh ( static_cast < int32_t > ( row ), base::same_text ( parts [ 1 ], L"selection" ), note );
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelimportmesh" ) && rest ) {
+
+		wchar_t parts [ 4 ] [ 400 ] = { };
+		const wchar_t* at = rest;
+		base::writer note;
+		double mesh = 0.0;
+		double call = 0.0;
+
+		for ( int32_t k = 0; k < 4 && *at; k++ ) {
+
+			int32_t n = 0;
+
+			while ( *at == L' ' )
+				at++;
+
+			while ( *at && *at != L' ' && n < 399 )
+				parts [ k ] [ n++ ] = *at++;
+
+		}
+
+		if ( parts [ 1 ] [ 0 ] )
+			base::parse_real ( parts [ 1 ], mesh );
+
+		if ( parts [ 2 ] [ 0 ] )
+			base::parse_real ( parts [ 2 ], call );
+
+		model_import_mesh ( parts [ 0 ], static_cast < int32_t > ( mesh ), static_cast < int32_t > ( call ), !base::same_text ( parts [ 3 ], L"noskeleton" ), note );
 		model_save_note = base::text ( note.text ( ) );
 
 		return true;
@@ -1012,6 +1078,71 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	{
 
+		bool packed_ok = true;
+		bool pair_ok = true;
+		float worst = 0.0f;
+
+		for ( int32_t i = 0; i < 400; i++ ) {
+
+			float a = static_cast < float > ( i ) * 0.7853981f * 0.37f;
+			float b = static_cast < float > ( i ) * 0.1234567f;
+			float s1 = 0.0f;
+			float c1 = 1.0f;
+			float s2 = 0.0f;
+			float c2 = 1.0f;
+
+			math::sin_cos ( a, s1, c1 );
+			math::sin_cos ( b * 3.0f - 1.5f, s2, c2 );
+
+			float normal [ 3 ] = { c1 * c2, s1 * c2, s2 };
+			float first [ 3 ] = { };
+			float second [ 3 ] = { };
+			float tangent [ 3 ] = { };
+			float out_normal [ 3 ] = { };
+			float out_tangent [ 3 ] = { };
+			float out_sign = 1.0f;
+
+			assets::tangent_basis ( normal, first, second );
+
+			for ( int32_t k = 0; k < 3; k++ )
+				tangent [ k ] = first [ k ] * 0.6f + second [ k ] * 0.8f;
+
+			assets::decode_packed_frame ( assets::encode_packed_frame ( normal, tangent, i & 1 ? -1.0f : 1.0f ), out_normal, out_tangent, out_sign );
+
+			float dot = normal [ 0 ] * out_normal [ 0 ] + normal [ 1 ] * out_normal [ 1 ] + normal [ 2 ] * out_normal [ 2 ];
+			float tangent_dot = tangent [ 0 ] * out_tangent [ 0 ] + tangent [ 1 ] * out_tangent [ 1 ] + tangent [ 2 ] * out_tangent [ 2 ];
+
+			worst = base::max ( worst, 1.0f - dot );
+			packed_ok = packed_ok && dot > 0.99999f - 0.00005f && tangent_dot > 0.999f && out_sign == ( i & 1 ? -1.0f : 1.0f );
+
+			uint8_t pair [ 2 ] = { 128, 200 };
+			float back [ 3 ] = { };
+
+			assets::encode_compressed_pair ( normal, pair [ 0 ], pair [ 1 ] );
+			assets::decode_compressed_pair ( pair [ 0 ], pair [ 1 ], back );
+			pair_ok = pair_ok && normal [ 0 ] * back [ 0 ] + normal [ 1 ] * back [ 1 ] + normal [ 2 ] * back [ 2 ] > 0.998f && pair [ 1 ] >= 128 && assets::compressed_pair_canonical ( pair [ 0 ], pair [ 1 ] );
+
+		}
+
+		verify ( packed_ok, L"packed 32-bit normals and tangents survive an encode and decode" );
+		verify ( pair_ok, L"8-bit compressed normals survive an encode and decode and keep the tangent sign" );
+
+		uint32_t stored = 0x0006EB03u;
+		float n1 [ 3 ] = { };
+		float t1 [ 3 ] = { };
+		float n2 [ 3 ] = { };
+		float t2 [ 3 ] = { };
+		float sign1 = 1.0f;
+		float sign2 = 1.0f;
+
+		assets::decode_packed_frame ( stored, n1, t1, sign1 );
+		assets::decode_packed_frame ( assets::encode_packed_frame ( n1, t1, sign1 ), n2, t2, sign2 );
+		verify ( math::abs ( n1 [ 0 ] - n2 [ 0 ] ) + math::abs ( n1 [ 1 ] - n2 [ 1 ] ) + math::abs ( n1 [ 2 ] - n2 [ 2 ] ) < 1e-4f && sign1 == sign2, L"a packed normal on the octahedron's fold encodes back to the same normal" );
+
+	}
+
+	{
+
 		assets::topology_mesh cube;
 		const float corners [ 24 ] = { 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1 };
 		const uint32_t faces [ 36 ] = { 0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7 };
@@ -1458,7 +1589,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) || harness::model_geometry_all_mode ( *owner ) || harness::model_interchange_all_mode ( *owner ) || harness::model_presets_all_mode ( *owner ) || harness::model_decimate_all_mode ( *owner ) || harness::model_aim_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) || harness::model_geometry_all_mode ( *owner ) || harness::model_normals_all_mode ( *owner ) || harness::model_brush_all_mode ( *owner ) || harness::model_import_all_mode ( *owner ) || harness::model_dmx_all_mode ( *owner ) || harness::model_phys_mesh_all_mode ( *owner ) || harness::model_interchange_all_mode ( *owner ) || harness::model_presets_all_mode ( *owner ) || harness::model_decimate_all_mode ( *owner ) || harness::model_aim_all_mode ( *owner ) );
 
 #else
 
