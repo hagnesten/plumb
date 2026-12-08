@@ -1,0 +1,15 @@
+plugin load vpk
+plugin load models
+assets @archive models/props/de_dust/hr_dust/dust_crates/dust_crate_style_01_32x32x32.vmdl_c
+frames 20
+modelopen models/props/de_dust/hr_dust/dust_crates/dust_crate_style_01_32x32x32.vmdl_c
+frames 10
+modeluv show 0 0
+frames 8
+shot uvbefore
+modeluv unwrap 0 0 0.03
+frames 10
+shot uv
+theme light
+frames 6
+shot uvlight

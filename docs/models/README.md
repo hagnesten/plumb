@@ -26,6 +26,19 @@ Hitbox bounds are stored in Source's Z-up bone space, and the editor converts th
 
 Picking a mesh shows a field taking x, y and z offsets in Source units (Z up) and a uniform scale about the mesh's bounds center, for example `0 0 6 1.4`. The check button, Enter, `modelmove <mesh> <x> <y> <z> <scale>` or `model_transform_mesh` applies it. Edited buffers that were meshopt-compressed are compressed again with Plumb's own meshopt encoder, so they stay near their original size; zstd is dropped. For `MVTX` meshes the flags in `CTRL` are updated, and for packed `MBUF` meshes the new payload is appended and the buffer descriptor repointed. Undo restores the exact original bytes. Bounds in the model data are not updated yet.
 
+## UV editor
+
+`modeluv show <mesh> <call>` (or `model_uv`) opens a UV pane under the viewport. It shows the draw call's triangles in texture space, and the original seams show up as gaps between islands. `modeluv unwrap <mesh> <call> [<margin>]` makes new UVs as one undo step, with Plumb's own unwrapper (`assets/uv_unwrap`):
+
+1. Faces are grouped into charts by their dominant axis (±X, ±Y, ±Z) and by connectivity.
+2. Every vertex shared by two charts is split, through the same topology writer the geometry tools use, so each chart has its own seam.
+3. Each chart is projected along its axis at one shared scale, so texel density stays even.
+4. The charts are shelf-packed, tallest first, into the unit square with the given margin.
+
+The status line reports the charts, seam vertices and the share of the square in use.
+
+![The dust crate unwrapped into packed charts](../media/model-uv.png)
+
 ## LOD decimation
 
 `modeldecimate <mesh or all> <keep>` (or `model_decimate`) cuts triangles for a lighter LOD with Plumb's own quadric decimation (`assets/decimate`). Each vertex carries the summed, area-weighted planes of its triangles. The cheapest half-edge collapse comes off a heap and merges a vertex into an existing neighbour, so vertex buffers stay as they are. Some vertices and collapses are protected:
@@ -364,6 +377,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelblend <clip> <weight> <override\|additive> <mask bone or -> <folder>` | Blends or layers another clip in and bakes it. |
 | `modelcurve <bone>`, `modelcurve <bone> <frame> <channel> <degrees>`, `modelcurve off` | Shows a bone's curves, keys one channel, or closes the pane. |
 | `modelgraphedit pick <node\|clip>`, `modelgraphedit set <node> <field> <value>`, `modelgraphedit resource <n> <clip>`, `modelgraphedit save <folder>` | Picks, edits and saves the open animation graph. |
+| `modeluv show <mesh> <call>`, `modeluv unwrap <mesh> <call> [<margin>]`, `modeluv off` | Shows or unwraps a draw call's UVs. |
 | `modelonion <step> [<count>]` | Shows ghost poses before and after the current frame; 0 turns it off. |
 | `modelevent [list\|add\|move\|remove] ...` | Lists or edits the game clip's events. |
 | `modelview <mode>` | Sets the viewport mode: lit, albedo, normals, uv, clay or wireframe. |
@@ -405,6 +419,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--model-weights-all <pak01_dir.vpk> --model-out <report>` | All vertices of the first mesh of every skinned model go through normalize, add, subtract, set, smooth, mirror, auto and transfer. After each edit the model is saved and reloaded, every vertex must carry exactly the computed weights summing to one, vertices without weight data and every unselected vertex must be unchanged, and transferring from the same mesh must change nothing. Then the model saves identically and all eight edits undo exactly: 759 of 759 (15.6 million vertex checks, 166,521 vertices changed by mirroring). |
 | `--model-skin-all <pak01_dir.vpk> --model-out <report>` | In every skinned model, 16 vertices are bound to the last bone. After a reload exactly those vertices weigh fully on it, every other vertex keeps its bones and weights, positions are unchanged, and the bind undoes exactly: 377 of 377. |
 | `--model-physics-all <pak01_dir.vpk> --model-out <report>` | In every model whose first physics part has hulls, spheres or capsules, the part is scaled 1.5x and moved. Every hull coordinate is checked, every hull must still lie inside its own planes, the model must reload identically, and undo must restore it: 1,371 of 1,371 (7,467 hulls, 274,932 coordinates). |
+| `--model-uv-all <pak01_dir.vpk> --model-out <report>` | Every model's first draw call is unwrapped. Every UV must land in the unit square, the triangle count must stay and the vertex count must grow by exactly the seam vertices, and the model must reload identically and undo exactly: 13,943 of 13,943 (17.5 million triangles, 2.4 million charts, 3.6 million seam vertices, 47% of the square used on average). 48 calls with morph targets and 1 without texture coordinates are skipped. |
 | `--graph-edit-all <pak01_dir.vpk> --model-out <report>` | In every graph, the first number field of every node that has one is raised by 0.5, and the first two clip resources are swapped. Each graph is saved, reloaded identically, decoded again with every change in place, and must still reach a clip: 232 of 232 (15,555 node fields, 187 clip swaps). |
 | `--graph-all <pak01_dir.vpk> --model-out <report>` | All 232 graphs (42,936 nodes) load with every node link and data slot in range. All 232 reach a clip with default parameters; in 192 that clip is in the archive (the rest are templates whose clips come from variations). Driving each graph's ID parameters through every ID it compares reaches 832 distinct clips. |
 | `--anim-roundtrip <pak01_dir.vpk> --model-out <report>` | All 2,841 `.vnmclip_c` decode; all 391,198 frames sample with 0 invalid rotations out of 10.4 million and no reads outside the data; track counts match all 70 skeletons; all clips, skeletons and 232 graphs save and reload identically. Every frame is also encoded again with Plumb's encoder. 2,452 clips come back byte-identical; in the rest the encoder sometimes picks a different but equivalent component (0.04% of 38.5 million values). Every re-encoded pose decodes to the original within one quantization step (0 mismatches). |
@@ -430,7 +445,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 These are on the plan in `plumb-model-editor-plan.md` and are not in the editor yet:
 
 - importing animations;
-- the UV editor; topology edits on morphing meshes (no CS2 draw call uses meshlets); dropping vertices that decimation leaves unused;
+- angle-based unwrapping and hand-moving UVs in the UV pane; topology edits on morphing meshes (no CS2 draw call uses meshlets); dropping vertices that decimation leaves unused;
 - adding and removing graph nodes and transitions;
 - matching the game's exact orthographic coverage for physics meshes; hulls with T-junctions in the hull writer;
 - viewmodel and arms pairs, agent variants, gloves, and fire and reload previews;
