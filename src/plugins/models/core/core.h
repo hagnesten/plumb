@@ -416,6 +416,10 @@ namespace models {
 
 		bool model_save_vpk ( const wchar_t* path, base::writer& note );
 
+		assets::editable_doc model_original;
+
+		bool model_diff_report ( base::writer& text ) const;
+
 		math::vec2 model_drag_from;
 
 		int32_t self_test ( wchar_t* report, int32_t room ) override;

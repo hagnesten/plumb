@@ -136,6 +136,10 @@ With no model open, or after the library button in the header, the Model Editor 
 - a `BodyGroupList`;
 - an `AnimationList` with one take per embedded clip from the same `.glb`.
 
+## Diff
+
+`modeldiff` (or `model_diff`) compares the open model with the file as it was opened. It lists every changed, added or removed field in each structured block by path, with old and new values, such as `DATA.m_modelSkeleton.m_boneName[7]: "head" → "chicken_head"`. Raw blocks such as mesh buffers are listed when their bytes changed. The status line shows the totals.
+
 ## VPK output
 
 `modelvpk <path.vpk>` (or `model_save_vpk`) packs the open model, and the edited game clip if there is one, into a VPK at their game paths, so the result mounts like game content. Plumb writes the VPK itself, as version 1 with the data inside the directory file. It opens the VPK again with its own reader before reporting. Game paths are kept whole: `agents/models/...` stays under `agents/`.
@@ -185,6 +189,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelattach <name> <bone> <x> <y> <z>` | Adds or moves an attachment. |
 | `modeljoint limits <joint> <swing> <twist min> <twist max>`, `modeljoint add <body1> <body2>`, `modeljoint remove <joint>` | Edits physics joints. |
 | `modelkey <bone> <frame> <rx> <ry> <rz> [<tx> <ty> <tz>]`, `modelkey clear` | Keys a bone of the playing game clip, or clears all keys. |
+| `modeldiff` | Compares the model with the file as opened. |
 | `modelvpk <path.vpk>` | Packs the model and edited clip into a VPK at their game paths. |
 | `modelvmdl <folder>` | Writes the model as `.vmdl` source with a `.glb` beside it. |
 | `modelbrowse [<filter>]` | Shows the model browser. |
@@ -202,7 +207,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 
 ## MCP
 
-54 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, physics, mesh buffers, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
+55 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, physics, mesh buffers, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
 
 ## Gates
 

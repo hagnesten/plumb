@@ -63,7 +63,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_turntable", "Export a turntable of the open model: the camera turns once around it in the given number of frames at 640x360, written as numbered PNG files into a folder or as an H.264 .mp4 (Plumb's own writer). Runs over the next frames of the app; the status line reports when it is done.", "path!:Folder for PNG frames, or a path ending in .mp4|frames#:Frame count, default 72" },
 	{ "model_fork", "Fork the open model to a new game path: later saves write it there (for example models/mine/crate_red.vmdl), so a game model can be the start of a new one without touching the original.", "path!:New game path ending in .vmdl" },
 	{ "model_export_vmdl", "Write the open model as ModelDoc-style .vmdl source (KV3 text) under a folder at its game path: render mesh, material group, attachments with parent bones and offsets, hitbox sets with boxes and capsules, body groups and animations, with the mesh and animations exported beside it as .glb.", "folder!:Folder to write into" },
-	{ "model_save_vpk", "Save the open model, and the edited game clip if there is one, into a .vpk at their game paths, so the package mounts like game content. The VPK is opened again with Plumb's reader before reporting.", "path!:Path of the .vpk to write" }
+	{ "model_save_vpk", "Save the open model, and the edited game clip if there is one, into a .vpk at their game paths, so the package mounts like game content. The VPK is opened again with Plumb's reader before reporting.", "path!:Path of the .vpk to write" },
+	{ "model_diff", "Compare the open model with the file as it was opened: every changed, added or removed field in each structured block by its path with old and new values, and every raw block (mesh buffers) whose bytes changed.", "" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1349,6 +1350,19 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				fail ( note.text ( ) );
 			else
 				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 54: {
+
+			base::writer report;
+
+			if ( !model_diff_report ( report ) )
+				fail ( L"No model is open." );
+			else
+				text.add ( report.text ( ) );
 
 			break;
 

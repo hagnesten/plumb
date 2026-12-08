@@ -268,6 +268,24 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modeldiff" ) ) {
+
+		base::writer report;
+		const wchar_t* last = nullptr;
+
+		model_diff_report ( report );
+		last = report.text ( );
+
+		for ( const wchar_t* at = report.text ( ); *at; at++ )
+			if ( *at == L'\n' )
+				last = at + 1;
+
+		model_save_note = base::text ( last );
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"modelvpk" ) && rest ) {
 
 		base::writer note;

@@ -32,6 +32,7 @@ bool models::editor::open_model_bytes ( const uint8_t* data, uint64_t size, cons
 
 	assets::load_vmdl ( data, size, mesh, problem );
 	loaded.path = base::text ( path ? path : L"" );
+	model_original = loaded;
 	model = static_cast < assets::editable_doc&& > ( loaded );
 	model_mesh = static_cast < assets::model_mesh&& > ( mesh );
 	model_problem = problem;

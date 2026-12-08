@@ -161,6 +161,7 @@ SOURCES = \
 	src/plugins/models/tools/vmdl_out/vmdl_out.cpp \
 	src/plugins/models/harness/vmdl_all/vmdl_all.cpp \
 	src/plugins/models/tools/vpk_out/vpk_out.cpp \
+	src/plugins/models/tools/diff/diff.cpp \
 	src/plugins/models/harness/vpk_all/vpk_all.cpp \
 	src/plugins/models/views/browser/browser.cpp \
 	src/assets/nm_anim/nm_anim.cpp \
