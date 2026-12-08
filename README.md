@@ -474,6 +474,7 @@ A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser
 - Models write out as `.vmdl` source in ModelDoc's node layout, with the mesh and animations in a `.glb` beside it. `--model-vmdl-all` writes all 14,001 and parses them back with every attachment, hitbox, body group and animation.
 - A diff lists every field and buffer changed since the model was opened.
 - Checks list missing bones, uneven weights, empty hitboxes, missing materials and broken joints. `--model-checks-all` checks all 14,001 models and catches a planted missing bone in all 768 skinned ones.
+- The open model autosaves a minute after the last edit, and an A/B button swaps between it and a marked state, each with its own undo history.
 - Edited models and clips pack into VPKs at their game paths. `--model-vpk-all` packs 1,401 game models and reads every one back identically.
 - Turntables export as PNG frames or H.264 MP4.
 - A viewmodel camera shows weapons from the first-person eye point, with CS2's 68-degree viewmodel field of view.

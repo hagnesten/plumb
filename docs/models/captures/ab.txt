@@ -1,0 +1,14 @@
+plugin load vpk
+plugin load models
+assets @archive models/chicken/chicken.vmdl_c
+frames 20
+modelopen models/chicken/chicken.vmdl_c
+frames 10
+modelab mark
+modelrenamebone head chicken_head
+modelab swap
+frames 8
+shot ab
+theme light
+frames 6
+shot ablight

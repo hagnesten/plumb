@@ -153,6 +153,16 @@ With no model open, or after the library button in the header, the Model Editor 
 
 The status line shows the count.
 
+## Autosave
+
+A minute after the last edit, the editor writes the open model to `model-autosave.vmdl_c` in the settings folder. The model's game path goes in `model-autosave.txt` beside it. `modelautosave [<file>]` (or `model_autosave` with `op` save) writes it now. `modelrestore [<file>]` (op restore) opens it again at its game path. Headless runs (captures, scripts, self-tests, MCP) never write the settings-folder file; give them an explicit file.
+
+## A/B compare
+
+The swap button left of the browser button, `modelab mark|swap|clear` and `model_ab` compare two states of the model. The first press marks the current state as B. Later presses swap the shown model with B, and the button stays highlighted while B is shown. Each side keeps its own undo history, so edits made after the mark can be undone on A, and B undoes back to where it was marked. Opening another model forgets B.
+
+![A/B compare showing the marked state of the chicken](../media/model-ab.png)
+
 ## VPK output
 
 `modelvpk <path.vpk>` (or `model_save_vpk`) packs the open model, and the edited game clip if there is one, into a VPK at their game paths, so the result mounts like game content. Plumb writes the VPK itself, as version 1 with the data inside the directory file. It opens the VPK again with its own reader before reporting. Game paths are kept whole: `agents/models/...` stays under `agents/`.
@@ -204,6 +214,8 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelkey <bone> <frame> <rx> <ry> <rz> [<tx> <ty> <tz>]`, `modelkey clear` | Keys a bone of the playing game clip, or clears all keys. |
 | `modeldiff` | Compares the model with the file as opened. |
 | `modelchecks` | Lists problems in the model. |
+| `modelautosave [<file>]`, `modelrestore [<file>]` | Writes an autosave now, or reopens one. |
+| `modelab mark`, `modelab swap`, `modelab clear` | Marks, swaps to or forgets the B state. |
 | `modelvpk <path.vpk>` | Packs the model and edited clip into a VPK at their game paths. |
 | `modelvmdl <folder>` | Writes the model as `.vmdl` source with a `.glb` beside it. |
 | `modelbrowse [<filter>]` | Shows the model browser. |
