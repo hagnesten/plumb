@@ -30,7 +30,7 @@ void models::editor::draw_model_graph ( math::rect area ) {
 	float row_h = metric::list_row;
 	float left = area.x + 12.0f;
 	float y = area.y + 8.0f;
-	const wchar_t* clip_path = assets::graph_clip_path ( model_graph, model_graph_clip );
+	const wchar_t* clip_path = assets::graph_clip_path ( model_graph, model_graph_values, model_graph_clip );
 	base::writer title;
 
 	c.fill ( area, 0.0f, ink ( tone::PANEL ) );

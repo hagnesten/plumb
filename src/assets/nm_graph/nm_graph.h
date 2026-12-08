@@ -24,6 +24,8 @@ namespace assets {
 		base::list < base::text > parameter_kinds;
 		base::list < base::text > resources;
 		base::list < nm_graph_node > nodes;
+		base::list < int32_t > referenced_nodes;
+		base::list < int32_t > referenced_slots;
 		kv3_tree tree;
 
 	};
@@ -32,6 +34,7 @@ namespace assets {
 
 		base::list < base::text > text;
 		base::list < double > numbers;
+		const base::list < nm_graph >* referenced = nullptr;
 
 	};
 
@@ -50,5 +53,11 @@ namespace assets {
 	int32_t graph_pose ( const nm_graph& graph, const nm_graph_values& values, int32_t node, int32_t depth, base::list < int32_t >& active );
 
 	const wchar_t* graph_clip_path ( const nm_graph& graph, int32_t clip_node );
+
+	const nm_graph* referenced_graph ( const nm_graph& graph, const nm_graph_values& values, int32_t node );
+
+	void referenced_graph_values ( const nm_graph& parent, const nm_graph_values& values, const nm_graph& child, nm_graph_values& out );
+
+	const wchar_t* graph_clip_path ( const nm_graph& graph, const nm_graph_values& values, int32_t clip_node );
 
 }

@@ -19,12 +19,26 @@ bool models::editor::model_open_graph ( const wchar_t* path ) {
 		return false;
 
 	model_graph = static_cast < assets::nm_graph&& > ( loaded );
+	model_graph_children.clear ( );
+
+	for ( int32_t slot : model_graph.referenced_slots ) {
+
+		assets::nm_graph& child = model_graph_children.emplace ( );
+		base::list < uint8_t > child_bytes;
+		const wchar_t* child_path = slot >= 0 && slot < model_graph.resources.count ( ) ? model_graph.resources [ static_cast < size_t > ( slot ) ].get ( ) : nullptr;
+
+		if ( child_path && read_archive_file ( *archive, child_path, child_bytes ) && !assets::load_nm_graph ( child_bytes.data ( ), static_cast < uint64_t > ( child_bytes.count ( ) ), child ) )
+			child = assets::nm_graph ( );
+
+	}
+
 	model_graph_pick = -1;
 	model_graph_fields_node = -1;
 	model_graph_path = base::text ( path );
 	model_graph_open = true;
 	model_graph_clip = -1;
 	assets::default_graph_values ( model_graph, model_graph_values );
+	model_graph_values.referenced = &model_graph_children;
 
 	for ( int32_t k = 0; k < graph_field_limit; k++ )
 		set_field_text ( model_graph_fields [ k ], L"" );
@@ -75,7 +89,7 @@ bool models::editor::model_drive_graph ( ) {
 		return false;
 
 	int32_t clip = assets::evaluate_nm_graph ( model_graph, model_graph_values, model_graph_active );
-	const wchar_t* clip_path = assets::graph_clip_path ( model_graph, clip );
+	const wchar_t* clip_path = assets::graph_clip_path ( model_graph, model_graph_values, clip );
 
 	redraw ( 2 );
 

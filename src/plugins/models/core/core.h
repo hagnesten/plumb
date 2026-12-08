@@ -392,6 +392,7 @@ namespace models {
 		void draw_model_graph ( math::rect area );
 
 		assets::nm_graph model_graph;
+		base::list < assets::nm_graph > model_graph_children;
 
 		assets::nm_graph_values model_graph_values;
 

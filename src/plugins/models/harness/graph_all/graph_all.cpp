@@ -58,6 +58,8 @@ bool harness::model_graph_all_mode ( plugin::host& owner ) {
 	int32_t clips_found = 0;
 	int64_t nodes_total = 0;
 	int64_t distinct_total = 0;
+	int32_t referenced_total = 0;
+	int32_t referenced_loaded = 0;
 	int32_t listed = 0;
 
 	if ( !platform::map_file ( archive_path, false, map ) || !assets::open_archive_view ( map.data, map.size, L"graphs", archive ) ) {
@@ -80,6 +82,25 @@ bool harness::model_graph_all_mode ( plugin::host& owner ) {
 		for ( const assets::asset_entry& entry : archive.entries )
 			if ( !base::compare_folded ( entry.path.get ( ), wanted.text ( ) ) )
 				return true;
+
+		return false;
+
+	};
+
+	auto load_graph = [ & ] ( const wchar_t* path, assets::nm_graph& out ) {
+
+		base::writer wanted;
+
+		wanted.add ( path ).add ( base::ends_with_folded ( path, L"_c" ) ? L"" : L"_c" );
+
+		for ( int32_t k = 0; k < archive.entries.count ( ); k++ ) {
+
+			base::list < uint8_t > bytes;
+
+			if ( !base::compare_folded ( archive.entries [ static_cast < size_t > ( k ) ].path.get ( ), wanted.text ( ) ) )
+				return assets::extract_asset ( archive, k, bytes ) && assets::load_nm_graph ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), out );
+
+		}
 
 		return false;
 
@@ -127,11 +148,32 @@ bool harness::model_graph_all_mode ( plugin::host& owner ) {
 
 		assets::nm_graph_values values;
 		base::list < int32_t > active;
+		base::list < assets::nm_graph > children;
+
+		for ( int32_t slot : graph.referenced_slots ) {
+
+			assets::nm_graph& child = children.emplace ( );
+
+			referenced_total++;
+
+			const wchar_t* child_path = slot >= 0 && slot < graph.resources.count ( ) ? graph.resources [ static_cast < size_t > ( slot ) ].get ( ) : nullptr;
+
+			if ( child_path && load_graph ( child_path, child ) )
+				referenced_loaded++;
+			else {
+
+				child = assets::nm_graph ( );
+				append ( report, base::writer ( ).add ( L"referenced graph not loaded " ).add ( entry.path.get ( ) ).add ( L" " ).add ( child_path ? child_path : L"(no slot)" ) );
+
+			}
+
+		}
 
 		assets::default_graph_values ( graph, values );
+		values.referenced = &children;
 
 		int32_t clip = assets::evaluate_nm_graph ( graph, values, active );
-		const wchar_t* clip_path = assets::graph_clip_path ( graph, clip );
+		const wchar_t* clip_path = assets::graph_clip_path ( graph, values, clip );
 
 		if ( clip >= 0 )
 			reached++;
@@ -142,10 +184,34 @@ bool harness::model_graph_all_mode ( plugin::host& owner ) {
 			append ( report, base::writer ( ).add ( L"no default clip " ).add ( entry.path.get ( ) ).add ( L" " ).add ( clip_path ? clip_path : L"" ).add ( L" stops at " ).add ( active.empty ( ) ? L"(nothing)" : graph.nodes [ static_cast < size_t > ( active [ static_cast < size_t > ( active.count ( ) - 1 ) ] ) ].kind.get ( ) ).add ( L" after " ).number ( active.count ( ) ).add ( L" nodes" ) );
 
 		base::list < base::text > ids;
-		base::list < int32_t > distinct;
+		base::list < base::text > child_ids;
+		base::list < base::text > distinct;
+
+		auto remember = [ & ] ( const wchar_t* path ) {
+
+			if ( !path )
+				return;
+
+			for ( const base::text& have : distinct )
+				if ( base::same_text ( have.get ( ), path ) )
+					return;
+
+			distinct.push ( base::text ( path ) );
+
+		};
 
 		graph_ids ( graph, ids );
-		distinct.push ( clip );
+
+		for ( const assets::nm_graph& child : children ) {
+
+			graph_ids ( child, child_ids );
+
+			for ( const base::text& id : child_ids )
+				ids.push ( id );
+
+		}
+
+		remember ( clip_path );
 
 		for ( int32_t flags = 0; flags < 2; flags++ ) {
 
@@ -161,14 +227,7 @@ bool harness::model_graph_all_mode ( plugin::host& owner ) {
 
 				}
 
-				int32_t found = assets::evaluate_nm_graph ( graph, values, active );
-				bool known = false;
-
-				for ( int32_t have : distinct )
-					known = known || have == found;
-
-				if ( !known )
-					distinct.push ( found );
+				remember ( assets::graph_clip_path ( graph, values, assets::evaluate_nm_graph ( graph, values, active ) ) );
 
 			}
 
@@ -178,7 +237,7 @@ bool harness::model_graph_all_mode ( plugin::host& owner ) {
 
 	}
 
-	append ( report, base::writer ( ).add ( L"graphs " ).number ( graphs ).add ( L" loaded " ).number ( loaded ).add ( L" nodes " ).number ( nodes_total ).add ( L" with every link and data slot in range " ).number ( links_ok ).add ( L" reaching a clip with default parameters " ).number ( reached ).add ( L" whose clip is in the archive " ).number ( clips_found ).add ( L" distinct clips reached by driving ID parameters " ).number ( distinct_total ) );
+	append ( report, base::writer ( ).add ( L"graphs " ).number ( graphs ).add ( L" loaded " ).number ( loaded ).add ( L" nodes " ).number ( nodes_total ).add ( L" with every link and data slot in range " ).number ( links_ok ).add ( L" reaching a clip with default parameters " ).number ( reached ).add ( L" whose clip is in the archive " ).number ( clips_found ).add ( L" distinct clips reached by driving ID parameters " ).number ( distinct_total ).add ( L" referenced graphs " ).number ( referenced_total ).add ( L" loaded and evaluated " ).number ( referenced_loaded ) );
 	write_text ( out_path, report );
 
 	return true;

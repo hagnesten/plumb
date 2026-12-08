@@ -95,6 +95,17 @@ bool assets::load_nm_graph ( const uint8_t* data, uint64_t size, nm_graph& out )
 	for ( int32_t k = 0; k < out.parameters.count ( ); k++ )
 		out.parameter_kinds.push ( k < out.nodes.count ( ) ? out.nodes [ static_cast < size_t > ( k ) ].kind : base::text ( L"" ) );
 
+	int32_t slots = tree_child ( tree, root, L"m_referencedGraphSlots" );
+
+	for ( int32_t k = 0; slots >= 0 && k < tree.items [ static_cast < size_t > ( slots ) ].children.count ( ); k++ ) {
+
+		int32_t slot = tree.items [ static_cast < size_t > ( slots ) ].children [ static_cast < size_t > ( k ) ];
+
+		out.referenced_nodes.push ( static_cast < int32_t > ( tree_number ( tree, slot, L"m_nNodeIdx", -1.0 ) ) );
+		out.referenced_slots.push ( static_cast < int32_t > ( tree_number ( tree, slot, L"m_dataSlotIdx", -1.0 ) ) );
+
+	}
+
 	return out.root >= 0 && out.root < out.nodes.count ( );
 
 }
@@ -259,6 +270,26 @@ int32_t assets::graph_pose ( const nm_graph& graph, const nm_graph_values& value
 	if ( base::same_text ( kind, L"CNmLayerBlendNode" ) )
 		return follow ( L"m_nBaseNodeIdx" );
 
+	if ( base::same_text ( kind, L"CNmReferencedGraphNode" ) ) {
+
+		const nm_graph* child = referenced_graph ( graph, values, node );
+
+		if ( child ) {
+
+			nm_graph_values inner;
+			base::list < int32_t > inner_active;
+
+			referenced_graph_values ( graph, values, *child, inner );
+
+			if ( evaluate_nm_graph ( *child, inner, inner_active ) >= 0 )
+				return node;
+
+		}
+
+		return follow ( L"m_nFallbackNodeIdx" );
+
+	}
+
 	if ( base::same_text ( kind, L"CNmStateNode" ) )
 		return follow ( L"m_nChildNodeIdx" );
 
@@ -420,5 +451,49 @@ const wchar_t* assets::graph_clip_path ( const nm_graph& graph, int32_t clip_nod
 	int32_t slot = graph.nodes [ static_cast < size_t > ( clip_node ) ].data_slot;
 
 	return slot >= 0 && slot < graph.resources.count ( ) ? graph.resources [ static_cast < size_t > ( slot ) ].get ( ) : nullptr;
+
+}
+
+const assets::nm_graph* assets::referenced_graph ( const nm_graph& graph, const nm_graph_values& values, int32_t node ) {
+
+	if ( !values.referenced )
+		return nullptr;
+
+	for ( int32_t k = 0; k < graph.referenced_nodes.count ( ) && k < values.referenced->count ( ); k++ )
+		if ( graph.referenced_nodes [ static_cast < size_t > ( k ) ] == node && !( *values.referenced ) [ static_cast < size_t > ( k ) ].nodes.empty ( ) )
+			return &( *values.referenced ) [ static_cast < size_t > ( k ) ];
+
+	return nullptr;
+
+}
+
+void assets::referenced_graph_values ( const nm_graph& parent, const nm_graph_values& values, const nm_graph& child, nm_graph_values& out ) {
+
+	default_graph_values ( child, out );
+
+	for ( int32_t c = 0; c < child.parameters.count ( ); c++ )
+		for ( int32_t p = 0; p < parent.parameters.count ( ) && p < values.text.count ( ) && p < values.numbers.count ( ); p++ )
+			if ( base::same_text ( child.parameters [ static_cast < size_t > ( c ) ].get ( ), parent.parameters [ static_cast < size_t > ( p ) ].get ( ) ) ) {
+
+				out.text [ static_cast < size_t > ( c ) ] = values.text [ static_cast < size_t > ( p ) ];
+				out.numbers [ static_cast < size_t > ( c ) ] = values.numbers [ static_cast < size_t > ( p ) ];
+
+			}
+
+}
+
+const wchar_t* assets::graph_clip_path ( const nm_graph& graph, const nm_graph_values& values, int32_t clip_node ) {
+
+	const nm_graph* child = referenced_graph ( graph, values, clip_node );
+
+	if ( !child )
+		return graph_clip_path ( graph, clip_node );
+
+	nm_graph_values inner;
+	base::list < int32_t > active;
+
+	referenced_graph_values ( graph, values, *child, inner );
+
+	return graph_clip_path ( *child, evaluate_nm_graph ( *child, inner, active ) );
 
 }
