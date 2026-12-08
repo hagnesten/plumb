@@ -28,6 +28,7 @@
 #include "plugins/models/harness/vmdl_all/vmdl_all.h"
 #include "plugins/models/harness/vpk_all/vpk_all.h"
 #include "plugins/models/harness/subdivide_all/subdivide_all.h"
+#include "assets/sculpt/sculpt.h"
 #include "plugins/models/harness/sculpt_all/sculpt_all.h"
 #include "plugins/models/harness/checks_all/checks_all.h"
 #include "plugins/models/harness/geometry_all/geometry_all.h"
@@ -476,6 +477,42 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		base::parse_real ( share, keep );
 		model_decimate ( static_cast < int32_t > ( mesh ), static_cast < float > ( keep ), note );
 		model_save_note = base::text ( note.text ( ) );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelsculptmode" ) ) {
+
+		plugin::words line = { rest ? rest : L"" };
+		wchar_t fields [ 5 ] [ 32 ] = { };
+
+		for ( int32_t k = 0; k < 5; k++ )
+			line.next ( fields [ k ], 32 );
+
+		model_sculpt_on = !base::same_text ( fields [ 0 ], L"off" );
+
+		for ( int32_t k = 0; k < assets::sculpt_brush_count; k++ )
+			if ( base::same_text ( fields [ 1 ], assets::sculpt_brush_names [ k ] ) )
+				model_sculpt_brush = k;
+
+		if ( fields [ 2 ] [ 0 ] )
+			base::copy_text ( fields [ 2 ], model_sculpt_radius_field.text, 32 );
+
+		model_sculpt_radius_field.length = base::text_length ( model_sculpt_radius_field.text );
+		model_sculpt_radius_field.caret = model_sculpt_radius_field.length;
+		model_sculpt_radius_field.anchor = model_sculpt_radius_field.length;
+
+		if ( fields [ 3 ] [ 0 ] )
+			base::copy_text ( fields [ 3 ], model_sculpt_strength_field.text, 32 );
+
+		model_sculpt_strength_field.length = base::text_length ( model_sculpt_strength_field.text );
+		model_sculpt_strength_field.caret = model_sculpt_strength_field.length;
+		model_sculpt_strength_field.anchor = model_sculpt_strength_field.length;
+
+		model_sculpt_mirror = fields [ 4 ] [ 0 ] == L'x' ? 0 : fields [ 4 ] [ 0 ] == L'y' ? 1 : fields [ 4 ] [ 0 ] == L'z' ? 2 : -1;
+		model_save_note = base::text ( model_sculpt_on ? L"Sculpt mode on" : L"Sculpt mode off" );
+		redraw ( 2 );
 
 		return true;
 

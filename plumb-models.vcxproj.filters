@@ -685,6 +685,9 @@
     <Filter Include="src\plugins\models\views\overlays">
       <UniqueIdentifier>{329964D8-5840-4261-8908-C9153B112A9C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\models\views\sculpt_tools">
+      <UniqueIdentifier>{9ED762A9-A99B-4A8E-86AB-4584BBD217B8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\models\views\selection">
       <UniqueIdentifier>{D56595E5-7F53-4F85-8CDC-F360F0A4E47A}</UniqueIdentifier>
     </Filter>
@@ -1434,6 +1437,9 @@
     <ClCompile Include="src\plugins\models\views\overlays\overlays.cpp">
       <Filter>src\plugins\models\views\overlays</Filter>
     </ClCompile>
+    <ClCompile Include="src\plugins\models\views\sculpt_tools\sculpt_tools.cpp">
+      <Filter>src\plugins\models\views\sculpt_tools</Filter>
+    </ClCompile>
     <ClCompile Include="src\plugins\models\views\selection\selection.cpp">
       <Filter>src\plugins\models\views\selection</Filter>
     </ClCompile>
@@ -2173,6 +2179,9 @@
     </ClInclude>
     <ClInclude Include="src\plugins\models\views\overlays\overlays.h">
       <Filter>src\plugins\models\views\overlays</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\models\views\sculpt_tools\sculpt_tools.h">
+      <Filter>src\plugins\models\views\sculpt_tools</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\models\views\selection\selection.h">
       <Filter>src\plugins\models\views\selection</Filter>

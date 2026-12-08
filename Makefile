@@ -127,6 +127,7 @@ SOURCES = \
 	src/assets/ik/ik.cpp \
 	src/plugins/models/tools/mesh/mesh.cpp \
 	src/plugins/models/tools/selection/selection.cpp \
+	src/plugins/models/views/sculpt_tools/sculpt_tools.cpp \
 	src/plugins/models/views/selection/selection.cpp \
 	src/assets/mesh_edit/mesh_edit.cpp \
 	src/assets/mesh_topology/mesh_topology.cpp \

@@ -1,0 +1,42 @@
+plugin load vpk
+plugin load models
+assets @archive models/chicken/chicken.vmdl_c
+frames 20
+modelopen models/chicken/chicken.vmdl_c
+frames 10
+modelsubdivide 0 0 2
+frames 8
+modelview clay
+modelsculptmode on draw 50 1 y
+frames 4
+move 600 430
+down
+move 630 432
+move 660 434
+move 690 436
+move 720 438
+move 750 440
+up
+frames 6
+modelsculptmode on crease 30 0.8 y
+move 620 470
+down
+move 650 472
+move 680 474
+move 710 476
+move 740 478
+up
+frames 6
+modelsculptmode on inflate 40 0.7 y
+move 560 300
+down
+move 570 305
+move 580 310
+up
+frames 6
+move 680 360
+frames 4
+shot sculpt
+theme light
+frames 6
+shot sculptlight

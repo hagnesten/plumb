@@ -599,6 +599,18 @@ namespace models {
 		int32_t model_brush_at ( int32_t bone, int32_t vertex, float radius, float strength, bool subtract, base::writer& note );
 
 		bool model_brush_on = false;
+		bool model_sculpt_on = false;
+		bool model_sculpt_stroke = false;
+		int32_t model_sculpt_brush = 0;
+		int32_t model_sculpt_mirror = -1;
+		int32_t model_sculpt_mesh = -1;
+		int32_t model_sculpt_call = -1;
+		int32_t model_sculpt_dabs = 0;
+		int32_t model_sculpt_block = -1;
+		math::vec2 model_sculpt_last;
+		plugin::field model_sculpt_radius_field;
+		plugin::field model_sculpt_strength_field;
+		doc_history::doc_step model_sculpt_step;
 
 		bool model_brush_stroke = false;
 
@@ -643,6 +655,12 @@ namespace models {
 		bool model_subdivide ( int32_t mesh, int32_t call, int32_t levels, base::writer& note );
 
 		bool model_sculpt ( int32_t mesh, int32_t call, const wchar_t* brush, const wchar_t* points, float radius, float strength, const wchar_t* mirror, const wchar_t* delta, bool subtract, base::writer& note );
+
+		bool model_sculpt_dab ( math::vec2 at, math::rect view, bool invert );
+
+		int32_t model_sculpt_finish ( base::writer& note );
+
+		void draw_sculpt_tools ( math::rect area );
 
 		bool model_set_view ( const wchar_t* mode, base::writer& note );
 

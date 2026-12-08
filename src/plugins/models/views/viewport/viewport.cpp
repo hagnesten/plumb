@@ -127,7 +127,33 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 
 	}
 
-	bool brush_ready = model_brush_on && outline_pick >= 0 && outline_pick < model_outline.count ( ) && model_outline [ static_cast < size_t > ( outline_pick ) ].kind == assets::outline_kind::BONE && model_mesh.skinned;
+	bool brush_ready = !model_sculpt_on && model_brush_on && outline_pick >= 0 && outline_pick < model_outline.count ( ) && model_outline [ static_cast < size_t > ( outline_pick ) ].kind == assets::outline_kind::BONE && model_mesh.skinned;
+	float sculpt_pixels = 36.0f;
+	double sculpt_field = 0.0;
+
+	if ( model_sculpt_radius_field.text [ 0 ] && base::parse_real ( model_sculpt_radius_field.text, sculpt_field ) && sculpt_field > 2.0 )
+		sculpt_pixels = static_cast < float > ( sculpt_field );
+
+	if ( model_sculpt_on && active_id ( ) == id && press_event && !key_control && view.contains ( mouse ) ) {
+
+		model_sculpt_last = mouse;
+		model_sculpt_dab ( mouse, view, key_shift );
+
+	} else if ( model_sculpt_stroke && mouse_down && math::abs ( mouse.x - model_sculpt_last.x ) + math::abs ( mouse.y - model_sculpt_last.y ) >= base::max ( sculpt_pixels * 0.2f, 3.0f ) ) {
+
+		model_sculpt_dab ( mouse, view, key_shift );
+		model_sculpt_last = mouse;
+
+	}
+
+	if ( model_sculpt_stroke && !mouse_down ) {
+
+		base::writer note;
+
+		if ( model_sculpt_finish ( note ) > 0 )
+			model_save_note = base::text ( note.text ( ) );
+
+	}
 
 	if ( active_id ( ) == id && press_event && key_control && view.contains ( mouse ) ) {
 
@@ -164,7 +190,7 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 
 	}
 
-	if ( active_id ( ) == id && mouse_down && !press_event && !model_box_selecting && !model_brush_stroke ) {
+	if ( active_id ( ) == id && mouse_down && !press_event && !model_box_selecting && !model_brush_stroke && !model_sculpt_stroke ) {
 
 		float dx = mouse.x - model_drag_from.x;
 		float dy = mouse.y - model_drag_from.y;
@@ -290,6 +316,25 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 		}
 
 		toggle.x += viewport_toggle_size + 4.0f;
+
+	}
+
+	if ( model_sculpt_on )
+		c.fill ( math::rect ( toggle.x - viewport_toggle_size * 0.5f, toggle.y - viewport_toggle_size * 0.5f, viewport_toggle_size, viewport_toggle_size ), metric::radius, ink ( tone::SELECT ) );
+
+	if ( icon_button ( make_id ( "model_sculpt_toggle" ), toggle, viewport_toggle_size, icons::TAP, 12.0f, L"Sculpt: drag on the mesh with the brush picked in the inspector, Shift inverts" ) ) {
+
+		model_sculpt_on = !model_sculpt_on;
+		redraw ( 2 );
+
+	}
+
+	toggle.x += viewport_toggle_size + 4.0f;
+
+	if ( model_sculpt_on && view.contains ( mouse ) ) {
+
+		c.ring ( mouse, sculpt_pixels, 1.5f, 0.0f, 1.0f, ink ( tone::ACCENT ) );
+		redraw ( 2 );
 
 	}
 

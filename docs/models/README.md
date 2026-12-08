@@ -80,6 +80,12 @@ The removed triangles are then taken out of the index buffer, draw call by draw 
 
 `subtract` inverts the direction of any brush, and `mirror x|y|z` repeats every dab across that plane (for grab, with the delta mirrored too).
 
+In the viewport, the hand button turns on sculpt mode. The inspector then shows the eleven brushes, the radius in pixels, the strength and the mirror axis; dragging on the mesh sculpts the draw call under the cursor live, Shift inverts the brush, grab follows the mouse in the view plane, and each drag is one undo step in the history. `modelsculptmode <on|off> [brush] [radius] [strength] [mirror]` sets the same from a script, and [captures/sculpt.txt](captures/sculpt.txt) subdivides the chicken twice and sculpts it:
+
+![Sculpt mode on the twice-subdivided chicken, with the brush panel in the inspector and two strokes in the history](../media/model-sculpt.png)
+
+![The same in the light theme](../media/model-sculpt-light.png)
+
 ## Mesh buffer compression
 
 CS2 stores most vertex and index buffers meshopt-compressed. Plumb decodes them and encodes them again with its own encoders: vertex buffers as zigzag deltas per byte lane in 16-value groups (version 0, and version 1 with 8- or 16-bit delta channels picked per 4-byte column and a 0/1/2/4/8-bit or literal mode per lane), index buffers with the edge and vertex FIFOs (versions 0 and 1, matching the original buffer). Re-encoded triangles can come back rotated (b c a instead of a b c), which keeps their winding, as in the reference codec. `modelbuffers` (or `model_buffers`) lists every buffer of the open model with its element count, stride, compression, stored size and encoded size, and checks that each one decodes back exactly.
@@ -496,6 +502,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modeldecimate <mesh or all> <keep>` | Decimates to the given share of triangles. |
 | `modelsubdivide <mesh> <call> <levels>` | Loop-subdivides a draw call one to three levels. |
 | `modelsculpt <brush> <radius> <strength> <mirror> <mesh> <call> <x y z ...>` | One sculpt stroke with any brush. |
+| `modelsculptmode <on|off> [brush] [radius] [strength] [mirror]` | Turns viewport sculpt mode on or off and sets its brush. |
 | `modelaim <bone> <chain> <x> <y> <z> [<attachment>]` | Aims a chain of bones at a point. |
 | `modelrootmotion [report\|scale\|offset\|flatten] [<x> <y> <z>]` | Reports or edits the game clip's root motion. |
 | `modelblend <clip> <weight> <override\|additive> <mask bone or -> <folder>` | Blends or layers another clip in and bakes it. |

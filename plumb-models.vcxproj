@@ -253,6 +253,7 @@
     <ClCompile Include="src\plugins\models\views\inspector\inspector.cpp" />
     <ClCompile Include="src\plugins\models\views\outliner\outliner.cpp" />
     <ClCompile Include="src\plugins\models\views\overlays\overlays.cpp" />
+    <ClCompile Include="src\plugins\models\views\sculpt_tools\sculpt_tools.cpp" />
     <ClCompile Include="src\plugins\models\views\selection\selection.cpp" />
     <ClCompile Include="src\plugins\models\views\skeleton\skeleton.cpp" />
     <ClCompile Include="src\plugins\models\views\timeline\timeline.cpp" />
@@ -501,6 +502,7 @@
     <ClInclude Include="src\plugins\models\views\inspector\inspector.h" />
     <ClInclude Include="src\plugins\models\views\outliner\outliner.h" />
     <ClInclude Include="src\plugins\models\views\overlays\overlays.h" />
+    <ClInclude Include="src\plugins\models\views\sculpt_tools\sculpt_tools.h" />
     <ClInclude Include="src\plugins\models\views\selection\selection.h" />
     <ClInclude Include="src\plugins\models\views\skeleton\skeleton.h" />
     <ClInclude Include="src\plugins\models\views\timeline\timeline.h" />
