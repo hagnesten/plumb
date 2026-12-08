@@ -220,6 +220,7 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_physics_mesh` | `row`, `from` | Rebuilds a physics mesh's tree, or builds the mesh from the selected faces. |
 | `model_root_motion` | `op` (report, scale, offset, flatten), `x`, `y`, `z` | Reports or edits the game clip's root motion, recomputing delta and velocities. |
 | `model_events` | `op` (list, add, move, remove), `index`, `id`, `start`, `duration` | Lists or edits the game clip's events; times are fractions of the clip. |
+| `model_curve` | `bone`, `op` (report, set, show, off), `frame`, `channel`, `degrees` | Reports a bone's rotation curves, keys one channel, or opens and closes the curve pane. |
 | `model_onion` | `step`, `count` | Onion skin: ghost poses step frames apart, count each way; step 0 turns it off. |
 | `model_blend_clip` | `path`, `weight`, `mode` (override, additive), `mask`, `folder` | Blends or layers another clip of the same skeleton into the game clip, optionally on one bone's subtree, and bakes it. |
 | `model_save_vpk` | `path` | Packs the model, and the edited game clip, into a VPK at their game paths. |

@@ -193,6 +193,12 @@ The total delta and the average linear velocity are recomputed. Valve's linear v
 
 ![Event ticks on the timeline of chick_feed01, with an added event spanning 0.6 to 0.75](../media/model-events.png)
 
+## Curve editor
+
+The curves button on the timeline opens a curve pane for the picked bone of the playing game clip. It plots the bone's rotation as X, Y and Z Euler angles in degrees, in Z·Y·X order and unwrapped so they don't jump at ±180. The bone's keys are marked with squares and the current frame with a line. Dragging a curve up or down at a frame keys that channel to the new value and keeps the other two. The key is the rotation that takes the original clip pose to the dragged angles, so the baked clip reaches exactly that value. `modelcurve <bone> [<frame> <channel> <degrees>]` and `model_curve` show, report and set curves from scripts.
+
+![Curve editor for neck_1 with keys at frames 60 and 120](../media/model-curves.png)
+
 ## Onion skin
 
 While a clip plays or is paused, the clock button in the viewport corner turns on onion skin: ghost skeletons of the poses before (grey) and after (accent) the current frame. `modelonion <step> [<count>]` (or `model_onion`) sets how many frames apart they are and how many there are each way, up to 4. Looping clips wrap around, and one-shot clips stop at their ends. Step 0 turns it off.
@@ -350,6 +356,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelaim <bone> <chain> <x> <y> <z> [<attachment>]` | Aims a chain of bones at a point. |
 | `modelrootmotion [report\|scale\|offset\|flatten] [<x> <y> <z>]` | Reports or edits the game clip's root motion. |
 | `modelblend <clip> <weight> <override\|additive> <mask bone or -> <folder>` | Blends or layers another clip in and bakes it. |
+| `modelcurve <bone>`, `modelcurve <bone> <frame> <channel> <degrees>`, `modelcurve off` | Shows a bone's curves, keys one channel, or closes the pane. |
 | `modelonion <step> [<count>]` | Shows ghost poses before and after the current frame; 0 turns it off. |
 | `modelevent [list\|add\|move\|remove] ...` | Lists or edits the game clip's events. |
 | `modelview <mode>` | Sets the viewport mode: lit, albedo, normals, uv, clay or wireframe. |
@@ -401,6 +408,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--model-import-all <pak01_dir.vpk> --model-out <report>` | A UV sphere written as `.obj` text is imported into the first plain draw call of every model. The call must draw exactly the sphere's triangles, and positions, UVs and normals must come back. The model must reload identically and undo to its original bytes: 13,991 of 13,991. Every skinned model also takes the sphere as `.smd`, weighted half to its root bone and half to a new bone, which must be added once. Every vertex must reload on those two bones with those weights: 758 of 758. Models whose buffers have no weight field keep each vertex on its strongest bone (1.35 million vertices imported). |
 | `--model-physmesh-all <pak01_dir.vpk> --model-out <report>` | Every physics mesh in the game is read and its tree checked (4,918 of 4,918), rebuilt by Plumb's builder and checked again (4,918 of 4,918, 952,296 nodes against Valve's 962,130), and written back. The first mesh part of each model is then moved 1, −2, 3 and scaled 1.25: every vertex must land exactly and the tree must still check (4,605 parts). All 4,611 models reload identically. |
 | `--model-dmx-all <pak01_dir.vpk> --model-out <report>` | Every model with a mesh is written as keyvalues2 DMX and as binary DMX version 5, read back and turned into an import. Every vertex position, UV, LOD 0 triangle, joint name, joint parent and skin weight must come back (exactly from binary, within text rounding from keyvalues2): 13,992 of 13,992 (25.3 million vertices, 26.9 million triangles, 4.55 GB of text, 1.72 GB of binary). |
+| `--anim-curves-all <pak01_dir.vpk> --model-out <report>` | In every clip with three or more frames, a middle bone's X curve is raised 20 degrees at the middle frame through the curve editor's key. The clip is baked, and the bone must reach exactly those angles: 2,419 of 2,419, worst gap 0.18 millionths. |
 | `--anim-blend-all <pak01_dir.vpk> --model-out <report>` | Every multi-frame clip is paired with the previous clip of its skeleton and blended four ways: override at weight 0, which must give the first clip; override at weight 1, which must give the second, resampled; additive at weight 0, which must give the first; and override through the subtree mask of a middle bone, which must give the second clip inside the subtree and the first outside it. Each blend is baked, saved and reloaded before it is checked: 2,755 of 2,755 pairs (229,432 frames, worst rotation gap 0.18 millionths). |
 | `--anim-events-all <pak01_dir.vpk> --model-out <report>` | Every clip's root motion and events are read. For the 127 clips whose root moves, the computed total delta matches Valve's in 126 and the linear velocity in all 127. The root motion is doubled, saved and reloaded with doubled translations, doubled linear velocity and the same angular velocity: 127 of 127. In the 1,083 clips with events (4,605 events in 7 classes), the first event is moved, an ID event is added and the last removed, and the clip saves and reloads with exactly those changes: 1,083 of 1,083. |
 | `--model-aim-all <pak01_dir.vpk> --model-out <report>` | In every model with a bone at least four deep, the deepest bone aims over a three-bone chain at a target off to the side, from a point 4 units along its axis. It must end within half a degree with every bone length kept: 140 of 140, worst 0.0000 degrees. |
@@ -415,7 +423,6 @@ These are on the plan in `plumb-model-editor-plan.md` and are not in the editor 
 
 - importing animations;
 - the UV editor; topology edits on morphing meshes (no CS2 draw call uses meshlets); dropping vertices that decimation leaves unused;
-- the curve editor;
 - the anim graph editor and saving `.vnmgraph_c`;
 - matching the game's exact orthographic coverage for physics meshes; hulls with T-junctions in the hull writer;
 - viewmodel and arms pairs, agent variants, gloves, and fire and reload previews;
