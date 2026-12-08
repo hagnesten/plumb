@@ -1,0 +1,16 @@
+plugin load vpk
+plugin load models
+assets @archive models/chicken/chicken.vmdl_c
+frames 20
+modelopen models/chicken/chicken.vmdl_c
+frames 10
+modelgameclip animation/anims/chicken/ui/chick_feed01.vnmclip
+frames 10
+modelevent add PLUMB_STEP 0.6 0.15
+modelrootmotion report
+modelframe 30
+frames 10
+shot events
+theme light
+frames 6
+shot eventslight
