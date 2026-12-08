@@ -122,6 +122,27 @@ bool assets::physics_part_center ( const kv3_tree& tree, int32_t part, float* ce
 
 	}
 
+	int32_t meshes = tree_child ( tree, shape, L"m_meshes" );
+
+	for ( int32_t m = 0; meshes >= 0 && m < tree.items [ static_cast < size_t > ( meshes ) ].children.count ( ); m++ ) {
+
+		int32_t vertices = tree_child ( tree, tree_child ( tree, tree.items [ static_cast < size_t > ( meshes ) ].children [ static_cast < size_t > ( m ) ], L"m_Mesh" ), L"m_Vertices" );
+
+		if ( vertices < 0 )
+			continue;
+
+		const base::list < uint8_t >& blob = tree.items [ static_cast < size_t > ( vertices ) ].blob;
+
+		for ( int32_t v = 0; v + 12 <= blob.count ( ); v += 12 ) {
+
+			float p [ 3 ] = { blob_float ( blob, v ), blob_float ( blob, v + 4 ), blob_float ( blob, v + 8 ) };
+
+			note ( p );
+
+		}
+
+	}
+
 	if ( !seen )
 		return false;
 
@@ -254,6 +275,73 @@ bool assets::transform_physics_part ( kv3_tree& tree, int32_t part, const float*
 			move_vector_node ( tree.items [ static_cast < size_t > ( centers ) ].children [ static_cast < size_t > ( e ) ], true );
 
 		scale_number ( capsule, L"m_flRadius", scale );
+
+	}
+
+	int32_t meshes = tree_child ( tree, shape, L"m_meshes" );
+
+	for ( int32_t m = 0; meshes >= 0 && m < tree.items [ static_cast < size_t > ( meshes ) ].children.count ( ); m++ ) {
+
+		int32_t mesh = tree_child ( tree, tree.items [ static_cast < size_t > ( meshes ) ].children [ static_cast < size_t > ( m ) ], L"m_Mesh" );
+		int32_t vertices = tree_child ( tree, mesh, L"m_Vertices" );
+		int32_t nodes = tree_child ( tree, mesh, L"m_Nodes" );
+
+		if ( vertices >= 0 ) {
+
+			base::list < uint8_t >& blob = tree.items [ static_cast < size_t > ( vertices ) ].blob;
+
+			for ( int32_t v = 0; v + 12 <= blob.count ( ); v += 12 ) {
+
+				float p [ 3 ] = { blob_float ( blob, v ), blob_float ( blob, v + 4 ), blob_float ( blob, v + 8 ) };
+
+				move_point ( p );
+
+				for ( int32_t k = 0; k < 3; k++ )
+					set_blob_float ( blob, v + k * 4, p [ k ] );
+
+			}
+
+		}
+
+		if ( nodes >= 0 ) {
+
+			base::list < uint8_t >& blob = tree.items [ static_cast < size_t > ( nodes ) ].blob;
+
+			for ( int32_t n = 0; n + 32 <= blob.count ( ); n += 32 ) {
+
+				float low [ 3 ] = { blob_float ( blob, n ), blob_float ( blob, n + 4 ), blob_float ( blob, n + 8 ) };
+				float high [ 3 ] = { blob_float ( blob, n + 16 ), blob_float ( blob, n + 20 ), blob_float ( blob, n + 24 ) };
+
+				move_point ( low );
+				move_point ( high );
+
+				for ( int32_t k = 0; k < 3; k++ ) {
+
+					set_blob_float ( blob, n + k * 4, low [ k ] < high [ k ] ? low [ k ] : high [ k ] );
+					set_blob_float ( blob, n + 16 + k * 4, low [ k ] < high [ k ] ? high [ k ] : low [ k ] );
+
+				}
+
+			}
+
+		}
+
+		int32_t low_item = tree_child ( tree, mesh, L"m_vMin" );
+		int32_t high_item = tree_child ( tree, mesh, L"m_vMax" );
+
+		move_vector_node ( low_item, true );
+		move_vector_node ( high_item, true );
+
+		for ( int32_t k = 0; scale < 0.0f && low_item >= 0 && high_item >= 0 && k < 3; k++ ) {
+
+			int32_t a = tree.items [ static_cast < size_t > ( low_item ) ].children [ static_cast < size_t > ( k ) ];
+			int32_t b = tree.items [ static_cast < size_t > ( high_item ) ].children [ static_cast < size_t > ( k ) ];
+			double swap = tree.items [ static_cast < size_t > ( a ) ].real;
+
+			tree_set_number ( tree, a, tree.items [ static_cast < size_t > ( b ) ].real );
+			tree_set_number ( tree, b, swap );
+
+		}
 
 	}
 

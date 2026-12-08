@@ -296,6 +296,39 @@ void models::editor::build_physics_overlay ( ) {
 
 		}
 
+		for ( int32_t k = 0; ; k++ ) {
+
+			int32_t node = assets::phys_mesh_node ( tree, item.node, k );
+			assets::phys_mesh mesh;
+
+			if ( node < 0 )
+				break;
+
+			if ( !assets::read_phys_mesh ( tree, node, mesh ) )
+				continue;
+
+			int32_t limit = base::min ( mesh.triangles.count ( ), physics_mesh_line_limit * 3 );
+
+			for ( int32_t t = 0; t + 2 < limit; t += 3 ) {
+
+				float points [ 3 ] [ 3 ] = { };
+
+				for ( int32_t c = 0; c < 3; c++ ) {
+
+					float view [ 3 ] = { };
+
+					source_to_view ( mesh.vertices.data ( ) + static_cast < size_t > ( mesh.triangles [ static_cast < size_t > ( t + c ) ] ) * 3, view );
+					stage::transform_point ( world, view, points [ c ] );
+
+				}
+
+				for ( int32_t c = 0; c < 3; c++ )
+					push_overlay_line ( model_lines, points [ c ], points [ ( c + 1 ) % 3 ], tint );
+
+			}
+
+		}
+
 	}
 
 }
