@@ -11,6 +11,7 @@
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
+#include "assets/kv3_text/kv3_text.h"
 
 const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_archive", "Open a Source 2 game archive (for Counter-Strike 2: game\\csgo\\pak01_dir.vpk) so models and their materials can be read from it. Game files are never changed.", "path!:Full path to the archive" },
@@ -88,7 +89,7 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_companion", "Show other models with the open one, for display only: add loads a model from the archive or disk and either follows the open model's bones by name (gloves on arms, a variant's parts on its agent) or, with attach, rides rigidly on one bone (a weapon on the arms' wpn bone). Companions are skinned by the open model's animation and pose. list and clear manage them; at most four.", "op!:add, list or clear|path:Model path for add|attach:Bone to ride on instead of following bones by name" },
 	{ "model_viewmodel", "First-person preview: with a weapon model path, opens the first-person arms, puts the weapon on the wpn bone and a glove on the hands. With fire, reload, draw, inspect or idle, plays that clip of the weapon's viewmodel graph on the arms; fire also plays a muzzle flash (or the given effect) on the weapon's muzzle attachment.", "action!:A weapon model path, or fire, reload, draw, inspect or idle|extra:Glove model path for setup, or an effect path for fire" },
 	{ "model_curve", "Curve editor for a bone of the playing game clip: report lists its rotation curves (x, y, z in degrees, Euler ZYX) by frame; set keys one channel to a value at a frame, keeping the other two, which bakes the clip like model_key; show opens the curve pane in the viewport and off closes it.", "bone!:Bone name|op:report, set, show or off, default report|frame#:Frame for set|channel#:0 x, 1 y, 2 z|degrees#:New value for set" },
-	{ "model_graph_edit", "Edit the open animation graph and save it: fields lists a node's number, bool and string fields (one level into sub-objects, like m_transitionDuration.m_flValue); set changes one; resource replaces a clip the graph plays (index into m_resources) with another clip path; save writes .vnmgraph_c under a folder at its game path and checks it reloads identically. The graph pane updates at once.", "op!:fields, set, resource or save|node#:Node number for fields and set|field:Field key for set|value:New value for set, or clip path for resource|index#:Resource number for resource|folder:Folder for save" },
+	{ "model_graph_edit", "Edit the open animation graph and save it: fields lists a node's number, bool and string fields (one level into sub-objects, like m_transitionDuration.m_flValue); text prints the whole node as KV3 with its arrays, such as a state machine's states and transitions; set changes one; resource replaces a clip the graph plays (index into m_resources) with another clip path; save writes .vnmgraph_c under a folder at its game path and checks it reloads identically. The graph pane updates at once.", "op!:fields, text, set, resource or save|node#:Node number for fields, text and set|field:Field key for set|value:New value for set, or clip path for resource|index#:Resource number for resource|folder:Folder for save" },
 	{ "model_uv", "UV editor for one draw call: show opens a UV pane with the call's triangles in texture space; unwrap makes new UVs as one undoable step: faces are grouped into charts by their dominant axis, vertices shared by two charts are split so each chart has its own seam, every chart is projected along its axis at one shared scale and the charts are shelf-packed into the unit square with a margin. off closes the pane.", "op!:show, unwrap or off|mesh#:Mesh number, default 0|call#:Draw call in that mesh, default 0|margin#:Gap between charts as a share of the largest chart, default 0.02" },
 	{ "model_render", "Render the open model offline with Plumb's own path tracer: a studio with a key, fill and rim area light and a seamless floor, game textures, soft shadows, a few bounces of indirect light, an edge-aware denoiser and filmic tone mapping. A .png path writes one still; a .mp4 path or a folder with frames above 1 writes a turntable (turn degrees over the frames) or, with animate, the playing clip frame by frame through Plumb's own H.264 writer. Finishes set roughness, metalness, sheen, tint, an optional PNG texture and an optional tangent-space normal map PNG per material whose path contains the match.", "path!:Output .png, .mp4 or folder|width#:Pixels, default 1920|height#:Pixels, default 1080|samples#:Samples per pixel, default 128|bounces#:Light bounces, default 4|frames#:Frame count, default 1|first#:First clip frame, default 0|step#:Clip frames per rendered frame, default 1|yaw#:Camera angle around the model in degrees, default 35|pitch#:Camera height angle in degrees, default 8|zoom#:Distance multiple, default 1|turn#:Degrees the camera turns over all frames, default 0|field#:Vertical field of view in degrees, default 30|exposure#:Exposure multiple, default 1|focus#:Height to aim at as a share of the model's height (0 feet, 1 top), default the middle|theme:dark or light studio, default dark|animate:true renders the playing clip|denoise:false skips the denoiser|finishes:match|roughness|metalness|sheen|rrggbb|texture.png|normal.png entries separated by ;" },
 	{ "model_clip_file", "Move the playing game clip through SMD, glTF or DMX animation files, picked by the path's extension: export writes every frame of every bone in Source axes (.smd as local positions and Euler angles, .glb as a skeleton of nodes with one translation, rotation and scale channel per bone, .dmx as keyvalues2 with a DmeModel skeleton and a DmeChannelsClip of position and orientation logs); import reads an .smd, .glb or .dmx (keyvalues2 or binary) animation (from Blender or any DCC; glTF LINEAR, STEP and CUBICSPLINE channels and DMX logs are resampled at the clip's frame rate), matches its bones to the clip's skeleton by name, keeps the reference pose on unmatched bones, encodes it with the clip's compression layout and writes <clip>_import.vnmclip_c under a folder.", "op!:export or import|path!:.smd, .glb or .dmx file|folder:Folder for import" },
@@ -1621,6 +1622,24 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 
 					model_graph_pick = node;
 					model_graph_fields_node = -1;
+
+				} else
+					note.add ( L"Open a graph and give a node number." );
+
+			}
+			else if ( op && base::same_text ( op, L"text" ) ) {
+
+				ok = model_graph_open && node >= 0 && node < model_graph.nodes.count ( );
+
+				if ( ok ) {
+
+					base::list < wchar_t > kv3;
+
+					assets::kv3_text_item ( model_graph.tree, model_graph.nodes [ static_cast < size_t > ( node ) ].item, 0, kv3 );
+					kv3.push ( 0 );
+					text.add ( model_graph.nodes [ static_cast < size_t > ( node ) ].kind.get ( ) );
+					text.add ( L"\n" );
+					text.add ( kv3.data ( ) );
 
 				} else
 					note.add ( L"Open a graph and give a node number." );
