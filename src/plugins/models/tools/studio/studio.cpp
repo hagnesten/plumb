@@ -167,7 +167,21 @@ void models::editor::model_trace_materials ( const studio_request& request, rend
 		for ( int32_t k = 0; k < 3; k++ )
 			material.color [ k ] = finish ? finish->tint [ k ] : 1.0f;
 
-		if ( finish && !finish->image.empty ( ) ) {
+		bool plain = finish && base::same_text ( finish->image.get ( ), L"-" );
+
+		for ( const assets::paint_canvas& canvas : model_canvases ) {
+
+			if ( plain || material.texture >= 0 || base::compare_folded ( canvas.material.get ( ), part.material.get ( ) ) )
+				continue;
+
+			base::list < uint8_t > rgba;
+
+			assets::paint_canvas_rgba ( canvas, rgba );
+			material.texture = render::add_trace_texture ( scene, rgba.data ( ), canvas.size, canvas.size );
+
+		}
+
+		if ( finish && !finish->image.empty ( ) && !plain && material.texture < 0 ) {
 
 			base::list < uint8_t > bytes;
 			loader::picture picture;
@@ -189,7 +203,7 @@ void models::editor::model_trace_materials ( const studio_request& request, rend
 
 		}
 
-		if ( material.texture < 0 && model_stage.source && !part.material.empty ( ) ) {
+		if ( material.texture < 0 && !plain && model_stage.source && !part.material.empty ( ) ) {
 
 			base::list < uint8_t > bytes;
 			base::text texture;
@@ -303,19 +317,39 @@ void models::editor::model_trace_geometry ( const base::list < float >* posed, c
 
 }
 
-void models::editor::model_trace_frame ( const studio_request& request, float turn, render::trace_scene& scene, render::trace_settings& settings, render::trace_camera& camera ) {
+void models::editor::model_trace_frame ( const studio_request& request, float turn, render::trace_scene& scene, float* bounds, bool fixed, render::trace_settings& settings, render::trace_camera& camera ) {
 
 	float low [ 3 ];
 	float high [ 3 ];
 
-	render::trace_bounds ( scene, low, high );
-
-	if ( !( low [ 0 ] <= high [ 0 ] ) ) {
+	if ( fixed ) {
 
 		for ( int32_t k = 0; k < 3; k++ ) {
 
-			low [ k ] = -1.0f;
-			high [ k ] = 1.0f;
+			low [ k ] = bounds [ k ];
+			high [ k ] = bounds [ 3 + k ];
+
+		}
+
+	} else {
+
+		render::trace_bounds ( scene, low, high );
+
+		if ( !( low [ 0 ] <= high [ 0 ] ) ) {
+
+			for ( int32_t k = 0; k < 3; k++ ) {
+
+				low [ k ] = -1.0f;
+				high [ k ] = 1.0f;
+
+			}
+
+		}
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			bounds [ k ] = low [ k ];
+			bounds [ 3 + k ] = high [ k ];
 
 		}
 
@@ -361,8 +395,9 @@ void models::editor::model_trace_frame ( const studio_request& request, float tu
 	settings.samples = request.samples;
 	settings.bounces = request.bounces;
 	settings.exposure = request.exposure;
+	settings.denoise = request.denoise;
 	settings.ground = true;
-	settings.ground_height = low [ 2 ];
+	settings.ground_height = model_mesh.skinned && model_mesh.high [ 1 ] > model_mesh.low [ 1 ] ? model_mesh.low [ 1 ] : low [ 2 ];
 	settings.ground_center [ 0 ] = center [ 0 ];
 	settings.ground_center [ 1 ] = center [ 1 ];
 	settings.ground_radius = reach * 1.5f + distance * 0.12f;
@@ -679,6 +714,8 @@ bool models::studio_self_test ( base::writer& report ) {
 
 bool models::editor::model_render ( const wchar_t* path, const studio_request& request, base::writer& note ) {
 
+	model_refresh_display ( );
+
 	if ( model_display.vertices.empty ( ) || !path || !*path ) {
 
 		note.add ( L"Open a model and give a .png, .mp4 or folder path." );
@@ -718,6 +755,7 @@ bool models::editor::model_render ( const wchar_t* path, const studio_request& r
 	base::list < uint8_t > pixels;
 	render::video_writer writer;
 	int32_t triangles = 0;
+	float bounds [ 6 ] = { };
 
 	if ( video && !render::video_begin ( writer, request.width, request.height, studio_fps ) ) {
 
@@ -754,7 +792,7 @@ bool models::editor::model_render ( const wchar_t* path, const studio_request& r
 		render::trace_camera camera;
 		float turn = request.frames > 1 ? request.turn * static_cast < float > ( f ) / static_cast < float > ( request.frames ) : 0.0f;
 
-		model_trace_frame ( request, turn, scene, settings, camera );
+		model_trace_frame ( request, turn, scene, bounds, f > 0, settings, camera );
 		settings.seed = static_cast < uint64_t > ( f + 1 );
 
 		if ( !render::render_trace ( scene, settings, camera, pixels ) ) {

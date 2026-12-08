@@ -53,6 +53,7 @@
     <ClCompile Include="src\assets\audio\wave\wave.cpp" />
     <ClCompile Include="src\assets\bc6h\bc6h.cpp" />
     <ClCompile Include="src\assets\bcn\bcn.cpp" />
+    <ClCompile Include="src\assets\body_mesh\body_mesh.cpp" />
     <ClCompile Include="src\assets\decimate\decimate.cpp" />
     <ClCompile Include="src\assets\decode\decode.cpp" />
     <ClCompile Include="src\assets\dmx\dmx.cpp" />
@@ -90,6 +91,7 @@
     <ClCompile Include="src\assets\nm_motion\nm_motion.cpp" />
     <ClCompile Include="src\assets\normals\normals.cpp" />
     <ClCompile Include="src\assets\obj_io\obj_io.cpp" />
+    <ClCompile Include="src\assets\paint\paint.cpp" />
     <ClCompile Include="src\assets\pak\pak.cpp" />
     <ClCompile Include="src\assets\panorama\panorama.cpp" />
     <ClCompile Include="src\assets\particle_effect\particle_effect.cpp" />
@@ -190,6 +192,7 @@
     <ClCompile Include="src\plugins\models\tools\animation\animation.cpp" />
     <ClCompile Include="src\plugins\models\tools\autosave\autosave.cpp" />
     <ClCompile Include="src\plugins\models\tools\blend\blend.cpp" />
+    <ClCompile Include="src\plugins\models\tools\body\body.cpp" />
     <ClCompile Include="src\plugins\models\tools\brush\brush.cpp" />
     <ClCompile Include="src\plugins\models\tools\checks\checks.cpp" />
     <ClCompile Include="src\plugins\models\tools\clip_edit\clip_edit.cpp" />
@@ -218,6 +221,7 @@
     <ClCompile Include="src\plugins\models\tools\mesh\mesh.cpp" />
     <ClCompile Include="src\plugins\models\tools\motion\motion.cpp" />
     <ClCompile Include="src\plugins\models\tools\onion\onion.cpp" />
+    <ClCompile Include="src\plugins\models\tools\paint\paint.cpp" />
     <ClCompile Include="src\plugins\models\tools\panes\panes.cpp" />
     <ClCompile Include="src\plugins\models\tools\physmesh\physmesh.cpp" />
     <ClCompile Include="src\plugins\models\tools\presets\presets.cpp" />
@@ -279,6 +283,7 @@
     <ClInclude Include="src\assets\audio\wave\wave.h" />
     <ClInclude Include="src\assets\bc6h\bc6h.h" />
     <ClInclude Include="src\assets\bcn\bcn.h" />
+    <ClInclude Include="src\assets\body_mesh\body_mesh.h" />
     <ClInclude Include="src\assets\decimate\decimate.h" />
     <ClInclude Include="src\assets\decode\decode.h" />
     <ClInclude Include="src\assets\dmx\dmx.h" />
@@ -316,6 +321,7 @@
     <ClInclude Include="src\assets\nm_motion\nm_motion.h" />
     <ClInclude Include="src\assets\normals\normals.h" />
     <ClInclude Include="src\assets\obj_io\obj_io.h" />
+    <ClInclude Include="src\assets\paint\paint.h" />
     <ClInclude Include="src\assets\pak\pak.h" />
     <ClInclude Include="src\assets\panorama\panorama.h" />
     <ClInclude Include="src\assets\particle_effect\particle_effect.h" />
@@ -425,6 +431,7 @@
     <ClInclude Include="src\plugins\models\tools\animation\animation.h" />
     <ClInclude Include="src\plugins\models\tools\autosave\autosave.h" />
     <ClInclude Include="src\plugins\models\tools\blend\blend.h" />
+    <ClInclude Include="src\plugins\models\tools\body\body.h" />
     <ClInclude Include="src\plugins\models\tools\brush\brush.h" />
     <ClInclude Include="src\plugins\models\tools\checks\checks.h" />
     <ClInclude Include="src\plugins\models\tools\clip_edit\clip_edit.h" />
@@ -453,6 +460,7 @@
     <ClInclude Include="src\plugins\models\tools\mesh\mesh.h" />
     <ClInclude Include="src\plugins\models\tools\motion\motion.h" />
     <ClInclude Include="src\plugins\models\tools\onion\onion.h" />
+    <ClInclude Include="src\plugins\models\tools\paint\paint.h" />
     <ClInclude Include="src\plugins\models\tools\panes\panes.h" />
     <ClInclude Include="src\plugins\models\tools\physmesh\physmesh.h" />
     <ClInclude Include="src\plugins\models\tools\presets\presets.h" />

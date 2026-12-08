@@ -205,6 +205,21 @@ bool models::editor::model_import_mesh ( const wchar_t* path, int32_t mesh, int3
 
 	}
 
+	return model_import_source ( source, mesh, call, skeleton, note );
+
+}
+
+bool models::editor::model_import_source ( const assets::import_mesh& source, int32_t mesh, int32_t call, bool skeleton, base::writer& note ) {
+
+	if ( model.blocks.empty ( ) ) {
+
+		note.add ( L"No model is open." );
+
+		return false;
+
+	}
+
+	base::text problem;
 	assets::editable_doc before = model;
 	base::list < bool > was;
 

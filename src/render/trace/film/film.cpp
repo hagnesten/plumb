@@ -179,7 +179,7 @@ void render::denoise_trace ( trace_buffers& buffers ) {
 						float normal_weight = math::pow ( facing, 32.0f );
 						float albedo_gap = math::abs ( a0 [ 0 ] - a1 [ 0 ] ) + math::abs ( a0 [ 1 ] - a1 [ 1 ] ) + math::abs ( a0 [ 2 ] - a1 [ 2 ] );
 						float depth_gap = math::abs ( d0 - buffers.depth [ other ] ) / ( 0.01f * d0 * static_cast < float > ( step ) + 1e-3f );
-						float light_gap = math::abs ( lum0 - lobe_luminance ( l1 ) ) / ( light_sigma * ( lum0 + 0.05f ) );
+						float light_gap = pass == 0 ? math::abs ( lum0 - lobe_luminance ( l1 ) ) / ( light_sigma * ( lum0 + 0.05f ) + 0.5f ) : 0.0f;
 						float weight = kernel [ dx < 0 ? -dx : dx ] * kernel [ dy < 0 ? -dy : dy ] * normal_weight * math::exp ( -albedo_gap * 20.0f - depth_gap - light_gap );
 
 						if ( dx == 0 && dy == 0 )

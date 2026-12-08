@@ -17,6 +17,8 @@
 #include "assets/nm_graph/nm_graph.h"
 #include "assets/keys/keys.h"
 #include "assets/weights/weights.h"
+#include "assets/mesh_import/mesh_import.h"
+#include "assets/paint/paint.h"
 #include "base/writer/writer.h"
 
 namespace models {
@@ -66,6 +68,7 @@ namespace models {
 		float exposure = 1.0f;
 		bool light = false;
 		bool animate = false;
+		bool denoise = true;
 		base::text finishes;
 
 	};
@@ -462,7 +465,7 @@ namespace models {
 
 		void model_trace_geometry ( const base::list < float >* posed, const base::list < int32_t >& slots, render::trace_scene& scene );
 
-		void model_trace_frame ( const studio_request& request, float turn, render::trace_scene& scene, render::trace_settings& settings, render::trace_camera& camera );
+		void model_trace_frame ( const studio_request& request, float turn, render::trace_scene& scene, float* bounds, bool fixed, render::trace_settings& settings, render::trace_camera& camera );
 
 		bool model_turning = false;
 
@@ -543,6 +546,16 @@ namespace models {
 		int32_t model_geometry_op ( const wchar_t* name, float amount, float depth, base::writer& note );
 
 		bool model_import_mesh ( const wchar_t* path, int32_t mesh, int32_t call, bool skeleton, base::writer& note );
+
+		bool model_import_source ( const assets::import_mesh& source, int32_t mesh, int32_t call, bool skeleton, base::writer& note );
+
+		bool model_body ( const wchar_t* spec, int32_t mesh, int32_t call, bool only, float margin, base::writer& note );
+
+		bool model_paint ( const wchar_t* spec, int32_t mesh, int32_t call, int32_t size, bool fresh, base::writer& note );
+
+		void model_show_canvas ( const assets::paint_canvas& canvas );
+
+		base::list < assets::paint_canvas > model_canvases;
 
 		bool model_physics_mesh ( int32_t row, bool from_selection, base::writer& note );
 

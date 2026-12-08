@@ -163,6 +163,10 @@ SOURCES = \
 	src/plugins/models/tools/retarget/retarget.cpp \
 	src/plugins/models/tools/turntable/turntable.cpp \
 	src/plugins/models/tools/studio/studio.cpp \
+	src/plugins/models/tools/body/body.cpp \
+	src/assets/body_mesh/body_mesh.cpp \
+	src/plugins/models/tools/paint/paint.cpp \
+	src/assets/paint/paint.cpp \
 	src/render/trace/scene/scene.cpp \
 	src/render/trace/bvh/bvh.cpp \
 	src/render/trace/shade/shade.cpp \

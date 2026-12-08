@@ -6,7 +6,7 @@ namespace render {
 
 	constexpr int32_t trace_thread_limit = 64;
 
-	constexpr int32_t trace_denoise_passes = 5;
+	constexpr int32_t trace_denoise_passes = 4;
 
 	constexpr float trace_vignette = 0.22f;
 

@@ -327,6 +327,59 @@ The swap button left of the browser button, `modelab mark|swap|clear` and `model
 
 The video button by the save folder exports a 72-frame turntable as `turntable.mp4` into the folder. `modelturntable <folder or .mp4> [<frames>]` and `model_turntable` take any frame count up to 720. The camera turns once around the model at its current pitch and distance. Frames render at 640×360 without overlays and go to numbered PNG files or to an H.264 MP4 written by Plumb itself, as the Particle Editor does. The status line counts the frames and reports when the file is written.
 
+## Studio renders
+
+`modelrender <.png, .mp4 or folder> [key=value ...]` (or `model_render`) renders the open model offline with Plumb's own path tracer (`src/render/trace`):
+
+- a binned-SAH triangle tree;
+- GGX specular with a Lambert diffuse and a sheen term for cloth;
+- three studio area lights (key, fill and rim), sampled directly with soft shadows;
+- a few bounces of indirect light with Russian roulette;
+- a floor that fades into a seamless backdrop;
+- an edge-aware à-trous denoiser on the lighting divided by albedo;
+- ACES filmic tone mapping with dither and a light vignette.
+
+Game textures come from each material's colour map. `finishes` overrides roughness, metalness, sheen, tint and the texture for materials whose path contains a match (`knife|0.28|1|0;suit|0.6|0|0.5|ffffff|suit.png`, with `-` for no texture). A painted canvas (below) is used for its material.
+
+One frame goes to a PNG. More frames go to numbered PNGs or to an MP4 through Plumb's H.264 writer. `turn` turns the camera over the frames for a turntable. `animate=true` renders the playing clip from `first` in steps of `step`. The camera, floor and framing are fixed from the first frame so animations do not jitter. For a skinned model, the floor sits at the bind pose's lowest point. Every core renders rows in parallel.
+
+Keys:
+
+- `width`, `height`, `samples`, `bounces` and `frames`;
+- `yaw`, `pitch`, `zoom` and `field` (degrees) for the camera;
+- `exposure`;
+- `theme=dark|light`.
+
+## Building bodies from the skeleton
+
+`modelbody <spec.txt or lines;...> [mesh=] [call=] [only=1] [margin=]` (or `model_body`) builds a new skinned mesh around the open model's skeleton and imports it into a draw call as one undo step. A description lists shapes on bones, with offsets in model units (x forward, y left, z up) from the bone's bind position:
+
+- `auto [scale]` fits a tapered capsule to every bone, from the median distance of the vertices it owns to the bone segment.
+- `capsule`, `sphere`, `box`, `ellipsoid` and `ring` add shapes; `cut` before one subtracts it.
+- `scale` and `drop` adjust the auto shapes.
+- `mirror` copies later shapes on `_L` or `_R` bones to the other side.
+- `cell`, `blend`, `falloff` and `smooth` tune the mesh.
+
+Shapes are joined with a smooth minimum into one distance field. The field is meshed with surface nets, and every vertex is projected back onto the surface (within 0.005 units). Normals come from the field's gradient. Each vertex is weighted to the bones of its nearest shapes with an exponential falloff, at most four bones summing to one. Winding follows the model's own convention. `only` empties every other mesh after a successful import, and the new call's UVs are unwrapped. A morphing mesh cannot take new vertices (see Importing new meshes), so the body goes into a plain one.
+
+## Painting textures
+
+`modelpaint <spec.txt or lines;...> [mesh=] [call=] [size=] [fresh=1]` (or `model_paint`) paints a draw call's texture in 3D. Every texel of the call's UV layout is rasterized once with its point on the model, its normal and its strongest bone. Six rings of texels are then dilated so seams do not bleed.
+
+Operations work in model units:
+
+| Kind | Lines |
+| --- | --- |
+| Colour | `fill`, `bone` (with `name*` prefixes and `name+` children) |
+| Shapes | `sphere`, `box`, `capsule`, `band x\|y\|z`, `plane` |
+| Patterns | `pattern stripes\|diagonal\|hex\|dots\|chevron\|carbon\|camo\|noise` |
+| Shading | `grime`, and `occlusion`, which bakes ambient occlusion by casting rays at the bind-pose mesh through the path tracer's tree on every core |
+| Masks | `mask`, `mask add\|cut\|and`, `mask invert`, `mask none` limit later operations |
+| Placement | `mirror` repeats shapes on the other side; `project x\|-x\|y\|-y\|z\|-z` flattens shapes along an axis and keeps only texels facing that way, so decals land on the surface without knowing its depth |
+| Output | `save <file.png>` |
+
+The canvas replaces the material's texture in the viewport and in `model_render`.
+
 ## Viewmodel camera
 
 The camera button in the viewport corner switches to a viewmodel camera, as do `modelcamera viewmodel [<fov>]` and `model_camera`. It looks along +X from an eye point behind, beside and above the model origin (−18, −5, 3.5 in Source units by default, adjustable through `model_camera`). Its horizontal field of view defaults to 68 degrees, CS2's viewmodel field of view, converted to a vertical angle for 16:9. A weapon playing its viewmodel clips is seen roughly as in first person. Pressing the button again returns to the previous orbit view. For the full first-person view, with the arms carrying the weapon, use a viewmodel pair (next section).
@@ -412,6 +465,9 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelbrowse [<filter>]` | Shows the model browser. |
 | `modelfork <game path>` | Gives the open model a new game path for saving. |
 | `modelturntable <folder or .mp4> [<frames>]` | Exports a turntable as PNG frames or MP4. |
+| `modelrender <.png, .mp4 or folder> [key=value ...]` | Renders stills, turntables or the playing clip with the path tracer. |
+| `modelbody <spec> [mesh=] [call=] [only=1] [margin=]` | Builds a skinned body mesh from shapes on the skeleton and imports it into a draw call. |
+| `modelpaint <spec> [mesh=] [call=] [size=] [fresh=1]` | Paints a draw call's texture in 3D. |
 | `modelcamera viewmodel [<fov>]`, `modelcamera orbit` | Switches between the viewmodel camera and the orbit camera. |
 | `modelnewclip <frames> [<fps>]` | Starts a new clip in the reference pose. |
 | `modelretarget <template> <folder>` | Bakes the playing clip onto the template's skeleton as a new clip. |
@@ -424,7 +480,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 
 ## MCP
 
-77 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, topology edits, UVs, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, keys, retargeting, physics, joints and ragdolls, mesh buffers, glTF, OBJ and SMD files, cameras and turntables, diff, checks, autosave, A/B compare, companions and viewmodels, presets, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
+81 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, topology edits, UVs, bodies built from the skeleton, 3D texture painting, path-traced renders, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, keys, retargeting, physics, joints and ragdolls, mesh buffers, glTF, OBJ and SMD files, cameras and turntables, diff, checks, autosave, A/B compare, companions and viewmodels, presets, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
 
 ## Gates
 
@@ -467,7 +523,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--model-companion-all <pak01_dir.vpk> --model-out <report>` | Every glove is merged onto the first-person arms by bone name: 11 of 11, all skin weight on shared bones, worst bind gap 0.0001 units. Every weapon model sits on the `wpn` bone: 81 of 81. Every agent variant shares its base agent's skeleton: 18 of 18. |
 | `--model-checks-all <pak01_dir.vpk> --model-out <report>` | All 6 templates find and load their game model. Every model is checked. 13,783 of 14,001 have no problems. The game itself names 404 bones its skeletons lack, uses 149 materials that are not in `pak01`, and has 9 models with no readable mesh. A bone name planted in each of the 768 skinned models is reported every time. |
 | `--weapons-test <pak01_dir.vpk> --weapons-out <report>` | 71 weapon models and 1,456 skins load. |
-| `--self-test <report>` | Undo exactness, typed and summed input, minus signs that type back, bone matrix inversion, capsule fitting, clip rotation decoding, clip track reads, IK, both meshopt encoders in both versions, bone transform and matrix round trips, MurmurHash2, A/B swaps with their own undo histories, autosave staying off in headless runs, and the edited model handed to other tools only at its own game path. |
+| `--self-test <report>` | Undo exactness, typed and summed input, minus signs that type back, bone matrix inversion, capsule fitting, clip rotation decoding, clip track reads, IK, both meshopt encoders in both versions, bone transform and matrix round trips, MurmurHash2, A/B swaps with their own undo histories, autosave staying off in headless runs, and the edited model handed to other tools only at its own game path. The path tracer's tree is checked against a brute-force search on 600 rays, two renders with one seed must match byte for byte, a grey plane under a unit light must reflect albedo over pi, and the floor behind a box must lie in its shadow. A one-capsule body must mesh onto its surface within 0.02 units, face outward and weigh fully on its bone, and painted spheres, mirrored copies and bands must land in the right texels. |
 
 ## Not done yet
 

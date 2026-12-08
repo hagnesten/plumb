@@ -1,5 +1,6 @@
 #include "plugins/models/tools/mcp/mcp.h"
 #include "plugins/models/tools/studio/studio.h"
+#include "plugins/models/tools/body/body.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/tools/graph_edit/graph_edit.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
@@ -19,7 +20,7 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_fields", "Every field under an outline row as dotted paths with values, such as m_vMinBounds.0 = -2.5.", "row#!:Row number from model_outline" },
 	{ "model_set", "Set a field under an outline row. The first part of the path is searched for under the row, later parts are child keys or array positions, like m_vMinBounds.2 or m_flShapeRadius. Numbers take a number or a sum, flags take true or false.", "row#!:Row number from model_outline|field!:Field path|value!:New value" },
 	{ "model_stats", "Counts for the open model: vertices, triangles, draw parts, bones, LODs, mesh groups, material groups and resource blocks.", "" },
-	{ "model_bones", "The skeleton: every bone with its index, parent and bind position.", "filter:Part of the bone name" },
+	{ "model_bones", "The skeleton: every bone with its index, parent and bind position, its position in model units (x forward, y left, z up) and its own X, Y and Z axes in model space, the axes model_key rotates about.", "filter:Part of the bone name" },
 	{ "model_undo", "Undo the last edit.", "" },
 	{ "model_redo", "Redo the last undone edit.", "" },
 	{ "model_history", "The edit history, with the current step marked.", "" },
@@ -89,8 +90,10 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_curve", "Curve editor for a bone of the playing game clip: report lists its rotation curves (x, y, z in degrees, Euler ZYX) by frame; set keys one channel to a value at a frame, keeping the other two, which bakes the clip like model_key; show opens the curve pane in the viewport and off closes it.", "bone!:Bone name|op:report, set, show or off, default report|frame#:Frame for set|channel#:0 x, 1 y, 2 z|degrees#:New value for set" },
 	{ "model_graph_edit", "Edit the open animation graph and save it: fields lists a node's number, bool and string fields (one level into sub-objects, like m_transitionDuration.m_flValue); set changes one; resource replaces a clip the graph plays (index into m_resources) with another clip path; save writes .vnmgraph_c under a folder at its game path and checks it reloads identically. The graph pane updates at once.", "op!:fields, set, resource or save|node#:Node number for fields and set|field:Field key for set|value:New value for set, or clip path for resource|index#:Resource number for resource|folder:Folder for save" },
 	{ "model_uv", "UV editor for one draw call: show opens a UV pane with the call's triangles in texture space; unwrap makes new UVs as one undoable step: faces are grouped into charts by their dominant axis, vertices shared by two charts are split so each chart has its own seam, every chart is projected along its axis at one shared scale and the charts are shelf-packed into the unit square with a margin. off closes the pane.", "op!:show, unwrap or off|mesh#:Mesh number, default 0|call#:Draw call in that mesh, default 0|margin#:Gap between charts as a share of the largest chart, default 0.02" },
-	{ "model_render", "Render the open model offline with Plumb's own path tracer: a studio with a key, fill and rim area light and a seamless floor, game textures, soft shadows, a few bounces of indirect light, an edge-aware denoiser and filmic tone mapping. A .png path writes one still; a .mp4 path or a folder with frames above 1 writes a turntable (turn degrees over the frames) or, with animate, the playing clip frame by frame through Plumb's own H.264 writer. Finishes set roughness, metalness, sheen, tint and an optional PNG texture per material whose path contains the match.", "path!:Output .png, .mp4 or folder|width#:Pixels, default 1920|height#:Pixels, default 1080|samples#:Samples per pixel, default 128|bounces#:Light bounces, default 4|frames#:Frame count, default 1|first#:First clip frame, default 0|step#:Clip frames per rendered frame, default 1|yaw#:Camera angle around the model in degrees, default 35|pitch#:Camera height angle in degrees, default 8|zoom#:Distance multiple, default 1|turn#:Degrees the camera turns over all frames, default 0|field#:Vertical field of view in degrees, default 30|exposure#:Exposure multiple, default 1|theme:dark or light studio, default dark|animate:true renders the playing clip|finishes:match|roughness|metalness|sheen|rrggbb|texture.png entries separated by ;" },
-	{ "model_clip_file", "Move the playing game clip through Valve SMD animation files: export writes every frame of every bone as local positions and Euler angles in Source axes; import reads an .smd animation (from Blender or any DCC), matches its bones to the clip's skeleton by name, keeps the reference pose on unmatched bones, encodes it with the clip's compression layout and writes <clip>_import.vnmclip_c under a folder.", "op!:export or import|path!:.smd file|folder:Folder for import" }
+	{ "model_render", "Render the open model offline with Plumb's own path tracer: a studio with a key, fill and rim area light and a seamless floor, game textures, soft shadows, a few bounces of indirect light, an edge-aware denoiser and filmic tone mapping. A .png path writes one still; a .mp4 path or a folder with frames above 1 writes a turntable (turn degrees over the frames) or, with animate, the playing clip frame by frame through Plumb's own H.264 writer. Finishes set roughness, metalness, sheen, tint and an optional PNG texture per material whose path contains the match.", "path!:Output .png, .mp4 or folder|width#:Pixels, default 1920|height#:Pixels, default 1080|samples#:Samples per pixel, default 128|bounces#:Light bounces, default 4|frames#:Frame count, default 1|first#:First clip frame, default 0|step#:Clip frames per rendered frame, default 1|yaw#:Camera angle around the model in degrees, default 35|pitch#:Camera height angle in degrees, default 8|zoom#:Distance multiple, default 1|turn#:Degrees the camera turns over all frames, default 0|field#:Vertical field of view in degrees, default 30|exposure#:Exposure multiple, default 1|theme:dark or light studio, default dark|animate:true renders the playing clip|denoise:false skips the denoiser|finishes:match|roughness|metalness|sheen|rrggbb|texture.png entries separated by ;" },
+	{ "model_clip_file", "Move the playing game clip through Valve SMD animation files: export writes every frame of every bone as local positions and Euler angles in Source axes; import reads an .smd animation (from Blender or any DCC), matches its bones to the clip's skeleton by name, keeps the reference pose on unmatched bones, encodes it with the clip's compression layout and writes <clip>_import.vnmclip_c under a folder.", "op!:export or import|path!:.smd file|folder:Folder for import" },
+	{ "model_body", "Build a new body mesh around the open model's skeleton and import it into a draw call as one undo step, then unwrap its UVs. The description lists shapes on bones, offsets in model units (x forward, y left, z up) from the bone's bind position: auto [scale] fits a capsule to every bone from the current skin; capsule bone x y z bone x y z r0 r1; sphere bone x y z r; box bone x y z hx hy hz round; ellipsoid bone x y z rx ry rz; ring bone x y z major minor ax ay az stretch; a leading cut subtracts the shape; scale bone factor and drop bone adjust auto shapes; mirror copies later _l/_r shapes to the other side; cell, blend, falloff and smooth tune the mesh. Shapes blend smoothly, the surface is meshed with surface nets and projected onto it, and each vertex is weighted to the bones of its nearest shapes.", "spec!:Path to a .txt description, or lines separated by ;|mesh#:Mesh number, default 0|call#:Draw call, default 0|only:true empties every other draw call first|margin#:UV chart gap, default 0.02" },
+	{ "model_paint", "Paint the texture of one draw call in 3D: every texel of the call's UV layout knows its point on the model, its normal and its bone, so operations work in model units (x forward, y left, z up) from bone bind positions. Lines: fill rrggbb [opacity]; bone rrggbb name... (name* matches a prefix, name+ includes children); sphere rrggbb bone x y z r [soft] [opacity]; box rrggbb bone x y z hx hy hz [soft]; capsule rrggbb bone x y z bone x y z r [soft]; band rrggbb x|y|z low high [soft]; plane rrggbb bone x y z nx ny nz [soft]; pattern stripes|diagonal|hex|dots|chevron|carbon|camo|noise rrggbb scale width [opacity]; grime rrggbb strength scale [rays] [reach]; occlusion strength [rays] [reach] bakes ray-traced ambient occlusion; mask <shape> | mask add|cut|and <shape> | mask invert | mask none limits later operations; mirror on|off repeats shapes on the other side; size n sets the canvas; save path.png writes the image. The canvas shows in the viewport and in model_render.", "spec!:Path to a .txt description, or lines separated by ;|mesh#:Mesh number, default 0|call#:Draw call, default 0|size#:Canvas size in texels, default 2048|fresh:true starts a new canvas" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -263,6 +266,13 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 
 		text.add ( L"model " ).add ( model.path.get ( ) ).add ( model_steps.at ? L", unsaved edits" : L"" ).add ( L'\n' );
 		text.number ( model_mesh.vertices.count ( ) ).add ( L" vertices, " ).number ( model_mesh.indices.count ( ) / 3 ).add ( L" triangles, " ).number ( model_mesh.parts.count ( ) ).add ( L" draw parts, " ).number ( model_mesh.bones.count ( ) ).add ( L" bones, " ).number ( model_mesh.lod_count ).add ( L" LODs, " ).number ( model_mesh.mesh_groups.count ( ) ).add ( L" mesh groups, " ).number ( model_mesh.material_groups.count ( ) ).add ( L" material groups, " ).number ( model.blocks.count ( ) ).add ( L" blocks, " ).number ( model_outline.count ( ) ).add ( L" outline rows\n" );
+
+		float low [ 3 ];
+		float high [ 3 ];
+
+		assets::view_to_source ( model_mesh.low, low );
+		assets::view_to_source ( model_mesh.high, high );
+		text.add ( L"bounds in model units (x forward, y left, z up): x " ).fixed ( low [ 0 ], 2 ).add ( L" to " ).fixed ( high [ 0 ], 2 ).add ( L", y " ).fixed ( base::min ( low [ 1 ], high [ 1 ] ), 2 ).add ( L" to " ).fixed ( base::max ( low [ 1 ], high [ 1 ] ), 2 ).add ( L", z " ).fixed ( low [ 2 ], 2 ).add ( L" to " ).fixed ( high [ 2 ], 2 ).add ( L'\n' );
 
 	};
 
@@ -486,7 +496,26 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				if ( filter && *filter && !base::contains_folded ( bone.name.get ( ), filter ) )
 					continue;
 
-				text.number ( b ).add ( L"  " ).add ( bone.name.get ( ) ).add ( L"  parent " ).number ( bone.parent ).add ( L"  at " ).fixed ( bone.position [ 0 ], 3 ).add ( L" " ).fixed ( bone.position [ 1 ], 3 ).add ( L" " ).fixed ( bone.position [ 2 ], 3 ).add ( L'\n' );
+				float world [ 3 ];
+				float axes [ 3 ] [ 3 ];
+				const float local_y [ 3 ] = { -bone.world [ 8 ], -bone.world [ 9 ], -bone.world [ 10 ] };
+
+				assets::view_to_source ( bone.world + 12, world );
+				assets::view_to_source ( bone.world, axes [ 0 ] );
+				assets::view_to_source ( local_y, axes [ 1 ] );
+				assets::view_to_source ( bone.world + 4, axes [ 2 ] );
+				text.number ( b ).add ( L"  " ).add ( bone.name.get ( ) ).add ( L"  parent " ).number ( bone.parent ).add ( L"  at " ).fixed ( bone.position [ 0 ], 3 ).add ( L" " ).fixed ( bone.position [ 1 ], 3 ).add ( L" " ).fixed ( bone.position [ 2 ], 3 ).add ( L"  model " ).fixed ( world [ 0 ], 2 ).add ( L" " ).fixed ( world [ 1 ], 2 ).add ( L" " ).fixed ( world [ 2 ], 2 );
+
+				for ( int32_t a = 0; a < 3; a++ ) {
+
+					text.add ( a == 0 ? L"  axes " : L" / " );
+
+					for ( int32_t k = 0; k < 3; k++ )
+						text.add ( k ? L" " : L"" ).fixed ( axes [ a ] [ k ], 3 );
+
+				}
+
+				text.add ( L'\n' );
 
 			}
 
@@ -1441,6 +1470,38 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 
 		}
 
+		case 80: {
+
+			base::writer note;
+			const wchar_t* fresh = mcp_args::mcp_text ( args, count, L"fresh" );
+
+			ok = model_paint ( mcp_args::mcp_text ( args, count, L"spec" ), static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"mesh", 0.0 ) ), static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"call", 0.0 ) ), static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"size", 2048.0 ) ), fresh && ( base::same_text ( fresh, L"true" ) || base::same_text ( fresh, L"1" ) ), note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 79: {
+
+			base::writer note;
+			const wchar_t* only = mcp_args::mcp_text ( args, count, L"only" );
+
+			ok = model_body ( mcp_args::mcp_text ( args, count, L"spec" ), static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"mesh", 0.0 ) ), static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"call", 0.0 ) ), only && ( base::same_text ( only, L"true" ) || base::same_text ( only, L"1" ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"margin", 0.02 ) ), note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
 		case 77: {
 
 			base::writer note;
@@ -1464,6 +1525,10 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 			request.exposure = static_cast < float > ( mcp_args::mcp_number ( args, count, L"exposure", 1.0 ) );
 			request.light = theme && base::same_text ( theme, L"light" );
 			request.animate = animate && ( base::same_text ( animate, L"true" ) || base::same_text ( animate, L"1" ) );
+
+			const wchar_t* denoise = mcp_args::mcp_text ( args, count, L"denoise" );
+
+			request.denoise = !denoise || !( base::same_text ( denoise, L"false" ) || base::same_text ( denoise, L"0" ) );
 
 			if ( finishes )
 				request.finishes = base::text ( finishes );

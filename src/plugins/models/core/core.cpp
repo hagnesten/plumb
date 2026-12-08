@@ -1,5 +1,7 @@
 #include "plugins/models/core/core.h"
 #include "plugins/models/tools/studio/studio.h"
+#include "plugins/models/tools/body/body.h"
+#include "plugins/models/tools/paint/paint.h"
 #include "plugins/models/harness/roundtrip/roundtrip.h"
 #include "plugins/models/harness/edit_all/edit_all.h"
 #include "plugins/models/harness/anim_roundtrip/anim_roundtrip.h"
@@ -582,6 +584,100 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modelbody" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t spec [ 260 ] = { };
+		wchar_t part [ 64 ] = { };
+		int32_t mesh = 0;
+		int32_t call = 0;
+		bool only = false;
+		float margin = 0.02f;
+		base::writer note;
+
+		line.next ( spec, 260 );
+
+		while ( line.next ( part, 64 ) ) {
+
+			wchar_t* split = part;
+
+			while ( *split && *split != L'=' )
+				split++;
+
+			if ( !*split )
+				continue;
+
+			*split++ = 0;
+
+			double value = 0.0;
+
+			base::parse_real ( split, value );
+
+			if ( base::same_text ( part, L"mesh" ) )
+				mesh = static_cast < int32_t > ( value );
+			else if ( base::same_text ( part, L"call" ) )
+				call = static_cast < int32_t > ( value );
+			else if ( base::same_text ( part, L"only" ) )
+				only = value != 0.0 || base::same_text ( split, L"true" );
+			else if ( base::same_text ( part, L"margin" ) )
+				margin = static_cast < float > ( value );
+
+		}
+
+		model_body ( spec, mesh, call, only, margin, note );
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelpaint" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t spec [ 260 ] = { };
+		wchar_t part [ 64 ] = { };
+		int32_t mesh = 0;
+		int32_t call = 0;
+		int32_t size = paint_default_size;
+		bool fresh = false;
+		base::writer note;
+
+		line.next ( spec, 260 );
+
+		while ( line.next ( part, 64 ) ) {
+
+			wchar_t* split = part;
+
+			while ( *split && *split != L'=' )
+				split++;
+
+			if ( !*split )
+				continue;
+
+			*split++ = 0;
+
+			double value = 0.0;
+
+			base::parse_real ( split, value );
+
+			if ( base::same_text ( part, L"mesh" ) )
+				mesh = static_cast < int32_t > ( value );
+			else if ( base::same_text ( part, L"call" ) )
+				call = static_cast < int32_t > ( value );
+			else if ( base::same_text ( part, L"size" ) )
+				size = static_cast < int32_t > ( value );
+			else if ( base::same_text ( part, L"fresh" ) )
+				fresh = value != 0.0 || base::same_text ( split, L"true" );
+
+		}
+
+		model_paint ( spec, mesh, call, size, fresh, note );
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"modelrender" ) && rest ) {
 
 		plugin::words line = { rest };
@@ -639,6 +735,8 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 				request.light = base::same_text ( split, L"light" );
 			else if ( base::same_text ( part, L"animate" ) )
 				request.animate = base::same_text ( split, L"true" ) || base::same_text ( split, L"1" );
+			else if ( base::same_text ( part, L"denoise" ) )
+				request.denoise = !( base::same_text ( split, L"false" ) || base::same_text ( split, L"0" ) );
 			else if ( base::same_text ( part, L"finishes" ) )
 				request.finishes = base::text ( split );
 
@@ -1960,6 +2058,16 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 	bool studio_ok = studio_self_test ( studio_why );
 
 	verify ( studio_ok, studio_ok ? L"" : studio_why.text ( ) );
+
+	base::writer body_why;
+	bool body_ok = body_self_test ( body_why );
+
+	verify ( body_ok, body_ok ? L"" : body_why.text ( ) );
+
+	base::writer paint_why;
+	bool paint_ok = paint_self_test ( paint_why );
+
+	verify ( paint_ok, paint_ok ? L"" : paint_why.text ( ) );
 
 	notes.add ( L"models: " ).number ( passed ).add ( L" passed, " ).number ( failed ).add ( L" failed" );
 

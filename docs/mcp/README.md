@@ -171,7 +171,7 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_fields` | `row` | Every field under a row as dotted paths, such as `m_vMaxBounds.2 = 1.547`. |
 | `model_set` | `row`, `field`, `value` | Sets a field. The first path part is searched for under the row; later parts are child keys or array positions. Numbers take a number or a sum. |
 | `model_stats` | | Vertices, triangles, draw parts, bones, LODs, mesh and material groups, blocks. |
-| `model_bones` | `filter` | Every bone with its index, parent and bind position. |
+| `model_bones` | `filter` | Every bone with its index, parent and bind position, its position in model units and its own X, Y and Z axes in model space (the axes `model_key` rotates about). |
 | `model_undo`, `model_redo`, `model_history` | | The edit history. |
 | `model_save` | `folder` | Writes the `.vmdl_c` under `folder` at its game path, then reloads and compares every block. |
 | `model_verify` | `folder` | Reopens what `model_save` wrote and compares it. |
@@ -227,6 +227,9 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_onion` | `step`, `count` | Onion skin: ghost poses step frames apart, count each way; step 0 turns it off. |
 | `model_companion` | `op` (add, list or clear), `path`, `attach` | Shows other models with the open one, following its bones by name or riding on one bone. |
 | `model_viewmodel` | `action`, `extra` | With a weapon path, opens the first-person arms with the weapon and a glove; with fire, reload, draw, inspect or idle, plays that viewmodel clip, fire with a muzzle flash. |
+| `model_render` | `path`, `width`, `height`, `samples`, `bounces`, `frames`, `first`, `step`, `yaw`, `pitch`, `zoom`, `turn`, `field`, `exposure`, `theme`, `animate`, `finishes` | Renders the model with Plumb's path tracer in a studio: one PNG, numbered PNGs, or an MP4 turntable or clip. |
+| `model_body` | `spec`, `mesh`, `call`, `only`, `margin` | Builds a skinned body mesh from shapes on the skeleton, imports it into a draw call and unwraps its UVs. |
+| `model_paint` | `spec`, `mesh`, `call`, `size`, `fresh` | Paints a draw call's texture in 3D with fills, bone regions, shapes, projected decals, patterns, grime and baked occlusion. |
 | `model_blend_clip` | `path`, `weight`, `mode` (override, additive), `mask`, `folder` | Blends or layers another clip of the same skeleton into the game clip, optionally on one bone's subtree, and bakes it. |
 | `model_save_vpk` | `path` | Packs the model, and the edited game clip, into a VPK at their game paths. |
 | `model_export_vmdl` | `folder` | Writes the model as ModelDoc-style `.vmdl` source with its mesh and animations in a `.glb` beside it. |
