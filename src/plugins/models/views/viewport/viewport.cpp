@@ -4,6 +4,7 @@
 #include "plugins/models/tools/graph/graph.h"
 #include "plugins/models/tools/keying/keying.h"
 #include "plugins/models/tools/turntable/turntable.h"
+#include "plugins/models/tools/brush/brush.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 
@@ -107,10 +108,31 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 
 	}
 
+	bool brush_ready = model_brush_on && outline_pick >= 0 && outline_pick < model_outline.count ( ) && model_outline [ static_cast < size_t > ( outline_pick ) ].kind == assets::outline_kind::BONE && model_mesh.skinned;
+
 	if ( active_id ( ) == id && press_event && key_control && view.contains ( mouse ) ) {
 
 		model_box_selecting = true;
 		model_box_from = mouse;
+
+	} else if ( active_id ( ) == id && press_event && brush_ready && view.contains ( mouse ) ) {
+
+		model_brush_dab ( mouse, view, key_shift );
+		model_brush_last = mouse;
+
+	} else if ( model_brush_stroke && mouse_down && math::abs ( mouse.x - model_brush_last.x ) + math::abs ( mouse.y - model_brush_last.y ) >= brush_spacing ) {
+
+		model_brush_dab ( mouse, view, key_shift );
+		model_brush_last = mouse;
+
+	}
+
+	if ( model_brush_stroke && !mouse_down ) {
+
+		base::writer note;
+
+		if ( model_brush_finish ( note ) > 0 )
+			model_save_note = base::text ( note.text ( ) );
 
 	}
 
@@ -123,7 +145,7 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 
 	}
 
-	if ( active_id ( ) == id && mouse_down && !press_event && !model_box_selecting ) {
+	if ( active_id ( ) == id && mouse_down && !press_event && !model_box_selecting && !model_brush_stroke ) {
 
 		float dx = mouse.x - model_drag_from.x;
 		float dy = mouse.y - model_drag_from.y;
@@ -214,11 +236,18 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 	}
 
 	math::vec2 toggle ( view.x + 10.0f + viewport_toggle_size * 0.5f, view.y + 10.0f + viewport_toggle_size * 0.5f );
-	const bool* states [ 4 ] = { &model_show_bones, &model_show_hitboxes, &model_show_physics, &model_viewmodel_camera };
-	const uint32_t glyphs [ 4 ] = { icons::PERSON, icons::LAYERS, icons::SHIELD, icons::VIDEO };
-	const wchar_t* tips [ 4 ] = { L"Show bones", L"Show hitboxes of the picked set", L"Show physics shapes: hulls, spheres and capsules", L"Viewmodel camera: look from the eye along the weapon, as in first person" };
+	const bool* states [ 5 ] = { &model_show_bones, &model_show_hitboxes, &model_show_physics, &model_viewmodel_camera, &model_brush_on };
+	const uint32_t glyphs [ 5 ] = { icons::PERSON, icons::LAYERS, icons::SHIELD, icons::VIDEO, icons::PENCIL };
+	const wchar_t* tips [ 5 ] = { L"Show bones", L"Show hitboxes of the picked set", L"Show physics shapes: hulls, spheres and capsules", L"Viewmodel camera: look from the eye along the weapon, as in first person", L"Weight brush: drag to paint the picked bone's weight, Shift to remove it" };
 
-	for ( int32_t k = 0; k < 4; k++ ) {
+	if ( brush_ready && view.contains ( mouse ) ) {
+
+		c.ring ( mouse, brush_radius_pixels, 1.5f, 0.0f, 1.0f, ink ( tone::ACCENT ) );
+		redraw ( 2 );
+
+	}
+
+	for ( int32_t k = 0; k < ( model_mesh.skinned ? 5 : 4 ); k++ ) {
 
 		if ( *states [ k ] )
 			c.fill ( math::rect ( toggle.x - viewport_toggle_size * 0.5f, toggle.y - viewport_toggle_size * 0.5f, viewport_toggle_size, viewport_toggle_size ), metric::radius, ink ( tone::SELECT ) );
@@ -231,8 +260,10 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 				model_show_hitboxes = !model_show_hitboxes;
 			else if ( k == 2 )
 				model_show_physics = !model_show_physics;
-			else
+			else if ( k == 3 )
 				model_set_viewmodel_camera ( !model_viewmodel_camera, viewmodel_fov );
+			else
+				model_brush_on = !model_brush_on;
 
 			model_overlay_pick = -2;
 			redraw ( 2 );

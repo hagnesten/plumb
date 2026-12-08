@@ -15,6 +15,7 @@
 #include "assets/nm_anim/nm_anim.h"
 #include "assets/nm_graph/nm_graph.h"
 #include "assets/keys/keys.h"
+#include "assets/weights/weights.h"
 #include "base/writer/writer.h"
 
 namespace models {
@@ -429,6 +430,22 @@ namespace models {
 		bool model_check_report ( base::writer& text ) const;
 
 		int32_t model_geometry_op ( const wchar_t* name, float amount, float depth, base::writer& note );
+
+		bool model_brush_dab ( math::vec2 at, math::rect view, bool subtract );
+
+		int32_t model_brush_finish ( base::writer& note );
+
+		int32_t model_brush_at ( int32_t bone, int32_t vertex, float radius, float strength, bool subtract, base::writer& note );
+
+		bool model_brush_on = false;
+
+		bool model_brush_stroke = false;
+
+		math::vec2 model_brush_last;
+
+		base::list < int32_t > model_brush_touched;
+
+		base::list < assets::vertex_weights > model_brush_values;
 
 		plugin::field model_geometry_field;
 

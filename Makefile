@@ -181,6 +181,7 @@ SOURCES = \
 	src/plugins/models/harness/checks_all/checks_all.cpp \
 	src/plugins/models/harness/geometry_all/geometry_all.cpp \
 	src/plugins/models/tools/geometry/geometry.cpp \
+	src/plugins/models/tools/brush/brush.cpp \
 	src/plugins/models/harness/vpk_all/vpk_all.cpp \
 	src/plugins/models/views/browser/browser.cpp \
 	src/assets/nm_anim/nm_anim.cpp \
