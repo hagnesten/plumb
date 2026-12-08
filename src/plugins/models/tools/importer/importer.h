@@ -6,6 +6,8 @@
 
 namespace models {
 
+	constexpr int64_t import_file_limit = 1024ll * 1024ll * 1024ll;
+
 	bool read_import_file ( const wchar_t* path, assets::import_mesh& out, base::text& problem );
 
 	int32_t map_import_bones ( assets::editable_doc& doc, const assets::import_mesh& mesh, base::list < int32_t >& out, int32_t& added );

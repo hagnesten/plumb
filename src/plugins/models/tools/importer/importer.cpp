@@ -10,7 +10,7 @@ bool models::read_import_file ( const wchar_t* path, assets::import_mesh& out, b
 
 	base::list < char > bytes;
 
-	if ( !path || !files::read ( path, bytes ) || bytes.empty ( ) ) {
+	if ( !path || !files::read_limited ( path, bytes, import_file_limit ) || bytes.empty ( ) ) {
 
 		problem = base::text ( L"the file could not be read" );
 
