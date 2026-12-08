@@ -412,6 +412,8 @@ namespace models {
 
 		void model_layout_save ( );
 
+		bool model_export_vmdl ( const wchar_t* folder, base::writer& note );
+
 		math::vec2 model_drag_from;
 
 		int32_t self_test ( wchar_t* report, int32_t room ) override;

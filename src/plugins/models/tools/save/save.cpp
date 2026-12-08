@@ -23,6 +23,24 @@ bool models::model_output_path ( const wchar_t* folder, const wchar_t* game_path
 
 }
 
+bool models::source_output_path ( const wchar_t* folder, const wchar_t* game_path, base::writer& out ) {
+
+	if ( !folder || !*folder || !game_path || !*game_path )
+		return false;
+
+	const wchar_t* rooted = disk::game_path_start ( game_path );
+
+	out.add ( folder );
+
+	if ( !base::ends_with_folded ( folder, L"\\" ) && !base::ends_with_folded ( folder, L"/" ) )
+		out.add ( L"\\" );
+
+	out.add ( rooted ? rooted : game_path );
+
+	return true;
+
+}
+
 bool models::save_model_to ( const assets::editable_doc& doc, const wchar_t* path ) {
 
 	base::list < uint8_t > bytes;

@@ -158,6 +158,8 @@ SOURCES = \
 	src/plugins/models/tools/thumbs/thumbs.cpp \
 	src/plugins/models/tools/fork/fork.cpp \
 	src/plugins/models/tools/panes/panes.cpp \
+	src/plugins/models/tools/vmdl_out/vmdl_out.cpp \
+	src/plugins/models/harness/vmdl_all/vmdl_all.cpp \
 	src/plugins/models/views/browser/browser.cpp \
 	src/assets/nm_anim/nm_anim.cpp \
 	src/plugins/models/views/editor/editor.cpp \

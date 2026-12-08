@@ -204,6 +204,7 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_import_gltf` | `path` | Reads a `.glb` with the model's vertices and takes its positions, as one undo step. |
 | `model_key` | `bone`, `frame`, `rx`, `ry`, `rz`, `tx`, `ty`, `tz`, `op` (`set`) | Keys a bone's rotation and translation on the playing game clip, or clears keys (`op` = `clear`). |
 | `model_keys` | | The keyed bones and their key frames. |
+| `model_export_vmdl` | `folder` | Writes the model as ModelDoc-style `.vmdl` source with its mesh and animations in a `.glb` beside it. |
 | `model_fork` | `path` | Gives the open model a new game path, so saves never touch the original. |
 | `model_turntable` | `path`, `frames` (72) | Turns the camera once around the model and writes 640×360 PNG frames to a folder or an `.mp4`. |
 | `model_camera` | `mode`, `fov` (68), `x`, `y`, `z` | Switches the viewport to the viewmodel camera at the given eye point, or back to the orbit camera. |
@@ -278,7 +279,7 @@ save_project
   Start-Process C:\tools\plumb\Plumb.exe -ArgumentList --mcp -RedirectStandardInput requests.txt -RedirectStandardOutput tools.txt -Wait
   ```
 
-  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 52 starting with `model_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
+  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 53 starting with `model_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
 - **Only the binary tools appear.** The `plugins` folder is not next to `Plumb.exe`. Copy the whole release folder, not just the executable.
 - **"No archive is open"**. Call `particle_archive` first, with the full path to `pak01_dir.vpk`.
 - **Textures draw as soft round sprites.** That part of the archive (`pak01_NNN.vpk`) is not on disk. Effects still edit and save correctly.

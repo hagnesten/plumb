@@ -125,6 +125,17 @@ With no model open, or after the library button in the header, the Model Editor 
 
 `modelfork <game path>` (or `model_fork`) gives the open model a new game path such as `models/mine/crate_red.vmdl`. Later saves write it there, so a game model can start a new one and the original file stays as it is.
 
+## .vmdl source
+
+`modelvmdl <folder>` (or `model_export_vmdl`) writes the open model as `.vmdl` source, KV3 text in the ModelDoc node layout, under the folder at its game path. It holds:
+
+- a `RootNode` with a `RenderMeshList` pointing at a `.glb` of the mesh written beside it;
+- a `MaterialGroupList` with the model's materials;
+- an `AttachmentList` with each attachment's parent bone and offset;
+- a `HitboxSetList` with boxes and capsules on their bones;
+- a `BodyGroupList`;
+- an `AnimationList` with one take per embedded clip from the same `.glb`.
+
 ## Turntables
 
 The video button by the save folder exports a 72-frame turntable as `turntable.mp4` into the folder. `modelturntable <folder or .mp4> [<frames>]` and `model_turntable` take any frame count up to 720. The camera turns once around the model at its current pitch and distance. Frames render at 640×360 without overlays and go to numbered PNG files or to an H.264 MP4 written by Plumb itself, as the Particle Editor does. The status line counts the frames and reports when the file is written.
@@ -170,6 +181,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelattach <name> <bone> <x> <y> <z>` | Adds or moves an attachment. |
 | `modeljoint limits <joint> <swing> <twist min> <twist max>`, `modeljoint add <body1> <body2>`, `modeljoint remove <joint>` | Edits physics joints. |
 | `modelkey <bone> <frame> <rx> <ry> <rz> [<tx> <ty> <tz>]`, `modelkey clear` | Keys a bone of the playing game clip, or clears all keys. |
+| `modelvmdl <folder>` | Writes the model as `.vmdl` source with a `.glb` beside it. |
 | `modelbrowse [<filter>]` | Shows the model browser. |
 | `modelfork <game path>` | Gives the open model a new game path for saving. |
 | `modelturntable <folder or .mp4> [<frames>]` | Exports a turntable as PNG frames or MP4. |
@@ -185,7 +197,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 
 ## MCP
 
-52 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, physics, mesh buffers, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
+53 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, physics, mesh buffers, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
 
 ## Gates
 
@@ -197,6 +209,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--model-meshopt-all <pak01_dir.vpk> --model-out <report>` | Every meshopt-compressed buffer of every model is decoded, encoded again with Plumb's encoders in its original version and decoded back: 13,992 of 13,992 models (15,102 vertex buffers, 2,139 of them version 1, and 15,486 index buffers; 24.7 million vertices, 82.2 million indices). All vertices come back byte for byte and all triangles in the same rotation. The encoded buffers total 411.75 MB against 411.58 MB in the game files. |
 | `--model-skeleton-all <pak01_dir.vpk> --model-out <report>` | In every model with a skeleton the last bone is renamed, a bone is added under the first and checked to sit where it was put, the last bone with a non-root parent is moved under the first bone with its world pose checked for it and everything below it, the first bone's bind pose is moved (stored inverse binds must still match), an attachment is added and moved, the added bone is removed, and the model saves, reloads identically and undoes exactly: 768 of 768 (11,302 bones, 3,838 names replaced, 324 reparented, 258 attachments added). |
 | `--anim-keys-all <pak01_dir.vpk> --model-out <report>` | Every clip with more than one frame gets keys: rotation and translation keys on one bone at its first and last frame, a rotation key on another at its middle frame, and two different keys on a still bone, which makes it animated. Clips without motion are keyed on still bones. The clip is baked, and every frame of every track must equal the clip's own rotation times the slerped key and its translation plus the interpolated key, within one quantization step. Then the clip is saved and reloaded identically: 2,759 of 2,759 (239,511 frames, 17.8 million rotations, 53.4 million translation values, worst rotation gap 0.18 millionths). |
+| `--model-vmdl-all <pak01_dir.vpk> --model-out <report>` | Every model is written as `.vmdl` text and parsed back by Plumb's KV3 text reader. It must carry every attachment, hitbox, body group and animation of the model: 14,001 of 14,001 (2,324 attachments, 7,062 hitboxes, 1,055 body groups, 1,176 animations). The report also lists the 16 parent bones that the game models name but their skeletons lack, such as `spine_0` in the hostage. |
 | `--anim-retarget-all <pak01_dir.vpk> --model-out <report>` | Every clip is retargeted onto another clip of its own skeleton. Every frame must decode to the source's rotations within one quantization step and to its translations, and the clip must save and reload with the source's frame count: 2,841 of 2,841 (239,593 frames, worst rotation gap 0.12 millionths). Clips are also retargeted across skeletons that share at least 8 bones by name, with every matched bone carrying the source rotation. Only 2 skeleton pairs in the game qualify; most skeletons belong to weapons with their own bone names. For each of the 4 skeletons that clips use as their main skeleton, a new 30-frame clip is built from the reference pose: it must decode to the reference, take keys, and save and reload with 30 frames (4 of 4). |
 | `--model-gltf-all <pak01_dir.vpk> --model-out <report>` | Every model with a mesh is exported as `.glb` and read back by Plumb's reader. Positions and UVs must be bit-identical, every LOD 0 triangle must keep its indices, joints must carry their bone names, and each vertex's strongest skin weight must survive. Then positions moved by 2 units are imported back, the model is saved, reloaded and checked vertex by vertex, and the import undoes exactly: 13,992 of 13,992 (25.3 million vertices, 26.9 million triangles, 5.1 million skinned vertices). |
 | `--model-joints-all <pak01_dir.vpk> --model-out <report>` | In every model with joints, the first joint's limits are set and read back, a joint is added (both frames must agree on its anchor) and removed, and the model reloads identically and undoes exactly. Each model then runs 3 seconds as a ragdoll, which must stay finite, above the ground and within 5% of every joint length: 83 of 83 pass (1,134 joints, all bones found, 1,124 with both frames on one anchor, worst stretch under 0.01%). |
