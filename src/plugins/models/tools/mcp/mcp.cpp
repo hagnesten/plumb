@@ -79,7 +79,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_import_mesh", "Import new geometry from a .glb, .obj, .smd or .dmx (keyvalues2 text or binary) into a draw call of the open model as one undo step: the file's vertices are appended to the vertex buffer (copying the layout of the call's first vertex), its triangles replace the call's, and positions, UVs, normals (or recomputed ones) and skin weights are written in the game's own formats. Bones are matched by name; with skeleton true, bones the model lacks are added at the file's bind positions under their parents.", "path!:.glb, .obj, .smd or .dmx file|mesh#:Mesh number, default 0|call#:Draw call number in that mesh, default 0|skeleton?:Add the file's missing bones, default true" },
 	{ "model_physics_mesh", "Edit a physics part's triangle mesh as one undo step: rebuild builds its bounding-volume tree again with Plumb's own builder (median splits on the longest axis, four triangles per leaf) and recomputes the bounds; selection replaces the mesh with the selected render faces in the part bone's space first and estimates its orthographic coverage on a 9x9 grid.", "row#!:Physics row from model_outline|from:rebuild or selection, default rebuild" },
 	{ "model_root_motion", "Report or edit the root motion of the playing game clip: scale multiplies every frame's root translation per axis, offset adds a straight-line drift that grows to the given amount by the last frame, flatten drops the vertical motion. The total delta and linear velocity are recomputed; Valve's stored angular velocity is kept, scaled by how much the turning changed. Save with model_clip_save.", "op:report, scale, offset or flatten, default report|x#:X factor or offset|y#:Y factor or offset|z#:Z factor or offset" },
-	{ "model_events", "List or edit the events of the playing game clip (sound, particle, ID, orientation warp, material attribute, legacy, float curve). Times are fractions of the clip from 0 to 1. add makes an ID event, move sets an event's start and duration, remove deletes one. Save with model_clip_save.", "op:list, add, move or remove, default list|index#:Event number for move and remove|id:ID for add|start#:Start as a fraction of the clip|duration#:Duration as a fraction of the clip" }
+	{ "model_events", "List or edit the events of the playing game clip (sound, particle, ID, orientation warp, material attribute, legacy, float curve). Times are fractions of the clip from 0 to 1. add makes an ID event, move sets an event's start and duration, remove deletes one. Save with model_clip_save.", "op:list, add, move or remove, default list|index#:Event number for move and remove|id:ID for add|start#:Start as a fraction of the clip|duration#:Duration as a fraction of the clip" },
+	{ "model_blend_clip", "Blend another clip of the same skeleton into the playing game clip and bake the result as <clip>_blend.vnmclip_c under a folder: override slerps every bone toward the other clip by the weight; additive adds the other clip's motion relative to its first frame on top (layering a recoil or breathing on a walk). A mask bone limits the blend to that bone and everything under it, like an upper-body layer. The other clip is resampled to this clip's length.", "path!:The clip to blend in, game path or file|weight#:Weight from 0 to 1, default 0.5|mode:override or additive, default override|mask:Bone whose subtree is blended, default every bone|folder!:Folder to write into" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1420,6 +1421,22 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				ok = model_new_from_template ( mcp_args::mcp_text ( args, count, L"template" ), mcp_args::mcp_text ( args, count, L"path" ), note );
 			else
 				ok = model_preset ( mcp_args::mcp_text ( args, count, L"op" ), mcp_args::mcp_text ( args, count, L"path" ), note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 70: {
+
+			base::writer note;
+			const wchar_t* mode = mcp_args::mcp_text ( args, count, L"mode" );
+
+			ok = model_blend_clip ( mcp_args::mcp_text ( args, count, L"path" ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"weight", 0.5 ) ), mode && base::same_text ( mode, L"additive" ), mcp_args::mcp_text ( args, count, L"mask" ), mcp_args::mcp_text ( args, count, L"folder" ), note );
 
 			if ( !ok )
 				fail ( note.text ( ) );

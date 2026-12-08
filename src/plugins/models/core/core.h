@@ -277,6 +277,8 @@ namespace models {
 
 		bool model_root_motion ( const wchar_t* op, const float* values, base::writer& note );
 
+		bool model_blend_clip ( const wchar_t* other_path, float weight, bool additive, const wchar_t* mask_bone, const wchar_t* folder, base::writer& note );
+
 		bool model_clip_events ( const wchar_t* op, int32_t index, const wchar_t* id, float start, float duration, base::writer& note );
 
 		bool model_open_graph ( const wchar_t* path );

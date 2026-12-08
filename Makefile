@@ -186,6 +186,9 @@ SOURCES = \
 	src/plugins/models/harness/events_all/events_all.cpp \
 	src/assets/nm_motion/nm_motion.cpp \
 	src/plugins/models/tools/motion/motion.cpp \
+	src/assets/nm_blend/nm_blend.cpp \
+	src/plugins/models/harness/blend_all/blend_all.cpp \
+	src/plugins/models/tools/blend/blend.cpp \
 	src/plugins/models/harness/checks_all/checks_all.cpp \
 	src/plugins/models/harness/geometry_all/geometry_all.cpp \
 	src/plugins/models/harness/normals_all/normals_all.cpp \

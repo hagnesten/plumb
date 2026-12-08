@@ -82,6 +82,7 @@
     <ClCompile Include="src\assets\model\model.cpp" />
     <ClCompile Include="src\assets\model_outline\model_outline.cpp" />
     <ClCompile Include="src\assets\nm_anim\nm_anim.cpp" />
+    <ClCompile Include="src\assets\nm_blend\nm_blend.cpp" />
     <ClCompile Include="src\assets\nm_graph\nm_graph.cpp" />
     <ClCompile Include="src\assets\nm_layout\nm_layout.cpp" />
     <ClCompile Include="src\assets\nm_motion\nm_motion.cpp" />
@@ -149,6 +150,7 @@
     <ClCompile Include="src\plugins\models\export\export.cpp" />
     <ClCompile Include="src\plugins\models\harness\aim_all\aim_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.cpp" />
+    <ClCompile Include="src\plugins\models\harness\blend_all\blend_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\brush_all\brush_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\checks_all\checks_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\decimate_all\decimate_all.cpp" />
@@ -178,6 +180,7 @@
     <ClCompile Include="src\plugins\models\harness\weights_all\weights_all.cpp" />
     <ClCompile Include="src\plugins\models\tools\animation\animation.cpp" />
     <ClCompile Include="src\plugins\models\tools\autosave\autosave.cpp" />
+    <ClCompile Include="src\plugins\models\tools\blend\blend.cpp" />
     <ClCompile Include="src\plugins\models\tools\brush\brush.cpp" />
     <ClCompile Include="src\plugins\models\tools\checks\checks.cpp" />
     <ClCompile Include="src\plugins\models\tools\clip_edit\clip_edit.cpp" />
@@ -281,6 +284,7 @@
     <ClInclude Include="src\assets\model\model.h" />
     <ClInclude Include="src\assets\model_outline\model_outline.h" />
     <ClInclude Include="src\assets\nm_anim\nm_anim.h" />
+    <ClInclude Include="src\assets\nm_blend\nm_blend.h" />
     <ClInclude Include="src\assets\nm_graph\nm_graph.h" />
     <ClInclude Include="src\assets\nm_layout\nm_layout.h" />
     <ClInclude Include="src\assets\nm_motion\nm_motion.h" />
@@ -357,6 +361,7 @@
     <ClInclude Include="src\plugins\models\export\export.h" />
     <ClInclude Include="src\plugins\models\harness\aim_all\aim_all.h" />
     <ClInclude Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.h" />
+    <ClInclude Include="src\plugins\models\harness\blend_all\blend_all.h" />
     <ClInclude Include="src\plugins\models\harness\brush_all\brush_all.h" />
     <ClInclude Include="src\plugins\models\harness\checks_all\checks_all.h" />
     <ClInclude Include="src\plugins\models\harness\decimate_all\decimate_all.h" />
@@ -386,6 +391,7 @@
     <ClInclude Include="src\plugins\models\harness\weights_all\weights_all.h" />
     <ClInclude Include="src\plugins\models\tools\animation\animation.h" />
     <ClInclude Include="src\plugins\models\tools\autosave\autosave.h" />
+    <ClInclude Include="src\plugins\models\tools\blend\blend.h" />
     <ClInclude Include="src\plugins\models\tools\brush\brush.h" />
     <ClInclude Include="src\plugins\models\tools\checks\checks.h" />
     <ClInclude Include="src\plugins\models\tools\clip_edit\clip_edit.h" />
