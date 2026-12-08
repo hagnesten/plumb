@@ -16,7 +16,7 @@ float render::linear_to_srgb ( float value ) {
 
 }
 
-int32_t render::add_trace_texture ( trace_scene& scene, const uint8_t* rgba, int32_t width, int32_t height ) {
+int32_t render::add_trace_texture ( trace_scene& scene, const uint8_t* rgba, int32_t width, int32_t height, bool linear ) {
 
 	if ( !rgba || width < 1 || height < 1 )
 		return -1;
@@ -24,7 +24,7 @@ int32_t render::add_trace_texture ( trace_scene& scene, const uint8_t* rgba, int
 	float table [ 256 ] = { };
 
 	for ( int32_t i = 0; i < 256; i++ )
-		table [ i ] = srgb_to_linear ( static_cast < float > ( i ) / 255.0f );
+		table [ i ] = linear ? static_cast < float > ( i ) / 255.0f : srgb_to_linear ( static_cast < float > ( i ) / 255.0f );
 
 	trace_texture& made = scene.textures.emplace ( );
 	size_t total = static_cast < size_t > ( width ) * static_cast < size_t > ( height );
@@ -78,6 +78,34 @@ void render::sample_trace_texture ( const trace_texture& texture, float u, float
 			rgba [ k ] += texture.texels [ at + static_cast < size_t > ( k ) ] * weights [ corner ];
 
 	}
+
+}
+
+void render::decode_trace_normal ( const float* texel, int32_t mode, float* out ) {
+
+	float x = texel [ 0 ] * 2.0f - 1.0f;
+	float y = texel [ 1 ] * 2.0f - 1.0f;
+	float z = 1.0f;
+
+	if ( mode == 2 ) {
+
+		float px = ( x + y ) * 0.5f;
+		float py = ( x - y ) * 0.5f;
+
+		x = px;
+		y = py;
+		z = 1.0f - math::abs ( px ) - math::abs ( py );
+
+	} else if ( mode == 1 )
+		z = math::sqrt ( math::saturate ( 1.0f - x * x - y * y ) );
+	else
+		z = texel [ 2 ] * 2.0f - 1.0f;
+
+	float length = math::sqrt ( x * x + y * y + z * z );
+
+	out [ 0 ] = length > 1e-6f ? x / length : 0.0f;
+	out [ 1 ] = length > 1e-6f ? y / length : 0.0f;
+	out [ 2 ] = length > 1e-6f ? z / length : 1.0f;
 
 }
 

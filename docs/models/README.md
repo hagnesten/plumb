@@ -343,7 +343,7 @@ The video button by the save folder exports a 72-frame turntable as `turntable.m
 - an edge-aware à-trous denoiser on the lighting divided by albedo;
 - ACES filmic tone mapping with dither and a light vignette.
 
-Game textures come from each material's colour map. `finishes` overrides roughness, metalness, sheen, tint and the texture for materials whose path contains a match (`knife|0.28|1|0;suit|0.6|0|0.5|ffffff|suit.png`, with `-` for no texture). A painted canvas (below) is used for its material.
+Game textures come from each material's colour map, and normal maps (`g_tNormal`, decoded as hemi-octahedral, two-channel or RGB like the viewport) bend the shading normal through a tangent frame built from each triangle's UVs. Alpha cuts holes only in materials flagged `F_ALPHA_TEST` or `F_TRANSLUCENT`. `focus` aims the camera at a share of the model's height, for close-ups such as a portrait. Companions on an attach bone ride it rigidly, even when the companion model is skinned (the karambit). `finishes` overrides roughness, metalness, sheen, tint and the texture for materials whose path contains a match (`knife|0.28|1|0;suit|0.6|0|0.5|ffffff|suit.png`, with `-` for no texture). A painted canvas (below) is used for its material.
 
 One frame goes to a PNG. More frames go to numbered PNGs or to an MP4 through Plumb's H.264 writer. `turn` turns the camera over the frames for a turntable. `animate=true` renders the playing clip from `first` in steps of `step`. The camera, floor and framing are fixed from the first frame so animations do not jitter. For a skinned model, the floor sits at the bind pose's lowest point. Every core renders rows in parallel.
 
@@ -380,6 +380,8 @@ Operations work in model units:
 | Shading | `grime`, and `occlusion`, which bakes ambient occlusion by casting rays at the bind-pose mesh through the path tracer's tree on every core |
 | Masks | `mask`, `mask add\|cut\|and`, `mask invert`, `mask none` limit later operations |
 | Placement | `mirror` repeats shapes on the other side; `project x\|-x\|y\|-y\|z\|-z` flattens shapes along an axis and keeps only texels facing that way, so decals land on the surface without knowing its depth |
+| Recolour | `base [opacity]` copies the material's own texture in; `tint rrggbb [contrast] [opacity]` recolours it by its luminance against the masked area's mean, so folds and stitching survive |
+| Relief | `relief raise <depth>`, `relief groove <depth>` (along the mask's edge), `relief noise <scale> <depth>` and `relief pattern <kind> <scale> <width> <depth>` build a height map inside the mask. It becomes a tangent-space normal map, with slopes measured in model units between neighbouring texels, which `model_render` uses |
 | Output | `save <file.png>` |
 
 The canvas replaces the material's texture in the viewport and in `model_render`. `material_texture` (Material Editor) writes the saved image as a BC7 `.vtex_c` with mips for the game. [captures/vex.txt](captures/vex.txt) builds and paints the showcase body in the editor:

@@ -97,7 +97,7 @@ bool render::surface_at ( const trace_scene& scene, const trace_settings& settin
 		if ( material.texture >= 0 && material.texture < scene.textures.count ( ) )
 			sample_trace_texture ( scene.textures [ static_cast < size_t > ( material.texture ) ], uv [ 0 ], uv [ 1 ], texel );
 
-		if ( texel [ 3 ] < 0.35f ) {
+		if ( material.cutout && texel [ 3 ] < 0.35f ) {
 
 			for ( int32_t k = 0; k < 3; k++ )
 				walk.origin [ k ] += walk.direction [ k ] * ( hit.distance + 1e-3f );
@@ -105,6 +105,40 @@ bool render::surface_at ( const trace_scene& scene, const trace_settings& settin
 			walk.limit -= hit.distance + 1e-3f;
 
 			continue;
+
+		}
+
+		if ( material.normal >= 0 && material.normal < scene.textures.count ( ) && !scene.uvs.empty ( ) ) {
+
+			float encoded [ 4 ];
+			float local [ 3 ];
+			const float* uv0 = scene.uvs.data ( ) + static_cast < size_t > ( corner [ 0 ] ) * 2;
+			const float* uv1 = scene.uvs.data ( ) + static_cast < size_t > ( corner [ 1 ] ) * 2;
+			const float* uv2 = scene.uvs.data ( ) + static_cast < size_t > ( corner [ 2 ] ) * 2;
+			math::vec3 dp1 ( p1 [ 0 ] - p0 [ 0 ], p1 [ 1 ] - p0 [ 1 ], p1 [ 2 ] - p0 [ 2 ] );
+			math::vec3 dp2 ( p2 [ 0 ] - p0 [ 0 ], p2 [ 1 ] - p0 [ 1 ], p2 [ 2 ] - p0 [ 2 ] );
+			float du1 = uv1 [ 0 ] - uv0 [ 0 ];
+			float dv1 = uv1 [ 1 ] - uv0 [ 1 ];
+			float du2 = uv2 [ 0 ] - uv0 [ 0 ];
+			float dv2 = uv2 [ 1 ] - uv0 [ 1 ];
+			math::vec3 dp2perp = math::cross ( dp2, shading );
+			math::vec3 dp1perp = math::cross ( shading, dp1 );
+			math::vec3 tangent = dp2perp * du1 + dp1perp * du2;
+			math::vec3 bitangent = dp2perp * dv1 + dp1perp * dv2;
+			float scale = math::dot ( tangent, tangent ) > math::dot ( bitangent, bitangent ) ? math::dot ( tangent, tangent ) : math::dot ( bitangent, bitangent );
+
+			sample_trace_texture ( scene.textures [ static_cast < size_t > ( material.normal ) ], uv [ 0 ], uv [ 1 ], encoded );
+			decode_trace_normal ( encoded, material.normal_mode, local );
+
+			if ( scale > 1e-20f ) {
+
+				float inverse = 1.0f / math::sqrt ( scale );
+				math::vec3 bent = math::normalize ( tangent * ( inverse * local [ 0 ] ) - bitangent * ( inverse * local [ 1 ] ) + shading * local [ 2 ] );
+
+				if ( math::dot ( bent, geometric ) > 0.05f )
+					shading = bent;
+
+			}
 
 		}
 

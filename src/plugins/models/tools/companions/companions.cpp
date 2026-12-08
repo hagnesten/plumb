@@ -94,7 +94,7 @@ void models::append_companion ( assets::model_mesh& display, const assets::model
 
 		}
 
-		if ( !companion.mesh.skinned ) {
+		if ( !companion.mesh.skinned || attach_bone >= 0 ) {
 
 			made.bones [ 0 ] = static_cast < uint16_t > ( attach_bone >= 0 ? attach_bone : 0 );
 			made.weights [ 0 ] = 1.0f;

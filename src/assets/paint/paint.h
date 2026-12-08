@@ -22,6 +22,8 @@ namespace assets {
 		base::list < int32_t > bone;
 		base::list < uint8_t > covered;
 		base::list < float > mask;
+		base::list < float > base;
+		base::list < float > height;
 		base::text material;
 		int32_t texels = 0;
 
@@ -67,6 +69,8 @@ namespace assets {
 
 	bool build_paint_canvas ( const paint_surface& surface, int32_t size, paint_canvas& out );
 
+	void set_paint_base ( paint_canvas& canvas, const uint8_t* rgba, int32_t width, int32_t height );
+
 	int32_t paint_bone_index ( const base::list < paint_bone >& bones, const wchar_t* name );
 
 	bool paint_bone_matches ( const base::list < paint_bone >& bones, int32_t bone, const wchar_t* pattern, bool descendants );
@@ -88,5 +92,7 @@ namespace assets {
 	void paint_canvas_rgba ( const paint_canvas& canvas, base::list < uint8_t >& rgba );
 
 	void paint_canvas_bgra ( const paint_canvas& canvas, base::list < uint8_t >& bgra );
+
+	bool paint_canvas_normals ( const paint_canvas& canvas, base::list < uint8_t >& rgba );
 
 }

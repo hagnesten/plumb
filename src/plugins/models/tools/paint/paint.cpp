@@ -193,6 +193,14 @@ bool models::editor::model_paint ( const wchar_t* spec, int32_t mesh, int32_t ca
 
 		made.material = base::text ( target->material.get ( ) );
 
+		assets::texture_image original;
+		int32_t mode = 0;
+
+		if ( model_material_image ( target->material.get ( ), false, original, mode ) )
+			assets::set_paint_base ( made, original.rgba.data ( ), original.width, original.height );
+		else
+			assets::set_paint_base ( made, nullptr, 0, 0 );
+
 		if ( found < 0 ) {
 
 			model_canvases.push ( static_cast < assets::paint_canvas&& > ( made ) );

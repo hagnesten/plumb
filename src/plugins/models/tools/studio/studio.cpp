@@ -111,6 +111,106 @@ void models::studio_light ( render::trace_scene& scene, const float* center, con
 
 }
 
+bool models::editor::model_material_image ( const wchar_t* material, bool normal, assets::texture_image& out, int32_t& mode ) {
+
+	out = assets::texture_image ( );
+	mode = 0;
+
+	if ( !model_stage.source )
+		model_stage.source = archive_service ( );
+
+	if ( !model_stage.source || !material || !*material )
+		return false;
+
+	base::list < uint8_t > bytes;
+	base::text texture;
+	base::writer path;
+
+	path.add ( material ).add ( base::ends_with_folded ( material, L"_c" ) ? L"" : L"_c" );
+
+	if ( !model_stage.source->read_bytes ( path.text ( ), bytes ) )
+		return false;
+
+	if ( normal ) {
+
+		assets::material_info info;
+
+		if ( !assets::read_material ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), info ) )
+			return false;
+
+		for ( const assets::material_param& param : info.params )
+			if ( texture.empty ( ) && ( base::same_text ( param.name.get ( ), L"g_tNormal" ) || base::same_text ( param.name.get ( ), L"g_tNormalRoughness" ) ) && param.value.get ( ) && *param.value.get ( ) )
+				texture = base::text ( param.value.get ( ) );
+
+		if ( texture.empty ( ) )
+			return false;
+
+	} else if ( !assets::material_texture ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), texture ) )
+		return false;
+
+	base::writer compiled;
+	base::list < uint8_t > image_bytes;
+	assets::vtex_layout layout;
+	base::text problem;
+
+	compiled.add ( texture.get ( ) ).add ( base::ends_with_folded ( texture.get ( ), L"_c" ) ? L"" : L"_c" );
+
+	if ( !model_stage.source->read_bytes ( compiled.text ( ), image_bytes ) || !assets::read_vtex_layout ( image_bytes.data ( ), static_cast < uint64_t > ( image_bytes.count ( ) ), layout ) )
+		return false;
+
+	int32_t mip = 0;
+
+	while ( mip + 1 < layout.info.mips && assets::vtex_level_width ( layout, mip ) > studio_texture_limit )
+		mip++;
+
+	if ( !assets::decode_vtex_image ( image_bytes.data ( ), static_cast < uint64_t > ( image_bytes.count ( ) ), layout, mip, 0, out, problem ) )
+		return false;
+
+	size_t total = static_cast < size_t > ( out.width ) * static_cast < size_t > ( out.height ) * 4;
+
+	if ( out.hdr && out.rgbaf.size ( ) >= total ) {
+
+		out.rgba.resize ( total );
+
+		for ( size_t i = 0; i < total; i++ )
+			out.rgba [ i ] = static_cast < uint8_t > ( base::clamp ( math::round_int ( ( normal ? math::saturate ( out.rgbaf [ i ] ) : render::linear_to_srgb ( out.rgbaf [ i ] ) ) * 255.0f ), 0, 255 ) );
+
+	}
+
+	mode = layout.hemi_normal ? 2 : ( layout.info.format == assets::vtex_ati2n ? 1 : 0 );
+
+	return out.rgba.size ( ) >= total && total > 0;
+
+}
+
+bool models::editor::model_material_cutout ( const wchar_t* material ) {
+
+	base::list < uint8_t > bytes;
+	base::writer path;
+	assets::material_info info;
+
+	if ( !model_stage.source || !material || !*material )
+		return false;
+
+	path.add ( material ).add ( base::ends_with_folded ( material, L"_c" ) ? L"" : L"_c" );
+
+	if ( !model_stage.source->read_bytes ( path.text ( ), bytes ) || !assets::read_material ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), info ) )
+		return false;
+
+	for ( const assets::material_param& param : info.params ) {
+
+		bool flag = base::same_text ( param.name.get ( ), L"F_ALPHA_TEST" ) || base::same_text ( param.name.get ( ), L"F_TRANSLUCENT" );
+		double value = 0.0;
+
+		if ( flag && param.value.get ( ) && base::parse_real ( param.value.get ( ), value ) && value != 0.0 )
+			return true;
+
+	}
+
+	return false;
+
+}
+
 void models::editor::model_trace_materials ( const studio_request& request, render::trace_scene& scene, base::list < int32_t >& slots ) {
 
 	base::list < studio_finish > finishes;
@@ -168,6 +268,10 @@ void models::editor::model_trace_materials ( const studio_request& request, rend
 			material.color [ k ] = finish ? finish->tint [ k ] : 1.0f;
 
 		bool plain = finish && base::same_text ( finish->image.get ( ), L"-" );
+		bool painted = false;
+
+		for ( const assets::paint_canvas& canvas : model_canvases )
+			painted = painted || !base::compare_folded ( canvas.material.get ( ), part.material.get ( ) );
 
 		for ( const assets::paint_canvas& canvas : model_canvases ) {
 
@@ -178,6 +282,13 @@ void models::editor::model_trace_materials ( const studio_request& request, rend
 
 			assets::paint_canvas_rgba ( canvas, rgba );
 			material.texture = render::add_trace_texture ( scene, rgba.data ( ), canvas.size, canvas.size );
+
+			if ( assets::paint_canvas_normals ( canvas, rgba ) ) {
+
+				material.normal = render::add_trace_texture ( scene, rgba.data ( ), canvas.size, canvas.size, true );
+				material.normal_mode = 0;
+
+			}
 
 		}
 
@@ -203,52 +314,20 @@ void models::editor::model_trace_materials ( const studio_request& request, rend
 
 		}
 
-		if ( material.texture < 0 && !plain && model_stage.source && !part.material.empty ( ) ) {
+		assets::texture_image image;
+		int32_t mode = 0;
 
-			base::list < uint8_t > bytes;
-			base::text texture;
-			base::writer path;
+		if ( material.texture < 0 && !plain && model_material_image ( part.material.get ( ), false, image, mode ) ) {
 
-			path.add ( part.material.get ( ) ).add ( base::ends_with_folded ( part.material.get ( ), L"_c" ) ? L"" : L"_c" );
+			material.texture = render::add_trace_texture ( scene, image.rgba.data ( ), image.width, image.height );
+			material.cutout = model_material_cutout ( part.material.get ( ) );
 
-			if ( model_stage.source->read_bytes ( path.text ( ), bytes ) && assets::material_texture ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), texture ) ) {
+		}
 
-				base::writer compiled;
-				base::list < uint8_t > image_bytes;
-				assets::vtex_layout layout;
-				assets::texture_image image;
-				base::text problem;
+		if ( !plain && !painted && material.normal < 0 && model_material_image ( part.material.get ( ), true, image, mode ) ) {
 
-				compiled.add ( texture.get ( ) ).add ( base::ends_with_folded ( texture.get ( ), L"_c" ) ? L"" : L"_c" );
-
-				if ( model_stage.source->read_bytes ( compiled.text ( ), image_bytes ) && assets::read_vtex_layout ( image_bytes.data ( ), static_cast < uint64_t > ( image_bytes.count ( ) ), layout ) ) {
-
-					int32_t mip = 0;
-
-					while ( mip + 1 < layout.info.mips && assets::vtex_level_width ( layout, mip ) > studio_texture_limit )
-						mip++;
-
-					if ( assets::decode_vtex_image ( image_bytes.data ( ), static_cast < uint64_t > ( image_bytes.count ( ) ), layout, mip, 0, image, problem ) ) {
-
-						size_t total = static_cast < size_t > ( image.width ) * static_cast < size_t > ( image.height ) * 4;
-
-						if ( image.hdr && image.rgbaf.size ( ) >= total ) {
-
-							image.rgba.resize ( total );
-
-							for ( size_t i = 0; i < total; i++ )
-								image.rgba [ i ] = static_cast < uint8_t > ( base::clamp ( math::round_int ( render::linear_to_srgb ( image.rgbaf [ i ] ) * 255.0f ), 0, 255 ) );
-
-						}
-
-						if ( image.rgba.size ( ) >= total )
-							material.texture = render::add_trace_texture ( scene, image.rgba.data ( ), image.width, image.height );
-
-					}
-
-				}
-
-			}
+			material.normal = render::add_trace_texture ( scene, image.rgba.data ( ), image.width, image.height, true );
+			material.normal_mode = mode;
 
 		}
 
@@ -355,7 +434,7 @@ void models::editor::model_trace_frame ( const studio_request& request, float tu
 
 	}
 
-	float center [ 3 ] = { ( low [ 0 ] + high [ 0 ] ) * 0.5f, ( low [ 1 ] + high [ 1 ] ) * 0.5f, ( low [ 2 ] + high [ 2 ] ) * 0.5f };
+	float center [ 3 ] = { ( low [ 0 ] + high [ 0 ] ) * 0.5f, ( low [ 1 ] + high [ 1 ] ) * 0.5f, request.focus >= 0.0f ? low [ 2 ] + ( high [ 2 ] - low [ 2 ] ) * request.focus : ( low [ 2 ] + high [ 2 ] ) * 0.5f };
 	float size [ 3 ] = { high [ 0 ] - low [ 0 ], high [ 1 ] - low [ 1 ], high [ 2 ] - low [ 2 ] };
 	float tall = base::max ( size [ 2 ], 1.0f );
 	float wide = base::max ( math::sqrt ( size [ 0 ] * size [ 0 ] + size [ 1 ] * size [ 1 ] ), 1.0f );

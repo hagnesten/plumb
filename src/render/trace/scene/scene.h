@@ -29,6 +29,9 @@ namespace render {
 		float metallic = 0.0f;
 		float sheen = 0.0f;
 		int32_t texture = -1;
+		int32_t normal = -1;
+		int32_t normal_mode = 0;
+		bool cutout = false;
 
 	};
 
@@ -121,7 +124,9 @@ namespace render {
 
 	};
 
-	int32_t add_trace_texture ( trace_scene& scene, const uint8_t* rgba, int32_t width, int32_t height );
+	int32_t add_trace_texture ( trace_scene& scene, const uint8_t* rgba, int32_t width, int32_t height, bool linear = false );
+
+	void decode_trace_normal ( const float* texel, int32_t mode, float* out );
 
 	void sample_trace_texture ( const trace_texture& texture, float u, float v, float* rgba );
 

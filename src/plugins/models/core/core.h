@@ -19,6 +19,7 @@
 #include "assets/weights/weights.h"
 #include "assets/mesh_import/mesh_import.h"
 #include "assets/paint/paint.h"
+#include "assets/texture/texture.h"
 #include "base/writer/writer.h"
 
 namespace models {
@@ -66,6 +67,7 @@ namespace models {
 		float turn = 0.0f;
 		float field = 30.0f;
 		float exposure = 1.0f;
+		float focus = -1.0f;
 		bool light = false;
 		bool animate = false;
 		bool denoise = true;
@@ -460,6 +462,10 @@ namespace models {
 		void model_turntable_capture ( );
 
 		bool model_render ( const wchar_t* path, const studio_request& request, base::writer& note );
+
+		bool model_material_image ( const wchar_t* material, bool normal, assets::texture_image& out, int32_t& mode );
+
+		bool model_material_cutout ( const wchar_t* material );
 
 		void model_trace_materials ( const studio_request& request, render::trace_scene& scene, base::list < int32_t >& slots );
 

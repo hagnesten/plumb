@@ -1,5 +1,6 @@
 #include "assets/paint/paint.h"
 #include "render/trace/bvh/bvh.h"
+#include "render/trace/shade/shade.h"
 #include "platform/threads/threads.h"
 #include "base/math/math.h"
 #include "base/utility/utility.h"
@@ -166,6 +167,41 @@ bool assets::build_paint_canvas ( const paint_surface& surface, int32_t size, pa
 	}
 
 	return out.texels > 0;
+
+}
+
+void assets::set_paint_base ( paint_canvas& canvas, const uint8_t* rgba, int32_t width, int32_t height ) {
+
+	size_t texels = static_cast < size_t > ( canvas.size ) * static_cast < size_t > ( canvas.size );
+
+	canvas.base.fill ( texels * 3, 1.0f );
+
+	if ( !rgba || width < 1 || height < 1 )
+		return;
+
+	render::trace_scene holder;
+	int32_t index = render::add_trace_texture ( holder, rgba, width, height );
+
+	if ( index < 0 )
+		return;
+
+	const render::trace_texture& texture = holder.textures [ static_cast < size_t > ( index ) ];
+
+	for ( int32_t y = 0; y < canvas.size; y++ ) {
+
+		for ( int32_t x = 0; x < canvas.size; x++ ) {
+
+			float sample [ 4 ];
+			size_t at = static_cast < size_t > ( y ) * static_cast < size_t > ( canvas.size ) + static_cast < size_t > ( x );
+
+			render::sample_trace_texture ( texture, ( static_cast < float > ( x ) + 0.5f ) / static_cast < float > ( canvas.size ), ( static_cast < float > ( y ) + 0.5f ) / static_cast < float > ( canvas.size ), sample );
+
+			for ( int32_t k = 0; k < 3; k++ )
+				canvas.base [ at * 3 + static_cast < size_t > ( k ) ] = sample [ k ];
+
+		}
+
+	}
 
 }
 
@@ -602,6 +638,49 @@ bool assets::run_paint_spec ( const wchar_t* text, const base::list < paint_bone
 
 		}
 
+		if ( base::same_text ( op, L"relief" ) && count >= 3 ) {
+
+			if ( canvas.height.count ( ) != static_cast < int32_t > ( texels ) )
+				canvas.height.fill ( texels, 0.0f );
+
+			const wchar_t* how = words [ 1 ];
+			bool patterned = base::same_text ( how, L"pattern" );
+			bool noisy = base::same_text ( how, L"noise" );
+			bool groove = base::same_text ( how, L"groove" );
+			float depth = patterned ? number ( 5, 0.02 ) : ( noisy ? number ( 3, 0.02 ) : number ( 2, 0.05 ) );
+			float scale = patterned || noisy ? number ( patterned ? 3 : 2, 1.0 ) : 1.0f;
+			float width = patterned ? number ( 4, 0.1 ) : 0.1f;
+
+			report.ops++;
+
+			for ( size_t i = 0; i < texels; i++ ) {
+
+				float m = canvas.mask [ i ];
+
+				if ( !canvas.covered [ i ] || ( m <= 0.0f && !groove ) )
+					continue;
+
+				const float* p = canvas.position.data ( ) + i * 3;
+				const float* n = canvas.normal.data ( ) + i * 3;
+				float value = 0.0f;
+
+				if ( patterned )
+					value = paint_pattern ( words [ 2 ], p, n, scale, width ) * m;
+				else if ( noisy )
+					value = ( paint_fbm ( p, scale, 4 ) - 0.5f ) * 2.0f * m;
+				else if ( groove )
+					value = -4.0f * m * ( 1.0f - m );
+				else
+					value = m;
+
+				canvas.height [ i ] += value * depth;
+
+			}
+
+			continue;
+
+		}
+
 		if ( base::same_text ( op, L"project" ) ) {
 
 			const wchar_t* way = count > 1 ? words [ 1 ] : L"off";
@@ -658,7 +737,7 @@ bool assets::run_paint_spec ( const wchar_t* text, const base::list < paint_bone
 		float color [ 3 ] = { 1.0f, 1.0f, 1.0f };
 		int32_t first = shift + 1;
 
-		if ( !mask_op && !base::same_text ( op, L"occlusion" ) ) {
+		if ( !mask_op && !base::same_text ( op, L"occlusion" ) && !base::same_text ( op, L"base" ) ) {
 
 			if ( base::same_text ( op, L"pattern" ) )
 				first = 3;
@@ -823,10 +902,45 @@ bool assets::run_paint_spec ( const wchar_t* text, const base::list < paint_bone
 			shape_kind = 9;
 			strength = number ( 1, 0.7 );
 
+		} else if ( base::same_text ( kind, L"base" ) ) {
+
+			shape_kind = 10;
+			opacity = number ( 1, 1.0 );
+
+		} else if ( base::same_text ( kind, L"tint" ) ) {
+
+			shape_kind = 11;
+			strength = number ( 2, 1.0 );
+			opacity = number ( 3, 1.0 );
+
 		} else
 			return fail ( L"unknown operation" );
 
 		report.ops++;
+
+		if ( ( shape_kind == 10 || shape_kind == 11 ) && canvas.base.count ( ) != static_cast < int32_t > ( texels * 3 ) )
+			canvas.base.fill ( texels * 3, 1.0f );
+
+		float mean = 0.5f;
+
+		if ( shape_kind == 11 ) {
+
+			double sum = 0.0;
+			double weight = 0.0;
+
+			for ( size_t i = 0; i < texels; i++ ) {
+
+				if ( !canvas.covered [ i ] || canvas.mask [ i ] <= 0.0f )
+					continue;
+
+				sum += static_cast < double > ( render::lobe_luminance ( canvas.base.data ( ) + i * 3 ) * canvas.mask [ i ] );
+				weight += static_cast < double > ( canvas.mask [ i ] );
+
+			}
+
+			mean = weight > 0.0 ? base::max ( static_cast < float > ( sum / weight ), 1e-3f ) : 0.5f;
+
+		}
 
 		for ( size_t i = 0; i < texels; i++ ) {
 
@@ -865,7 +979,7 @@ bool assets::run_paint_spec ( const wchar_t* text, const base::list < paint_bone
 
 				const float* p = flat;
 
-				if ( shape_kind == 0 || shape_kind == 7 || shape_kind == 8 || shape_kind == 9 )
+				if ( shape_kind == 0 || shape_kind >= 7 )
 					c = 1.0f;
 				else if ( shape_kind == 1 ) {
 
@@ -996,6 +1110,20 @@ bool assets::run_paint_spec ( const wchar_t* text, const base::list < paint_bone
 			if ( coverage <= 0.0f )
 				continue;
 
+			if ( shape_kind == 10 || shape_kind == 11 ) {
+
+				const float* original = canvas.base.data ( ) + i * 3;
+				float factor = shape_kind == 11 ? math::pow ( base::max ( render::lobe_luminance ( original ), 1e-4f ) / mean, strength ) : 1.0f;
+
+				for ( int32_t k = 0; k < 3; k++ )
+					out [ k ] = math::lerp ( out [ k ], shape_kind == 10 ? original [ k ] : base::min ( color [ k ] * factor, 1.0f ), coverage );
+
+				report.painted++;
+
+				continue;
+
+			}
+
 			report.painted++;
 
 			for ( int32_t k = 0; k < 3; k++ )
@@ -1025,6 +1153,65 @@ void assets::paint_canvas_rgba ( const paint_canvas& canvas, base::list < uint8_
 		rgba [ i * 4 + 3 ] = 255;
 
 	}
+
+}
+
+bool assets::paint_canvas_normals ( const paint_canvas& canvas, base::list < uint8_t >& rgba ) {
+
+	int32_t size = canvas.size;
+	size_t texels = static_cast < size_t > ( size ) * static_cast < size_t > ( size );
+
+	if ( canvas.height.count ( ) != static_cast < int32_t > ( texels ) )
+		return false;
+
+	rgba.resize ( texels * 4 );
+
+	auto slope = [ & ] ( size_t at, int32_t dx, int32_t dy, int32_t x, int32_t y ) {
+
+		int32_t ax = base::clamp ( x - dx, 0, size - 1 );
+		int32_t ay = base::clamp ( y - dy, 0, size - 1 );
+		int32_t bx = base::clamp ( x + dx, 0, size - 1 );
+		int32_t by = base::clamp ( y + dy, 0, size - 1 );
+		size_t a = static_cast < size_t > ( ay ) * static_cast < size_t > ( size ) + static_cast < size_t > ( ax );
+		size_t b = static_cast < size_t > ( by ) * static_cast < size_t > ( size ) + static_cast < size_t > ( bx );
+
+		if ( !canvas.covered [ a ] )
+			a = at;
+
+		if ( !canvas.covered [ b ] )
+			b = at;
+
+		if ( a == b )
+			return 0.0f;
+
+		const float* pa = canvas.position.data ( ) + a * 3;
+		const float* pb = canvas.position.data ( ) + b * 3;
+		float distance = math::sqrt ( ( pb [ 0 ] - pa [ 0 ] ) * ( pb [ 0 ] - pa [ 0 ] ) + ( pb [ 1 ] - pa [ 1 ] ) * ( pb [ 1 ] - pa [ 1 ] ) + ( pb [ 2 ] - pa [ 2 ] ) * ( pb [ 2 ] - pa [ 2 ] ) );
+
+		return distance > 1e-5f ? ( canvas.height [ b ] - canvas.height [ a ] ) / distance : 0.0f;
+
+	};
+
+	for ( int32_t y = 0; y < size; y++ ) {
+
+		for ( int32_t x = 0; x < size; x++ ) {
+
+			size_t at = static_cast < size_t > ( y ) * static_cast < size_t > ( size ) + static_cast < size_t > ( x );
+			float su = canvas.covered [ at ] ? slope ( at, 1, 0, x, y ) : 0.0f;
+			float sv = canvas.covered [ at ] ? slope ( at, 0, 1, x, y ) : 0.0f;
+			math::vec3 local = math::normalize ( math::vec3 ( -su, sv, 1.0f ) );
+			const float values [ 3 ] = { local.x, local.y, local.z };
+
+			for ( int32_t k = 0; k < 3; k++ )
+				rgba [ at * 4 + static_cast < size_t > ( k ) ] = static_cast < uint8_t > ( base::clamp ( math::round_int ( ( values [ k ] * 0.5f + 0.5f ) * 255.0f ), 0, 255 ) );
+
+			rgba [ at * 4 + 3 ] = 255;
+
+		}
+
+	}
+
+	return true;
 
 }
 

@@ -732,6 +732,8 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 				request.field = real;
 			else if ( base::same_text ( part, L"exposure" ) && number )
 				request.exposure = real;
+			else if ( base::same_text ( part, L"focus" ) && number )
+				request.focus = real;
 			else if ( base::same_text ( part, L"theme" ) )
 				request.light = base::same_text ( split, L"light" );
 			else if ( base::same_text ( part, L"animate" ) )
