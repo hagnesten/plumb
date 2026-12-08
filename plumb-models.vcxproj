@@ -136,6 +136,7 @@
     <ClCompile Include="src\plugins\models\core\core.cpp" />
     <ClCompile Include="src\plugins\models\export\export.cpp" />
     <ClCompile Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.cpp" />
+    <ClCompile Include="src\plugins\models\harness\checks_all\checks_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\edit_all\edit_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\gltf_all\gltf_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\graph_all\graph_all.cpp" />
@@ -153,6 +154,7 @@
     <ClCompile Include="src\plugins\models\harness\vpk_all\vpk_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\weights_all\weights_all.cpp" />
     <ClCompile Include="src\plugins\models\tools\animation\animation.cpp" />
+    <ClCompile Include="src\plugins\models\tools\checks\checks.cpp" />
     <ClCompile Include="src\plugins\models\tools\clip_edit\clip_edit.cpp" />
     <ClCompile Include="src\plugins\models\tools\diff\diff.cpp" />
     <ClCompile Include="src\plugins\models\tools\document\document.cpp" />
@@ -309,6 +311,7 @@
     <ClInclude Include="src\plugins\models\core\core.h" />
     <ClInclude Include="src\plugins\models\export\export.h" />
     <ClInclude Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.h" />
+    <ClInclude Include="src\plugins\models\harness\checks_all\checks_all.h" />
     <ClInclude Include="src\plugins\models\harness\edit_all\edit_all.h" />
     <ClInclude Include="src\plugins\models\harness\gltf_all\gltf_all.h" />
     <ClInclude Include="src\plugins\models\harness\graph_all\graph_all.h" />
@@ -326,6 +329,7 @@
     <ClInclude Include="src\plugins\models\harness\vpk_all\vpk_all.h" />
     <ClInclude Include="src\plugins\models\harness\weights_all\weights_all.h" />
     <ClInclude Include="src\plugins\models\tools\animation\animation.h" />
+    <ClInclude Include="src\plugins\models\tools\checks\checks.h" />
     <ClInclude Include="src\plugins\models\tools\clip_edit\clip_edit.h" />
     <ClInclude Include="src\plugins\models\tools\diff\diff.h" />
     <ClInclude Include="src\plugins\models\tools\document\document.h" />

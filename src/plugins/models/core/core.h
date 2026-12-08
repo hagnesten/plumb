@@ -420,6 +420,8 @@ namespace models {
 
 		bool model_diff_report ( base::writer& text ) const;
 
+		bool model_check_report ( base::writer& text ) const;
+
 		math::vec2 model_drag_from;
 
 		int32_t self_test ( wchar_t* report, int32_t room ) override;

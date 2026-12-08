@@ -23,6 +23,7 @@
 #include "plugins/models/harness/retarget_all/retarget_all.h"
 #include "plugins/models/harness/vmdl_all/vmdl_all.h"
 #include "plugins/models/harness/vpk_all/vpk_all.h"
+#include "plugins/models/harness/checks_all/checks_all.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
@@ -268,12 +269,16 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
-	if ( base::same_text ( word, L"modeldiff" ) ) {
+	if ( base::same_text ( word, L"modeldiff" ) || base::same_text ( word, L"modelchecks" ) ) {
 
 		base::writer report;
 		const wchar_t* last = nullptr;
 
-		model_diff_report ( report );
+		if ( base::same_text ( word, L"modeldiff" ) )
+			model_diff_report ( report );
+		else
+			model_check_report ( report );
+
 		last = report.text ( );
 
 		for ( const wchar_t* at = report.text ( ); *at; at++ )
@@ -1160,7 +1165,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) );
 
 #else
 

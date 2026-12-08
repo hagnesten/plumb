@@ -140,6 +140,19 @@ With no model open, or after the library button in the header, the Model Editor 
 
 `modeldiff` (or `model_diff`) compares the open model with the file as it was opened. It lists every changed, added or removed field in each structured block by path, with old and new values, such as `DATA.m_modelSkeleton.m_boneName[7]: "head" → "chicken_head"`. Raw blocks such as mesh buffers are listed when their bytes changed. The status line shows the totals.
 
+## Checks
+
+`modelchecks` (or `model_checks`) looks for problems in the open model and lists one line per problem:
+
+- names of bones the skeleton does not have, anywhere a bone is referenced;
+- skin weights that do not sum to one;
+- hitboxes with no size;
+- materials that are not in the open archive;
+- physics joints on bodies that do not exist;
+- a model with no mesh the editor can read.
+
+The status line shows the count.
+
 ## VPK output
 
 `modelvpk <path.vpk>` (or `model_save_vpk`) packs the open model, and the edited game clip if there is one, into a VPK at their game paths, so the result mounts like game content. Plumb writes the VPK itself, as version 1 with the data inside the directory file. It opens the VPK again with its own reader before reporting. Game paths are kept whole: `agents/models/...` stays under `agents/`.
@@ -190,6 +203,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modeljoint limits <joint> <swing> <twist min> <twist max>`, `modeljoint add <body1> <body2>`, `modeljoint remove <joint>` | Edits physics joints. |
 | `modelkey <bone> <frame> <rx> <ry> <rz> [<tx> <ty> <tz>]`, `modelkey clear` | Keys a bone of the playing game clip, or clears all keys. |
 | `modeldiff` | Compares the model with the file as opened. |
+| `modelchecks` | Lists problems in the model. |
 | `modelvpk <path.vpk>` | Packs the model and edited clip into a VPK at their game paths. |
 | `modelvmdl <folder>` | Writes the model as `.vmdl` source with a `.glb` beside it. |
 | `modelbrowse [<filter>]` | Shows the model browser. |

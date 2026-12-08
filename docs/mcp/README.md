@@ -205,6 +205,7 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_key` | `bone`, `frame`, `rx`, `ry`, `rz`, `tx`, `ty`, `tz`, `op` (`set`) | Keys a bone's rotation and translation on the playing game clip, or clears keys (`op` = `clear`). |
 | `model_keys` | | The keyed bones and their key frames. |
 | `model_diff` | | Every field and raw block that differs from the model as it was opened. |
+| `model_checks` | | Problems in the open model: missing bones, uneven weights, empty hitboxes, missing materials, broken joints. |
 | `model_save_vpk` | `path` | Packs the model, and the edited game clip, into a VPK at their game paths. |
 | `model_export_vmdl` | `folder` | Writes the model as ModelDoc-style `.vmdl` source with its mesh and animations in a `.glb` beside it. |
 | `model_fork` | `path` | Gives the open model a new game path, so saves never touch the original. |
