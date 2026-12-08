@@ -422,6 +422,10 @@ While a model is open with edits, or forked to a new path, every tool that loads
 
 ![The Model Editor's 4x AK-47 as the Particle Editor stand-in](../media/model-particle-standin.png)
 
+The same edited copy is drawn by Render Models. `captures/ak47-shell-model.vpcf` is the game's rifle shell-casing effect with its model list pointed at the AK-47. With the 4x AK-47 open in the Model Editor, every ejected shell is the scaled rifle (`captures/model-particle.txt`).
+
+![A Render Models particle drawing the Model Editor's 4x AK-47](../media/model-particle-render.png)
+
 ## Particle effects on attachments
 
 Picking an attachment shows a field for a particle system: a game path such as `particles/unified_weapon_fx/uweapon_muzzleflash_pist_fire.vpcf`, or a `.vpcf_c` saved by the Particle Editor. The effect loops in the viewport with control point 0 held on the attachment, and it follows the attachment while an animation plays. The effect loader is shared with the VPK Browser, so child systems load the same way.
