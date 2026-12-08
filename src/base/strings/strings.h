@@ -149,7 +149,7 @@ namespace base {
 		while ( *text == L' ' )
 			text++;
 
-		bool negative = *text == L'-';
+		bool negative = *text == L'-' || *text == static_cast < wchar_t > ( 0x2212 );
 
 		if ( negative || *text == L'+' )
 			text++;
