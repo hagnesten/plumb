@@ -57,6 +57,7 @@
     <ClCompile Include="src\assets\decimate\decimate.cpp" />
     <ClCompile Include="src\assets\decode\decode.cpp" />
     <ClCompile Include="src\assets\dmx\dmx.cpp" />
+    <ClCompile Include="src\assets\dmx_anim\dmx_anim.cpp" />
     <ClCompile Include="src\assets\dmx_model\dmx_model.cpp" />
     <ClCompile Include="src\assets\editable_doc\editable_doc.cpp" />
     <ClCompile Include="src\assets\etc\etc.cpp" />
@@ -69,6 +70,7 @@
     <ClCompile Include="src\assets\iostore\iostore.cpp" />
     <ClCompile Include="src\assets\items\items.cpp" />
     <ClCompile Include="src\assets\joints\joints.cpp" />
+    <ClCompile Include="src\assets\key_motion\key_motion.cpp" />
     <ClCompile Include="src\assets\keys\keys.cpp" />
     <ClCompile Include="src\assets\keyvalues\keyvalues.cpp" />
     <ClCompile Include="src\assets\kv3\kv3.cpp" />
@@ -288,6 +290,7 @@
     <ClInclude Include="src\assets\decimate\decimate.h" />
     <ClInclude Include="src\assets\decode\decode.h" />
     <ClInclude Include="src\assets\dmx\dmx.h" />
+    <ClInclude Include="src\assets\dmx_anim\dmx_anim.h" />
     <ClInclude Include="src\assets\dmx_model\dmx_model.h" />
     <ClInclude Include="src\assets\editable_doc\editable_doc.h" />
     <ClInclude Include="src\assets\etc\etc.h" />
@@ -300,6 +303,7 @@
     <ClInclude Include="src\assets\iostore\iostore.h" />
     <ClInclude Include="src\assets\items\items.h" />
     <ClInclude Include="src\assets\joints\joints.h" />
+    <ClInclude Include="src\assets\key_motion\key_motion.h" />
     <ClInclude Include="src\assets\keys\keys.h" />
     <ClInclude Include="src\assets\keyvalues\keyvalues.h" />
     <ClInclude Include="src\assets\kv3\kv3.h" />

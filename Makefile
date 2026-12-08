@@ -212,6 +212,8 @@ SOURCES = \
 	src/plugins/models/harness/uv_all/uv_all.cpp \
 	src/assets/anim_import/anim_import.cpp \
 	src/assets/gltf_anim/gltf_anim.cpp \
+	src/assets/key_motion/key_motion.cpp \
+	src/assets/dmx_anim/dmx_anim.cpp \
 	src/plugins/models/harness/anim_import_all/anim_import_all.cpp \
 	src/plugins/models/tools/clip_files/clip_files.cpp \
 	src/plugins/models/harness/checks_all/checks_all.cpp \

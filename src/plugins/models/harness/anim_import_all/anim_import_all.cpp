@@ -4,6 +4,7 @@
 #include "plugins/shared/harness/harness.h"
 #include "assets/anim_import/anim_import.h"
 #include "assets/gltf_anim/gltf_anim.h"
+#include "assets/dmx_anim/dmx_anim.h"
 #include "assets/editable_doc/editable_doc.h"
 #include "assets/model/model.h"
 #include "base/math/math.h"
@@ -75,6 +76,11 @@ bool harness::anim_import_all_mode ( plugin::host& owner ) {
 	int32_t glb_passed = 0;
 	double worst = 0.0;
 	double worst_glb = 0.0;
+	double worst_dmx = 0.0;
+	int32_t dmx_passed = 0;
+	int32_t dmx_text_passed = 0;
+	int64_t dmx_bytes = 0;
+	int64_t dmx_text_bytes = 0;
 
 	for ( int32_t i = 0; i < archive.entries.count ( ); i++ ) {
 
@@ -178,7 +184,7 @@ bool harness::anim_import_all_mode ( plugin::host& owner ) {
 
 			base::list < assets::nm_transform > poses;
 			base::list < uint8_t > glb;
-			assets::gltf_motion motion;
+			assets::key_motion motion;
 			assets::nm_clip_data from_glb;
 			base::text problem;
 
@@ -198,6 +204,52 @@ bool harness::anim_import_all_mode ( plugin::host& owner ) {
 
 				if ( !failure )
 					glb_passed++;
+
+			}
+
+			assets::dmx_document doc;
+			base::list < uint8_t > binary;
+			base::list < char > text_dmx;
+			bool as_text = tested % 10 == 0;
+
+			if ( !failure ) {
+
+				assets::motion_to_dmx ( skeleton.bones, skeleton.parents, poses, part.frames, assets::clip_step ( part ), entry.path.get ( ), doc );
+
+				if ( as_text ) {
+
+					assets::write_dmx_text ( doc, text_dmx );
+					dmx_text_bytes += text_dmx.count ( );
+
+				} else {
+
+					assets::write_dmx_binary ( doc, binary );
+					dmx_bytes += binary.count ( );
+
+				}
+
+			}
+
+			assets::dmx_document back;
+			assets::key_motion dmx_motion;
+			assets::nm_clip_data from_dmx;
+			const uint8_t* dmx_data = as_text ? reinterpret_cast < const uint8_t* > ( text_dmx.data ( ) ) : binary.data ( );
+			uint64_t dmx_size = as_text ? static_cast < uint64_t > ( text_dmx.count ( ) ) : static_cast < uint64_t > ( binary.count ( ) );
+
+			if ( !failure && ( doc.elements.empty ( ) || !assets::read_dmx ( dmx_data, dmx_size, back, problem ) || !assets::read_dmx_motion ( back, 0, assets::clip_step ( part ), dmx_motion, problem ) || dmx_motion.frames != part.frames || dmx_motion.names.count ( ) != part.tracks.count ( ) ) )
+				failure = L"the .dmx animation does not read back with the same frames";
+			else if ( !failure && assets::motion_to_clip ( dmx_motion.names, dmx_motion.poses, dmx_motion.frames, skeleton, part, from_dmx ) != part.tracks.count ( ) )
+				failure = L"not every .dmx joint was matched by name";
+			else if ( !failure ) {
+
+				compare ( from_dmx, worst_dmx );
+
+				if ( !failure ) {
+
+					dmx_passed++;
+					dmx_text_passed += as_text ? 1 : 0;
+
+				}
 
 			}
 
@@ -235,6 +287,7 @@ bool harness::anim_import_all_mode ( plugin::host& owner ) {
 
 	append ( report, base::writer ( ).add ( L"clips " ).number ( clips ).add ( L" on a known skeleton " ).number ( tested ).add ( L" exported as .smd animations, read back, imported by bone name and matching every sampled frame " ).number ( passed ).add ( L" saved and reloaded (every 10th) " ).number ( saved_ok ).add ( L" frames checked " ).number ( frames_checked ).add ( L" worst rotation gap " ).fixed ( worst * 1e6, 2 ).add ( L" millionths smd bytes " ).number ( smd_bytes ) );
 	append ( report, base::writer ( ).add ( L"clips " ).number ( tested ).add ( L" also exported as .glb animations, read back, resampled, imported by node name and matching every sampled frame " ).number ( glb_passed ).add ( L" worst rotation gap " ).fixed ( worst_glb * 1e6, 2 ).add ( L" millionths glb bytes " ).number ( glb_bytes ) );
+	append ( report, base::writer ( ).add ( L"clips " ).number ( tested ).add ( L" also exported as .dmx animations (binary 5, every 10th as keyvalues2), read back, resampled, imported by joint name and matching every sampled frame " ).number ( dmx_passed ).add ( L" of them keyvalues2 " ).number ( dmx_text_passed ).add ( L" worst rotation gap " ).fixed ( worst_dmx * 1e6, 2 ).add ( L" millionths binary bytes " ).number ( dmx_bytes ).add ( L" text bytes " ).number ( dmx_text_bytes ) );
 	write_text ( out_path, report );
 
 	return true;

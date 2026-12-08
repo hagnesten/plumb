@@ -36,7 +36,7 @@ bool models::editor::model_clip_file ( const wchar_t* op, const wchar_t* path, c
 
 	if ( !model_game_active || model_game_part < 0 || !archive || !path || !*path ) {
 
-		note.add ( L"Play a game clip first and give an .smd or .glb path." );
+		note.add ( L"Play a game clip first and give an .smd, .glb or .dmx path." );
 
 		return false;
 
@@ -55,13 +55,27 @@ bool models::editor::model_clip_file ( const wchar_t* op, const wchar_t* path, c
 	}
 
 	bool glb = base::ends_with_folded ( path, L".glb" );
+	bool dmx = base::ends_with_folded ( path, L".dmx" );
 
-	if ( glb && op && base::same_text ( op, L"export" ) ) {
+	if ( ( glb || dmx ) && op && base::same_text ( op, L"export" ) ) {
 
 		base::list < assets::nm_transform > poses;
 		base::list < uint8_t > bytes;
+		base::list < char > text;
+		assets::dmx_document doc;
+		bool written = assets::clip_poses ( part, poses );
 
-		if ( !assets::clip_poses ( part, poses ) || !assets::build_motion_glb ( skeleton.bones, skeleton.parents, poses, part.frames, assets::clip_step ( part ), model_game_path.get ( ), bytes ) || !disk::write_bytes ( path, bytes ) ) {
+		if ( written && glb )
+			written = assets::build_motion_glb ( skeleton.bones, skeleton.parents, poses, part.frames, assets::clip_step ( part ), model_game_path.get ( ), bytes ) && disk::write_bytes ( path, bytes );
+		else if ( written ) {
+
+			assets::motion_to_dmx ( skeleton.bones, skeleton.parents, poses, part.frames, assets::clip_step ( part ), model_game_path.get ( ), doc );
+			assets::write_dmx_text ( doc, text );
+			written = !doc.elements.empty ( ) && files::write ( path, text.data ( ), text.count ( ) );
+
+		}
+
+		if ( !written ) {
 
 			note.add ( L"Could not write " ).add ( path );
 
@@ -101,16 +115,25 @@ bool models::editor::model_clip_file ( const wchar_t* op, const wchar_t* path, c
 
 	base::list < char > text;
 	assets::smd_scene scene;
-	assets::gltf_motion motion;
+	assets::key_motion motion;
 	assets::nm_clip_data made;
 	base::text problem;
 	int32_t frame_count = 0;
 
-	if ( glb ) {
+	if ( glb || dmx ) {
 
-		if ( !files::read ( path, text ) || !assets::read_glb_motion ( reinterpret_cast < const uint8_t* > ( text.data ( ) ), static_cast < uint64_t > ( text.count ( ) ), 0, assets::clip_step ( part ), motion, problem ) ) {
+		assets::dmx_document doc;
+		bool read = files::read ( path, text );
+		const uint8_t* data = reinterpret_cast < const uint8_t* > ( text.data ( ) );
 
-			note.add ( L"Not a readable .glb animation: " ).add ( problem.get ( ) ? problem.get ( ) : L"unreadable" );
+		if ( read && glb )
+			read = assets::read_glb_motion ( data, static_cast < uint64_t > ( text.count ( ) ), 0, assets::clip_step ( part ), motion, problem );
+		else if ( read )
+			read = assets::read_dmx ( data, static_cast < uint64_t > ( text.count ( ) ), doc, problem ) && assets::read_dmx_motion ( doc, 0, assets::clip_step ( part ), motion, problem );
+
+		if ( !read ) {
+
+			note.add ( glb ? L"Not a readable .glb animation: " : L"Not a readable .dmx animation: " ).add ( problem.get ( ) ? problem.get ( ) : L"unreadable" );
 
 			return false;
 
@@ -132,7 +155,7 @@ bool models::editor::model_clip_file ( const wchar_t* op, const wchar_t* path, c
 
 	}
 
-	int32_t matched = glb ? assets::motion_to_clip ( motion.names, motion.poses, motion.frames, skeleton, part, made ) : assets::smd_to_clip ( scene, skeleton, part, made );
+	int32_t matched = glb || dmx ? assets::motion_to_clip ( motion.names, motion.poses, motion.frames, skeleton, part, made ) : assets::smd_to_clip ( scene, skeleton, part, made );
 
 	if ( matched <= 0 ) {
 

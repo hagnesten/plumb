@@ -46,6 +46,9 @@
     <Filter Include="src\assets\dmx">
       <UniqueIdentifier>{5B42D46E-6191-429B-9AE0-AB496B968689}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\assets\dmx_anim">
+      <UniqueIdentifier>{A3D7E5B2-81C4-4F6A-9E0D-5B2C7F31A846}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\assets\dmx_model">
       <UniqueIdentifier>{859E4370-7496-4C5E-B801-DC5F0E36A1B0}</UniqueIdentifier>
     </Filter>
@@ -81,6 +84,9 @@
     </Filter>
     <Filter Include="src\assets\joints">
       <UniqueIdentifier>{2BB9FB95-D791-4946-AB0B-61D7DF70946A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\key_motion">
+      <UniqueIdentifier>{5C81F0D9-2B6E-4A37-B4F1-0E9D63A2C7B5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\assets\keys">
       <UniqueIdentifier>{188B64C1-A582-4986-8E29-CE8A7C72760C}</UniqueIdentifier>
@@ -822,6 +828,9 @@
     <ClCompile Include="src\assets\dmx\dmx.cpp">
       <Filter>src\assets\dmx</Filter>
     </ClCompile>
+    <ClCompile Include="src\assets\dmx_anim\dmx_anim.cpp">
+      <Filter>src\assets\dmx_anim</Filter>
+    </ClCompile>
     <ClCompile Include="src\assets\dmx_model\dmx_model.cpp">
       <Filter>src\assets\dmx_model</Filter>
     </ClCompile>
@@ -857,6 +866,9 @@
     </ClCompile>
     <ClCompile Include="src\assets\joints\joints.cpp">
       <Filter>src\assets\joints</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\key_motion\key_motion.cpp">
+      <Filter>src\assets\key_motion</Filter>
     </ClCompile>
     <ClCompile Include="src\assets\keys\keys.cpp">
       <Filter>src\assets\keys</Filter>
@@ -1511,6 +1523,9 @@
     <ClInclude Include="src\assets\dmx\dmx.h">
       <Filter>src\assets\dmx</Filter>
     </ClInclude>
+    <ClInclude Include="src\assets\dmx_anim\dmx_anim.h">
+      <Filter>src\assets\dmx_anim</Filter>
+    </ClInclude>
     <ClInclude Include="src\assets\dmx_model\dmx_model.h">
       <Filter>src\assets\dmx_model</Filter>
     </ClInclude>
@@ -1546,6 +1561,9 @@
     </ClInclude>
     <ClInclude Include="src\assets\joints\joints.h">
       <Filter>src\assets\joints</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\key_motion\key_motion.h">
+      <Filter>src\assets\key_motion</Filter>
     </ClInclude>
     <ClInclude Include="src\assets\keys\keys.h">
       <Filter>src\assets\keys</Filter>
