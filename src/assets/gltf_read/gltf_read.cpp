@@ -95,6 +95,10 @@ bool assets::read_accessor ( const gltf_source& source, int32_t accessor, base::
 				value = static_cast < float > ( at [ 0 ] | at [ 1 ] << 8 ) / ( scale ? 65535.0f : 1.0f );
 			else if ( component == 5121 )
 				value = static_cast < float > ( at [ 0 ] ) / ( scale ? 255.0f : 1.0f );
+			else if ( component == 5122 )
+				value = scale ? base::max ( static_cast < float > ( static_cast < int16_t > ( at [ 0 ] | at [ 1 ] << 8 ) ) / 32767.0f, -1.0f ) : static_cast < float > ( static_cast < int16_t > ( at [ 0 ] | at [ 1 ] << 8 ) );
+			else if ( component == 5120 )
+				value = scale ? base::max ( static_cast < float > ( static_cast < int8_t > ( at [ 0 ] ) ) / 127.0f, -1.0f ) : static_cast < float > ( static_cast < int8_t > ( at [ 0 ] ) );
 			else
 				return false;
 

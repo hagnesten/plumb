@@ -3,6 +3,7 @@
 #include "plugins/models/harness/anim_import_all/anim_import_all.h"
 #include "plugins/shared/harness/harness.h"
 #include "assets/anim_import/anim_import.h"
+#include "assets/gltf_anim/gltf_anim.h"
 #include "assets/editable_doc/editable_doc.h"
 #include "assets/model/model.h"
 #include "base/math/math.h"
@@ -70,7 +71,10 @@ bool harness::anim_import_all_mode ( plugin::host& owner ) {
 	int32_t listed = 0;
 	int64_t frames_checked = 0;
 	int64_t smd_bytes = 0;
+	int64_t glb_bytes = 0;
+	int32_t glb_passed = 0;
 	double worst = 0.0;
+	double worst_glb = 0.0;
 
 	for ( int32_t i = 0; i < archive.entries.count ( ); i++ ) {
 
@@ -131,33 +135,69 @@ bool harness::anim_import_all_mode ( plugin::host& owner ) {
 		base::list < assets::nm_transform > got;
 		base::list < assets::nm_transform > wanted;
 
-		for ( int32_t f = 0; !failure && f < part.frames; f += part.frames > 60 ? part.frames / 30 : 1 ) {
+		auto compare = [ & ] ( const assets::nm_clip_data& imported, double& gap ) {
 
-			assets::sample_nm_part ( made, f, got );
-			assets::sample_nm_part ( part, f, wanted );
-			frames_checked++;
+			for ( int32_t f = 0; !failure && f < part.frames; f += part.frames > 60 ? part.frames / 30 : 1 ) {
 
-			for ( int32_t t = 0; t < got.count ( ) && !failure; t++ ) {
+				assets::sample_nm_part ( imported, f, got );
+				assets::sample_nm_part ( part, f, wanted );
+				frames_checked++;
 
-				const float* a = got [ static_cast < size_t > ( t ) ].rotation;
-				const float* b = wanted [ static_cast < size_t > ( t ) ].rotation;
-				float dot = math::abs ( a [ 0 ] * b [ 0 ] + a [ 1 ] * b [ 1 ] + a [ 2 ] * b [ 2 ] + a [ 3 ] * b [ 3 ] );
-				const assets::nm_track& track = made.tracks [ static_cast < size_t > ( t ) ];
+				for ( int32_t t = 0; t < got.count ( ) && !failure; t++ ) {
 
-				worst = base::max ( worst, static_cast < double > ( 1.0f - dot ) );
+					const float* a = got [ static_cast < size_t > ( t ) ].rotation;
+					const float* b = wanted [ static_cast < size_t > ( t ) ].rotation;
+					float dot = math::abs ( a [ 0 ] * b [ 0 ] + a [ 1 ] * b [ 1 ] + a [ 2 ] * b [ 2 ] + a [ 3 ] * b [ 3 ] );
+					const assets::nm_track& track = imported.tracks [ static_cast < size_t > ( t ) ];
 
-				if ( dot < 1.0f - 2e-4f )
-					failure = L"an imported rotation differs";
+					gap = base::max ( gap, static_cast < double > ( 1.0f - dot ) );
 
-				for ( int32_t k = 0; k < 3 && !failure; k++ ) {
+					if ( dot < 1.0f - 2e-4f )
+						failure = L"an imported rotation differs";
 
-					float quantum = track.translation_static ? 1e-3f : track.length [ k ] / 65535.0f * 3.0f + 1e-3f;
-					float wanted_value = wanted [ static_cast < size_t > ( t ) ].translation [ k ];
+					for ( int32_t k = 0; k < 3 && !failure; k++ ) {
 
-					if ( math::abs ( got [ static_cast < size_t > ( t ) ].translation [ k ] - wanted_value ) > quantum + 1e-4f * math::abs ( wanted_value ) )
-						failure = L"an imported translation differs";
+						float quantum = track.translation_static ? 1e-3f : track.length [ k ] / 65535.0f * 3.0f + 1e-3f;
+						float wanted_value = wanted [ static_cast < size_t > ( t ) ].translation [ k ];
+
+						if ( math::abs ( got [ static_cast < size_t > ( t ) ].translation [ k ] - wanted_value ) > quantum + 1e-4f * math::abs ( wanted_value ) )
+							failure = L"an imported translation differs";
+
+					}
 
 				}
+
+			}
+
+		};
+
+		if ( !failure )
+			compare ( made, worst );
+
+		if ( !failure ) {
+
+			base::list < assets::nm_transform > poses;
+			base::list < uint8_t > glb;
+			assets::gltf_motion motion;
+			assets::nm_clip_data from_glb;
+			base::text problem;
+
+			bool written = assets::clip_poses ( part, poses ) && assets::build_motion_glb ( skeleton.bones, skeleton.parents, poses, part.frames, assets::clip_step ( part ), entry.path.get ( ), glb );
+
+			glb_bytes += glb.count ( );
+
+			if ( !written )
+				failure = L"the .glb animation could not be written";
+			else if ( !assets::read_glb_motion ( glb.data ( ), static_cast < uint64_t > ( glb.count ( ) ), 0, assets::clip_step ( part ), motion, problem ) || motion.frames != part.frames || motion.names.count ( ) != part.tracks.count ( ) )
+				failure = L"the .glb animation does not read back with the same frames";
+			else if ( assets::motion_to_clip ( motion.names, motion.poses, motion.frames, skeleton, part, from_glb ) != part.tracks.count ( ) )
+				failure = L"not every .glb node was matched by name";
+			else {
+
+				compare ( from_glb, worst_glb );
+
+				if ( !failure )
+					glb_passed++;
 
 			}
 
@@ -194,6 +234,7 @@ bool harness::anim_import_all_mode ( plugin::host& owner ) {
 	}
 
 	append ( report, base::writer ( ).add ( L"clips " ).number ( clips ).add ( L" on a known skeleton " ).number ( tested ).add ( L" exported as .smd animations, read back, imported by bone name and matching every sampled frame " ).number ( passed ).add ( L" saved and reloaded (every 10th) " ).number ( saved_ok ).add ( L" frames checked " ).number ( frames_checked ).add ( L" worst rotation gap " ).fixed ( worst * 1e6, 2 ).add ( L" millionths smd bytes " ).number ( smd_bytes ) );
+	append ( report, base::writer ( ).add ( L"clips " ).number ( tested ).add ( L" also exported as .glb animations, read back, resampled, imported by node name and matching every sampled frame " ).number ( glb_passed ).add ( L" worst rotation gap " ).fixed ( worst_glb * 1e6, 2 ).add ( L" millionths glb bytes " ).number ( glb_bytes ) );
 	write_text ( out_path, report );
 
 	return true;

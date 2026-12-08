@@ -36,7 +36,7 @@ bool models::editor::model_clip_file ( const wchar_t* op, const wchar_t* path, c
 
 	if ( !model_game_active || model_game_part < 0 || !archive || !path || !*path ) {
 
-		note.add ( L"Play a game clip first and give an .smd path." );
+		note.add ( L"Play a game clip first and give an .smd or .glb path." );
 
 		return false;
 
@@ -51,6 +51,27 @@ bool models::editor::model_clip_file ( const wchar_t* op, const wchar_t* path, c
 		note.add ( L"The clip's skeleton could not be read." );
 
 		return false;
+
+	}
+
+	bool glb = base::ends_with_folded ( path, L".glb" );
+
+	if ( glb && op && base::same_text ( op, L"export" ) ) {
+
+		base::list < assets::nm_transform > poses;
+		base::list < uint8_t > bytes;
+
+		if ( !assets::clip_poses ( part, poses ) || !assets::build_motion_glb ( skeleton.bones, skeleton.parents, poses, part.frames, assets::clip_step ( part ), model_game_path.get ( ), bytes ) || !disk::write_bytes ( path, bytes ) ) {
+
+			note.add ( L"Could not write " ).add ( path );
+
+			return false;
+
+		}
+
+		note.add ( L"Exported " ).number ( part.frames ).add ( L" frames of " ).number ( skeleton.bones.count ( ) ).add ( L" bones to " ).add ( path );
+
+		return true;
 
 	}
 
@@ -80,21 +101,42 @@ bool models::editor::model_clip_file ( const wchar_t* op, const wchar_t* path, c
 
 	base::list < char > text;
 	assets::smd_scene scene;
+	assets::gltf_motion motion;
 	assets::nm_clip_data made;
+	base::text problem;
+	int32_t frame_count = 0;
 
-	if ( !files::read ( path, text ) || !assets::read_smd ( reinterpret_cast < const uint8_t* > ( text.data ( ) ), static_cast < uint64_t > ( text.count ( ) ), scene ) || scene.frame_count <= 0 ) {
+	if ( glb ) {
 
-		note.add ( L"Not a readable .smd animation." );
+		if ( !files::read ( path, text ) || !assets::read_glb_motion ( reinterpret_cast < const uint8_t* > ( text.data ( ) ), static_cast < uint64_t > ( text.count ( ) ), 0, assets::clip_step ( part ), motion, problem ) ) {
 
-		return false;
+			note.add ( L"Not a readable .glb animation: " ).add ( problem.get ( ) ? problem.get ( ) : L"unreadable" );
+
+			return false;
+
+		}
+
+		frame_count = motion.frames;
+
+	} else {
+
+		if ( !files::read ( path, text ) || !assets::read_smd ( reinterpret_cast < const uint8_t* > ( text.data ( ) ), static_cast < uint64_t > ( text.count ( ) ), scene ) || scene.frame_count <= 0 ) {
+
+			note.add ( L"Not a readable .smd animation." );
+
+			return false;
+
+		}
+
+		frame_count = scene.frame_count;
 
 	}
 
-	int32_t matched = assets::smd_to_clip ( scene, skeleton, part, made );
+	int32_t matched = glb ? assets::motion_to_clip ( motion.names, motion.poses, motion.frames, skeleton, part, made ) : assets::smd_to_clip ( scene, skeleton, part, made );
 
 	if ( matched <= 0 ) {
 
-		note.add ( L"No bone of the .smd matches the clip's skeleton by name." );
+		note.add ( L"No bone of the file matches the clip's skeleton by name." );
 
 		return false;
 
@@ -121,7 +163,7 @@ bool models::editor::model_clip_file ( const wchar_t* op, const wchar_t* path, c
 	assets::store_nm_part ( output.blocks [ static_cast < size_t > ( block ) ].tree, made );
 	output.blocks [ static_cast < size_t > ( block ) ].changed = true;
 
-	if ( !assets::save_editable_doc ( output, bytes ) || !disk::write_bytes ( out_path.text ( ), bytes ) || !assets::load_nm_clip ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), reloaded ) || reloaded.parts.empty ( ) || reloaded.parts [ 0 ].frames != scene.frame_count ) {
+	if ( !assets::save_editable_doc ( output, bytes ) || !disk::write_bytes ( out_path.text ( ), bytes ) || !assets::load_nm_clip ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), reloaded ) || reloaded.parts.empty ( ) || reloaded.parts [ 0 ].frames != frame_count ) {
 
 		note.add ( L"The imported clip could not be written or does not reload." );
 
@@ -129,7 +171,7 @@ bool models::editor::model_clip_file ( const wchar_t* op, const wchar_t* path, c
 
 	}
 
-	note.add ( L"Imported " ).number ( scene.frame_count ).add ( L" frames, " ).number ( matched ).add ( L" of " ).number ( part.tracks.count ( ) ).add ( L" bones matched, written to " ).add ( out_path.text ( ) );
+	note.add ( L"Imported " ).number ( frame_count ).add ( L" frames, " ).number ( matched ).add ( L" of " ).number ( part.tracks.count ( ) ).add ( L" bones matched, written to " ).add ( out_path.text ( ) );
 
 	return true;
 

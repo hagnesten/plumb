@@ -62,6 +62,7 @@
     <ClCompile Include="src\assets\etc\etc.cpp" />
     <ClCompile Include="src\assets\exr\exr.cpp" />
     <ClCompile Include="src\assets\gltf\gltf.cpp" />
+    <ClCompile Include="src\assets\gltf_anim\gltf_anim.cpp" />
     <ClCompile Include="src\assets\gltf_read\gltf_read.cpp" />
     <ClCompile Include="src\assets\hull_write\hull_write.cpp" />
     <ClCompile Include="src\assets\ik\ik.cpp" />
@@ -292,6 +293,7 @@
     <ClInclude Include="src\assets\etc\etc.h" />
     <ClInclude Include="src\assets\exr\exr.h" />
     <ClInclude Include="src\assets\gltf\gltf.h" />
+    <ClInclude Include="src\assets\gltf_anim\gltf_anim.h" />
     <ClInclude Include="src\assets\gltf_read\gltf_read.h" />
     <ClInclude Include="src\assets\hull_write\hull_write.h" />
     <ClInclude Include="src\assets\ik\ik.h" />
