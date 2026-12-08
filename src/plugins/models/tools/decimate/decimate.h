@@ -2,6 +2,7 @@
 
 #include "plugins/models/core/core.h"
 #include "assets/decimate/decimate.h"
+#include "assets/mesh_topology/mesh_topology.h"
 
 namespace models {
 
@@ -16,6 +17,8 @@ namespace models {
 		double max_error = 0.0;
 		double mean_error = 0.0;
 		int32_t collapses = 0;
+		int32_t compacted = 0;
+		int32_t compacted_calls = 0;
 
 	};
 

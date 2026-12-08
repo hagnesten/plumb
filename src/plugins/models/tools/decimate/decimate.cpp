@@ -84,8 +84,111 @@ bool models::decimate_doc ( assets::editable_doc& doc, int32_t mesh, float keep,
 
 	}
 
-	if ( step )
+	for ( int32_t m = 0; m < meshes && out.buffers > 0; m++ ) {
+
+		if ( mesh >= 0 && m != mesh )
+			continue;
+
+		base::list < assets::topology_call > calls;
+
+		if ( !assets::read_topology_calls ( doc, m, calls ) )
+			continue;
+
+		for ( int32_t c = 0; c < calls.count ( ); c++ ) {
+
+			assets::read_topology_calls ( doc, m, calls );
+
+			if ( c >= calls.count ( ) )
+				break;
+
+			const assets::topology_call& call = calls [ static_cast < size_t > ( c ) ];
+			assets::topology_mesh current;
+			assets::topology_edit edit;
+			base::list < int32_t > blocks;
+			base::list < int32_t > written;
+			base::text problem;
+
+			if ( call.meshlets || call.morphs || !assets::read_topology_mesh ( doc, call, current ) )
+				continue;
+
+			for ( int32_t t = 0; t + 2 < current.triangles.count ( ); t += 3 ) {
+
+				uint32_t a = current.triangles [ static_cast < size_t > ( t ) ];
+				uint32_t b = current.triangles [ static_cast < size_t > ( t + 1 ) ];
+				uint32_t d = current.triangles [ static_cast < size_t > ( t + 2 ) ];
+
+				if ( a == b || b == d || a == d )
+					continue;
+
+				edit.triangles.push ( a );
+				edit.triangles.push ( b );
+				edit.triangles.push ( d );
+
+			}
+
+			if ( edit.triangles.count ( ) == current.triangles.count ( ) || edit.triangles.empty ( ) || !assets::topology_blocks ( doc, call, blocks ) )
+				continue;
+
+			if ( step ) {
+
+				bool tree_known = false;
+
+				for ( const doc_history::doc_tree& tree : step->trees )
+					tree_known = tree_known || tree.block == call.data_block;
+
+				if ( !tree_known ) {
+
+					doc_history::doc_tree& made = step->trees.emplace ( );
+
+					made.block = call.data_block;
+					made.before = doc.blocks [ static_cast < size_t > ( call.data_block ) ].tree;
+
+				}
+
+				for ( int32_t block : blocks ) {
+
+					bool raw_known = false;
+
+					for ( const doc_history::doc_raw& raw : step->raws )
+						raw_known = raw_known || raw.block == block;
+
+					if ( !raw_known ) {
+
+						doc_history::doc_raw& made = step->raws.emplace ( );
+
+						made.block = block;
+						made.before = doc.blocks [ static_cast < size_t > ( block ) ].raw;
+
+					}
+
+				}
+
+			}
+
+			int32_t dropped = ( current.triangles.count ( ) - edit.triangles.count ( ) ) / 3;
+
+			if ( assets::apply_topology ( doc, call, edit, written, problem ) ) {
+
+				out.compacted += dropped;
+				out.compacted_calls++;
+
+			}
+
+		}
+
+	}
+
+	if ( step ) {
+
 		step->after = doc.blocks [ static_cast < size_t > ( control ) ].tree;
+
+		for ( doc_history::doc_raw& raw : step->raws )
+			raw.after = doc.blocks [ static_cast < size_t > ( raw.block ) ].raw;
+
+		for ( doc_history::doc_tree& tree : step->trees )
+			tree.after = doc.blocks [ static_cast < size_t > ( tree.block ) ].tree;
+
+	}
 
 	out.mean_error = out.collapses ? error_sum / out.collapses : 0.0;
 
