@@ -52,6 +52,7 @@
     <ClCompile Include="src\assets\audio\wave\wave.cpp" />
     <ClCompile Include="src\assets\bc6h\bc6h.cpp" />
     <ClCompile Include="src\assets\bcn\bcn.cpp" />
+    <ClCompile Include="src\assets\decimate\decimate.cpp" />
     <ClCompile Include="src\assets\decode\decode.cpp" />
     <ClCompile Include="src\assets\editable_doc\editable_doc.cpp" />
     <ClCompile Include="src\assets\etc\etc.cpp" />
@@ -140,6 +141,7 @@
     <ClCompile Include="src\plugins\models\export\export.cpp" />
     <ClCompile Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\harness\checks_all\checks_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\decimate_all\decimate_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\edit_all\edit_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\gltf_all\gltf_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\graph_all\graph_all.cpp" />
@@ -162,6 +164,7 @@
     <ClCompile Include="src\plugins\models\tools\autosave\autosave.cpp" />
     <ClCompile Include="src\plugins\models\tools\checks\checks.cpp" />
     <ClCompile Include="src\plugins\models\tools\clip_edit\clip_edit.cpp" />
+    <ClCompile Include="src\plugins\models\tools\decimate\decimate.cpp" />
     <ClCompile Include="src\plugins\models\tools\diff\diff.cpp" />
     <ClCompile Include="src\plugins\models\tools\document\document.cpp" />
     <ClCompile Include="src\plugins\models\tools\edits\edits.cpp" />
@@ -227,6 +230,7 @@
     <ClInclude Include="src\assets\audio\wave\wave.h" />
     <ClInclude Include="src\assets\bc6h\bc6h.h" />
     <ClInclude Include="src\assets\bcn\bcn.h" />
+    <ClInclude Include="src\assets\decimate\decimate.h" />
     <ClInclude Include="src\assets\decode\decode.h" />
     <ClInclude Include="src\assets\editable_doc\editable_doc.h" />
     <ClInclude Include="src\assets\etc\etc.h" />
@@ -324,6 +328,7 @@
     <ClInclude Include="src\plugins\models\export\export.h" />
     <ClInclude Include="src\plugins\models\harness\anim_roundtrip\anim_roundtrip.h" />
     <ClInclude Include="src\plugins\models\harness\checks_all\checks_all.h" />
+    <ClInclude Include="src\plugins\models\harness\decimate_all\decimate_all.h" />
     <ClInclude Include="src\plugins\models\harness\edit_all\edit_all.h" />
     <ClInclude Include="src\plugins\models\harness\gltf_all\gltf_all.h" />
     <ClInclude Include="src\plugins\models\harness\graph_all\graph_all.h" />
@@ -346,6 +351,7 @@
     <ClInclude Include="src\plugins\models\tools\autosave\autosave.h" />
     <ClInclude Include="src\plugins\models\tools\checks\checks.h" />
     <ClInclude Include="src\plugins\models\tools\clip_edit\clip_edit.h" />
+    <ClInclude Include="src\plugins\models\tools\decimate\decimate.h" />
     <ClInclude Include="src\plugins\models\tools\diff\diff.h" />
     <ClInclude Include="src\plugins\models\tools\document\document.h" />
     <ClInclude Include="src\plugins\models\tools\edits\edits.h" />

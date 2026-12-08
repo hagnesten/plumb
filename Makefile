@@ -172,6 +172,9 @@ SOURCES = \
 	src/plugins/models/tools/templates/templates.cpp \
 	src/plugins/models/tools/presets/presets.cpp \
 	src/plugins/models/harness/presets_all/presets_all.cpp \
+	src/assets/decimate/decimate.cpp \
+	src/plugins/models/tools/decimate/decimate.cpp \
+	src/plugins/models/harness/decimate_all/decimate_all.cpp \
 	src/plugins/models/harness/checks_all/checks_all.cpp \
 	src/plugins/models/harness/vpk_all/vpk_all.cpp \
 	src/plugins/models/views/browser/browser.cpp \

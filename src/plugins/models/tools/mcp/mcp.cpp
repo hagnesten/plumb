@@ -71,7 +71,9 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_export_file", "Export the open model by file type: .glb (glTF with skeleton and animations), .obj (Y-up, every vertex in order, LOD 0 faces grouped by part with usemtl) or .smd (Valve SMD in Source Z-up axes with nodes, the bind skeleton and weighted triangles).", "path!:Path ending in .glb, .obj or .smd" },
 	{ "model_import_file", "Import vertex positions from a .glb, .obj or .smd edited in another tool into the open model as one undoable step. The file must have the model's vertices (.glb, .obj) or LOD 0 triangles (.smd) in the exported order; positions within rounding of the current ones are kept exactly.", "path!:Path ending in .glb, .obj or .smd" },
 	{ "model_new", "Start a new model from a template: the matching game model is opened and forked to the new game path, so edits and saves never touch the game file. Templates: prop (static prop with hull and LODs), character (skinned agent with hitboxes, joints, body groups), weapon (world rifle), knife, chicken (small animated creature), hostage (civilian character).", "template!:prop, character, weapon, knife, chicken or hostage|path:New game path ending in .vmdl" },
-	{ "model_preset", "Hitbox presets: save writes every hitbox of the open model (bone, box bounds, capsule radius) to a text file; apply sets the hitboxes of the open model on the same bones (case-insensitive, in order) from such a file as one undoable step, for example to carry tuned hitboxes from one agent to its variants.", "op!:save or apply|path!:Preset file" }
+	{ "model_preset", "Hitbox presets: save writes every hitbox of the open model (bone, box bounds, capsule radius) to a text file; apply sets the hitboxes of the open model on the same bones (case-insensitive, in order) from such a file as one undoable step, for example to carry tuned hitboxes from one agent to its variants.", "op!:save or apply|path!:Preset file" },
+	{ "model_decimate", "Reduce triangles for a lighter LOD with Plumb's own quadric decimation: vertices are collapsed into neighbours by least quadric error, open edges and UV seams stay locked so no holes open, collapses that would flip a face are refused, and removed triangles become degenerate so draw ranges stay valid. One undoable step; reports triangles before and after and the max and mean error in units.", "keep#!:Share of triangles to keep, between 0 and 1|mesh#:Mesh number, default every mesh" },
+	{ "model_view", "Set the viewport render mode: lit, albedo, normals, uv, clay or wireframe (wireframe shows the result of model_decimate).", "mode!:lit, albedo, normals, uv, clay or wireframe" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1397,6 +1399,25 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				ok = model_new_from_template ( mcp_args::mcp_text ( args, count, L"template" ), mcp_args::mcp_text ( args, count, L"path" ), note );
 			else
 				ok = model_preset ( mcp_args::mcp_text ( args, count, L"op" ), mcp_args::mcp_text ( args, count, L"path" ), note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 62:
+		case 63: {
+
+			base::writer note;
+
+			if ( index == 62 )
+				ok = model_decimate ( static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"mesh", -1.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"keep", 0.5 ) ), note );
+			else
+				ok = model_set_view ( mcp_args::mcp_text ( args, count, L"mode" ), note );
 
 			if ( !ok )
 				fail ( note.text ( ) );

@@ -27,6 +27,8 @@
 #include "plugins/models/tools/autosave/autosave.h"
 #include "plugins/models/harness/interchange_all/interchange_all.h"
 #include "plugins/models/harness/presets_all/presets_all.h"
+#include "plugins/models/harness/decimate_all/decimate_all.h"
+#include "assets/decimate/decimate.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
@@ -289,6 +291,40 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 				last = at + 1;
 
 		model_save_note = base::text ( last );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelview" ) && rest ) {
+
+		base::writer note;
+
+		model_set_view ( rest, note );
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modeldecimate" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t which [ 32 ] = { };
+		wchar_t share [ 32 ] = { };
+		double keep = 0.5;
+		int64_t mesh = -1;
+		base::writer note;
+
+		line.next ( which, 32 );
+		line.next ( share, 32 );
+
+		if ( !base::same_text ( which, L"all" ) )
+			base::parse_integer ( which, mesh );
+
+		base::parse_real ( share, keep );
+		model_decimate ( static_cast < int32_t > ( mesh ), static_cast < float > ( keep ), note );
+		model_save_note = base::text ( note.text ( ) );
 
 		return true;
 
@@ -1242,6 +1278,35 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	verify ( codec_ok, L"the meshopt index encoder decodes back to the same triangles with their winding, smaller than plain, in both versions" );
 
+	base::list < float > sheet;
+	base::list < uint32_t > sheet_faces;
+
+	for ( int32_t y = 0; y <= 10; y++ )
+		for ( int32_t x = 0; x <= 10; x++ ) {
+
+			sheet.push ( static_cast < float > ( x ) );
+			sheet.push ( static_cast < float > ( y ) );
+			sheet.push ( 0.0f );
+
+		}
+
+	for ( uint32_t y = 0; y < 10; y++ )
+		for ( uint32_t x = 0; x < 10; x++ ) {
+
+			uint32_t at = y * 11 + x;
+			const uint32_t quad [ 6 ] = { at, at + 1, at + 11, at + 1, at + 12, at + 11 };
+
+			for ( uint32_t value : quad )
+				sheet_faces.push ( value );
+
+		}
+
+	int32_t open_before = assets::boundary_edge_count ( sheet_faces );
+	assets::decimate_result reduced;
+	bool reduced_ok = assets::decimate_indices ( sheet.data ( ), 121, sheet_faces, 0.25f, reduced );
+
+	verify ( reduced_ok && reduced.triangles_before == 200 && reduced.triangles_after <= 50 && reduced.max_error < 1e-4 && assets::boundary_edge_count ( sheet_faces ) == open_before && reduced.locked == 40, L"decimating a flat sheet to a quarter keeps its border, opens no hole and adds no error" );
+
 	notes.add ( L"models: " ).number ( passed ).add ( L" passed, " ).number ( failed ).add ( L" failed" );
 
 	int32_t length = 0;
@@ -1259,7 +1324,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) || harness::model_interchange_all_mode ( *owner ) || harness::model_presets_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) || harness::model_interchange_all_mode ( *owner ) || harness::model_presets_all_mode ( *owner ) || harness::model_decimate_all_mode ( *owner ) );
 
 #else
 

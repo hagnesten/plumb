@@ -454,6 +454,10 @@ namespace models {
 
 		bool model_preset ( const wchar_t* op, const wchar_t* path, base::writer& note );
 
+		bool model_decimate ( int32_t mesh, float keep, base::writer& note );
+
+		bool model_set_view ( const wchar_t* mode, base::writer& note );
+
 		math::vec2 model_drag_from;
 
 		int32_t self_test ( wchar_t* report, int32_t room ) override;
