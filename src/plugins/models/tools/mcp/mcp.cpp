@@ -59,7 +59,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_keys", "List the keyed bones of the playing game clip and their key frames.", "" },
 	{ "model_retarget", "Retarget the playing game clip (with its keys) onto another skeleton and bake it as a new .vnmclip_c: bones are matched by name, rotations are copied, translations are scaled by the two skeletons' reference bone lengths, and unmatched bones keep the target's reference pose. A clip of the target skeleton serves as the template. The result is written under the folder as <template folder>/<source>_retargeted.vnmclip_c and can be played with model_game_clip.", "template!:A clip of the target skeleton, game path or file|folder!:Folder to write into" },
 	{ "model_new_clip", "Start a new clip from scratch for the model's skeleton: every bone in the reference pose for the given frame count, using the playing game clip as the template. Key it with model_key and save it with model_clip_save.", "frames#!:Number of frames|fps:Frames per second, default 30" },
-	{ "model_camera", "Switch the viewport between the orbit camera and the viewmodel camera, which looks along +X from an eye point behind, beside and above the model origin like the first-person view, with a horizontal field of view in degrees (CS2 uses 68 for 16:9). Turning it off returns to the previous orbit view.", "mode!:viewmodel or orbit|fov:Horizontal field of view in degrees, default 68|x:Eye X relative to the model origin in Source units, default -18 (behind)|y:Eye Y, default -5|z:Eye Z, default 3.5 (up)" }
+	{ "model_camera", "Switch the viewport between the orbit camera and the viewmodel camera, which looks along +X from an eye point behind, beside and above the model origin like the first-person view, with a horizontal field of view in degrees (CS2 uses 68 for 16:9). Turning it off returns to the previous orbit view.", "mode!:viewmodel or orbit|fov:Horizontal field of view in degrees, default 68|x:Eye X relative to the model origin in Source units, default -18 (behind)|y:Eye Y, default -5|z:Eye Z, default 3.5 (up)" },
+	{ "model_turntable", "Export a turntable of the open model: the camera turns once around it in the given number of frames at 640x360, written as numbered PNG files into a folder or as an H.264 .mp4 (Plumb's own writer). Runs over the next frames of the app; the status line reports when it is done.", "path!:Folder for PNG frames, or a path ending in .mp4|frames#:Frame count, default 72" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1284,6 +1285,22 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 
 			model_set_viewmodel_camera ( viewmodel, fov );
 			text.add ( viewmodel ? L"Viewmodel camera at the eye, looking along +X" : L"Orbit camera" );
+
+			break;
+
+		}
+
+		case 50: {
+
+			const wchar_t* path = mcp_args::mcp_text ( args, count, L"path" );
+			base::writer note;
+
+			ok = model_turntable_begin ( path, static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"frames", 72.0 ) ), path && base::ends_with_folded ( path, L".mp4" ), note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
 
 			break;
 

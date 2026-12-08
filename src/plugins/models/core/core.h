@@ -6,6 +6,7 @@
 #include "plugins/shared/doc_history/doc_history.h"
 #include "plugins/shared/local_archive/local_archive.h"
 #include "render/camera/camera.h"
+#include "render/video/video.h"
 #include "assets/editable_doc/editable_doc.h"
 #include "assets/model_outline/model_outline.h"
 #include "assets/vmdl/vmdl.h"
@@ -339,6 +340,26 @@ namespace models {
 		render::orbit_camera model_saved_camera;
 
 		void model_set_viewmodel_camera ( bool on, float fov );
+
+		bool model_turntable_begin ( const wchar_t* target, int32_t frames, bool video, base::writer& note );
+
+		void model_turntable_capture ( );
+
+		bool model_turning = false;
+
+		bool model_turn_video = false;
+
+		int32_t model_turn_frame = 0;
+
+		int32_t model_turn_total = 0;
+
+		float model_turn_yaw = 0.0f;
+
+		base::text model_turn_target;
+
+		base::list < uint8_t > model_turn_pixels;
+
+		render::video_writer model_video;
 
 		math::vec2 model_drag_from;
 

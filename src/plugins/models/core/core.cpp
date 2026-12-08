@@ -266,6 +266,26 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modelturntable" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t path [ 260 ] = { };
+		wchar_t part [ 32 ] = { };
+		double frames = 72.0;
+		base::writer note;
+
+		line.next ( path, 260 );
+		line.next ( part, 32 );
+
+		if ( part [ 0 ] )
+			base::parse_real ( part, frames );
+
+		model_turntable_begin ( path, static_cast < int32_t > ( frames ), base::ends_with_folded ( path, L".mp4" ), note );
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"modelcamera" ) && rest ) {
 
 		plugin::words line = { rest };

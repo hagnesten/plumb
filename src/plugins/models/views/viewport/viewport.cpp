@@ -3,6 +3,7 @@
 #include "plugins/models/tools/effects/effects.h"
 #include "plugins/models/tools/graph/graph.h"
 #include "plugins/models/tools/keying/keying.h"
+#include "plugins/models/tools/turntable/turntable.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 
@@ -173,7 +174,14 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 
 	}
 
-	stage::prepare_frame ( model_camera, view, dpi, model_frame );
+	if ( model_turning ) {
+
+		model_camera.yaw = model_turn_yaw + 6.28318531f * static_cast < float > ( model_turn_frame ) / static_cast < float > ( base::max ( model_turn_total, 1 ) );
+		stage::prepare_frame ( model_camera, math::rect ( 0.0f, 0.0f, static_cast < float > ( turntable_width ) * 0.5f, static_cast < float > ( turntable_height ) * 0.5f ), 1.0f, model_frame );
+
+	} else
+		stage::prepare_frame ( model_camera, view, dpi, model_frame );
+
 	model_scene_wanted = true;
 
 	if ( gpu ) {
@@ -418,7 +426,9 @@ void models::editor::render_scene ( ) {
 
 	}
 
-	model_stage.render ( *gpu, this, model_mesh, model_mesh_revision, 1u, model_mesh.default_groups, model_frame, ink ( tone::SUNKEN ), model_lines, model_lines_revision, model_effect.entries.empty ( ) ? nullptr : &model_effect_stage, &quads, &batches );
+	base::list < float > no_lines;
+
+	model_stage.render ( *gpu, this, model_mesh, model_mesh_revision, 1u, model_mesh.default_groups, model_frame, ink ( tone::SUNKEN ), model_turning ? no_lines : model_lines, model_turning ? -1 - model_lines_revision : model_lines_revision, model_effect.entries.empty ( ) ? nullptr : &model_effect_stage, &quads, &batches );
 
 	if ( ( model_animating ( ) || model_ik_active ) && model_stage.mesh_uploads != uploads_before ) {
 
@@ -426,6 +436,8 @@ void models::editor::render_scene ( ) {
 		redraw ( 2 );
 
 	}
+
+	model_turntable_capture ( );
 
 }
 

@@ -170,6 +170,7 @@
     <ClCompile Include="src\plugins\models\tools\selection\selection.cpp" />
     <ClCompile Include="src\plugins\models\tools\skeleton\skeleton.cpp" />
     <ClCompile Include="src\plugins\models\tools\skin\skin.cpp" />
+    <ClCompile Include="src\plugins\models\tools\turntable\turntable.cpp" />
     <ClCompile Include="src\plugins\models\tools\weights\weights.cpp" />
     <ClCompile Include="src\plugins\models\views\editor\editor.cpp" />
     <ClCompile Include="src\plugins\models\views\graph\graph.cpp" />
@@ -333,6 +334,7 @@
     <ClInclude Include="src\plugins\models\tools\selection\selection.h" />
     <ClInclude Include="src\plugins\models\tools\skeleton\skeleton.h" />
     <ClInclude Include="src\plugins\models\tools\skin\skin.h" />
+    <ClInclude Include="src\plugins\models\tools\turntable\turntable.h" />
     <ClInclude Include="src\plugins\models\tools\weights\weights.h" />
     <ClInclude Include="src\plugins\models\views\editor\editor.h" />
     <ClInclude Include="src\plugins\models\views\graph\graph.h" />

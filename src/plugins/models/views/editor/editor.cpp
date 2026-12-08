@@ -19,7 +19,17 @@ void models::editor::draw_model_editor ( math::rect area ) {
 
 		float right = header.right ( ) - 10.0f;
 		float folder_w = base::min ( save_folder_width, area.w * 0.28f );
-		math::rect folder_area ( right - editor_tool_button * 3.0f - 10.0f - folder_w, header.y + 4.0f, folder_w, header.h - 8.0f );
+		math::rect folder_area ( right - editor_tool_button * 4.0f - 12.0f - folder_w, header.y + 4.0f, folder_w, header.h - 8.0f );
+
+		if ( icon_button ( make_id ( "model_turntable" ), math::vec2 ( right - editor_tool_button * 3.5f - 6.0f, header.center ( ).y ), editor_tool_button, icons::VIDEO, 12.0f, L"Export a 72-frame turntable as turntable.mp4 into the folder" ) && model_save_folder.text [ 0 ] ) {
+
+			base::writer target;
+			base::writer note;
+
+			target.add ( model_save_folder.text ).add ( L"\\turntable.mp4" );
+			model_turntable_begin ( target.text ( ), 72, true, note );
+
+		}
 
 		if ( icon_button ( make_id ( "model_save" ), math::vec2 ( right - editor_tool_button * 0.5f, header.center ( ).y ), editor_tool_button, icons::EXPORT, 12.0f, L"Save as .vmdl_c into the folder, keeping the game path, then reload and compare" ) )
 			model_save ( model_save_folder.text );

@@ -154,6 +154,7 @@ SOURCES = \
 	src/assets/retarget/retarget.cpp \
 	src/plugins/models/harness/retarget_all/retarget_all.cpp \
 	src/plugins/models/tools/retarget/retarget.cpp \
+	src/plugins/models/tools/turntable/turntable.cpp \
 	src/assets/nm_anim/nm_anim.cpp \
 	src/plugins/models/views/editor/editor.cpp \
 	src/plugins/models/views/outliner/outliner.cpp \
