@@ -136,6 +136,10 @@ SOURCES = \
 	src/assets/weights/weights.cpp \
 	src/plugins/models/tools/weights/weights.cpp \
 	src/plugins/models/harness/weights_all/weights_all.cpp \
+	src/plugins/models/harness/hull_all/hull_all.cpp \
+	src/assets/quickhull/quickhull.cpp \
+	src/assets/hull_write/hull_write.cpp \
+	src/plugins/models/tools/hulls/hulls.cpp \
 	src/assets/nm_anim/nm_anim.cpp \
 	src/plugins/models/views/editor/editor.cpp \
 	src/plugins/models/views/outliner/outliner.cpp \

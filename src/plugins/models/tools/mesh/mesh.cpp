@@ -489,7 +489,28 @@ float models::editor::draw_mesh_tools( float y, float left, float right ) {
 
 	bool physics = outline_pick >= 0 && outline_pick < model_outline.count ( ) && model_outline [ static_cast < size_t > ( outline_pick ) ].kind == assets::outline_kind::PHYSICS;
 
-	c.text ( physics ? L"Move and scale this physics part: x y z, then scale" : L"Move and scale this mesh: x y z in Source units, then scale", render::font::SMALL_STRONG, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_SOFT ), render::align::LEFT, right - left );
+	c.text ( physics ? L"Move and scale: x y z, then scale" : L"Move and scale this mesh: x y z in Source units, then scale", render::font::SMALL_STRONG, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_SOFT ), render::align::LEFT, right - left - ( physics ? 60.0f : 0.0f ) );
+
+	if ( physics ) {
+
+		base::writer note;
+
+		if ( icon_button ( make_id ( "model_hull_rebuild" ), math::vec2 ( right - 40.0f, y + row_h * 0.5f ), 22.0f, icons::REFRESH, 10.0f, L"Rebuild this part's hulls from their vertices" ) ) {
+
+			model_hull_edit ( outline_pick, false, note );
+			model_save_note = base::text ( note.text ( ) );
+
+		}
+
+		if ( !model_selection.empty ( ) && icon_button ( make_id ( "model_hull_selection" ), math::vec2 ( right - 12.0f, y + row_h * 0.5f ), 22.0f, icons::SHIELD, 10.0f, L"Replace the first hull with the hull of the selected vertices" ) ) {
+
+			note.clear ( );
+			model_hull_edit ( outline_pick, true, note );
+			model_save_note = base::text ( note.text ( ) );
+
+		}
+
+	}
 
 	bool entered = text_field ( make_id ( "model_mesh_move" ), model_mesh_field, field, L"0 0 4 1.5", icons::EXPORT, render::font::MONO );
 

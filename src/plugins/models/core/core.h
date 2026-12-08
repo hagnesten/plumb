@@ -167,6 +167,8 @@ namespace models {
 
 		bool model_skeleton_edit ( int32_t op, const wchar_t* first, const wchar_t* second, const float* values, int32_t count, base::writer& note );
 
+		bool model_hull_edit ( int32_t row, bool from_selection, base::writer& note );
+
 		int32_t model_weight_op ( int32_t op, int32_t bone, float amount, int32_t source_mesh, base::writer& note );
 
 		float draw_bone_tools ( float y, float left, float right );

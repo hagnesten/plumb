@@ -48,7 +48,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_remove_bone", "Remove a bone that nothing is skinned, attached or hit-tested to. Its children move to its parent and keep their world pose; later bone indices shift. Explains what blocks the removal otherwise.", "bone!:Bone name" },
 	{ "model_bind_pose", "Set a bone's bind pose (local offset, and rotation in degrees when given). The inverse bind matrices of the bone and everything below it are updated so the mesh stays where it is at rest. One undo step.", "bone!:Bone name|x!:Local X|y!:Local Y|z!:Local Z|rx:Rotation about X in degrees|ry:Rotation about Y|rz:Rotation about Z" },
 	{ "model_attachment", "Add an attachment on a bone at a local offset, or move an existing attachment to a new offset. One undo step.", "name!:Attachment name|bone:Bone for a new attachment|x:Offset X in Source units|y:Offset Y|z:Offset Z" },
-	{ "model_weights", "Edit the skin weights of the selected vertices (select with model_select first): add, subtract or set a bone's weight by amount, smooth with triangle neighbors, normalize, mirror from the other side (left/right bones swapped by name), auto-weight from the distance to each deforming bone, or transfer from the nearest vertex of another mesh. Every vertex keeps at most 4 bones summing to exactly 1. One undo step.", "op!:add, subtract, set, smooth, normalize, mirror, auto or transfer|bone:Bone name for add, subtract and set|amount:Weight for add, subtract and set, default 0.25|mesh#:Source mesh number for transfer, default 0" }
+	{ "model_weights", "Edit the skin weights of the selected vertices (select with model_select first): add, subtract or set a bone's weight by amount, smooth with triangle neighbors, normalize, mirror from the other side (left/right bones swapped by name), auto-weight from the distance to each deforming bone, or transfer from the nearest vertex of another mesh. Every vertex keeps at most 4 bones summing to exactly 1. One undo step.", "op!:add, subtract, set, smooth, normalize, mirror, auto or transfer|bone:Bone name for add, subtract and set|amount:Weight for add, subtract and set, default 0.25|mesh#:Source mesh number for transfer, default 0" },
+	{ "model_hull", "Rebuild convex physics hulls with Plumb's own quickhull: rebuild every hull of a physics part from its own vertices (after editing them), or replace the part's first hull with the convex hull of the selected mesh vertices. Writes half-edges, planes, volume, area, centroid, bounds and radii. One undo step.", "row#!:Physics row from model_outline|from:part (rebuild its hulls) or selection (hull from selected vertices), default part" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1096,6 +1097,22 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 			base::writer note;
 
 			ok = model_skeleton_edit ( ops [ pick ], first.get ( ), second.get ( ), values, given, note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 39: {
+
+			const wchar_t* from = mcp_args::mcp_text ( args, count, L"from" );
+			base::writer note;
+
+			ok = model_hull_edit ( static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"row", -1.0 ) ), from && base::same_text ( from, L"selection" ), note );
 
 			if ( !ok )
 				fail ( note.text ( ) );
