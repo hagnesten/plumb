@@ -1,4 +1,5 @@
 #include "assets/keys/keys.h"
+#include "assets/nm_layout/nm_layout.h"
 #include "assets/skeleton_edit/skeleton_edit.h"
 #include "base/math/math.h"
 
@@ -232,23 +233,42 @@ bool assets::bake_keys ( const nm_clip_data& base_part, const base::list < key_t
 
 	out = base_part;
 
+	base::list < bool > animate_rotation;
+	base::list < bool > animate_translation;
+	bool relayout = false;
+
+	for ( int32_t t = 0; t < out.tracks.count ( ); t++ ) {
+
+		animate_rotation.push ( false );
+		animate_translation.push ( false );
+
+	}
+
 	for ( const key_track& item : tracks ) {
 
 		if ( !track_keyable ( out, item.track ) )
 			return false;
 
-		nm_track& track = out.tracks [ static_cast < size_t > ( item.track ) ];
+		const nm_track& track = out.tracks [ static_cast < size_t > ( item.track ) ];
 
 		if ( track.rotation_static ) {
 
-			float turn [ 4 ];
+			animate_rotation [ static_cast < size_t > ( item.track ) ] = true;
+			relayout = true;
 
-			key_rotation ( item, 0, turn );
-			quaternion_multiply ( track.constant_rotation, turn, track.constant_rotation );
+		}
+
+		if ( track.translation_static && keys_move ( item ) ) {
+
+			animate_translation [ static_cast < size_t > ( item.track ) ] = true;
+			relayout = true;
 
 		}
 
 	}
+
+	if ( relayout && !relayout_nm_part ( out, animate_rotation, animate_translation ) )
+		return false;
 
 	base::list < nm_transform > poses;
 	base::list < nm_transform > pose;
@@ -261,19 +281,13 @@ bool assets::bake_keys ( const nm_clip_data& base_part, const base::list < key_t
 
 		for ( const key_track& item : tracks ) {
 
-			const nm_track& source = base_part.tracks [ static_cast < size_t > ( item.track ) ];
 			nm_transform& value = pose [ static_cast < size_t > ( item.track ) ];
+			float turn [ 4 ];
 
-			if ( !source.rotation_static ) {
+			key_rotation ( item, f, turn );
+			quaternion_multiply ( value.rotation, turn, value.rotation );
 
-				float turn [ 4 ];
-
-				key_rotation ( item, f, turn );
-				quaternion_multiply ( value.rotation, turn, value.rotation );
-
-			}
-
-			if ( !source.translation_static && keys_move ( item ) ) {
+			if ( keys_move ( item ) ) {
 
 				float shift [ 3 ];
 
@@ -297,19 +311,6 @@ bool assets::bake_keys ( const nm_clip_data& base_part, const base::list < key_t
 			continue;
 
 		nm_track& track = out.tracks [ static_cast < size_t > ( item.track ) ];
-
-		if ( track.translation_static ) {
-
-			float shift [ 3 ];
-
-			key_translation ( item, 0, shift );
-
-			for ( int32_t k = 0; k < 3; k++ )
-				track.start [ k ] += shift [ k ];
-
-			continue;
-
-		}
 
 		for ( int32_t k = 0; k < 3; k++ ) {
 

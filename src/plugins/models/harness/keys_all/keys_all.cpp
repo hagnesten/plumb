@@ -84,6 +84,13 @@ bool harness::anim_keys_all_mode ( plugin::host& owner ) {
 
 		}
 
+		if ( animated [ 0 ] < 0 && base_part.tracks.count ( ) > 1 ) {
+
+			animated [ 0 ] = 0;
+			still = still == 0 ? 1 : still;
+
+		}
+
 		if ( animated [ 0 ] < 0 || base_part.frames < 2 )
 			continue;
 
@@ -114,8 +121,13 @@ bool harness::anim_keys_all_mode ( plugin::host& owner ) {
 
 		if ( still >= 0 ) {
 
+			const float still_end [ 3 ] = { -15.0f, 30.0f, 0.0f };
+			const float still_end_shift [ 3 ] = { 0.5f, -1.0f, 0.0f };
+
 			assets::euler_to_quaternion ( still_turn, rotation );
 			assets::set_key ( keys, still, 0, rotation, still_shift );
+			assets::euler_to_quaternion ( still_end, rotation );
+			assets::set_key ( keys, still, base_part.frames - 1, rotation, still_end_shift );
 
 		}
 
@@ -152,7 +164,7 @@ bool harness::anim_keys_all_mode ( plugin::host& owner ) {
 
 						float turn [ 4 ];
 
-						assets::key_rotation ( item, base_part.tracks [ static_cast < size_t > ( t ) ].rotation_static ? 0 : f, turn );
+						assets::key_rotation ( item, f, turn );
 						assets::quaternion_multiply ( expected, turn, expected );
 
 					}
@@ -168,13 +180,8 @@ bool harness::anim_keys_all_mode ( plugin::host& owner ) {
 				float shift [ 3 ] = { };
 
 				for ( const assets::key_track& item : keys )
-					if ( item.track == t ) {
-
-						bool still_translation = base_part.tracks [ static_cast < size_t > ( t ) ].translation_static;
-
-						assets::key_translation ( item, still_translation ? 0 : f, shift );
-
-					}
+					if ( item.track == t )
+						assets::key_translation ( item, f, shift );
 
 				for ( int32_t k = 0; k < 3 && !failure; k++ ) {
 
@@ -242,7 +249,7 @@ bool harness::anim_keys_all_mode ( plugin::host& owner ) {
 
 	}
 
-	append ( report, base::writer ( ).add ( L"clips " ).number ( clips ).add ( L" keyed (two animated bones over three keys, one still bone) " ).number ( keyed ).add ( L" every frame equal to the clip times the slerped rotation key plus the lerped translation key, saved and reloaded identically " ).number ( passed ).add ( L" frames " ).number ( frames_checked ).add ( L" rotations " ).number ( rotations_checked ).add ( L" translation values " ).number ( translations_checked ).add ( L" worst gap (1 - |dot|) " ).fixed ( worst * 1000000.0f, 2 ).add ( L" millionths" ) );
+	append ( report, base::writer ( ).add ( L"clips " ).number ( clips ).add ( L" keyed (two bones over three keys, one still bone over two; clips without motion get keys on still bones) " ).number ( keyed ).add ( L" every frame equal to the clip times the slerped rotation key plus the lerped translation key, saved and reloaded identically " ).number ( passed ).add ( L" frames " ).number ( frames_checked ).add ( L" rotations " ).number ( rotations_checked ).add ( L" translation values " ).number ( translations_checked ).add ( L" worst gap (1 - |dot|) " ).fixed ( worst * 1000000.0f, 2 ).add ( L" millionths" ) );
 	write_text ( out_path, report );
 
 	return true;

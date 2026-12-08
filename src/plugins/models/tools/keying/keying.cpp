@@ -79,9 +79,6 @@ bool models::editor::model_set_key ( int32_t bone, int32_t frame, const float* d
 
 	note.add ( L"Key on " ).add ( model_mesh.bones [ static_cast < size_t > ( bone ) ].name.get ( ) ).add ( L" at frame " ).number ( frame );
 
-	if ( model_key_base.tracks [ static_cast < size_t > ( track ) ].rotation_static )
-		note.add ( L"; this bone is still in the clip, so its first key holds for every frame" );
-
 	return true;
 
 }

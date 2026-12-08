@@ -339,6 +339,17 @@ void assets::store_nm_part ( kv3_tree& tree, const nm_clip_data& part ) {
 
 	}
 
+	int32_t offsets = tree_child ( tree, part.node, L"m_compressedPoseOffsets" );
+
+	for ( int32_t f = 0; offsets >= 0 && f < part.frame_offsets.count ( ) && f < tree.items [ static_cast < size_t > ( offsets ) ].children.count ( ); f++ ) {
+
+		int32_t item = tree.items [ static_cast < size_t > ( offsets ) ].children [ static_cast < size_t > ( f ) ];
+
+		if ( tree.items [ static_cast < size_t > ( item ) ].integer != part.frame_offsets [ static_cast < size_t > ( f ) ] )
+			tree_set_number ( tree, item, part.frame_offsets [ static_cast < size_t > ( f ) ] );
+
+	}
+
 	int32_t settings = tree_child ( tree, part.node, L"m_trackCompressionSettings" );
 
 	for ( int32_t t = 0; settings >= 0 && t < part.tracks.count ( ) && t < tree.items [ static_cast < size_t > ( settings ) ].children.count ( ); t++ ) {
@@ -356,6 +367,23 @@ void assets::store_nm_part ( kv3_tree& tree, const nm_clip_data& part ) {
 				tree_set_number ( tree, item, static_cast < double > ( track.constant_rotation [ k ] ) );
 
 		}
+
+		const wchar_t* flag_keys [ 3 ] = { L"m_bIsRotationStatic", L"m_bIsTranslationStatic", L"m_bIsScaleStatic" };
+		const bool flags [ 3 ] = { track.rotation_static, track.translation_static, track.scale_static };
+
+		for ( int32_t f = 0; f < 3; f++ ) {
+
+			int32_t item = tree_child ( tree, setting, flag_keys [ f ] );
+
+			if ( item >= 0 && ( tree_number ( tree, setting, flag_keys [ f ], 1.0 ) > 0.5 ) != flags [ f ] )
+				tree_set_bool ( tree, item, flags [ f ] );
+
+		}
+
+		int32_t read_offset = tree_child ( tree, setting, L"m_nTrackReadOffset" );
+
+		if ( read_offset >= 0 && static_cast < int32_t > ( tree_number ( tree, setting, L"m_nTrackReadOffset", 0.0 ) ) != track.offset )
+			tree_set_number ( tree, read_offset, track.offset );
 
 		const wchar_t* range_keys [ 3 ] = { L"m_translationRangeX", L"m_translationRangeY", L"m_translationRangeZ" };
 
