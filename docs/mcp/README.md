@@ -187,7 +187,7 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_delete_faces` | | Deletes the faces whose three corners are all selected. |
 | `model_bind_vertices` | `bone` | Binds the selected vertices fully to a bone, adding it to the mesh's remapping table when needed. |
 | `model_bone_weights` | `limit` (40) | Vertex count and summed weight per bone, largest first. |
-| `model_ik` | `bone`, `x`, `y`, `z`, `mode` (`two_bone`) | Two-bone IK or `look_at` toward a target, shown on the skinned mesh. |
+| `model_ik` | `bone`, `x`, `y`, `z`, `mode` (`two_bone`), `chain`, `attachment` | Two-bone IK, `look_at`, or `aim` (a chain of bones turned until the axis from an attachment points at the target) toward a target, shown on the skinned mesh. |
 | `model_graph` | `path` | Opens a `.vnmgraph`, evaluates it and plays the clip it reaches. Returns the parameters and the active node chain. |
 | `model_graph_set` | `parameter`, `value` | Sets a graph parameter, evaluates again and plays the new clip. |
 | `model_clip_rotate` | `bone`, `x`, `y`, `z`, `degrees` | Rotates a bone about an axis on every frame of the playing game clip. |

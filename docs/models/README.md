@@ -95,6 +95,10 @@ Weights are stored as four 8-bit values. Plumb rounds them so they always sum to
 
 `modelik <bone> <x> <y> <z>` (or `model_ik` with mode `two_bone`) bends the bone's parent and grandparent so the bone reaches the target, like a foot or hand. The bend stays in the chain's current plane, and both bone lengths are kept. Out-of-reach targets straighten the chain toward them. `modellookat <bone> <x> <y> <z>` (mode `look_at`) turns the bone so its forward axis points at the target, like a head. Targets are in Source units. Each solve starts from the current pose, animated or bind, and the result skins the mesh like an animation frame. Picking another animation or stopping returns to normal playback. The self-test checks reach, length keeping, straightening and look-at direction.
 
+Aim IK (`modelaim <bone> <chain> <x> <y> <z> [<attachment>]`, or `model_ik` with mode `aim`) turns a chain of bones ending at the bone. A pass goes from the top of the chain down, and each bone turns by its share of the angle between the aim axis and the target, so the turn spreads along a spine or neck. The aim axis is the bone's forward axis, starting at an attachment such as a muzzle when one is given. Passes repeat until the error is under a hundred-thousandth of a radian. The status line reports how many degrees off it ends.
+
+![The chicken's head and neck aimed at a point to the side](../media/model-aim.png)
+
 ## Physics shapes
 
 The shield button, or picking a physics part, draws the model's collision shapes on their bones: convex hulls from their vertex and half-edge data, spheres and capsules. The picked part is highlighted. A hull whose half-edges do not pair up (each edge's twin must point back to it) is skipped rather than drawn wrong.
@@ -276,6 +280,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelnew <template> [<game path>]` | Starts a new model from a template, forked to the game path. |
 | `modelpreset save <file>`, `modelpreset apply <file>` | Saves the model's hitboxes as a preset, or applies one. |
 | `modeldecimate <mesh or all> <keep>` | Decimates to the given share of triangles. |
+| `modelaim <bone> <chain> <x> <y> <z> [<attachment>]` | Aims a chain of bones at a point. |
 | `modelview <mode>` | Sets the viewport mode: lit, albedo, normals, uv, clay or wireframe. |
 | `modelvpk <path.vpk>` | Packs the model and edited clip into a VPK at their game paths. |
 | `modelvmdl <folder>` | Writes the model as `.vmdl` source with a `.glb` beside it. |
@@ -320,6 +325,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--model-interchange-all <pak01_dir.vpk> --model-out <report>` | Every model with a mesh is written as `.obj` and `.smd` and read back by Plumb's readers. The `.obj` must keep every vertex, UV and LOD 0 face. The `.smd` must keep every LOD 0 triangle, bone name and parent, and skin weight, and its bind skeleton must put every bone where the model has it, including bones at gimbal lock. Every 10th model is also lifted 3 units in the `.smd`, imported, saved, reloaded and checked: 13,992 of 13,992 both ways (25.3 million vertices, 26.9 million triangles, 1,399 imports). |
 | `--model-decimate-all <pak01_dir.vpk> --model-out <report>` | Every model with a mesh is decimated to half its triangles. Each must lose triangles, keep exactly the same open edges, reload identically, draw the right number of triangles, shrink its index buffers by exactly the triangles taken out, and undo exactly: 10,138 of 10,138 (26.0 million triangles to 16.1 million, mean error 0.41 units). 9.37 million of the 9.91 million removed triangles leave the index buffers; the rest are in meshlet or morph draw calls. The other 3,854 have nothing collapsible because every vertex sits on a seam or open edge. The worst error, 1,018 units, is on the dust skydome, which is a sky sphere thousands of units across. |
 | `--model-geometry-all <pak01_dir.vpk> --model-out <report>` | In every model with an editable mesh, a triangle that is the only face on its three vertices is extruded 2 units, inset, bevelled, split, welded, mirrored, bridged to a distant triangle and flipped. After each operation the model must reload with exactly the vertex and index counts the operation makes. Extruded vertices must sit 2 units along the face normal, and the extruded model must reload identically. Every operation must undo to the original bytes: 13,977 of 13,977 (17.3 million vertices added, 17.9 million triangles changed; 13,661 bridges, the rest have no suitable second triangle). 202 welds are refused because they would empty a two-triangle draw call. 24 models have no mesh the operations can take (one has morph targets). |
+| `--model-aim-all <pak01_dir.vpk> --model-out <report>` | In every model with a bone at least four deep, the deepest bone aims over a three-bone chain at a target off to the side, from a point 4 units along its axis. It must end within half a degree with every bone length kept: 140 of 140, worst 0.0000 degrees. |
 | `--model-presets-all <pak01_dir.vpk> --model-out <report>` | Every model's hitboxes are saved as a preset, the preset is changed and applied, every hitbox is checked against it, and the model reloads identically and undoes exactly: 339 of 339 (7,061 hitboxes). |
 | `--model-checks-all <pak01_dir.vpk> --model-out <report>` | All 6 templates find and load their game model. Every model is checked. 13,783 of 14,001 have no problems. The game itself names 404 bones its skeletons lack, uses 149 materials that are not in `pak01`, and has 9 models with no readable mesh. A bone name planted in each of the 768 skinned models is reported every time. |
 | `--weapons-test <pak01_dir.vpk> --weapons-out <report>` | 71 weapon models and 1,456 skins load. |
@@ -331,7 +337,7 @@ These are on the plan in `plumb-model-editor-plan.md` and are not in the editor 
 
 - importing new topology, skeletons and animations, and DMX;
 - recomputing and writing normals and tangents, and the UV editor; topology edits on meshlet draw calls and morphing meshes; dropping vertices that decimation leaves unused;
-- the weight brush in the viewport and aim IK;
+- the weight brush in the viewport;
 - the curve editor, animation layers, blending, root motion editing, events and onion skin;
 - the anim graph editor and saving `.vnmgraph_c`;
 - physics triangle meshes;
