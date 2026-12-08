@@ -225,6 +225,12 @@ The other clip is resampled to this clip's length. The baked clip goes through t
 
 The evaluator handles layer blends (their base layer), state machines (the first state whose entry condition holds, otherwise the first state that reaches a clip), states, parameterized and ID-based selectors, 1D blends (the source nearest the parameter in its blend range), and ID-comparison, bool, Not, And and Or conditions. Transitions, layered additive blending and referenced graphs are not evaluated yet.
 
+### Editing and saving graphs
+
+Clicking a node in the active chain picks it. A field list under the chain then shows its number, bool and string fields, one level into sub-objects (such as `m_transitionDuration.m_flValue`), as editable text fields. Typing a value and pressing Enter changes the field in the graph's own KV3. The graph is rebuilt and evaluated again at once. `modelgraphedit resource <n> <clip>` (or `model_graph_edit` with `resource`) replaces a clip the graph plays. The save button in the pane header (`modelgraphedit save <folder>`) writes the graph as `.vnmgraph_c` at its game path and checks that it reloads identically.
+
+![Editing the chicken graph's clip node](../media/model-graph-edit.png)
+
 ## Panes
 
 The outliner, inspector, history and animation graph are dockable panes, built on the same dock layout as the Particle Editor. By default the outliner sits left, the inspector and history right, and the graph at the bottom while a graph is open. Each pane can be dragged by its header to any edge or beside another pane, with a preview of where it will land, and resized by the splitters between panes. The layout is saved per user as `model-layout.txt` in Plumb's settings folder. It is never read or written in capture, self-test, script or MCP runs.
@@ -357,6 +363,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelrootmotion [report\|scale\|offset\|flatten] [<x> <y> <z>]` | Reports or edits the game clip's root motion. |
 | `modelblend <clip> <weight> <override\|additive> <mask bone or -> <folder>` | Blends or layers another clip in and bakes it. |
 | `modelcurve <bone>`, `modelcurve <bone> <frame> <channel> <degrees>`, `modelcurve off` | Shows a bone's curves, keys one channel, or closes the pane. |
+| `modelgraphedit pick <node\|clip>`, `modelgraphedit set <node> <field> <value>`, `modelgraphedit resource <n> <clip>`, `modelgraphedit save <folder>` | Picks, edits and saves the open animation graph. |
 | `modelonion <step> [<count>]` | Shows ghost poses before and after the current frame; 0 turns it off. |
 | `modelevent [list\|add\|move\|remove] ...` | Lists or edits the game clip's events. |
 | `modelview <mode>` | Sets the viewport mode: lit, albedo, normals, uv, clay or wireframe. |
@@ -398,6 +405,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--model-weights-all <pak01_dir.vpk> --model-out <report>` | All vertices of the first mesh of every skinned model go through normalize, add, subtract, set, smooth, mirror, auto and transfer. After each edit the model is saved and reloaded, every vertex must carry exactly the computed weights summing to one, vertices without weight data and every unselected vertex must be unchanged, and transferring from the same mesh must change nothing. Then the model saves identically and all eight edits undo exactly: 759 of 759 (15.6 million vertex checks, 166,521 vertices changed by mirroring). |
 | `--model-skin-all <pak01_dir.vpk> --model-out <report>` | In every skinned model, 16 vertices are bound to the last bone. After a reload exactly those vertices weigh fully on it, every other vertex keeps its bones and weights, positions are unchanged, and the bind undoes exactly: 377 of 377. |
 | `--model-physics-all <pak01_dir.vpk> --model-out <report>` | In every model whose first physics part has hulls, spheres or capsules, the part is scaled 1.5x and moved. Every hull coordinate is checked, every hull must still lie inside its own planes, the model must reload identically, and undo must restore it: 1,371 of 1,371 (7,467 hulls, 274,932 coordinates). |
+| `--graph-edit-all <pak01_dir.vpk> --model-out <report>` | In every graph, the first number field of every node that has one is raised by 0.5, and the first two clip resources are swapped. Each graph is saved, reloaded identically, decoded again with every change in place, and must still reach a clip: 232 of 232 (15,555 node fields, 187 clip swaps). |
 | `--graph-all <pak01_dir.vpk> --model-out <report>` | All 232 graphs (42,936 nodes) load with every node link and data slot in range. All 232 reach a clip with default parameters; in 192 that clip is in the archive (the rest are templates whose clips come from variations). Driving each graph's ID parameters through every ID it compares reaches 832 distinct clips. |
 | `--anim-roundtrip <pak01_dir.vpk> --model-out <report>` | All 2,841 `.vnmclip_c` decode; all 391,198 frames sample with 0 invalid rotations out of 10.4 million and no reads outside the data; track counts match all 70 skeletons; all clips, skeletons and 232 graphs save and reload identically. Every frame is also encoded again with Plumb's encoder. 2,452 clips come back byte-identical; in the rest the encoder sometimes picks a different but equivalent component (0.04% of 38.5 million values). Every re-encoded pose decodes to the original within one quantization step (0 mismatches). |
 | `--model-interchange-all <pak01_dir.vpk> --model-out <report>` | Every model with a mesh is written as `.obj` and `.smd` and read back by Plumb's readers. The `.obj` must keep every vertex, UV and LOD 0 face. The `.smd` must keep every LOD 0 triangle, bone name and parent, and skin weight, and its bind skeleton must put every bone where the model has it, including bones at gimbal lock. Every 10th model is also lifted 3 units in the `.smd`, imported, saved, reloaded and checked: 13,992 of 13,992 both ways (25.3 million vertices, 26.9 million triangles, 1,399 imports). |
@@ -423,7 +431,7 @@ These are on the plan in `plumb-model-editor-plan.md` and are not in the editor 
 
 - importing animations;
 - the UV editor; topology edits on morphing meshes (no CS2 draw call uses meshlets); dropping vertices that decimation leaves unused;
-- the anim graph editor and saving `.vnmgraph_c`;
+- adding and removing graph nodes and transitions;
 - matching the game's exact orthographic coverage for physics meshes; hulls with T-junctions in the hull writer;
 - viewmodel and arms pairs, agent variants, gloves, and fire and reload previews;
 - presets beyond hitboxes.

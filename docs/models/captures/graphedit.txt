@@ -1,0 +1,14 @@
+plugin load vpk
+plugin load models
+assets @archive models/chicken/chicken.vmdl_c
+frames 20
+modelopen models/chicken/chicken.vmdl_c
+frames 10
+modelgraph animation/graphs/chicken/chicken.vnmgraph
+frames 10
+modelgraphedit pick clip
+frames 8
+shot graphedit
+theme light
+frames 6
+shot grapheditlight
