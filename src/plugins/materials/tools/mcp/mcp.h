@@ -5,7 +5,7 @@
 
 namespace materials {
 
-	constexpr int32_t material_mcp_count = 14;
+	constexpr int32_t material_mcp_count = 15;
 
 	constexpr int32_t material_mcp_list_limit = 400;
 

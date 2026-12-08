@@ -1,6 +1,7 @@
 #include "plugins/materials/tools/mcp/mcp.h"
 #include "plugins/materials/tools/save/save.h"
 #include "plugins/materials/tools/templates/templates.h"
+#include "plugins/materials/tools/texture_out/texture_out.h"
 #include "plugins/shared/disk/disk.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
@@ -19,7 +20,8 @@ const plugin::mcp_tool_info materials::material_mcp_tools [ material_mcp_count ]
 	{ "material_save", "Write the material as compiled .vmat_c into a folder, keeping its game path under it, then reload and compare.", "folder!:Folder to write into" },
 	{ "material_verify", "Reopen what material_save wrote and compare every block with the edited material.", "folder!:The folder given to material_save" },
 	{ "material_new", "Start a new material from a template that forks a game material and saves under materials/custom: chams_xqz (solid colour drawn through walls), chams_flat (solid colour hidden by walls), chams_glow (self-lit colour), chams_lit (shaded colour), map_surface (lit csgo_simple surface) or weapon_finish (csgo_customweapon paint). Needs an open archive.", "template!:chams_xqz, chams_flat, chams_glow, chams_lit, map_surface or weapon_finish|name:File name without extension|color:Up to four numbers for g_vColorTint, for chams" },
-	{ "material_add", "Add a parameter the material does not have yet, such as a feature flag like F_DISABLE_Z_BUFFERING, or set it if it exists. The kind is guessed from the name prefix (F_, g_n and g_b integers, g_fl floats, g_v vectors) unless given.", "name!:Parameter name|value!:Number, or up to four numbers for a vector|kind:int, float or vector" }
+	{ "material_add", "Add a parameter the material does not have yet, such as a feature flag like F_DISABLE_Z_BUFFERING, or set it if it exists. The kind is guessed from the name prefix (F_, g_n and g_b integers, g_fl floats, g_v vectors) unless given.", "name!:Parameter name|value!:Number, or up to four numbers for a vector|kind:int, float or vector" },
+	{ "material_texture", "Write a PNG as a compiled CS2 texture (.vtex_c) at a game path under a folder, with a full box-filtered mip chain (linear light for colour, plain values with data), then read it back. Optionally point a texture parameter of the open material at it as one undo step; the parameter must already exist.", "png!:Full path to the PNG|path!:Game path like materials/vex/vex_suit_color.vtex|folder!:Folder to write into|format:bc7 (default), rgba8888, bgra8888, dxt1 or dxt5|data:true for normal, mask or other data maps|param:Texture parameter to set, like g_tColor" }
 };
 
 int32_t materials::editor::mcp_tool_count ( ) const {
@@ -69,7 +71,7 @@ bool materials::editor::mcp_call ( int32_t index, const plugin::mcp_argument* ar
 
 	};
 
-	if ( index >= 3 && index != 9 && index != 12 && !material_open ) {
+	if ( index >= 3 && index != 9 && index != 12 && index != 14 && !material_open ) {
 
 		fail ( L"No material is open. Call material_open first." );
 		base::copy_text ( text.text ( ), out, room );
@@ -383,6 +385,70 @@ bool materials::editor::mcp_call ( int32_t index, const plugin::mcp_argument* ar
 
 			assets::material_row_text ( material.blocks [ static_cast < size_t > ( material_table.block ) ].tree, material_table.rows [ static_cast < size_t > ( row ) ], now );
 			text.add ( assets::material_section_names [ material_table.rows [ static_cast < size_t > ( row ) ].kind ] ).add ( L"  " ).add ( name ).add ( L" = " ).add ( now.text ( ) );
+
+			break;
+
+		}
+
+		case 14: {
+
+			const wchar_t* param = mcp_args::mcp_text ( args, count, L"param" );
+			const wchar_t* data = mcp_args::mcp_text ( args, count, L"data" );
+			int32_t format = 0;
+			int32_t row = -1;
+
+			if ( !texture_format_named ( mcp_args::mcp_text ( args, count, L"format" ), format ) ) {
+
+				fail ( L"Unknown format. Use bc7, rgba8888, bgra8888, dxt1 or dxt5." );
+
+				break;
+
+			}
+
+			if ( param && *param ) {
+
+				row = material_open ? assets::material_find_row ( material_table, param ) : -1;
+
+				if ( row < 0 ) {
+
+					fail ( material_open ? L"The open material has no parameter with that name; adding texture parameters is not supported, so pick one material_show lists." : L"No material is open to set the parameter on. Call material_open first, or leave out param." );
+
+					break;
+
+				}
+
+			}
+
+			base::writer written;
+			base::writer game;
+			texture_written info;
+			base::text problem;
+
+			if ( !write_png_texture ( mcp_args::mcp_text ( args, count, L"png" ), mcp_args::mcp_text ( args, count, L"path" ), format, data && ( base::same_text ( data, L"true" ) || base::same_text ( data, L"yes" ) || base::same_text ( data, L"1" ) ), mcp_args::mcp_text ( args, count, L"folder" ), written, info, problem ) ) {
+
+				fail ( problem.get ( ) && *problem.get ( ) ? problem.get ( ) : L"The texture could not be written." );
+
+				break;
+
+			}
+
+			texture_game_path ( mcp_args::mcp_text ( args, count, L"path" ), game );
+			text.add ( L"Wrote " ).add ( written.text ( ) ).add ( L'\n' );
+			text.add ( assets::texture_format_name ( info.format ) ).add ( L" " ).number ( info.width ).add ( L"x" ).number ( info.height ).add ( L", " ).number ( info.mips ).add ( L" mips, " ).number ( info.bytes ).add ( L" bytes, read back at " ).fixed ( info.psnr, 2 ).add ( L" dB PSNR" ).add ( info.psnr >= assets::vtex_psnr_identical ? L" (identical)" : L"" ).add ( L'\n' );
+
+			if ( row >= 0 ) {
+
+				if ( !material_set_value ( row, game.text ( ), base::writer ( ).add ( L"Set " ).add ( param ).text ( ) ) ) {
+
+					fail ( L"The texture was written but the parameter could not be set." );
+
+					break;
+
+				}
+
+				text.add ( param ).add ( L" = " ).add ( game.text ( ) );
+
+			}
 
 			break;
 

@@ -1,7 +1,9 @@
 #include "plugins/materials/core/core.h"
 #include "plugins/materials/harness/roundtrip/roundtrip.h"
 #include "plugins/materials/harness/edit_all/edit_all.h"
+#include "plugins/materials/harness/texture_roundtrip/texture_roundtrip.h"
 #include "plugins/materials/tools/templates/templates.h"
+#include "plugins/materials/tools/texture_out/texture_out.h"
 #include "base/writer/writer.h"
 #include "base/strings/strings.h"
 #include "assets/kv3_text/kv3_text.h"
@@ -185,6 +187,54 @@ bool materials::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"mattexture" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t format_name [ 32 ] = { };
+		wchar_t game [ 260 ] = { };
+		wchar_t param [ 128 ] = { };
+		int32_t format = 0;
+
+		line.next ( format_name, 32 );
+		line.next ( game, 260 );
+		line.next ( param, 128 );
+
+		while ( line.cursor && *line.cursor == L' ' )
+			line.cursor++;
+
+		base::writer written;
+		base::writer path;
+		texture_written info;
+		base::text problem;
+		bool data = base::ends_with_folded ( format_name, L"-data" );
+
+		if ( data )
+			format_name [ base::text_length ( format_name ) - 5 ] = 0;
+
+		if ( !texture_format_named ( format_name, format ) || !write_png_texture ( line.cursor, game, format, data, material_save_folder.text, written, info, problem ) ) {
+
+			material_save_note = base::text ( problem.get ( ) && *problem.get ( ) ? problem.get ( ) : L"The texture could not be written." );
+
+			return true;
+
+		}
+
+		texture_game_path ( game, path );
+		material_save_note = base::text ( base::writer ( ).add ( L"Wrote texture " ).add ( written.text ( ) ).text ( ) );
+
+		int32_t row = material_open && param [ 0 ] != L'-' ? assets::material_find_row ( material_table, param ) : -1;
+
+		if ( row >= 0 ) {
+
+			param_pick = row;
+			material_set_value ( row, path.text ( ), base::writer ( ).add ( L"Set " ).add ( param ).text ( ) );
+
+		}
+
+		return true;
+
+	}
+
 	return false;
 
 }
@@ -286,6 +336,13 @@ int32_t materials::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	verify ( same, L"undoing every material edit restores it exactly" );
 
+	base::writer texture_notes;
+	int32_t texture_failed = texture_self_test ( texture_notes );
+
+	failed += texture_failed;
+	passed += 7 - texture_failed;
+	notes.add ( texture_notes.text ( ) );
+
 	material = saved_material;
 	material_table = saved_table;
 	material_steps = saved_steps;
@@ -310,7 +367,7 @@ bool materials::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::material_roundtrip_mode ( *owner ) || harness::material_edit_all_mode ( *owner ) );
+	return owner && ( harness::material_roundtrip_mode ( *owner ) || harness::material_edit_all_mode ( *owner ) || harness::texture_roundtrip_mode ( *owner ) );
 
 #else
 

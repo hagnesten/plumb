@@ -54,6 +54,9 @@ SOURCES = \
 	src/assets/bc6h/bc6h.cpp \
 	src/assets/etc/etc.cpp \
 	src/assets/texture/texture.cpp \
+	src/assets/bc7_encode/bc7_encode.cpp \
+	src/assets/dxt_encode/dxt_encode.cpp \
+	src/assets/vtex_write/vtex_write.cpp \
 	src/assets/exr/exr.cpp \
 	src/assets/keyvalues/keyvalues.cpp \
 	src/assets/items/items.cpp \
@@ -238,6 +241,8 @@ SOURCES = \
 	src/plugins/materials/export/export.cpp \
 	src/plugins/materials/harness/roundtrip/roundtrip.cpp \
 	src/plugins/materials/harness/edit_all/edit_all.cpp \
+	src/plugins/materials/harness/texture_roundtrip/texture_roundtrip.cpp \
+	src/plugins/materials/tools/texture_out/texture_out.cpp \
 	src/plugins/materials/tools/document/document.cpp \
 	src/plugins/materials/tools/edits/edits.cpp \
 	src/plugins/materials/tools/mcp/mcp.cpp \

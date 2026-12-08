@@ -51,8 +51,10 @@
     <ClCompile Include="src\assets\audio\vsnd\vsnd.cpp" />
     <ClCompile Include="src\assets\audio\wave\wave.cpp" />
     <ClCompile Include="src\assets\bc6h\bc6h.cpp" />
+    <ClCompile Include="src\assets\bc7_encode\bc7_encode.cpp" />
     <ClCompile Include="src\assets\bcn\bcn.cpp" />
     <ClCompile Include="src\assets\decode\decode.cpp" />
+    <ClCompile Include="src\assets\dxt_encode\dxt_encode.cpp" />
     <ClCompile Include="src\assets\editable_doc\editable_doc.cpp" />
     <ClCompile Include="src\assets\etc\etc.cpp" />
     <ClCompile Include="src\assets\exr\exr.cpp" />
@@ -83,6 +85,7 @@
     <ClCompile Include="src\assets\vmat\vmat.cpp" />
     <ClCompile Include="src\assets\vmdl\vmdl.cpp" />
     <ClCompile Include="src\assets\vpk\vpk.cpp" />
+    <ClCompile Include="src\assets\vtex_write\vtex_write.cpp" />
     <ClCompile Include="src\assets\writers\writers.cpp" />
     <ClCompile Include="src\base\bytes\bytes.cpp" />
     <ClCompile Include="src\base\clock\clock.cpp" />
@@ -120,12 +123,14 @@
     <ClCompile Include="src\plugins\materials\export\export.cpp" />
     <ClCompile Include="src\plugins\materials\harness\edit_all\edit_all.cpp" />
     <ClCompile Include="src\plugins\materials\harness\roundtrip\roundtrip.cpp" />
+    <ClCompile Include="src\plugins\materials\harness\texture_roundtrip\texture_roundtrip.cpp" />
     <ClCompile Include="src\plugins\materials\tools\document\document.cpp" />
     <ClCompile Include="src\plugins\materials\tools\edits\edits.cpp" />
     <ClCompile Include="src\plugins\materials\tools\mcp\mcp.cpp" />
     <ClCompile Include="src\plugins\materials\tools\save\save.cpp" />
     <ClCompile Include="src\plugins\materials\tools\source\source.cpp" />
     <ClCompile Include="src\plugins\materials\tools\templates\templates.cpp" />
+    <ClCompile Include="src\plugins\materials\tools\texture_out\texture_out.cpp" />
     <ClCompile Include="src\plugins\materials\views\editor\editor.cpp" />
     <ClCompile Include="src\plugins\materials\views\history\history.cpp" />
     <ClCompile Include="src\plugins\materials\views\params\params.cpp" />
@@ -159,8 +164,10 @@
     <ClInclude Include="src\assets\audio\vsnd\vsnd.h" />
     <ClInclude Include="src\assets\audio\wave\wave.h" />
     <ClInclude Include="src\assets\bc6h\bc6h.h" />
+    <ClInclude Include="src\assets\bc7_encode\bc7_encode.h" />
     <ClInclude Include="src\assets\bcn\bcn.h" />
     <ClInclude Include="src\assets\decode\decode.h" />
+    <ClInclude Include="src\assets\dxt_encode\dxt_encode.h" />
     <ClInclude Include="src\assets\editable_doc\editable_doc.h" />
     <ClInclude Include="src\assets\etc\etc.h" />
     <ClInclude Include="src\assets\exr\exr.h" />
@@ -191,6 +198,7 @@
     <ClInclude Include="src\assets\vmat\vmat.h" />
     <ClInclude Include="src\assets\vmdl\vmdl.h" />
     <ClInclude Include="src\assets\vpk\vpk.h" />
+    <ClInclude Include="src\assets\vtex_write\vtex_write.h" />
     <ClInclude Include="src\assets\writers\writers.h" />
     <ClInclude Include="src\base\bytes\bytes.h" />
     <ClInclude Include="src\base\clock\clock.h" />
@@ -237,12 +245,14 @@
     <ClInclude Include="src\plugins\materials\export\export.h" />
     <ClInclude Include="src\plugins\materials\harness\edit_all\edit_all.h" />
     <ClInclude Include="src\plugins\materials\harness\roundtrip\roundtrip.h" />
+    <ClInclude Include="src\plugins\materials\harness\texture_roundtrip\texture_roundtrip.h" />
     <ClInclude Include="src\plugins\materials\tools\document\document.h" />
     <ClInclude Include="src\plugins\materials\tools\edits\edits.h" />
     <ClInclude Include="src\plugins\materials\tools\mcp\mcp.h" />
     <ClInclude Include="src\plugins\materials\tools\save\save.h" />
     <ClInclude Include="src\plugins\materials\tools\source\source.h" />
     <ClInclude Include="src\plugins\materials\tools\templates\templates.h" />
+    <ClInclude Include="src\plugins\materials\tools\texture_out\texture_out.h" />
     <ClInclude Include="src\plugins\materials\views\editor\editor.h" />
     <ClInclude Include="src\plugins\materials\views\history\history.h" />
     <ClInclude Include="src\plugins\materials\views\params\params.h" />

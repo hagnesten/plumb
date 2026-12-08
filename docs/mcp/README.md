@@ -157,6 +157,7 @@ These need no binary either. Start with `material_archive`, then `material_open`
 | `material_undo`, `material_redo`, `material_history` | | The edit history. |
 | `material_save` | `folder` | Writes the `.vmat_c` under `folder`, keeping its game path, then reloads and compares it. |
 | `material_verify` | `folder` | Reopens what `material_save` wrote and compares every block. |
+| `material_texture` | `png`, `path`, `folder`, `format` (`bc7`), `data`, `param` | Writes a PNG as a compiled texture (`.vtex_c`) at the game path under `folder`, with a full mip chain, reads it back and reports the PSNR. `format` is `bc7`, `rgba8888`, `bgra8888`, `dxt1` or `dxt5`; `data` set to `true` filters mips in plain values for normal and data maps. `param` points an existing texture parameter of the open material, such as `g_tColor`, at the new texture as one undo step. |
 
 ## Model tools
 
@@ -307,7 +308,7 @@ save_project
   Start-Process C:\tools\plumb\Plumb.exe -ArgumentList --mcp -RedirectStandardInput requests.txt -RedirectStandardOutput tools.txt -Wait
   ```
 
-  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 55 starting with `model_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
+  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 55 starting with `model_` and 15 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
 - **Only the binary tools appear.** The `plugins` folder is not next to `Plumb.exe`. Copy the whole release folder, not just the executable.
 - **"No archive is open"**. Call `particle_archive` first, with the full path to `pak01_dir.vpk`.
 - **Textures draw as soft round sprites.** That part of the archive (`pak01_NNN.vpk`) is not on disk. Effects still edit and save correctly.

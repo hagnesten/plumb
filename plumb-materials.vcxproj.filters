@@ -28,11 +28,17 @@
     <Filter Include="src\assets\bc6h">
       <UniqueIdentifier>{3579381B-941D-48FB-AFB5-C24F94DB3BB8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\assets\bc7_encode">
+      <UniqueIdentifier>{6C1E5A3B-7F2D-4B8E-9A41-2D7C0B5E8F13}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\assets\bcn">
       <UniqueIdentifier>{00544249-5D8D-43D9-ADD3-6422A4997101}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\assets\decode">
       <UniqueIdentifier>{E9B7289D-264A-43D7-B207-785CB171BA81}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\dxt_encode">
+      <UniqueIdentifier>{A3D85F20-41C6-4E97-B0F2-8E61C4A7D952}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\assets\editable_doc">
       <UniqueIdentifier>{627BC91E-7C3A-4B35-B83D-AA43550F8C5F}</UniqueIdentifier>
@@ -123,6 +129,9 @@
     </Filter>
     <Filter Include="src\assets\vpk">
       <UniqueIdentifier>{253A92E6-EB8F-4CC7-8353-DEE1D3FCF922}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\assets\vtex_write">
+      <UniqueIdentifier>{D07B2E64-93A1-4F5C-8E3B-61F4A9C2B7E8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\assets\writers">
       <UniqueIdentifier>{2B199CDB-BB11-42C9-971A-B7DD77B35A0E}</UniqueIdentifier>
@@ -280,6 +289,9 @@
     <Filter Include="src\plugins\materials\harness\roundtrip">
       <UniqueIdentifier>{E264058F-90FC-4B21-8072-731545516580}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\materials\harness\texture_roundtrip">
+      <UniqueIdentifier>{58E2C9A7-0B4D-4D61-A3F8-7C95E1B20D46}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\materials\tools">
       <UniqueIdentifier>{9277B839-9389-497B-B523-2BE8C94BDBA6}</UniqueIdentifier>
     </Filter>
@@ -300,6 +312,9 @@
     </Filter>
     <Filter Include="src\plugins\materials\tools\templates">
       <UniqueIdentifier>{7066FB9F-0467-4F7C-9F2C-EA3BF0A69539}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\materials\tools\texture_out">
+      <UniqueIdentifier>{B91F4D3C-6A2E-4C87-95D0-3E8A7F1C2B64}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\plugins\materials\views">
       <UniqueIdentifier>{15265621-3F31-4F86-BEAB-CB2E9E25F691}</UniqueIdentifier>
@@ -432,11 +447,17 @@
     <ClCompile Include="src\assets\bc6h\bc6h.cpp">
       <Filter>src\assets\bc6h</Filter>
     </ClCompile>
+    <ClCompile Include="src\assets\bc7_encode\bc7_encode.cpp">
+      <Filter>src\assets\bc7_encode</Filter>
+    </ClCompile>
     <ClCompile Include="src\assets\bcn\bcn.cpp">
       <Filter>src\assets\bcn</Filter>
     </ClCompile>
     <ClCompile Include="src\assets\decode\decode.cpp">
       <Filter>src\assets\decode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\dxt_encode\dxt_encode.cpp">
+      <Filter>src\assets\dxt_encode</Filter>
     </ClCompile>
     <ClCompile Include="src\assets\editable_doc\editable_doc.cpp">
       <Filter>src\assets\editable_doc</Filter>
@@ -527,6 +548,9 @@
     </ClCompile>
     <ClCompile Include="src\assets\vpk\vpk.cpp">
       <Filter>src\assets\vpk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\assets\vtex_write\vtex_write.cpp">
+      <Filter>src\assets\vtex_write</Filter>
     </ClCompile>
     <ClCompile Include="src\assets\writers\writers.cpp">
       <Filter>src\assets\writers</Filter>
@@ -639,6 +663,9 @@
     <ClCompile Include="src\plugins\materials\harness\roundtrip\roundtrip.cpp">
       <Filter>src\plugins\materials\harness\roundtrip</Filter>
     </ClCompile>
+    <ClCompile Include="src\plugins\materials\harness\texture_roundtrip\texture_roundtrip.cpp">
+      <Filter>src\plugins\materials\harness\texture_roundtrip</Filter>
+    </ClCompile>
     <ClCompile Include="src\plugins\materials\tools\document\document.cpp">
       <Filter>src\plugins\materials\tools\document</Filter>
     </ClCompile>
@@ -656,6 +683,9 @@
     </ClCompile>
     <ClCompile Include="src\plugins\materials\tools\templates\templates.cpp">
       <Filter>src\plugins\materials\tools\templates</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\materials\tools\texture_out\texture_out.cpp">
+      <Filter>src\plugins\materials\tools\texture_out</Filter>
     </ClCompile>
     <ClCompile Include="src\plugins\materials\views\editor\editor.cpp">
       <Filter>src\plugins\materials\views\editor</Filter>
@@ -752,11 +782,17 @@
     <ClInclude Include="src\assets\bc6h\bc6h.h">
       <Filter>src\assets\bc6h</Filter>
     </ClInclude>
+    <ClInclude Include="src\assets\bc7_encode\bc7_encode.h">
+      <Filter>src\assets\bc7_encode</Filter>
+    </ClInclude>
     <ClInclude Include="src\assets\bcn\bcn.h">
       <Filter>src\assets\bcn</Filter>
     </ClInclude>
     <ClInclude Include="src\assets\decode\decode.h">
       <Filter>src\assets\decode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\dxt_encode\dxt_encode.h">
+      <Filter>src\assets\dxt_encode</Filter>
     </ClInclude>
     <ClInclude Include="src\assets\editable_doc\editable_doc.h">
       <Filter>src\assets\editable_doc</Filter>
@@ -847,6 +883,9 @@
     </ClInclude>
     <ClInclude Include="src\assets\vpk\vpk.h">
       <Filter>src\assets\vpk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\assets\vtex_write\vtex_write.h">
+      <Filter>src\assets\vtex_write</Filter>
     </ClInclude>
     <ClInclude Include="src\assets\writers\writers.h">
       <Filter>src\assets\writers</Filter>
@@ -986,6 +1025,9 @@
     <ClInclude Include="src\plugins\materials\harness\roundtrip\roundtrip.h">
       <Filter>src\plugins\materials\harness\roundtrip</Filter>
     </ClInclude>
+    <ClInclude Include="src\plugins\materials\harness\texture_roundtrip\texture_roundtrip.h">
+      <Filter>src\plugins\materials\harness\texture_roundtrip</Filter>
+    </ClInclude>
     <ClInclude Include="src\plugins\materials\tools\document\document.h">
       <Filter>src\plugins\materials\tools\document</Filter>
     </ClInclude>
@@ -1003,6 +1045,9 @@
     </ClInclude>
     <ClInclude Include="src\plugins\materials\tools\templates\templates.h">
       <Filter>src\plugins\materials\tools\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\materials\tools\texture_out\texture_out.h">
+      <Filter>src\plugins\materials\tools\texture_out</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\materials\views\editor\editor.h">
       <Filter>src\plugins\materials\views\editor</Filter>
