@@ -332,6 +332,14 @@ namespace models {
 
 		bool model_new_clip ( int32_t frames, float fps, base::writer& note );
 
+		bool model_viewmodel_camera = false;
+
+		float model_viewmodel_eye [ 3 ] = { -18.0f, -5.0f, 3.5f };
+
+		render::orbit_camera model_saved_camera;
+
+		void model_set_viewmodel_camera ( bool on, float fov );
+
 		math::vec2 model_drag_from;
 
 		int32_t self_test ( wchar_t* report, int32_t room ) override;

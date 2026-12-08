@@ -58,7 +58,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_key", "Set a rotation key on a bone of the playing game clip at a frame (degrees about X, Y, Z, applied on top of the clip's own rotation). Keys are interpolated with slerp between frames and held before the first and after the last; the clip is encoded again at once and can be saved with model_clip_save. Use op clear to remove a bone's keys (or all keys with no bone).", "bone:Bone name|frame#:Frame number|rx:Rotation about X in degrees|ry:Rotation about Y|rz:Rotation about Z|tx:Translation along X in the parent's space|ty:Translation along Y|tz:Translation along Z|op:set or clear, default set" },
 	{ "model_keys", "List the keyed bones of the playing game clip and their key frames.", "" },
 	{ "model_retarget", "Retarget the playing game clip (with its keys) onto another skeleton and bake it as a new .vnmclip_c: bones are matched by name, rotations are copied, translations are scaled by the two skeletons' reference bone lengths, and unmatched bones keep the target's reference pose. A clip of the target skeleton serves as the template. The result is written under the folder as <template folder>/<source>_retargeted.vnmclip_c and can be played with model_game_clip.", "template!:A clip of the target skeleton, game path or file|folder!:Folder to write into" },
-	{ "model_new_clip", "Start a new clip from scratch for the model's skeleton: every bone in the reference pose for the given frame count, using the playing game clip as the template. Key it with model_key and save it with model_clip_save.", "frames#!:Number of frames|fps:Frames per second, default 30" }
+	{ "model_new_clip", "Start a new clip from scratch for the model's skeleton: every bone in the reference pose for the given frame count, using the playing game clip as the template. Key it with model_key and save it with model_clip_save.", "frames#!:Number of frames|fps:Frames per second, default 30" },
+	{ "model_camera", "Switch the viewport between the orbit camera and the viewmodel camera, which looks along +X from an eye point behind, beside and above the model origin like the first-person view, with a horizontal field of view in degrees (CS2 uses 68 for 16:9). Turning it off returns to the previous orbit view.", "mode!:viewmodel or orbit|fov:Horizontal field of view in degrees, default 68|x:Eye X relative to the model origin in Source units, default -18 (behind)|y:Eye Y, default -5|z:Eye Z, default 3.5 (up)" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1263,6 +1264,26 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				fail ( note.text ( ) );
 			else
 				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 49: {
+
+			const wchar_t* mode = mcp_args::mcp_text ( args, count, L"mode" );
+			bool viewmodel = mode && base::same_text ( mode, L"viewmodel" );
+			float fov = static_cast < float > ( mcp_args::mcp_number ( args, count, L"fov", 68.0 ) );
+			const wchar_t* eye_keys [ 3 ] = { L"x", L"y", L"z" };
+
+			for ( int32_t k = 0; k < 3; k++ )
+				model_viewmodel_eye [ k ] = static_cast < float > ( mcp_args::mcp_number ( args, count, eye_keys [ k ], model_viewmodel_eye [ k ] ) );
+
+			if ( viewmodel && model_viewmodel_camera )
+				model_set_viewmodel_camera ( false, fov );
+
+			model_set_viewmodel_camera ( viewmodel, fov );
+			text.add ( viewmodel ? L"Viewmodel camera at the eye, looking along +X" : L"Orbit camera" );
 
 			break;
 

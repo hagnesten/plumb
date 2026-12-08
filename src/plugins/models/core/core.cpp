@@ -266,6 +266,30 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modelcamera" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t mode [ 32 ] = { };
+		wchar_t part [ 32 ] = { };
+		double fov = 68.0;
+
+		line.next ( mode, 32 );
+		line.next ( part, 32 );
+
+		if ( part [ 0 ] )
+			base::parse_real ( part, fov );
+
+		bool viewmodel = base::same_text ( mode, L"viewmodel" );
+
+		if ( viewmodel && model_viewmodel_camera )
+			model_set_viewmodel_camera ( false, static_cast < float > ( fov ) );
+
+		model_set_viewmodel_camera ( viewmodel, static_cast < float > ( fov ) );
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"modelnewclip" ) && rest ) {
 
 		plugin::words line = { rest };

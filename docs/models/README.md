@@ -115,6 +115,10 @@ With a game clip playing, `modelkey <bone> <frame> <rx> <ry> <rz> [<tx> <ty> <tz
 
 The evaluator handles layer blends (their base layer), state machines (the first state whose entry condition holds, otherwise the first state that reaches a clip), states, parameterized and ID-based selectors, 1D blends (the source nearest the parameter in its blend range), and ID-comparison, bool, Not, And and Or conditions. Transitions, layered additive blending and referenced graphs are not evaluated yet.
 
+## Viewmodel camera
+
+The camera button in the viewport corner switches to a viewmodel camera, as do `modelcamera viewmodel [<fov>]` and `model_camera`. It looks along +X from an eye point behind, beside and above the model origin (−18, −5, 3.5 in Source units by default, adjustable through `model_camera`). Its horizontal field of view defaults to 68 degrees, CS2's viewmodel field of view, converted to a vertical angle for 16:9. A weapon playing its viewmodel clips is seen roughly as in first person. Pressing the button again returns to the previous orbit view. The first-person arms model, which in game carries the weapon on its hand bone, is not loaded with it yet.
+
 ## Particle effects on attachments
 
 Picking an attachment shows a field for a particle system: a game path such as `particles/unified_weapon_fx/uweapon_muzzleflash_pist_fire.vpcf`, or a `.vpcf_c` saved by the Particle Editor. The effect loops in the viewport with control point 0 held on the attachment, and it follows the attachment while an animation plays. The effect loader is shared with the VPK Browser, so child systems load the same way.
@@ -152,6 +156,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelattach <name> <bone> <x> <y> <z>` | Adds or moves an attachment. |
 | `modeljoint limits <joint> <swing> <twist min> <twist max>`, `modeljoint add <body1> <body2>`, `modeljoint remove <joint>` | Edits physics joints. |
 | `modelkey <bone> <frame> <rx> <ry> <rz> [<tx> <ty> <tz>]`, `modelkey clear` | Keys a bone of the playing game clip, or clears all keys. |
+| `modelcamera viewmodel [<fov>]`, `modelcamera orbit` | Switches between the viewmodel camera and the orbit camera. |
 | `modelnewclip <frames> [<fps>]` | Starts a new clip in the reference pose. |
 | `modelretarget <template> <folder>` | Bakes the playing clip onto the template's skeleton as a new clip. |
 | `modelexport <path>`, `modelimport <path>` | Exports the model as `.glb`, or imports a `.glb`'s vertex positions. |
@@ -163,7 +168,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 
 ## MCP
 
-49 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, physics, mesh buffers, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
+50 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, physics, mesh buffers, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
 
 ## Gates
 

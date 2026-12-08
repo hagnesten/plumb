@@ -212,11 +212,11 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 	}
 
 	math::vec2 toggle ( view.x + 10.0f + viewport_toggle_size * 0.5f, view.y + 10.0f + viewport_toggle_size * 0.5f );
-	const bool* states [ 3 ] = { &model_show_bones, &model_show_hitboxes, &model_show_physics };
-	const uint32_t glyphs [ 3 ] = { icons::PERSON, icons::LAYERS, icons::SHIELD };
-	const wchar_t* tips [ 3 ] = { L"Show bones", L"Show hitboxes of the picked set", L"Show physics shapes: hulls, spheres and capsules" };
+	const bool* states [ 4 ] = { &model_show_bones, &model_show_hitboxes, &model_show_physics, &model_viewmodel_camera };
+	const uint32_t glyphs [ 4 ] = { icons::PERSON, icons::LAYERS, icons::SHIELD, icons::VIDEO };
+	const wchar_t* tips [ 4 ] = { L"Show bones", L"Show hitboxes of the picked set", L"Show physics shapes: hulls, spheres and capsules", L"Viewmodel camera: look from the eye along the weapon, as in first person" };
 
-	for ( int32_t k = 0; k < 3; k++ ) {
+	for ( int32_t k = 0; k < 4; k++ ) {
 
 		if ( *states [ k ] )
 			c.fill ( math::rect ( toggle.x - viewport_toggle_size * 0.5f, toggle.y - viewport_toggle_size * 0.5f, viewport_toggle_size, viewport_toggle_size ), metric::radius, ink ( tone::SELECT ) );
@@ -227,8 +227,10 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 				model_show_bones = !model_show_bones;
 			else if ( k == 1 )
 				model_show_hitboxes = !model_show_hitboxes;
-			else
+			else if ( k == 2 )
 				model_show_physics = !model_show_physics;
+			else
+				model_set_viewmodel_camera ( !model_viewmodel_camera, viewmodel_fov );
 
 			model_overlay_pick = -2;
 			redraw ( 2 );
@@ -241,6 +243,35 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 
 	if ( orbit.hover > 0.5f )
 		cursor ( plugin::pointer::HAND );
+
+}
+
+void models::editor::model_set_viewmodel_camera ( bool on, float fov ) {
+
+	if ( on == model_viewmodel_camera && !on )
+		return;
+
+	if ( on ) {
+
+		if ( !model_viewmodel_camera )
+			model_saved_camera = model_camera;
+
+		float half = fov * 0.00872664626f;
+		float vertical = 2.0f * math::atan2 ( math::sin ( half ) * 9.0f, math::cos ( half ) * 16.0f );
+
+		model_camera.yaw = -1.57079633f;
+		model_camera.pitch = 0.0f;
+		model_camera.distance = viewmodel_eye_distance;
+		model_camera.center [ 0 ] = model_viewmodel_eye [ 0 ] + viewmodel_eye_distance;
+		model_camera.center [ 1 ] = model_viewmodel_eye [ 2 ];
+		model_camera.center [ 2 ] = -model_viewmodel_eye [ 1 ];
+		model_camera.field = vertical;
+
+	} else
+		model_camera = model_saved_camera;
+
+	model_viewmodel_camera = on;
+	redraw ( 2 );
 
 }
 
