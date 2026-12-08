@@ -37,6 +37,7 @@
 #include "plugins/models/harness/presets_all/presets_all.h"
 #include "plugins/models/harness/decimate_all/decimate_all.h"
 #include "plugins/models/harness/aim_all/aim_all.h"
+#include "plugins/models/harness/events_all/events_all.h"
 #include "assets/decimate/decimate.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
@@ -847,6 +848,63 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modelrootmotion" ) || base::same_text ( word, L"modelevent" ) ) {
+
+		plugin::words line = { rest ? rest : L"" };
+		wchar_t op [ 32 ] = { };
+		wchar_t parts [ 4 ] [ 64 ] = { };
+		double values [ 3 ] = { };
+		base::writer note;
+
+		line.next ( op, 32 );
+
+		for ( int32_t k = 0; k < 4; k++ )
+			line.next ( parts [ k ], 64 );
+
+		if ( base::same_text ( word, L"modelrootmotion" ) ) {
+
+			for ( int32_t k = 0; k < 3; k++ ) {
+
+				values [ k ] = base::same_text ( op, L"scale" ) ? 1.0 : 0.0;
+
+				if ( parts [ k ] [ 0 ] )
+					base::parse_real ( parts [ k ], values [ k ] );
+
+			}
+
+			float factors [ 3 ] = { static_cast < float > ( values [ 0 ] ), static_cast < float > ( values [ 1 ] ), static_cast < float > ( values [ 2 ] ) };
+
+			model_root_motion ( op [ 0 ] ? op : L"report", factors, note );
+
+		}
+		else {
+
+			int64_t index = -1;
+			double start = 0.0;
+			double duration = 0.0;
+			bool adding = base::same_text ( op, L"add" );
+
+			if ( !adding )
+				base::parse_integer ( parts [ 0 ], index );
+
+			base::parse_real ( parts [ 1 ], start );
+			base::parse_real ( parts [ 2 ], duration );
+			model_clip_events ( op [ 0 ] ? op : L"list", static_cast < int32_t > ( index ), adding ? parts [ 0 ] : nullptr, static_cast < float > ( start ), static_cast < float > ( duration ), note );
+
+		}
+
+		const wchar_t* last = note.text ( );
+
+		for ( const wchar_t* at = note.text ( ); *at; at++ )
+			if ( *at == L'\n' )
+				last = at + 1;
+
+		model_save_note = base::text ( last );
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"modelaim" ) && rest ) {
 
 		plugin::words line = { rest };
@@ -1589,7 +1647,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) || harness::model_geometry_all_mode ( *owner ) || harness::model_normals_all_mode ( *owner ) || harness::model_brush_all_mode ( *owner ) || harness::model_import_all_mode ( *owner ) || harness::model_dmx_all_mode ( *owner ) || harness::model_phys_mesh_all_mode ( *owner ) || harness::model_interchange_all_mode ( *owner ) || harness::model_presets_all_mode ( *owner ) || harness::model_decimate_all_mode ( *owner ) || harness::model_aim_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) || harness::model_geometry_all_mode ( *owner ) || harness::model_normals_all_mode ( *owner ) || harness::model_brush_all_mode ( *owner ) || harness::model_import_all_mode ( *owner ) || harness::model_dmx_all_mode ( *owner ) || harness::model_phys_mesh_all_mode ( *owner ) || harness::model_interchange_all_mode ( *owner ) || harness::model_presets_all_mode ( *owner ) || harness::model_decimate_all_mode ( *owner ) || harness::model_aim_all_mode ( *owner ) || harness::anim_events_all_mode ( *owner ) );
 
 #else
 

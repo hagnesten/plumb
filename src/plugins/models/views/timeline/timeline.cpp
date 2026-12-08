@@ -1,5 +1,6 @@
 #include "plugins/models/views/timeline/timeline.h"
 #include "plugins/models/tools/animation/animation.h"
+#include "assets/nm_motion/nm_motion.h"
 #include "base/math/math.h"
 #include "base/writer/writer.h"
 
@@ -97,6 +98,28 @@ void models::editor::draw_model_timeline ( math::rect area ) {
 
 	c.fill ( math::rect ( bar.x, middle - 2.0f, bar.w, 4.0f ), 2.0f, ink ( tone::SUNKEN ) );
 	c.fill ( math::rect ( bar.x, middle - 2.0f, bar.w * fraction, 4.0f ), 2.0f, ink ( tone::ACCENT ) );
+	int32_t data = model_game_active ? assets::editable_doc_block ( model_game_doc, "DATA" ) : -1;
+
+	if ( data >= 0 && model_game_part >= 0 && model_game_part < model_game_clip.parts.count ( ) && model_game_doc.blocks [ static_cast < size_t > ( data ) ].structured ) {
+
+		base::list < assets::nm_event > events;
+
+		assets::read_nm_events ( model_game_doc.blocks [ static_cast < size_t > ( data ) ].tree, model_game_clip.parts [ static_cast < size_t > ( model_game_part ) ].node, events );
+
+		for ( const assets::nm_event& event : events ) {
+
+			float at = bar.x + bar.w * base::clamp ( event.start, 0.0f, 1.0f );
+			float span = bar.w * base::clamp ( event.duration, 0.0f, 1.0f - base::clamp ( event.start, 0.0f, 1.0f ) );
+
+			if ( span > 1.0f )
+				c.fill ( math::rect ( at, middle - 7.0f, span, 2.0f ), 1.0f, ink ( tone::INK_FAINT ) );
+
+			c.fill ( math::rect ( math::floor ( at ), middle - 8.0f, 2.0f, 5.0f ), 1.0f, ink ( tone::INK_SOFT ) );
+
+		}
+
+	}
+
 	c.circle ( math::vec2 ( bar.x + bar.w * fraction, middle ), scrub.hover > 0.5f || active_id ( ) == bar_id ? 6.0f : 5.0f, ink ( tone::ACCENT ) );
 
 	if ( scrub.hover > 0.5f )

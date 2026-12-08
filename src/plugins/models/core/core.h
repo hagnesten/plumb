@@ -275,6 +275,10 @@ namespace models {
 
 		bool model_solve_aim ( int32_t bone, int32_t chain, const wchar_t* attachment, const float* target, base::writer& note );
 
+		bool model_root_motion ( const wchar_t* op, const float* values, base::writer& note );
+
+		bool model_clip_events ( const wchar_t* op, int32_t index, const wchar_t* id, float start, float duration, base::writer& note );
+
 		bool model_open_graph ( const wchar_t* path );
 
 		bool model_set_graph_value ( const wchar_t* parameter, const wchar_t* value );
