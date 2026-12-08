@@ -536,6 +536,30 @@ Picking an attachment shows a field for a particle system. Any CS2 effect (or a 
 
 ![Model Editor paused on frame 30 of the AK-47 reload, with the magazine pulled out](docs/media/model-animation.png)
 
+### Showcase: Vex and the Redline knife
+
+Vex is an original masked mercenary in red and black, and Redline is an original skin for the CS2 default knife. Both were made only through the Model Editor's MCP tools, from the recipes in [docs/models/showcase](docs/models/showcase). Every picture and video below was rendered by Plumb's own path tracer and H.264 writer. Steps:
+
+1. `model_fork` copies a CS2 agent to `agents/models/vex/vex.vmdl`.
+2. `model_body` builds a new skinned body around its skeleton from smooth shapes: a fitted base, a masked head with raised lenses, a belt with pouches and buckle, a thigh holster, knee pads, boots and two sheaths crossed on the back.
+3. `model_paint` paints the suit in 3D: a crimson hex weave, black flanks, a projected V crest and tactical harness, gloves, boots, a crested mask, grime and ray-traced occlusion.
+4. The walk cycle is a new 32-frame clip. It is keyed bone by bone with `model_key`, with keys solved from the bones' world axes so the feet stay planted.
+5. The knife rides on the right hand through `model_companion`.
+
+![Vex mid-stride with the Redline knife, path-traced in the dark studio](docs/media/showcase/vex-walk-dark.png)
+
+![Vex in the light studio](docs/media/showcase/vex-walk-light.png)
+
+![Vex from behind, with the crossed sheaths and wrapped handles](docs/media/showcase/vex-back.png)
+
+![The Redline knife skin: an etched crimson hex scale on gunmetal, a polished edge, the V mark and a red-wrapped grip](docs/media/showcase/redline-dark.png)
+
+![Redline in the light studio](docs/media/showcase/redline-light.png)
+
+Videos: [the walk cycle](docs/media/showcase/vex-walk.mp4), [a walking turntable](docs/media/showcase/vex-turntable.mp4) and [the Redline turntable](docs/media/showcase/redline-turntable.mp4). Each is a 720p H.264 file under 1 MB, and ffmpeg reads them as Constrained Baseline.
+
+The recipes also write the game files to `build/showcase`: `vex.vmdl_c`, the walk clip as `.vnmclip_c`, the forked knife model, and both painted textures as BC7 `.vtex_c` with mips.
+
 ## Material Editor
 
 A plugin (Ctrl+Alt+L) for chams, weapon finishes and map materials. It opens any `.vmat_c` from the VPK Browser's edit button or starts from a template that forks a game material: chams through walls, chams visible only, glowing chams, lit chams, a map surface or a weapon finish. A sphere previews the edited material with its colour tint, and the parameter list edits the shader, textures, vectors, floats and integers, or adds flags such as `F_DISABLE_Z_BUFFERING`. Edits undo step by step, and the material saves as `.vmat_c` and is read back to confirm it is identical. The 14 `material_` MCP tools do the same from an assistant. [docs/materials](docs/materials/README.md) covers setup, templates, script commands and limits.

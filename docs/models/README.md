@@ -378,7 +378,23 @@ Operations work in model units:
 | Placement | `mirror` repeats shapes on the other side; `project x\|-x\|y\|-y\|z\|-z` flattens shapes along an axis and keeps only texels facing that way, so decals land on the surface without knowing its depth |
 | Output | `save <file.png>` |
 
-The canvas replaces the material's texture in the viewport and in `model_render`.
+The canvas replaces the material's texture in the viewport and in `model_render`. `material_texture` (Material Editor) writes the saved image as a BC7 `.vtex_c` with mips for the game. [captures/vex.txt](captures/vex.txt) builds and paints the showcase body in the editor:
+
+![The Model Editor with the generated Vex body painted on the tm_phoenix skeleton, its new UV layout in the UV pane](../media/model-vex.png)
+
+![The same in the light theme](../media/model-vex-light.png)
+
+## Showcase recipes
+
+[showcase](showcase) holds the inputs behind the showcase in the main README:
+
+- `vex_body.txt` is the body description;
+- `vex_paint.txt` and `redline_paint.txt` are the paint descriptions;
+- `vex.json` and `redline.json` are the complete MCP call lists.
+
+The call lists open the archive (`@archive` stands for the path to `pak01_dir.vpk`), fork the game models, build and paint, key the walk, and render. They use paths relative to the repository root. Sent in order by any MCP client to `Plumb.exe --mcp`, they reproduce `docs/media/showcase`, and the saved model and clip go to `build/showcase`.
+
+The walk keys in `vex.json` were solved outside Plumb from the bone axes that `model_bones` prints. Each key is the rotation in the bone's own frame that turns its reference pose into the wanted world pose: a thigh swing about the lateral axis, an arm hanging down and swinging, or an elbow bend. A pelvis drop keeps the stance foot on the floor.
 
 ## Viewmodel camera
 
