@@ -556,6 +556,10 @@ Vex is an original masked mercenary in red and black, and Redline is an original
 
 ![Vex from behind, with the crossed swords and harness](docs/media/showcase/vex-back.png)
 
+![Vex with the regular CS2 knife, from vex_default_knife.json](docs/media/showcase/vex-default-knife-dark.png)
+
+![The regular knife in the light studio](docs/media/showcase/vex-default-knife-light.png)
+
 ![The Redline karambit: an etched crimson hex scale on a black blade, a polished edge, V marks and a red-striped grip](docs/media/showcase/redline-dark.png)
 
 ![Redline in the light studio](docs/media/showcase/redline-light.png)
