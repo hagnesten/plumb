@@ -56,6 +56,20 @@ float assets::body_shape_distance ( const body_shape& shape, const float* p ) {
 
 	}
 
+	float local [ 3 ];
+
+	for ( int32_t k = 0; k < 3; k++ )
+		local [ k ] = p [ k ] - shape.a [ k ];
+
+	if ( shape.framed ) {
+
+		float d [ 3 ] = { local [ 0 ], local [ 1 ], local [ 2 ] };
+
+		for ( int32_t k = 0; k < 3; k++ )
+			local [ k ] = d [ 0 ] * shape.frame [ k * 3 ] + d [ 1 ] * shape.frame [ k * 3 + 1 ] + d [ 2 ] * shape.frame [ k * 3 + 2 ];
+
+	}
+
 	if ( shape.kind == body_box ) {
 
 		float q [ 3 ];
@@ -64,7 +78,7 @@ float assets::body_shape_distance ( const body_shape& shape, const float* p ) {
 
 		for ( int32_t k = 0; k < 3; k++ ) {
 
-			q [ k ] = math::abs ( p [ k ] - shape.a [ k ] ) - shape.size [ k ] + shape.round;
+			q [ k ] = math::abs ( local [ k ] ) - shape.size [ k ] + shape.round;
 			outside += base::max ( q [ k ], 0.0f ) * base::max ( q [ k ], 0.0f );
 			inside = base::max ( inside, q [ k ] );
 
@@ -82,7 +96,7 @@ float assets::body_shape_distance ( const body_shape& shape, const float* p ) {
 		for ( int32_t k = 0; k < 3; k++ ) {
 
 			float r = base::max ( shape.size [ k ], 1e-4f );
-			float d = p [ k ] - shape.a [ k ];
+			float d = local [ k ];
 
 			k0 += ( d / r ) * ( d / r );
 			k1 += ( d / ( r * r ) ) * ( d / ( r * r ) );
@@ -104,6 +118,65 @@ float assets::body_shape_distance ( const body_shape& shape, const float* p ) {
 	float stretched = height / base::max ( shape.size [ 2 ], 1e-3f );
 
 	return math::sqrt ( radial * radial + stretched * stretched ) - shape.r1;
+
+}
+
+void assets::body_shape_bounds ( const body_shape& shape, float extra, float* low, float* high ) {
+
+	float reach = base::max ( shape.r0, shape.r1 );
+
+	if ( shape.kind == body_box || shape.kind == body_ellipsoid ) {
+
+		float length = math::sqrt ( shape.size [ 0 ] * shape.size [ 0 ] + shape.size [ 1 ] * shape.size [ 1 ] + shape.size [ 2 ] * shape.size [ 2 ] );
+
+		reach = shape.framed ? length : base::max ( shape.size [ 0 ], base::max ( shape.size [ 1 ], shape.size [ 2 ] ) );
+
+	}
+
+	if ( shape.kind == body_ring )
+		reach = shape.r0 + shape.r1 * base::max ( shape.size [ 2 ], 1.0f );
+
+	reach += extra;
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		low [ k ] = base::min ( shape.a [ k ], shape.kind == body_capsule ? shape.b [ k ] : shape.a [ k ] ) - reach;
+		high [ k ] = base::max ( shape.a [ k ], shape.kind == body_capsule ? shape.b [ k ] : shape.a [ k ] ) + reach;
+
+	}
+
+}
+
+bool assets::set_body_frame ( body_shape& shape, const float* x_axis, const float* y_axis ) {
+
+	math::vec3 x ( x_axis [ 0 ], x_axis [ 1 ], x_axis [ 2 ] );
+	math::vec3 y ( y_axis [ 0 ], y_axis [ 1 ], y_axis [ 2 ] );
+
+	if ( math::dot ( x, x ) < 1e-12f || math::dot ( y, y ) < 1e-12f )
+		return false;
+
+	x = math::normalize ( x );
+	y = y - x * math::dot ( y, x );
+
+	if ( math::dot ( y, y ) < 1e-12f )
+		return false;
+
+	y = math::normalize ( y );
+
+	math::vec3 z = math::cross ( x, y );
+	math::vec3 axes [ 3 ] = { x, y, z };
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		shape.frame [ k * 3 ] = axes [ k ].x;
+		shape.frame [ k * 3 + 1 ] = axes [ k ].y;
+		shape.frame [ k * 3 + 2 ] = axes [ k ].z;
+
+	}
+
+	shape.framed = true;
+
+	return true;
 
 }
 
@@ -384,7 +457,7 @@ bool assets::parse_body_spec ( const wchar_t* text, const model_mesh& mesh, cons
 
 	while ( *at ) {
 
-		wchar_t words [ 16 ] [ 64 ] = { };
+		wchar_t words [ 24 ] [ 64 ] = { };
 		int32_t count = 0;
 		int32_t length = 0;
 
@@ -394,21 +467,21 @@ bool assets::parse_body_spec ( const wchar_t* text, const model_mesh& mesh, cons
 
 			if ( *at == L' ' || *at == L'\t' ) {
 
-				if ( length > 0 && count < 16 ) {
+				if ( length > 0 && count < 24 ) {
 
 					count++;
 					length = 0;
 
 				}
 
-			} else if ( count < 16 && length < 63 )
+			} else if ( count < 24 && length < 63 )
 				words [ count ] [ length++ ] = *at;
 
 			at++;
 
 		}
 
-		if ( length > 0 && count < 16 )
+		if ( length > 0 && count < 24 )
 			count++;
 
 		while ( *at && *at != L'\n' )
@@ -563,6 +636,24 @@ bool assets::parse_body_spec ( const wchar_t* text, const model_mesh& mesh, cons
 			made.round = number ( first + 8, 0.0 );
 			made.blend = number ( first + 9, -1.0 );
 
+			for ( int32_t w = first + 9; w + 6 < count; w++ ) {
+
+				if ( !base::same_text ( words [ w ], L"frame" ) )
+					continue;
+
+				float x_axis [ 3 ] = { number ( w + 1, 1.0 ), number ( w + 2, 0.0 ), number ( w + 3, 0.0 ) };
+				float y_axis [ 3 ] = { number ( w + 4, 0.0 ), number ( w + 5, 1.0 ), number ( w + 6, 0.0 ) };
+
+				if ( !set_body_frame ( made, x_axis, y_axis ) ) {
+
+					problem = base::text ( base::writer ( ).add ( L"line " ).number ( line_number ).add ( L": the frame axes are parallel or zero" ).text ( ) );
+
+					return false;
+
+				}
+
+			}
+
 		} else if ( base::same_text ( kind, L"ring" ) && count >= first + 11 ) {
 
 			made.kind = body_ring;
@@ -623,6 +714,15 @@ bool assets::parse_body_spec ( const wchar_t* text, const model_mesh& mesh, cons
 		copy.a [ 1 ] = -copy.a [ 1 ];
 		copy.b [ 1 ] = -copy.b [ 1 ];
 		copy.axis [ 1 ] = -copy.axis [ 1 ];
+
+		if ( made.framed ) {
+
+			float x_axis [ 3 ] = { made.frame [ 0 ], -made.frame [ 1 ], made.frame [ 2 ] };
+			float y_axis [ 3 ] = { made.frame [ 3 ], -made.frame [ 4 ], made.frame [ 5 ] };
+
+			set_body_frame ( copy, x_axis, y_axis );
+
+		}
 		shapes.push ( copy );
 
 	}
@@ -660,17 +760,19 @@ bool assets::build_body_mesh ( const base::list < body_shape >& shapes, const ba
 		if ( shape.cut )
 			continue;
 
+		float shape_low [ 3 ];
+		float shape_high [ 3 ];
 		float reach = base::max ( base::max ( shape.r0, shape.r1 ), base::max ( shape.size [ 0 ], base::max ( shape.size [ 1 ], shape.size [ 2 ] ) ) );
 
 		if ( shape.kind == body_ring )
 			reach = shape.r0 + shape.r1 * base::max ( shape.size [ 2 ], 1.0f );
 
-		reach += options.blend + options.cell * 2.0f;
+		body_shape_bounds ( shape, options.blend + options.cell * 2.0f, shape_low, shape_high );
 
 		for ( int32_t k = 0; k < 3; k++ ) {
 
-			low [ k ] = base::min ( low [ k ], base::min ( shape.a [ k ], shape.kind == body_capsule ? shape.b [ k ] : shape.a [ k ] ) - reach );
-			high [ k ] = base::max ( high [ k ], base::max ( shape.a [ k ], shape.kind == body_capsule ? shape.b [ k ] : shape.a [ k ] ) + reach );
+			low [ k ] = base::min ( low [ k ], shape.framed ? shape_low [ k ] : base::min ( shape.a [ k ], shape.kind == body_capsule ? shape.b [ k ] : shape.a [ k ] ) - reach - options.blend - options.cell * 2.0f );
+			high [ k ] = base::max ( high [ k ], shape.framed ? shape_high [ k ] : base::max ( shape.a [ k ], shape.kind == body_capsule ? shape.b [ k ] : shape.a [ k ] ) + reach + options.blend + options.cell * 2.0f );
 
 		}
 
@@ -713,15 +815,68 @@ bool assets::build_body_mesh ( const base::list < body_shape >& shapes, const ba
 
 	};
 
-	for ( int32_t z = 0; z < sz; z++ ) {
+	for ( float& value : field )
+		value = body_far;
 
-		for ( int32_t y = 0; y < sy; y++ ) {
+	for ( int32_t pass = 0; pass < 2; pass++ ) {
 
-			for ( int32_t x = 0; x < sx; x++ ) {
+		for ( const body_shape& shape : shapes ) {
 
-				float p [ 3 ] = { low [ 0 ] + static_cast < float > ( x ) * cell, low [ 1 ] + static_cast < float > ( y ) * cell, low [ 2 ] + static_cast < float > ( z ) * cell };
+			if ( shape.cut != ( pass == 1 ) )
+				continue;
 
-				field [ corner_index ( x, y, z ) ] = body_distance ( shapes, options, p );
+			float k = shape.blend >= 0.0f ? shape.blend : ( pass ? options.blend * 0.5f : options.blend );
+			float shape_low [ 3 ];
+			float shape_high [ 3 ];
+			int32_t from [ 3 ];
+			int32_t to [ 3 ];
+
+			body_shape_bounds ( shape, k + cell * 2.0f, shape_low, shape_high );
+
+			for ( int32_t a = 0; a < 3; a++ ) {
+
+				int32_t limit = a == 0 ? sx : a == 1 ? sy : sz;
+
+				from [ a ] = base::clamp ( static_cast < int32_t > ( math::floor ( ( shape_low [ a ] - low [ a ] ) / cell ) ), 0, limit - 1 );
+				to [ a ] = base::clamp ( static_cast < int32_t > ( math::ceil ( ( shape_high [ a ] - low [ a ] ) / cell ) ), 0, limit - 1 );
+
+			}
+
+			for ( int32_t z = from [ 2 ]; z <= to [ 2 ]; z++ ) {
+
+				for ( int32_t y = from [ 1 ]; y <= to [ 1 ]; y++ ) {
+
+					for ( int32_t x = from [ 0 ]; x <= to [ 0 ]; x++ ) {
+
+						float p [ 3 ] = { low [ 0 ] + static_cast < float > ( x ) * cell, low [ 1 ] + static_cast < float > ( y ) * cell, low [ 2 ] + static_cast < float > ( z ) * cell };
+						float& result = field [ corner_index ( x, y, z ) ];
+						float d = body_shape_distance ( shape, p );
+
+						if ( pass == 0 ) {
+
+							if ( result >= body_far || k <= 0.0f )
+								result = base::min ( result, d );
+							else {
+
+								float h = math::saturate ( 0.5f + 0.5f * ( d - result ) / k );
+
+								result = d + ( result - d ) * h - k * h * ( 1.0f - h );
+
+							}
+
+						} else if ( k <= 0.0f )
+							result = base::max ( result, -d );
+						else {
+
+							float h = math::saturate ( 0.5f - 0.5f * ( result + d ) / k );
+
+							result = result + ( -d - result ) * h + k * h * ( 1.0f - h );
+
+						}
+
+					}
+
+				}
 
 			}
 

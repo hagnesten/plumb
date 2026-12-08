@@ -3,6 +3,7 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 #include "base/utility/utility.h"
+#include "base/random/random.h"
 
 bool models::read_body_spec ( const wchar_t* spec, base::list < wchar_t >& out ) {
 
@@ -260,6 +261,89 @@ bool models::body_self_test ( base::writer& report ) {
 	if ( !near_tip || tip_bound != near_tip ) {
 
 		report.add ( L"a one-bone body is not weighted to its bone" );
+
+		return false;
+
+	}
+
+	base::list < assets::body_shape > turned;
+	base::list < assets::body_shape > plain;
+	assets::body_options turned_options;
+	assets::body_options plain_options;
+
+	bool framed_ok = assets::parse_body_spec ( L"box root 1 2 3 2 1 0.5 0.2 0.4 frame 0 1 0 -1 0 0\n", empty, bones, turned, turned_options, problem ) && turned.count ( ) == 1 && turned [ 0 ].framed;
+	bool plain_ok = assets::parse_body_spec ( L"box root 1 2 3 1 2 0.5 0.2 0.4\n", empty, bones, plain, plain_options, problem ) && plain.count ( ) == 1;
+
+	float frame_gap = 0.0f;
+	base::random random;
+
+	random.seed ( 11 );
+
+	for ( int32_t i = 0; framed_ok && plain_ok && i < 400; i++ ) {
+
+		float p [ 3 ] = { random.unit ( ) * 8.0f - 3.0f, random.unit ( ) * 8.0f - 2.0f, random.unit ( ) * 4.0f + 1.0f };
+
+		frame_gap = base::max ( frame_gap, math::abs ( assets::body_shape_distance ( turned [ 0 ], p ) - assets::body_shape_distance ( plain [ 0 ], p ) ) );
+
+	}
+
+	if ( !framed_ok || !plain_ok || frame_gap > 1e-4f || assets::parse_body_spec ( L"box root 0 0 0 1 1 1 0 0 frame 1 0 0 2 0 0\n", empty, bones, turned, turned_options, problem ) ) {
+
+		report.add ( L"a box turned by its frame does not match the same box with swapped sizes, or parallel frame axes are accepted" );
+
+		return false;
+
+	}
+
+	base::list < assets::body_bone > pair;
+	assets::body_bone& left = pair.emplace ( );
+	assets::body_bone& right = pair.emplace ( );
+
+	left.name = base::text ( L"arm_l" );
+	left.position [ 1 ] = 5.0f;
+	right.name = base::text ( L"arm_r" );
+	right.position [ 1 ] = -5.0f;
+
+	base::list < assets::body_shape > mirrored;
+	assets::body_options mirrored_options;
+	float mirror_gap = 0.0f;
+
+	bool mirror_ok = assets::parse_body_spec ( L"mirror\nellipsoid arm_l 1 1 0 3 1 0.5 0 0.3 frame 0.6 0.8 0 -0.8 0.6 0\n", empty, pair, mirrored, mirrored_options, problem ) && mirrored.count ( ) == 2;
+
+	for ( int32_t i = 0; mirror_ok && i < 400; i++ ) {
+
+		float p [ 3 ] = { random.unit ( ) * 8.0f - 4.0f, random.unit ( ) * 8.0f + 2.0f, random.unit ( ) * 2.0f - 1.0f };
+		float q [ 3 ] = { p [ 0 ], -p [ 1 ], p [ 2 ] };
+
+		mirror_gap = base::max ( mirror_gap, math::abs ( assets::body_shape_distance ( mirrored [ 0 ], p ) - assets::body_shape_distance ( mirrored [ 1 ], q ) ) );
+
+	}
+
+	if ( !mirror_ok || mirror_gap > 1e-4f ) {
+
+		report.add ( L"a mirrored framed ellipsoid is not the mirror image of the original" );
+
+		return false;
+
+	}
+
+	base::list < assets::body_shape > many;
+	assets::body_options many_options;
+
+	if ( !assets::parse_body_spec ( L"cell 0.4\nblend 0.8\nsmooth 0\ncapsule root 0 0 0 tip 0 0 0 3 2\nsphere root 4 0 6 2.5 0.5\nbox root -3 0 12 1.5 2 1 0.3 0.6 frame 0.7 0.7 0 -0.7 0.7 0\ncut sphere root 2.5 0 9 1 0.3\n", empty, bones, many, many_options, problem ) ) {
+
+		report.add ( L"a mixed body description does not read" );
+
+		return false;
+
+	}
+
+	assets::import_mesh many_out;
+	assets::body_report many_report;
+
+	if ( !assets::build_body_mesh ( many, bones, many_options, many_out, many_report, problem ) || many_report.triangles < 100 || many_report.worst_surface > 0.02f ) {
+
+		report.add ( L"a mixed body with a framed box and a cut does not mesh onto the blended surface (the field filled shape by shape must match the whole distance)" );
 
 		return false;
 

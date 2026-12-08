@@ -15,9 +15,11 @@ namespace assets {
 
 	constexpr int32_t body_ring = 4;
 
-	constexpr int32_t body_cell_limit = 4000000;
+	constexpr int32_t body_cell_limit = 48000000;
 
 	constexpr int32_t body_shape_limit = 4096;
+
+	constexpr float body_far = 1e30f;
 
 	struct body_shape {
 
@@ -31,6 +33,8 @@ namespace assets {
 		float axis [ 3 ] = { 0.0f, 0.0f, 1.0f };
 		float round = 0.0f;
 		float blend = -1.0f;
+		float frame [ 9 ] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
+		bool framed = false;
 		bool cut = false;
 
 	};
@@ -68,6 +72,10 @@ namespace assets {
 	int32_t body_bone_index ( const base::list < body_bone >& bones, const wchar_t* name );
 
 	float body_shape_distance ( const body_shape& shape, const float* p );
+
+	void body_shape_bounds ( const body_shape& shape, float extra, float* low, float* high );
+
+	bool set_body_frame ( body_shape& shape, const float* x_axis, const float* y_axis );
 
 	float body_distance ( const base::list < body_shape >& shapes, const body_options& options, const float* p );
 
