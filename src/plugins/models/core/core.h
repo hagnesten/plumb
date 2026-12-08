@@ -12,6 +12,7 @@
 #include "assets/anim/anim.h"
 #include "assets/nm_anim/nm_anim.h"
 #include "assets/nm_graph/nm_graph.h"
+#include "assets/keys/keys.h"
 #include "base/writer/writer.h"
 
 namespace models {
@@ -310,6 +311,22 @@ namespace models {
 		bool model_rotate_clip_bone ( int32_t bone, const float* axis, float degrees );
 
 		bool model_save_clip ( const wchar_t* folder, base::writer& note );
+
+		base::list < assets::key_track > model_keys;
+
+		assets::nm_clip_data model_key_base;
+
+		bool model_key_base_set = false;
+
+		bool model_rebake_keys ( );
+
+		bool model_set_key ( int32_t bone, int32_t frame, const float* degrees, base::writer& note );
+
+		bool model_clear_keys ( int32_t bone, int32_t frame, base::writer& note );
+
+		bool model_key_report ( base::writer& text ) const;
+
+		void draw_model_dope ( math::rect area );
 
 		math::vec2 model_drag_from;
 

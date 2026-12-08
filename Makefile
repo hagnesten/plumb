@@ -147,6 +147,9 @@ SOURCES = \
 	src/assets/gltf_read/gltf_read.cpp \
 	src/plugins/models/tools/gltf_io/gltf_io.cpp \
 	src/plugins/models/harness/gltf_all/gltf_all.cpp \
+	src/plugins/models/harness/keys_all/keys_all.cpp \
+	src/plugins/models/tools/keying/keying.cpp \
+	src/assets/keys/keys.cpp \
 	src/assets/nm_anim/nm_anim.cpp \
 	src/plugins/models/views/editor/editor.cpp \
 	src/plugins/models/views/outliner/outliner.cpp \

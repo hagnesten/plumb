@@ -104,6 +104,8 @@ bool models::editor::model_play_game_clip ( const wchar_t* path ) {
 	model_game_map = static_cast < base::list < int32_t >&& > ( best_map );
 	model_game_path = base::text ( path );
 	model_game_active = true;
+	model_keys.clear ( );
+	model_key_base_set = false;
 	model_anim_playing = true;
 	model_anim_time = 0.0;
 	model_anim_clock = 0.0;

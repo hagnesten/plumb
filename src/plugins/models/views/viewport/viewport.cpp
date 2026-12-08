@@ -2,6 +2,7 @@
 #include "plugins/models/tools/hitbox/hitbox.h"
 #include "plugins/models/tools/effects/effects.h"
 #include "plugins/models/tools/graph/graph.h"
+#include "plugins/models/tools/keying/keying.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 
@@ -88,6 +89,15 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 
 		draw_model_timeline ( math::rect ( view.x, view.bottom ( ) - timeline_height, view.w, timeline_height ) );
 		view.h -= timeline_height;
+
+		float dope_h = static_cast < float > ( base::min ( model_keys.count ( ), dope_rows ) ) * dope_row + 8.0f;
+
+		if ( !model_keys.empty ( ) && view.h > dope_h * 3.0f ) {
+
+			draw_model_dope ( math::rect ( view.x, view.bottom ( ) - dope_h, view.w, dope_h ) );
+			view.h -= dope_h;
+
+		}
 
 	}
 
