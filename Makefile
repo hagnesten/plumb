@@ -192,6 +192,9 @@ SOURCES = \
 	src/plugins/models/tools/onion/onion.cpp \
 	src/plugins/models/tools/curves/curves.cpp \
 	src/plugins/models/harness/curves_all/curves_all.cpp \
+	src/assets/nm_graph_edit/nm_graph_edit.cpp \
+	src/plugins/models/harness/graph_edit_all/graph_edit_all.cpp \
+	src/plugins/models/tools/graph_edit/graph_edit.cpp \
 	src/plugins/models/harness/checks_all/checks_all.cpp \
 	src/plugins/models/harness/geometry_all/geometry_all.cpp \
 	src/plugins/models/harness/normals_all/normals_all.cpp \

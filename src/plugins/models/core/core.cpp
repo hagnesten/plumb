@@ -42,6 +42,7 @@
 #include "plugins/models/harness/events_all/events_all.h"
 #include "plugins/models/harness/blend_all/blend_all.h"
 #include "plugins/models/harness/curves_all/curves_all.h"
+#include "plugins/models/harness/graph_edit_all/graph_edit_all.h"
 #include "plugins/models/tools/onion/onion.h"
 #include "plugins/models/tools/curves/curves.h"
 #include "assets/decimate/decimate.h"
@@ -882,6 +883,42 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		source_to_view ( source, view );
 
 		return model_solve_ik ( model_bone_index ( bone ), view, base::same_text ( word, L"modellookat" ) ) || true;
+
+	}
+
+	if ( base::same_text ( word, L"modelgraphedit" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t op [ 32 ] = { };
+		wchar_t first [ 128 ] = { };
+		wchar_t second [ 260 ] = { };
+		wchar_t third [ 260 ] = { };
+		base::writer note;
+		int64_t number = -1;
+
+		line.next ( op, 32 );
+		line.next ( first, 128 );
+		line.next ( second, 260 );
+		line.next ( third, 260 );
+		base::parse_integer ( first, number );
+
+		if ( base::same_text ( op, L"pick" ) ) {
+
+			model_graph_pick = base::same_text ( first, L"clip" ) ? model_graph_clip : static_cast < int32_t > ( number );
+			model_graph_fields_node = -1;
+			redraw ( 2 );
+
+		}
+		else if ( base::same_text ( op, L"set" ) )
+			model_graph_set_field ( static_cast < int32_t > ( number ), second, third, note );
+		else if ( base::same_text ( op, L"resource" ) )
+			model_graph_set_resource ( static_cast < int32_t > ( number ), second, note );
+		else if ( base::same_text ( op, L"save" ) )
+			model_save_graph ( first, note );
+
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
 
 	}
 
@@ -1806,7 +1843,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) || harness::model_geometry_all_mode ( *owner ) || harness::model_normals_all_mode ( *owner ) || harness::model_brush_all_mode ( *owner ) || harness::model_import_all_mode ( *owner ) || harness::model_dmx_all_mode ( *owner ) || harness::model_phys_mesh_all_mode ( *owner ) || harness::model_interchange_all_mode ( *owner ) || harness::model_presets_all_mode ( *owner ) || harness::model_decimate_all_mode ( *owner ) || harness::model_aim_all_mode ( *owner ) || harness::anim_events_all_mode ( *owner ) || harness::anim_blend_all_mode ( *owner ) || harness::model_companion_all_mode ( *owner ) || harness::model_rig_presets_all_mode ( *owner ) || harness::anim_curves_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) || harness::model_geometry_all_mode ( *owner ) || harness::model_normals_all_mode ( *owner ) || harness::model_brush_all_mode ( *owner ) || harness::model_import_all_mode ( *owner ) || harness::model_dmx_all_mode ( *owner ) || harness::model_phys_mesh_all_mode ( *owner ) || harness::model_interchange_all_mode ( *owner ) || harness::model_presets_all_mode ( *owner ) || harness::model_decimate_all_mode ( *owner ) || harness::model_aim_all_mode ( *owner ) || harness::anim_events_all_mode ( *owner ) || harness::anim_blend_all_mode ( *owner ) || harness::model_companion_all_mode ( *owner ) || harness::model_rig_presets_all_mode ( *owner ) || harness::anim_curves_all_mode ( *owner ) || harness::model_graph_edit_all_mode ( *owner ) );
 
 #else
 

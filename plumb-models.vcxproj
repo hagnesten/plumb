@@ -84,6 +84,7 @@
     <ClCompile Include="src\assets\nm_anim\nm_anim.cpp" />
     <ClCompile Include="src\assets\nm_blend\nm_blend.cpp" />
     <ClCompile Include="src\assets\nm_graph\nm_graph.cpp" />
+    <ClCompile Include="src\assets\nm_graph_edit\nm_graph_edit.cpp" />
     <ClCompile Include="src\assets\nm_layout\nm_layout.cpp" />
     <ClCompile Include="src\assets\nm_motion\nm_motion.cpp" />
     <ClCompile Include="src\assets\normals\normals.cpp" />
@@ -162,6 +163,7 @@
     <ClCompile Include="src\plugins\models\harness\geometry_all\geometry_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\gltf_all\gltf_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\graph_all\graph_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\graph_edit_all\graph_edit_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\hull_all\hull_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\import_all\import_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\interchange_all\interchange_all.cpp" />
@@ -199,6 +201,7 @@
     <ClCompile Include="src\plugins\models\tools\geometry\geometry.cpp" />
     <ClCompile Include="src\plugins\models\tools\gltf_io\gltf_io.cpp" />
     <ClCompile Include="src\plugins\models\tools\graph\graph.cpp" />
+    <ClCompile Include="src\plugins\models\tools\graph_edit\graph_edit.cpp" />
     <ClCompile Include="src\plugins\models\tools\hitbox\hitbox.cpp" />
     <ClCompile Include="src\plugins\models\tools\hulls\hulls.cpp" />
     <ClCompile Include="src\plugins\models\tools\ik\ik.cpp" />
@@ -292,6 +295,7 @@
     <ClInclude Include="src\assets\nm_anim\nm_anim.h" />
     <ClInclude Include="src\assets\nm_blend\nm_blend.h" />
     <ClInclude Include="src\assets\nm_graph\nm_graph.h" />
+    <ClInclude Include="src\assets\nm_graph_edit\nm_graph_edit.h" />
     <ClInclude Include="src\assets\nm_layout\nm_layout.h" />
     <ClInclude Include="src\assets\nm_motion\nm_motion.h" />
     <ClInclude Include="src\assets\normals\normals.h" />
@@ -379,6 +383,7 @@
     <ClInclude Include="src\plugins\models\harness\geometry_all\geometry_all.h" />
     <ClInclude Include="src\plugins\models\harness\gltf_all\gltf_all.h" />
     <ClInclude Include="src\plugins\models\harness\graph_all\graph_all.h" />
+    <ClInclude Include="src\plugins\models\harness\graph_edit_all\graph_edit_all.h" />
     <ClInclude Include="src\plugins\models\harness\hull_all\hull_all.h" />
     <ClInclude Include="src\plugins\models\harness\import_all\import_all.h" />
     <ClInclude Include="src\plugins\models\harness\interchange_all\interchange_all.h" />
@@ -416,6 +421,7 @@
     <ClInclude Include="src\plugins\models\tools\geometry\geometry.h" />
     <ClInclude Include="src\plugins\models\tools\gltf_io\gltf_io.h" />
     <ClInclude Include="src\plugins\models\tools\graph\graph.h" />
+    <ClInclude Include="src\plugins\models\tools\graph_edit\graph_edit.h" />
     <ClInclude Include="src\plugins\models\tools\hitbox\hitbox.h" />
     <ClInclude Include="src\plugins\models\tools\hulls\hulls.h" />
     <ClInclude Include="src\plugins\models\tools\ik\ik.h" />

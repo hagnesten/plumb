@@ -322,6 +322,22 @@ namespace models {
 
 		bool model_curve_report ( int32_t bone, base::writer& text );
 
+		assets::editable_doc model_graph_doc;
+
+		int32_t model_graph_pick = -1;
+
+		int32_t model_graph_fields_node = -1;
+
+		plugin::field model_graph_node_fields [ 12 ];
+
+		bool model_graph_reload ( );
+
+		bool model_graph_set_field ( int32_t node, const wchar_t* key, const wchar_t* value, base::writer& note );
+
+		bool model_graph_set_resource ( int32_t index, const wchar_t* path, base::writer& note );
+
+		bool model_save_graph ( const wchar_t* folder, base::writer& note );
+
 		bool model_clip_events ( const wchar_t* op, int32_t index, const wchar_t* id, float start, float duration, base::writer& note );
 
 		bool model_open_graph ( const wchar_t* path );

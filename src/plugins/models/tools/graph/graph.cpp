@@ -15,10 +15,12 @@ bool models::editor::model_open_graph ( const wchar_t* path ) {
 	if ( !disk::read_bytes_from_disk ( path, bytes ) && !read_archive_file ( *archive, path, bytes ) )
 		return false;
 
-	if ( !assets::load_nm_graph ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), loaded ) )
+	if ( !assets::load_nm_graph ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), loaded ) || !assets::load_editable_doc ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), model_graph_doc ) )
 		return false;
 
 	model_graph = static_cast < assets::nm_graph&& > ( loaded );
+	model_graph_pick = -1;
+	model_graph_fields_node = -1;
 	model_graph_path = base::text ( path );
 	model_graph_open = true;
 	model_graph_clip = -1;
