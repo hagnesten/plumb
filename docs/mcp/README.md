@@ -220,6 +220,7 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_physics_mesh` | `row`, `from` | Rebuilds a physics mesh's tree, or builds the mesh from the selected faces. |
 | `model_root_motion` | `op` (report, scale, offset, flatten), `x`, `y`, `z` | Reports or edits the game clip's root motion, recomputing delta and velocities. |
 | `model_events` | `op` (list, add, move, remove), `index`, `id`, `start`, `duration` | Lists or edits the game clip's events; times are fractions of the clip. |
+| `model_clip_file` | `op` (export, import), `path`, `folder` | Exports the game clip as an SMD animation, or imports one by bone name into a new `.vnmclip_c`. |
 | `model_uv` | `op` (show, unwrap, off), `mesh`, `call`, `margin` | UV pane, and box-projection unwrap with split seams and shelf packing. |
 | `model_graph_edit` | `op` (fields, set, resource, save), `node`, `field`, `value`, `index`, `folder` | Lists and edits graph node fields, swaps clips, and saves `.vnmgraph_c`. |
 | `model_curve` | `bone`, `op` (report, set, show, off), `frame`, `channel`, `degrees` | Reports a bone's rotation curves, keys one channel, or opens and closes the curve pane. |

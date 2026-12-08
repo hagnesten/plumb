@@ -220,6 +220,10 @@ While a clip plays or is paused, the clock button in the viewport corner turns o
 
 ![Onion skin on chick_trick04, two poses each way 15 frames apart](../media/model-onion.png)
 
+## Animation files
+
+`modelclipfile export <path.smd>` (or `model_clip_file`) writes the playing game clip as a Valve SMD animation: the bone list, then one `time` block per frame with every bone's local position and Z·Y·X Euler angles in Source axes. Blender and other DCC tools read it. `modelclipfile import <path.smd> <folder>` reads an SMD animation with Plumb's reader and matches its bones to the clip's skeleton by name, keeping the reference pose on bones it lacks. It then encodes the result through the clip's own compression layout and writes `<clip>_import.vnmclip_c`, which `modelgameclip` plays.
+
 ## Blending and layers
 
 `modelblend <clip> <weight> <override|additive> <mask bone or -> <folder>` (or `model_blend_clip`) blends another clip of the same skeleton into the playing game clip. It bakes the result as `<clip>_blend.vnmclip_c` under the folder:
@@ -398,6 +402,7 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelblend <clip> <weight> <override\|additive> <mask bone or -> <folder>` | Blends or layers another clip in and bakes it. |
 | `modelcurve <bone>`, `modelcurve <bone> <frame> <channel> <degrees>`, `modelcurve off` | Shows a bone's curves, keys one channel, or closes the pane. |
 | `modelgraphedit pick <node\|clip>`, `modelgraphedit set <node> <field> <value>`, `modelgraphedit resource <n> <clip>`, `modelgraphedit save <folder>` | Picks, edits and saves the open animation graph. |
+| `modelclipfile export <path.smd>`, `modelclipfile import <path.smd> <folder>` | Exports the game clip as an SMD animation, or imports one into a new clip. |
 | `modeluv show <mesh> <call>`, `modeluv unwrap <mesh> <call> [<margin>]`, `modeluv off` | Shows or unwraps a draw call's UVs. |
 | `modelonion <step> [<count>]` | Shows ghost poses before and after the current frame; 0 turns it off. |
 | `modelevent [list\|add\|move\|remove] ...` | Lists or edits the game clip's events. |
@@ -440,6 +445,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--model-weights-all <pak01_dir.vpk> --model-out <report>` | All vertices of the first mesh of every skinned model go through normalize, add, subtract, set, smooth, mirror, auto and transfer. After each edit the model is saved and reloaded, every vertex must carry exactly the computed weights summing to one, vertices without weight data and every unselected vertex must be unchanged, and transferring from the same mesh must change nothing. Then the model saves identically and all eight edits undo exactly: 759 of 759 (15.6 million vertex checks, 166,521 vertices changed by mirroring). |
 | `--model-skin-all <pak01_dir.vpk> --model-out <report>` | In every skinned model, 16 vertices are bound to the last bone. After a reload exactly those vertices weigh fully on it, every other vertex keeps its bones and weights, positions are unchanged, and the bind undoes exactly: 377 of 377. |
 | `--model-physics-all <pak01_dir.vpk> --model-out <report>` | In every model whose first physics part has hulls, spheres or capsules, the part is scaled 1.5x and moved. Every hull coordinate is checked, every hull must still lie inside its own planes, the model must reload identically, and undo must restore it: 1,371 of 1,371 (7,467 hulls, 274,932 coordinates). |
+| `--anim-import-all <pak01_dir.vpk> --model-out <report>` | Every clip is exported as an SMD animation, read back by Plumb's reader, imported onto itself by bone name and encoded. Every sampled frame must match the source within one quantization step, and every 10th clip is also saved and reloaded: 2,841 of 2,841 (72,923 frames, worst rotation gap 0.12 millionths, 1.27 GB of SMD text). |
 | `--model-uv-all <pak01_dir.vpk> --model-out <report>` | Every model's first draw call is unwrapped. Every UV must land in the unit square, the triangle count must stay and the vertex count must grow by exactly the seam vertices, and the model must reload identically and undo exactly: 13,943 of 13,943 (17.5 million triangles, 2.4 million charts, 3.6 million seam vertices, 47% of the square used on average). 48 calls with morph targets and 1 without texture coordinates are skipped. |
 | `--graph-edit-all <pak01_dir.vpk> --model-out <report>` | In every graph, the first number field of every node that has one is raised by 0.5, and the first two clip resources are swapped. Each graph is saved, reloaded identically, decoded again with every change in place, and must still reach a clip: 232 of 232 (15,555 node fields, 187 clip swaps). |
 | `--graph-all <pak01_dir.vpk> --model-out <report>` | All 232 graphs (42,936 nodes) load with every node link and data slot in range. All 232 reach a clip with default parameters; in 192 that clip is in the archive (the rest are templates whose clips come from variations). Driving each graph's ID parameters through every ID it compares reaches 832 distinct clips. |
