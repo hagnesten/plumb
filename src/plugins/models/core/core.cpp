@@ -41,7 +41,9 @@
 #include "plugins/models/harness/aim_all/aim_all.h"
 #include "plugins/models/harness/events_all/events_all.h"
 #include "plugins/models/harness/blend_all/blend_all.h"
+#include "plugins/models/harness/curves_all/curves_all.h"
 #include "plugins/models/tools/onion/onion.h"
+#include "plugins/models/tools/curves/curves.h"
 #include "assets/decimate/decimate.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
@@ -883,6 +885,47 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 
 	}
 
+	if ( base::same_text ( word, L"modelcurve" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t bone [ 128 ] = { };
+		wchar_t parts [ 3 ] [ 32 ] = { };
+		base::writer note;
+
+		line.next ( bone, 128 );
+
+		for ( int32_t k = 0; k < 3; k++ )
+			line.next ( parts [ k ], 32 );
+
+		if ( base::same_text ( bone, L"off" ) )
+			model_curve_bone = -1;
+		else if ( parts [ 0 ] [ 0 ] ) {
+
+			int64_t frame = 0;
+			int64_t channel = 0;
+			double degrees = 0.0;
+
+			base::parse_integer ( parts [ 0 ], frame );
+			base::parse_integer ( parts [ 1 ], channel );
+			base::parse_real ( parts [ 2 ], degrees );
+			model_curve_bone = model_bone_index ( bone );
+			model_set_curve ( model_curve_bone, static_cast < int32_t > ( frame ), static_cast < int32_t > ( channel ), static_cast < float > ( degrees ), note );
+
+		}
+		else {
+
+			model_curve_bone = model_bone_index ( bone );
+			note.add ( model_curve_bone >= 0 ? L"Curves of " : L"No bone " ).add ( bone );
+
+		}
+
+		model_save_note = base::text ( note.text ( ) );
+		redraw ( 2 );
+
+		return true;
+
+	}
+
 	if ( base::same_text ( word, L"modelonion" ) ) {
 
 		plugin::words line = { rest ? rest : L"" };
@@ -1501,6 +1544,30 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	verify ( first_ok && second_ok && !assets::sample_nm_part ( part, 1, sampled ), L"clip tracks read rotation then translation at each frame's offset, scale ranges apply, and reads past the data fail" );
 
+	part.frame_offsets [ 1 ] = 6;
+
+	const float euler_in [ 3 ] = { 33.0f, -51.0f, 117.0f };
+	float euler_quaternion [ 4 ] = { };
+	float euler_out [ 3 ] = { };
+	float wanted_curve [ 3 ] = { 12.0f, -40.0f, 75.0f };
+	float curve_key [ 3 ] = { };
+	float key_quaternion [ 4 ] = { };
+	float composed [ 4 ] = { };
+	float wanted_quaternion [ 4 ] = { };
+
+	assets::euler_to_quaternion ( euler_in, euler_quaternion );
+	assets::quaternion_to_euler ( euler_quaternion, euler_out );
+
+	bool curve_ok = curve_key_for ( part, 0, 1, wanted_curve, curve_key ) && assets::sample_nm_part ( part, 1, sampled );
+
+	assets::euler_to_quaternion ( curve_key, key_quaternion );
+	assets::quaternion_multiply ( sampled [ 0 ].rotation, key_quaternion, composed );
+	assets::euler_to_quaternion ( wanted_curve, wanted_quaternion );
+
+	float curve_dot = math::abs ( composed [ 0 ] * wanted_quaternion [ 0 ] + composed [ 1 ] * wanted_quaternion [ 1 ] + composed [ 2 ] * wanted_quaternion [ 2 ] + composed [ 3 ] * wanted_quaternion [ 3 ] );
+
+	verify ( math::abs ( euler_out [ 0 ] - euler_in [ 0 ] ) < 0.01f && math::abs ( euler_out [ 1 ] - euler_in [ 1 ] ) < 0.01f && math::abs ( euler_out [ 2 ] - euler_in [ 2 ] ) < 0.01f && curve_ok && curve_dot > 0.99999f, L"Euler angles round-trip through quaternions, and a curve key turns the clip's rotation into exactly the wanted angles" );
+
 	assets::model_mesh chain;
 	base::list < float > chain_world;
 
@@ -1739,7 +1806,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) || harness::model_geometry_all_mode ( *owner ) || harness::model_normals_all_mode ( *owner ) || harness::model_brush_all_mode ( *owner ) || harness::model_import_all_mode ( *owner ) || harness::model_dmx_all_mode ( *owner ) || harness::model_phys_mesh_all_mode ( *owner ) || harness::model_interchange_all_mode ( *owner ) || harness::model_presets_all_mode ( *owner ) || harness::model_decimate_all_mode ( *owner ) || harness::model_aim_all_mode ( *owner ) || harness::anim_events_all_mode ( *owner ) || harness::anim_blend_all_mode ( *owner ) || harness::model_companion_all_mode ( *owner ) || harness::model_rig_presets_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) || harness::model_hull_all_mode ( *owner ) || harness::model_joints_all_mode ( *owner ) || harness::model_gltf_all_mode ( *owner ) || harness::anim_keys_all_mode ( *owner ) || harness::anim_retarget_all_mode ( *owner ) || harness::model_vmdl_all_mode ( *owner ) || harness::model_vpk_all_mode ( *owner ) || harness::model_checks_all_mode ( *owner ) || harness::model_geometry_all_mode ( *owner ) || harness::model_normals_all_mode ( *owner ) || harness::model_brush_all_mode ( *owner ) || harness::model_import_all_mode ( *owner ) || harness::model_dmx_all_mode ( *owner ) || harness::model_phys_mesh_all_mode ( *owner ) || harness::model_interchange_all_mode ( *owner ) || harness::model_presets_all_mode ( *owner ) || harness::model_decimate_all_mode ( *owner ) || harness::model_aim_all_mode ( *owner ) || harness::anim_events_all_mode ( *owner ) || harness::anim_blend_all_mode ( *owner ) || harness::model_companion_all_mode ( *owner ) || harness::model_rig_presets_all_mode ( *owner ) || harness::anim_curves_all_mode ( *owner ) );
 
 #else
 

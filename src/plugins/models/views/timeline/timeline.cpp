@@ -52,7 +52,28 @@ void models::editor::draw_model_timeline ( math::rect area ) {
 
 	}
 
-	x += 18.0f;
+	x += 24.0f;
+
+	int32_t picked_bone = outline_pick >= 0 && outline_pick < model_outline.count ( ) && model_outline [ static_cast < size_t > ( outline_pick ) ].kind == assets::outline_kind::BONE ? static_cast < int32_t > ( model_outline [ static_cast < size_t > ( outline_pick ) ].stat ) : -1;
+
+	if ( model_game_active ) {
+
+		if ( model_curve_bone >= 0 )
+			c.fill ( math::rect ( x - 11.0f, middle - 11.0f, 22.0f, 22.0f ), metric::radius, ink ( tone::SELECT ) );
+
+		if ( icon_button ( make_id ( "model_anim_curves" ), math::vec2 ( x, middle ), 22.0f, icons::PULSE, 11.0f, model_curve_bone >= 0 ? L"Hide the curve editor" : L"Curve editor for the picked bone: drag a curve to key it" ) ) {
+
+			model_curve_bone = model_curve_bone >= 0 ? -1 : ( picked_bone >= 0 ? picked_bone : 0 );
+			redraw ( 2 );
+
+		}
+
+		if ( model_curve_bone >= 0 && picked_bone >= 0 && picked_bone != model_curve_bone )
+			model_curve_bone = picked_bone;
+
+		x += 18.0f;
+
+	}
 
 	float name_w = c.text ( clip_name.get ( ), render::font::SMALL_STRONG, math::vec2 ( x, middle ), ink ( tone::INK ), render::align::LEFT, 180.0f );
 	base::writer frame_text;

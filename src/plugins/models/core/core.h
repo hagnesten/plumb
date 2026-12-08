@@ -302,6 +302,26 @@ namespace models {
 
 		bool model_set_onion ( int32_t step, int32_t count, base::writer& note );
 
+		int32_t model_key_revision = 0;
+
+		int32_t model_curve_bone = -1;
+
+		int32_t model_curve_track = -1;
+
+		int32_t model_curve_revision = -1;
+
+		int32_t model_curve_drag = -1;
+
+		int32_t model_curve_frame = 0;
+
+		base::list < float > model_curve_cache;
+
+		void draw_model_curves ( math::rect area );
+
+		bool model_set_curve ( int32_t bone, int32_t frame, int32_t channel, float degrees, base::writer& note );
+
+		bool model_curve_report ( int32_t bone, base::writer& text );
+
 		bool model_clip_events ( const wchar_t* op, int32_t index, const wchar_t* id, float start, float duration, base::writer& note );
 
 		bool model_open_graph ( const wchar_t* path );

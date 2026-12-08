@@ -5,6 +5,7 @@
 #include "plugins/models/tools/keying/keying.h"
 #include "plugins/models/tools/turntable/turntable.h"
 #include "plugins/models/tools/brush/brush.h"
+#include "plugins/models/tools/curves/curves.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 
@@ -95,6 +96,13 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 
 			draw_model_dope ( math::rect ( view.x, view.bottom ( ) - dope_h, view.w, dope_h ) );
 			view.h -= dope_h;
+
+		}
+
+		if ( model_curve_bone >= 0 && model_game_active && view.h > curve_pane_height * 2.5f ) {
+
+			draw_model_curves ( math::rect ( view.x, view.bottom ( ) - curve_pane_height, view.w, curve_pane_height ) );
+			view.h -= curve_pane_height;
 
 		}
 

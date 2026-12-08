@@ -203,6 +203,21 @@ void assets::euler_to_quaternion ( const float* degrees, float* out ) {
 
 }
 
+void assets::quaternion_to_euler ( const float* q, float* degrees ) {
+
+	float x = q [ 0 ];
+	float y = q [ 1 ];
+	float z = q [ 2 ];
+	float w = q [ 3 ];
+	float pitch = 2.0f * ( w * y - z * x );
+
+	pitch = pitch > 1.0f ? 1.0f : pitch < -1.0f ? -1.0f : pitch;
+	degrees [ 0 ] = math::atan2 ( 2.0f * ( w * x + y * z ), 1.0f - 2.0f * ( x * x + y * y ) ) * 57.2957795f;
+	degrees [ 1 ] = math::asin ( pitch ) * 57.2957795f;
+	degrees [ 2 ] = math::atan2 ( 2.0f * ( w * z + x * y ), 1.0f - 2.0f * ( y * y + z * z ) ) * 57.2957795f;
+
+}
+
 void assets::transform_to_matrix ( const bone_transform& value, float* out ) {
 
 	float x = value.rotation [ 0 ];

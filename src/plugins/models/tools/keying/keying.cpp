@@ -28,6 +28,7 @@ bool models::editor::model_rebake_keys ( ) {
 	assets::store_nm_part ( model_game_doc.blocks [ static_cast < size_t > ( block ) ].tree, part );
 	model_game_doc.blocks [ static_cast < size_t > ( block ) ].changed = true;
 	model_anim_frame = -1;
+	model_key_revision++;
 	redraw ( 2 );
 
 	return true;

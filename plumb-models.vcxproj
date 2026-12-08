@@ -154,6 +154,7 @@
     <ClCompile Include="src\plugins\models\harness\brush_all\brush_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\checks_all\checks_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\companion_all\companion_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\curves_all\curves_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\decimate_all\decimate_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\dmx_all\dmx_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\edit_all\edit_all.cpp" />
@@ -187,6 +188,7 @@
     <ClCompile Include="src\plugins\models\tools\checks\checks.cpp" />
     <ClCompile Include="src\plugins\models\tools\clip_edit\clip_edit.cpp" />
     <ClCompile Include="src\plugins\models\tools\companions\companions.cpp" />
+    <ClCompile Include="src\plugins\models\tools\curves\curves.cpp" />
     <ClCompile Include="src\plugins\models\tools\decimate\decimate.cpp" />
     <ClCompile Include="src\plugins\models\tools\diff\diff.cpp" />
     <ClCompile Include="src\plugins\models\tools\document\document.cpp" />
@@ -369,6 +371,7 @@
     <ClInclude Include="src\plugins\models\harness\brush_all\brush_all.h" />
     <ClInclude Include="src\plugins\models\harness\checks_all\checks_all.h" />
     <ClInclude Include="src\plugins\models\harness\companion_all\companion_all.h" />
+    <ClInclude Include="src\plugins\models\harness\curves_all\curves_all.h" />
     <ClInclude Include="src\plugins\models\harness\decimate_all\decimate_all.h" />
     <ClInclude Include="src\plugins\models\harness\dmx_all\dmx_all.h" />
     <ClInclude Include="src\plugins\models\harness\edit_all\edit_all.h" />
@@ -402,6 +405,7 @@
     <ClInclude Include="src\plugins\models\tools\checks\checks.h" />
     <ClInclude Include="src\plugins\models\tools\clip_edit\clip_edit.h" />
     <ClInclude Include="src\plugins\models\tools\companions\companions.h" />
+    <ClInclude Include="src\plugins\models\tools\curves\curves.h" />
     <ClInclude Include="src\plugins\models\tools\decimate\decimate.h" />
     <ClInclude Include="src\plugins\models\tools\diff\diff.h" />
     <ClInclude Include="src\plugins\models\tools\document\document.h" />

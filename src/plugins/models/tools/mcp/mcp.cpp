@@ -83,7 +83,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_blend_clip", "Blend another clip of the same skeleton into the playing game clip and bake the result as <clip>_blend.vnmclip_c under a folder: override slerps every bone toward the other clip by the weight; additive adds the other clip's motion relative to its first frame on top (layering a recoil or breathing on a walk). A mask bone limits the blend to that bone and everything under it, like an upper-body layer. The other clip is resampled to this clip's length.", "path!:The clip to blend in, game path or file|weight#:Weight from 0 to 1, default 0.5|mode:override or additive, default override|mask:Bone whose subtree is blended, default every bone|folder!:Folder to write into" },
 	{ "model_onion", "Onion skin for the playing clip: draws ghost skeletons of the poses count frames-steps before and after the current frame (wrapping for looping clips). Step 0 turns it off.", "step#!:Frames between ghost poses, 0 to turn off|count#:Ghost poses each way, 1 to 4, default 2" },
 	{ "model_companion", "Show other models with the open one, for display only: add loads a model from the archive or disk and either follows the open model's bones by name (gloves on arms, a variant's parts on its agent) or, with attach, rides rigidly on one bone (a weapon on the arms' wpn bone). Companions are skinned by the open model's animation and pose. list and clear manage them; at most four.", "op!:add, list or clear|path:Model path for add|attach:Bone to ride on instead of following bones by name" },
-	{ "model_viewmodel", "First-person preview: with a weapon model path, opens the first-person arms, puts the weapon on the wpn bone and a glove on the hands. With fire, reload, draw, inspect or idle, plays that clip of the weapon's viewmodel graph on the arms; fire also plays a muzzle flash (or the given effect) on the weapon's muzzle attachment.", "action!:A weapon model path, or fire, reload, draw, inspect or idle|extra:Glove model path for setup, or an effect path for fire" }
+	{ "model_viewmodel", "First-person preview: with a weapon model path, opens the first-person arms, puts the weapon on the wpn bone and a glove on the hands. With fire, reload, draw, inspect or idle, plays that clip of the weapon's viewmodel graph on the arms; fire also plays a muzzle flash (or the given effect) on the weapon's muzzle attachment.", "action!:A weapon model path, or fire, reload, draw, inspect or idle|extra:Glove model path for setup, or an effect path for fire" },
+	{ "model_curve", "Curve editor for a bone of the playing game clip: report lists its rotation curves (x, y, z in degrees, Euler ZYX) by frame; set keys one channel to a value at a frame, keeping the other two, which bakes the clip like model_key; show opens the curve pane in the viewport and off closes it.", "bone!:Bone name|op:report, set, show or off, default report|frame#:Frame for set|channel#:0 x, 1 y, 2 z|degrees#:New value for set" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1424,6 +1425,41 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				ok = model_new_from_template ( mcp_args::mcp_text ( args, count, L"template" ), mcp_args::mcp_text ( args, count, L"path" ), note );
 			else
 				ok = model_preset ( mcp_args::mcp_text ( args, count, L"op" ), mcp_args::mcp_text ( args, count, L"path" ), note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 74: {
+
+			base::writer note;
+			const wchar_t* op = mcp_args::mcp_text ( args, count, L"op" );
+			int32_t bone = model_bone_index ( mcp_args::mcp_text ( args, count, L"bone" ) );
+
+			if ( op && base::same_text ( op, L"off" ) ) {
+
+				model_curve_bone = -1;
+				note.add ( L"Curve editor closed" );
+
+			}
+			else if ( op && base::same_text ( op, L"show" ) ) {
+
+				model_curve_bone = bone;
+				ok = bone >= 0;
+				note.add ( ok ? L"Curve editor open" : L"No such bone" );
+
+			}
+			else if ( op && base::same_text ( op, L"set" ) )
+				ok = model_set_curve ( bone, static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"frame", 0.0 ) ), static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"channel", 0.0 ) ), static_cast < float > ( mcp_args::mcp_number ( args, count, L"degrees", 0.0 ) ), note );
+			else
+				ok = model_curve_report ( bone, note );
+
+			redraw ( 2 );
 
 			if ( !ok )
 				fail ( note.text ( ) );

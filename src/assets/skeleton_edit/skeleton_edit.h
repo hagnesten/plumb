@@ -45,6 +45,8 @@ namespace assets {
 
 	void euler_to_quaternion ( const float* degrees, float* out );
 
+	void quaternion_to_euler ( const float* q, float* degrees );
+
 	void transform_to_matrix ( const bone_transform& value, float* out );
 
 	void matrix_multiply ( const float* a, const float* b, float* out );
