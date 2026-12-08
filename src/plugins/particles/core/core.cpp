@@ -22,6 +22,7 @@
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "base/utility/utility.h"
+#include "render/video_tests/video_tests.h"
 
 const plugin::about particles::plugin_about = { L"particles", L"Particle Editor", L"Build and edit Source 2 particle effects: open or import game systems, edit modules with a typed inspector and module library, add child systems and preview them live, with full undo.", L"1.0", L"Plumb", icons::STAR };
 
@@ -1457,7 +1458,17 @@ int32_t particles::editor::self_test ( wchar_t* report, int32_t room ) {
 	};
 
 	verify ( golomb.bytes.count ( ) == 2 && golomb.bytes [ 0 ] == 0x91 && golomb.bytes [ 1 ] == 0x80 && escaped.count ( ) == 5 && escaped [ 3 ] == 3, L"H.264 exp-Golomb codes and emulation prevention are written correctly" );
-	verify ( began && clip.padded_width == 48 && clip.padded_height == 32 && clip.sizes.count ( ) == 2 && clip.sps [ 0 ] == 0x67 && clip.sps [ 1 ] == 66 && has_box ( "ftyp" ) && has_box ( "mdat" ) && has_box ( "moov" ) && has_box ( "avcC" ) && has_box ( "stsz" ), L"the MP4 writer pads to whole macroblocks and writes every box a player needs" );
+	verify ( began && clip.padded_width == 48 && clip.padded_height == 32 && clip.sizes.count ( ) == 2 && clip.sps [ 0 ] == 0x67 && clip.sps [ 1 ] == 66 && has_box ( "ftyp" ) && has_box ( "mdat" ) && has_box ( "moov" ) && has_box ( "avcC" ) && has_box ( "stsz" ) && has_box ( "stss" ), L"the MP4 writer pads to whole macroblocks and writes every box a player needs" );
+
+#ifdef PLUMB_HARNESS
+
+	base::list < wchar_t > video_report;
+
+	video_report.fill ( 2048, 0 );
+	verify ( render::video_self_test ( video_report.data ( ), video_report.count ( ), owner ? owner->argument ( L"--video-dump" ) : nullptr ) == 0, L"the H.264 encoder round-trips through the independent decoder" );
+	notes.add ( video_report.data ( ) ).add ( L"\n" );
+
+#endif
 
 	double typed = 0.0;
 	double broken = 0.0;

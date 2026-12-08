@@ -1,83 +1,7 @@
 #include "render/video/video.h"
 #include "base/utility/utility.h"
 
-void render::bits_put ( bit_writer& out, uint32_t value, int32_t count ) {
-
-	for ( int32_t i = count - 1; i >= 0; i-- ) {
-
-		out.current = ( out.current << 1 ) | ( ( value >> i ) & 1u );
-		out.used++;
-
-		if ( out.used == 8 ) {
-
-			out.bytes.push ( static_cast < uint8_t > ( out.current ) );
-			out.current = 0;
-			out.used = 0;
-
-		}
-
-	}
-
-}
-
-void render::bits_ue ( bit_writer& out, uint32_t value ) {
-
-	uint32_t coded = value + 1;
-	int32_t length = 0;
-
-	for ( uint32_t rest = coded; rest > 1; rest >>= 1 )
-		length++;
-
-	bits_put ( out, 0, length );
-	bits_put ( out, coded, length + 1 );
-
-}
-
-void render::bits_se ( bit_writer& out, int32_t value ) {
-
-	bits_ue ( out, value > 0 ? static_cast < uint32_t > ( value * 2 - 1 ) : static_cast < uint32_t > ( -value * 2 ) );
-
-}
-
-void render::bits_align ( bit_writer& out ) {
-
-	while ( out.used != 0 )
-		bits_put ( out, 0, 1 );
-
-}
-
-void render::bits_trailing ( bit_writer& out ) {
-
-	bits_put ( out, 1, 1 );
-	bits_align ( out );
-
-}
-
-void render::nal_escape ( const base::list < uint8_t >& rbsp, uint8_t header, base::list < uint8_t >& out ) {
-
-	int32_t zeros = 0;
-
-	out.clear ( );
-	out.reserve ( static_cast < size_t > ( rbsp.count ( ) ) + static_cast < size_t > ( rbsp.count ( ) ) / 64 + 8 );
-	out.push ( header );
-
-	for ( uint8_t value : rbsp ) {
-
-		if ( zeros >= 2 && value <= 3 ) {
-
-			out.push ( 3 );
-			zeros = 0;
-
-		}
-
-		out.push ( value );
-		zeros = value == 0 ? zeros + 1 : 0;
-
-	}
-
-}
-
-bool render::video_begin ( video_writer& video, int32_t width, int32_t height, int32_t fps ) {
+bool render::video_begin ( video_writer& video, int32_t width, int32_t height, int32_t fps, int32_t qp ) {
 
 	if ( width < 16 || height < 16 || ( width & 1 ) || ( height & 1 ) || fps <= 0 )
 		return false;
@@ -88,64 +12,15 @@ bool render::video_begin ( video_writer& video, int32_t width, int32_t height, i
 	video.padded_width = ( width + 15 ) & ~15;
 	video.padded_height = ( height + 15 ) & ~15;
 	video.fps = fps;
-
-	bit_writer sps;
-
-	bits_put ( sps, 66, 8 );
-	bits_put ( sps, 0xC0, 8 );
-	bits_put ( sps, 51, 8 );
-	bits_ue ( sps, 0 );
-	bits_ue ( sps, 0 );
-	bits_ue ( sps, 2 );
-	bits_ue ( sps, 1 );
-	bits_put ( sps, 0, 1 );
-	bits_ue ( sps, static_cast < uint32_t > ( video.padded_width / 16 - 1 ) );
-	bits_ue ( sps, static_cast < uint32_t > ( video.padded_height / 16 - 1 ) );
-	bits_put ( sps, 1, 1 );
-	bits_put ( sps, 1, 1 );
-
-	bool cropped = video.padded_width != width || video.padded_height != height;
-
-	bits_put ( sps, cropped ? 1 : 0, 1 );
-
-	if ( cropped ) {
-
-		bits_ue ( sps, 0 );
-		bits_ue ( sps, static_cast < uint32_t > ( ( video.padded_width - width ) / 2 ) );
-		bits_ue ( sps, 0 );
-		bits_ue ( sps, static_cast < uint32_t > ( ( video.padded_height - height ) / 2 ) );
-
-	}
-
-	bits_put ( sps, 0, 1 );
-	bits_trailing ( sps );
-	nal_escape ( sps.bytes, 0x67, video.sps );
-
-	bit_writer pps;
-
-	bits_ue ( pps, 0 );
-	bits_ue ( pps, 0 );
-	bits_put ( pps, 0, 1 );
-	bits_put ( pps, 0, 1 );
-	bits_ue ( pps, 0 );
-	bits_ue ( pps, 0 );
-	bits_ue ( pps, 0 );
-	bits_put ( pps, 0, 1 );
-	bits_put ( pps, 0, 2 );
-	bits_se ( pps, 0 );
-	bits_se ( pps, 0 );
-	bits_se ( pps, 0 );
-	bits_put ( pps, 1, 1 );
-	bits_put ( pps, 0, 1 );
-	bits_put ( pps, 0, 1 );
-	bits_trailing ( pps );
-	nal_escape ( pps.bytes, 0x68, video.pps );
+	video.qp = base::clamp ( qp, 0, 51 );
+	h264_encoder_begin ( video.encoder, video.padded_width, video.padded_height );
+	h264_parameter_sets ( video.encoder, width, height, video.sps, video.pps );
 
 	return true;
 
 }
 
-void render::video_frame ( video_writer& video, const uint8_t* bgra ) {
+void render::video_convert ( video_writer& video, const uint8_t* bgra ) {
 
 	int32_t pw = video.padded_width;
 	int32_t ph = video.padded_height;
@@ -212,15 +87,20 @@ void render::video_frame ( video_writer& video, const uint8_t* bgra ) {
 
 	}
 
+}
+
+void render::video_pcm_frame ( video_writer& video, base::list < uint8_t >& nal ) {
+
+	int32_t pw = video.padded_width;
+	int32_t ph = video.padded_height;
 	bit_writer slice;
-	int32_t frame = video.sizes.count ( );
 
 	slice.bytes.reserve ( static_cast < size_t > ( pw ) * static_cast < size_t > ( ph ) * 3 / 2 + static_cast < size_t > ( pw * ph / 256 ) * 2 + 64 );
 	bits_ue ( slice, 0 );
 	bits_ue ( slice, 7 );
 	bits_ue ( slice, 0 );
-	bits_put ( slice, 0, 4 );
-	bits_ue ( slice, static_cast < uint32_t > ( frame & 0xFFFF ) );
+	bits_put ( slice, 0, video.encoder.frame_num_bits );
+	bits_ue ( slice, static_cast < uint32_t > ( video.sizes.count ( ) & 0xFFFF ) );
 	bits_put ( slice, 0, 1 );
 	bits_put ( slice, 0, 1 );
 	bits_se ( slice, 0 );
@@ -249,12 +129,32 @@ void render::video_frame ( video_writer& video, const uint8_t* bgra ) {
 	}
 
 	bits_trailing ( slice );
+	nal_escape ( slice.bytes, 0x65, nal );
+	video.encoder.frames = 0;
+
+}
+
+void render::video_frame ( video_writer& video, const uint8_t* bgra ) {
 
 	base::list < uint8_t > nal;
+	bool key = true;
 
-	nal_escape ( slice.bytes, 0x65, nal );
+	video_convert ( video, bgra );
+
+	if ( video.lossless )
+		video_pcm_frame ( video, nal );
+	else {
+
+		video.encoder.qp = video.qp;
+		video.encoder.key_interval = video.key_interval;
+		key = h264_encode_frame ( video.encoder, video.luma.data ( ), video.blue.data ( ), video.red.data ( ), nal );
+
+	}
 
 	uint32_t length = static_cast < uint32_t > ( nal.count ( ) );
+
+	if ( key )
+		video.sync.push ( static_cast < uint32_t > ( video.sizes.count ( ) + 1 ) );
 
 	box_u32 ( video.media, length );
 
@@ -340,7 +240,7 @@ void render::video_finish ( const video_writer& video, base::list < uint8_t >& o
 	size_t mdat = box_open ( out, "mdat" );
 	uint32_t media_at = static_cast < uint32_t > ( out.size ( ) );
 
-	out.reserve ( out.size ( ) + video.media.size ( ) + 4096 );
+	out.reserve ( out.size ( ) + video.media.size ( ) + 4096 + video.sizes.size ( ) * 8 );
 
 	for ( uint8_t value : video.media )
 		out.push ( value );
@@ -498,6 +398,16 @@ void render::video_finish ( const video_writer& video, base::list < uint8_t >& o
 	box_u32 ( out, frames );
 	box_u32 ( out, delta );
 	box_close ( out, stts );
+
+	size_t stss = box_open ( out, "stss" );
+
+	box_u32 ( out, 0 );
+	box_u32 ( out, static_cast < uint32_t > ( video.sync.count ( ) ) );
+
+	for ( uint32_t sample : video.sync )
+		box_u32 ( out, sample );
+
+	box_close ( out, stss );
 
 	size_t stsc = box_open ( out, "stsc" );
 

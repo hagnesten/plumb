@@ -147,6 +147,10 @@
     <ClCompile Include="src\plugins\particles\views\import\import.cpp" />
     <ClCompile Include="src\plugins\particles\tools\frames\frames.cpp" />
     <ClCompile Include="src\render\video\video.cpp" />
+    <ClCompile Include="src\render\h264\h264.cpp" />
+    <ClCompile Include="src\render\h264_encode\h264_encode.cpp" />
+    <ClCompile Include="src\render\h264_decode\h264_decode.cpp" />
+    <ClCompile Include="src\render\video_tests\video_tests.cpp" />
     <ClCompile Include="src\plugins\particles\tools\templates\templates.cpp" />
     <ClCompile Include="src\plugins\particles\tools\presets\presets.cpp" />
     <ClCompile Include="src\plugins\particles\tools\autosave\autosave.cpp" />
@@ -275,6 +279,10 @@
     <ClInclude Include="src\plugins\particles\views\import\import.h" />
     <ClInclude Include="src\plugins\particles\tools\frames\frames.h" />
     <ClInclude Include="src\render\video\video.h" />
+    <ClInclude Include="src\render\h264\h264.h" />
+    <ClInclude Include="src\render\h264_encode\h264_encode.h" />
+    <ClInclude Include="src\render\h264_decode\h264_decode.h" />
+    <ClInclude Include="src\render\video_tests\video_tests.h" />
     <ClInclude Include="src\plugins\particles\tools\templates\templates.h" />
     <ClInclude Include="src\plugins\particles\tools\presets\presets.h" />
     <ClInclude Include="src\plugins\particles\tools\autosave\autosave.h" />

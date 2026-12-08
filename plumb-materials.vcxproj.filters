@@ -370,6 +370,18 @@
     <Filter Include="src\render\video">
       <UniqueIdentifier>{CF025D87-7176-45C7-B435-22CD8C53CFBE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\render\h264">
+      <UniqueIdentifier>{DB03CEEB-6E1D-4017-83E1-849B33FD3FC1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\h264_encode">
+      <UniqueIdentifier>{C4479EC5-0874-4879-87AE-EFAABE237091}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\h264_decode">
+      <UniqueIdentifier>{DEE3F318-4D69-4243-8818-B33200E05881}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\video_tests">
+      <UniqueIdentifier>{F05D2C16-7355-4886-B7C2-851E06ACFF12}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\runtime">
       <UniqueIdentifier>{61AAE13A-7F81-49DF-A464-FBD96F59C207}</UniqueIdentifier>
     </Filter>
@@ -695,6 +707,18 @@
     </ClCompile>
     <ClCompile Include="src\render\video\video.cpp">
       <Filter>src\render\video</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\h264\h264.cpp">
+      <Filter>src\render\h264</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\h264_encode\h264_encode.cpp">
+      <Filter>src\render\h264_encode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\h264_decode\h264_decode.cpp">
+      <Filter>src\render\h264_decode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\video_tests\video_tests.cpp">
+      <Filter>src\render\video_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\runtime\arithmetic\arithmetic.cpp">
       <Filter>src\runtime\arithmetic</Filter>
@@ -1039,6 +1063,18 @@
     </ClInclude>
     <ClInclude Include="src\render\video\video.h">
       <Filter>src\render\video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\h264\h264.h">
+      <Filter>src\render\h264</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\h264_encode\h264_encode.h">
+      <Filter>src\render\h264_encode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\h264_decode\h264_decode.h">
+      <Filter>src\render\h264_decode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\video_tests\video_tests.h">
+      <Filter>src\render\video_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\runtime\arithmetic\arithmetic.h">
       <Filter>src\runtime\arithmetic</Filter>

@@ -2,16 +2,10 @@
 
 #include "base/types/types.h"
 #include "base/list/list.h"
+#include "render/h264/h264.h"
+#include "render/h264_encode/h264_encode.h"
 
 namespace render {
-
-	struct bit_writer {
-
-		base::list < uint8_t > bytes;
-		uint32_t current = 0;
-		int32_t used = 0;
-
-	};
 
 	struct video_writer {
 
@@ -20,13 +14,18 @@ namespace render {
 		int32_t padded_width = 0;
 		int32_t padded_height = 0;
 		int32_t fps = 30;
+		int32_t qp = h264_default_qp;
+		int32_t key_interval = h264_key_interval;
+		bool lossless = false;
 		base::list < uint8_t > sps;
 		base::list < uint8_t > pps;
 		base::list < uint8_t > media;
 		base::list < uint32_t > sizes;
+		base::list < uint32_t > sync;
 		base::list < uint8_t > luma;
 		base::list < uint8_t > blue;
 		base::list < uint8_t > red;
+		h264_encoder encoder;
 
 	};
 
@@ -34,19 +33,11 @@ namespace render {
 
 	constexpr uint32_t video_pcm_type = 25;
 
-	void bits_put ( bit_writer& out, uint32_t value, int32_t count );
+	bool video_begin ( video_writer& video, int32_t width, int32_t height, int32_t fps, int32_t qp = h264_default_qp );
 
-	void bits_ue ( bit_writer& out, uint32_t value );
+	void video_convert ( video_writer& video, const uint8_t* bgra );
 
-	void bits_se ( bit_writer& out, int32_t value );
-
-	void bits_align ( bit_writer& out );
-
-	void bits_trailing ( bit_writer& out );
-
-	void nal_escape ( const base::list < uint8_t >& rbsp, uint8_t header, base::list < uint8_t >& out );
-
-	bool video_begin ( video_writer& video, int32_t width, int32_t height, int32_t fps );
+	void video_pcm_frame ( video_writer& video, base::list < uint8_t >& nal );
 
 	void video_frame ( video_writer& video, const uint8_t* bgra );
 

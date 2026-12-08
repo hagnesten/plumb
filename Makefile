@@ -894,6 +894,10 @@ SOURCES = \
 	src/render/canvas/canvas.cpp \
 	src/render/png/png.cpp \
 	src/render/video/video.cpp \
+	src/render/h264/h264.cpp \
+	src/render/h264_encode/h264_encode.cpp \
+	src/render/h264_decode/h264_decode.cpp \
+	src/render/video_tests/video_tests.cpp \
 	src/plugins/particles/tools/frames/frames.cpp \
 	src/python/big/big.cpp \
 	src/python/builtins/builtins.cpp \

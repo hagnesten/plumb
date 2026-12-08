@@ -400,6 +400,18 @@
     <Filter Include="src\render\video">
       <UniqueIdentifier>{9C97515B-11BE-463B-B5EE-210DE3EA6297}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\render\h264">
+      <UniqueIdentifier>{FFB86679-DA76-4E23-A2C4-363DCB959642}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\h264_encode">
+      <UniqueIdentifier>{07134028-7258-4418-82E5-0B84253F8B12}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\h264_decode">
+      <UniqueIdentifier>{F655E52E-762E-4236-BC00-7E08854AA0D3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\video_tests">
+      <UniqueIdentifier>{2991B39A-4F29-4E95-BF87-FDD7BBA039EA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\particles\tools\templates">
       <UniqueIdentifier>{DD8E09DE-F932-4B06-994E-5734011E46A3}</UniqueIdentifier>
     </Filter>
@@ -737,6 +749,18 @@
     </ClCompile>
     <ClCompile Include="src\render\video\video.cpp">
       <Filter>src\render\video</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\h264\h264.cpp">
+      <Filter>src\render\h264</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\h264_encode\h264_encode.cpp">
+      <Filter>src\render\h264_encode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\h264_decode\h264_decode.cpp">
+      <Filter>src\render\h264_decode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\video_tests\video_tests.cpp">
+      <Filter>src\render\video_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\plugins\particles\tools\templates\templates.cpp">
       <Filter>src\plugins\particles\tools\templates</Filter>
@@ -1117,6 +1141,18 @@
     </ClInclude>
     <ClInclude Include="src\render\video\video.h">
       <Filter>src\render\video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\h264\h264.h">
+      <Filter>src\render\h264</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\h264_encode\h264_encode.h">
+      <Filter>src\render\h264_encode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\h264_decode\h264_decode.h">
+      <Filter>src\render\h264_decode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\video_tests\video_tests.h">
+      <Filter>src\render\video_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\particles\tools\templates\templates.h">
       <Filter>src\plugins\particles\tools\templates</Filter>
