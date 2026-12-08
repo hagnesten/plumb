@@ -21,10 +21,17 @@ namespace assets {
 		base::list < half_edge > edges;
 		base::list < int32_t > face_edges;
 		base::list < float > planes;
+		int32_t problem = 0;
 
 	};
 
+	bool corner_collinear ( const float* points, const hull_face& face, int32_t i );
+
 	void drop_collinear ( const float* points, hull_result& hull );
+
+	int32_t insert_t_junctions ( const float* points, hull_result& hull );
+
+	void orient_faces ( const float* points, hull_result& hull );
 
 	bool build_hull_mesh ( const float* points, const hull_result& hull, hull_mesh& out );
 

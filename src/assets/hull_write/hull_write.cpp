@@ -2,38 +2,70 @@
 #include "assets/phys_edit/phys_edit.h"
 #include "base/math/math.h"
 
+bool assets::corner_collinear ( const float* points, const hull_face& face, int32_t i ) {
+
+	int32_t n = face.corners.count ( );
+	const float* a = points + face.corners [ static_cast < size_t > ( ( i + n - 1 ) % n ) ] * 3;
+	const float* b = points + face.corners [ static_cast < size_t > ( i ) ] * 3;
+	const float* c = points + face.corners [ static_cast < size_t > ( ( i + 1 ) % n ) ] * 3;
+	double u [ 3 ] = { static_cast < double > ( b [ 0 ] ) - a [ 0 ], static_cast < double > ( b [ 1 ] ) - a [ 1 ], static_cast < double > ( b [ 2 ] ) - a [ 2 ] };
+	double v [ 3 ] = { static_cast < double > ( c [ 0 ] ) - b [ 0 ], static_cast < double > ( c [ 1 ] ) - b [ 1 ], static_cast < double > ( c [ 2 ] ) - b [ 2 ] };
+	double cross [ 3 ] = { u [ 1 ] * v [ 2 ] - u [ 2 ] * v [ 1 ], u [ 2 ] * v [ 0 ] - u [ 0 ] * v [ 2 ], u [ 0 ] * v [ 1 ] - u [ 1 ] * v [ 0 ] };
+	double area = cross [ 0 ] * cross [ 0 ] + cross [ 1 ] * cross [ 1 ] + cross [ 2 ] * cross [ 2 ];
+	double lengths = ( u [ 0 ] * u [ 0 ] + u [ 1 ] * u [ 1 ] + u [ 2 ] * u [ 2 ] ) * ( v [ 0 ] * v [ 0 ] + v [ 1 ] * v [ 1 ] + v [ 2 ] * v [ 2 ] );
+
+	return area <= lengths * 1e-10;
+
+}
+
 void assets::drop_collinear ( const float* points, hull_result& hull ) {
 
-	for ( hull_face& face : hull.faces ) {
+	bool changed = true;
 
-		bool changed = true;
+	while ( changed ) {
 
-		while ( changed && face.corners.count ( ) > 3 ) {
+		changed = false;
 
-			changed = false;
+		base::list < int32_t > candidates;
 
-			for ( int32_t i = 0; i < face.corners.count ( ) && face.corners.count ( ) > 3; i++ ) {
+		for ( const hull_face& face : hull.faces )
+			for ( int32_t i = 0; face.corners.count ( ) > 3 && i < face.corners.count ( ); i++ )
+				if ( corner_collinear ( points, face, i ) )
+					candidates.push ( face.corners [ static_cast < size_t > ( i ) ] );
 
-				int32_t n = face.corners.count ( );
-				const float* a = points + face.corners [ static_cast < size_t > ( ( i + n - 1 ) % n ) ] * 3;
-				const float* b = points + face.corners [ static_cast < size_t > ( i ) ] * 3;
-				const float* c = points + face.corners [ static_cast < size_t > ( ( i + 1 ) % n ) ] * 3;
-				double u [ 3 ] = { static_cast < double > ( b [ 0 ] ) - a [ 0 ], static_cast < double > ( b [ 1 ] ) - a [ 1 ], static_cast < double > ( b [ 2 ] ) - a [ 2 ] };
-				double v [ 3 ] = { static_cast < double > ( c [ 0 ] ) - b [ 0 ], static_cast < double > ( c [ 1 ] ) - b [ 1 ], static_cast < double > ( c [ 2 ] ) - b [ 2 ] };
-				double cross [ 3 ] = { u [ 1 ] * v [ 2 ] - u [ 2 ] * v [ 1 ], u [ 2 ] * v [ 0 ] - u [ 0 ] * v [ 2 ], u [ 0 ] * v [ 1 ] - u [ 1 ] * v [ 0 ] };
-				double area = cross [ 0 ] * cross [ 0 ] + cross [ 1 ] * cross [ 1 ] + cross [ 2 ] * cross [ 2 ];
-				double lengths = ( u [ 0 ] * u [ 0 ] + u [ 1 ] * u [ 1 ] + u [ 2 ] * u [ 2 ] ) * ( v [ 0 ] * v [ 0 ] + v [ 1 ] * v [ 1 ] + v [ 2 ] * v [ 2 ] );
+		for ( int32_t vertex : candidates ) {
 
-				if ( area > lengths * 1e-10 )
-					continue;
+			bool everywhere = true;
 
-				for ( int32_t k = i; k + 1 < n; k++ )
-					face.corners [ static_cast < size_t > ( k ) ] = face.corners [ static_cast < size_t > ( k + 1 ) ];
+			for ( const hull_face& face : hull.faces )
+				for ( int32_t i = 0; i < face.corners.count ( ) && everywhere; i++ )
+					if ( face.corners [ static_cast < size_t > ( i ) ] == vertex )
+						everywhere = face.corners.count ( ) > 3 && corner_collinear ( points, face, i );
 
-				face.corners.resize ( n - 1 );
-				changed = true;
+			if ( !everywhere )
+				continue;
+
+			for ( hull_face& face : hull.faces ) {
+
+				for ( int32_t i = 0; i < face.corners.count ( ); i++ ) {
+
+					if ( face.corners [ static_cast < size_t > ( i ) ] != vertex )
+						continue;
+
+					for ( int32_t k = i; k + 1 < face.corners.count ( ); k++ )
+						face.corners [ static_cast < size_t > ( k ) ] = face.corners [ static_cast < size_t > ( k + 1 ) ];
+
+					face.corners.resize ( face.corners.count ( ) - 1 );
+					changed = true;
+
+					break;
+
+				}
 
 			}
+
+			if ( changed )
+				break;
 
 		}
 
@@ -63,6 +95,102 @@ void assets::drop_collinear ( const float* points, hull_result& hull ) {
 			hull.used [ static_cast < size_t > ( j - 1 ) ] = swap;
 
 		}
+
+}
+
+void assets::orient_faces ( const float* points, hull_result& hull ) {
+
+	for ( hull_face& face : hull.faces ) {
+
+		int32_t n = face.corners.count ( );
+		double newell [ 3 ] = { };
+
+		for ( int32_t i = 0; i < n; i++ ) {
+
+			const float* a = points + face.corners [ static_cast < size_t > ( i ) ] * 3;
+			const float* b = points + face.corners [ static_cast < size_t > ( ( i + 1 ) % n ) ] * 3;
+
+			newell [ 0 ] += ( static_cast < double > ( a [ 1 ] ) - b [ 1 ] ) * ( static_cast < double > ( a [ 2 ] ) + b [ 2 ] );
+			newell [ 1 ] += ( static_cast < double > ( a [ 2 ] ) - b [ 2 ] ) * ( static_cast < double > ( a [ 0 ] ) + b [ 0 ] );
+			newell [ 2 ] += ( static_cast < double > ( a [ 0 ] ) - b [ 0 ] ) * ( static_cast < double > ( a [ 1 ] ) + b [ 1 ] );
+
+		}
+
+		if ( newell [ 0 ] * face.normal [ 0 ] + newell [ 1 ] * face.normal [ 1 ] + newell [ 2 ] * face.normal [ 2 ] >= 0.0 )
+			continue;
+
+		for ( int32_t i = 0; i < n / 2; i++ ) {
+
+			int32_t swap = face.corners [ static_cast < size_t > ( i ) ];
+
+			face.corners [ static_cast < size_t > ( i ) ] = face.corners [ static_cast < size_t > ( n - 1 - i ) ];
+			face.corners [ static_cast < size_t > ( n - 1 - i ) ] = swap;
+
+		}
+
+	}
+
+}
+int32_t assets::insert_t_junctions ( const float* points, hull_result& hull ) {
+
+	int32_t inserted = 0;
+
+	for ( hull_face& face : hull.faces ) {
+
+		for ( int32_t i = 0; i < face.corners.count ( ); i++ ) {
+
+			int32_t n = face.corners.count ( );
+			int32_t u = face.corners [ static_cast < size_t > ( i ) ];
+			int32_t w = face.corners [ static_cast < size_t > ( ( i + 1 ) % n ) ];
+			const float* a = points + u * 3;
+			const float* b = points + w * 3;
+			double d [ 3 ] = { static_cast < double > ( b [ 0 ] ) - a [ 0 ], static_cast < double > ( b [ 1 ] ) - a [ 1 ], static_cast < double > ( b [ 2 ] ) - a [ 2 ] };
+			double length = d [ 0 ] * d [ 0 ] + d [ 1 ] * d [ 1 ] + d [ 2 ] * d [ 2 ];
+			int32_t best = -1;
+			double best_t = 2.0;
+
+			if ( length <= 0.0 )
+				continue;
+
+			for ( int32_t v : hull.used ) {
+
+				if ( v == u || v == w )
+					continue;
+
+				const float* p = points + v * 3;
+				double e [ 3 ] = { static_cast < double > ( p [ 0 ] ) - a [ 0 ], static_cast < double > ( p [ 1 ] ) - a [ 1 ], static_cast < double > ( p [ 2 ] ) - a [ 2 ] };
+				double t = ( e [ 0 ] * d [ 0 ] + e [ 1 ] * d [ 1 ] + e [ 2 ] * d [ 2 ] ) / length;
+
+				if ( t <= 1e-6 || t >= 1.0 - 1e-6 || t >= best_t )
+					continue;
+
+				double off [ 3 ] = { e [ 0 ] - d [ 0 ] * t, e [ 1 ] - d [ 1 ] * t, e [ 2 ] - d [ 2 ] * t };
+
+				if ( off [ 0 ] * off [ 0 ] + off [ 1 ] * off [ 1 ] + off [ 2 ] * off [ 2 ] > length * 1e-10 )
+					continue;
+
+				best = v;
+				best_t = t;
+
+			}
+
+			if ( best < 0 )
+				continue;
+
+			face.corners.push ( 0 );
+
+			for ( int32_t k = face.corners.count ( ) - 1; k > i + 1; k-- )
+				face.corners [ static_cast < size_t > ( k ) ] = face.corners [ static_cast < size_t > ( k - 1 ) ];
+
+			face.corners [ static_cast < size_t > ( i + 1 ) ] = best;
+			inserted++;
+			i--;
+
+		}
+
+	}
+
+	return inserted;
 
 }
 
@@ -101,18 +229,33 @@ bool assets::build_hull_mesh ( const float* points, const hull_result& hull, hul
 			int32_t v = compact ( face.corners [ static_cast < size_t > ( ( i + 1 ) % n ) ] );
 			int32_t index = -1;
 
-			if ( u < 0 || v < 0 || u == v )
+			if ( u < 0 || v < 0 || u == v ) {
+
+				out.problem = 1;
+
 				return false;
+
+			}
 
 			for ( int32_t p = 0; p < pair_from.count ( ) && index < 0; p++ ) {
 
-				if ( pair_from [ static_cast < size_t > ( p ) ] == u && pair_to [ static_cast < size_t > ( p ) ] == v )
+				if ( pair_from [ static_cast < size_t > ( p ) ] == u && pair_to [ static_cast < size_t > ( p ) ] == v ) {
+
+					out.problem = 2;
+
 					return false;
+
+				}
 
 				if ( pair_from [ static_cast < size_t > ( p ) ] == v && pair_to [ static_cast < size_t > ( p ) ] == u ) {
 
-					if ( pair_back [ static_cast < size_t > ( p ) ] )
+					if ( pair_back [ static_cast < size_t > ( p ) ] ) {
+
+						out.problem = 3;
+
 						return false;
+
+					}
 
 					pair_back [ static_cast < size_t > ( p ) ] = true;
 					index = p * 2 + 1;
@@ -160,8 +303,13 @@ bool assets::build_hull_mesh ( const float* points, const hull_result& hull, hul
 	}
 
 	for ( bool back : pair_back )
-		if ( !back )
+		if ( !back ) {
+
+			out.problem = 4;
+
 			return false;
+
+		}
 
 	for ( int32_t v = 0; v < hull.used.count ( ); v++ ) {
 
@@ -171,14 +319,21 @@ bool assets::build_hull_mesh ( const float* points, const hull_result& hull, hul
 			if ( out.edges [ static_cast < size_t > ( e ) ].origin == v )
 				found = e;
 
-		if ( found < 0 )
+		if ( found < 0 ) {
+
+			out.problem = 5;
+
 			return false;
+
+		}
 
 		out.vertex_edges.push ( found );
 
 	}
 
-	return out.edges.count ( ) <= 255 && out.vertex_edges.count ( ) <= 255 && out.face_edges.count ( ) <= 255 && hull_mesh_valid ( out );
+	out.problem = out.edges.count ( ) > 255 ? 6 : !hull_mesh_valid ( out ) ? 7 : 0;
+
+	return out.problem == 0;
 
 }
 
@@ -257,6 +412,9 @@ bool assets::write_hull ( kv3_tree& tree, int32_t hull_item, const float* points
 		return false;
 
 	drop_collinear ( points, hull );
+	insert_t_junctions ( points, hull );
+
+	orient_faces ( points, hull );
 
 	if ( !build_hull_mesh ( points, hull, mesh ) )
 		return false;

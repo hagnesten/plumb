@@ -49,6 +49,7 @@ bool harness::model_hull_all_mode ( plugin::host& owner ) {
 	int64_t written_hulls = 0;
 	int64_t not_writable = 0;
 	int64_t too_many_edges = 0;
+	int64_t problems [ 8 ] = { };
 	int64_t same_surface = 0;
 
 	if ( !platform::map_file ( archive_path, false, map ) || !assets::open_archive_view ( map.data, map.size, L"hulls", archive ) ) {
@@ -379,6 +380,12 @@ bool harness::model_hull_all_mode ( plugin::host& owner ) {
 
 						assets::build_hull ( points.data ( ), count, probe );
 						assets::drop_collinear ( points.data ( ), probe );
+						assets::insert_t_junctions ( points.data ( ), probe );
+						assets::orient_faces ( points.data ( ), probe );
+						assets::build_hull_mesh ( points.data ( ), probe, probe_mesh );
+
+						if ( probe_mesh.problem >= 0 && probe_mesh.problem < 8 )
+							problems [ probe_mesh.problem ]++;
 
 						for ( const assets::hull_face& face : probe.faces )
 							half_edges += face.corners.count ( );
@@ -431,6 +438,7 @@ bool harness::model_hull_all_mode ( plugin::host& owner ) {
 
 	}
 
+	append ( report, base::writer ( ).add ( L"unwritten by reason: duplicate corner " ).number ( problems [ 1 ] ).add ( L" same direction " ).number ( problems [ 2 ] ).add ( L" three faces on an edge " ).number ( problems [ 3 ] ).add ( L" unpaired " ).number ( problems [ 4 ] ).add ( L" vertex without edge " ).number ( problems [ 5 ] ).add ( L" too many edges " ).number ( problems [ 6 ] ).add ( L" invalid " ).number ( problems [ 7 ] ).add ( L" none " ).number ( problems [ 0 ] ) );
 	append ( report, base::writer ( ).add ( L"models " ).number ( models ).add ( L" with hulls " ).number ( with_hulls ).add ( L" every hull rebuilt by quickhull from its vertices with the same volume and every vertex on it " ).number ( passed ).add ( L" hulls " ).number ( hulls ).add ( L" stored empty (no vertices) " ).number ( empty_hulls ).add ( L" written back with valid half-edges and the same volume " ).number ( written_hulls ).add ( L" not written " ).number ( not_writable ).add ( L" of them over 255 half-edges " ).number ( too_many_edges ).add ( L" built " ).number ( built ).add ( L" with positions past the vertex count " ).number ( extra_positions ).add ( L" same volume " ).number ( same_volume ).add ( L" stored polytope not the convex hull of its own points (its faces give the stored volume; quickhull and plane enumeration agree on the true hull) " ).number ( stored_volume_stale ).add ( L" stored hull not convex, rebuilt larger " ).number ( stored_not_convex ).add ( L" all vertices used " ).number ( same_vertices ).add ( L" stored vertices within 0.01 inside the surface " ).number ( near_surface ).add ( L" same face count " ).number ( same_faces ).add ( L" same area " ).number ( same_area ).add ( L" same volume centroid " ).number ( same_centroid ).add ( L" vertex average " ).number ( same_average ).add ( L" surface centroid " ).number ( same_surface ).add ( L" same bounds " ).number ( same_bounds ).add ( L" same max radius " ).number ( same_radius ).add ( L" same min centroid radius " ).number ( same_min_radius ).add ( L" same orthographic areas " ).number ( same_ortho ).add ( L" every stored plane matched " ).number ( same_planes ) );
 	write_text ( out_path, report );
 
