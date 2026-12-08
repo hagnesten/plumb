@@ -86,7 +86,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_companion", "Show other models with the open one, for display only: add loads a model from the archive or disk and either follows the open model's bones by name (gloves on arms, a variant's parts on its agent) or, with attach, rides rigidly on one bone (a weapon on the arms' wpn bone). Companions are skinned by the open model's animation and pose. list and clear manage them; at most four.", "op!:add, list or clear|path:Model path for add|attach:Bone to ride on instead of following bones by name" },
 	{ "model_viewmodel", "First-person preview: with a weapon model path, opens the first-person arms, puts the weapon on the wpn bone and a glove on the hands. With fire, reload, draw, inspect or idle, plays that clip of the weapon's viewmodel graph on the arms; fire also plays a muzzle flash (or the given effect) on the weapon's muzzle attachment.", "action!:A weapon model path, or fire, reload, draw, inspect or idle|extra:Glove model path for setup, or an effect path for fire" },
 	{ "model_curve", "Curve editor for a bone of the playing game clip: report lists its rotation curves (x, y, z in degrees, Euler ZYX) by frame; set keys one channel to a value at a frame, keeping the other two, which bakes the clip like model_key; show opens the curve pane in the viewport and off closes it.", "bone!:Bone name|op:report, set, show or off, default report|frame#:Frame for set|channel#:0 x, 1 y, 2 z|degrees#:New value for set" },
-	{ "model_graph_edit", "Edit the open animation graph and save it: fields lists a node's number, bool and string fields (one level into sub-objects, like m_transitionDuration.m_flValue); set changes one; resource replaces a clip the graph plays (index into m_resources) with another clip path; save writes .vnmgraph_c under a folder at its game path and checks it reloads identically. The graph pane updates at once.", "op!:fields, set, resource or save|node#:Node number for fields and set|field:Field key for set|value:New value for set, or clip path for resource|index#:Resource number for resource|folder:Folder for save" }
+	{ "model_graph_edit", "Edit the open animation graph and save it: fields lists a node's number, bool and string fields (one level into sub-objects, like m_transitionDuration.m_flValue); set changes one; resource replaces a clip the graph plays (index into m_resources) with another clip path; save writes .vnmgraph_c under a folder at its game path and checks it reloads identically. The graph pane updates at once.", "op!:fields, set, resource or save|node#:Node number for fields and set|field:Field key for set|value:New value for set, or clip path for resource|index#:Resource number for resource|folder:Folder for save" },
+	{ "model_uv", "UV editor for one draw call: show opens a UV pane with the call's triangles in texture space; unwrap makes new UVs as one undoable step: faces are grouped into charts by their dominant axis, vertices shared by two charts are split so each chart has its own seam, every chart is projected along its axis at one shared scale and the charts are shelf-packed into the unit square with a margin. off closes the pane.", "op!:show, unwrap or off|mesh#:Mesh number, default 0|call#:Draw call in that mesh, default 0|margin#:Gap between charts as a share of the largest chart, default 0.02" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1427,6 +1428,41 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 				ok = model_new_from_template ( mcp_args::mcp_text ( args, count, L"template" ), mcp_args::mcp_text ( args, count, L"path" ), note );
 			else
 				ok = model_preset ( mcp_args::mcp_text ( args, count, L"op" ), mcp_args::mcp_text ( args, count, L"path" ), note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 76: {
+
+			base::writer note;
+			const wchar_t* op = mcp_args::mcp_text ( args, count, L"op" );
+			int32_t mesh = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"mesh", 0.0 ) );
+			int32_t call = static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"call", 0.0 ) );
+
+			if ( op && base::same_text ( op, L"off" ) ) {
+
+				model_uv_mesh = -1;
+				note.add ( L"UV pane closed" );
+
+			}
+			else if ( op && base::same_text ( op, L"unwrap" ) )
+				ok = model_unwrap ( mesh, call, static_cast < float > ( mcp_args::mcp_number ( args, count, L"margin", 0.02 ) ), note );
+			else {
+
+				model_uv_mesh = mesh;
+				model_uv_call = call;
+				model_uv_revision = -1;
+				note.add ( L"UV pane open" );
+
+			}
+
+			redraw ( 2 );
 
 			if ( !ok )
 				fail ( note.text ( ) );

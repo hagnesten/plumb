@@ -108,6 +108,7 @@
     <ClCompile Include="src\assets\tests\tests.cpp" />
     <ClCompile Include="src\assets\texture\texture.cpp" />
     <ClCompile Include="src\assets\unity\unity.cpp" />
+    <ClCompile Include="src\assets\uv_unwrap\uv_unwrap.cpp" />
     <ClCompile Include="src\assets\vmat\vmat.cpp" />
     <ClCompile Include="src\assets\vmdl\vmdl.cpp" />
     <ClCompile Include="src\assets\vpk\vpk.cpp" />
@@ -180,6 +181,7 @@
     <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\harness\skeleton_all\skeleton_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\skin_all\skin_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\uv_all\uv_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\vmdl_all\vmdl_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\vpk_all\vpk_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\weights_all\weights_all.cpp" />
@@ -224,6 +226,7 @@
     <ClCompile Include="src\plugins\models\tools\templates\templates.cpp" />
     <ClCompile Include="src\plugins\models\tools\thumbs\thumbs.cpp" />
     <ClCompile Include="src\plugins\models\tools\turntable\turntable.cpp" />
+    <ClCompile Include="src\plugins\models\tools\uv\uv.cpp" />
     <ClCompile Include="src\plugins\models\tools\vmdl_out\vmdl_out.cpp" />
     <ClCompile Include="src\plugins\models\tools\vpk_out\vpk_out.cpp" />
     <ClCompile Include="src\plugins\models\tools\weights\weights.cpp" />
@@ -319,6 +322,7 @@
     <ClInclude Include="src\assets\tests\tests.h" />
     <ClInclude Include="src\assets\texture\texture.h" />
     <ClInclude Include="src\assets\unity\unity.h" />
+    <ClInclude Include="src\assets\uv_unwrap\uv_unwrap.h" />
     <ClInclude Include="src\assets\vmat\vmat.h" />
     <ClInclude Include="src\assets\vmdl\vmdl.h" />
     <ClInclude Include="src\assets\vpk\vpk.h" />
@@ -400,6 +404,7 @@
     <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h" />
     <ClInclude Include="src\plugins\models\harness\skeleton_all\skeleton_all.h" />
     <ClInclude Include="src\plugins\models\harness\skin_all\skin_all.h" />
+    <ClInclude Include="src\plugins\models\harness\uv_all\uv_all.h" />
     <ClInclude Include="src\plugins\models\harness\vmdl_all\vmdl_all.h" />
     <ClInclude Include="src\plugins\models\harness\vpk_all\vpk_all.h" />
     <ClInclude Include="src\plugins\models\harness\weights_all\weights_all.h" />
@@ -444,6 +449,7 @@
     <ClInclude Include="src\plugins\models\tools\templates\templates.h" />
     <ClInclude Include="src\plugins\models\tools\thumbs\thumbs.h" />
     <ClInclude Include="src\plugins\models\tools\turntable\turntable.h" />
+    <ClInclude Include="src\plugins\models\tools\uv\uv.h" />
     <ClInclude Include="src\plugins\models\tools\vmdl_out\vmdl_out.h" />
     <ClInclude Include="src\plugins\models\tools\vpk_out\vpk_out.h" />
     <ClInclude Include="src\plugins\models\tools\weights\weights.h" />

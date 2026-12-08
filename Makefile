@@ -195,6 +195,9 @@ SOURCES = \
 	src/assets/nm_graph_edit/nm_graph_edit.cpp \
 	src/plugins/models/harness/graph_edit_all/graph_edit_all.cpp \
 	src/plugins/models/tools/graph_edit/graph_edit.cpp \
+	src/assets/uv_unwrap/uv_unwrap.cpp \
+	src/plugins/models/tools/uv/uv.cpp \
+	src/plugins/models/harness/uv_all/uv_all.cpp \
 	src/plugins/models/harness/checks_all/checks_all.cpp \
 	src/plugins/models/harness/geometry_all/geometry_all.cpp \
 	src/plugins/models/harness/normals_all/normals_all.cpp \

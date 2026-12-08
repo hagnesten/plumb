@@ -338,6 +338,20 @@ namespace models {
 
 		bool model_save_graph ( const wchar_t* folder, base::writer& note );
 
+		int32_t model_uv_mesh = -1;
+
+		int32_t model_uv_call = 0;
+
+		int32_t model_uv_revision = -1;
+
+		base::list < float > model_uv_points;
+
+		base::list < uint32_t > model_uv_triangles;
+
+		bool model_unwrap ( int32_t mesh, int32_t call, float margin, base::writer& note );
+
+		void draw_model_uvs ( math::rect area );
+
 		bool model_clip_events ( const wchar_t* op, int32_t index, const wchar_t* id, float start, float duration, base::writer& note );
 
 		bool model_open_graph ( const wchar_t* path );

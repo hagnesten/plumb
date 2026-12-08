@@ -6,6 +6,7 @@
 #include "plugins/models/tools/turntable/turntable.h"
 #include "plugins/models/tools/brush/brush.h"
 #include "plugins/models/tools/curves/curves.h"
+#include "plugins/models/tools/uv/uv.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 
@@ -105,6 +106,13 @@ void models::editor::draw_model_viewport ( math::rect view ) {
 			view.h -= curve_pane_height;
 
 		}
+
+	}
+
+	if ( model_uv_mesh >= 0 && view.h > uv_pane_height * 2.2f ) {
+
+		draw_model_uvs ( math::rect ( view.x, view.bottom ( ) - uv_pane_height, view.w, uv_pane_height ) );
+		view.h -= uv_pane_height;
 
 	}
 
