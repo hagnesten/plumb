@@ -62,6 +62,10 @@ Vertices that share a position, such as the two sides of a UV seam, move togethe
 
 ![The chicken's head and tail extruded 0.6 units, with the 1,974 new vertices selected and the geometry row in the selection panel](../media/model-geometry.png)
 
+## Weight brush
+
+With a bone picked in a skinned model, the pencil toggle in the viewport turns on the weight brush. Dragging paints that bone's weight with a 36-pixel brush, and Shift removes it. Each dab centres on the nearest camera-facing vertex under the cursor. It adds 0.08 times a smooth falloff, (1 − (d/r)²)², to every vertex within the brush's radius in units, and weights stay at four bones summing to one. The stroke shows live and becomes one undo step when the button is released. `model_brush` (bone, center vertex, radius, strength, subtract) does one dab from scripts.
+
 ## Skin weights
 
 Picking a bone shows the vertices it moves as dots, more opaque where the weight is higher. CS2 characters often skin through `_ENV` helper bones; `model_bone_weights` lists the bones that actually carry weight. With vertices selected and a bone picked, the person button in the selection panel binds those vertices fully to that bone (`modelbind <bone>`, `model_bind_vertices`). The vertex buffers' blend indices and weights are rewritten. If the bone is not yet in the mesh's slice of `m_remappingTable`, it is inserted there and the starts of later meshes shift. The edit covers both blocks and the buffers in one undo step.
