@@ -56,9 +56,21 @@ The geometry row of the selection panel, `modelgeometry <op> [<amount>] [<depth>
 - **weld** merges selected vertices closer than the amount and drops triangles that collapse;
 - **mirror** copies whole draw calls across axis 0, 1 or 2 with the winding reversed;
 - **bridge** removes two separate groups of faces and joins their borders with a tube;
-- **flip** reverses the winding of the selected faces.
+- **flip** reverses the winding of the selected faces;
+- **normals** recomputes the smooth normals and tangents of the selected vertices.
 
-Vertices that share a position, such as the two sides of a UV seam, move together and count as one when finding borders, so seams inside a selection do not open. New vertices copy every attribute (UVs, normals, weights) from the vertex they come from and become the selection, so extrudes chain. Plumb grows the vertex and index buffers (`assets/mesh_topology`). It writes the new element counts, shifts the start index of every later draw call that shares the index buffer, and updates the draw call's index count and vertex range and its scene object's bounds. A 16-bit index buffer becomes 32-bit when a new vertex needs it. Draw calls split into meshlets and meshes with morph targets are refused, because their extra data depends on the vertex layout. Copied normals are not recomputed yet.
+Vertices that share a position, such as the two sides of a UV seam, move together and count as one when finding borders, so seams inside a selection do not open. New vertices copy every attribute (UVs, weights) from the vertex they come from and get recomputed normals, then become the selection, so extrudes chain. Plumb grows the vertex and index buffers (`assets/mesh_topology`). It writes the new element counts, shifts the start index of every later draw call that shares the index buffer, and updates the draw call's index count and vertex range and its scene object's bounds. A 16-bit index buffer becomes 32-bit when a new vertex needs it. Draw calls split into meshlets and meshes with morph targets are refused, because their extra data depends on the vertex layout.
+
+## Normals and tangents
+
+CS2 packs a normal and a tangent into each vertex in one of two formats, and Plumb reads and writes both itself (`assets/normals`):
+
+- **32-bit packed frame** (`R32_UINT`): 1 bit of tangent sign, 11 bits of tangent angle and 10 + 10 bits of an octahedral normal. The tangent angle turns around the normal from a basis built from the normal alone.
+- **8-bit compressed pairs** (`R8G8B8A8`): two bytes per direction, each byte folding a sign into the top of a 7-bit value. The second byte of the tangent pair carries the bitangent sign.
+
+Float normals are read as they are. `--model-normals-all` decodes every normal in the game against smooth normals Plumb builds from the triangles. The two compressed formats agree with the geometry as well as the uncompressed float normals do: mean dot products of 0.84 and 0.80 against 0.81. All 14.6 million packed and 10.2 million 8-bit normals encode back to the same normal and tangent. Packed normals on the octahedron's fold can come back with different bytes, which decode the same way. 11,191 stored 8-bit values (0.1%) are outside the format's own range, with both magnitudes summing past 63, so nothing can encode them.
+
+Smooth normals average the face normals of every triangle at a position, so the two sides of a UV seam match. A face pointing the opposite way at the same position, as on double-sided glass, is left out. Recomputed tangents keep the stored tangent's direction, made perpendicular to the new normal, and its sign. Extrude, inset, bevel, mirror and bridge recompute the normals of the vertices they make, decimation recomputes every normal of the buffers it changes, and `modelgeometry normals` does it for the selection.
 
 ![The chicken's head and tail extruded 0.6 units, with the 1,974 new vertices selected and the geometry row in the selection panel](../media/model-geometry.png)
 
@@ -107,7 +119,13 @@ Aim IK (`modelaim <bone> <chain> <x> <y> <z> [<attachment>]`, or `model_ik` with
 
 The shield button, or picking a physics part, draws the model's collision shapes on their bones: convex hulls from their vertex and half-edge data, spheres and capsules. The picked part is highlighted. A hull whose half-edges do not pair up (each edge's twin must point back to it) is skipped rather than drawn wrong.
 
-Picking a physics part shows the same move field as meshes: x y z in Source units, then a scale about the part's center (`modelmovephysics`, `model_transform_physics`). Convex hulls have their vertex positions, plane offsets (each plane n·p = d becomes n·p = s·d + n·k), bounds, centroid, radii, volume, surface area and orthographic areas updated. Spheres and capsules have their centers and radii updated. The edit is one undo step. Parts made only of triangle meshes are not editable yet.
+Picking a physics part shows the same move field as meshes: x y z in Source units, then a scale about the part's center (`modelmovephysics`, `model_transform_physics`). Convex hulls have their vertex positions, plane offsets (each plane n·p = d becomes n·p = s·d + n·k), bounds, centroid, radii, volume, surface area and orthographic areas updated. Spheres and capsules have their centers and radii updated. Triangle meshes have their vertices and the boxes of their tree moved and scaled, so the tree stays valid. The edit is one undo step.
+
+## Physics triangle meshes
+
+Mesh parts hold vertices, triangles and a bounding-volume tree of 32-byte nodes (`assets/phys_mesh`). Each node is a box (minimum, then maximum) with two words. In an inner node, the top two bits of the first word give the split axis, and the rest give the right child's distance from the node, with the left child next to it. In a leaf, the top bits are 3, the rest the triangle count, and the second word the first triangle. Every one of the game's 4,918 physics meshes checks under this reading: every triangle sits in exactly one leaf, inside every box above it.
+
+The viewport draws mesh parts as triangle outlines (up to 20,000 triangles per mesh). `modelphysmesh <row> rebuild` (or `model_physics_mesh`) builds the tree again with Plumb's own builder: median splits on the longest axis of the triangle centers, four triangles per leaf. `modelphysmesh <row> selection` replaces the part's first mesh with the selected render faces in the part bone's space. Each is one undo step. The stored orthographic areas are multiples of 1/81, so they come from a 9×9 grid. Plumb's estimates (cell centers, cell overlap and box overlap) match a quarter of the game's values, so edits keep the stored values and only meshes built from a selection get the cell-center estimate.
 
 ## Rebuilding hulls
 
@@ -119,14 +137,27 @@ With a physics part picked, the refresh button rebuilds all its hulls from their
 
 The package button by the save folder exports the open model, with its edits, as `<folder>\<model>.glb` (`modelexport <path>`, `model_export_gltf`). The file holds LOD 0 with positions, normals, UVs, materials by name, the skeleton as a glTF skin with each joint named after its bone, and every embedded animation. Plumb reads glTF binaries with its own reader (`assets/gltf_read`): accessors of every component type, strides, normalized weights, the node tree and skins.
 
-The import button reads the `.glb` of the same name back (`modelimport <path>`, `model_import_gltf`). When the file has the model's vertices, as an export reshaped in Blender does, its positions replace the model's in every buffer as one undo step. Importing new topology, new skeletons and new animations is not done yet.
+The import button reads the `.glb` of the same name back (`modelimport <path>`, `model_import_gltf`). When the file has the model's vertices, as an export reshaped in Blender does, its positions replace the model's in every buffer as one undo step.
 
 `modelexport` and `modelimport` (and `model_export_file`, `model_import_file`) pick the format by extension:
 
 - `.obj` holds every vertex in model order with its normal and UV, Y-up like glTF, and LOD 0 faces grouped by part with `usemtl` set to the material path.
 - `.smd` is Valve's text format in Source's Z-up axes: the bone list, the bind skeleton as local positions and Euler angles, and LOD 0 triangles with up to four weighted bones per corner.
 
-Plumb writes and reads both itself (`assets/obj_io`, `assets/smd_io`). An import must have the model's vertices (`.obj`) or its LOD 0 triangles in the exported order (`.smd`). Positions within text rounding of the current ones keep their exact values, so an unchanged file moves nothing.
+- `.dmx` is a keyvalues2 DMX `DmeModel`: joints with local transforms and children, one `DmeMesh` whose vertex data holds positions, normals, UVs and four blend weights per vertex, and one face set per part.
+
+Plumb writes and reads them all itself (`assets/obj_io`, `assets/smd_io`, `assets/dmx`). An import into the existing vertices must have the model's vertices (`.obj`) or its LOD 0 triangles in the exported order (`.smd`). Positions within text rounding of the current ones keep their exact values, so an unchanged file moves nothing.
+
+## Importing new meshes
+
+`modelimportmesh <path> [<mesh>] [<call>] [noskeleton]` (or `model_import_mesh`) brings new geometry from a `.glb`, `.obj`, `.smd` or `.dmx` into a draw call, as one undo step:
+
+1. The file becomes one list of vertices, each with a position, normal, UV and up to four weighted bones (`assets/mesh_import`). `.obj` corners with the same position, normal and UV share a vertex, and DMX polygons are split into fans.
+2. The vertices are appended to the draw call's vertex buffer, each starting as a copy of the call's first vertex so every attribute in the layout has a value. Position, UV (in the buffer's float, half or 16-bit format) and normal and tangent (in the buffer's compressed format, or recomputed from the triangles when the file has none) are then written.
+3. The file's triangles replace the call's. Index counts, vertex ranges, bounds and later draw calls are updated as for topology edits.
+4. Bones are matched by name. Unless `noskeleton` is given, bones the model lacks are added under their parent at the file's bind position. Weights keep the four strongest bones, are rounded to sum to exactly 255, and go through the mesh's bone remapping table.
+
+DMX is read in both encodings. keyvalues2 text is parsed with element references by id. Binary DMX versions 1 to 5 are read: the string table, element headers, and attributes of all 14 types and their arrays. Plumb writes keyvalues2 for export, and binary 5 for its own round trip. CS2's game files contain no DMX, so the reader is checked against Plumb's writer only.
 
 ## Joints and ragdolls
 
@@ -278,7 +309,9 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelkey <bone> <frame> <rx> <ry> <rz> [<tx> <ty> <tz>]`, `modelkey clear` | Keys a bone of the playing game clip, or clears all keys. |
 | `modeldiff` | Compares the model with the file as opened. |
 | `modelchecks` | Lists problems in the model. |
-| `modelgeometry <op> [<amount>] [<depth>]` | Extrude, inset, bevel, split, weld, mirror, bridge or flip on the selection. |
+| `modelgeometry <op> [<amount>] [<depth>]` | Extrude, inset, bevel, split, weld, mirror, bridge, flip or normals on the selection. |
+| `modelimportmesh <path> [<mesh>] [<call>] [noskeleton]` | Imports new geometry from a `.glb`, `.obj`, `.smd` or `.dmx` into a draw call. |
+| `modelphysmesh <row> [rebuild or selection]` | Rebuilds a physics mesh's tree, or builds the mesh from the selected faces. |
 | `modelautosave [<file>]`, `modelrestore [<file>]` | Writes an autosave now, or reopens one. |
 | `modelab mark`, `modelab swap`, `modelab clear` | Marks, swaps to or forgets the B state. |
 | `modelnew <template> [<game path>]` | Starts a new model from a template, forked to the game path. |
@@ -303,7 +336,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 
 ## MCP
 
-65 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, topology edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, keys, retargeting, physics, joints and ragdolls, mesh buffers, glTF, OBJ and SMD files, cameras and turntables, diff, checks, autosave, A/B compare, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
+68 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, topology edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, keys, retargeting, physics, joints and ragdolls, mesh buffers, glTF, OBJ and SMD files, cameras and turntables, diff, checks, autosave, A/B compare, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
 
 ## Gates
 
@@ -327,8 +360,13 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--graph-all <pak01_dir.vpk> --model-out <report>` | All 232 graphs (42,936 nodes) load with every node link and data slot in range. All 232 reach a clip with default parameters; in 192 that clip is in the archive (the rest are templates whose clips come from variations). Driving each graph's ID parameters through every ID it compares reaches 832 distinct clips. |
 | `--anim-roundtrip <pak01_dir.vpk> --model-out <report>` | All 2,841 `.vnmclip_c` decode; all 391,198 frames sample with 0 invalid rotations out of 10.4 million and no reads outside the data; track counts match all 70 skeletons; all clips, skeletons and 232 graphs save and reload identically. Every frame is also encoded again with Plumb's encoder. 2,452 clips come back byte-identical; in the rest the encoder sometimes picks a different but equivalent component (0.04% of 38.5 million values). Every re-encoded pose decodes to the original within one quantization step (0 mismatches). |
 | `--model-interchange-all <pak01_dir.vpk> --model-out <report>` | Every model with a mesh is written as `.obj` and `.smd` and read back by Plumb's readers. The `.obj` must keep every vertex, UV and LOD 0 face. The `.smd` must keep every LOD 0 triangle, bone name and parent, and skin weight, and its bind skeleton must put every bone where the model has it, including bones at gimbal lock. Every 10th model is also lifted 3 units in the `.smd`, imported, saved, reloaded and checked: 13,992 of 13,992 both ways (25.3 million vertices, 26.9 million triangles, 1,399 imports). |
-| `--model-decimate-all <pak01_dir.vpk> --model-out <report>` | Every model with a mesh is decimated to half its triangles. Each must lose triangles, keep exactly the same open edges, reload identically, draw the right number of triangles, shrink its index buffers by exactly the triangles taken out, and undo exactly: 10,138 of 10,138 (26.0 million triangles to 16.1 million, mean error 0.41 units). 9.37 million of the 9.91 million removed triangles leave the index buffers; the rest are in meshlet or morph draw calls. The other 3,854 have nothing collapsible because every vertex sits on a seam or open edge. The worst error, 1,018 units, is on the dust skydome, which is a sky sphere thousands of units across. |
-| `--model-geometry-all <pak01_dir.vpk> --model-out <report>` | In every model with an editable mesh, a triangle that is the only face on its three vertices is extruded 2 units, inset, bevelled, split, welded, mirrored, bridged to a distant triangle and flipped. After each operation the model must reload with exactly the vertex and index counts the operation makes. Extruded vertices must sit 2 units along the face normal, and the extruded model must reload identically. Every operation must undo to the original bytes: 13,977 of 13,977 (17.3 million vertices added, 17.9 million triangles changed; 13,661 bridges, the rest have no suitable second triangle). 202 welds are refused because they would empty a two-triangle draw call. 24 models have no mesh the operations can take (one has morph targets). |
+| `--model-decimate-all <pak01_dir.vpk> --model-out <report>` | Every model with a mesh is decimated to half its triangles. Each must lose triangles, keep exactly the same open edges, reload identically, draw the right number of triangles, shrink its index buffers by exactly the triangles taken out, carry recomputed normals that match the new surface (85.5 million checked), and undo exactly: 10,138 of 10,138 (26.0 million triangles to 16.1 million, mean error 0.41 units). 9.37 million of the 9.91 million removed triangles leave the index buffers; the rest are in meshlet or morph draw calls. The other 3,854 have nothing collapsible because every vertex sits on a seam or open edge. The worst error, 1,018 units, is on the dust skydome, which is a sky sphere thousands of units across. |
+| `--model-geometry-all <pak01_dir.vpk> --model-out <report>` | In every model with an editable mesh, a triangle that is the only face on its three vertices is extruded 2 units, inset, bevelled, split, welded, mirrored, bridged to a distant triangle, flipped and given recomputed normals. After each operation the model must reload with exactly the vertex and index counts the operation makes. Extruded vertices must sit 2 units along the face normal, and the extruded model must reload identically. Written normals must match the surface and tangents must be perpendicular to them. Every operation must undo to the original bytes: 13,977 of 13,977 (17.3 million vertices added, 17.9 million triangles changed, 55,904 written normals checked; 13,661 bridges, the rest have no suitable second triangle). 202 welds are refused because they would empty a two-triangle draw call. 24 models have no mesh the operations can take (one has morph targets). |
+| `--model-normals-all <pak01_dir.vpk> --model-out <report>` | Every stored normal in the game is decoded and compared with smooth normals built from the triangles: 14.65 million packed 32-bit normals (mean dot product 0.90), 10.21 million 8-bit compressed ones (0.89) and 0.45 million floats (0.88). Every one encodes back to the same normal and tangent, and every decoded tangent is perpendicular to its normal. 11,190 stored 8-bit values outside the format's range are counted apart. Of the game's 18,821 draw calls, none uses meshlets and 223 are on morphing meshes. |
+| `--model-brush-all <pak01_dir.vpk> --model-out <report>` | In every model skinned to more than one bone, the weight brush paints the last bone onto a fifth of the model and then removes some of it again. Only vertices inside the brush change, the bone's weight moves the right way, weights sum to one, the model reloads with the painted weights, and the strokes undo to the original bytes: 200 of 200 (137,006 vertices painted). 382 skinned models use a single bone and 177 have no weight field. |
+| `--model-import-all <pak01_dir.vpk> --model-out <report>` | A UV sphere written as `.obj` text is imported into the first plain draw call of every model. The call must draw exactly the sphere's triangles, and positions, UVs and normals must come back. The model must reload identically and undo to its original bytes: 13,991 of 13,991. Every skinned model also takes the sphere as `.smd`, weighted half to its root bone and half to a new bone, which must be added once. Every vertex must reload on those two bones with those weights: 758 of 758. Models whose buffers have no weight field keep each vertex on its strongest bone (1.35 million vertices imported). |
+| `--model-physmesh-all <pak01_dir.vpk> --model-out <report>` | Every physics mesh in the game is read and its tree checked (4,918 of 4,918), rebuilt by Plumb's builder and checked again (4,918 of 4,918, 952,296 nodes against Valve's 962,130), and written back. The first mesh part of each model is then moved 1, −2, 3 and scaled 1.25: every vertex must land exactly and the tree must still check (4,605 parts). All 4,611 models reload identically. |
+| `--model-dmx-all <pak01_dir.vpk> --model-out <report>` | Every model with a mesh is written as keyvalues2 DMX and as binary DMX version 5, read back and turned into an import. Every vertex position, UV, LOD 0 triangle, joint name, joint parent and skin weight must come back (exactly from binary, within text rounding from keyvalues2): 13,992 of 13,992 (25.3 million vertices, 26.9 million triangles, 4.55 GB of text, 1.72 GB of binary). |
 | `--model-aim-all <pak01_dir.vpk> --model-out <report>` | In every model with a bone at least four deep, the deepest bone aims over a three-bone chain at a target off to the side, from a point 4 units along its axis. It must end within half a degree with every bone length kept: 140 of 140, worst 0.0000 degrees. |
 | `--model-presets-all <pak01_dir.vpk> --model-out <report>` | Every model's hitboxes are saved as a preset, the preset is changed and applied, every hitbox is checked against it, and the model reloads identically and undoes exactly: 339 of 339 (7,061 hitboxes). |
 | `--model-checks-all <pak01_dir.vpk> --model-out <report>` | All 6 templates find and load their game model. Every model is checked. 13,783 of 14,001 have no problems. The game itself names 404 bones its skeletons lack, uses 149 materials that are not in `pak01`, and has 9 models with no readable mesh. A bone name planted in each of the 768 skinned models is reported every time. |
@@ -339,11 +377,10 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 
 These are on the plan in `plumb-model-editor-plan.md` and are not in the editor yet:
 
-- importing new topology, skeletons and animations, and DMX;
-- recomputing and writing normals and tangents, and the UV editor; topology edits on meshlet draw calls and morphing meshes; dropping vertices that decimation leaves unused;
-- the weight brush in the viewport;
+- importing animations;
+- the UV editor; topology edits on morphing meshes (no CS2 draw call uses meshlets); dropping vertices that decimation leaves unused;
 - the curve editor, animation layers, blending, root motion editing, events and onion skin;
 - the anim graph editor and saving `.vnmgraph_c`;
-- physics triangle meshes;
+- matching the game's exact orthographic coverage for physics meshes; hulls with T-junctions in the hull writer;
 - viewmodel and arms pairs, agent variants, gloves, and fire and reload previews;
 - presets beyond hitboxes.

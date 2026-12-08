@@ -474,7 +474,10 @@ A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser
 - Models write out as `.vmdl` source in ModelDoc's node layout, with the mesh and animations in a `.glb` beside it. `--model-vmdl-all` writes all 14,001 and parses them back with every attachment, hitbox, body group and animation.
 - A diff lists every field and buffer changed since the model was opened.
 - Checks list missing bones, uneven weights, empty hitboxes, missing materials and broken joints. `--model-checks-all` checks all 14,001 models and catches a planted missing bone in all 768 skinned ones.
-- Topology edits extrude, inset, bevel, split, weld, mirror, bridge and flip selected faces. Vertex and index buffers grow and draw calls are updated in place. `--model-geometry-all` runs all eight on 13,977 models, checks the counts after a reload, and undoes each one to the original bytes.
+- Topology edits extrude, inset, bevel, split, weld, mirror, bridge and flip selected faces. Vertex and index buffers grow and draw calls are updated in place. `--model-geometry-all` runs them all on 13,977 models, checks the counts after a reload, and undoes each one to the original bytes.
+- Normals and tangents are decoded and written in both of CS2's compressed formats and recomputed after topology edits and decimation. All 24.9 million compressed normals in the game encode back to the same direction.
+- New meshes import from `.glb`, `.obj`, `.smd` and `.dmx` (keyvalues2 and binary DMX, read by Plumb's own reader) into any draw call, with UVs, normals, skin weights and missing bones added.
+- Physics triangle meshes draw in the viewport, move and scale with their part, and get bounding-volume trees from Plumb's own builder. All 4,918 trees in the game check under Plumb's reading of the format.
 - The open model autosaves a minute after the last edit, and an A/B button swaps between it and a marked state, each with its own undo history.
 - Models export to `.obj` and Valve `.smd` (skeleton and weights) with Plumb's own writers and import edited positions back. `--model-interchange-all` round-trips all 13,992 models with meshes both ways.
 - New models start from templates (prop, character, weapon, knife, chicken, hostage), and hitboxes save and apply as presets by bone (`--model-presets-all`: 339 of 339).

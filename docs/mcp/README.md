@@ -209,12 +209,15 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_autosave` | `op` (save or restore), `path` | Writes the model as an autosave now, or reopens one at its game path. |
 | `model_ab` | `op` (mark, swap or clear) | A/B compare between the model and a marked state, each with its own undo history. |
 | `model_export_file` | `path` | Exports the model as `.glb`, `.obj` (Y-up) or `.smd` (Source axes, skeleton and weights). |
-| `model_import_file` | `path` | Imports vertex positions from a `.glb`, `.obj` or `.smd` as one undo step. |
+| `model_import_file` | `path` | Imports vertex positions from a `.glb`, `.obj` or `.smd` as one undo step. `model_export_file` also writes `.dmx`. |
 | `model_new` | `template` (prop, character, weapon, knife, chicken, hostage), `path` | Opens the template's game model and forks it to the new game path. |
 | `model_preset` | `op` (save or apply), `path` | Saves the model's hitboxes as a preset file, or applies one to the same bones as one undo step. |
 | `model_decimate` | `keep`, `mesh` | Quadric decimation to the share of triangles, seams and open edges locked; reports the error in units. |
 | `model_view` | `mode` | Viewport mode: lit, albedo, normals, uv, clay or wireframe. |
-| `model_geometry` | `op`, `amount`, `depth` | Extrude, inset, bevel, split, weld, mirror, bridge or flip on the selected vertices as one undo step; new vertices become the selection. |
+| `model_geometry` | `op`, `amount`, `depth` | Extrude, inset, bevel, split, weld, mirror, bridge, flip or normals on the selected vertices as one undo step; new vertices get recomputed normals and become the selection. |
+| `model_brush` | `bone`, `vertex`, `radius`, `strength`, `subtract` | One weight brush dab around a vertex with a smooth falloff, as one undo step. |
+| `model_import_mesh` | `path`, `mesh`, `call`, `skeleton` | Imports new geometry from a `.glb`, `.obj`, `.smd` or `.dmx` into a draw call, adding the file's missing bones. |
+| `model_physics_mesh` | `row`, `from` | Rebuilds a physics mesh's tree, or builds the mesh from the selected faces. |
 | `model_save_vpk` | `path` | Packs the model, and the edited game clip, into a VPK at their game paths. |
 | `model_export_vmdl` | `folder` | Writes the model as ModelDoc-style `.vmdl` source with its mesh and animations in a `.glb` beside it. |
 | `model_fork` | `path` | Gives the open model a new game path, so saves never touch the original. |
