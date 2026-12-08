@@ -144,4 +144,44 @@ void models::editor::draw_selection_tools ( math::rect area ) {
 
 	}
 
+	y = field.bottom ( ) + 8.0f;
+	c.text ( bone_picked ? L"Weights: amount or source mesh, then an edit" : L"Weights: pick a bone to add, subtract or set", render::font::SMALL, math::vec2 ( left, y + row_h * 0.5f ), ink ( tone::INK_SOFT ), render::align::LEFT, right - left );
+	y += row_h + 2.0f;
+
+	math::rect amount_area ( left, y, 72.0f, 24.0f );
+
+	text_field ( make_id ( "model_weight_amount" ), model_weight_field, amount_area, L"0.25", icons::EXPORT, render::font::MONO );
+
+	const uint32_t weight_icons [ 8 ] = { icons::ADD, icons::REMOVE, icons::PIN, icons::WRAP, icons::GAUGE, icons::SWITCH, icons::BOLT, icons::COPY };
+	const wchar_t* weight_tips [ 8 ] = { L"Add the amount to the picked bone's weight", L"Subtract the amount from the picked bone's weight", L"Set the picked bone's weight to the amount", L"Smooth with triangle neighbors", L"Normalize to four bones summing to one", L"Mirror from the other side, left and right bones swapped", L"Auto-weight from the distance to each deforming bone", L"Transfer from the nearest vertex of the mesh number in the field" };
+	const char* weight_ids [ 8 ] = { "model_weight_add", "model_weight_subtract", "model_weight_set", "model_weight_smooth", "model_weight_normalize", "model_weight_mirror", "model_weight_auto", "model_weight_transfer" };
+	float x = amount_area.right ( ) + 18.0f;
+
+	for ( int32_t k = 0; k < 8; k++ ) {
+
+		bool needs_bone = k <= 2;
+
+		if ( needs_bone && !bone_picked )
+			continue;
+
+		if ( x > right - 8.0f )
+			break;
+
+		if ( icon_button ( make_id ( weight_ids [ k ] ), math::vec2 ( x, amount_area.center ( ).y ), 22.0f, weight_icons [ k ], 10.0f, weight_tips [ k ] ) ) {
+
+			double amount = k == 7 ? 0.0 : 0.25;
+			base::writer note;
+
+			if ( model_weight_field.text [ 0 ] )
+				base::parse_real ( model_weight_field.text, amount );
+
+			model_weight_op ( k, bone_picked ? static_cast < int32_t > ( model_outline [ static_cast < size_t > ( outline_pick ) ].stat ) : -1, static_cast < float > ( amount ), static_cast < int32_t > ( amount ), note );
+			model_save_note = base::text ( note.text ( ) );
+
+		}
+
+		x += 26.0f;
+
+	}
+
 }

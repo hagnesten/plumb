@@ -1,0 +1,16 @@
+plugin load vpk
+plugin load models
+assets @archive models/chicken/chicken.vmdl_c
+frames 20
+modelopen models/chicken/chicken.vmdl_c
+frames 10
+modelselect above 9
+modelpick bone:neck_2
+modelweights add neck_2 0.4
+modelweights smooth
+modelweights smooth
+frames 8
+shot weightpaint
+theme light
+frames 6
+shot weightpaintlight

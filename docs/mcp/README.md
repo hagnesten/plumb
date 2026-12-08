@@ -200,6 +200,7 @@ Start with `model_archive`, then `model_open`. `model_outline` numbers every row
 | `model_remove_bone` | `bone` | Removes a bone nothing uses; says what blocks it otherwise. |
 | `model_bind_pose` | `bone`, `x`, `y`, `z`, `rx`, `ry`, `rz` | Sets a bone's bind pose and updates the inverse bind matrices below it. |
 | `model_attachment` | `name`, `bone`, `x`, `y`, `z` | Adds an attachment on a bone, or moves an existing one. |
+| `model_weights` | `op`, `bone`, `amount` (0.25), `mesh` (0) | Edits the selected vertices' weights: `add`, `subtract`, `set`, `smooth`, `normalize`, `mirror`, `auto` or `transfer`. |
 
 ## Example: a longer AK-47 hitbox
 
@@ -264,7 +265,7 @@ save_project
   Start-Process C:\tools\plumb\Plumb.exe -ArgumentList --mcp -RedirectStandardInput requests.txt -RedirectStandardOutput tools.txt -Wait
   ```
 
-  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 38 starting with `model_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
+  `tools.txt` should hold the JSON tool list: the binary tools, 24 starting with `particle_`, 39 starting with `model_` and 14 starting with `material_`. If it does, check the path in the client's config; backslashes in JSON must be doubled.
 - **Only the binary tools appear.** The `plugins` folder is not next to `Plumb.exe`. Copy the whole release folder, not just the executable.
 - **"No archive is open"**. Call `particle_archive` first, with the full path to `pak01_dir.vpk`.
 - **Textures draw as soft round sprites.** That part of the archive (`pak01_NNN.vpk`) is not on disk. Effects still edit and save correctly.

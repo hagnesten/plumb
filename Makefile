@@ -133,6 +133,9 @@ SOURCES = \
 	src/plugins/models/views/skeleton/skeleton.cpp \
 	src/assets/skeleton_edit/skeleton_edit.cpp \
 	src/base/murmur/murmur.cpp \
+	src/assets/weights/weights.cpp \
+	src/plugins/models/tools/weights/weights.cpp \
+	src/plugins/models/harness/weights_all/weights_all.cpp \
 	src/assets/nm_anim/nm_anim.cpp \
 	src/plugins/models/views/editor/editor.cpp \
 	src/plugins/models/views/outliner/outliner.cpp \

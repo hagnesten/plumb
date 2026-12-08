@@ -167,6 +167,8 @@ namespace models {
 
 		bool model_skeleton_edit ( int32_t op, const wchar_t* first, const wchar_t* second, const float* values, int32_t count, base::writer& note );
 
+		int32_t model_weight_op ( int32_t op, int32_t bone, float amount, int32_t source_mesh, base::writer& note );
+
 		float draw_bone_tools ( float y, float left, float right );
 
 		float draw_attachment_tools ( float y, float left, float right );
@@ -178,6 +180,8 @@ namespace models {
 		plugin::field model_bone_pose_field;
 
 		plugin::field model_attach_field;
+
+		plugin::field model_weight_field;
 
 		void draw_weight_marks ( math::rect view );
 

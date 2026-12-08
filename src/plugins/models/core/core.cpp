@@ -13,6 +13,9 @@
 #include "assets/meshopt/meshopt.h"
 #include "assets/meshopt_encode/meshopt_encode.h"
 #include "plugins/models/tools/mesh/mesh.h"
+#include "plugins/models/tools/weights/weights.h"
+#include "plugins/models/harness/weights_all/weights_all.h"
+#include "assets/weights/weights.h"
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/views/inspector/inspector.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
@@ -237,6 +240,54 @@ bool models::editor::script ( const wchar_t* word, const wchar_t* rest ) {
 		base::writer note;
 
 		model_skeleton_edit ( op, first, second, values, given > 3 && given < 6 ? 3 : given, note );
+		model_save_note = base::text ( note.text ( ) );
+
+		return true;
+
+	}
+
+	if ( base::same_text ( word, L"modelweights" ) && rest ) {
+
+		plugin::words line = { rest };
+		wchar_t op_text [ 32 ] = { };
+		wchar_t bone_text [ 128 ] = { };
+		wchar_t number [ 32 ] = { };
+		double amount = 0.25;
+		int32_t op = -1;
+
+		line.next ( op_text, 32 );
+
+		for ( int32_t k = 0; k < 8; k++ )
+			if ( base::same_text ( op_text, models::weight_op_names [ k ] ) )
+				op = k;
+
+		if ( op <= 2 || op == 7 )
+			line.next ( bone_text, 128 );
+
+		if ( op <= 2 ) {
+
+			line.next ( number, 32 );
+
+			if ( number [ 0 ] )
+				base::parse_real ( number, amount );
+
+		}
+
+		base::writer note;
+		int32_t source = 0;
+
+		if ( op == 7 && bone_text [ 0 ] ) {
+
+			double mesh_number = 0.0;
+
+			base::parse_real ( bone_text, mesh_number );
+			source = static_cast < int32_t > ( mesh_number );
+
+		}
+
+		if ( op >= 0 )
+			model_weight_op ( op, op <= 2 ? model_bone_index ( bone_text ) : -1, static_cast < float > ( amount ), source, note );
+
 		model_save_note = base::text ( note.text ( ) );
 
 		return true;
@@ -728,6 +779,29 @@ int32_t models::editor::self_test ( wchar_t* report, int32_t room ) {
 
 	verify ( transform_ok, L"bone transforms turn into matrices and back, and a matrix times its inverse is the identity" );
 
+	assets::vertex_weights blend;
+	bool weights_ok = true;
+
+	blend.bones [ 0 ] = 3;
+	blend.bones [ 1 ] = 5;
+	blend.bones [ 2 ] = 8;
+	blend.bones [ 3 ] = 9;
+	blend.weights [ 0 ] = 0.4f;
+	blend.weights [ 1 ] = 0.3f;
+	blend.weights [ 2 ] = 0.2f;
+	blend.weights [ 3 ] = 0.1f;
+	assets::set_weight ( blend, 12, 0.5f );
+	weights_ok = math::abs ( assets::weight_of ( blend, 12 ) - 0.5f ) < 1.0f / 255.0f && math::abs ( assets::weight_sum ( blend ) - 1.0f ) < 0.0001f && assets::weight_of ( blend, 9 ) == 0.0f;
+	assets::add_weight ( blend, 3, -1.0f );
+	weights_ok = weights_ok && assets::weight_of ( blend, 3 ) == 0.0f && math::abs ( assets::weight_sum ( blend ) - 1.0f ) < 0.0001f;
+
+	int32_t bytes_sum = 0;
+
+	for ( int32_t k = 0; k < 4; k++ )
+		bytes_sum += static_cast < int32_t > ( blend.weights [ k ] * 255.0f + 0.5f );
+
+	verify ( weights_ok && bytes_sum == 255, L"set keeps the bone at its weight with three others, removing a bone renormalizes, and 8-bit weights sum to 255" );
+
 	const uint8_t murmur_text [ 5 ] = { 'h', 'e', 'l', 'l', 'o' };
 
 	verify ( base::murmur2 ( murmur_text, 5, 0 ) == 0xE56129CBu && base::murmur2_lower ( L"HeLLo", 0 ) == 0xE56129CBu, L"MurmurHash2 matches the reference value and lower-cases names" );
@@ -813,7 +887,7 @@ bool models::editor::harness ( ) {
 
 #ifdef PLUMB_HARNESS
 
-	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) );
+	return owner && ( harness::model_roundtrip_mode ( *owner ) || harness::model_edit_all_mode ( *owner ) || harness::anim_roundtrip_mode ( *owner ) || harness::model_mesh_all_mode ( *owner ) || harness::model_skin_all_mode ( *owner ) || harness::model_graph_all_mode ( *owner ) || harness::model_physics_all_mode ( *owner ) || harness::model_meshopt_all_mode ( *owner ) || harness::model_skeleton_all_mode ( *owner ) || harness::model_weights_all_mode ( *owner ) );
 
 #else
 

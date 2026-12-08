@@ -50,6 +50,19 @@ Picking a bone shows a bone panel above its fields:
 
 Picking an attachment shows a field to move it on its bone (`modelattach <name> <bone> <x> <y> <z>`, `model_attachment`, which also adds a new attachment when the name is new). Every skeleton edit is one undo step across all the blocks it touches.
 
+## Painting weights
+
+With vertices selected, the selection panel has a weights row: an amount field and eight buttons. Add, subtract and set need a picked bone.
+
+- **Add**, **subtract** and **set** change the picked bone's weight by or to the amount. The other bones scale to fill the rest; set keeps at most three of them so the bone ends at exactly the amount.
+- **Smooth** blends each vertex with its triangle neighbors, the vertex itself counting twice.
+- **Normalize** keeps the four strongest bones and makes them sum to one.
+- **Mirror** copies from the vertex on the other side and swaps left and right bones by name (`_L`/`_R`, `_l`/`_r`, `Left`/`Right`). The mirror axis is the one along which the named left and right bones are furthest apart.
+- **Auto** weights from the distance to each deforming bone (to the segment toward its children), using the four nearest.
+- **Transfer** copies from the nearest vertex of another mesh, whose number goes in the field.
+
+Weights are stored as four 8-bit values. Plumb rounds them so they always sum to exactly 255, and new bones go into the mesh's remapping table. Scripts use `modelweights <op> [<bone>] [<amount or mesh>]` and MCP uses `model_weights`. Each edit is one undo step.
+
 ## IK
 
 `modelik <bone> <x> <y> <z>` (or `model_ik` with mode `two_bone`) bends the bone's parent and grandparent so the bone reaches the target, like a foot or hand. The bend stays in the chain's current plane, and both bone lengths are kept. Out-of-reach targets straighten the chain toward them. `modellookat <bone> <x> <y> <z>` (mode `look_at`) turns the bone so its forward axis points at the target, like a head. Targets are in Source units. Each solve starts from the current pose, animated or bind, and the result skins the mesh like an animation frame. Picking another animation or stopping returns to normal playback. The self-test checks reach, length keeping, straightening and look-at direction.
@@ -105,12 +118,13 @@ Standalone CS2 clips (`.vnmclip_c`, the animation-graph format) also play. `mode
 | `modelremovebone <bone>` | Removes an unused bone. |
 | `modelbindpose <bone> <x> <y> <z> [<rx> <ry> <rz>]` | Sets a bind pose. |
 | `modelattach <name> <bone> <x> <y> <z>` | Adds or moves an attachment. |
+| `modelweights <op> [<bone>] [<amount or mesh>]` | Edits the selected vertices' weights: add, subtract, set, smooth, normalize, mirror, auto, transfer. |
 
 The scripts in [captures](captures) produce the README screenshots: `open.txt`, `edit.txt`, `hitboxes.txt`, `effects.txt`, `animation.txt` and `gameclips.txt`.
 
 ## MCP
 
-38 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, skeleton edits and attachments, IK, anim graphs, clip editing, physics, mesh buffers, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
+39 `model_` tools cover opening, the outline, fields, hitbox fitting, embedded and game clips, poses, effects, mesh and vertex edits, selection, skin binding, weight painting, skeleton edits and attachments, IK, anim graphs, clip editing, physics, mesh buffers, history and saving. [docs/mcp](../mcp/README.md#model-tools) lists their arguments.
 
 ## Gates
 
@@ -121,6 +135,7 @@ The scripts in [captures](captures) produce the README screenshots: `open.txt`, 
 | `--model-mesh-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` | The first mesh of every model is moved, saved, reloaded identically, checked vertex by vertex and undone exactly. Then every other vertex of one buffer is moved alone, and every vertex is checked to have moved only if it was selected. Then all faces of one buffer are deleted, the drawn triangle count is checked, and the delete is undone. 13,992 of 13,992 models with a mesh pass (22.4 million vertices moved, 22.6 million faces deleted). |
 | `--model-meshopt-all <pak01_dir.vpk> --model-out <report>` | Every meshopt-compressed buffer of every model is decoded, encoded again with Plumb's encoders in its original version and decoded back: 13,992 of 13,992 models (15,102 vertex buffers, 2,139 of them version 1, and 15,486 index buffers; 24.7 million vertices, 82.2 million indices). All vertices come back byte for byte and all triangles in the same rotation. The encoded buffers total 411.75 MB against 411.58 MB in the game files. |
 | `--model-skeleton-all <pak01_dir.vpk> --model-out <report>` | In every model with a skeleton the last bone is renamed, a bone is added under the first and checked to sit where it was put, the last bone with a non-root parent is moved under the first bone with its world pose checked for it and everything below it, the first bone's bind pose is moved (stored inverse binds must still match), an attachment is added and moved, the added bone is removed, and the model saves, reloads identically and undoes exactly: 768 of 768 (11,302 bones, 3,838 names replaced, 324 reparented, 258 attachments added). |
+| `--model-weights-all <pak01_dir.vpk> --model-out <report>` | All vertices of the first mesh of every skinned model go through normalize, add, subtract, set, smooth, mirror, auto and transfer. After each edit the model is saved and reloaded, every vertex must carry exactly the computed weights summing to one, vertices without weight data and every unselected vertex must be unchanged, and transferring from the same mesh must change nothing. Then the model saves identically and all eight edits undo exactly: 759 of 759 (15.6 million vertex checks, 166,521 vertices changed by mirroring). |
 | `--model-skin-all <pak01_dir.vpk> --model-out <report>` | In every skinned model, 16 vertices are bound to the last bone. After a reload exactly those vertices weigh fully on it, every other vertex keeps its bones and weights, positions are unchanged, and the bind undoes exactly: 377 of 377. |
 | `--model-physics-all <pak01_dir.vpk> --model-out <report>` | In every model whose first physics part has hulls, spheres or capsules, the part is scaled 1.5x and moved. Every hull coordinate is checked, every hull must still lie inside its own planes, the model must reload identically, and undo must restore it: 1,371 of 1,371 (7,467 hulls, 274,932 coordinates). |
 | `--graph-all <pak01_dir.vpk> --model-out <report>` | All 232 graphs (42,936 nodes) load with every node link and data slot in range. All 232 reach a clip with default parameters; in 192 that clip is in the archive (the rest are templates whose clips come from variations). Driving each graph's ID parameters through every ID it compares reaches 832 distinct clips. |

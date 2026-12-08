@@ -2,6 +2,7 @@
 #include "plugins/models/tools/save/save.h"
 #include "plugins/models/tools/hitbox/hitbox.h"
 #include "plugins/models/tools/mesh/mesh.h"
+#include "plugins/models/tools/weights/weights.h"
 #include "plugins/models/views/inspector/inspector.h"
 #include "plugins/shared/disk/disk.h"
 #include "base/math/math.h"
@@ -46,7 +47,8 @@ const plugin::mcp_tool_info models::model_mcp_tools [ model_mcp_count ] = {
 	{ "model_reparent_bone", "Move a bone under another parent and keep its world pose. The new parent must come earlier in the skeleton and must not be below the bone. Mesh skeletons get the new parent name. One undo step.", "bone!:Bone name|parent:New parent name, empty for the root" },
 	{ "model_remove_bone", "Remove a bone that nothing is skinned, attached or hit-tested to. Its children move to its parent and keep their world pose; later bone indices shift. Explains what blocks the removal otherwise.", "bone!:Bone name" },
 	{ "model_bind_pose", "Set a bone's bind pose (local offset, and rotation in degrees when given). The inverse bind matrices of the bone and everything below it are updated so the mesh stays where it is at rest. One undo step.", "bone!:Bone name|x!:Local X|y!:Local Y|z!:Local Z|rx:Rotation about X in degrees|ry:Rotation about Y|rz:Rotation about Z" },
-	{ "model_attachment", "Add an attachment on a bone at a local offset, or move an existing attachment to a new offset. One undo step.", "name!:Attachment name|bone:Bone for a new attachment|x:Offset X in Source units|y:Offset Y|z:Offset Z" }
+	{ "model_attachment", "Add an attachment on a bone at a local offset, or move an existing attachment to a new offset. One undo step.", "name!:Attachment name|bone:Bone for a new attachment|x:Offset X in Source units|y:Offset Y|z:Offset Z" },
+	{ "model_weights", "Edit the skin weights of the selected vertices (select with model_select first): add, subtract or set a bone's weight by amount, smooth with triangle neighbors, normalize, mirror from the other side (left/right bones swapped by name), auto-weight from the distance to each deforming bone, or transfer from the nearest vertex of another mesh. Every vertex keeps at most 4 bones summing to exactly 1. One undo step.", "op!:add, subtract, set, smooth, normalize, mirror, auto or transfer|bone:Bone name for add, subtract and set|amount:Weight for add, subtract and set, default 0.25|mesh#:Source mesh number for transfer, default 0" }
 };
 
 const wchar_t* const models::model_kind_names [ model_kind_count ] = { L"group", L"mesh", L"material", L"body", L"lod", L"bone", L"attachment", L"hitboxset", L"hitbox", L"physics", L"animation", L"sequence" };
@@ -1094,6 +1096,47 @@ bool models::editor::mcp_call ( int32_t index, const plugin::mcp_argument* args,
 			base::writer note;
 
 			ok = model_skeleton_edit ( ops [ pick ], first.get ( ), second.get ( ), values, given, note );
+
+			if ( !ok )
+				fail ( note.text ( ) );
+			else
+				text.add ( note.text ( ) );
+
+			break;
+
+		}
+
+		case 38: {
+
+			const wchar_t* op_text = mcp_args::mcp_text ( args, count, L"op" );
+			const wchar_t* bone_text = mcp_args::mcp_text ( args, count, L"bone" );
+			int32_t op = -1;
+
+			for ( int32_t k = 0; k < 8 && op_text; k++ )
+				if ( base::same_text ( op_text, weight_op_names [ k ] ) )
+					op = k;
+
+			if ( op < 0 ) {
+
+				fail ( L"op must be add, subtract, set, smooth, normalize, mirror, auto or transfer." );
+
+				break;
+
+			}
+
+			int32_t bone = bone_text && *bone_text ? model_bone_index ( bone_text ) : -1;
+
+			if ( op <= 2 && bone < 0 ) {
+
+				fail ( L"add, subtract and set need a bone name from model_bones." );
+
+				break;
+
+			}
+
+			base::writer note;
+
+			ok = model_weight_op ( op, bone, static_cast < float > ( mcp_args::mcp_number ( args, count, L"amount", 0.25 ) ), static_cast < int32_t > ( mcp_args::mcp_number ( args, count, L"mesh", 0.0 ) ), note ) > 0;
 
 			if ( !ok )
 				fail ( note.text ( ) );

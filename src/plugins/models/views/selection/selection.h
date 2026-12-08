@@ -4,6 +4,6 @@
 
 namespace models {
 
-	constexpr float selection_panel_height = 96.0f;
+	constexpr float selection_panel_height = 156.0f;
 
 }

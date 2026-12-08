@@ -90,6 +90,7 @@
     <ClCompile Include="src\assets\vmat\vmat.cpp" />
     <ClCompile Include="src\assets\vmdl\vmdl.cpp" />
     <ClCompile Include="src\assets\vpk\vpk.cpp" />
+    <ClCompile Include="src\assets\weights\weights.cpp" />
     <ClCompile Include="src\assets\writers\writers.cpp" />
     <ClCompile Include="src\base\bytes\bytes.cpp" />
     <ClCompile Include="src\base\clock\clock.cpp" />
@@ -135,6 +136,7 @@
     <ClCompile Include="src\plugins\models\harness\roundtrip\roundtrip.cpp" />
     <ClCompile Include="src\plugins\models\harness\skeleton_all\skeleton_all.cpp" />
     <ClCompile Include="src\plugins\models\harness\skin_all\skin_all.cpp" />
+    <ClCompile Include="src\plugins\models\harness\weights_all\weights_all.cpp" />
     <ClCompile Include="src\plugins\models\tools\animation\animation.cpp" />
     <ClCompile Include="src\plugins\models\tools\clip_edit\clip_edit.cpp" />
     <ClCompile Include="src\plugins\models\tools\document\document.cpp" />
@@ -150,6 +152,7 @@
     <ClCompile Include="src\plugins\models\tools\selection\selection.cpp" />
     <ClCompile Include="src\plugins\models\tools\skeleton\skeleton.cpp" />
     <ClCompile Include="src\plugins\models\tools\skin\skin.cpp" />
+    <ClCompile Include="src\plugins\models\tools\weights\weights.cpp" />
     <ClCompile Include="src\plugins\models\views\editor\editor.cpp" />
     <ClCompile Include="src\plugins\models\views\graph\graph.cpp" />
     <ClCompile Include="src\plugins\models\views\inspector\inspector.cpp" />
@@ -223,6 +226,7 @@
     <ClInclude Include="src\assets\vmat\vmat.h" />
     <ClInclude Include="src\assets\vmdl\vmdl.h" />
     <ClInclude Include="src\assets\vpk\vpk.h" />
+    <ClInclude Include="src\assets\weights\weights.h" />
     <ClInclude Include="src\assets\writers\writers.h" />
     <ClInclude Include="src\base\bytes\bytes.h" />
     <ClInclude Include="src\base\clock\clock.h" />
@@ -277,6 +281,7 @@
     <ClInclude Include="src\plugins\models\harness\roundtrip\roundtrip.h" />
     <ClInclude Include="src\plugins\models\harness\skeleton_all\skeleton_all.h" />
     <ClInclude Include="src\plugins\models\harness\skin_all\skin_all.h" />
+    <ClInclude Include="src\plugins\models\harness\weights_all\weights_all.h" />
     <ClInclude Include="src\plugins\models\tools\animation\animation.h" />
     <ClInclude Include="src\plugins\models\tools\clip_edit\clip_edit.h" />
     <ClInclude Include="src\plugins\models\tools\document\document.h" />
@@ -292,6 +297,7 @@
     <ClInclude Include="src\plugins\models\tools\selection\selection.h" />
     <ClInclude Include="src\plugins\models\tools\skeleton\skeleton.h" />
     <ClInclude Include="src\plugins\models\tools\skin\skin.h" />
+    <ClInclude Include="src\plugins\models\tools\weights\weights.h" />
     <ClInclude Include="src\plugins\models\views\editor\editor.h" />
     <ClInclude Include="src\plugins\models\views\graph\graph.h" />
     <ClInclude Include="src\plugins\models\views\inspector\inspector.h" />

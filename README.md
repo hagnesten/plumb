@@ -467,6 +467,7 @@ A plugin (Ctrl+Alt+M) that opens any Counter-Strike 2 model from the VPK Browser
 - Game clips can be edited (rotate a bone across every frame) and saved as `.vnmclip_c` with Plumb's own encoder. Saved clips reload frame for frame. Re-encoding all 2,841 CS2 clips reproduces every pose within one quantization step.
 - CS2 animation graphs (`.vnmgraph_c`) open in a graph pane with their control parameters and the active node chain. Changing a parameter re-evaluates the state machines and selectors and plays the clip they reach on the model. `--graph-all` checks all 232 graphs: every one reaches a clip, and driving their ID parameters reaches 832 distinct clips.
 - Two-bone IK and look-at pose the skeleton on the skinned mesh: a chicken's foot can be lifted toward a point, or its head turned to look at one.
+- Skin weights of selected vertices can be added to, subtracted from, set, smoothed, normalized, mirrored left to right, auto-weighted from bone distance, and transferred from another mesh. Weights always keep four bones summing to exactly one. `--model-weights-all` runs all eight edits on every one of the 759 skinned models, reloading after each and checking every vertex: 759 pass.
 - Bones can be renamed (in every block that names them, with physics name hashes recomputed), added, reparented with their world pose kept, and removed when nothing is skinned, attached or hit-tested to them. A bone's bind pose can be set; the inverse bind matrices below it follow so the mesh stays at rest. Attachments can be added and moved. `--model-skeleton-all` does all of this to every one of the 768 models with a skeleton (11,302 bones): 768 pass, reload identically and undo exactly.
 - Meshes can be moved and scaled. The vertex buffers are decoded from both CS2 layouts (per-buffer `MVTX` blocks and packed `MBUF`/VBIB blocks, meshopt- or zstd-compressed) and written back as one undo step. Buffers that were meshopt-compressed are compressed again with Plumb's own meshopt vertex and index encoders. `--model-meshopt-all` re-encodes all 30,588 compressed buffers in the game and decodes them back exactly, at 411.75 MB against the original 411.58 MB. `--model-mesh-all <pak01_dir.vpk> --model-out <report> --model-work <folder>` moves the first mesh of every model, saves to disk, reloads, checks that exactly that mesh's vertices moved by the requested amount, then undoes. 13,992 of 13,992 models with a mesh pass (22.4 million vertices); the other 9 have no mesh.
 
@@ -485,6 +486,8 @@ Picking an attachment shows a field for a particle system. Any CS2 effect (or a 
 ![Model Editor showing the chicken's head_ENV skin weights](docs/media/model-weights.png)
 
 ![Model Editor posing the chicken with two-bone IK on a leg and look-at on the head](docs/media/model-ik.png)
+
+![Model Editor painting weights onto the chicken's neck and smoothing them](docs/media/model-weightpaint.png)
 
 ![Model Editor bone panel after renaming the chicken's head, adding a comb bone and attachment, and moving the bind pose](docs/media/model-skeleton.png)
 
