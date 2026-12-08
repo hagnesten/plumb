@@ -352,7 +352,8 @@ bool render::symbol_outline ( uint32_t code, outline& out ) {
 
 		}
 
-		case 0xE838: {
+		case 0xE838:
+		case 0xE8B7: {
 
 			float folder [ 12 ] = { 1.5f, 3.5f, 6.0f, 3.5f, 7.5f, 5.0f, 14.5f, 5.0f, 14.5f, 13.0f, 1.5f, 13.0f };
 
@@ -594,6 +595,280 @@ bool render::symbol_outline ( uint32_t code, outline& out ) {
 
 			pen.path ( pencil, 5, true );
 			pen.line ( 9.5f, 4.0f, 12.0f, 6.5f );
+			break;
+
+		}
+
+		case 0xEC4A:
+			pen.arc ( 8.0f, 9.5f, 6.0f, 150.0f * deg, 390.0f * deg );
+			pen.line ( 8.0f, 9.5f, 11.0f, 5.5f );
+			pen.dot ( 8.0f, 9.5f, 1.2f );
+			break;
+
+		case 0xE839:
+			pen.box ( 6.0f, 1.5f, 10.0f, 5.5f );
+			pen.box ( 1.5f, 10.5f, 5.5f, 14.5f );
+			pen.box ( 10.5f, 10.5f, 14.5f, 14.5f );
+			pen.line ( 8.0f, 5.5f, 8.0f, 8.0f );
+			pen.line ( 3.5f, 8.0f, 12.5f, 8.0f );
+			pen.line ( 3.5f, 8.0f, 3.5f, 10.5f );
+			pen.line ( 12.5f, 8.0f, 12.5f, 10.5f );
+			break;
+
+		case 0xEB9F: {
+
+			float hills [ 10 ] = { 1.5f, 12.0f, 6.0f, 7.5f, 9.0f, 10.5f, 11.0f, 8.5f, 14.5f, 12.0f };
+
+			pen.box ( 1.5f, 2.5f, 14.5f, 13.5f );
+			pen.path ( hills, 5, false );
+			pen.dot ( 11.0f, 5.5f, 1.1f );
+			break;
+
+		}
+
+		case 0xE767: {
+
+			float speaker [ 12 ] = { 1.5f, 6.0f, 4.5f, 6.0f, 8.5f, 2.5f, 8.5f, 13.5f, 4.5f, 10.0f, 1.5f, 10.0f };
+
+			pen.path ( speaker, 6, true );
+			pen.arc ( 8.5f, 8.0f, 3.0f, -45.0f * deg, 45.0f * deg );
+			pen.arc ( 8.5f, 8.0f, 5.5f, -45.0f * deg, 45.0f * deg );
+			break;
+
+		}
+
+		case 0xE740: {
+
+			float corners [ 4 ] [ 6 ] = { { 2.0f, 6.0f, 2.0f, 2.0f, 6.0f, 2.0f }, { 10.0f, 2.0f, 14.0f, 2.0f, 14.0f, 6.0f }, { 14.0f, 10.0f, 14.0f, 14.0f, 10.0f, 14.0f }, { 6.0f, 14.0f, 2.0f, 14.0f, 2.0f, 10.0f } };
+
+			for ( int32_t i = 0; i < 4; i++ )
+				pen.path ( corners [ i ], 3, false );
+
+			break;
+
+		}
+
+		case 0xE73F: {
+
+			float corners [ 4 ] [ 6 ] = { { 6.0f, 2.0f, 6.0f, 6.0f, 2.0f, 6.0f }, { 10.0f, 2.0f, 10.0f, 6.0f, 14.0f, 6.0f }, { 14.0f, 10.0f, 10.0f, 10.0f, 10.0f, 14.0f }, { 2.0f, 10.0f, 6.0f, 10.0f, 6.0f, 14.0f } };
+
+			for ( int32_t i = 0; i < 4; i++ )
+				pen.path ( corners [ i ], 3, false );
+
+			break;
+
+		}
+
+		case 0xE7B8: {
+
+			float lid [ 8 ] = { 2.0f, 5.5f, 4.0f, 2.0f, 12.0f, 2.0f, 14.0f, 5.5f };
+
+			pen.box ( 2.0f, 5.5f, 14.0f, 14.0f );
+			pen.path ( lid, 4, false );
+			pen.line ( 8.0f, 2.0f, 8.0f, 5.5f );
+			pen.line ( 6.0f, 8.5f, 10.0f, 8.5f );
+			break;
+
+		}
+
+		case 0xE77B:
+			pen.ring ( 8.0f, 5.0f, 3.0f );
+			pen.arc ( 8.0f, 15.0f, 6.0f, 195.0f * deg, 345.0f * deg );
+			break;
+
+		case 0xE768: {
+
+			float triangle [ 6 ] = { 4.0f, 2.5f, 13.0f, 8.0f, 4.0f, 13.5f };
+
+			pen.path ( triangle, 3, true );
+			break;
+
+		}
+
+		case 0xE769:
+			pen.line ( 5.0f, 3.0f, 5.0f, 13.0f );
+			pen.line ( 11.0f, 3.0f, 11.0f, 13.0f );
+			break;
+
+		case 0xE751: {
+
+			float head [ 6 ] = { 9.0f, 10.5f, 7.0f, 12.5f, 9.0f, 14.5f };
+
+			pen.line ( 2.0f, 3.5f, 14.0f, 3.5f );
+			pen.line ( 2.0f, 8.0f, 11.5f, 8.0f );
+			pen.arc ( 11.5f, 10.25f, 2.25f, 270.0f * deg, 450.0f * deg );
+			pen.line ( 11.5f, 12.5f, 7.0f, 12.5f );
+			pen.path ( head, 3, false );
+			pen.line ( 2.0f, 12.5f, 4.5f, 12.5f );
+			break;
+
+		}
+
+		case 0xE709: {
+
+			float plane [ 8 ] = { 1.5f, 8.0f, 14.5f, 2.0f, 10.0f, 14.5f, 7.5f, 9.0f };
+
+			pen.path ( plane, 4, true );
+			pen.line ( 7.5f, 9.0f, 14.5f, 2.0f );
+			break;
+
+		}
+
+		case 0xE7A7: {
+
+			float head [ 6 ] = { 5.0f, 3.0f, 2.0f, 6.0f, 5.0f, 9.0f };
+
+			pen.line ( 2.0f, 6.0f, 10.0f, 6.0f );
+			pen.arc ( 10.0f, 10.0f, 4.0f, 270.0f * deg, 450.0f * deg );
+			pen.line ( 10.0f, 14.0f, 6.0f, 14.0f );
+			pen.path ( head, 3, false );
+			break;
+
+		}
+
+		case 0xE7A6: {
+
+			float head [ 6 ] = { 11.0f, 3.0f, 14.0f, 6.0f, 11.0f, 9.0f };
+
+			pen.line ( 14.0f, 6.0f, 6.0f, 6.0f );
+			pen.arc ( 6.0f, 10.0f, 4.0f, 270.0f * deg, 90.0f * deg );
+			pen.line ( 6.0f, 14.0f, 10.0f, 14.0f );
+			pen.path ( head, 3, false );
+			break;
+
+		}
+
+		case 0xE734: {
+
+			float star [ 20 ];
+
+			for ( int32_t i = 0; i < 10; i++ ) {
+
+				float a = ( -90.0f + 36.0f * static_cast < float > ( i ) ) * deg;
+				float r = ( i & 1 ) ? 2.8f : 6.5f;
+
+				star [ i * 2 ] = 8.0f + math::cos ( a ) * r;
+				star [ i * 2 + 1 ] = 8.5f + math::sin ( a ) * r;
+
+			}
+
+			pen.path ( star, 10, true );
+			break;
+
+		}
+
+		case 0xE71A:
+			pen.box ( 3.5f, 3.5f, 12.5f, 12.5f );
+			break;
+
+		case 0xEA18: {
+
+			float shield [ 12 ] = { 8.0f, 1.5f, 14.0f, 3.5f, 13.0f, 9.0f, 8.0f, 14.5f, 3.0f, 9.0f, 2.0f, 3.5f };
+
+			pen.path ( shield, 6, true );
+			break;
+
+		}
+
+		case 0xE916:
+			pen.ring ( 8.0f, 9.0f, 5.5f );
+			pen.line ( 8.0f, 9.0f, 8.0f, 6.0f );
+			pen.line ( 6.0f, 1.5f, 10.0f, 1.5f );
+			pen.line ( 8.0f, 1.5f, 8.0f, 3.5f );
+			pen.line ( 12.3f, 4.4f, 13.5f, 3.2f );
+			break;
+
+		case 0xE707:
+		case 0xE81D:
+			pen.ring ( 8.0f, 6.0f, 2.0f );
+			pen.arc ( 8.0f, 6.0f, 5.0f, 150.0f * deg, 390.0f * deg );
+			pen.line ( 8.0f + math::cos ( 150.0f * deg ) * 5.0f, 6.0f + math::sin ( 150.0f * deg ) * 5.0f, 8.0f, 15.0f );
+			pen.line ( 8.0f + math::cos ( 30.0f * deg ) * 5.0f, 6.0f + math::sin ( 30.0f * deg ) * 5.0f, 8.0f, 15.0f );
+			break;
+
+		case 0xE8A3:
+			pen.ring ( 6.5f, 6.5f, 4.5f );
+			pen.line ( 10.0f, 10.0f, 14.0f, 14.0f );
+			pen.line ( 4.5f, 6.5f, 8.5f, 6.5f );
+			pen.line ( 6.5f, 4.5f, 6.5f, 8.5f );
+			break;
+
+		case 0xE790:
+			pen.ring ( 8.0f, 8.0f, 6.3f );
+			pen.dot ( 5.0f, 6.5f, 1.1f );
+			pen.dot ( 8.0f, 4.5f, 1.1f );
+			pen.dot ( 11.0f, 6.5f, 1.1f );
+			pen.dot ( 6.0f, 10.5f, 1.1f );
+			break;
+
+		case 0xE7AD: {
+
+			float head [ 6 ] = { 6.8f, 0.6f, 9.0f, 2.5f, 6.8f, 4.4f };
+
+			pen.arc ( 8.0f, 8.0f, 5.5f, 0.0f, 270.0f * deg );
+			pen.path ( head, 3, false );
+			break;
+
+		}
+
+		case 0xE714: {
+
+			float lens [ 8 ] = { 10.5f, 7.0f, 14.5f, 4.5f, 14.5f, 11.5f, 10.5f, 9.0f };
+
+			pen.box ( 1.5f, 4.0f, 10.5f, 12.0f );
+			pen.path ( lens, 4, true );
+			break;
+
+		}
+
+		case 0xE72E:
+			pen.box ( 3.0f, 7.0f, 13.0f, 14.5f );
+			pen.arc ( 8.0f, 7.0f, 3.5f, 180.0f * deg, 360.0f * deg );
+			pen.dot ( 8.0f, 10.75f, 1.0f );
+			break;
+
+		case 0xE8AB: {
+
+			float right [ 6 ] = { 10.0f, 2.0f, 13.0f, 5.0f, 10.0f, 8.0f };
+			float left [ 6 ] = { 6.0f, 8.0f, 3.0f, 11.0f, 6.0f, 14.0f };
+
+			pen.line ( 2.0f, 5.0f, 13.0f, 5.0f );
+			pen.path ( right, 3, false );
+			pen.line ( 14.0f, 11.0f, 3.0f, 11.0f );
+			pen.path ( left, 3, false );
+			break;
+
+		}
+
+		case 0xE890: {
+
+			float eye [ 40 ];
+
+			for ( int32_t i = 0; i < 10; i++ ) {
+
+				float t = static_cast < float > ( i ) / 9.0f;
+				float top = ( 208.0f + 124.0f * t ) * deg;
+				float bottom = ( 28.0f + 124.0f * t ) * deg;
+
+				eye [ i * 2 ] = 8.0f + math::cos ( top ) * 8.5f;
+				eye [ i * 2 + 1 ] = 12.0f + math::sin ( top ) * 8.5f;
+				eye [ 20 + i * 2 ] = 8.0f + math::cos ( bottom ) * 8.5f;
+				eye [ 20 + i * 2 + 1 ] = 4.0f + math::sin ( bottom ) * 8.5f;
+
+			}
+
+			pen.path ( eye, 20, true );
+			pen.ring ( 8.0f, 8.0f, 2.2f );
+			break;
+
+		}
+
+		case 0xE74A: {
+
+			float head [ 6 ] = { 3.0f, 7.0f, 8.0f, 2.0f, 13.0f, 7.0f };
+
+			pen.line ( 8.0f, 14.0f, 8.0f, 2.0f );
+			pen.path ( head, 3, false );
 			break;
 
 		}
