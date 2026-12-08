@@ -154,7 +154,33 @@ bool models::editor::model_retarget_clip ( const wchar_t* template_path, const w
 
 	}
 
-	if ( !read_archive_file ( *archive, target.parts [ 0 ].skeleton.get ( ), target_skeleton_bytes ) || !assets::load_nm_skeleton ( target_skeleton_bytes.data ( ), static_cast < uint64_t > ( target_skeleton_bytes.count ( ) ), target_skeleton ) ) {
+	assets::retarget_map map;
+	assets::nm_clip_data baked;
+	int32_t pick = -1;
+
+	for ( int32_t p = 0; p < target.parts.count ( ); p++ ) {
+
+		assets::nm_skeleton candidate;
+		assets::retarget_map candidate_map;
+
+		target_skeleton_bytes.clear ( );
+
+		if ( !read_archive_file ( *archive, target.parts [ static_cast < size_t > ( p ) ].skeleton.get ( ), target_skeleton_bytes ) || !assets::load_nm_skeleton ( target_skeleton_bytes.data ( ), static_cast < uint64_t > ( target_skeleton_bytes.count ( ) ), candidate ) )
+			continue;
+
+		assets::build_retarget_map ( source_skeleton, candidate, candidate_map );
+
+		if ( pick < 0 || candidate_map.mapped > map.mapped ) {
+
+			pick = p;
+			map = candidate_map;
+			target_skeleton = candidate;
+
+		}
+
+	}
+
+	if ( pick < 0 ) {
 
 		note.add ( L"The target clip's skeleton could not be read." );
 
@@ -162,14 +188,17 @@ bool models::editor::model_retarget_clip ( const wchar_t* template_path, const w
 
 	}
 
-	assets::retarget_map map;
-	assets::nm_clip_data baked;
-
-	assets::build_retarget_map ( source_skeleton, target_skeleton, map );
-
-	if ( map.mapped == 0 || !assets::retarget_part ( source, target.parts [ 0 ], target_skeleton, map, baked ) ) {
+	if ( map.mapped == 0 ) {
 
 		note.add ( L"No bones of the two skeletons share a name." );
+
+		return false;
+
+	}
+
+	if ( !assets::retarget_part ( source, target.parts [ static_cast < size_t > ( pick ) ], target_skeleton, map, baked ) ) {
+
+		note.add ( L"The clip could not be retargeted onto " ).add ( target_skeleton.id.get ( ) ).add ( L"." );
 
 		return false;
 
@@ -190,13 +219,13 @@ bool models::editor::model_retarget_clip ( const wchar_t* template_path, const w
 
 	}
 
-	baked.node = target.parts [ 0 ].node;
+	baked.node = target.parts [ static_cast < size_t > ( pick ) ].node;
 	assets::store_nm_part ( target_doc.blocks [ static_cast < size_t > ( block ) ].tree, baked );
 	target_doc.blocks [ static_cast < size_t > ( block ) ].changed = true;
 
 	assets::nm_clip reloaded;
 
-	if ( !assets::save_editable_doc ( target_doc, bytes ) || !disk::write_bytes ( path.text ( ), bytes ) || !assets::load_nm_clip ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), reloaded ) || reloaded.parts.empty ( ) || reloaded.parts [ 0 ].frames != source.frames ) {
+	if ( !assets::save_editable_doc ( target_doc, bytes ) || !disk::write_bytes ( path.text ( ), bytes ) || !assets::load_nm_clip ( bytes.data ( ), static_cast < uint64_t > ( bytes.count ( ) ), reloaded ) || reloaded.parts.count ( ) <= pick || reloaded.parts [ static_cast < size_t > ( pick ) ].frames != source.frames ) {
 
 		note.add ( L"The retargeted clip could not be written or does not reload." );
 
