@@ -384,24 +384,11 @@ Operations work in model units:
 | Relief | `relief raise <depth>`, `relief groove <depth>` (along the mask's edge), `relief noise <scale> <depth>` and `relief pattern <kind> <scale> <width> <depth>` build a height map inside the mask. It becomes a tangent-space normal map, with slopes measured in model units between neighbouring texels, which `model_render` uses |
 | Output | `save <file.png>` |
 
-The canvas replaces the material's texture in the viewport and in `model_render`. `material_texture` (Material Editor) writes the saved image as a BC7 `.vtex_c` with mips for the game. [captures/vex.txt](captures/vex.txt) builds and paints the showcase body in the editor:
-
-![The Model Editor with the generated Vex body painted on the tm_phoenix skeleton, its new UV layout in the UV pane](../media/model-vex.png)
-
-![The same in the light theme](../media/model-vex-light.png)
+The canvas replaces the material's texture in the viewport and in `model_render`. `material_texture` (Material Editor) writes the saved image as a BC7 `.vtex_c` with mips for the game.
 
 ## Showcase recipes
 
-[showcase](showcase) holds the inputs behind the showcase in the main README:
-
-- `vex_body.txt` is the body description for `model_body` (440 shapes, framed boxes and ellipsoids);
-- `vex_paint.txt` and `redline_paint.txt` are the paint descriptions;
-- `vex.json` (Vex with the regular knife, the walk and turntable videos), `vex_karambit.json` (Vex with the Redline karambit) and `redline.json` are the complete MCP call lists;
-- `blender/vex_build.py` lays out the two Vex descriptions from the skeleton's joints and builds the same design in Blender as a reference (`blender/reference-dark.png`, `blender/reference-light.png`, rendered by `blender/vex_render.py`); the reference is not part of the showcase.
-
-The call lists open the archive (`@archive` stands for the path to `pak01_dir.vpk`), fork the game models, build and paint, key the walk, and render. They use paths relative to the repository root. Sent in order by any MCP client to `Plumb.exe --mcp`, they reproduce `docs/media/showcase`, and the saved model and clip go to `build/showcase`.
-
-The walk keys in `vex.json` were solved outside Plumb from the bone axes that `model_bones` prints. Each key is the rotation in the bone's own frame that turns its reference pose into the wanted world pose: a thigh swing about the lateral axis, an arm hanging down and swinging, or an elbow bend. A pelvis drop keeps the stance foot on the floor.
+[showcase](showcase) holds `redline.json` and `redline_paint.txt`, the MCP call list and paint description behind the Redline karambit in the main README. `@archive` in the call list stands for the path to `pak01_dir.vpk`; sent in order by any MCP client to `Plumb.exe --mcp`, it reproduces the Redline media in `docs/media/showcase` and writes the forked model and texture to `build/showcase`.
 
 ## Viewmodel camera
 
