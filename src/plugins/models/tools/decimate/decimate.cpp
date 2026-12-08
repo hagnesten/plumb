@@ -1,5 +1,6 @@
 #include "plugins/models/tools/decimate/decimate.h"
 #include "assets/mesh_edit/mesh_edit.h"
+#include "assets/normals/normals.h"
 #include "base/writer/writer.h"
 #include "base/strings/strings.h"
 
@@ -56,6 +57,8 @@ bool models::decimate_doc ( assets::editable_doc& doc, int32_t mesh, float keep,
 				continue;
 
 			out.buffers++;
+			out.changed_meshes.push ( m );
+			out.changed_buffers.push ( source->buffer );
 			out.before += result.triangles_before;
 			out.after += result.triangles_after;
 			out.locked += result.locked;
@@ -178,6 +181,54 @@ bool models::decimate_doc ( assets::editable_doc& doc, int32_t mesh, float keep,
 
 	}
 
+	for ( int32_t k = 0; k < out.changed_meshes.count ( ); k++ ) {
+
+		int32_t m = out.changed_meshes [ static_cast < size_t > ( k ) ];
+		base::list < assets::topology_call > calls;
+
+		if ( !assets::read_topology_calls ( doc, m, calls ) )
+			continue;
+
+		for ( const assets::topology_call& call : calls ) {
+
+			if ( call.vertex_buffer != out.changed_buffers [ static_cast < size_t > ( k ) ] )
+				continue;
+
+			base::list < uint8_t > every;
+			base::list < int32_t > blocks;
+			assets::topology_mesh probe;
+
+			if ( !assets::read_buffer_topology ( doc, m, call.vertex_buffer, probe ) )
+				break;
+
+			if ( step && assets::topology_blocks ( doc, call, blocks ) )
+				for ( int32_t block : blocks ) {
+
+					bool known = false;
+
+					for ( const doc_history::doc_raw& raw : step->raws )
+						known = known || raw.block == block;
+
+					if ( !known ) {
+
+						doc_history::doc_raw& made = step->raws.emplace ( );
+
+						made.block = block;
+						made.before = doc.blocks [ static_cast < size_t > ( block ) ].raw;
+
+					}
+
+				}
+
+			every.fill ( static_cast < size_t > ( probe.vertex_count ), 1 );
+			out.normals += assets::recompute_normals ( doc, call, every );
+
+			break;
+
+		}
+
+	}
+
 	if ( step ) {
 
 		step->after = doc.blocks [ static_cast < size_t > ( control ) ].tree;
@@ -239,7 +290,7 @@ bool models::editor::model_decimate ( int32_t mesh, float keep, base::writer& no
 
 	}
 
-	note.add ( L"Decimated " ).number ( totals.before ).add ( L" to " ).number ( totals.after ).add ( L" triangles, error max " ).fixed ( totals.max_error, 2 ).add ( L", mean " ).fixed ( totals.mean_error, 3 );
+	note.add ( L"Decimated " ).number ( totals.before ).add ( L" to " ).number ( totals.after ).add ( L" triangles, error max " ).fixed ( totals.max_error, 2 ).add ( L", mean " ).fixed ( totals.mean_error, 3 ).add ( L"; " ).number ( totals.normals ).add ( L" normals recomputed" );
 	step.label = base::text ( base::writer ( ).add ( L"Decimate to " ).number ( totals.after ).add ( L" triangles" ).text ( ) );
 	model_steps.commit ( model, static_cast < doc_history::doc_step&& > ( step ) );
 	model_rebuild ( );

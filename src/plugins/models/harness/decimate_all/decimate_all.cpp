@@ -3,6 +3,8 @@
 #include "plugins/models/harness/decimate_all/decimate_all.h"
 #include "plugins/models/tools/decimate/decimate.h"
 #include "plugins/models/tools/mesh/mesh.h"
+#include "assets/normals/normals.h"
+#include "assets/mesh_edit/mesh_edit.h"
 #include "plugins/shared/harness/harness.h"
 #include "assets/model/model.h"
 #include "base/strings/strings.h"
@@ -34,6 +36,7 @@ bool harness::model_decimate_all_mode ( plugin::host& owner ) {
 	double mean_sum = 0.0;
 	base::text worst_path;
 	int64_t compacted = 0;
+	int64_t normals_checked = 0;
 
 	if ( !platform::map_file ( archive_path, false, map ) || !assets::open_archive_view ( map.data, map.size, L"decimate", archive ) ) {
 
@@ -101,6 +104,58 @@ bool harness::model_decimate_all_mode ( plugin::host& owner ) {
 			if ( shrunk.indices [ static_cast < size_t > ( k ) ] >= static_cast < uint32_t > ( shrunk.vertices.count ( ) ) )
 				failure = L"an index points past the vertices";
 
+		for ( int32_t m = 0; !failure && m < assets::embedded_mesh_count ( doc ); m++ ) {
+
+			base::list < assets::topology_call > calls;
+			base::list < assets::mesh_vertex_data > vertex_list;
+
+			if ( !assets::read_topology_calls ( doc, m, calls ) || !assets::read_mesh_vertices ( doc, m, vertex_list ) )
+				continue;
+
+			for ( const assets::topology_call& call : calls ) {
+
+				const assets::mesh_vertex_data* data = nullptr;
+				assets::topology_mesh current;
+				base::list < float > geometric;
+				bool decimated = false;
+
+				for ( int32_t k = 0; k < totals.changed_meshes.count ( ); k++ )
+					decimated = decimated || ( totals.changed_meshes [ static_cast < size_t > ( k ) ] == m && totals.changed_buffers [ static_cast < size_t > ( k ) ] == call.vertex_buffer );
+
+				if ( !decimated )
+					continue;
+
+				for ( const assets::mesh_vertex_data& candidate : vertex_list )
+					if ( candidate.buffer == call.vertex_buffer )
+						data = &candidate;
+
+				if ( !data || data->normal_offset < 0 || call.meshlets || call.morphs || !assets::read_buffer_topology ( doc, m, call.vertex_buffer, current ) )
+					continue;
+
+				assets::geometric_normals ( current, geometric );
+
+				for ( int32_t t = 0; t < current.triangles.count ( ) && !failure; t++ ) {
+
+					uint32_t v = current.triangles [ static_cast < size_t > ( t ) ];
+					const float* g = geometric.data ( ) + static_cast < size_t > ( v ) * 3;
+					float normal [ 3 ] = { };
+					float tangent [ 3 ] = { };
+					float sign = 1.0f;
+
+					if ( g [ 0 ] * g [ 0 ] + g [ 1 ] * g [ 1 ] + g [ 2 ] * g [ 2 ] < 0.5f || !assets::decode_vertex_normal ( data->bytes.data ( ) + static_cast < size_t > ( v ) * data->stride, data->normal_offset, data->normal_format, normal, tangent, sign ) )
+						continue;
+
+					normals_checked++;
+
+					if ( normal [ 0 ] * g [ 0 ] + normal [ 1 ] * g [ 1 ] + normal [ 2 ] * g [ 2 ] < 0.99f )
+						failure = L"a decimated vertex keeps a normal that does not match the new surface";
+
+				}
+
+			}
+
+		}
+
 		if ( !failure ) {
 
 			doc_history::history undo;
@@ -132,7 +187,7 @@ bool harness::model_decimate_all_mode ( plugin::host& owner ) {
 	}
 
 	append ( report, base::writer ( ).add ( L"worst error in " ).add ( worst_path.get ( ) ) );
-	append ( report, base::writer ( ).add ( L"models " ).number ( models ).add ( L" with meshes " ).number ( meshes ).add ( L" decimated to half " ).number ( decimated ).add ( L" with fewer triangles, the same open edges, an identical reload, the right drawn count and an exact undo " ).number ( passed ).add ( L" nothing collapsible (all seams or open edges) " ).number ( untouched ).add ( L" triangles " ).number ( before ).add ( L" to " ).number ( after ).add ( L" removed from the index buffers " ).number ( compacted ).add ( L" worst error " ).fixed ( worst, 3 ).add ( L" units, average of mean errors " ).fixed ( decimated ? mean_sum / decimated : 0.0, 4 ) );
+	append ( report, base::writer ( ).add ( L"models " ).number ( models ).add ( L" with meshes " ).number ( meshes ).add ( L" decimated to half " ).number ( decimated ).add ( L" with fewer triangles, the same open edges, an identical reload, the right drawn count and an exact undo " ).number ( passed ).add ( L" nothing collapsible (all seams or open edges) " ).number ( untouched ).add ( L" triangles " ).number ( before ).add ( L" to " ).number ( after ).add ( L" removed from the index buffers " ).number ( compacted ).add ( L" recomputed normals checked against the new surface " ).number ( normals_checked ).add ( L" worst error " ).fixed ( worst, 3 ).add ( L" units, average of mean errors " ).fixed ( decimated ? mean_sum / decimated : 0.0, 4 ) );
 	write_text ( out_path, report );
 
 	return true;

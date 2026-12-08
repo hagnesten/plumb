@@ -19,6 +19,9 @@ namespace models {
 		int32_t collapses = 0;
 		int32_t compacted = 0;
 		int32_t compacted_calls = 0;
+		int64_t normals = 0;
+		base::list < int32_t > changed_meshes;
+		base::list < int32_t > changed_buffers;
 
 	};
 

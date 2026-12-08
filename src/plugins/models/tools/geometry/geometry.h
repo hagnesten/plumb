@@ -6,7 +6,9 @@
 
 namespace models {
 
-	constexpr int32_t geometry_op_count = 8;
+	constexpr int32_t geometry_op_count = 9;
+
+	constexpr int32_t geometry_normals_op = 8;
 
 	extern const wchar_t* const geometry_op_names [ geometry_op_count ];
 

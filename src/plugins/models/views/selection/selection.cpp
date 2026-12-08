@@ -193,10 +193,10 @@ void models::editor::draw_selection_tools ( math::rect area ) {
 
 	text_field ( make_id ( "model_geometry_amount" ), model_geometry_field, geometry_area, L"2", icons::EXPORT, render::font::MONO );
 
-	const uint32_t geometry_icons [ geometry_op_count ] = { icons::ARROW_UP, icons::BACK_TO_WINDOW, icons::LAYERS, icons::COPY, icons::LINK, icons::SWITCH, icons::BRANCH, icons::ROTATE };
-	const wchar_t* geometry_tips [ geometry_op_count ] = { L"Extrude the selected faces outward by the amount, with side walls", L"Inset the selected faces: pull their border in by the fraction", L"Bevel: inset by the fraction, then raise by one unit", L"Split the selected faces off onto their own vertices", L"Weld selected vertices closer than the amount", L"Mirror the selected draw calls across axis 0, 1 or 2", L"Bridge two selected face groups with a tube", L"Flip the winding of the selected faces" };
-	const char* geometry_ids [ geometry_op_count ] = { "model_geometry_extrude", "model_geometry_inset", "model_geometry_bevel", "model_geometry_split", "model_geometry_weld", "model_geometry_mirror", "model_geometry_bridge", "model_geometry_flip" };
-	const double geometry_defaults [ geometry_op_count ] = { 2.0, 0.25, 0.25, 0.0, 0.01, 1.0, 0.0, 0.0 };
+	const uint32_t geometry_icons [ geometry_op_count ] = { icons::ARROW_UP, icons::BACK_TO_WINDOW, icons::LAYERS, icons::COPY, icons::LINK, icons::SWITCH, icons::BRANCH, icons::ROTATE, icons::SUN };
+	const wchar_t* geometry_tips [ geometry_op_count ] = { L"Extrude the selected faces outward by the amount, with side walls", L"Inset the selected faces: pull their border in by the fraction", L"Bevel: inset by the fraction, then raise by one unit", L"Split the selected faces off onto their own vertices", L"Weld selected vertices closer than the amount", L"Mirror the selected draw calls across axis 0, 1 or 2", L"Bridge two selected face groups with a tube", L"Flip the winding of the selected faces", L"Recompute smooth normals and tangents of the selected vertices" };
+	const char* geometry_ids [ geometry_op_count ] = { "model_geometry_extrude", "model_geometry_inset", "model_geometry_bevel", "model_geometry_split", "model_geometry_weld", "model_geometry_mirror", "model_geometry_bridge", "model_geometry_flip", "model_geometry_normals" };
+	const double geometry_defaults [ geometry_op_count ] = { 2.0, 0.25, 0.25, 0.0, 0.01, 1.0, 0.0, 0.0, 0.0 };
 
 	x = geometry_area.right ( ) + 18.0f;
 

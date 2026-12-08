@@ -5,6 +5,7 @@
 #include "plugins/models/tools/mesh/mesh.h"
 #include "plugins/shared/harness/harness.h"
 #include "assets/mesh_edit/mesh_edit.h"
+#include "assets/normals/normals.h"
 #include "assets/model/model.h"
 #include "platform/files/files.h"
 #include "base/math/math.h"
@@ -36,6 +37,7 @@ bool harness::model_geometry_all_mode ( plugin::host& owner ) {
 	int64_t op_runs [ models::geometry_op_count ] = { };
 	int64_t op_ok [ models::geometry_op_count ] = { };
 	int64_t vertices_added = 0;
+	int64_t normals_checked = 0;
 	int64_t triangles_added = 0;
 
 	if ( !platform::map_file ( archive_path, false, map ) || !assets::open_archive_view ( map.data, map.size, L"geometry", archive ) ) {
@@ -262,10 +264,20 @@ bool harness::model_geometry_all_mode ( plugin::host& owner ) {
 
 		const wchar_t* failure = nullptr;
 		doc_history::history steps;
+		bool has_normals = false;
+		base::list < assets::mesh_vertex_data > normal_probe;
+
+		if ( assets::read_mesh_vertices ( doc, pick_mesh, normal_probe ) )
+			for ( const assets::mesh_vertex_data& candidate : normal_probe )
+				if ( candidate.buffer == call.vertex_buffer )
+					has_normals = candidate.normal_offset >= 0 && ( candidate.normal_format == assets::format_r32_uint || candidate.normal_format == assets::format_rgba8_unorm || candidate.normal_format == assets::format_rgba8_uint || candidate.normal_format == assets::format_float3 || candidate.normal_format == assets::format_float4 );
 
 		for ( int32_t op = 0; op < models::geometry_op_count && !failure; op++ ) {
 
 			if ( op == 6 && far < 0 )
+				continue;
+
+			if ( op == models::geometry_normals_op && !has_normals )
 				continue;
 
 			base::list < int32_t > selection;
@@ -333,7 +345,7 @@ bool harness::model_geometry_all_mode ( plugin::host& owner ) {
 					counts_ok = index_delta == static_cast < int32_t > ( call.count ) && new_vertices > 0;
 				else if ( op == 6 )
 					counts_ok = index_delta == 12 && new_vertices == 0;
-				else if ( op == 7 )
+				else if ( op == 7 || op == models::geometry_normals_op )
 					counts_ok = index_delta == 0 && new_vertices == 0;
 
 				if ( !counts_ok )
@@ -341,6 +353,55 @@ bool harness::model_geometry_all_mode ( plugin::host& owner ) {
 
 				triangles_added += index_delta / 3;
 				vertices_added += new_vertices;
+
+			}
+
+			if ( !failure && ( op == 0 || op == models::geometry_normals_op ) ) {
+
+				base::list < assets::topology_call > calls;
+				base::list < assets::mesh_vertex_data > vertex_list;
+				assets::topology_mesh now;
+				base::list < float > geometric;
+
+				if ( assets::read_topology_calls ( doc, pick_mesh, calls ) && pick_call < calls.count ( ) && assets::read_buffer_topology ( doc, pick_mesh, call.vertex_buffer, now ) && assets::read_mesh_vertices ( doc, pick_mesh, vertex_list ) ) {
+
+					const assets::mesh_vertex_data* data = nullptr;
+
+					for ( const assets::mesh_vertex_data& candidate : vertex_list )
+						if ( candidate.buffer == call.vertex_buffer )
+							data = &candidate;
+
+					assets::geometric_normals ( now, geometric );
+
+					int32_t from = op == 0 ? mesh.vertex_count : 0;
+					int32_t to = op == 0 ? now.vertex_count : 0;
+
+					if ( op == models::geometry_normals_op )
+						for ( int32_t k = 0; k < 3; k++ )
+							from = k == 0 ? static_cast < int32_t > ( mesh.triangles [ static_cast < size_t > ( first * 3 ) ] ) : from;
+
+					to = op == models::geometry_normals_op ? from + 1 : to;
+
+					for ( int32_t v = from; data && data->normal_offset >= 0 && v < to && !failure; v++ ) {
+
+						float normal [ 3 ] = { };
+						float tangent [ 3 ] = { };
+						float sign = 1.0f;
+						const float* g = geometric.data ( ) + static_cast < size_t > ( v ) * 3;
+
+						if ( !assets::decode_vertex_normal ( data->bytes.data ( ) + static_cast < size_t > ( v ) * data->stride, data->normal_offset, data->normal_format, normal, tangent, sign ) )
+							continue;
+
+						normals_checked++;
+
+						if ( normal [ 0 ] * g [ 0 ] + normal [ 1 ] * g [ 1 ] + normal [ 2 ] * g [ 2 ] < 0.99f )
+							failure = L"a written normal does not match the geometry";
+						else if ( data->normal_format != assets::format_float3 && data->normal_format != assets::format_float4 && math::abs ( normal [ 0 ] * tangent [ 0 ] + normal [ 1 ] * tangent [ 1 ] + normal [ 2 ] * tangent [ 2 ] ) > ( data->normal_format == assets::format_r32_uint ? 0.01f : 0.08f ) )
+							failure = L"a written tangent is not perpendicular to its normal";
+
+					}
+
+				}
 
 			}
 
@@ -419,7 +480,7 @@ bool harness::model_geometry_all_mode ( plugin::host& owner ) {
 
 	base::writer line;
 
-	line.add ( L"models " ).number ( models ).add ( L" tested " ).number ( tested ).add ( L" all eight operations, reload counts and exact undo " ).number ( passed ).add ( L" skipped: meshlets " ).number ( skipped_meshlets ).add ( L" morphs " ).number ( skipped_morphs ).add ( L" other " ).number ( skipped_other ).add ( L" welds refused because they would empty a draw call " ).number ( refused ).add ( L" vertices added " ).number ( vertices_added ).add ( L" triangles changed " ).number ( triangles_added );
+	line.add ( L"models " ).number ( models ).add ( L" tested " ).number ( tested ).add ( L" all eight operations, reload counts and exact undo " ).number ( passed ).add ( L" skipped: meshlets " ).number ( skipped_meshlets ).add ( L" morphs " ).number ( skipped_morphs ).add ( L" other " ).number ( skipped_other ).add ( L" welds refused because they would empty a draw call " ).number ( refused ).add ( L" vertices added " ).number ( vertices_added ).add ( L" written normals checked " ).number ( normals_checked ).add ( L" triangles changed " ).number ( triangles_added );
 
 	for ( int32_t op = 0; op < models::geometry_op_count; op++ )
 		line.add ( L" | " ).add ( models::geometry_op_names [ op ] ).add ( L" " ).number ( op_ok [ op ] ).add ( L"/" ).number ( op_runs [ op ] );

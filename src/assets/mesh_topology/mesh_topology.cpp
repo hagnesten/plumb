@@ -104,6 +104,40 @@ bool assets::read_topology_mesh ( const editable_doc& doc, const topology_call& 
 
 }
 
+bool assets::read_buffer_topology ( const editable_doc& doc, int32_t mesh, int32_t vertex_buffer, topology_mesh& out ) {
+
+	out = topology_mesh ( );
+
+	base::list < topology_call > calls;
+	bool any = false;
+
+	if ( !read_topology_calls ( doc, mesh, calls ) )
+		return false;
+
+	for ( const topology_call& call : calls ) {
+
+		topology_mesh part;
+
+		if ( call.vertex_buffer != vertex_buffer || !read_topology_mesh ( doc, call, part ) )
+			continue;
+
+		if ( !any ) {
+
+			out.positions = part.positions;
+			out.vertex_count = part.vertex_count;
+			any = true;
+
+		}
+
+		for ( uint32_t corner : part.triangles )
+			out.triangles.push ( corner );
+
+	}
+
+	return any;
+
+}
+
 bool assets::topology_blocks ( const editable_doc& doc, const topology_call& call, base::list < int32_t >& out ) {
 
 	out.clear ( );

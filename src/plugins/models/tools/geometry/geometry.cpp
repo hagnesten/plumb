@@ -1,9 +1,10 @@
 #include "plugins/models/tools/geometry/geometry.h"
 #include "assets/mesh_edit/mesh_edit.h"
+#include "assets/normals/normals.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 
-const wchar_t* const models::geometry_op_names [ geometry_op_count ] = { L"extrude", L"inset", L"bevel", L"split", L"weld", L"mirror", L"bridge", L"flip" };
+const wchar_t* const models::geometry_op_names [ geometry_op_count ] = { L"extrude", L"inset", L"bevel", L"split", L"weld", L"mirror", L"bridge", L"flip", L"normals" };
 
 int32_t models::geometry_op_index ( const wchar_t* name ) {
 
@@ -58,7 +59,7 @@ int32_t models::geometry_doc ( assets::editable_doc& doc, const base::list < ver
 	if ( op < 0 || op >= geometry_op_count || selection.empty ( ) )
 		return 0;
 
-	bool by_vertex = op == 4 || op == 5;
+	bool by_vertex = op == 4 || op == 5 || op == geometry_normals_op;
 	int32_t meshes = assets::embedded_mesh_count ( doc );
 	base::list < geometry_target > targets;
 
@@ -164,7 +165,7 @@ int32_t models::geometry_doc ( assets::editable_doc& doc, const base::list < ver
 		if ( !assets::read_topology_mesh ( doc, call, mesh ) )
 			continue;
 
-		int32_t result = run_geometry_op ( op, mesh, target, amount, depth, edit, problem );
+		int32_t result = op == geometry_normals_op ? 1 : run_geometry_op ( op, mesh, target, amount, depth, edit, problem );
 
 		if ( result <= 0 || !assets::topology_blocks ( doc, call, blocks ) )
 			continue;
@@ -204,8 +205,39 @@ int32_t models::geometry_doc ( assets::editable_doc& doc, const base::list < ver
 
 		}
 
+		if ( op == geometry_normals_op ) {
+
+			int32_t written = assets::recompute_normals ( doc, call, target.vertices );
+
+			if ( written <= 0 )
+				problem = base::text ( L"the selected vertices have no normals this editor can write" );
+
+			total += written;
+
+			continue;
+
+		}
+
 		if ( !assets::apply_topology ( doc, call, edit, touched, problem ) )
 			continue;
+
+		if ( op != 3 && op != 4 && op != 7 ) {
+
+			base::list < assets::topology_call > fresh_calls;
+			base::list < uint8_t > which;
+
+			which.fill ( static_cast < size_t > ( mesh.vertex_count + edit.sources.count ( ) ), 0 );
+
+			for ( int32_t v = mesh.vertex_count; v < which.count ( ); v++ )
+				which [ static_cast < size_t > ( v ) ] = 1;
+
+			for ( int32_t v = 0; op == 6 && v < target.vertices.count ( ); v++ )
+				which [ static_cast < size_t > ( v ) ] = target.vertices [ static_cast < size_t > ( v ) ];
+
+			if ( assets::read_topology_calls ( doc, target.mesh, fresh_calls ) && target.call < fresh_calls.count ( ) )
+				assets::recompute_normals ( doc, fresh_calls [ static_cast < size_t > ( target.call ) ], which );
+
+		}
 
 		if ( !edit.sources.empty ( ) ) {
 

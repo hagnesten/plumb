@@ -42,6 +42,8 @@ namespace assets {
 
 	bool read_topology_mesh ( const editable_doc& doc, const topology_call& call, topology_mesh& out );
 
+	bool read_buffer_topology ( const editable_doc& doc, int32_t mesh, int32_t vertex_buffer, topology_mesh& out );
+
 	bool topology_blocks ( const editable_doc& doc, const topology_call& call, base::list < int32_t >& out );
 
 	bool apply_topology ( editable_doc& doc, const topology_call& call, const topology_edit& edit, base::list < int32_t >& raw_blocks, base::text& problem );

@@ -2,6 +2,8 @@
 #include "assets/meshopt/meshopt.h"
 #include "assets/meshopt_encode/meshopt_encode.h"
 #include "base/zstd/zstd.h"
+#include "base/math/math.h"
+#include "assets/exr/exr.h"
 #include "base/strings/strings.h"
 
 int32_t assets::control_block ( const editable_doc& doc ) {
@@ -220,6 +222,21 @@ void assets::note_vertex_field ( mesh_vertex_data& data, const wchar_t* semantic
 
 		data.weight_offset = offset;
 		data.weight_format = format;
+
+	} else if ( !base::compare_folded ( semantic, L"NORMAL" ) ) {
+
+		data.normal_offset = offset;
+		data.normal_format = format;
+
+	} else if ( !base::compare_folded ( semantic, L"TANGENT" ) ) {
+
+		data.tangent_offset = offset;
+		data.tangent_format = format;
+
+	} else if ( !base::compare_folded ( semantic, L"TEXCOORD" ) ) {
+
+		data.uv_offset = offset;
+		data.uv_format = format;
 
 	}
 
@@ -598,6 +615,56 @@ void assets::store_mesh_indices ( editable_doc& doc, const mesh_index_data& data
 	doc.blocks [ static_cast < size_t > ( block ) ].changed = true;
 	doc.blocks [ static_cast < size_t > ( data.block ) ].raw = bytes;
 	doc.blocks [ static_cast < size_t > ( data.block ) ].changed = true;
+
+}
+
+bool assets::write_field ( uint8_t* vertex, int32_t offset, int32_t format, int32_t components, const float* values ) {
+
+	if ( offset < 0 )
+		return false;
+
+	uint8_t* at = vertex + offset;
+
+	for ( int32_t k = 0; k < components; k++ ) {
+
+		float value = values [ k ];
+
+		if ( format == format_float3 || format == format_float4 || format == format_float2 ) {
+
+			for ( int32_t b = 0; b < 4; b++ )
+				at [ k * 4 + b ] = reinterpret_cast < const uint8_t* > ( &value ) [ b ];
+
+		} else if ( format == format_half2 ) {
+
+			uint16_t half = float_to_half ( value );
+
+			at [ k * 2 ] = static_cast < uint8_t > ( half );
+			at [ k * 2 + 1 ] = static_cast < uint8_t > ( half >> 8 );
+
+		} else if ( format == format_unorm16x2 ) {
+
+			uint16_t stored = static_cast < uint16_t > ( base::clamp ( static_cast < int32_t > ( math::round ( value * 65535.0f ) ), 0, 65535 ) );
+
+			at [ k * 2 ] = static_cast < uint8_t > ( stored );
+			at [ k * 2 + 1 ] = static_cast < uint8_t > ( stored >> 8 );
+
+		} else if ( format == format_snorm16x2 ) {
+
+			int32_t stored = base::clamp ( static_cast < int32_t > ( math::round ( value * 32767.0f ) ), -32767, 32767 );
+
+			at [ k * 2 ] = static_cast < uint8_t > ( stored & 0xFF );
+			at [ k * 2 + 1 ] = static_cast < uint8_t > ( ( stored >> 8 ) & 0xFF );
+
+		} else if ( format == format_rgba8_unorm )
+			at [ k ] = static_cast < uint8_t > ( base::clamp ( static_cast < int32_t > ( math::round ( value * 255.0f ) ), 0, 255 ) );
+		else if ( format == format_rgba8_uint )
+			at [ k ] = static_cast < uint8_t > ( base::clamp ( static_cast < int32_t > ( value ), 0, 255 ) );
+		else
+			return false;
+
+	}
+
+	return true;
 
 }
 
